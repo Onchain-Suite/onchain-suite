@@ -1,6 +1,14 @@
 import type { WaitMode } from "@/features/automation/contracts/data-steps";
 import { readWhereList } from "@/features/automation/utils/data-steps/event-filters";
-import { parseDurationToSeconds } from "@/features/automation/utils/wait-duration";
+import {
+  type FlowEdgeLike,
+  isTimeoutEdge,
+} from "@/features/automation/utils/flow-tree";
+import {
+  parseDurationToSeconds,
+  readWait,
+  type WaitUnit,
+} from "@/features/automation/utils/wait-duration";
 
 /*
  * A wait's mode, its ceiling and its "wait for" event, as the panel edits
@@ -127,6 +135,74 @@ export const waitSetupIssue = (
         message: "Filters only work on your own app events",
       };
     }
+  }
+  return null;
+};
+
+/** Units a wait-until-event offers: the brief's minutes, hours and days. */
+export const UNTIL_EVENT_UNITS: WaitUnit[] = ["minutes", "hours", "days"];
+
+/**
+ * The amount and unit to show for a mode. A timed wait of "2 weeks" reads as
+ * 14 days once it waits for an event, whose picker has no weeks.
+ */
+export const readWaitForMode = (
+  data: { duration?: unknown; seconds?: unknown },
+  mode: WaitMode
+): { amount: string; unit: WaitUnit } => {
+  const read = readWait(data);
+  if (mode !== "until_event" || read.unit !== "weeks") return read;
+  return { amount: String(Number(read.amount) * 7), unit: "days" };
+};
+
+/** Which of a wait-until-event's two paths have an edge out of it. */
+export const waitOutlets = (
+  edges: readonly FlowEdgeLike[],
+  id: string | null
+): { matched: boolean; timeout: boolean } => {
+  const out = id ? edges.filter((e) => e.source === id) : [];
+  return {
+    matched: out.some((e) => !isTimeoutEdge(e)),
+    timeout: out.some(isTimeoutEdge),
+  };
+};
+
+/** Config keys the backend can name in a wait issue's path. */
+const DURATION_KEYS = new Set([
+  "seconds",
+  "minutes",
+  "hours",
+  "days",
+  "milliseconds",
+  "delayMs",
+  "durationMs",
+  "amount",
+  "value",
+  "unit",
+  "until",
+  "timezone",
+  "duration",
+  "delaySeconds",
+]);
+
+/**
+ * The panel field a wait issue belongs on: from the config key in its path
+ * (`data.waitFor`), else from its code (`WAIT_EVENT_MISSING`). "duration" is
+ * the How long / Wait up to row, whatever unit key the backend named.
+ */
+export const waitIssueField = (key: string, code: string): string | null => {
+  if (key) {
+    if (DURATION_KEYS.has(key)) return "duration";
+    if (key === "waitFor" || key === "eventType") return "waitFor";
+    if (key === "filter") return "filter";
+    if (key === "mode") return "mode";
+    return null;
+  }
+  if (code === "WAIT_EVENT_MISSING") return "waitFor";
+  if (code.startsWith("WAIT_FILTER")) return "filter";
+  if (code === "WAIT_MODE_UNKNOWN") return "mode";
+  if (code.startsWith("WAIT_DURATION") || code === "INVALID_WAIT_CONFIG") {
+    return "duration";
   }
   return null;
 };

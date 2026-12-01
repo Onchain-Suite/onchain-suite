@@ -105,11 +105,12 @@ describe("fieldTriggerSummary", () => {
         "Tier"
       )
     ).toBe("When Tier is set to one of gold, platinum");
+    expect(fieldTriggerSummary({ key: "vip", op: "became", value: true })).toBe(
+      "When vip becomes true"
+    );
     expect(
-      fieldTriggerSummary({ key: "vip", op: "became", value: true })
-    ).toBe("When vip becomes true");
-    expect(fieldTriggerSummary({ key: "email_verified_at", op: "became_set" }))
-      .toBe("When email_verified_at gets a value");
+      fieldTriggerSummary({ key: "email_verified_at", op: "became_set" })
+    ).toBe("When email_verified_at gets a value");
   });
 
   it("is empty until a field is picked", () => {

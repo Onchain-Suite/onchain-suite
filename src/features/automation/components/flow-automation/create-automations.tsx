@@ -50,6 +50,7 @@ import { SchemaFields } from "./step-panel/schema-fields";
 import { SplitStepFields } from "./step-panel/split-step-fields";
 import { WaitStepFields } from "./step-panel/wait-step-fields";
 import { audienceService } from "@/features/audience/audience.service";
+import type { WaitMode } from "@/features/automation/contracts/data-steps";
 import {
   emailTemplates as fallbackEmailTemplates,
   eventTypes,
@@ -107,6 +108,10 @@ import {
 import { resolveContractCatalog } from "@/features/automation/utils/contracts";
 import { issuesForNode } from "@/features/automation/utils/data-steps/step-issues";
 import {
+  waitOutlets,
+  writeWaitMode,
+} from "@/features/automation/utils/data-steps/wait-config";
+import {
   emailNodePatch,
   hasEmailPatch,
 } from "@/features/automation/utils/email-node-sync";
@@ -116,6 +121,7 @@ import {
   moveStep,
   nudgeStep,
   removeStep,
+  setWaitMode,
 } from "@/features/automation/utils/flow-edit";
 import {
   buildFlowTree,
@@ -2117,6 +2123,25 @@ const CreateAutomationContent = () => {
     setEdges(next.edges);
   };
 
+  /* A wait that waits for an event forks into "did it" / "didn't happen in
+     time"; back to a fixed time only once the second path is empty. */
+  const switchWaitMode = (id: string, mode: WaitMode) => {
+    const next = setWaitMode(
+      { nodes, edges },
+      id,
+      mode,
+      flowTree,
+      makeEdge,
+      writeWaitMode(mode)
+    );
+    if (!next) {
+      toast.error("Remove the steps on the Didn't happen in time path first.");
+      return;
+    }
+    setNodes(next.nodes);
+    setEdges(next.edges);
+  };
+
   /* Removing closes the gap; a branch takes its paths with it. */
   const removeNode = (id: string) => {
     const next = removeStep({ nodes, edges }, id, flowTree);
@@ -2960,7 +2985,10 @@ const CreateAutomationContent = () => {
                 {selectedIsWait && (
                   <WaitStepFields
                     data={selectedNodeData}
+                    issues={issuesForNode(issues, selectedNode)}
+                    outlets={waitOutlets(edges, selectedNode)}
                     onChange={updateSelectedNodeData}
+                    onMode={(mode) => switchWaitMode(selectedNode, mode)}
                   />
                 )}
 

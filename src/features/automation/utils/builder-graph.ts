@@ -180,10 +180,18 @@ export const toWireGraph = <
       };
     });
 
-  const edges = input.edges.filter(
-    (edge) =>
-      !dropped.has(asText(edge.source)) && !dropped.has(asText(edge.target))
-  );
+  const edges = input.edges
+    .filter(
+      (edge) =>
+        !dropped.has(asText(edge.source)) && !dropped.has(asText(edge.target))
+    )
+    // The runtime reads a wait-until-event's "didn't happen in time" path off
+    // the edge's `label`, never its canvas handle (API.md, "Wait").
+    .map((edge) =>
+      edge.sourceHandle === "timeout" && asText(edge.label) === ""
+        ? { ...edge, label: "timeout" }
+        : edge
+    );
 
   return { nodes, edges };
 };

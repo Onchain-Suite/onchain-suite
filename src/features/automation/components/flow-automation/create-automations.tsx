@@ -98,14 +98,9 @@ import {
 import {
   type BuilderIssue,
   buildLocalIssues,
-  isBuilderInvalidError,
   mergeIssues,
   type NodeSetupIssue,
   nodeSetupIssue,
-  parseBuilderErrorIssues,
-  parseValidationIssues,
-  parseWatchesSkipped,
-  parseWatchState,
   summarizeIssues,
 } from "@/features/automation/utils/builder-issues";
 import {
@@ -140,6 +135,13 @@ import {
 } from "@/features/automation/utils/flow-tree";
 import { buildMessageRows } from "@/features/automation/utils/message-stats";
 import { canRunLendingHealthFactorNow } from "@/features/automation/utils/run-now";
+import {
+  isBuilderInvalidError,
+  parseBuilderErrorIssues,
+  parseValidationIssues,
+  parseWatchesSkipped,
+  parseWatchState,
+} from "@/features/automation/utils/server-issues";
 import { stepKindLabel } from "@/features/automation/utils/step-summary";
 import { campaignsService } from "@/features/campaigns/campaigns.service";
 import { useFormsList } from "@/features/forms/hooks/use-forms";

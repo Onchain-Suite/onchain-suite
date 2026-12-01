@@ -1,106 +1,114 @@
 "use client";
 
-import { PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { PlusIcon } from "@heroicons/react/24/outline";
 
+import { ConditionIssueList } from "@/features/automation/components/conditions/condition-issue-list";
+import type { PropertySelectOption } from "@/features/automation/components/flow-automation/property-select";
 import {
-  BRANCH_OPERATORS,
-  BRANCH_VALUELESS_OPERATORS,
-  type BranchRule,
-} from "../../../utils/builder-schema";
-import { PropertySelect, type PropertySelectOption } from "../property-select";
-import { Field } from "./panel-ui";
-import { PickField } from "./pick-field";
+  ConditionPathRow,
+  LegacyPathRow,
+} from "@/features/automation/components/flow-automation/step-panel/branch-path-row";
+import { Field } from "@/features/automation/components/flow-automation/step-panel/panel-ui";
+import { PickField } from "@/features/automation/components/flow-automation/step-panel/pick-field";
+import type { ConditionCatalog } from "@/features/automation/types/condition-catalog";
+import {
+  type BranchIssues,
+  type BranchPath,
+  convertLegacyPath,
+} from "@/features/automation/utils/data-steps/branch-rules";
 
 /**
- * If / else: conditions checked in order, each one a row. Yes and No are the
- * two paths on the canvas; a condition can also send people to a step of
- * its own, and anyone who matches none takes the fallback.
+ * If / else: paths checked top to bottom, each one a condition on the
+ * contact's fields or events. A contact takes the first path they match;
+ * anyone who matches none takes "Everyone else". On the canvas, a path that
+ * follows Yes goes left and everyone else goes right.
  */
 export function BranchStepFields({
-  rules,
-  targets,
+  paths,
+  steps,
   fallback,
+  catalog,
+  issues,
+  onChange,
   onAdd,
-  onUpdate,
-  onRemove,
   onFallback,
 }: {
-  rules: BranchRule[];
-  targets: PropertySelectOption[];
+  paths: BranchPath[];
+  /** The flow's other steps, as places a path can jump to. */
+  steps: PropertySelectOption[];
   fallback: string;
+  catalog: ConditionCatalog;
+  issues: BranchIssues;
+  onChange: (next: BranchPath[]) => void;
   onAdd: () => void;
-  onUpdate: (id: string, patch: Partial<BranchRule>) => void;
-  onRemove: (id: string) => void;
   onFallback: (target: string) => void;
 }) {
+  const pathTargets: PropertySelectOption[] = [
+    { value: "", label: "The Yes path", hint: "The left path on the canvas" },
+    ...steps,
+  ];
+  // "" only means the No path once a path is a contact condition: those are
+  // resolved at save. A branch of old rules keeps the runtime's own fallback.
+  const conditional = paths.some((p) => p.kind === "condition");
+  const fallbackTargets: PropertySelectOption[] = [
+    conditional
+      ? {
+          value: "",
+          label: "The No path",
+          hint: "The right path on the canvas",
+        }
+      : {
+          value: "",
+          label: "Not set",
+          hint: "They take the first path drawn",
+        },
+    ...steps,
+  ];
+  const stepLabel = (target: string) =>
+    target === ""
+      ? "the Yes path"
+      : (steps.find((s) => s.value === target)?.label ?? target);
+
+  const replace = (i: number, next: BranchPath) =>
+    onChange(paths.map((p, j) => (j === i ? next : p)));
+  const remove = (i: number) => onChange(paths.filter((_, j) => j !== i));
+
   return (
     <>
+      <ConditionIssueList issues={issues.node} />
       <Field
-        label="Conditions"
-        hint="Checked top to bottom. Yes goes left, no goes right, and both paths join back up after."
+        label="Paths"
+        hint="Checked top to bottom. A contact takes the first path they match."
       >
-        {rules.length === 0 ? (
+        {paths.length === 0 ? (
           <p className="abp-note">
-            No conditions yet. Add one to decide who goes down the Yes path.
+            No paths yet. Add one to decide who goes down the Yes path.
           </p>
         ) : (
           <ol className="abp-rows">
-            {rules.map((rule, i) => {
-              const needsValue = !BRANCH_VALUELESS_OPERATORS.has(rule.operator);
-              return (
-                <li key={rule.id}>
-                  <span className="abp-rowtag">{i + 1}</span>
-                  <div className="abp-rowbody">
-                    <input
-                      className="abp-input"
-                      aria-label={`Field for condition ${i + 1}`}
-                      placeholder="Field, e.g. tier or balance"
-                      value={rule.field}
-                      onChange={(e) =>
-                        onUpdate(rule.id, { field: e.target.value })
-                      }
-                    />
-                    <div className={needsValue ? "abp-pair" : undefined}>
-                      <PropertySelect
-                        value={rule.operator}
-                        options={BRANCH_OPERATORS}
-                        placeholder="Operator"
-                        onChange={(operator) => onUpdate(rule.id, { operator })}
-                      />
-                      {needsValue && (
-                        <input
-                          className="abp-input"
-                          aria-label={`Value for condition ${i + 1}`}
-                          placeholder="Value"
-                          value={rule.value}
-                          onChange={(e) =>
-                            onUpdate(rule.id, { value: e.target.value })
-                          }
-                        />
-                      )}
-                    </div>
-                    <PropertySelect
-                      value={rule.target}
-                      options={targets}
-                      placeholder={
-                        targets.length
-                          ? "Then go to (optional)"
-                          : "Add more steps first"
-                      }
-                      onChange={(target) => onUpdate(rule.id, { target })}
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    className="abp-x"
-                    aria-label={`Remove condition ${i + 1}`}
-                    onClick={() => onRemove(rule.id)}
-                  >
-                    <XMarkIcon aria-hidden="true" />
-                  </button>
-                </li>
-              );
-            })}
+            {paths.map((path, i) =>
+              path.kind === "condition" ? (
+                <ConditionPathRow
+                  key={path.id}
+                  index={i}
+                  path={path}
+                  catalog={catalog}
+                  targets={pathTargets}
+                  issues={issues.byPath[i]}
+                  onChange={(next) => replace(i, next)}
+                  onRemove={() => remove(i)}
+                />
+              ) : (
+                <LegacyPathRow
+                  key={path.id}
+                  index={i}
+                  path={path}
+                  targetLabel={path.target ? stepLabel(path.target) : ""}
+                  onConvert={() => replace(i, convertLegacyPath(path))}
+                  onRemove={() => remove(i)}
+                />
+              )
+            )}
           </ol>
         )}
         <button
@@ -109,18 +117,15 @@ export function BranchStepFields({
           onClick={onAdd}
         >
           <PlusIcon aria-hidden="true" className="h-3.5 w-3.5" />
-          Add a condition
+          Add a path
         </button>
       </Field>
       <PickField
-        label="Anyone who matches none"
-        optional
+        label="Everyone else"
         value={fallback}
-        options={targets}
+        options={fallbackTargets}
         onChange={onFallback}
-        placeholder={
-          targets.length ? "Takes the No path" : "Add more steps first"
-        }
+        hint="Where a contact goes when they match none of the paths above."
       />
     </>
   );

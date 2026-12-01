@@ -1,5 +1,3 @@
-import type { AutomationsCreateBody } from "../automation.service";
-
 /**
  * Protocol-aware automation templates.
  *
@@ -74,6 +72,17 @@ export type TemplateStep =
     }
   | { kind: "wait"; label?: string; duration: string }
   | {
+      /**
+       * Wait until the contact sends `event`, at most `days`. The `timeout`
+       * steps run for whoever did not; then everyone carries on.
+       */
+      kind: "wait_for";
+      label?: string;
+      event: string;
+      days: number;
+      timeout: TemplateStep[];
+    }
+  | {
       kind: "email";
       label?: string;
       /** Display name for the card. NOT a templateId — the copy lives in `body`. */
@@ -126,6 +135,8 @@ export interface FlowEdge {
   source: string;
   target: string;
   sourceHandle?: string;
+  /** `timeout` marks a wait-until-event's "didn't happen in time" edge. */
+  label?: string;
   type: string;
   animated: boolean;
   style: { stroke: string; strokeWidth: number };
@@ -137,179 +148,12 @@ export interface FlowGraph {
   edges: FlowEdge[];
 }
 
-const EDGE_COLORS = {
-  default: "#6366f1",
-  success: "#10b981",
-  danger: "#ef4444",
-} as const;
-
-const stepNodeType = (step: TemplateStep): FlowNode["type"] => {
-  switch (step.kind) {
-    case "trigger":
-      return "trigger";
-    case "wait":
-      return "wait";
-    case "branch":
-      return "branch";
-    default:
-      return "email";
-  }
-};
-
-const stepNodeData = (step: TemplateStep): Record<string, unknown> => {
-  switch (step.kind) {
-    case "trigger":
-      return {
-        label: step.label,
-        // The real trigger type, so the builder opens the right panel and the
-        // runtime recognises it. `triggerType` is display grouping only.
-        type: step.triggerPreset,
-        nodeType: step.triggerPreset,
-        event: step.event,
-        // contract/chain are deliberately ABSENT. The template's values are
-        // captions ("Your Token", "All Chains") which the watch planner
-        // rejects; leaving the fields empty makes the builder prompt for them
-        // and the go-live check hold the flow until they are set.
-        ...(step.requires?.length ? { requires: step.requires } : {}),
-        ...(step.preview ? { preview: step.preview } : {}),
-      };
-    case "wait":
-      return {
-        label: step.label ?? "Wait",
-        nodeType: "wait",
-        duration: step.duration,
-      };
-    case "branch":
-      return {
-        label: step.label ?? "Branch",
-        nodeType: "branch",
-        condition: step.condition,
-      };
-    case "email":
-      return {
-        label: step.label ?? step.template,
-        nodeType: "send_email",
-        // `template` is the card's display name. The SENDABLE content is
-        // `body` — executeSendEmailNode reads templateId or body, and a
-        // display name is neither.
-        template: step.template,
-        subject: step.subject,
-        body: step.body,
-        ...(step.dynamicFields ? { dynamicFields: step.dynamicFields } : {}),
-      };
-  }
-};
-
-const makeEdge = (
-  source: string,
-  target: string,
-  sourceHandle?: "yes" | "no"
-): FlowEdge => {
-  const color =
-    sourceHandle === "yes"
-      ? EDGE_COLORS.success
-      : sourceHandle === "no"
-        ? EDGE_COLORS.danger
-        : EDGE_COLORS.default;
-  return {
-    id: `e-${source}-${target}${sourceHandle ? `-${sourceHandle}` : ""}`,
-    source,
-    target,
-    ...(sourceHandle ? { sourceHandle } : {}),
-    type: "addable",
-    animated: true,
-    style: { stroke: color, strokeWidth: 2.5 },
-    markerEnd: { type: "arrowclosed", color },
-  };
-};
-
-/**
- * Convert a template's step list into a builder-ready flow graph.
- * Linear steps stack vertically; a branch fans its yes/no paths left/right.
- * `seed` keeps node ids deterministic (useful for tests / SSR stability).
- */
-export const buildTemplateGraph = (
-  template: ProtocolTemplate,
-  seed = 0
-): FlowGraph => {
-  const nodes: FlowNode[] = [];
-  const edges: FlowEdge[] = [];
-  let counter = 0;
-  const nextId = (type: string) => `${type}-${seed}-${counter++}`;
-
-  const COL_X = 400;
-  const ROW_GAP = 150;
-
-  const place = (
-    steps: TemplateStep[],
-    startX: number,
-    startY: number,
-    parentId: string | null,
-    parentHandle?: "yes" | "no"
-  ): void => {
-    let y = startY;
-    let prevId = parentId;
-    let prevHandle = parentHandle;
-
-    for (const step of steps) {
-      const type = stepNodeType(step);
-      const id = nextId(type);
-      nodes.push({
-        id,
-        type,
-        position: { x: startX, y },
-        data: stepNodeData(step),
-      });
-      if (prevId) edges.push(makeEdge(prevId, id, prevHandle));
-      prevHandle = undefined;
-      y += ROW_GAP;
-
-      if (step.kind === "branch") {
-        place(step.yes, startX - 220, y, id, "yes");
-        place(step.no, startX + 220, y, id, "no");
-        return; // branches terminate the linear chain
-      }
-
-      prevId = id;
-    }
-  };
-
-  place(template.steps, COL_X, 50, null);
-  return { nodes, edges };
-};
-
-/** Build the POST /automations payload from a protocol template. */
-export const buildProtocolAutomation = (
-  template: ProtocolTemplate,
-  seed = 0
-): AutomationsCreateBody => {
-  const graph = buildTemplateGraph(template, seed);
-  const triggerStep = template.steps.find(
-    (s): s is Extract<TemplateStep, { kind: "trigger" }> => s.kind === "trigger"
-  );
-
-  // The REAL trigger type, and NOTHING the user has to choose.
-  //
-  // `contract: "Your Token"` and `chain: "All Chains"` are captions. Sending
-  // them produced a draft the watch planner rejects — getAddress() does not
-  // accept "Your Token" — so the automation was created, looked configured,
-  // and could never bind a watch. Omitting them leaves the field empty, which
-  // the builder shows as unset and the go-live check refuses to publish until
-  // the user fills in. An empty required field is a prompt; a plausible wrong
-  // one is a trap.
-  const trigger = triggerStep
-    ? { type: triggerStep.triggerPreset, event: triggerStep.event }
-    : undefined;
-
-  return {
-    name: template.name,
-    description: template.description,
-    trigger,
-    triggerSpec: trigger,
-    builder: graph,
-    flowGraph: graph,
-  };
-};
+// The graph builders live in utils/template-graph.ts (logic, not catalogue
+// data); re-exported so callers keep importing them from here.
+export {
+  buildProtocolAutomation,
+  buildTemplateGraph,
+} from "../utils/template-graph";
 
 /**
  * The Protocol Play catalog, grouped into three lifecycle families (Welcome and
@@ -366,6 +210,63 @@ export const protocolTemplates: ProtocolTemplate[] = [
         subject: "A few tips to get more out of this",
         body: "<p>You have the basics down. Here is what regular users do next.</p><p>Reply any time if you get stuck, a real person reads these.</p>",
         dynamicFields: ["greeting_name"],
+      },
+    ],
+  },
+  {
+    // The "something didn't happen" recipe (onchain-backend automations
+    // API.md): the trigger starts the clock, and each wait's timeout path is
+    // the nudge. Event names are GetOn's; any app renames them in the panel.
+    id: "passport-activation",
+    family: "welcome-onboard",
+    name: "Activation nudges",
+    description:
+      "Nudge new members who have not finished setting up within two days, then again if they have not taken their first action.",
+    icon: "🛂",
+    estimatedReach: 960,
+    uses: 310,
+    tags: ["Activation", "Onboarding", "Custom events"],
+    steps: [
+      {
+        kind: "trigger",
+        label: "Joins your list",
+        triggerType: "behavior",
+        triggerPreset: "list_joined",
+        requires: ["segment"],
+        event: "List joined",
+        preview: "Starts the clock when a contact joins the list you pick",
+      },
+      {
+        kind: "wait_for",
+        label: "Finishes their passport",
+        event: "passport_completed",
+        days: 2,
+        timeout: [
+          {
+            kind: "email",
+            label: "Finish your passport",
+            template: "Finish your passport",
+            subject: "Your passport is almost ready, {{ greeting_name }}",
+            body: "<p>You started your passport but have not finished it yet.</p><p>It takes a couple of minutes, and it is what unlocks your first stamp.</p>",
+            dynamicFields: ["greeting_name"],
+          },
+        ],
+      },
+      {
+        kind: "wait_for",
+        label: "Earns a first stamp",
+        event: "stamp_earned",
+        days: 3,
+        timeout: [
+          {
+            kind: "email",
+            label: "Earn your first stamp",
+            template: "First stamp",
+            subject: "Your first stamp is one step away",
+            body: "<p>Your passport is set up. Here is the quickest way to earn your first stamp.</p><p>Every stamp counts towards your rank.</p>",
+            dynamicFields: ["greeting_name"],
+          },
+        ],
       },
     ],
   },

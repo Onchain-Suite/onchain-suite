@@ -131,3 +131,19 @@ describe("fromWireNodes", () => {
     expect(nodes.map((n) => n.type)).toEqual(["tag", "list"]);
   });
 });
+
+describe("toWireGraph: wait-until-event paths", () => {
+  it("labels the timeout edge the way the runtime reads it", () => {
+    const { edges } = toWireGraph({
+      nodes: [{ id: "w", type: "wait", data: { mode: "until_event" } }],
+      edges: [
+        { id: "1", source: "w", target: "a", sourceHandle: "matched" },
+        { id: "2", source: "w", target: "b", sourceHandle: "timeout" },
+      ],
+    });
+    expect(edges.map((e) => (e as { label?: unknown }).label)).toEqual([
+      undefined,
+      "timeout",
+    ]);
+  });
+});

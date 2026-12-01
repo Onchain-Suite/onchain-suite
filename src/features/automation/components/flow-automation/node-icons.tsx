@@ -84,6 +84,7 @@ const LIBRARY_ICONS: Record<string, typeof BoltIcon> = {
   tag_added: TagIcon,
   campaign_completed: MegaphoneIcon,
   health_threshold: ChartBarIcon,
+  field_changed: ArrowTrendingUpIcon,
   defi_health_factor: HeartIcon,
   send_email: EnvelopeIcon,
   email: EnvelopeIcon,

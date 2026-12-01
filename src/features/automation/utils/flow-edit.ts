@@ -5,7 +5,7 @@ import type {
   FlowTree,
   Slot,
 } from "./flow-tree";
-import { pathNodeIds } from "./flow-tree";
+import { forkHandles, isTimeoutEdge, pathNodeIds } from "./flow-tree";
 
 /**
  * Changing the automation graph at the places the canvas offers: insert a
@@ -62,7 +62,7 @@ export function insertStep<N extends FlowNodeLike, E extends FlowEdgeLike>(
     withNode,
     node.id,
     slots,
-    node.type === "branch" ? ["yes", "no"] : [null],
+    forkHandles(node) ?? [null],
     makeEdge
   );
 }
@@ -121,8 +121,9 @@ export function branchContents(
 }
 
 /**
- * Removes a step and closes the gap. A branch goes with everything inside its
- * paths, and what came before it then leads to where the paths met.
+ * Removes a step and closes the gap. A fork (an If / else, a wait-until-event)
+ * goes with everything inside its paths, and what came before it then leads
+ * to where the paths met.
  */
 export function removeStep<N extends FlowNodeLike, E extends FlowEdgeLike>(
   g: Graph<N, E>,
@@ -131,7 +132,7 @@ export function removeStep<N extends FlowNodeLike, E extends FlowEdgeLike>(
 ): Graph<N, E> {
   const node = g.nodes.find((n) => n.id === id);
   if (!node) return g;
-  if (node.type !== "branch") {
+  if (!forkHandles(node)) {
     const d = detach(g, id);
     return { nodes: d.nodes.filter((n) => n.id !== id), edges: d.edges };
   }
@@ -153,7 +154,7 @@ export function moveStep<N extends FlowNodeLike, E extends FlowEdgeLike>(
   makeEdge: MakeEdge<E>
 ): Graph<N, E> {
   const node = g.nodes.find((n) => n.id === id);
-  if (!node || node.type === "branch") return g;
+  if (!node || forkHandles(node)) return g;
   if (slots.some((s) => s.source === id || s.target === id)) return g;
   const d = detach(g, id);
   // Detaching re-pointed edges in place, so a slot's edge id still names the
@@ -210,4 +211,81 @@ export function nudgeStep<N extends FlowNodeLike, E extends FlowEdgeLike>(
       ? path.steps[index - 1].slots
       : (path.steps[index + 2]?.slots ?? path.tails);
   return moveStep(g, id, slots, makeEdge);
+}
+
+/** A fork's paths by handle, wherever it sits: the shared flow or a lane. */
+export function forkPaths(
+  tree: FlowTree,
+  id: string
+): Partial<Record<string, FlowPath>> | null {
+  const search = (path: FlowPath): Partial<Record<string, FlowPath>> | null => {
+    for (const s of path.steps) {
+      if (s.item.kind !== "branch") continue;
+      if (s.item.id === id) {
+        return Object.fromEntries(s.item.paths.map((p) => [p.handle, p.path]));
+      }
+      for (const p of s.item.paths) {
+        const found = search(p.path);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+  for (const lane of tree.lanes) {
+    const found = search(lane.path);
+    if (found) return found;
+  }
+  return search(tree.path);
+}
+
+/**
+ * Switches a wait between a fixed time and "until an event happens".
+ *
+ * Into until-event, the wait forks: the line it continued along becomes the
+ * "did it" path, and a "didn't happen in time" path is added beside it that
+ * leads to the same next step, so both paths start empty and join back up
+ * (as a new If / else does). Back to a fixed time is refused (null) while
+ * the timeout path still has steps on it: they would be cut off.
+ */
+export function setWaitMode<N extends FlowNodeLike, E extends FlowEdgeLike>(
+  g: Graph<N, E>,
+  id: string,
+  mode: "duration" | "until_event",
+  tree: FlowTree,
+  makeEdge: MakeEdge<E>,
+  patch: Record<string, unknown>
+): Graph<N, E> | null {
+  const node = g.nodes.find((n) => n.id === id);
+  if (!node) return g;
+  const data =
+    typeof node.data === "object" && node.data !== null ? node.data : {};
+  const nodes = g.nodes.map((n) =>
+    n.id === id ? { ...n, data: { ...data, ...patch } } : n
+  );
+  const wasFork = forkHandles(node) !== null;
+  const out = g.edges.filter((e) => e.source === id);
+
+  if (mode === "until_event") {
+    if (wasFork) return { nodes, edges: g.edges };
+    const [first] = out;
+    if (!first) return { nodes, edges: g.edges };
+    const edges = g.edges.map((e) =>
+      e.id === first.id ? { ...e, sourceHandle: "matched" } : e
+    );
+    edges.push(makeEdge(id, first.target, "timeout"));
+    return { nodes, edges };
+  }
+
+  if (!wasFork) return { nodes, edges: g.edges };
+  const timeoutPath = forkPaths(tree, id)?.timeout;
+  if (timeoutPath && timeoutPath.steps.length > 0) return null;
+  // The timeout edges go; whatever was matched carries on as the one line.
+  const edges = g.edges
+    .filter((e) => e.source !== id || !isTimeoutEdge(e))
+    .map((e) =>
+      e.source === id && e.sourceHandle === "matched"
+        ? { ...e, sourceHandle: undefined }
+        : e
+    );
+  return { nodes, edges };
 }

@@ -30,7 +30,11 @@ import {
   ListStepFields,
   TagStepFields,
 } from "./step-panel/audience-step-fields";
-import { BranchStepFields } from "./step-panel/branch-step-fields";
+import { BranchStepPanel } from "./step-panel/branch-step-panel";
+import {
+  DataTriggerFields,
+  hasDataTriggerPanel,
+} from "./step-panel/data-trigger-fields";
 import {
   type EmailSource,
   EmailStepFields,
@@ -46,6 +50,7 @@ import { SchemaFields } from "./step-panel/schema-fields";
 import { SplitStepFields } from "./step-panel/split-step-fields";
 import { WaitStepFields } from "./step-panel/wait-step-fields";
 import { audienceService } from "@/features/audience/audience.service";
+import type { WaitMode } from "@/features/automation/contracts/data-steps";
 import {
   emailTemplates as fallbackEmailTemplates,
   eventTypes,
@@ -91,9 +96,7 @@ import {
   summarizeIssues,
 } from "@/features/automation/utils/builder-issues";
 import {
-  type BranchRule,
   type BuilderSchemaField,
-  normalizeBranchRule,
   normalizeSchemaFields,
 } from "@/features/automation/utils/builder-schema";
 import {
@@ -103,6 +106,12 @@ import {
   pickText,
 } from "@/features/automation/utils/coerce";
 import { resolveContractCatalog } from "@/features/automation/utils/contracts";
+import { releaseBranchTargets } from "@/features/automation/utils/data-steps/branch-rules";
+import { issuesForNode } from "@/features/automation/utils/data-steps/step-issues";
+import {
+  waitOutlets,
+  writeWaitMode,
+} from "@/features/automation/utils/data-steps/wait-config";
 import {
   emailNodePatch,
   hasEmailPatch,
@@ -113,6 +122,7 @@ import {
   moveStep,
   nudgeStep,
   removeStep,
+  setWaitMode,
 } from "@/features/automation/utils/flow-edit";
 import {
   buildFlowTree,
@@ -420,7 +430,10 @@ const CreateAutomationContent = () => {
       // Backend nodes carry CANONICAL types (`swap_completed`, `add_tag`);
       // the canvas keys off renderer types. Convert on the way in so cards and
       // config panels behave exactly as they do for a freshly dragged step.
-      const nextNodes = fromWireNodes(pickArray(record?.nodes) as Node[]);
+      const nextNodes = releaseBranchTargets(
+        fromWireNodes(pickArray(record?.nodes) as Node[]),
+        pickArray(record?.edges) as Edge[]
+      );
       // Force every loaded edge to the "addable" renderer so the inline "+"
       // insert affordance shows on flows loaded from a template or the backend.
       const nextEdges = (pickArray(record?.edges) as Edge[]).map((edge) => ({
@@ -1481,80 +1494,6 @@ const CreateAutomationContent = () => {
     [selectedNodeData, updateSelectedNodeData]
   );
 
-  // Branch rules, normalized from either `branches` (builder key) or `rules`
-  // (legacy/runtime key) so a node loaded from any source stays editable.
-  const branchRules = useMemo<BranchRule[]>(() => {
-    const raw = Array.isArray(selectedNodeData.branches)
-      ? selectedNodeData.branches
-      : Array.isArray(selectedNodeData.rules)
-        ? selectedNodeData.rules
-        : [];
-    return raw.map(normalizeBranchRule);
-  }, [selectedNodeData.branches, selectedNodeData.rules]);
-
-  const branchDefaultTarget = pickText(
-    selectedNodeData.defaultTarget,
-    selectedNodeData.elseTarget,
-    selectedNodeData.fallbackTarget
-  );
-
-  // Nodes selectable as branch targets (everything except this node + blanks).
-  const branchTargetOptions = useMemo(
-    () =>
-      nodes
-        .filter(
-          (node) => node.id !== selectedNode && node.type !== "placeholder"
-        )
-        .map((node) => ({
-          value: node.id,
-          label:
-            asString(isJsonObject(node.data) ? node.data.label : "") ||
-            asString(node.type) ||
-            node.id,
-        })),
-    [nodes, selectedNode]
-  );
-
-  // Persist rules under both keys so the runtime (reads `rules`/`branches`) and
-  // the builder stay in sync - mirrors the tolerant wait/`seconds` fix.
-  const writeBranchRules = useCallback(
-    (next: BranchRule[]) => {
-      updateSelectedNodeData({ branches: next, rules: next });
-    },
-    [updateSelectedNodeData]
-  );
-
-  const addBranchRule = useCallback(() => {
-    writeBranchRules([
-      ...branchRules,
-      {
-        id: `rule-${Date.now().toString(36)}`,
-        field: "",
-        operator: "eq",
-        value: "",
-        target: "",
-      },
-    ]);
-  }, [branchRules, writeBranchRules]);
-
-  const updateBranchRule = useCallback(
-    (id: string, patch: Partial<BranchRule>) => {
-      writeBranchRules(
-        branchRules.map((rule) =>
-          rule.id === id ? { ...rule, ...patch } : rule
-        )
-      );
-    },
-    [branchRules, writeBranchRules]
-  );
-
-  const removeBranchRule = useCallback(
-    (id: string) => {
-      writeBranchRules(branchRules.filter((rule) => rule.id !== id));
-    },
-    [branchRules, writeBranchRules]
-  );
-
   useEffect(() => {
     if (isNew) return;
     const detail = automationDetailQuery.data;
@@ -2188,6 +2127,25 @@ const CreateAutomationContent = () => {
     setEdges(next.edges);
   };
 
+  /* A wait that waits for an event forks into "did it" / "didn't happen in
+     time"; back to a fixed time only once the second path is empty. */
+  const switchWaitMode = (id: string, mode: WaitMode) => {
+    const next = setWaitMode(
+      { nodes, edges },
+      id,
+      mode,
+      flowTree,
+      makeEdge,
+      writeWaitMode(mode)
+    );
+    if (!next) {
+      toast.error("Remove the steps on the Didn't happen in time path first.");
+      return;
+    }
+    setNodes(next.nodes);
+    setEdges(next.edges);
+  };
+
   /* Removing closes the gap; a branch takes its paths with it. */
   const removeNode = (id: string) => {
     const next = removeStep({ nodes, edges }, id, flowTree);
@@ -2733,6 +2691,14 @@ const CreateAutomationContent = () => {
                         eventDefinitionByValue={eventDefinitionByValue}
                       />
                     )}
+                    {hasDataTriggerPanel(selectedNodeSchemaType) && (
+                      <DataTriggerFields
+                        type={selectedNodeSchemaType}
+                        data={selectedNodeData}
+                        issues={issuesForNode(issues, selectedNode)}
+                        onChange={updateSelectedNodeData}
+                      />
+                    )}
                     {selectedTriggerResource === "list" && (
                       <PickField
                         label="List"
@@ -3023,21 +2989,20 @@ const CreateAutomationContent = () => {
                 {selectedIsWait && (
                   <WaitStepFields
                     data={selectedNodeData}
+                    issues={issuesForNode(issues, selectedNode)}
+                    outlets={waitOutlets(edges, selectedNode)}
                     onChange={updateSelectedNodeData}
+                    onMode={(mode) => switchWaitMode(selectedNode, mode)}
                   />
                 )}
 
                 {selectedIsBranch && (
-                  <BranchStepFields
-                    rules={branchRules}
-                    targets={branchTargetOptions}
-                    fallback={branchDefaultTarget}
-                    onAdd={addBranchRule}
-                    onUpdate={updateBranchRule}
-                    onRemove={removeBranchRule}
-                    onFallback={(next) =>
-                      updateSelectedNodeData({ defaultTarget: next })
-                    }
+                  <BranchStepPanel
+                    nodeData={selectedNodeData}
+                    nodes={nodes}
+                    selectedNode={selectedNode}
+                    issues={issuesForNode(issues, selectedNode)}
+                    onChange={updateSelectedNodeData}
                   />
                 )}
 
@@ -3055,6 +3020,7 @@ const CreateAutomationContent = () => {
                 {!selectedTriggerIsOnchain &&
                 !selectedIsDefiHealthTrigger &&
                 !selectedTriggerResource &&
+                !hasDataTriggerPanel(selectedNodeSchemaType) &&
                 selectedNodeSchemaType !== "split" &&
                 !selectedHasDedicatedPanel &&
                 (selectedNodeSchemaQuery.isFetching ||

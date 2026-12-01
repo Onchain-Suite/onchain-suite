@@ -19,6 +19,8 @@ export interface FlowEdgeLike {
   source: string;
   target: string;
   sourceHandle?: string | null;
+  /** The backend's own path name; `timeout` out of a wait-until-event. */
+  label?: unknown;
 }
 
 /**
@@ -33,7 +35,9 @@ export interface Slot {
   edgeId: string | null;
 }
 
-export type BranchHandle = "yes" | "no";
+/** A fork's paths: an If / else's Yes and No, or a wait-until-event's
+ *  "did it" (matched) and "didn't happen in time" (timeout). */
+export type BranchHandle = "yes" | "no" | "matched" | "timeout";
 
 export type FlowItem =
   | { kind: "step"; id: string }
@@ -81,28 +85,101 @@ export interface FlowTree {
 
 export const BRANCH_HANDLES: BranchHandle[] = ["yes", "no"];
 
+/** A wait-until-event's two outcomes, matched first. */
+export const WAIT_HANDLES: BranchHandle[] = ["matched", "timeout"];
+
 /** How many OR-joined triggers one automation may have (mirrors the 2.7 cap). */
 export const MAX_TRIGGERS = 3;
 
-const isBranch = (n: FlowNodeLike | undefined) => n?.type === "branch";
+/** A wait that parks until an event, with a timeout path of its own. */
+export const isUntilEventWait = (n: FlowNodeLike | undefined): boolean =>
+  n?.type === "wait" &&
+  typeof n.data === "object" &&
+  n.data !== null &&
+  (n.data as { mode?: unknown }).mode === "until_event";
 
-/** A branch edge's path. Unlabelled edges fill whichever path is still free. */
+/**
+ * The paths a step forks into, or null for a step with one way on. An If /
+ * else forks into Yes and No; a wait-until-event into "did it" and "didn't
+ * happen in time". Both are drawn the same way: side by side, joined back up.
+ */
+export const forkHandles = (
+  n: FlowNodeLike | undefined
+): BranchHandle[] | null => {
+  if (n?.type === "branch") return BRANCH_HANDLES;
+  if (isUntilEventWait(n)) return WAIT_HANDLES;
+  return null;
+};
+
+/**
+ * The backend reads a wait's timeout path off the edge's `label`
+ * (`timeout`, `timed_out` or `else`, any case); every other edge is matched.
+ */
+export const isTimeoutEdge = (e: FlowEdgeLike): boolean => {
+  if (e.sourceHandle === "timeout") return true;
+  const label = typeof e.label === "string" ? e.label.trim().toLowerCase() : "";
+  return label === "timeout" || label === "timed_out" || label === "else";
+};
+
+/** Which path an edge out of a fork belongs to, when it says. */
+const edgeHandle = (
+  e: FlowEdgeLike,
+  handles: BranchHandle[]
+): BranchHandle | null => {
+  if (handles === WAIT_HANDLES) {
+    if (isTimeoutEdge(e)) return "timeout";
+    return e.sourceHandle === "matched" ? "matched" : null;
+  }
+  return e.sourceHandle === "yes" || e.sourceHandle === "no"
+    ? e.sourceHandle
+    : null;
+};
+
+/** A fork's edge per path. Unlabelled edges fill whichever path is still
+ *  free; out of a wait, an unlabelled edge is always "matched", as the
+ *  runtime reads it. */
 function branchEdges(
-  edges: FlowEdgeLike[]
+  edges: FlowEdgeLike[],
+  handles: BranchHandle[]
 ): Partial<Record<BranchHandle, FlowEdgeLike>> {
   const out: Partial<Record<BranchHandle, FlowEdgeLike>> = {};
   const loose: FlowEdgeLike[] = [];
   for (const e of edges) {
-    if (
-      (e.sourceHandle === "yes" || e.sourceHandle === "no") &&
-      !out[e.sourceHandle]
-    ) {
-      out[e.sourceHandle] = e;
-    } else loose.push(e);
+    const handle = edgeHandle(e, handles);
+    if (handle && !out[handle]) out[handle] = e;
+    else if (!handle) loose.push(e);
   }
   for (const e of loose) {
-    const free = BRANCH_HANDLES.find((h) => !out[h]);
+    const free =
+      handles === WAIT_HANDLES
+        ? out.matched
+          ? undefined
+          : "matched"
+        : handles.find((h) => !out[h]);
     if (free) out[free] = e;
+  }
+  return out;
+}
+
+/**
+ * Where each of a fork's paths leads first: the node its edge points at, by
+ * handle. Read the same way the canvas reads them, so "the Yes path" in a
+ * panel is the Yes path on screen.
+ */
+export function forkTargets(
+  node: FlowNodeLike,
+  edges: readonly FlowEdgeLike[]
+): Partial<Record<BranchHandle, string>> {
+  const handles = forkHandles(node);
+  if (!handles) return {};
+  const picked = branchEdges(
+    edges.filter((e) => e.source === node.id),
+    handles
+  );
+  const out: Partial<Record<BranchHandle, string>> = {};
+  for (const h of handles) {
+    const target = picked[h]?.target;
+    if (target) out[h] = target;
   }
   return out;
 }
@@ -125,8 +202,9 @@ export function buildFlowTree(
   /** The edge a step continues along, for one handle (null: a plain step). */
   const edgeFrom = (id: string, handle: string | null) => {
     const list = out.get(id) ?? [];
-    if (!isBranch(byId.get(id))) return list[0] ?? null;
-    return branchEdges(list)[handle as BranchHandle] ?? null;
+    const handles = forkHandles(byId.get(id));
+    if (!handles) return list[0] ?? null;
+    return branchEdges(list, handles)[handle as BranchHandle] ?? null;
   };
 
   /* The main line from a step: itself, then whatever follows it, and past a
@@ -140,7 +218,7 @@ export function buildFlowTree(
     if (guard.has(id)) return [];
     const g = new Set(guard).add(id);
     let rest: string[];
-    if (isBranch(byId.get(id))) {
+    if (forkHandles(byId.get(id))) {
       const j = joinOf(id, g);
       rest = j ? spine(j, g) : [];
     } else {
@@ -153,7 +231,8 @@ export function buildFlowTree(
   };
   const joinOf = (id: string, guard: Set<string>): string | null => {
     if (joinMemo.has(id)) return joinMemo.get(id) ?? null;
-    const [a, b] = BRANCH_HANDLES.map((h) => edgeFrom(id, h)?.target ?? null);
+    const handles = forkHandles(byId.get(id)) ?? BRANCH_HANDLES;
+    const [a, b] = handles.map((h) => edgeFrom(id, h)?.target ?? null);
     let join: string | null = null;
     if (a && b) {
       const onB = new Set(spine(b, guard));
@@ -177,11 +256,12 @@ export function buildFlowTree(
       }
       placed.add(target);
       const node = byId.get(target);
-      if (isBranch(node)) {
+      const handles = forkHandles(node);
+      if (handles) {
         const join = joinOf(target, new Set());
         const inner = new Set(stop);
         if (join) inner.add(join);
-        const paths = BRANCH_HANDLES.map((handle) => {
+        const paths = handles.map((handle) => {
           const e = edgeFrom(target, handle);
           const first: Slot = {
             source: target,

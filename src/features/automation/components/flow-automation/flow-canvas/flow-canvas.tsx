@@ -10,6 +10,7 @@ import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 
 import "./flow-canvas.css";
 import {
+  type BranchHandle,
   canUnsplit,
   type FlowPath,
   type FlowTree,
@@ -127,6 +128,14 @@ function Card({
   );
 }
 
+/** What each fork path is called on the canvas. */
+const PATH_LABELS: Record<BranchHandle, string> = {
+  yes: "Yes",
+  no: "No",
+  matched: "Did it",
+  timeout: "Didn't happen in time",
+};
+
 /** Do a branch's paths meet again? If not, each simply ends. */
 const forkOpen = (paths: { path: FlowPath }[]) =>
   !paths.some((p) => p.path.tails.some((t) => t.target));
@@ -164,7 +173,7 @@ function Path({ path, ctx }: { path: FlowPath; ctx: Ctx }) {
                 {step.item.paths.map((p) => (
                   <div className="ab-col" key={p.handle}>
                     <span className={`ab-pathlbl ab-pathlbl--${p.handle}`}>
-                      {p.handle === "yes" ? "Yes" : "No"}
+                      {PATH_LABELS[p.handle]}
                     </span>
                     <Path path={p.path} ctx={ctx} />
                     <span className="ab-grow" aria-hidden="true" />

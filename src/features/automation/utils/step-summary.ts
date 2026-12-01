@@ -1,5 +1,9 @@
 import { isJsonObject } from "@/lib/utils";
 
+import { conditionBranchSummary } from "./data-steps/branch-rules";
+import { fieldTriggerSummary } from "./data-steps/field-trigger";
+import { waitUntilEventSummary } from "./data-steps/wait-config";
+
 /**
  * How a step reads on its card: what kind of step it is, and one line of what
  * it does with the settings it has ("Wait · 2 days", "Send email · Welcome").
@@ -63,6 +67,17 @@ export const stepType = (type: string | undefined, data: unknown): string => {
   );
 };
 
+/** A wait's length as prose ("2 days"), or "" when none is set. */
+const waitLength = (d: Record<string, unknown>): string => {
+  if (text(d.duration)) return text(d.duration);
+  const s = typeof d.seconds === "number" ? d.seconds : 0;
+  if (s <= 0) return "";
+  if (s % 86400 === 0) return `${s / 86400} day${s === 86400 ? "" : "s"}`;
+  if (s % 3600 === 0) return `${s / 3600} hour${s === 3600 ? "" : "s"}`;
+  if (s % 60 === 0) return `${s / 60} minute${s === 60 ? "" : "s"}`;
+  return `${s} seconds`;
+};
+
 /**
  * One line of what a step does, or "" when it has nothing set yet (the card
  * then shows what is missing instead).
@@ -81,17 +96,14 @@ export function stepSummary(type: string | undefined, data: unknown): string {
     case "telegram":
       return text(d.text) || text(d.body);
     case "wait": {
+      const length = waitLength(d);
       if (d.mode === "until_event" && text(d.waitFor)) {
-        return `Until ${text(d.waitFor).replace(/_/g, " ")}`;
+        return waitUntilEventSummary(text(d.waitFor), length);
       }
-      if (text(d.duration)) return text(d.duration);
-      const s = typeof d.seconds === "number" ? d.seconds : 0;
-      if (s <= 0) return "";
-      if (s % 86400 === 0) return `${s / 86400} day${s === 86400 ? "" : "s"}`;
-      if (s % 3600 === 0) return `${s / 3600} hour${s === 3600 ? "" : "s"}`;
-      if (s % 60 === 0) return `${s / 60} minute${s === 60 ? "" : "s"}`;
-      return `${s} seconds`;
+      return length;
     }
+    case "field_changed":
+      return fieldTriggerSummary(d);
     case "add_tag":
     case "remove_tag":
     case "tag": {
@@ -115,6 +127,8 @@ export function stepSummary(type: string | undefined, data: unknown): string {
         text(d.campaignName) || (text(d.campaignId) ? "Campaign selected" : "")
       );
     case "branch": {
+      const paths = conditionBranchSummary(d);
+      if (paths) return paths;
       const rules = Array.isArray(d.branches)
         ? d.branches
         : Array.isArray(d.rules)

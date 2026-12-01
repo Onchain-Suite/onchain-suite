@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { ContactFieldTagItems } from "./contact-field-tag-items";
 import { MERGE_TAGS } from "./merge-tags";
 
 /** Variable-tag inserter (dropdown of merge tags). */
@@ -48,6 +49,12 @@ export function VariableTagButton({
               </span>
             </button>
           ))}
+          <ContactFieldTagItems
+            onPick={(snippet) => {
+              onInsert(snippet);
+              setOpen(false);
+            }}
+          />
         </div>
       ) : null}
     </div>

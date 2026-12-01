@@ -1,3 +1,5 @@
+import { resolvePersonSampleTags } from "./person-tags";
+
 /**
  * Merge tags offered in inspect panels; resolved per-recipient at send time by
  * the backend render engine (docs/backend.md - `GET /email-builder/config`).
@@ -38,15 +40,19 @@ const TAG_RE = /\{\{\s*([a-z_]+)\s*\}\}/gi;
  * Replace `{{ token }}` merge tags with preview-only sample values, so the
  * canvas reads like a real send. `overrides` win over {@link SAMPLE_TAG_VALUES}
  * (used to feed the org's real name/address into `sender_name`/`postal_address`).
+ * Contact-field tags (`{{ person.points }}`) preview as `[points]`.
  */
 export function resolveSampleTags(
   text: string,
   overrides: Record<string, string> = {}
 ): string {
-  return text.replace(TAG_RE, (whole, token: string) => {
-    const key = token.toLowerCase();
-    const override = overrides[key]?.trim();
-    if (override) return override;
-    return SAMPLE_TAG_VALUES[key] ?? whole;
-  });
+  return resolvePersonSampleTags(text).replace(
+    TAG_RE,
+    (whole, token: string) => {
+      const key = token.toLowerCase();
+      const override = overrides[key]?.trim();
+      if (override) return override;
+      return SAMPLE_TAG_VALUES[key] ?? whole;
+    }
+  );
 }

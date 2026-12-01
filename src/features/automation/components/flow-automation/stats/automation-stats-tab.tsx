@@ -13,37 +13,36 @@ export function AutomationStatsTab({
   automationId,
   active,
   nodes,
+  flowSettings,
   lastTriggered,
 }: {
   automationId: string;
   /** True while the tab is showing for a saved automation. */
   active: boolean;
   nodes: Node[];
+  /** The graph's settings, for the goal card. */
+  flowSettings: Record<string, unknown>;
   lastTriggered?: string | null;
 }) {
   const {
-    statsEntries,
-    statsOptInEmails,
-    statsConversions,
-    statsCompletionRate,
-    statsConvRate,
+    statsOverview,
+    hasGoal,
+    goalLabel,
     chartData,
     pathRows,
     recentRows,
     messageRows,
     hasMessageCounts,
     isStatsLoading,
-  } = useAutomationStats({ automationId, active, nodes });
+  } = useAutomationStats({ automationId, active, nodes, flowSettings });
 
   return (
     <div className="scrollbar-sleek flex-1 overflow-y-auto bg-muted/10 p-4 sm:p-6">
       <div className="mx-auto max-w-[1600px] space-y-6">
         <StatsOverviewCards
-          statsEntries={statsEntries}
-          statsOptInEmails={statsOptInEmails}
-          statsCompletionRate={statsCompletionRate}
-          statsConvRate={statsConvRate}
-          statsConversions={statsConversions}
+          overview={statsOverview}
+          hasGoal={hasGoal}
+          goalLabel={goalLabel}
           lastTriggered={lastTriggered}
         />
 

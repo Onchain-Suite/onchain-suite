@@ -12,6 +12,11 @@ import {
   asString,
   pickArray,
 } from "@/features/automation/utils/coerce";
+import { readGoal } from "@/features/automation/utils/conditions/goal-settings";
+import {
+  goalName,
+  readStatsOverview,
+} from "@/features/automation/utils/stats-overview";
 
 export type PathPerformanceRow = {
   path: string;
@@ -41,12 +46,15 @@ export function useAutomationStats({
   automationId,
   active,
   nodes,
+  flowSettings,
 }: {
   automationId: string;
   /** True while the Stats tab of a saved automation is showing. */
   active: boolean;
   /** The canvas steps, joined to their per-message counts. */
   nodes: Node[];
+  /** The graph's settings: whether the journey has a goal, and what it is. */
+  flowSettings: Record<string, unknown>;
 }) {
   const statsOverviewQuery = useQuery({
     queryKey: ["automations", automationId, "stats"],
@@ -122,35 +130,26 @@ export function useAutomationStats({
     refetchOnWindowFocus: false,
   });
 
-  const statsOverview =
-    statsOverviewQuery.data ??
-    statsPerformanceQuery.data ??
-    statsPreviewQuery.data ??
-    {};
-  const statsEntries = asNumber(
-    (statsOverview as Record<string, unknown>).entries
+  // `GET /stats` (or the older performance/preview fallbacks), typed once.
+  // The goal block and the split reports are absent on an older backend.
+  const statsOverview = useMemo(
+    () =>
+      readStatsOverview(
+        statsOverviewQuery.data ??
+          statsPerformanceQuery.data ??
+          statsPreviewQuery.data
+      ),
+    [
+      statsOverviewQuery.data,
+      statsPerformanceQuery.data,
+      statsPreviewQuery.data,
+    ]
   );
-  // Double-opt-in confirmation emails sent for this flow's source form(s):
-  // pending contacts that become entries once they confirm. Folded into the
-  // Entries card so this view matches the list row and header tile.
-  const statsOptInEmails = asNumber(
-    (statsOverview as Record<string, unknown>).optInEmailsSent
+  const goal = useMemo(() => readGoal(flowSettings), [flowSettings]);
+  const goalLabel = useMemo(
+    () => (goal ? goalName(goal.condition) : null),
+    [goal]
   );
-  const statsConversions = asNumber(
-    (statsOverview as Record<string, unknown>).conversions
-  );
-  // The "Completed" card showed CONVERSION rate, so a flow whose every
-  // enrolment finished still read 0% unless it also converted. They are
-  // different measures: an enrolment COMPLETES when it reaches the end of its
-  // flow, and CONVERTS when it hits the flow's configured goal event.
-  const statsCompletionRate = asNumber(
-    (statsOverview as Record<string, unknown>).completionRate
-  );
-  const statsConvRate =
-    asNumber((statsOverview as Record<string, unknown>).conversionRate) ||
-    (statsEntries > 0
-      ? Math.round((statsConversions / statsEntries) * 1000) / 10
-      : 0);
 
   const chartData = useMemo(() => {
     const list = pickArray((statsTimeSeriesQuery.data as unknown) ?? []);
@@ -288,11 +287,9 @@ export function useAutomationStats({
     ].some((query) => query.isLoading || query.isFetching);
 
   return {
-    statsEntries,
-    statsOptInEmails,
-    statsConversions,
-    statsCompletionRate,
-    statsConvRate,
+    statsOverview,
+    hasGoal: goal !== null,
+    goalLabel,
     chartData,
     pathRows,
     recentRows,

@@ -4392,6 +4392,7 @@ const CreateAutomationContent = () => {
                   value={flowSettings}
                   onChange={setFlowSettings}
                   triggerEventType={triggerEventType}
+                  issues={issues}
                 />
                 {/* Mobile: a trigger on the canvas that opens Flow settings as a
                     bottom sheet, since the static column is hidden on phones. */}
@@ -4416,6 +4417,7 @@ const CreateAutomationContent = () => {
                       value={flowSettings}
                       onChange={setFlowSettings}
                       triggerEventType={triggerEventType}
+                      issues={issues}
                       className="w-full px-4 pb-6"
                     />
                   </SheetContent>
@@ -4428,6 +4430,7 @@ const CreateAutomationContent = () => {
             automationId={automationId}
             active={!isNew && activeTab === "stats"}
             nodes={nodes}
+            flowSettings={flowSettings}
             lastTriggered={automationData.lastTriggered}
           />
         )}

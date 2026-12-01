@@ -85,6 +85,7 @@ import { SuppressedTab } from "../components/suppressed-tab";
 import { TablePager } from "../components/table-pager";
 import { useContactFields } from "../hooks/use-contact-fields";
 import { type ContactRow, toContactRow } from "../utils/contact-row";
+import { isRuleSegment } from "../utils/segment-rules";
 import { EnrichmentControl } from "@/features/intelligence/components/enrichment-control";
 import { intelligenceService } from "@/features/intelligence/intelligence.service";
 import { SectionEmpty } from "@/shared/components/common/section-empty";
@@ -416,6 +417,11 @@ export function AudiencePages() {
   const segments = useMemo(
     () => (segmentsQuery.data ?? []).filter((s) => !isSuppressionSegment(s)),
     [segmentsQuery.data]
+  );
+
+  const handPickedSegments = useMemo(
+    () => segments.filter((s) => !isRuleSegment(s)),
+    [segments]
   );
 
   // Tag ids that back a list. A list is a tag-backed segment
@@ -1061,6 +1067,10 @@ export function AudiencePages() {
                     setListName("");
                   }}
                   onCreate={(name) => createListMutation.mutate({ name })}
+                  onRuleListCreated={() => {
+                    setCreatingList(false);
+                    setListName("");
+                  }}
                 />
               ) : null}
 
@@ -1116,7 +1126,9 @@ export function AudiencePages() {
           slideTagMutation.mutateAsync({ profileId, tags })
         }
         onCompose={sendTestFromSlide}
-        segments={segments}
+        // A rule list picks its own members; offering it here would only
+        // end in SEGMENT_IS_RULE_BASED.
+        segments={handPickedSegments}
         addingToSegment={addToSegmentMutation.isPending}
         onAddToSegment={(segmentId, profileId) =>
           addToSegmentMutation.mutate({ segmentId, profileId })

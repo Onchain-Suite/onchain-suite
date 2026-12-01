@@ -21,6 +21,8 @@ import { isJsonObject } from "@/lib/utils";
 
 import type { AudienceSegment } from "../../audience.service";
 import { formatRelativeTime } from "../../utils";
+import { isRuleSegment } from "../../utils/segment-rules";
+import { ListKindBadge } from "./list-kind-badge";
 
 /**
  * Read a list's display metadata (`source`/`reachableVia`), falling back to
@@ -31,8 +33,9 @@ function listMeta(seg: AudienceSegment): {
   reachable: string[];
 } {
   const sourceObj = isJsonObject(seg.source) ? seg.source : null;
-  const source =
-    typeof seg.source === "string" && seg.source.trim().length > 0
+  const source = isRuleSegment(seg)
+    ? "Matches rules"
+    : typeof seg.source === "string" && seg.source.trim().length > 0
       ? seg.source
       : sourceObj && typeof sourceObj.label === "string"
         ? sourceObj.label
@@ -88,6 +91,7 @@ export function ListsTable({
               >
                 <td className="px-5 py-4 font-medium text-foreground">
                   {seg.name}
+                  <ListKindBadge segment={seg} />
                 </td>
                 <td className="px-4 py-4 text-muted-foreground">
                   {meta.source}

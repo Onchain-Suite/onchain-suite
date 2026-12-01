@@ -4,6 +4,7 @@ import type { Editor } from "@tiptap/react";
 
 import { MERGE_TAGS } from "../../data/merge-tags";
 import { insertTag } from "../../editor/extensions";
+import { ContactFieldTags } from "./contact-field-tags";
 
 const BODY_TAGS = MERGE_TAGS.filter((t) => t.group !== "Compliance");
 
@@ -31,6 +32,7 @@ export function TextPanel({ editor }: { editor: Editor }) {
           </button>
         ))}
       </div>
+      <ContactFieldTags editor={editor} />
       <p className="eed-hint">
         Tags fill in per person when the email sends. Preview shows them with
         sample values.

@@ -21,7 +21,15 @@ import type {
   AudienceSegmentMember,
 } from "../audience.service";
 import { audienceService } from "../audience.service";
+import {
+  isRuleBasedRefusal,
+  readSegmentRulesError,
+  segmentRulesErrorMessage,
+  segmentRulesOf,
+} from "../utils/segment-rules";
 import { AudienceAddContacts } from "./audience-add-contacts";
+import { ListKindBadge } from "./lists/list-kind-badge";
+import { SegmentRulesPanel } from "./lists/segment-rules-panel";
 import {
   type DetailMember,
   MemberTable,
@@ -49,6 +57,9 @@ export function AudienceListDetail({
   const [adding, setAdding] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  // Rules saved from this page win over the row the page was opened with,
+  // until the refetched list catches up.
+  const [savedCriteria, setSavedCriteria] = useState<unknown>(undefined);
 
   const detailQuery = useQuery({
     queryKey: ["audience", "segment-members", segment.id, page],
@@ -78,8 +89,16 @@ export function AudienceListDetail({
       // Refresh this list's members and every list/segment count in the UI.
       queryClient.invalidateQueries({ queryKey: ["audience"] });
     },
-    onError: () =>
-      toast.error("We couldn't remove the contact. Please try again."),
+    onError: (e) => {
+      // The list gained rules since this page loaded (another tab, a
+      // teammate): say why, and refresh so the remove buttons go away.
+      if (isRuleBasedRefusal(e)) {
+        toast.error(segmentRulesErrorMessage(readSegmentRulesError(e)));
+        queryClient.invalidateQueries({ queryKey: ["audience"] });
+        return;
+      }
+      toast.error("We couldn't remove the contact. Please try again.");
+    },
     onSettled: () => setRemovingId(null),
   });
 
@@ -88,6 +107,13 @@ export function AudienceListDetail({
     const list = (raw?.data ?? raw?.items ?? []) as AudienceSegmentMember[];
     return list.map(toDetailMemberFromSegment);
   }, [detailQuery.data]);
+
+  const rules = segmentRulesOf({
+    criteria:
+      savedCriteria !== undefined
+        ? savedCriteria
+        : (detailQuery.data?.criteria ?? segment.criteria),
+  });
 
   const membersMeta = detailQuery.data?.members?.meta;
   const count =
@@ -114,6 +140,7 @@ export function AudienceListDetail({
           <div className="flex flex-wrap items-baseline gap-2">
             <h2 className="text-xl font-semibold tracking-tight text-foreground">
               {segment.name}
+              <ListKindBadge segment={{ criteria: rules ? { rules } : null }} />
             </h2>
             <span className="text-sm text-muted-foreground">
               List · {count.toLocaleString()} contact{count === 1 ? "" : "s"}
@@ -125,7 +152,7 @@ export function AudienceListDetail({
             ever seeing who they are.
           </p>
         </div>
-        {!adding ? (
+        {!adding && !rules ? (
           <Button
             size="sm"
             className="shrink-0 rounded-lg"
@@ -137,7 +164,16 @@ export function AudienceListDetail({
         ) : null}
       </div>
 
-      {adding ? (
+      {rules ? (
+        <SegmentRulesPanel
+          segmentId={segment.id}
+          segmentName={segment.name}
+          rules={rules}
+          onSaved={(result) => setSavedCriteria(result.criteria)}
+        />
+      ) : null}
+
+      {adding && !rules ? (
         <AudienceAddContacts
           segmentId={segment.id}
           onClose={() => setAdding(false)}
@@ -164,9 +200,16 @@ export function AudienceListDetail({
         </div>
       ) : members.length > 0 ? (
         <>
+          {rules ? (
+            <p className="text-sm text-muted-foreground">
+              This list picks its own contacts from its rules, so they
+              can&apos;t be added or removed by hand. To change who is in it,
+              edit the rules or the contacts&apos; data.
+            </p>
+          ) : null}
           <MemberTable
             members={members}
-            onRemove={(m) => removeMutation.mutate(m)}
+            onRemove={rules ? undefined : (m) => removeMutation.mutate(m)}
             removingId={removingId}
           />
           {totalPages > 1 ? (
@@ -208,7 +251,9 @@ export function AudienceListDetail({
             No members yet
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Contacts will appear here as they join.
+            {rules
+              ? "Contacts appear here as soon as they match the rules."
+              : "Contacts will appear here as they join."}
           </p>
         </div>
       )}

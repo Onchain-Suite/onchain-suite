@@ -2,7 +2,6 @@
 
 import { BoltIcon, ChartBarIcon } from "@heroicons/react/24/outline";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
 import { useParams } from "next/navigation";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -37,6 +36,7 @@ import { LibraryIcon } from "./node-icons";
 import { OnchainTriggerFields } from "./onchain-trigger-fields";
 import { type PropertySelectOption } from "./property-select";
 import { MessagesInFlow } from "./stats/messages-in-flow";
+import { StatsOverviewCards } from "./stats/stats-overview-cards";
 import {
   ListStepFields,
   TagStepFields,
@@ -98,14 +98,9 @@ import {
 import {
   type BuilderIssue,
   buildLocalIssues,
-  isBuilderInvalidError,
   mergeIssues,
   type NodeSetupIssue,
   nodeSetupIssue,
-  parseBuilderErrorIssues,
-  parseValidationIssues,
-  parseWatchesSkipped,
-  parseWatchState,
   summarizeIssues,
 } from "@/features/automation/utils/builder-issues";
 import {
@@ -120,6 +115,7 @@ import {
   pickArray,
   pickText,
 } from "@/features/automation/utils/coerce";
+import { readGoal } from "@/features/automation/utils/conditions/goal-settings";
 import { resolveContractCatalog } from "@/features/automation/utils/contracts";
 import {
   emailNodePatch,
@@ -140,6 +136,14 @@ import {
 } from "@/features/automation/utils/flow-tree";
 import { buildMessageRows } from "@/features/automation/utils/message-stats";
 import { canRunLendingHealthFactorNow } from "@/features/automation/utils/run-now";
+import {
+  isBuilderInvalidError,
+  parseBuilderErrorIssues,
+  parseValidationIssues,
+  parseWatchesSkipped,
+  parseWatchState,
+} from "@/features/automation/utils/server-issues";
+import { readStatsOverview } from "@/features/automation/utils/stats-overview";
 import { stepKindLabel } from "@/features/automation/utils/step-summary";
 import { campaignsService } from "@/features/campaigns/campaigns.service";
 import { useFormsList } from "@/features/forms/hooks/use-forms";
@@ -1142,29 +1146,23 @@ const CreateAutomationContent = () => {
     refetchOnWindowFocus: false,
   });
 
-  const statsOverview =
-    statsOverviewQuery.data ??
-    statsPerformanceQuery.data ??
-    statsPreviewQuery.data ??
-    {};
-  const statsEntries = asNumber(
-    (statsOverview as Record<string, unknown>).entries
+  const statsOverview = useMemo(
+    () =>
+      readStatsOverview(
+        statsOverviewQuery.data ??
+          statsPerformanceQuery.data ??
+          statsPreviewQuery.data
+      ),
+    [
+      statsOverviewQuery.data,
+      statsPerformanceQuery.data,
+      statsPreviewQuery.data,
+    ]
   );
-  const statsConversions = asNumber(
-    (statsOverview as Record<string, unknown>).conversions
+  const hasGoal = useMemo(
+    () => readGoal(flowSettings) !== null,
+    [flowSettings]
   );
-  // The "Completed" card showed CONVERSION rate, so a flow whose every
-  // enrolment finished still read 0% unless it also converted. They are
-  // different measures: an enrolment COMPLETES when it reaches the end of its
-  // flow, and CONVERTS when it hits the flow's configured goal event.
-  const statsCompletionRate = asNumber(
-    (statsOverview as Record<string, unknown>).completionRate
-  );
-  const statsConvRate =
-    asNumber((statsOverview as Record<string, unknown>).conversionRate) ||
-    (statsEntries > 0
-      ? Math.round((statsConversions / statsEntries) * 1000) / 10
-      : 0);
 
   const chartData = useMemo(() => {
     const list = pickArray((statsTimeSeriesQuery.data as unknown) ?? []);
@@ -3365,6 +3363,7 @@ const CreateAutomationContent = () => {
                 onChange={setFlowSettings}
                 triggerEventType={triggerEventType}
                 automationId={isNew ? undefined : automationId}
+                issues={issues}
               />
             )}
           </aside>
@@ -3373,57 +3372,11 @@ const CreateAutomationContent = () => {
         /* Stats Tab Content */
         <div className="scrollbar-sleek flex-1 overflow-y-auto bg-muted/10 p-4 sm:p-6">
           <div className="mx-auto max-w-[1600px] space-y-6">
-            {/* Overview Cards - reference layout: label over a big number,
-                  no icon badge or delta chip. */}
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-              {[
-                {
-                  label: "Entries · 30d",
-                  value: statsEntries.toLocaleString(),
-                },
-                {
-                  label: "Completed",
-                  value: `${statsCompletionRate}%`,
-                },
-                {
-                  label: "Conversion rate",
-                  value: `${statsConvRate}%`,
-                },
-                {
-                  label: "On-chain conversions",
-                  value: statsConversions.toLocaleString(),
-                },
-                {
-                  label: "Last triggered",
-                  value: automationData.lastTriggered
-                    ? formatRelativeTime(automationData.lastTriggered)
-                    : "-",
-                },
-              ].map((stat, i) => (
-                <motion.div
-                  key={stat.label}
-                  variants={{
-                    initial: { opacity: 0, y: 20 },
-                    animate: {
-                      opacity: 1,
-                      y: 0,
-                      transition: { duration: 0.4, ease: "easeOut" },
-                    },
-                  }}
-                  initial="initial"
-                  animate="animate"
-                  transition={{ delay: i * 0.1 }}
-                  className="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5"
-                >
-                  <span className="text-sm text-muted-foreground">
-                    {stat.label}
-                  </span>
-                  <div className="mt-1.5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                    {stat.value}
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+            <StatsOverviewCards
+              overview={statsOverview}
+              hasGoal={hasGoal || statsOverview.goalConversions > 0}
+              lastTriggered={automationData.lastTriggered}
+            />
 
             {/* Charts Row */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

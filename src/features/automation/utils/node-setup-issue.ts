@@ -5,6 +5,7 @@ import type { IssueGraphNode } from "./builder-issues";
 import { branchSetupIssue } from "./data-steps/branch-rules";
 import { fieldTriggerSetupIssue } from "./data-steps/field-trigger";
 import { waitSetupIssue } from "./data-steps/wait-config";
+import { resolveTriggerType } from "./trigger-type";
 
 export { parseDurationToSeconds } from "./wait-duration";
 
@@ -93,8 +94,12 @@ export const nodeSetupIssue = (
 ): NodeSetupIssue | null => {
   const data = isJsonObject(node.data) ? node.data : {};
   const type = asText(node.type);
-  const triggerType =
-    asText(node.triggerType) || asText(data.triggerType) || type;
+  // A template-built trigger is the generic "trigger" card with its real type
+  // in its data; reading only the card key took it for an on-chain trigger.
+  const triggerType = resolveTriggerType(
+    asText(node.triggerType) || asText(data.triggerType) || type,
+    data
+  );
 
   if (node.isTrigger) {
     // The DeFi Health Factor trigger is on-chain but is configured by a lending

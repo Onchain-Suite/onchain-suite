@@ -1,4 +1,6 @@
 import type { AudienceProfile } from "../audience.service";
+import type { ContactFieldValues } from "../contracts/contact-fields";
+import { readFieldValues } from "./contact-fields";
 import {
   deriveDisplayName,
   extractChain,
@@ -21,7 +23,7 @@ export interface ContactRow {
   hasNamedIdentity: boolean;
   walletFull: string;
   walletShort: string;
-  /** Chain label to badge — only set when the contact has a wallet. */
+  /** Chain label to badge: only set when the contact has a wallet. */
   chain?: string;
   email?: string; // real (non-synthetic) email only
   verified: boolean;
@@ -31,6 +33,8 @@ export interface ContactRow {
   reach: { email: boolean; push: boolean; x: boolean };
   /** Captured social handles (X/Telegram/Discord/Farcaster), for row glyphs. */
   socials: SocialHandles;
+  /** Org-defined field values (`include=fields`), defaults applied. */
+  fields: ContactFieldValues;
 }
 
 export const toContactRow = (p: AudienceProfile): ContactRow => {
@@ -82,5 +86,6 @@ export const toContactRow = (p: AudienceProfile): ContactRow => {
       x: channels ? Boolean(channels.x) : Boolean(socials.twitter),
     },
     socials,
+    fields: readFieldValues(p.fields),
   };
 };

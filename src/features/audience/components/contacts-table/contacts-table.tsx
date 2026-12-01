@@ -16,9 +16,11 @@ import {
 import { cn } from "@/lib/utils";
 
 import type { WalletOnchainSummaryMap } from "../../audience.service";
+import type { ContactFieldDefinition } from "../../contracts/contact-fields";
 import { formatUsd } from "../../utils";
 import type { ContactRow } from "../../utils/contact-row";
 import { ChannelIcons } from "../channel-icons";
+import { ContactFieldValueText } from "../fields/contact-field-value";
 import {
   AppIconCluster,
   ChainIconCluster,
@@ -39,6 +41,9 @@ function ReachTile({ children }: { children: React.ReactNode }) {
 /**
  * The Contacts tab table: one page of contacts. Selection, sort and the
  * copied-wallet flash are owned by the page; this only renders them.
+ * `fieldColumns` are the org's contact fields marked "show in table",
+ * appended after the built-in columns. They are not sortable: the backend
+ * cannot sort by them yet, and sorting one page client-side would lie.
  */
 export function ContactsTable({
   rows,
@@ -50,6 +55,7 @@ export function ContactsTable({
   openContact,
   toggleOne,
   copyWallet,
+  fieldColumns,
 }: {
   rows: ContactRow[];
   selectedIds: string[];
@@ -60,6 +66,7 @@ export function ContactsTable({
   openContact: (id: string) => void;
   toggleOne: (id: string) => void;
   copyWallet: (row: ContactRow) => void;
+  fieldColumns: ContactFieldDefinition[];
 }) {
   return (
     <div className="overflow-x-auto">
@@ -80,7 +87,7 @@ export function ContactsTable({
                       ? "Sorted by lifetime value, lowest first. Clear sort"
                       : "Sort by lifetime value"
                 }
-                title="On-chain lifetime value — the wallet's total portfolio value in USD at its last enrichment. A dash means it has not been enriched yet. Click to sort."
+                title="On-chain lifetime value: the wallet's total portfolio value in USD at its last enrichment. A dash means it has not been enriched yet. Click to sort."
                 className={cn(
                   "ml-auto inline-flex items-center gap-1 transition-colors hover:text-foreground",
                   sortDir && "text-foreground"
@@ -102,7 +109,7 @@ export function ContactsTable({
             <th className="px-4 py-3 font-medium">
               <span
                 className="inline-flex cursor-help items-center gap-1"
-                title="The chains each wallet has on-chain activity on — the tracked contracts it holds plus its DeFi positions. A dash means no on-chain activity has been synced or enriched yet."
+                title="The chains each wallet has on-chain activity on: the tracked contracts it holds plus its DeFi positions. A dash means no on-chain activity has been synced or enriched yet."
               >
                 Chains
                 <InformationCircleIcon
@@ -114,7 +121,7 @@ export function ContactsTable({
             <th className="px-4 py-3 font-medium">
               <span
                 className="inline-flex cursor-help items-center gap-1"
-                title="The DeFi protocols each wallet holds positions in — e.g. Aave, Uniswap. A dash means no protocol positions have been enriched yet."
+                title="The DeFi protocols each wallet holds positions in: e.g. Aave, Uniswap. A dash means no protocol positions have been enriched yet."
               >
                 Apps
                 <InformationCircleIcon
@@ -126,7 +133,7 @@ export function ContactsTable({
             <th className="px-4 py-3 font-medium">
               <span
                 className="inline-flex cursor-help items-center gap-1"
-                title="The tokens each wallet holds, most valuable first — e.g. ETH, USDC. A dash means no token holdings have been enriched yet."
+                title="The tokens each wallet holds, most valuable first: e.g. ETH, USDC. A dash means no token holdings have been enriched yet."
               >
                 Tokens
                 <InformationCircleIcon
@@ -138,6 +145,19 @@ export function ContactsTable({
             <th className="px-4 py-3 text-right font-medium whitespace-nowrap">
               Last active
             </th>
+            {fieldColumns.map((f) => (
+              <th
+                key={f.id}
+                scope="col"
+                title={f.description ?? undefined}
+                className={cn(
+                  "px-4 py-3 font-medium whitespace-nowrap",
+                  f.type === "number" && "text-right"
+                )}
+              >
+                {f.label}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -321,6 +341,20 @@ export function ContactsTable({
                 <td className="px-4 py-3.5 text-right whitespace-nowrap text-muted-foreground">
                   {row.lastActive ?? "-"}
                 </td>
+                {fieldColumns.map((f) => (
+                  <td
+                    key={f.id}
+                    className={cn(
+                      "px-4 py-3.5 whitespace-nowrap",
+                      f.type === "number" && "text-right"
+                    )}
+                  >
+                    <ContactFieldValueText
+                      type={f.type}
+                      value={row.fields[f.key]}
+                    />
+                  </td>
+                ))}
               </tr>
             );
           })}

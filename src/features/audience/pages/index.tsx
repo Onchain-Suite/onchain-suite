@@ -74,6 +74,7 @@ import { EnrichSelectedControl } from "../components/enrich-selected-control";
 import { ImportContractsDialog } from "../components/import-contracts-dialog";
 import { SuppressedTab } from "../components/suppressed-tab";
 import { TablePager } from "../components/table-pager";
+import { useContactFields } from "../hooks/use-contact-fields";
 import { formatRelativeTime } from "../utils";
 import { type ContactRow, toContactRow } from "../utils/contact-row";
 import { EnrichmentControl } from "@/features/intelligence/components/enrichment-control";
@@ -208,7 +209,9 @@ export function AudiencePages() {
       const res = await audienceService.listProfiles({
         page: currentPage,
         limit: ITEMS_PER_PAGE,
-        include: "wallets,attributes,tags,lastAction",
+        // `fields` adds the org's contact field values (v2.5). An older backend
+        // ignores the unknown include token, so it is safe to always send.
+        include: "wallets,attributes,tags,lastAction,fields",
         ...(sortDir ? { sort: "portfolioValueUsd", direction: sortDir } : {}),
       });
       const obj = res as {
@@ -249,6 +252,13 @@ export function AudiencePages() {
     retry: false,
     refetchOnWindowFocus: false,
   });
+
+  // Field columns hide entirely when the backend has no contact fields (404).
+  const { fields: contactFields } = useContactFields();
+  const tableFieldColumns = useMemo(
+    () => contactFields.filter((f) => f.showInTable),
+    [contactFields]
+  );
 
   const rows = useMemo(
     () => (profilesQuery.data?.items ?? []).map(toContactRow),
@@ -1046,6 +1056,7 @@ export function AudiencePages() {
                   openContact={openContact}
                   toggleOne={toggleOne}
                   copyWallet={copyWallet}
+                  fieldColumns={tableFieldColumns}
                 />
               )}
 

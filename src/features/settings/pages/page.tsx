@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import BillingSettings from "../components/billing/billing";
+import { ContactFieldsManager } from "../components/contact-fields/contact-fields-manager";
 import IntegrationsSettings from "../components/integrations/integrations";
 import PrivacyIdentitySettings from "../components/privacy/privacy";
 import ProfileSettings from "../components/profile/profile";
@@ -12,6 +13,7 @@ import RewardsSettings from "../components/rewards/rewards";
 import { SettingsNav } from "../components/settings-nav";
 import { tabs } from "../utils";
 import CompanySettingsView from "./company-settings-view";
+import { useContactFields } from "@/features/audience/hooks/use-contact-fields";
 import { useMyOrgRole } from "@/shared/hooks/client/use-my-org-role";
 
 export default function SettingsPage() {
@@ -25,9 +27,18 @@ export default function SettingsPage() {
   // not-owner so the tab can't flash for members.
   const { role } = useMyOrgRole();
   const isOwner = role === "OWNER";
+  // Contact fields shows once the backend answers with the feature. A 404
+  // (older backend) keeps the tab hidden with no error; any other failed read
+  // still shows it, so the panel can offer a retry.
+  const contactFields = useContactFields();
+  const showFields = contactFields.supported || contactFields.query.isError;
   const visibleTabs = useMemo(
-    () => (isOwner ? tabs : tabs.filter((t) => t.id !== "billing")),
-    [isOwner]
+    () =>
+      tabs.filter(
+        (t) =>
+          (t.id !== "billing" || isOwner) && (t.id !== "fields" || showFields)
+      ),
+    [isOwner, showFields]
   );
 
   const tabIds = useMemo(
@@ -81,6 +92,7 @@ export default function SettingsPage() {
             {activeTab === "profile" && <ProfileSettings />}
             {activeTab === "account" && <CompanySettingsView />}
             {activeTab === "privacy" && <PrivacyIdentitySettings />}
+            {activeTab === "fields" && showFields && <ContactFieldsManager />}
             {activeTab === "billing" && isOwner && <BillingSettings />}
             {activeTab === "integrations" && <IntegrationsSettings />}
             {activeTab === "rewards" && <RewardsSettings />}

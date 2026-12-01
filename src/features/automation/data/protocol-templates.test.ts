@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  buildProtocolAutomation,
-  protocolTemplates,
-} from "./protocol-templates";
+import { buildProtocolAutomation } from "../utils/template-graph";
+import { protocolTemplates } from "./protocol-templates";
 
 /**
  * Applying a recipe used to create a draft that could never be published.

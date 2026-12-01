@@ -11,11 +11,11 @@ import { isJsonObject } from "@/lib/utils";
 
 import { automationService } from "../automation.service";
 import {
-  buildProtocolAutomation,
   type ProtocolTemplate,
   protocolTemplates,
   type TemplateStep,
 } from "../data/protocol-templates";
+import { buildProtocolAutomation } from "../utils/template-graph";
 
 /** Compact "connect → wait 1h → welcome email" summary from a template's steps. */
 function stepSummary(steps: TemplateStep[]): string {

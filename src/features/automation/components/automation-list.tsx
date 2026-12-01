@@ -23,7 +23,6 @@ import { AutomationTabs } from "./tabs";
 import { TemplatesList } from "./templates-list";
 import { Toast } from "./toast";
 import {
-  buildProtocolAutomation,
   type ProtocolTemplate,
   protocolTemplates,
 } from "@/features/automation/data/protocol-templates";
@@ -32,6 +31,7 @@ import {
   type Draft,
   type Template,
 } from "@/features/automation/types";
+import { buildProtocolAutomation } from "@/features/automation/utils/template-graph";
 import { PageHeader } from "@/shared/components/page/page-header";
 import {
   StatCardsSkeleton,

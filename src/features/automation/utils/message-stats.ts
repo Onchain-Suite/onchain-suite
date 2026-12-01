@@ -19,6 +19,15 @@ export interface MessageCounts {
   clicked: number;
   /** Human-first block; all null on an older backend. */
   human: HumanStats;
+  /** Human clicks (v2.5 `clicks`); null on an older backend. */
+  clicks: number | null;
+  /**
+   * Goal conversions credited to this message: the last message a contact
+   * got before reaching the goal. Null on an older backend.
+   */
+  goalConversions: number | null;
+  /** Why opens are unreliable, for the opens tooltip; null when not served. */
+  opensNote: string | null;
 }
 
 export interface MessageRow {
@@ -38,6 +47,21 @@ const SEND_TYPES = new Set([
 
 const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 const s = (v: unknown) => (typeof v === "string" ? v : "");
+const nOrNull = (v: unknown) =>
+  typeof v === "number" && Number.isFinite(v) ? v : null;
+
+/**
+ * The backend's opens note, minus any sentence written for API readers
+ * (one that names a response field such as `opens.humanEstimateLow`).
+ */
+export const readableOpensNote = (note: unknown): string | null => {
+  const text = s(note).trim();
+  if (!text) return null;
+  const kept = text
+    .split(/(?<=\.)\s+/)
+    .filter((sentence) => !/\b[a-z]+\.[a-z][A-Za-z]+/.test(sentence));
+  return kept.length > 0 ? kept.join(" ") : null;
+};
 
 /**
  * "Messages in this flow": the flow's send steps in order, each joined to its
@@ -61,6 +85,9 @@ export function buildMessageRows(
         opened: n(m.opened),
         clicked: n(m.clicked),
         human: readHumanStats(m),
+        clicks: nOrNull(m.clicks),
+        goalConversions: nOrNull(m.goalConversions),
+        opensNote: readableOpensNote(m.opensNote),
       });
     }
   }
@@ -86,3 +113,7 @@ export function buildMessageRows(
       };
     });
 }
+
+/** The opens note to show: the first one the backend sent, if any. */
+export const opensNoteOf = (rows: readonly MessageRow[]): string | null =>
+  rows.find((r) => r.counts?.opensNote)?.counts?.opensNote ?? null;

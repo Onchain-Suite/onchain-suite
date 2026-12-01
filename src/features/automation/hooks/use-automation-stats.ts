@@ -16,7 +16,11 @@ import {
   buildMessageRows,
   type MessageNodeLike,
 } from "@/features/automation/utils/message-stats";
-import { readStatsOverview } from "@/features/automation/utils/stats-overview";
+import { splitTitles } from "@/features/automation/utils/split-report";
+import {
+  goalName,
+  readStatsOverview,
+} from "@/features/automation/utils/stats-overview";
 
 export type PathPerformanceRow = {
   path: string;
@@ -35,6 +39,8 @@ export type RecentEntryRow = {
   revenue: number;
   path: string;
 };
+
+export type AutomationStats = ReturnType<typeof useAutomationStats>;
 
 /**
  * Everything the automation Stats tab reads: one query per stats endpoint,
@@ -134,9 +140,15 @@ export function useAutomationStats({
       statsPreviewQuery.data,
     ]
   );
-  const hasGoal = useMemo(
-    () => readGoal(flowSettings) !== null,
-    [flowSettings]
+  const splitTitleById = useMemo(
+    () => splitTitles(nodes, statsOverview.splits),
+    [nodes, statsOverview.splits]
+  );
+  const goal = useMemo(() => readGoal(flowSettings), [flowSettings]);
+  const hasGoal = goal !== null;
+  const goalLabel = useMemo(
+    () => (goal ? goalName(goal.condition) : null),
+    [goal]
   );
 
   const chartData = useMemo(() => {
@@ -226,6 +238,8 @@ export function useAutomationStats({
   return {
     statsOverview,
     hasGoal,
+    goalLabel,
+    splitTitleById,
     chartData,
     pathRows,
     recentRows,

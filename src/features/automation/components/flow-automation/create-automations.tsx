@@ -43,10 +43,7 @@ import {
 } from "./step-panel/panel-ui";
 import { ActionBox, PickField } from "./step-panel/pick-field";
 import { SchemaFields } from "./step-panel/schema-fields";
-import {
-  SplitStepFields,
-  type SplitVariant,
-} from "./step-panel/split-step-fields";
+import { SplitStepFields } from "./step-panel/split-step-fields";
 import { WaitStepFields } from "./step-panel/wait-step-fields";
 import { audienceService } from "@/features/audience/audience.service";
 import {
@@ -246,15 +243,6 @@ const ensureOption = (
   value && !options.some((o) => o.value === value)
     ? [{ value, label: label ?? value }, ...options]
     : options;
-
-/** A split step's variants as the panel edits them. */
-const splitVariants = (raw: unknown): SplitVariant[] =>
-  Array.isArray(raw)
-    ? raw.map((v) => {
-        const r = isJsonObject(v) ? v : {};
-        return { label: String(r.label ?? ""), weight: Number(r.weight) || 0 };
-      })
-    : [];
 
 /** The steps the "+" menu lists first. */
 const COMMON_STEP_TYPES = new Set([
@@ -1017,15 +1005,7 @@ const CreateAutomationContent = () => {
     },
   });
 
-  const {
-    statsOverview,
-    hasGoal,
-    chartData,
-    pathRows,
-    recentRows,
-    messageRows,
-    isStatsLoading,
-  } = useAutomationStats({
+  const automationStats = useAutomationStats({
     automationId,
     enabled: !isNew && activeTab === "stats",
     nodes,
@@ -3063,10 +3043,9 @@ const CreateAutomationContent = () => {
 
                 {selectedNodeSchemaType === "split" && (
                   <SplitStepFields
-                    variants={splitVariants(selectedNodeData.variants)}
-                    onChange={(variants) =>
-                      updateSelectedNodeData({ variants })
-                    }
+                    data={selectedNodeData}
+                    hasGoal={automationStats.hasGoal}
+                    onChange={updateSelectedNodeData}
                   />
                 )}
 
@@ -3153,14 +3132,8 @@ const CreateAutomationContent = () => {
         </div>
       ) : (
         <AutomationStatsTab
-          overview={statsOverview}
-          hasGoal={hasGoal}
+          stats={automationStats}
           lastTriggered={automationData.lastTriggered}
-          chartData={chartData}
-          pathRows={pathRows}
-          recentRows={recentRows}
-          messageRows={messageRows}
-          isLoading={isStatsLoading}
         />
       )}
     </div>

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { buildMessageRows } from "./message-stats";
+import {
+  buildMessageRows,
+  opensNoteOf,
+  readableOpensNote,
+} from "./message-stats";
 
 const nodes = [
   { id: "t", type: "trigger" },
@@ -56,5 +60,53 @@ describe("buildMessageRows", () => {
       humanClickRate: null,
       opens: null,
     });
+  });
+});
+
+describe("v2.5 per-message fields", () => {
+  it("reads clicks, goal conversions and a readable opens note", () => {
+    const [row] = buildMessageRows(
+      [{ id: "e1", type: "send_email", data: { subject: "Hi" } }],
+      {
+        messages: [
+          {
+            nodeId: "e1",
+            sent: 10,
+            clicks: 4,
+            goalConversions: 2,
+            opensReliable: false,
+            opensNote:
+              "Opens are unreliable: Apple Mail Privacy Protection and image proxies open mail automatically. Use clicks or goal conversions; opens.humanEstimateLow–High is the human range.",
+          },
+        ],
+      }
+    );
+    expect(row.counts).toMatchObject({
+      clicks: 4,
+      goalConversions: 2,
+      opensNote:
+        "Opens are unreliable: Apple Mail Privacy Protection and image proxies open mail automatically.",
+    });
+    expect(opensNoteOf([row])).toBe(row.counts?.opensNote);
+  });
+
+  it("is null on an older backend", () => {
+    const [row] = buildMessageRows([{ id: "e1", type: "send_email" }], {
+      messages: [{ nodeId: "e1", sent: 1 }],
+    });
+    expect(row.counts).toMatchObject({
+      clicks: null,
+      goalConversions: null,
+      opensNote: null,
+    });
+    expect(opensNoteOf([row])).toBeNull();
+  });
+});
+
+describe("readableOpensNote", () => {
+  it("drops sentences that name response fields", () => {
+    expect(readableOpensNote("See opens.humanEstimateLow.")).toBeNull();
+    expect(readableOpensNote("Plain. Words.")).toBe("Plain. Words.");
+    expect(readableOpensNote(undefined)).toBeNull();
   });
 });

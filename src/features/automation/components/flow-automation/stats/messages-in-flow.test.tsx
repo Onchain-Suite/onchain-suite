@@ -57,4 +57,24 @@ describe("MessagesInFlow", () => {
     expect(screen.getByText("2")).toBeInTheDocument();
     expect(screen.getByText("1")).toBeInTheDocument();
   });
+
+  it("adds goal conversions and keeps opens last", () => {
+    const rows = buildMessageRows(nodes, {
+      messages: [
+        { nodeId: "e1", sent: 5, clicked: 2, clicks: 2, goalConversions: 3 },
+      ],
+    });
+    render(<MessagesInFlow rows={rows} hasGoal />);
+    const headers = screen
+      .getAllByRole("columnheader")
+      .map((h) => h.textContent);
+    expect(headers).toEqual([
+      "Message",
+      "Sent",
+      "Clicked",
+      "Goal conversions",
+      "Opened / Viewed",
+    ]);
+    expect(screen.getByText("3")).toBeInTheDocument();
+  });
 });

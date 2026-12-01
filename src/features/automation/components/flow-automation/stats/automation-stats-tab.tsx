@@ -13,47 +13,36 @@ import {
 import { formatRelativeTime } from "@/lib/date";
 
 import { MessagesInFlow } from "./messages-in-flow";
+import { SplitReports } from "./split-reports";
 import { StatsOverviewCards } from "./stats-overview-cards";
-import type { AutomationStatsOverview } from "@/features/automation/contracts/stats";
-import type {
-  PathPerformanceRow,
-  RecentEntryRow,
-} from "@/features/automation/hooks/use-automation-stats";
-import type { MessageRow } from "@/features/automation/utils/message-stats";
-
-export interface StatsChartPoint {
-  date: string;
-  entries: number;
-  conversions: number;
-  revenue: number;
-}
+import type { AutomationStats } from "@/features/automation/hooks/use-automation-stats";
 
 /** The automation builder's Stats tab: headline cards, trend, entries, messages. */
 export function AutomationStatsTab({
-  overview,
-  hasGoal,
+  stats,
   lastTriggered,
-  chartData,
-  pathRows,
-  recentRows,
-  messageRows,
-  isLoading,
 }: {
-  overview: AutomationStatsOverview;
-  hasGoal: boolean;
+  stats: AutomationStats;
   lastTriggered?: string | null;
-  chartData: StatsChartPoint[];
-  pathRows: PathPerformanceRow[];
-  recentRows: RecentEntryRow[];
-  messageRows: MessageRow[];
-  isLoading: boolean;
 }) {
+  const {
+    statsOverview: overview,
+    hasGoal,
+    goalLabel,
+    splitTitleById: splitTitles,
+    chartData,
+    pathRows,
+    recentRows,
+    messageRows,
+    isStatsLoading: isLoading,
+  } = stats;
   return (
     <div className="scrollbar-sleek flex-1 overflow-y-auto bg-muted/10 p-4 sm:p-6">
       <div className="mx-auto max-w-[1600px] space-y-6">
         <StatsOverviewCards
           overview={overview}
           hasGoal={hasGoal || overview.goalConversions > 0}
+          goalLabel={goalLabel}
           lastTriggered={lastTriggered}
         />
 
@@ -249,7 +238,16 @@ export function AutomationStatsTab({
         </div>
 
         {/* Messages in this flow */}
-        <MessagesInFlow rows={messageRows} />
+        <MessagesInFlow
+          rows={messageRows}
+          hasGoal={hasGoal || overview.goalConversions > 0}
+        />
+
+        <SplitReports
+          reports={overview.splits}
+          titles={splitTitles}
+          hasGoal={hasGoal || overview.goalConversions > 0}
+        />
         {isLoading &&
         chartData.length === 0 &&
         pathRows.length === 0 &&

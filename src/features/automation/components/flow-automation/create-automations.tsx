@@ -30,7 +30,7 @@ import {
   ListStepFields,
   TagStepFields,
 } from "./step-panel/audience-step-fields";
-import { BranchStepFields } from "./step-panel/branch-step-fields";
+import { BranchStepPanel } from "./step-panel/branch-step-panel";
 import {
   type EmailSource,
   EmailStepFields,
@@ -91,9 +91,7 @@ import {
   summarizeIssues,
 } from "@/features/automation/utils/builder-issues";
 import {
-  type BranchRule,
   type BuilderSchemaField,
-  normalizeBranchRule,
   normalizeSchemaFields,
 } from "@/features/automation/utils/builder-schema";
 import {
@@ -1479,80 +1477,6 @@ const CreateAutomationContent = () => {
       });
     },
     [selectedNodeData, updateSelectedNodeData]
-  );
-
-  // Branch rules, normalized from either `branches` (builder key) or `rules`
-  // (legacy/runtime key) so a node loaded from any source stays editable.
-  const branchRules = useMemo<BranchRule[]>(() => {
-    const raw = Array.isArray(selectedNodeData.branches)
-      ? selectedNodeData.branches
-      : Array.isArray(selectedNodeData.rules)
-        ? selectedNodeData.rules
-        : [];
-    return raw.map(normalizeBranchRule);
-  }, [selectedNodeData.branches, selectedNodeData.rules]);
-
-  const branchDefaultTarget = pickText(
-    selectedNodeData.defaultTarget,
-    selectedNodeData.elseTarget,
-    selectedNodeData.fallbackTarget
-  );
-
-  // Nodes selectable as branch targets (everything except this node + blanks).
-  const branchTargetOptions = useMemo(
-    () =>
-      nodes
-        .filter(
-          (node) => node.id !== selectedNode && node.type !== "placeholder"
-        )
-        .map((node) => ({
-          value: node.id,
-          label:
-            asString(isJsonObject(node.data) ? node.data.label : "") ||
-            asString(node.type) ||
-            node.id,
-        })),
-    [nodes, selectedNode]
-  );
-
-  // Persist rules under both keys so the runtime (reads `rules`/`branches`) and
-  // the builder stay in sync - mirrors the tolerant wait/`seconds` fix.
-  const writeBranchRules = useCallback(
-    (next: BranchRule[]) => {
-      updateSelectedNodeData({ branches: next, rules: next });
-    },
-    [updateSelectedNodeData]
-  );
-
-  const addBranchRule = useCallback(() => {
-    writeBranchRules([
-      ...branchRules,
-      {
-        id: `rule-${Date.now().toString(36)}`,
-        field: "",
-        operator: "eq",
-        value: "",
-        target: "",
-      },
-    ]);
-  }, [branchRules, writeBranchRules]);
-
-  const updateBranchRule = useCallback(
-    (id: string, patch: Partial<BranchRule>) => {
-      writeBranchRules(
-        branchRules.map((rule) =>
-          rule.id === id ? { ...rule, ...patch } : rule
-        )
-      );
-    },
-    [branchRules, writeBranchRules]
-  );
-
-  const removeBranchRule = useCallback(
-    (id: string) => {
-      writeBranchRules(branchRules.filter((rule) => rule.id !== id));
-    },
-    [branchRules, writeBranchRules]
   );
 
   useEffect(() => {
@@ -3028,16 +2952,11 @@ const CreateAutomationContent = () => {
                 )}
 
                 {selectedIsBranch && (
-                  <BranchStepFields
-                    rules={branchRules}
-                    targets={branchTargetOptions}
-                    fallback={branchDefaultTarget}
-                    onAdd={addBranchRule}
-                    onUpdate={updateBranchRule}
-                    onRemove={removeBranchRule}
-                    onFallback={(next) =>
-                      updateSelectedNodeData({ defaultTarget: next })
-                    }
+                  <BranchStepPanel
+                    nodeData={selectedNodeData}
+                    nodes={nodes}
+                    selectedNode={selectedNode}
+                    onChange={updateSelectedNodeData}
                   />
                 )}
 

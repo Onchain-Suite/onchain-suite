@@ -332,7 +332,24 @@ export interface AudienceProfileHealth {
   score: number;
   trend: "up" | "down" | "stable" | string;
   updatedAt: string;
-  factors?: Array<{ key: string; value: number | string; weight: number }>;
+  factors?: AudienceHealthFactor[];
+}
+
+/**
+ * One signal behind the health score. The backend sends
+ * `{ key, label, points, max, detail }` (audience.service computeHealth);
+ * `value` / `weight` are the older shape this type used to assume, kept
+ * optional so an older payload still renders. Every field may be missing on a
+ * contact with no data, so nothing here is safe to print raw.
+ */
+export interface AudienceHealthFactor {
+  key: string;
+  label?: string;
+  points?: number;
+  max?: number;
+  detail?: string;
+  value?: number | string | null;
+  weight?: number;
 }
 
 export interface AudienceProfileChurn {

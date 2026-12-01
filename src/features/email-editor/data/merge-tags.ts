@@ -16,7 +16,12 @@ import { ONCHAIN_VARIABLE_SAMPLES } from "@/features/templates/onchain-variables
  * `there` as an unknown filter and the value stays blank.
  */
 
-export type MergeTagGroup = "Recipient" | "Campaign" | "Compliance";
+export type MergeTagGroup =
+  | "Recipient"
+  | "Campaign"
+  | "Compliance"
+  /** `person.<key>`: one of the workspace's contact fields (v2.5). */
+  | "Contact field";
 
 export interface EditorMergeTag {
   /** What goes inside the braces, e.g. `ens_or_wallet` or `campaign.name`. */
@@ -115,12 +120,42 @@ export const MERGE_TAGS: EditorMergeTag[] = [
   },
 ];
 
+/** Prefix of a contact-field tag: `{{ person.points }}`. */
+export const PERSON_TAG_PREFIX = "person.";
+
+/** A contact field key as the backend accepts it after `person.`. */
+const PERSON_KEY = /^[a-z][a-z0-9_]{0,63}$/;
+
+/**
+ * The tag for one contact field. The backend renders any `person.<key>`
+ * except `person.email` (its own `email` tag covers that), and a field a
+ * contact has no value for renders blank, so it always gets a default.
+ */
+export const personMergeTag = (
+  fieldKey: string,
+  label?: string
+): EditorMergeTag | undefined => {
+  if (!PERSON_KEY.test(fieldKey) || fieldKey === "email") return undefined;
+  return {
+    key: `${PERSON_TAG_PREFIX}${fieldKey}`,
+    label: label ?? `${PERSON_TAG_PREFIX}${fieldKey}`,
+    sample: `[${label ?? fieldKey}]`,
+    group: "Contact field",
+    fallback: "",
+  };
+};
+
 export const findMergeTag = (key: string): EditorMergeTag | undefined =>
-  MERGE_TAGS.find((t) => t.key === key);
+  MERGE_TAGS.find((t) => t.key === key) ??
+  (key.startsWith(PERSON_TAG_PREFIX)
+    ? personMergeTag(key.slice(PERSON_TAG_PREFIX.length))
+    : undefined);
 
 /** Recipient tags get a fallback, since we may not know the value. */
-export const needsFallback = (key: string): boolean =>
-  findMergeTag(key)?.group === "Recipient";
+export const needsFallback = (key: string): boolean => {
+  const group = findMergeTag(key)?.group;
+  return group === "Recipient" || group === "Contact field";
+};
 
 export const defaultFallback = (key: string): string =>
   findMergeTag(key)?.fallback ?? "";

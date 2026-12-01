@@ -24,7 +24,7 @@ export interface LeafRowOptions {
   catalog: ConditionCatalog;
   /** Kinds this editor offers; already narrowed to what the catalog supports. */
   kinds: readonly LeafKind[];
-  eventSince: "entry" | "any";
+  eventSince: "entry" | "any" | "days";
   allowNotHappened: boolean;
 }
 
@@ -47,7 +47,15 @@ export function ConditionLeafRow({
 
   const switchKind = (kind: LeafKind) => {
     if (kind === leaf.kind) return;
-    const fresh = kind === "event" ? emptyEventLeaf() : emptyFieldLeaf();
+    const fresh =
+      kind === "event"
+        ? {
+            ...emptyEventLeaf(),
+            ...(options.eventSince === "days"
+              ? { since: "days" as const }
+              : {}),
+          }
+        : emptyFieldLeaf();
     onChange({ ...fresh, id: leaf.id });
   };
 

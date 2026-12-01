@@ -4,14 +4,9 @@ import {
   ArrowDownTrayIcon,
   ArrowPathIcon,
   ArrowUpTrayIcon,
-  CheckIcon,
   ChevronDownIcon,
-  ClipboardDocumentIcon,
   ClipboardDocumentListIcon,
-  DevicePhoneMobileIcon,
-  EllipsisHorizontalIcon,
   EnvelopeIcon,
-  PencilSquareIcon,
   PlusIcon,
   TrashIcon,
   UserGroupIcon,
@@ -84,11 +79,13 @@ import { ContactSlideOver } from "../components/contact-slide-over";
 import { ContactsTable } from "../components/contacts-table/contacts-table";
 import { EnrichSelectedControl } from "../components/enrich-selected-control";
 import { ImportContractsDialog } from "../components/import-contracts-dialog";
+import { ListsTable } from "../components/lists/lists-table";
+import { NewListForm } from "../components/lists/new-list-form";
 import { SuppressedTab } from "../components/suppressed-tab";
 import { TablePager } from "../components/table-pager";
 import { useContactFields } from "../hooks/use-contact-fields";
-import { formatRelativeTime } from "../utils";
 import { type ContactRow, toContactRow } from "../utils/contact-row";
+import { isRuleSegment } from "../utils/segment-rules";
 import { EnrichmentControl } from "@/features/intelligence/components/enrichment-control";
 import { intelligenceService } from "@/features/intelligence/intelligence.service";
 import { SectionEmpty } from "@/shared/components/common/section-empty";
@@ -112,27 +109,6 @@ const isSuppressionSegment = (seg: AudienceSegment): boolean => {
   }
   return seg.name.trim().toLowerCase() === "suppressed emails";
 };
-
-/**
- * Read a list's display metadata (`source`/`reachableVia`), falling back to
- * sensible defaults. A list has no static/growing type: a list is just a list.
- */
-function listMeta(seg: AudienceSegment): {
-  source: string;
-  reachable: string[];
-} {
-  const sourceObj = isJsonObject(seg.source) ? seg.source : null;
-  const source =
-    typeof seg.source === "string" && seg.source.trim().length > 0
-      ? seg.source
-      : sourceObj && typeof sourceObj.label === "string"
-        ? sourceObj.label
-        : "Manual";
-  const reachable: string[] = Array.isArray(seg.reachableVia)
-    ? [...seg.reachableVia]
-    : ["email"];
-  return { source, reachable };
-}
 
 export function AudiencePages() {
   const queryClient = useQueryClient();
@@ -441,6 +417,11 @@ export function AudiencePages() {
   const segments = useMemo(
     () => (segmentsQuery.data ?? []).filter((s) => !isSuppressionSegment(s)),
     [segmentsQuery.data]
+  );
+
+  const handPickedSegments = useMemo(
+    () => segments.filter((s) => !isRuleSegment(s)),
+    [segments]
   );
 
   // Tag ids that back a list. A list is a tag-backed segment
@@ -1077,200 +1058,37 @@ export function AudiencePages() {
             <div className="space-y-4">
               {/* Inline New-list form - no modal. */}
               {creatingList ? (
-                <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-                  <p className="text-sm font-semibold text-foreground">
-                    New list
-                  </p>
-                  <div className="mt-3">
-                    <div className="space-y-1.5">
-                      <label
-                        htmlFor="new-list-name"
-                        className="text-sm font-medium text-foreground"
-                      >
-                        Name
-                      </label>
-                      <Input
-                        id="new-list-name"
-                        autoFocus
-                        value={listName}
-                        onChange={(e) => setListName(e.target.value)}
-                        placeholder="e.g. Newsletter subscribers"
-                        className="h-10 rounded-lg"
-                      />
-                    </div>
-                  </div>
-                  <div className="mt-4 flex justify-end gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={createListMutation.isPending}
-                      onClick={() => {
-                        setCreatingList(false);
-                        setListName("");
-                      }}
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      size="sm"
-                      disabled={createListMutation.isPending}
-                      onClick={() => {
-                        const name = listName.trim();
-                        if (name.length === 0) {
-                          toast.error("Name your list.");
-                          return;
-                        }
-                        createListMutation.mutate({ name });
-                      }}
-                    >
-                      {createListMutation.isPending
-                        ? "Creating…"
-                        : "Create list"}
-                    </Button>
-                  </div>
-                </div>
+                <NewListForm
+                  name={listName}
+                  onNameChange={setListName}
+                  pending={createListMutation.isPending}
+                  onCancel={() => {
+                    setCreatingList(false);
+                    setListName("");
+                  }}
+                  onCreate={(name) => createListMutation.mutate({ name })}
+                  onRuleListCreated={() => {
+                    setCreatingList(false);
+                    setListName("");
+                  }}
+                />
               ) : null}
 
               {segments.length === 0 && !creatingList ? (
                 <ListsEmpty onCreate={() => setCreatingList(true)} />
               ) : segments.length > 0 ? (
                 <>
-                  <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-                    <table className="w-full min-w-[720px] text-sm">
-                      <thead>
-                        <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                          <th className="px-5 py-3 font-medium">List</th>
-                          <th className="px-4 py-3 font-medium">Source</th>
-                          <th className="px-4 py-3 font-medium">
-                            Reachable via
-                          </th>
-                          <th className="px-4 py-3 text-right font-medium">
-                            Contacts
-                          </th>
-                          <th className="px-4 py-3 font-medium">Updated</th>
-                          <th className="w-8 py-3" aria-hidden="true" />
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {pagedSegments.map((seg) => {
-                          const meta = listMeta(seg);
-                          return (
-                            <tr
-                              key={seg.id}
-                              role="button"
-                              tabIndex={0}
-                              onClick={() => setSelectedList(seg)}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") setSelectedList(seg);
-                              }}
-                              className="cursor-pointer border-b border-border outline-none last:border-0 hover:bg-muted/40 focus-visible:bg-muted/40"
-                            >
-                              <td className="px-5 py-4 font-medium text-foreground">
-                                {seg.name}
-                              </td>
-                              <td className="px-4 py-4 text-muted-foreground">
-                                {meta.source}
-                              </td>
-                              <td className="px-4 py-4">
-                                <span className="flex items-center gap-1.5 text-muted-foreground">
-                                  {meta.reachable.includes("email") ? (
-                                    <EnvelopeIcon
-                                      className="size-4"
-                                      aria-hidden="true"
-                                    />
-                                  ) : null}
-                                  {meta.reachable.includes("push") ? (
-                                    <DevicePhoneMobileIcon
-                                      className="size-4"
-                                      aria-hidden="true"
-                                    />
-                                  ) : null}
-                                  {meta.reachable.length === 0 ? "-" : null}
-                                </span>
-                              </td>
-                              <td className="px-4 py-4 text-right tabular-nums text-foreground">
-                                {typeof seg.count === "number"
-                                  ? seg.count.toLocaleString()
-                                  : "-"}
-                              </td>
-                              <td className="px-4 py-4 whitespace-nowrap text-muted-foreground">
-                                {seg.updatedAt
-                                  ? formatRelativeTime(seg.updatedAt)
-                                  : "-"}
-                              </td>
-                              <td className="py-4 pr-3 text-right">
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <button
-                                      type="button"
-                                      onClick={(e) => e.stopPropagation()}
-                                      aria-label={`Actions for ${seg.name}`}
-                                      className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none"
-                                    >
-                                      <EllipsisHorizontalIcon
-                                        className="size-4"
-                                        aria-hidden="true"
-                                      />
-                                    </button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent
-                                    align="end"
-                                    onClick={(e) => e.stopPropagation()}
-                                  >
-                                    <DropdownMenuItem
-                                      onSelect={(e) => {
-                                        e.preventDefault();
-                                        copyListId(seg.id);
-                                      }}
-                                    >
-                                      {copiedId === seg.id ? (
-                                        <CheckIcon
-                                          className="size-4"
-                                          aria-hidden="true"
-                                        />
-                                      ) : (
-                                        <ClipboardDocumentIcon
-                                          className="size-4"
-                                          aria-hidden="true"
-                                        />
-                                      )}
-                                      Copy list ID
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onSelect={(e) => {
-                                        e.preventDefault();
-                                        setRenameListTarget(seg);
-                                        setRenameListValue(seg.name);
-                                      }}
-                                    >
-                                      <PencilSquareIcon
-                                        className="size-4"
-                                        aria-hidden="true"
-                                      />
-                                      Rename
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      variant="destructive"
-                                      onSelect={(e) => {
-                                        e.preventDefault();
-                                        setDeleteListTarget(seg);
-                                      }}
-                                    >
-                                      <TrashIcon
-                                        className="size-4"
-                                        aria-hidden="true"
-                                      />
-                                      Delete
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                  <ListsTable
+                    segments={pagedSegments}
+                    copiedId={copiedId}
+                    onOpen={setSelectedList}
+                    onCopyId={copyListId}
+                    onRename={(seg) => {
+                      setRenameListTarget(seg);
+                      setRenameListValue(seg.name);
+                    }}
+                    onDelete={setDeleteListTarget}
+                  />
                   <TablePager
                     page={listsPage}
                     pageSize={ITEMS_PER_PAGE}
@@ -1308,7 +1126,9 @@ export function AudiencePages() {
           slideTagMutation.mutateAsync({ profileId, tags })
         }
         onCompose={sendTestFromSlide}
-        segments={segments}
+        // A rule list picks its own members; offering it here would only
+        // end in SEGMENT_IS_RULE_BASED.
+        segments={handPickedSegments}
         addingToSegment={addToSegmentMutation.isPending}
         onAddToSegment={(segmentId, profileId) =>
           addToSegmentMutation.mutate({ segmentId, profileId })

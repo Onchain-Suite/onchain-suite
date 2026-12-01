@@ -50,9 +50,13 @@ export function EventLeafFields({
   leaf: EventLeafDraft;
   events: ConditionCatalog["events"];
   onChange: (next: EventLeafDraft) => void;
-  eventSince: "entry" | "any";
+  eventSince: "entry" | "any" | "days";
   allowNotHappened: boolean;
 }) {
+  // `days` always shows the day count; a stored "entry" is moved to it on
+  // the first edit so what is shown is what gets saved.
+  const showDays =
+    eventSince === "days" || (eventSince === "any" && leaf.since === "days");
   const eventOptions = useMemo<PropertySelectOption[]>(() => {
     if (!leaf.event || events.some((e) => e.value === leaf.event))
       return events;
@@ -101,8 +105,9 @@ export function EventLeafFields({
           ) : null}
         </div>
       ) : null}
-      {eventSince === "any" && leaf.since === "days" ? (
+      {showDays ? (
         <div className="cde-inline">
+          {eventSince === "days" ? <span>in the last</span> : null}
           <input
             type="number"
             min={1}
@@ -110,7 +115,9 @@ export function EventLeafFields({
             className="abp-input cde-days"
             aria-label="Number of days"
             value={leaf.sinceDays}
-            onChange={(e) => onChange({ ...leaf, sinceDays: e.target.value })}
+            onChange={(e) =>
+              onChange({ ...leaf, since: "days", sinceDays: e.target.value })
+            }
           />
           <span>days</span>
         </div>

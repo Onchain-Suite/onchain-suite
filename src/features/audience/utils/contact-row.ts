@@ -1,4 +1,6 @@
 import type { AudienceProfile } from "../audience.service";
+import type { ContactFieldValues } from "../contracts/contact-fields";
+import { readFieldValues } from "./contact-fields";
 import {
   deriveDisplayName,
   extractChain,
@@ -34,6 +36,8 @@ export interface ContactRow {
   socials: SocialHandles;
   /** Derived lifecycle stage (FE-first; see utils/lifecycle). */
   stage: LifecycleStage;
+  /** Org-defined field values (`include=fields`), defaults applied. */
+  fields: ContactFieldValues;
 }
 
 export const toContactRow = (p: AudienceProfile): ContactRow => {
@@ -86,5 +90,6 @@ export const toContactRow = (p: AudienceProfile): ContactRow => {
     },
     socials,
     stage: stageForProfile(p),
+    fields: readFieldValues(p.fields),
   };
 };

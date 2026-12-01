@@ -34,12 +34,14 @@ import {
   normalizeTags,
   readChannels,
 } from "../utils";
+import { readFieldValues } from "../utils/contact-fields";
 import { stageForProfile } from "../utils/lifecycle";
 import { ApplyTagsPopover } from "./apply-tags-popover";
 import { ContactConsentPanel } from "./consent/contact-consent-panel";
 import { ContactActivityPanel } from "./contact-activity-panel";
 import { ContactChannel, SOCIAL_CHANNELS } from "./contact-channel";
 import { ContactHealthPanel } from "./contact-health-panel";
+import { ContactFieldsPanel } from "./fields/contact-fields-panel";
 import {
   AppIconCluster,
   ChainIconCluster,
@@ -200,6 +202,12 @@ export function ContactSlideOver({
                   </p>
                 </div>
               </div>
+
+              <ContactFieldsPanel
+                key={profile.id}
+                profileId={profile.id}
+                initialValues={readFieldValues(profile.fields)}
+              />
 
               <ContactHealthPanel profileId={profile.id} open={open} />
 

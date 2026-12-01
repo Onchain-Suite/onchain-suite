@@ -8,6 +8,7 @@ import {
   UsersIcon,
 } from "@heroicons/react/24/outline";
 import {
+  DatabaseIcon,
   Download04Icon,
   MailValidation01Icon,
 } from "@hugeicons/core-free-icons";
@@ -41,6 +42,7 @@ export const modalSlideUp = {
 
 const SendingGlyph = hugeicon(MailValidation01Icon, "SendingGlyph");
 const ExportGlyph = hugeicon(Download04Icon, "ExportGlyph");
+const FieldsGlyph = hugeicon(DatabaseIcon, "FieldsGlyph");
 
 export const tabs = [
   { id: "profile", label: "Profile", icon: UserIcon },
@@ -49,6 +51,7 @@ export const tabs = [
   { id: "team", label: "Team & access", icon: UsersIcon },
   { id: "sending", label: "Sending approval", icon: SendingGlyph },
   { id: "exports", label: "Export requests", icon: ExportGlyph },
+  { id: "fields", label: "Contact fields", icon: FieldsGlyph },
   { id: "audit", label: "Audit log", icon: DocumentTextIcon },
   { id: "billing", label: "Billing", icon: CreditCardIcon },
   { id: "rewards", label: "Rewards", icon: GiftIcon },

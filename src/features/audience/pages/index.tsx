@@ -86,6 +86,7 @@ import { EnrichSelectedControl } from "../components/enrich-selected-control";
 import { ImportContractsDialog } from "../components/import-contracts-dialog";
 import { SuppressedTab } from "../components/suppressed-tab";
 import { TablePager } from "../components/table-pager";
+import { useContactFields } from "../hooks/use-contact-fields";
 import { formatRelativeTime } from "../utils";
 import { type ContactRow, toContactRow } from "../utils/contact-row";
 import { EnrichmentControl } from "@/features/intelligence/components/enrichment-control";
@@ -114,7 +115,7 @@ const isSuppressionSegment = (seg: AudienceSegment): boolean => {
 
 /**
  * Read a list's display metadata (`source`/`reachableVia`), falling back to
- * sensible defaults. A list has no static/growing type — a list is just a list.
+ * sensible defaults. A list has no static/growing type: a list is just a list.
  */
 function listMeta(seg: AudienceSegment): {
   source: string;
@@ -228,7 +229,9 @@ export function AudiencePages() {
       const res = await audienceService.listProfiles({
         page: currentPage,
         limit: ITEMS_PER_PAGE,
-        include: "wallets,attributes,tags,lastAction",
+        // `fields` adds the org's contact field values (v2.5). An older backend
+        // ignores the unknown include token, so it is safe to always send.
+        include: "wallets,attributes,tags,lastAction,fields",
         ...(sortDir ? { sort: "portfolioValueUsd", direction: sortDir } : {}),
       });
       const obj = res as {
@@ -283,6 +286,13 @@ export function AudiencePages() {
   const dynamicSegmentCount = intelSegmentsQuery.data
     ? segmentItems(intelSegmentsQuery.data).length
     : undefined;
+
+  // Field columns hide entirely when the backend has no contact fields (404).
+  const { fields: contactFields } = useContactFields();
+  const tableFieldColumns = useMemo(
+    () => contactFields.filter((f) => f.showInTable),
+    [contactFields]
+  );
 
   const rows = useMemo(
     () => (profilesQuery.data?.items ?? []).map(toContactRow),
@@ -488,7 +498,7 @@ export function AudiencePages() {
     [rows, selectedIds]
   );
 
-  // Wallet addresses of the selected rows — the input to targeted, per-chain
+  // Wallet addresses of the selected rows, the input to targeted, per-chain
   // enrichment (dedupe here so the count matches what the backend enqueues).
   const selectedWallets = useMemo(
     () =>
@@ -715,7 +725,7 @@ export function AudiencePages() {
     );
 
   // Cycle the Lifetime (net-worth) sort: desc → asc → off (default order).
-  // Jumps back to page 1 since the ordering — and so what's on each page —
+  // Jumps back to page 1 since the ordering (and so what's on each page)
   // changes entirely.
   const cycleNetWorthSort = () => {
     setSortDir((prev) =>
@@ -735,7 +745,7 @@ export function AudiencePages() {
     );
   };
 
-  // Copy a list's ID — the handle developers pass to POST /events (`listIds`)
+  // Copy a list's ID: the handle developers pass to POST /events (`listIds`)
   // or POST /audience/segments/:id/members to add contacts to this list.
   const copyListId = (id: string) => {
     navigator.clipboard?.writeText(id).then(
@@ -1027,6 +1037,7 @@ export function AudiencePages() {
                   onOpen={openContact}
                   onToggle={toggleOne}
                   onCopy={copyWallet}
+                  fieldColumns={tableFieldColumns}
                 />
               )}
 

@@ -12,8 +12,10 @@ import {
 
 import { cn } from "@/lib/utils";
 
+import type { ContactFieldDefinition } from "../../contracts/contact-fields";
 import { formatUsd } from "../../utils";
 import type { ContactRow } from "../../utils/contact-row";
+import { ContactFieldValueText } from "../fields/contact-field-value";
 import { ChainIconCluster } from "../icon-cluster";
 import { StageBadge } from "../stage-badge";
 import { ChannelDots } from "./channel-dots";
@@ -21,6 +23,9 @@ import { ChannelDots } from "./channel-dots";
 /**
  * The Contacts tab table: one page of contacts. Selection, sort and the
  * copied-wallet flash are owned by the page; this only renders them.
+ * `fieldColumns` are the org's contact fields marked "show in table",
+ * appended after the built-in columns. They are not sortable: the backend
+ * cannot sort by them yet, and sorting one page client-side would lie.
  */
 export function ContactsTable({
   rows,
@@ -31,6 +36,7 @@ export function ContactsTable({
   onOpen,
   onToggle,
   onCopy,
+  fieldColumns,
 }: {
   rows: ContactRow[];
   selectedIds: string[];
@@ -40,6 +46,7 @@ export function ContactsTable({
   onOpen: (id: string) => void;
   onToggle: (id: string) => void;
   onCopy: (row: ContactRow) => void;
+  fieldColumns: ContactFieldDefinition[];
 }) {
   return (
     <div className="overflow-x-auto">
@@ -92,6 +99,19 @@ export function ContactsTable({
             <th className="px-4 py-3 text-right font-medium whitespace-nowrap">
               Last seen
             </th>
+            {fieldColumns.map((f) => (
+              <th
+                key={f.id}
+                scope="col"
+                title={f.description ?? undefined}
+                className={cn(
+                  "px-4 py-3 font-medium whitespace-nowrap",
+                  f.type === "number" && "text-right"
+                )}
+              >
+                {f.label}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -196,6 +216,20 @@ export function ContactsTable({
                 <td className="px-4 py-3.5 text-right whitespace-nowrap text-muted-foreground">
                   {row.lastActive ?? "-"}
                 </td>
+                {fieldColumns.map((f) => (
+                  <td
+                    key={f.id}
+                    className={cn(
+                      "px-4 py-3.5 whitespace-nowrap",
+                      f.type === "number" && "text-right"
+                    )}
+                  >
+                    <ContactFieldValueText
+                      type={f.type}
+                      value={row.fields[f.key]}
+                    />
+                  </td>
+                ))}
               </tr>
             );
           })}

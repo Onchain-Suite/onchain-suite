@@ -133,15 +133,10 @@ import {
 import {
   type BuilderIssue,
   buildLocalIssues,
-  isBuilderInvalidError,
   mergeIssues,
   type NodeSetupIssue,
   nodeSetupIssue,
-  parseBuilderErrorIssues,
   parseDurationToSeconds,
-  parseValidationIssues,
-  parseWatchesSkipped,
-  parseWatchState,
   summarizeIssues,
 } from "@/features/automation/utils/builder-issues";
 import {
@@ -165,6 +160,13 @@ import {
   hasEmailPatch,
 } from "@/features/automation/utils/email-node-sync";
 import { canRunLendingHealthFactorNow } from "@/features/automation/utils/run-now";
+import {
+  isBuilderInvalidError,
+  parseBuilderErrorIssues,
+  parseValidationIssues,
+  parseWatchesSkipped,
+  parseWatchState,
+} from "@/features/automation/utils/server-issues";
 import { campaignsService } from "@/features/campaigns/campaigns.service";
 import { useFormsList } from "@/features/forms/hooks/use-forms";
 import { ContractAddressNudge } from "@/features/settings/components/contract-address-nudge";

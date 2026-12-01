@@ -1,14 +1,16 @@
 "use client";
 
-import { useMemo } from "react";
+import { useState } from "react";
 
 import { EventWhereRows } from "./event-where-rows";
 import {
   PropertySelect,
   type PropertySelectOption,
 } from "@/features/automation/components/flow-automation/property-select";
+import { EventNameInput } from "@/features/automation/components/flow-automation/step-panel/event-name-field";
 import type { ConditionCatalog } from "@/features/automation/types/condition-catalog";
 import type { EventLeafDraft } from "@/features/automation/utils/conditions/condition-draft";
+import { checkEventName } from "@/features/automation/utils/conditions/event-name";
 
 const OP_OPTIONS: PropertySelectOption[] = [
   { value: "happened", label: "happened" },
@@ -38,20 +40,46 @@ export function EventLeafFields({
   // the first edit so what is shown is what gets saved.
   const showDays =
     eventSince === "days" || (eventSince === "any" && leaf.since === "days");
-  const eventOptions = useMemo<PropertySelectOption[]>(() => {
-    if (!leaf.event || events.some((e) => e.value === leaf.event))
-      return events;
-    return [{ value: leaf.event, label: leaf.event }, ...events];
-  }, [events, leaf.event]);
+
+  // What is in the box. Only a name the backend would accept reaches the
+  // draft; an invalid one stays here with its error and is never saved.
+  const [typed, setTyped] = useState(leaf.event);
+  const [seen, setSeen] = useState(leaf.event);
+  if (leaf.event !== seen) {
+    // The rule changed from outside (a reset, a server reload): show it.
+    setSeen(leaf.event);
+    setTyped(leaf.event);
+  }
+  const check = checkEventName(typed);
+  const notReceived =
+    check.ok &&
+    check.name !== "" &&
+    !events.some((e) => e.value.toLowerCase() === check.name);
+
+  const typeName = (raw: string) => {
+    const next = checkEventName(raw);
+    setTyped(next.ok ? next.name : raw);
+    if (next.ok && next.name !== leaf.event) {
+      onChange({ ...leaf, event: next.name });
+    }
+  };
 
   return (
     <>
-      <PropertySelect
-        value={leaf.event}
-        options={eventOptions}
-        onChange={(event) => onChange({ ...leaf, event })}
-        placeholder="Pick an event"
+      <EventNameInput
+        ariaLabel="Event name"
+        value={typed}
+        options={events}
+        onChange={typeName}
+        placeholder="Pick or type an event"
+        invalid={!check.ok}
       />
+      {check.ok ? null : (
+        <p className="abp-error" role="alert">
+          {check.error}
+        </p>
+      )}
+      {notReceived ? <p className="abp-hint">Not received yet</p> : null}
       {allowNotHappened || eventSince === "any" ? (
         <div className="abp-pair">
           {allowNotHappened ? (

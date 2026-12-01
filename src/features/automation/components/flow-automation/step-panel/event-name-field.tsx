@@ -10,6 +10,56 @@ export interface EventNameOption {
 }
 
 /**
+ * The event-name text box with suggestions, without a label. Shared by the
+ * wait step's field below and the condition editor's event rule, so both
+ * pick and type a name the same way.
+ */
+export function EventNameInput({
+  value,
+  options,
+  onChange,
+  placeholder = "passport_completed",
+  ariaLabel,
+  invalid,
+}: {
+  value: string;
+  options: readonly EventNameOption[];
+  onChange: (next: string) => void;
+  placeholder?: string;
+  ariaLabel: string;
+  /** Marks the box invalid for assistive tech; the message is the caller's. */
+  invalid?: boolean;
+}) {
+  const listId = useId();
+  return (
+    <>
+      <input
+        className="abp-input abp-mono"
+        aria-label={ariaLabel}
+        aria-invalid={invalid ? true : undefined}
+        list={options.length > 0 ? listId : undefined}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={(e) => {
+          const trimmed = e.target.value.trim();
+          if (trimmed !== e.target.value) onChange(trimmed);
+        }}
+      />
+      {options.length > 0 ? (
+        <datalist id={listId}>
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label === o.value ? undefined : o.label}
+            </option>
+          ))}
+        </datalist>
+      ) : null}
+    </>
+  );
+}
+
+/**
  * An event name: picked from what the org has sent, or typed. An event not
  * sent in the last 30 days is still a valid name (the catalog's
  * `allowCustom`), so this is a text box with suggestions, not a closed list.
@@ -34,30 +84,15 @@ export function EventNameField({
   /** Issues for this field, drawn under it. */
   children?: React.ReactNode;
 }) {
-  const listId = useId();
   return (
     <Field label={label} hint={hint} optional={optional}>
-      <input
-        className="abp-input abp-mono"
-        aria-label={label}
-        list={options.length > 0 ? listId : undefined}
-        placeholder={placeholder}
+      <EventNameInput
+        ariaLabel={label}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onBlur={(e) => {
-          const trimmed = e.target.value.trim();
-          if (trimmed !== e.target.value) onChange(trimmed);
-        }}
+        options={options}
+        onChange={onChange}
+        placeholder={placeholder}
       />
-      {options.length > 0 ? (
-        <datalist id={listId}>
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label === o.value ? undefined : o.label}
-            </option>
-          ))}
-        </datalist>
-      ) : null}
       {children}
     </Field>
   );

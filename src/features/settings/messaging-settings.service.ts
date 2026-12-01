@@ -5,13 +5,27 @@ import type { AxiosError, AxiosRequestConfig } from "axios";
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
+import type {
+  FrequencyCapSettings,
+  UpdateFrequencyCapBody,
+} from "@/features/settings/contracts/frequency-cap";
+import { readFrequencyCap } from "@/features/settings/utils/frequency-cap";
+
+export type {
+  FrequencyCapSettings,
+  UpdateFrequencyCapBody,
+} from "@/features/settings/contracts/frequency-cap";
+
 /**
  * Typed service for two org-wide messaging settings, both stored in
  * `Organization.metadata` (same pattern as the holdout policy):
- * - AI settings      - who may ask Intelligence, and whether it uses AI.
- * - Frequency budget - a cap on how often one contact is messaged.
+ * - AI settings   - who may ask Intelligence, and whether it uses AI.
+ * - Message limit - at most N marketing messages per contact every D days,
+ *   enforced across every journey.
  *
- * Mirrors `GET/PUT /organization/settings/ai` and `.../settings/frequency`.
+ * Mirrors `GET/PUT /organization/settings/ai` and `.../settings/frequency-cap`.
+ * The older `.../settings/frequency` (`maxPerWeek`, `minHoursBetween`) was
+ * never enforced by anything, and is no longer read.
  */
 
 export interface AiSettings {
@@ -19,23 +33,9 @@ export interface AiSettings {
   who: "everyone" | "admins";
 }
 
-export interface FrequencyPolicy {
-  enabled: boolean;
-  maxPerWeek: number;
-  minHoursBetween: number;
-  exemptTransactional: boolean;
-}
-
 export interface UpdateAiSettingsBody {
   enabled?: boolean;
   who?: "everyone" | "admins";
-}
-
-export interface UpdateFrequencyPolicyBody {
-  enabled?: boolean;
-  maxPerWeek?: number;
-  minHoursBetween?: number;
-  exemptTransactional?: boolean;
 }
 
 const pickOrgId = (orgId?: string) =>
@@ -75,8 +75,12 @@ const request = async <T>(
   }
 };
 
-const toNumber = (value: unknown, fallback: number): number =>
-  typeof value === "number" && Number.isFinite(value) ? value : fallback;
+/** The request failed with a 404: an older backend without the route. */
+const isNotFound = (e: unknown): boolean => {
+  const cause =
+    e instanceof Error ? (e.cause as AxiosError | undefined) : undefined;
+  return cause?.response?.status === 404;
+};
 
 const normalizeAi = (payload: unknown): AiSettings => {
   const obj = isJsonObject(extractData<unknown>(payload))
@@ -85,18 +89,6 @@ const normalizeAi = (payload: unknown): AiSettings => {
   return {
     enabled: obj.enabled !== false,
     who: obj.who === "admins" ? "admins" : "everyone",
-  };
-};
-
-const normalizeFrequency = (payload: unknown): FrequencyPolicy => {
-  const obj = isJsonObject(extractData<unknown>(payload))
-    ? (extractData<unknown>(payload) as Record<string, unknown>)
-    : {};
-  return {
-    enabled: obj.enabled === true,
-    maxPerWeek: toNumber(obj.maxPerWeek, 3),
-    minHoursBetween: toNumber(obj.minHoursBetween, 24),
-    exemptTransactional: obj.exemptTransactional !== false,
   };
 };
 
@@ -122,23 +114,38 @@ export const messagingSettingsService = {
       )
     ),
 
-  /** `GET /organization/settings/frequency` - any org role. */
-  getFrequency: async (orgId?: string): Promise<FrequencyPolicy> =>
-    normalizeFrequency(
-      await request<unknown>(
-        { method: "GET", url: "/organization/settings/frequency" },
-        orgId
-      )
-    ),
-
-  /** `PUT /organization/settings/frequency` - OWNER/ADMIN. */
-  updateFrequency: async (
-    body: UpdateFrequencyPolicyBody,
+  /**
+   * `GET /organization/settings/frequency-cap` - any org role. Null on a
+   * backend that does not serve it yet, so the card can hide itself.
+   */
+  getFrequencyCap: async (
     orgId?: string
-  ): Promise<FrequencyPolicy> =>
-    normalizeFrequency(
+  ): Promise<FrequencyCapSettings | null> => {
+    try {
+      return readFrequencyCap(
+        await request<unknown>(
+          { method: "GET", url: "/organization/settings/frequency-cap" },
+          orgId
+        )
+      );
+    } catch (e) {
+      if (isNotFound(e)) return null;
+      throw e;
+    }
+  },
+
+  /** `PUT /organization/settings/frequency-cap` - OWNER/ADMIN. */
+  updateFrequencyCap: async (
+    body: UpdateFrequencyCapBody,
+    orgId?: string
+  ): Promise<FrequencyCapSettings> =>
+    readFrequencyCap(
       await request<unknown>(
-        { method: "PUT", url: "/organization/settings/frequency", data: body },
+        {
+          method: "PUT",
+          url: "/organization/settings/frequency-cap",
+          data: body,
+        },
         orgId
       )
     ),

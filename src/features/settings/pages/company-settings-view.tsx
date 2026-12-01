@@ -6,8 +6,8 @@ import { useEffect } from "react";
 import { AiSettingsCard } from "../components/account/ai-settings-card";
 import { BrandingCard } from "../components/account/branding-card";
 import { ContractsCard } from "../components/account/contracts-card";
-import { FrequencyBudgetCard } from "../components/account/frequency-budget-card";
 import { HoldoutCard } from "../components/account/holdout-card";
+import { MessageLimitCard } from "../components/account/message-limit-card";
 import { NftEnrichmentCard } from "../components/account/nft-enrichment-card";
 import { ProfileCompletenessCard } from "../components/account/profile-completeness-card";
 import { ProjectCard } from "../components/account/project-card";
@@ -66,7 +66,7 @@ export default function CompanySettingsView() {
       <SmartSendingCard />
       <HoldoutCard />
       <AiSettingsCard />
-      <FrequencyBudgetCard />
+      <MessageLimitCard />
     </div>
   );
 }

@@ -76,7 +76,7 @@ const stepNodeData = (step: TemplateStep): Record<string, unknown> => {
         label: step.label ?? step.template,
         nodeType: "send_email",
         // `template` is the card's display name. The SENDABLE content is
-        // `body` — executeSendEmailNode reads templateId or body, and a
+        // `body`, executeSendEmailNode reads templateId or body, and a
         // display name is neither.
         template: step.template,
         subject: step.subject,
@@ -194,8 +194,8 @@ export const buildProtocolAutomation = (
   // The REAL trigger type, and NOTHING the user has to choose.
   //
   // `contract: "Your Token"` and `chain: "All Chains"` are captions. Sending
-  // them produced a draft the watch planner rejects — getAddress() does not
-  // accept "Your Token" — so the automation was created, looked configured,
+  // them produced a draft the watch planner rejects, getAddress() does not
+  // accept "Your Token", so the automation was created, looked configured,
   // and could never bind a watch. Omitting them leaves the field empty, which
   // the builder shows as unset and the go-live check refuses to publish until
   // the user fills in. An empty required field is a prompt; a plausible wrong

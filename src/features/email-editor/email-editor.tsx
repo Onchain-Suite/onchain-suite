@@ -42,16 +42,15 @@ import {
   type EmailLayoutNode,
   googleFontsHref,
   type InsertableType,
-  MERGE_TAGS,
   newBlockId,
   parseHtmlToDocument,
   renderDocumentToHtml,
   renderDocumentToText,
-  resolveSampleTags,
 } from "./blocks";
 import { EmailCanvas, type InsertLocation } from "./canvas";
 import { Field } from "./inspect-inputs";
 import { ImageUploadButton, InspectPanel, StylesPanel } from "./inspect-panels";
+import { MERGE_TAGS, resolveSampleTags } from "./merge-tags/merge-tags";
 import { TemplatesTab } from "./templates-tab";
 import { useFooterDefaults } from "./use-footer-defaults";
 import { useUndoable } from "./use-undoable";

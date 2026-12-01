@@ -36,6 +36,8 @@ export interface BuilderIssue {
   code: string;
   /** The step this issue belongs to; absent for whole-flow issues. */
   nodeId?: string;
+  /** Where in `settings` a goal/exit-rule issue points, e.g. `settings.goal.windowDays`. */
+  path?: string;
   /** What is wrong, in plain language. */
   message: string;
   /** How to fix it. */

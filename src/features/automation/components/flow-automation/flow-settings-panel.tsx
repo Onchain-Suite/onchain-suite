@@ -1,13 +1,22 @@
 "use client";
 
 import { AdjustmentsHorizontalIcon } from "@heroicons/react/24/outline";
+import { useMemo } from "react";
 
 import { isJsonObject } from "@/lib/utils";
 
 import type { PropertySelectOption } from "./property-select";
+import { ExitRulesSection } from "./settings/exit-rules-section";
+import { GoalSection } from "./settings/goal-section";
 import { PanelHead, Toggle } from "./step-panel/panel-ui";
 import { PickField } from "./step-panel/pick-field";
 import { UnengagedSetting } from "./unengaged-setting";
+import { useConditionCatalog } from "@/features/automation/hooks/use-condition-catalog";
+import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
+import {
+  exitRuleIssuesOf,
+  goalIssuesOf,
+} from "@/features/automation/utils/conditions/condition-issues";
 import {
   reentryConfigToUi,
   reentryUiToConfig,
@@ -21,53 +30,11 @@ const REENTRY_OPTIONS: PropertySelectOption[] = [
 ];
 
 /**
- * The events a goal can actually convert on.
- *
- * ONLY THESE FOUR SOURCES CALL THE CONVERSION RECORDER, so a goal set to
- * anything else never fires: silently, with the Stats tab reading 0% forever
- * and nothing to say why. This field used to be free text whose placeholder
- * suggested "purchase, swap_completed": neither exists, so a user following
- * the hint got a goal that could never convert.
- *
- * Labels are what the contact DID, not the internal event name, because the
- * person configuring a flow is picking an outcome, not a topic string.
- * `list_joined` is deliberately absent: it arrives as `segment_entered`, and
- * offering both would imply a distinction the runtime does not make.
- */
-const GOAL_EVENT_OPTIONS: PropertySelectOption[] = [
-  { value: "", label: "No goal", hint: "Skip conversion tracking" },
-  {
-    value: "onchain_event",
-    label: "Did something on-chain",
-    hint: "A swap, mint or transfer on a watched contract",
-  },
-  {
-    value: "email_opened",
-    label: "Opened an email",
-    hint: "Any campaign or automation email",
-  },
-  {
-    value: "email_clicked",
-    label: "Clicked an email link",
-    hint: "A stronger signal than an open",
-  },
-  {
-    value: "segment_entered",
-    label: "Joined a list or segment",
-    hint: "Entered any audience list",
-  },
-  {
-    value: "form_submitted",
-    label: "Submitted a form",
-    hint: "Any capture form",
-  },
-];
-
-/**
  * Right-panel flow-level guardrails, shown when no node is selected. Controlled
  * by the parent's `flowSettings` (persisted in the graph's `settings` and read
  * by the runtime): re-entry policy (onchain-backend #307) + per-contact
- * frequency cap (#309). Only guardrails the runtime actually enforces are shown.
+ * frequency cap (#309), and the journey goal and exit rules. Only guardrails
+ * the runtime actually enforces are shown.
  */
 export function FlowSettingsPanel({
   value,
@@ -75,6 +42,7 @@ export function FlowSettingsPanel({
   className,
   triggerEventType,
   automationId,
+  issues,
 }: {
   /** The saved automation's id; undefined for a new, unsaved one. */
   automationId?: string;
@@ -90,17 +58,17 @@ export function FlowSettingsPanel({
   /** Root class override so the panel works both as the desktop column and
    *  inside the mobile bottom sheet. */
   className?: string;
+  /** The builder's current issues; the goal/exit-rule ones are shown inline. */
+  issues?: readonly BuilderIssue[];
 }) {
+  const catalog = useConditionCatalog();
+  const goalIssues = useMemo(() => goalIssuesOf(issues ?? []), [issues]);
+  const exitIssues = useMemo(() => exitRuleIssuesOf(issues ?? []), [issues]);
   const reentryUi = reentryConfigToUi(value.reentry);
   const freq = isJsonObject(value.frequencyCap)
     ? (value.frequencyCap as Record<string, unknown>)
     : null;
   const freqOn = !!freq && Number(freq.maxPerContact) > 0;
-  const goal = isJsonObject(value.goal)
-    ? (value.goal as Record<string, unknown>)
-    : null;
-  const goalEvent = goal ? String(goal.event ?? "") : "";
-  const goalWindow = goal ? Number(goal.windowDays) || 7 : 7;
 
   const setReentry = (ui: string) =>
     onChange({ ...value, reentry: reentryUiToConfig(ui) });
@@ -116,17 +84,6 @@ export function FlowSettingsPanel({
       onChange(next);
     }
   };
-  const setGoal = (event: string, windowDays: number) => {
-    const e = event.trim();
-    if (!e) {
-      const next = { ...value };
-      delete next.goal;
-      onChange(next);
-      return;
-    }
-    onChange({ ...value, goal: { event: e, windowDays } });
-  };
-
   return (
     <div className={className ?? "abp"}>
       <PanelHead
@@ -154,40 +111,22 @@ export function FlowSettingsPanel({
 
       <div className="abp-sep" />
 
-      {/* The outcome that counts as "this flow worked": a matching event within
-          the window marks the enrolment converted, shown on the Stats tab. */}
-      <PickField
-        label="Conversion goal"
-        optional
-        value={goalEvent}
-        onChange={(e) => setGoal(e, goalWindow)}
-        placeholder="No goal"
-        options={GOAL_EVENT_OPTIONS}
-        hint="What a contact has to do for this flow to have worked. It counts once per enrolment, within the window."
+      <GoalSection
+        settings={value}
+        onChange={onChange}
+        catalog={catalog}
+        issues={goalIssues}
+        triggerEventType={triggerEventType}
       />
-      {goalEvent && goalEvent === triggerEventType ? (
-        <p className="abp-warn">
-          This is the same event that starts the flow, so every enrolment
-          converts the moment it begins. Pick a different outcome to measure
-          anything.
-        </p>
-      ) : null}
-      {goalEvent ? (
-        <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
-          <span>Within</span>
-          <input
-            type="number"
-            min={1}
-            aria-label="Goal window in days"
-            className="abp-input w-16 text-center"
-            value={goalWindow}
-            onChange={(e) =>
-              setGoal(goalEvent, Math.max(1, Number(e.target.value) || 7))
-            }
-          />
-          <span>days of starting</span>
-        </div>
-      ) : null}
+
+      <div className="abp-sep" />
+
+      <ExitRulesSection
+        settings={value}
+        onChange={onChange}
+        catalog={catalog}
+        issues={exitIssues}
+      />
 
       <p className="abp-hint">
         The message cap counts every automation and campaign, so nobody hears

@@ -50,6 +50,7 @@ const toIssue = (
   const code = asText(entry.code);
   const message = asText(entry.message) || asText(entry.reason);
   const nodeId = readNodeId(entry);
+  const path = asText(entry.path);
   const resolved = message || humanizeIssueCode(code);
   if (resolved.length === 0 && nodeId.length === 0) return null;
 
@@ -58,6 +59,7 @@ const toIssue = (
     severity,
     code,
     ...(nodeId ? { nodeId } : {}),
+    ...(path ? { path } : {}),
     message: resolved || "This step needs setup",
     // Code first: a message like "The No path is empty" would otherwise match
     // the empty-flow rule instead of its own branch rule.

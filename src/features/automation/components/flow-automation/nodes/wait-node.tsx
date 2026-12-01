@@ -23,14 +23,14 @@ export const WaitNode = ({ data, selected }: WaitNodeProps) => {
         ? `${data.seconds}s`
         : "";
   const needsSetup = data.needsSetup === true;
-  const untilEvent = data.mode === "until_event" && !!data.waitFor;
+  const untilEvent = data.mode === "until_event";
   const waitFor = String(data.waitFor ?? "");
   // No invented default: a wait with no duration used to read "Wait 3 days"
   // while the runtime refused to publish it (INVALID_WAIT_CONFIG).
   const title =
     duration.length === 0
       ? "Wait"
-      : untilEvent
+      : untilEvent && waitFor
         ? `Wait up to ${duration} for ${EVENT_WORDS[waitFor] ?? waitFor}`
         : `Wait ${duration}`;
   const subtitle = needsSetup
@@ -57,11 +57,33 @@ export const WaitNode = ({ data, selected }: WaitNodeProps) => {
         position={Position.Top}
         className="h-2.5 w-2.5 border-2 border-indigo-400 bg-background"
       />
-      <Handle
-        type="source"
-        position={Position.Bottom}
-        className="h-2.5 w-2.5 border-2 border-indigo-400 bg-background"
-      />
+      {untilEvent ? (
+        <>
+          {/* Waiting for an event forks the step: "Did it" leaves on the
+              left, "Didn't happen in time" on the right. The timeout edge
+              is labelled for the runtime at save (builder-graph.ts). */}
+          <Handle
+            type="source"
+            position={Position.Bottom}
+            id="matched"
+            className="h-2.5 w-2.5 border-2 border-emerald-400 bg-background"
+            style={{ left: "30%" }}
+          />
+          <Handle
+            type="source"
+            position={Position.Bottom}
+            id="timeout"
+            className="h-2.5 w-2.5 border-2 border-orange-400 bg-background"
+            style={{ left: "70%" }}
+          />
+        </>
+      ) : (
+        <Handle
+          type="source"
+          position={Position.Bottom}
+          className="h-2.5 w-2.5 border-2 border-indigo-400 bg-background"
+        />
+      )}
       <div className="flex items-center gap-2.5">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-indigo-500/20 bg-indigo-500/10">
           <ClockIcon
@@ -81,6 +103,14 @@ export const WaitNode = ({ data, selected }: WaitNodeProps) => {
       <p className="mt-1.5 truncate text-xs text-muted-foreground">
         {subtitle}
       </p>
+      {untilEvent ? (
+        <div className="mt-2.5 flex justify-between rounded-lg border border-border bg-muted/60 px-3 py-2 text-xs">
+          <span className="text-emerald-600 dark:text-emerald-300">Did it</span>
+          <span className="text-orange-600 dark:text-orange-300">
+            Didn&apos;t happen in time
+          </span>
+        </div>
+      ) : null}
     </div>
   );
 };

@@ -77,6 +77,17 @@ export type TemplateStep =
     }
   | { kind: "wait"; label?: string; duration: string }
   | {
+      /**
+       * Wait until the contact sends `event`, at most `days`. The `timeout`
+       * steps run for whoever did not; then everyone carries on.
+       */
+      kind: "wait_for";
+      label?: string;
+      event: string;
+      days: number;
+      timeout: TemplateStep[];
+    }
+  | {
       kind: "email";
       label?: string;
       /** Display name for the card. NOT a templateId — the copy lives in `body`. */
@@ -129,6 +140,8 @@ export interface FlowEdge {
   source: string;
   target: string;
   sourceHandle?: string;
+  /** `timeout` marks a wait-until-event's "didn't happen in time" edge. */
+  label?: string;
   type: string;
   animated: boolean;
   style: { stroke: string; strokeWidth: number };
@@ -374,6 +387,63 @@ export const protocolTemplates: ProtocolTemplate[] = [
   },
 
   // ── Bridge & onboarding ────────────────────────────────────────────────
+  {
+    // The "something didn't happen" recipe (onchain-backend automations
+    // API.md): the trigger starts the clock, and each wait's timeout path is
+    // the nudge. Event names are GetOn's; any app renames them in the panel.
+    id: "passport-activation",
+    family: "bridge-onboarding",
+    name: "Activation nudges",
+    description:
+      "Nudge new members who have not finished setting up within two days, then again if they have not taken their first action.",
+    icon: "🛂",
+    estimatedReach: 960,
+    uses: 310,
+    tags: ["Activation", "Onboarding", "Custom events"],
+    steps: [
+      {
+        kind: "trigger",
+        label: "Joins your list",
+        triggerType: "behavior",
+        triggerPreset: "list_joined",
+        requires: ["segment"],
+        event: "List joined",
+        preview: "Starts the clock when a contact joins the list you pick",
+      },
+      {
+        kind: "wait_for",
+        label: "Finishes their passport",
+        event: "passport_completed",
+        days: 2,
+        timeout: [
+          {
+            kind: "email",
+            label: "Finish your passport",
+            template: "Finish your passport",
+            subject: "Your passport is almost ready, {{ greeting_name }}",
+            body: "<p>You started your passport but have not finished it yet.</p><p>It takes a couple of minutes, and it is what unlocks your first stamp.</p>",
+            dynamicFields: ["greeting_name"],
+          },
+        ],
+      },
+      {
+        kind: "wait_for",
+        label: "Earns a first stamp",
+        event: "stamp_earned",
+        days: 3,
+        timeout: [
+          {
+            kind: "email",
+            label: "Earn your first stamp",
+            template: "First stamp",
+            subject: "Your first stamp is one step away",
+            body: "<p>Your passport is set up. Here is the quickest way to earn your first stamp.</p><p>Every stamp counts towards your rank.</p>",
+            dynamicFields: ["greeting_name"],
+          },
+        ],
+      },
+    ],
+  },
   {
     id: "bridge-welcome-series",
     family: "bridge-onboarding",

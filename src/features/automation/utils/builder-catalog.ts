@@ -20,6 +20,9 @@ export const NON_ONCHAIN_TRIGGER_TYPES = new Set([
   "email_opened",
   "email_clicked",
   "health_threshold",
+  // A contact field making a transition (points crossed 1,000). It reads the
+  // contact's own data, so it is never on-chain.
+  "field_changed",
   // Custom Events API triggers. Not on-chain in the EVM/contract sense: they
   // carry no contract/event address and must NOT show the "save a contract"
   // nudge. The generic Custom Event, plus the Sovren (sovr-1 Cosmos) presets,
@@ -170,6 +173,11 @@ export const FIXED_TRIGGERS: {
     type: "email_opened",
     label: "Email opened",
     description: "A recipient opens one of your emails",
+  },
+  {
+    type: "field_changed",
+    label: "Contact field changes",
+    description: "A field crosses a line, becomes a value, or is cleared",
   },
   {
     type: "health_threshold",
@@ -332,6 +340,7 @@ export const TRIGGER_NODE_TYPES = new Set([
   "campaign_completed",
   "health_threshold",
   "defi_health_factor",
+  "field_changed",
   // Custom Events API triggers. Must be recognized here too, or a saved
   // automation/template loaded with one of these as its `node.type` fails the
   // trigger check and the go-live gate falsely reports MISSING_TRIGGER.

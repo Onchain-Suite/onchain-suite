@@ -23,6 +23,8 @@ function stepSummary(steps: TemplateStep[]): string {
   for (const step of steps) {
     if (step.kind === "trigger") parts.push(step.label || step.event);
     else if (step.kind === "wait") parts.push(`wait ${step.duration}`);
+    else if (step.kind === "wait_for")
+      parts.push(`wait up to ${step.days}d for ${step.event}`);
     else if (step.kind === "email") parts.push(step.label ?? "email");
     else if (step.kind === "branch") parts.push("branch");
   }

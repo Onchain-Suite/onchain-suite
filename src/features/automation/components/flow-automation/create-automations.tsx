@@ -84,9 +84,11 @@ import {
 } from "./property-select";
 import { AutomationStatsTab } from "./stats/automation-stats-tab";
 import { BranchStepFields } from "./step-panel/branch-step-fields";
+import { DataTriggerFields } from "./step-panel/data-trigger-fields";
 import { SplitStepFields } from "./step-panel/split-step-fields";
 import { WaitStepFields } from "./step-panel/wait-step-fields";
 import { audienceService } from "@/features/audience/audience.service";
+import type { WaitMode } from "@/features/automation/contracts/data-steps";
 import {
   emailTemplates as fallbackEmailTemplates,
   eventTypes,
@@ -144,10 +146,18 @@ import {
   pickText,
 } from "@/features/automation/utils/coerce";
 import { resolveContractCatalog } from "@/features/automation/utils/contracts";
+import { releaseBranchTargets } from "@/features/automation/utils/data-steps/branch-rules";
+import { DATA_TRIGGER_TYPES } from "@/features/automation/utils/data-steps/field-trigger";
+import { issuesForNode } from "@/features/automation/utils/data-steps/step-issues";
+import {
+  waitOutlets,
+  writeWaitMode,
+} from "@/features/automation/utils/data-steps/wait-config";
 import {
   emailNodePatch,
   hasEmailPatch,
 } from "@/features/automation/utils/email-node-sync";
+import { isTimeoutEdge } from "@/features/automation/utils/flow-forks";
 import { canRunLendingHealthFactorNow } from "@/features/automation/utils/run-now";
 import {
   isBuilderInvalidError,
@@ -156,6 +166,7 @@ import {
   parseWatchesSkipped,
   parseWatchState,
 } from "@/features/automation/utils/server-issues";
+import { nodeTriggerType } from "@/features/automation/utils/trigger-type";
 import { campaignsService } from "@/features/campaigns/campaigns.service";
 import { useFormsList } from "@/features/forms/hooks/use-forms";
 import { ContractAddressNudge } from "@/features/settings/components/contract-address-nudge";
@@ -376,7 +387,7 @@ function inspectNode(
 ): NodeSetupIssue | null {
   const type = node.type ?? "";
   const data = isJsonObject(node.data) ? node.data : {};
-  const triggerType = asString(data.triggerType) || type;
+  const triggerType = nodeTriggerType({ type, data });
   const isTrigger = nodeIsTrigger(type, asString(data.triggerType));
   return nodeSetupIssue(
     {
@@ -428,6 +439,14 @@ const EDGE_COLORS = {
   success: "#22c55e",
   danger: "#f97316",
 } as const;
+
+/** A fork's first path is green and its second orange, as on the cards. */
+const edgeColorFor = (handle?: string | null): string =>
+  handle === "yes" || handle === "matched"
+    ? EDGE_COLORS.success
+    : handle === "no" || handle === "timeout"
+      ? EDGE_COLORS.danger
+      : EDGE_COLORS.default;
 
 const CreateAutomationContent = () => {
   const params = useParams();
@@ -593,7 +612,12 @@ const CreateAutomationContent = () => {
       // Backend nodes carry CANONICAL types (`swap_completed`, `add_tag`);
       // the canvas keys off renderer types. Convert on the way in so cards and
       // config panels behave exactly as they do for a freshly dragged step.
-      const nextNodes = fromWireNodes(pickArray(record?.nodes) as Node[]);
+      // A path that routes to the first step of the Yes (or No) path reads as
+      // "the Yes path" again, so a step added at its top is not skipped.
+      const nextNodes = releaseBranchTargets(
+        fromWireNodes(pickArray(record?.nodes) as Node[]),
+        pickArray(record?.edges) as Edge[]
+      );
       // Force every loaded edge to the "addable" renderer so the inline "+"
       // insert affordance shows on flows loaded from a template or the backend.
       const nextEdges = (pickArray(record?.edges) as Edge[]).map((edge) => ({
@@ -2214,12 +2238,7 @@ const CreateAutomationContent = () => {
         return;
       }
 
-      const edgeColor =
-        params.sourceHandle === "yes"
-          ? EDGE_COLORS.success
-          : params.sourceHandle === "no"
-            ? EDGE_COLORS.danger
-            : EDGE_COLORS.default;
+      const edgeColor = edgeColorFor(params.sourceHandle);
 
       setEdges((eds) =>
         addEdge(
@@ -2545,6 +2564,34 @@ const CreateAutomationContent = () => {
     }
   };
 
+  /* Waiting for an event forks the wait into "Did it" / "Didn't happen in
+     time"; back to a fixed time only once the second path is empty. */
+  const switchWaitMode = (id: string, mode: WaitMode) => {
+    const out = edges.filter((e) => e.source === id);
+    if (mode === "duration" && out.some(isTimeoutEdge)) {
+      toast.error("Remove the step on the Didn't happen in time path first.");
+      return;
+    }
+    // Edges out of the wait move to the handle the card now has.
+    const handle = mode === "until_event" ? "matched" : null;
+    setEdges((eds) =>
+      eds.map((e) =>
+        e.source === id
+          ? {
+              ...e,
+              sourceHandle: handle,
+              style: { ...e.style, stroke: edgeColorFor(handle) },
+              markerEnd: {
+                type: MarkerType.ArrowClosed,
+                color: edgeColorFor(handle),
+              },
+            }
+          : e
+      )
+    );
+    updateSelectedNodeData(writeWaitMode(mode));
+  };
+
   // Drop a pre-wired recipe onto a blank canvas: build a linear spine of nodes
   // (trigger → actions) and the "addable" edges between them, so the flow lands
   // ready to configure and publish. Recipe steps carry a `data` override merged
@@ -2572,20 +2619,30 @@ const CreateAutomationContent = () => {
             data,
           });
     const newNode: Node = { id: newId, type: rendererType, position, data };
-    const color = EDGE_COLORS.default;
-    const mkEdge = (source: string, dest: string): Edge => ({
-      id: `e-${source}-${dest}-${newId}`,
-      source,
-      target: dest,
-      type: "addable",
-      animated: false,
-      style: { stroke: color, strokeWidth: 1.5 },
-      markerEnd: { type: MarkerType.ArrowClosed, color },
-    });
+    // The edge being split may leave a fork by one of its paths (Yes / No,
+    // Did it / Didn't happen in time); the new first half keeps that path.
+    const split = edges.find((e) => e.id === target.edgeId);
+    const mkEdge = (
+      source: string,
+      dest: string,
+      sourceHandle?: string | null
+    ): Edge => {
+      const color = edgeColorFor(sourceHandle);
+      return {
+        id: `e-${source}-${dest}-${newId}`,
+        source,
+        target: dest,
+        ...(sourceHandle ? { sourceHandle } : {}),
+        type: "addable",
+        animated: false,
+        style: { stroke: color, strokeWidth: 1.5 },
+        markerEnd: { type: MarkerType.ArrowClosed, color },
+      };
+    };
     setNodes((nds) => nds.concat(newNode));
     setEdges((eds) => [
       ...eds.filter((e) => e.id !== target.edgeId),
-      mkEdge(target.source, newId),
+      mkEdge(target.source, newId, split?.sourceHandle),
       mkEdge(newId, target.target),
     ]);
     setSelectedNode(newId);
@@ -2649,11 +2706,11 @@ const CreateAutomationContent = () => {
     () =>
       nodes.some((n) => {
         if (n.type !== "trigger") return false;
-        const triggerType = isJsonObject(n.data)
-          ? asString(n.data.triggerType)
-          : "";
+        // Template triggers keep their type in data.nodeType / data.type.
+        const triggerType = nodeTriggerType(n);
         return (
           triggerType.length > 0 &&
+          triggerType !== "trigger" &&
           !NON_ONCHAIN_TRIGGER_TYPES.has(triggerType) &&
           // The DeFi trigger reads a pool address of its own, not a saved
           // project contract, so the "save a contract" nudge does not apply.
@@ -2719,7 +2776,7 @@ const CreateAutomationContent = () => {
             type: ACTION_NODE_RENDERER[n.type ?? ""] ?? n.type,
             label: label !== "" ? label : nodePanelLabel(n.type),
             isTrigger: nodeIsTrigger(n.type, triggerType),
-            triggerType: triggerType || n.type,
+            triggerType: nodeTriggerType(n),
             // What the backend will actually see, and therefore what its
             // catalogs get checked against.
             wireType: canonicalNodeType(n),
@@ -3417,7 +3474,10 @@ const CreateAutomationContent = () => {
                           <h3 className="font-semibold leading-tight tracking-tight text-foreground">
                             {nodePanelLabel(
                               selectedIsTrigger
-                                ? selectedNodeDetails?.type
+                                ? nodeTriggerType({
+                                    type: selectedNodeDetails?.type,
+                                    data: selectedNodeData,
+                                  })
                                 : asString(selectedNodeData.actionType) ||
                                     asString(selectedNodeData.nodeType) ||
                                     selectedNodeDetails?.type
@@ -3511,6 +3571,14 @@ const CreateAutomationContent = () => {
                               svm={svmByTriggerType.get(selectedNodeSchemaType)}
                               eventOptions={eventOptions}
                               eventDefinitionByValue={eventDefinitionByValue}
+                            />
+                          )}
+                          {DATA_TRIGGER_TYPES.has(selectedNodeSchemaType) && (
+                            <DataTriggerFields
+                              type={selectedNodeSchemaType}
+                              data={selectedNodeData}
+                              issues={issuesForNode(issues, selectedNode)}
+                              onChange={updateSelectedNodeData}
                             />
                           )}
                           {selectedTriggerResource === "list" && (
@@ -4049,8 +4117,13 @@ const CreateAutomationContent = () => {
 
                       {selectedIsWait && (
                         <WaitStepFields
-                          selectedNodeData={selectedNodeData}
-                          updateSelectedNodeData={updateSelectedNodeData}
+                          data={selectedNodeData}
+                          issues={issuesForNode(issues, selectedNode)}
+                          outlets={waitOutlets(edges, selectedNode)}
+                          onChange={updateSelectedNodeData}
+                          onMode={(mode) =>
+                            switchWaitMode(selectedNode ?? "", mode)
+                          }
                         />
                       )}
 
@@ -4059,6 +4132,7 @@ const CreateAutomationContent = () => {
                           selectedNodeData={selectedNodeData}
                           updateSelectedNodeData={updateSelectedNodeData}
                           branchTargetOptions={branchTargetOptions}
+                          issues={issuesForNode(issues, selectedNode)}
                         />
                       )}
 
@@ -4083,6 +4157,7 @@ const CreateAutomationContent = () => {
                       {!selectedTriggerIsOnchain &&
                       !selectedIsDefiHealthTrigger &&
                       !selectedTriggerResource &&
+                      !DATA_TRIGGER_TYPES.has(selectedNodeSchemaType) &&
                       selectedNodeSchemaType !== "split" &&
                       !selectedHasDedicatedPanel &&
                       (selectedNodeSchemaQuery.isFetching ||

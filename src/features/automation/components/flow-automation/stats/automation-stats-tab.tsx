@@ -131,7 +131,7 @@ export function AutomationStatsTab({
                     />
                     {/*
                         Recharts' default tooltip is a white box with a
-                        light-grey label — unreadable in dark mode, where
+                        light-grey label, unreadable in dark mode, where
                         the date all but disappeared. Every other element
                         in this chart already draws from theme tokens;
                         this was the one left on library defaults, so it

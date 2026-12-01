@@ -17,6 +17,8 @@ import { tabs } from "../utils";
 import { approvalApplies } from "../utils/sending-approval";
 import CompanySettingsView from "./company-settings-view";
 import { ExportRequestsPanel } from "@/features/audience/components/exports/export-requests-panel";
+import { ContactFieldsManager } from "@/features/audience/components/fields/contact-fields-manager";
+import { useContactFields } from "@/features/audience/hooks/use-contact-fields";
 import { useMyOrgRole } from "@/shared/hooks/client/use-my-org-role";
 
 export default function SettingsPage() {
@@ -37,15 +39,21 @@ export default function SettingsPage() {
   // since the gate shipped, not grandfathered).
   const approval = useSendingApproval();
   const showSending = approvalApplies(approval.data);
+  // Contact fields shows once the backend answers with the feature. A 404
+  // (older backend) keeps the tab hidden with no error; any other failed read
+  // still shows it, so the panel can offer a retry.
+  const contactFields = useContactFields();
+  const showFields = contactFields.supported || contactFields.query.isError;
   const visibleTabs = useMemo(
     () =>
       tabs.filter(
         (t) =>
           (t.id !== "billing" || isOwner) &&
           (t.id !== "audit" || isAdmin) &&
-          (t.id !== "sending" || showSending)
+          (t.id !== "sending" || showSending) &&
+          (t.id !== "fields" || showFields)
       ),
-    [isOwner, isAdmin, showSending]
+    [isOwner, isAdmin, showSending, showFields]
   );
 
   const tabIds = useMemo(
@@ -103,6 +111,7 @@ export default function SettingsPage() {
             {activeTab === "team" && <TeamAccessSettings />}
             {activeTab === "sending" && <SendingApprovalSection />}
             {activeTab === "exports" && <ExportRequestsPanel />}
+            {activeTab === "fields" && showFields && <ContactFieldsManager />}
             {activeTab === "audit" && isAdmin && <AuditLog />}
             {activeTab === "billing" && isOwner && <BillingSettings />}
             {activeTab === "rewards" && <RewardsSettings />}

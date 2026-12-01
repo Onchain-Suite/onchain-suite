@@ -1,0 +1,95 @@
+import type { AudienceProfile } from "../audience.service";
+import type { ContactFieldValues } from "../contracts/contact-fields";
+import { readFieldValues } from "./contact-fields";
+import {
+  deriveDisplayName,
+  extractChain,
+  extractSocialHandles,
+  extractWalletFields,
+  formatRelativeTime,
+  isAddressLike,
+  isSyntheticWalletEmail,
+  lifetimeUsd,
+  normalizeTags,
+  profileReach,
+  readChannels,
+  type SocialHandles,
+} from "./index";
+import { type LifecycleStage, stageForProfile } from "./lifecycle";
+
+/** One contacts-table row, derived once per page from a profile. */
+export interface ContactRow {
+  id: string;
+  displayName: string;
+  hasNamedIdentity: boolean;
+  walletFull: string;
+  walletShort: string;
+  /** Chain label to badge, only set when the contact has a wallet. */
+  chain?: string;
+  email?: string; // real (non-synthetic) email only
+  verified: boolean;
+  tags: string[];
+  lastActive?: string;
+  lifetimeUsd?: number;
+  reach: { email: boolean; push: boolean; x: boolean };
+  /** Captured social handles (X/Telegram/Discord/Farcaster), for row glyphs. */
+  socials: SocialHandles;
+  /** Derived lifecycle stage (FE-first; see utils/lifecycle). */
+  stage: LifecycleStage;
+  /** Org-defined field values (`include=fields`), defaults applied. */
+  fields: ContactFieldValues;
+}
+
+export const toContactRow = (p: AudienceProfile): ContactRow => {
+  const { walletFull, wallet } = extractWalletFields(p);
+  const rawEmail = typeof p.email === "string" ? p.email : undefined;
+  const email =
+    rawEmail && !isSyntheticWalletEmail(rawEmail) ? rawEmail : undefined;
+  const socials = extractSocialHandles(p.attributes ?? p);
+  // A "named" identity is a real name or ENS - not an email local-part. Wallet
+  // contacts without one show the address itself (matching the reference).
+  const nameField = typeof p.name === "string" ? p.name.trim() : "";
+  const named =
+    nameField && !isAddressLike(nameField)
+      ? nameField
+      : (socials.ens ?? undefined);
+  const hasNamedIdentity = Boolean(walletFull) && Boolean(named);
+  const displayName = named ?? (walletFull ? wallet : deriveDisplayName(p));
+  const verified = p.status === "verified";
+  const lastAction =
+    p.lastAction && typeof p.lastAction === "object"
+      ? (p.lastAction as Record<string, unknown>)
+      : undefined;
+  const lastActionAt = lastAction?.at ?? lastAction?.time;
+  const onchainUsd = lifetimeUsd(p);
+  // Prefer the server's real per-channel reachability; fall back to a heuristic
+  // only when the API didn't return a `channels` object.
+  const channels = readChannels(p);
+
+  return {
+    id: p.id,
+    displayName,
+    hasNamedIdentity,
+    walletFull,
+    walletShort: wallet,
+    chain: extractChain(p, walletFull) ?? undefined,
+    email,
+    verified,
+    tags: normalizeTags(p.tags),
+    lastActive:
+      typeof lastActionAt === "string" || typeof lastActionAt === "number"
+        ? formatRelativeTime(new Date(lastActionAt))
+        : undefined,
+    lifetimeUsd: onchainUsd ?? undefined,
+    // Email/push come from the shared `profileReach` (the ONE definition the
+    // campaign audience picker also uses), so the tiles and the campaign
+    // "Everyone" count can't disagree. `x` stays local (not part of send).
+    reach: {
+      ...profileReach(p),
+      x: channels ? Boolean(channels.x) : Boolean(socials.twitter),
+    },
+    socials,
+    stage: stageForProfile(p),
+    fields: readFieldValues(p.fields),
+  };
+};

@@ -4,17 +4,13 @@ import {
   ArrowDownTrayIcon,
   ArrowPathIcon,
   ArrowUpTrayIcon,
-  AtSymbolIcon,
   CheckIcon,
   ChevronDownIcon,
-  ChevronUpDownIcon,
-  ChevronUpIcon,
   ClipboardDocumentIcon,
   ClipboardDocumentListIcon,
   DevicePhoneMobileIcon,
   EllipsisHorizontalIcon,
   EnvelopeIcon,
-  InformationCircleIcon,
   PencilSquareIcon,
   PlusIcon,
   TrashIcon,
@@ -85,28 +81,14 @@ import {
   type EmailRecipient,
 } from "../components/compose-email-dialog";
 import { ContactSlideOver } from "../components/contact-slide-over";
+import { ContactsTable } from "../components/contacts-table/contacts-table";
 import { EnrichSelectedControl } from "../components/enrich-selected-control";
-import { ChainIconCluster } from "../components/icon-cluster";
 import { ImportContractsDialog } from "../components/import-contracts-dialog";
-import { StageBadge } from "../components/stage-badge";
 import { SuppressedTab } from "../components/suppressed-tab";
 import { TablePager } from "../components/table-pager";
-import {
-  deriveDisplayName,
-  extractChain,
-  extractSocialHandles,
-  extractWalletFields,
-  formatRelativeTime,
-  formatUsd,
-  isAddressLike,
-  isSyntheticWalletEmail,
-  lifetimeUsd,
-  normalizeTags,
-  profileReach,
-  readChannels,
-  type SocialHandles,
-} from "../utils";
-import { type LifecycleStage, stageForProfile } from "../utils/lifecycle";
+import { useContactFields } from "../hooks/use-contact-fields";
+import { formatRelativeTime } from "../utils";
+import { type ContactRow, toContactRow } from "../utils/contact-row";
 import { EnrichmentControl } from "@/features/intelligence/components/enrichment-control";
 import { intelligenceService } from "@/features/intelligence/intelligence.service";
 import { SectionEmpty } from "@/shared/components/common/section-empty";
@@ -131,121 +113,9 @@ const isSuppressionSegment = (seg: AudienceSegment): boolean => {
   return seg.name.trim().toLowerCase() === "suppressed emails";
 };
 
-interface Row {
-  id: string;
-  displayName: string;
-  hasNamedIdentity: boolean;
-  walletFull: string;
-  walletShort: string;
-  /** Chain label to badge — only set when the contact has a wallet. */
-  chain?: string;
-  email?: string; // real (non-synthetic) email only
-  verified: boolean;
-  tags: string[];
-  lastActive?: string;
-  lifetimeUsd?: number;
-  reach: { email: boolean; push: boolean; x: boolean };
-  /** Captured social handles (X/Telegram/Discord/Farcaster), for row glyphs. */
-  socials: SocialHandles;
-  /** Derived lifecycle stage (FE-first; see utils/lifecycle). */
-  stage: LifecycleStage;
-}
-
-const toRow = (p: AudienceProfile): Row => {
-  const { walletFull, wallet } = extractWalletFields(p);
-  const rawEmail = typeof p.email === "string" ? p.email : undefined;
-  const email =
-    rawEmail && !isSyntheticWalletEmail(rawEmail) ? rawEmail : undefined;
-  const socials = extractSocialHandles(p.attributes ?? p);
-  // A "named" identity is a real name or ENS - not an email local-part. Wallet
-  // contacts without one show the address itself (matching the reference).
-  const nameField = typeof p.name === "string" ? p.name.trim() : "";
-  const named =
-    nameField && !isAddressLike(nameField)
-      ? nameField
-      : (socials.ens ?? undefined);
-  const hasNamedIdentity = Boolean(walletFull) && Boolean(named);
-  const displayName = named ?? (walletFull ? wallet : deriveDisplayName(p));
-  const verified = p.status === "verified";
-  const lastAction =
-    p.lastAction && typeof p.lastAction === "object"
-      ? (p.lastAction as Record<string, unknown>)
-      : undefined;
-  const lastActionAt = lastAction?.at ?? lastAction?.time;
-  const onchainUsd = lifetimeUsd(p);
-  // Prefer the server's real per-channel reachability; fall back to a heuristic
-  // only when the API didn't return a `channels` object.
-  const channels = readChannels(p);
-
-  return {
-    id: p.id,
-    displayName,
-    hasNamedIdentity,
-    walletFull,
-    walletShort: wallet,
-    chain: extractChain(p, walletFull) ?? undefined,
-    email,
-    verified,
-    tags: normalizeTags(p.tags),
-    lastActive:
-      typeof lastActionAt === "string" || typeof lastActionAt === "number"
-        ? formatRelativeTime(new Date(lastActionAt))
-        : undefined,
-    lifetimeUsd: onchainUsd ?? undefined,
-    // Email/push come from the shared `profileReach` (the ONE definition the
-    // campaign audience picker also uses), so the tiles and the campaign
-    // "Everyone" count can't disagree. `x` stays local (not part of send).
-    reach: {
-      ...profileReach(p),
-      x: channels ? Boolean(channels.x) : Boolean(socials.twitter),
-    },
-    socials,
-    stage: stageForProfile(p),
-  };
-};
-
-/**
- * Compact reachable-channel glyphs shown next to a contact's name (2.7 layout):
- * which channels this contact can actually be reached on right now. The full
- * channel handles live in the contact drawer.
- */
-function ChannelDots({
-  reach,
-}: {
-  reach: { email: boolean; push: boolean; x: boolean };
-}) {
-  const items: Array<{
-    key: string;
-    label: string;
-    Icon: typeof EnvelopeIcon;
-  }> = [];
-  if (reach.email)
-    items.push({
-      key: "email",
-      label: "Reachable by email",
-      Icon: EnvelopeIcon,
-    });
-  if (reach.push)
-    items.push({
-      key: "push",
-      label: "Reachable by in-app push",
-      Icon: DevicePhoneMobileIcon,
-    });
-  if (reach.x)
-    items.push({ key: "x", label: "Reachable on X", Icon: AtSymbolIcon });
-  if (items.length === 0) return null;
-  return (
-    <span className="flex items-center gap-1 text-muted-foreground">
-      {items.map(({ key, label, Icon }) => (
-        <Icon key={key} className="size-3.5" aria-label={label} />
-      ))}
-    </span>
-  );
-}
-
 /**
  * Read a list's display metadata (`source`/`reachableVia`), falling back to
- * sensible defaults. A list has no static/growing type — a list is just a list.
+ * sensible defaults. A list has no static/growing type: a list is just a list.
  */
 function listMeta(seg: AudienceSegment): {
   source: string;
@@ -359,7 +229,9 @@ export function AudiencePages() {
       const res = await audienceService.listProfiles({
         page: currentPage,
         limit: ITEMS_PER_PAGE,
-        include: "wallets,attributes,tags,lastAction",
+        // `fields` adds the org's contact field values (v2.5). An older backend
+        // ignores the unknown include token, so it is safe to always send.
+        include: "wallets,attributes,tags,lastAction,fields",
         ...(sortDir ? { sort: "portfolioValueUsd", direction: sortDir } : {}),
       });
       const obj = res as {
@@ -415,8 +287,15 @@ export function AudiencePages() {
     ? segmentItems(intelSegmentsQuery.data).length
     : undefined;
 
+  // Field columns hide entirely when the backend has no contact fields (404).
+  const { fields: contactFields } = useContactFields();
+  const tableFieldColumns = useMemo(
+    () => contactFields.filter((f) => f.showInTable),
+    [contactFields]
+  );
+
   const rows = useMemo(
-    () => (profilesQuery.data?.items ?? []).map(toRow),
+    () => (profilesQuery.data?.items ?? []).map(toContactRow),
     [profilesQuery.data]
   );
 
@@ -619,7 +498,7 @@ export function AudiencePages() {
     [rows, selectedIds]
   );
 
-  // Wallet addresses of the selected rows — the input to targeted, per-chain
+  // Wallet addresses of the selected rows, the input to targeted, per-chain
   // enrichment (dedupe here so the count matches what the backend enqueues).
   const selectedWallets = useMemo(
     () =>
@@ -846,7 +725,7 @@ export function AudiencePages() {
     );
 
   // Cycle the Lifetime (net-worth) sort: desc → asc → off (default order).
-  // Jumps back to page 1 since the ordering — and so what's on each page —
+  // Jumps back to page 1 since the ordering (and so what's on each page)
   // changes entirely.
   const cycleNetWorthSort = () => {
     setSortDir((prev) =>
@@ -855,7 +734,7 @@ export function AudiencePages() {
     setCurrentPage(1);
   };
 
-  const copyWallet = (row: Row) => {
+  const copyWallet = (row: ContactRow) => {
     if (!row.walletFull) return;
     navigator.clipboard?.writeText(row.walletFull).then(
       () => {
@@ -866,7 +745,7 @@ export function AudiencePages() {
     );
   };
 
-  // Copy a list's ID — the handle developers pass to POST /events (`listIds`)
+  // Copy a list's ID: the handle developers pass to POST /events (`listIds`)
   // or POST /audience/segments/:id/members to add contacts to this list.
   const copyListId = (id: string) => {
     navigator.clipboard?.writeText(id).then(
@@ -1149,175 +1028,17 @@ export function AudiencePages() {
                   }}
                 />
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[560px] border-collapse text-sm">
-                    <thead>
-                      <tr className="border-b border-border text-left text-xs tracking-wide text-muted-foreground uppercase">
-                        <th className="py-3 pr-4 font-medium">Contact</th>
-                        <th className="px-4 py-3 font-medium">
-                          <span
-                            className="inline-flex cursor-help items-center gap-1"
-                            title="Lifecycle stage, derived from health, engagement and recent activity. New, Activated, Engaged, At risk or Dormant."
-                          >
-                            Stage
-                            <InformationCircleIcon
-                              className="size-3.5 opacity-60"
-                              aria-hidden="true"
-                            />
-                          </span>
-                        </th>
-                        <th className="px-4 py-3 text-right font-medium whitespace-nowrap">
-                          <button
-                            type="button"
-                            onClick={cycleNetWorthSort}
-                            aria-label={
-                              sortDir === "desc"
-                                ? "Sorted by lifetime value, highest first. Sort lowest first"
-                                : sortDir === "asc"
-                                  ? "Sorted by lifetime value, lowest first. Clear sort"
-                                  : "Sort by lifetime value"
-                            }
-                            title="On-chain lifetime value — the wallet's total portfolio value in USD at its last enrichment. A dash means it has not been enriched yet. Click to sort."
-                            className={cn(
-                              "ml-auto inline-flex items-center gap-1 transition-colors hover:text-foreground",
-                              sortDir && "text-foreground"
-                            )}
-                          >
-                            Value
-                            {sortDir === "desc" ? (
-                              <ChevronDownIcon
-                                className="size-3.5"
-                                aria-hidden="true"
-                              />
-                            ) : sortDir === "asc" ? (
-                              <ChevronUpIcon
-                                className="size-3.5"
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <ChevronUpDownIcon
-                                className="size-3.5 opacity-50"
-                                aria-hidden="true"
-                              />
-                            )}
-                          </button>
-                        </th>
-                        <th className="px-4 py-3 text-right font-medium whitespace-nowrap">
-                          Last seen
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rows.map((row) => {
-                        const selected = selectedIds.includes(row.id);
-                        const lifetime =
-                          typeof row.lifetimeUsd === "number"
-                            ? formatUsd(row.lifetimeUsd)
-                            : "-";
-                        return (
-                          <tr
-                            key={row.id}
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => openContact(row.id)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") openContact(row.id);
-                            }}
-                            className={cn(
-                              "group/row cursor-pointer border-b border-border transition-colors last:border-0 hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none",
-                              selected && "bg-primary/[0.04]"
-                            )}
-                          >
-                            <td className="py-3.5 pr-4">
-                              <div className="flex items-center gap-2.5">
-                                <input
-                                  type="checkbox"
-                                  checked={selected}
-                                  onChange={() => toggleOne(row.id)}
-                                  onClick={(e) => e.stopPropagation()}
-                                  aria-label={`Select ${row.displayName}`}
-                                  className={cn(
-                                    "size-4 shrink-0 cursor-pointer rounded border-border accent-primary transition-opacity",
-                                    selected
-                                      ? "opacity-100"
-                                      : "opacity-0 group-hover/row:opacity-100"
-                                  )}
-                                />
-                                <span className="flex min-w-0 items-center gap-2 text-left">
-                                  {row.hasNamedIdentity ? (
-                                    <>
-                                      <span className="font-medium text-foreground">
-                                        {row.displayName}
-                                      </span>
-                                      <span className="font-mono text-xs text-muted-foreground">
-                                        {row.walletShort}
-                                      </span>
-                                    </>
-                                  ) : row.walletFull ? (
-                                    <span className="font-mono text-foreground">
-                                      {row.walletShort}
-                                    </span>
-                                  ) : (
-                                    <span className="flex items-center gap-1.5 text-muted-foreground">
-                                      <EnvelopeIcon
-                                        className="size-4"
-                                        aria-hidden="true"
-                                      />
-                                      No wallet
-                                    </span>
-                                  )}
-                                </span>
-                                <ChannelDots reach={row.reach} />
-                                {row.walletFull ? (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      copyWallet(row);
-                                    }}
-                                    aria-label="Copy wallet address"
-                                    className="text-muted-foreground transition-colors hover:text-foreground"
-                                  >
-                                    {copiedId === row.id ? (
-                                      <CheckIcon className="size-3.5" />
-                                    ) : (
-                                      <ClipboardDocumentIcon className="size-3.5" />
-                                    )}
-                                  </button>
-                                ) : null}
-                                {row.walletFull && row.chain ? (
-                                  <ChainIconCluster
-                                    chains={[row.chain]}
-                                    max={1}
-                                    className="shrink-0"
-                                  />
-                                ) : null}
-                                {row.walletFull && row.verified ? (
-                                  <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-                                    ZK
-                                  </span>
-                                ) : !row.walletFull ? (
-                                  <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                                    Email only
-                                  </span>
-                                ) : null}
-                              </div>
-                            </td>
-                            <td className="px-4 py-3.5">
-                              <StageBadge stage={row.stage} />
-                            </td>
-                            <td className="px-4 py-3.5 text-right tabular-nums text-foreground">
-                              {lifetime}
-                            </td>
-                            <td className="px-4 py-3.5 text-right whitespace-nowrap text-muted-foreground">
-                              {row.lastActive ?? "-"}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <ContactsTable
+                  rows={rows}
+                  selectedIds={selectedIds}
+                  sortDir={sortDir}
+                  copiedId={copiedId}
+                  onCycleSort={cycleNetWorthSort}
+                  onOpen={openContact}
+                  onToggle={toggleOne}
+                  onCopy={copyWallet}
+                  fieldColumns={tableFieldColumns}
+                />
               )}
 
               {totalPages > 1 ? (

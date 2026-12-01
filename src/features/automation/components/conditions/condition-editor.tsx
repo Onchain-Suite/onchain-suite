@@ -45,8 +45,12 @@ export interface ConditionEditorProps {
   kinds?: readonly LeafKind[];
   /** Allow `all`/`any` sub-groups (the second level). Default true. */
   allowGroups?: boolean;
-  /** `entry` pins event rules to "since they entered". Default `any`. */
-  eventSince?: "entry" | "any";
+  /**
+   * `entry` pins event rules to "since they entered"; `days` pins them to
+   * "in the last N days" and never offers "since entry" (segments, which
+   * have no entry). Default `any`: the user picks.
+   */
+  eventSince?: "entry" | "any" | "days";
   /** Offer "did not happen" on event rules. Default true. */
   allowNotHappened?: boolean;
   /** Accessible name for the rule list, e.g. "Goal condition". */
@@ -59,6 +63,14 @@ const MODE_OPTIONS: { v: GroupMode; label: string }[] = [
 ];
 
 const ALL_KINDS: readonly LeafKind[] = ["event", "field"];
+
+/** A fresh event rule that starts in the window the editor allows. */
+const newEventLeaf = (
+  eventSince: ConditionEditorProps["eventSince"]
+): LeafDraft =>
+  eventSince === "days"
+    ? { ...emptyEventLeaf(), since: "days" }
+    : emptyEventLeaf();
 
 /**
  * Edits one contact condition: rules, optionally grouped `all`/`any` up to the
@@ -125,7 +137,7 @@ export function ConditionEditor({
   );
 
   const newLeaf = (): LeafDraft =>
-    offered[0] === "field" ? emptyFieldLeaf() : emptyEventLeaf();
+    offered[0] === "field" ? emptyFieldLeaf() : newEventLeaf(eventSince);
   const full = countDraftLeaves(draft) >= MAX_CONDITION_LEAVES;
 
   const setRows = (rows: RowDraft[]) => commit({ ...draft, rows });

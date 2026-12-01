@@ -13,6 +13,8 @@ import {
   pickArray,
 } from "@/features/automation/utils/coerce";
 import { readGoal } from "@/features/automation/utils/conditions/goal-settings";
+import { buildMessageRows } from "@/features/automation/utils/message-stats";
+import { splitTitles } from "@/features/automation/utils/split-report";
 import {
   goalName,
   readStatsOverview,
@@ -216,62 +218,15 @@ export function useAutomationStats({
     return mapped;
   }, [statsEntriesQuery.data]);
 
-  // "Messages in this flow" is the flow's send steps, each joined to its
-  // per-message delivery counts from the backend (keyed by node id). A node with
-  // no counts yet carries nulls, which the table renders as "-".
-  const messageRows = useMemo(() => {
-    const sendTypes = new Set([
-      "send_email",
-      "email",
-      "send_inapp",
-      "inapp",
-      "dispatch_campaign",
-    ]);
-    const counts = new Map<
-      string,
-      { sent: number; delivered: number; opened: number; clicked: number }
-    >();
-    const raw = (statsMessagesQuery.data as { messages?: unknown } | undefined)
-      ?.messages;
-    if (Array.isArray(raw)) {
-      for (const m of raw) {
-        if (!isJsonObject(m)) continue;
-        const nodeId = asString((m as Record<string, unknown>).nodeId);
-        if (!nodeId) continue;
-        counts.set(nodeId, {
-          sent: asNumber((m as Record<string, unknown>).sent),
-          delivered: asNumber((m as Record<string, unknown>).delivered),
-          opened: asNumber((m as Record<string, unknown>).opened),
-          clicked: asNumber((m as Record<string, unknown>).clicked),
-        });
-      }
-    }
-    return nodes
-      .filter((n) => typeof n.type === "string" && sendTypes.has(n.type))
-      .map((n) => {
-        const data = isJsonObject(n.data)
-          ? (n.data as Record<string, unknown>)
-          : {};
-        const channel =
-          n.type === "send_email" || n.type === "email"
-            ? "Email"
-            : n.type === "dispatch_campaign"
-              ? "Campaign"
-              : "In-app push";
-        const title =
-          asString(data.subject) ||
-          asString(data.title) ||
-          asString(data.label) ||
-          channel;
-        return { id: n.id, title, channel, counts: counts.get(n.id) ?? null };
-      });
-  }, [nodes, statsMessagesQuery.data]);
-
-  // In-app read receipts are not wired yet, so only email sends get real
-  // delivered/opened/clicked numbers; the note stays while any counts are absent.
-  const hasMessageCounts = useMemo(
-    () => messageRows.some((row) => row.counts !== null),
-    [messageRows]
+  // "Messages in this flow": the flow's send steps joined to their counts
+  // (utils/message-stats.ts), rendered by stats/messages-in-flow.tsx.
+  const messageRows = useMemo(
+    () => buildMessageRows(nodes, statsMessagesQuery.data),
+    [nodes, statsMessagesQuery.data]
+  );
+  const splitTitleById = useMemo(
+    () => splitTitles(nodes, statsOverview.splits),
+    [nodes, statsOverview.splits]
   );
 
   const isStatsLoading =
@@ -294,7 +249,7 @@ export function useAutomationStats({
     pathRows,
     recentRows,
     messageRows,
-    hasMessageCounts,
+    splitTitleById,
     isStatsLoading,
   };
 }

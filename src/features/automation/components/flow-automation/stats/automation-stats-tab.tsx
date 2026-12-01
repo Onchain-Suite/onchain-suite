@@ -5,6 +5,7 @@ import type { Node } from "reactflow";
 import { MessagesInFlow } from "./messages-in-flow";
 import { PerformanceChart } from "./performance-chart";
 import { RecentEntries } from "./recent-entries";
+import { SplitReports } from "./split-reports";
 import { StatsOverviewCards } from "./stats-overview-cards";
 import { useAutomationStats } from "@/features/automation/hooks/use-automation-stats";
 
@@ -32,7 +33,7 @@ export function AutomationStatsTab({
     pathRows,
     recentRows,
     messageRows,
-    hasMessageCounts,
+    splitTitleById,
     isStatsLoading,
   } = useAutomationStats({ automationId, active, nodes, flowSettings });
 
@@ -52,9 +53,12 @@ export function AutomationStatsTab({
           <RecentEntries recentRows={recentRows} />
         </div>
 
-        <MessagesInFlow
-          messageRows={messageRows}
-          hasMessageCounts={hasMessageCounts}
+        <MessagesInFlow rows={messageRows} hasGoal={hasGoal} />
+
+        <SplitReports
+          reports={statsOverview.splits}
+          titles={splitTitleById}
+          hasGoal={hasGoal}
         />
         {isStatsLoading &&
         chartData.length === 0 &&

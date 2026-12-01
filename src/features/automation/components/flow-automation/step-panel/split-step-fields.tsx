@@ -4,16 +4,36 @@ import { XMarkIcon } from "@heroicons/react/24/outline";
 
 import { isJsonObject } from "@/lib/utils";
 
-import { PROPERTY_HINT_CLASS, PROPERTY_INPUT_CLASS } from "../property-select";
+import {
+  PROPERTY_HINT_CLASS,
+  PROPERTY_INPUT_CLASS,
+  PropertySelect,
+} from "../property-select";
+import { PanelField } from "./panel-field";
+import { useConditionCatalog } from "@/features/automation/hooks/use-condition-catalog";
+import {
+  winnerMetricChoice,
+  winnerMetricOptions,
+  winnerMetricPatch,
+} from "@/features/automation/utils/split-report";
 
-/** The A/B split's variants and their relative weights. */
+/**
+ * The A/B split's variants and their relative weights, and which number picks
+ * the winner in the journey report. That choice only changes the report;
+ * traffic is never re-weighted. It needs a v2.5 backend, so an older one
+ * shows only the variants.
+ */
 export function SplitStepFields({
   selectedNodeData,
   updateSelectedNodeData,
+  hasGoal,
 }: {
   selectedNodeData: Record<string, unknown>;
   updateSelectedNodeData: (patch: Record<string, unknown>) => void;
+  /** The journey has a goal, which makes goal conversions the default. */
+  hasGoal: boolean;
 }) {
+  const { supportsConditions } = useConditionCatalog();
   const variants = Array.isArray(selectedNodeData.variants)
     ? (selectedNodeData.variants as unknown[]).map((v) => {
         const r = isJsonObject(v) ? v : {};
@@ -88,6 +108,26 @@ export function SplitStepFields({
         <span className="mono">holdout</span> and leave its branch empty for a
         control group. Assignment is deterministic per contact.
       </p>
+      {supportsConditions ? (
+        <div className="border-t border-border pt-3">
+          <PanelField
+            label="Pick the winner by"
+            hint={
+              selectedNodeData.winnerMetric === "opens"
+                ? "Opens can't pick a winner: Apple Mail opens every email it delivers. Choose clicks or goal conversions."
+                : "Used by the report to recommend a version. Opens are never used: Apple Mail opens every email it delivers."
+            }
+          >
+            <PropertySelect
+              value={winnerMetricChoice(selectedNodeData.winnerMetric)}
+              options={winnerMetricOptions(hasGoal)}
+              onChange={(next) =>
+                updateSelectedNodeData(winnerMetricPatch(next))
+              }
+            />
+          </PanelField>
+        </div>
+      ) : null}
     </div>
   );
 }

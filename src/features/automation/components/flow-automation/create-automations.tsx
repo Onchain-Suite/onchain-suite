@@ -145,6 +145,7 @@ import {
   pickArray,
   pickText,
 } from "@/features/automation/utils/coerce";
+import { readGoal } from "@/features/automation/utils/conditions/goal-settings";
 import { resolveContractCatalog } from "@/features/automation/utils/contracts";
 import { releaseBranchTargets } from "@/features/automation/utils/data-steps/branch-rules";
 import { DATA_TRIGGER_TYPES } from "@/features/automation/utils/data-steps/field-trigger";
@@ -4151,6 +4152,7 @@ const CreateAutomationContent = () => {
                         <SplitStepFields
                           selectedNodeData={selectedNodeData}
                           updateSelectedNodeData={updateSelectedNodeData}
+                          hasGoal={readGoal(flowSettings) !== null}
                         />
                       ) : null}
 

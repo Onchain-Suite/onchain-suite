@@ -127,7 +127,7 @@ export function renderEmailHtml(doc: DocNode, opts: RenderOptions): string {
   const mergeTag = (n: DocNode): string => {
     const key = String(n.attrs?.key ?? "");
     const fallback = String(n.attrs?.fallback ?? "");
-    if (preview) return escText(SAMPLES[key] ?? fallback);
+    if (preview) return escText(findMergeTag(key)?.sample ?? fallback);
     return tagToken(key, fallback);
   };
 

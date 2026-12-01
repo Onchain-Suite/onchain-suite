@@ -1,22 +1,30 @@
 "use client";
 
+import { InformationCircleIcon } from "@hugeicons/core-free-icons";
+
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-import type { MessageRow } from "@/features/automation/utils/message-stats";
+import {
+  type MessageRow,
+  opensNoteOf,
+} from "@/features/automation/utils/message-stats";
 import {
   formatOpenRange,
   formatRate,
   OPEN_RANGE_EXPLANATION,
 } from "@/features/campaigns/utils/human-engagement";
+import { Icon } from "@/shared/components/common/hugeicon";
 
 function ClickedCell({ row }: { row: MessageRow }) {
   const c = row.counts;
   if (!c) return <>-</>;
-  if (c.human.humanClicks === null) return <>{c.clicked.toLocaleString()}</>;
+  if (c.human.humanClicks === null) {
+    return <>{(c.clicks ?? c.clicked).toLocaleString()}</>;
+  }
   return (
     <span className="flex flex-col items-end">
       <span>
@@ -60,14 +68,42 @@ function OpenedCell({ row }: { row: MessageRow }) {
   );
 }
 
+function OpensHeader({ note }: { note: string | null }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="inline-flex cursor-help items-center gap-1">
+          Opened / Viewed
+          <Icon icon={InformationCircleIcon} className="size-3.5" />
+        </span>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-xs normal-case tracking-normal">
+        {note ? `${note} ` : ""}
+        {OPEN_RANGE_EXPLANATION}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 /**
- * The automation Stats tab's per-message table. Clicks come first and count
- * people (scanner clicks taken out); opens show as a range because Apple Mail
- * Privacy Protection and bots inflate them. Older data without the human
- * fields shows the plain counts it always did.
+ * The automation Stats tab's per-message table. Clicks and goal conversions
+ * come first and count people (scanner clicks taken out); opens sit last and
+ * muted, as a range, because Apple Mail Privacy Protection and bots inflate
+ * them. Older data without the human fields shows the plain counts it
+ * always did.
  */
-export function MessagesInFlow({ rows }: { rows: MessageRow[] }) {
+export function MessagesInFlow({
+  rows,
+  hasGoal = false,
+}: {
+  rows: MessageRow[];
+  /** Show the goal conversions column (the journey has a goal). */
+  hasGoal?: boolean;
+}) {
   const hasCounts = rows.some((r) => r.counts !== null);
+  const showGoal =
+    hasGoal || rows.some((r) => (r.counts?.goalConversions ?? 0) > 0);
+  const columns = showGoal ? 5 : 4;
   return (
     <div className="rounded-xl border border-border bg-card shadow-sm">
       <div className="flex items-center justify-between border-b border-border px-6 py-4">
@@ -83,7 +119,12 @@ export function MessagesInFlow({ rows }: { rows: MessageRow[] }) {
               <th className="px-6 py-3">Message</th>
               <th className="px-6 py-3 text-right">Sent</th>
               <th className="px-6 py-3 text-right">Clicked</th>
-              <th className="px-6 py-3 text-right">Opened / Viewed</th>
+              {showGoal ? (
+                <th className="px-6 py-3 text-right">Goal conversions</th>
+              ) : null}
+              <th className="px-6 py-3 text-right font-normal opacity-70">
+                <OpensHeader note={opensNoteOf(rows)} />
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -109,7 +150,14 @@ export function MessagesInFlow({ rows }: { rows: MessageRow[] }) {
                   <td className="px-6 py-4 text-right tabular-nums text-foreground">
                     <ClickedCell row={m} />
                   </td>
-                  <td className="px-6 py-4 text-right tabular-nums text-foreground">
+                  {showGoal ? (
+                    <td className="px-6 py-4 text-right tabular-nums text-foreground">
+                      {typeof m.counts?.goalConversions === "number"
+                        ? m.counts.goalConversions.toLocaleString()
+                        : "-"}
+                    </td>
+                  ) : null}
+                  <td className="px-6 py-4 text-right tabular-nums text-muted-foreground">
                     <OpenedCell row={m} />
                   </td>
                 </tr>
@@ -117,7 +165,7 @@ export function MessagesInFlow({ rows }: { rows: MessageRow[] }) {
             ) : (
               <tr>
                 <td
-                  colSpan={4}
+                  colSpan={columns}
                   className="px-6 py-16 text-center text-sm text-muted-foreground"
                 >
                   Add a Send Email or Send In-App step to see it here.
@@ -132,6 +180,9 @@ export function MessagesInFlow({ rows }: { rows: MessageRow[] }) {
         {hasCounts
           ? " Opens and clicks are counted once per recipient; in-app read receipts aren't tracked yet."
           : " Per-message delivery counts appear here once a message has sent."}
+        {showGoal
+          ? " A goal conversion is credited to the last message a contact got before reaching the goal, so it shows which message came last, not which one caused it. Use an A/B split to test that."
+          : ""}
       </div>
     </div>
   );

@@ -2,15 +2,71 @@
 
 import { PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 
+import { isJsonObject } from "@/lib/utils";
+
+import { PropertySelect } from "../property-select";
 import { Field } from "./panel-ui";
+import {
+  winnerMetricChoice,
+  winnerMetricOptions,
+  winnerMetricPatch,
+} from "@/features/automation/utils/split-report";
 
 export interface SplitVariant {
   label: string;
   weight: number;
 }
 
-/** A/B split: one row per variant, with its share. Weights are relative. */
+/** A split step's variants as the panel edits them. */
+const splitVariants = (raw: unknown): SplitVariant[] =>
+  Array.isArray(raw)
+    ? raw.map((v) => {
+        const r = isJsonObject(v) ? v : {};
+        return { label: String(r.label ?? ""), weight: Number(r.weight) || 0 };
+      })
+    : [];
+
+/**
+ * A/B split: one row per variant, with its share (weights are relative), and
+ * which number picks the winner in the journey report. That choice only
+ * changes the report; traffic is never re-weighted.
+ */
 export function SplitStepFields({
+  data,
+  hasGoal,
+  onChange,
+}: {
+  data: Record<string, unknown>;
+  /** The journey has a goal, which makes goal conversions the default. */
+  hasGoal: boolean;
+  onChange: (patch: Record<string, unknown>) => void;
+}) {
+  const variants = splitVariants(data.variants);
+  return (
+    <>
+      <VariantRows
+        variants={variants}
+        onChange={(next) => onChange({ variants: next })}
+      />
+      <Field
+        label="Pick the winner by"
+        hint={
+          data.winnerMetric === "opens"
+            ? "Opens can't pick a winner: Apple Mail opens every email it delivers. Choose clicks or goal conversions."
+            : "Used by the report to recommend a version. Opens are never used: Apple Mail opens every email it delivers."
+        }
+      >
+        <PropertySelect
+          value={winnerMetricChoice(data.winnerMetric)}
+          options={winnerMetricOptions(hasGoal)}
+          onChange={(next) => onChange(winnerMetricPatch(next))}
+        />
+      </Field>
+    </>
+  );
+}
+
+function VariantRows({
   variants,
   onChange,
 }: {

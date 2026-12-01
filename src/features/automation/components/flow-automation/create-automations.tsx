@@ -6,18 +6,8 @@ import { useParams } from "next/navigation";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Edge, Node } from "reactflow";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { toast } from "sonner";
 
-import { formatRelativeTime } from "@/lib/date";
 import { cn, isJsonObject } from "@/lib/utils";
 
 import {
@@ -35,8 +25,7 @@ import { FlowSettingsPanel } from "./flow-settings-panel";
 import { LibraryIcon } from "./node-icons";
 import { OnchainTriggerFields } from "./onchain-trigger-fields";
 import { type PropertySelectOption } from "./property-select";
-import { MessagesInFlow } from "./stats/messages-in-flow";
-import { StatsOverviewCards } from "./stats/stats-overview-cards";
+import { AutomationStatsTab } from "./stats/automation-stats-tab";
 import {
   ListStepFields,
   TagStepFields,
@@ -54,10 +43,7 @@ import {
 } from "./step-panel/panel-ui";
 import { ActionBox, PickField } from "./step-panel/pick-field";
 import { SchemaFields } from "./step-panel/schema-fields";
-import {
-  SplitStepFields,
-  type SplitVariant,
-} from "./step-panel/split-step-fields";
+import { SplitStepFields } from "./step-panel/split-step-fields";
 import { WaitStepFields } from "./step-panel/wait-step-fields";
 import { audienceService } from "@/features/audience/audience.service";
 import {
@@ -65,6 +51,7 @@ import {
   eventTypes,
   mockContracts,
 } from "@/features/automation/data";
+import { useAutomationStats } from "@/features/automation/hooks/use-automation-stats";
 import {
   getAutomationData,
   getInitialEdges,
@@ -115,7 +102,6 @@ import {
   pickArray,
   pickText,
 } from "@/features/automation/utils/coerce";
-import { readGoal } from "@/features/automation/utils/conditions/goal-settings";
 import { resolveContractCatalog } from "@/features/automation/utils/contracts";
 import {
   emailNodePatch,
@@ -134,7 +120,6 @@ import {
   MAX_TRIGGERS,
   type Slot,
 } from "@/features/automation/utils/flow-tree";
-import { buildMessageRows } from "@/features/automation/utils/message-stats";
 import { canRunLendingHealthFactorNow } from "@/features/automation/utils/run-now";
 import {
   isBuilderInvalidError,
@@ -143,7 +128,6 @@ import {
   parseWatchesSkipped,
   parseWatchState,
 } from "@/features/automation/utils/server-issues";
-import { readStatsOverview } from "@/features/automation/utils/stats-overview";
 import { stepKindLabel } from "@/features/automation/utils/step-summary";
 import { campaignsService } from "@/features/campaigns/campaigns.service";
 import { useFormsList } from "@/features/forms/hooks/use-forms";
@@ -259,33 +243,6 @@ const ensureOption = (
   value && !options.some((o) => o.value === value)
     ? [{ value, label: label ?? value }, ...options]
     : options;
-
-type PathPerformanceRow = {
-  path: string;
-  entries: number;
-  conversions: number;
-  rate: number;
-  revenue: number;
-};
-
-type RecentEntryRow = {
-  id: string;
-  wallet: string;
-  email: string;
-  timestamp: string;
-  outcome: string;
-  revenue: number;
-  path: string;
-};
-
-/** A split step's variants as the panel edits them. */
-const splitVariants = (raw: unknown): SplitVariant[] =>
-  Array.isArray(raw)
-    ? raw.map((v) => {
-        const r = isJsonObject(v) ? v : {};
-        return { label: String(r.label ?? ""), weight: Number(r.weight) || 0 };
-      })
-    : [];
 
 /** The steps the "+" menu lists first. */
 const COMMON_STEP_TYPES = new Set([
@@ -1048,206 +1005,12 @@ const CreateAutomationContent = () => {
     },
   });
 
-  const statsOverviewQuery = useQuery({
-    queryKey: ["automations", automationId, "stats"],
-    queryFn: () => automationService.getStatsOverview(automationId),
-    enabled:
-      !isNew &&
-      activeTab === "stats" &&
-      typeof automationId === "string" &&
-      automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
+  const automationStats = useAutomationStats({
+    automationId,
+    enabled: !isNew && activeTab === "stats",
+    nodes,
+    flowSettings,
   });
-
-  const statsPerformanceQuery = useQuery({
-    queryKey: ["automations", automationId, "performance"],
-    queryFn: () => automationService.getPerformance(automationId),
-    enabled:
-      !isNew &&
-      activeTab === "stats" &&
-      typeof automationId === "string" &&
-      automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsPreviewQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "preview"],
-    queryFn: () => automationService.getStatsPreview(automationId),
-    enabled:
-      !isNew &&
-      activeTab === "stats" &&
-      typeof automationId === "string" &&
-      automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsTimeSeriesQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "time-series", "30days"],
-    queryFn: () =>
-      automationService.getStatsTimeSeries(automationId, { period: "30days" }),
-    enabled:
-      !isNew &&
-      activeTab === "stats" &&
-      typeof automationId === "string" &&
-      automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsPathsQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "paths"],
-    queryFn: () => automationService.getStatsPaths(automationId),
-    enabled:
-      !isNew &&
-      activeTab === "stats" &&
-      typeof automationId === "string" &&
-      automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsEntriesQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "entries"],
-    queryFn: () =>
-      automationService.listStatsEntries(automationId, { page: 1, limit: 10 }),
-    enabled:
-      !isNew &&
-      activeTab === "stats" &&
-      typeof automationId === "string" &&
-      automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsMessagesQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "messages"],
-    queryFn: () => automationService.getMessageStats(automationId),
-    enabled:
-      !isNew &&
-      activeTab === "stats" &&
-      typeof automationId === "string" &&
-      automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsRevenueQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "revenue"],
-    queryFn: () => automationService.getStatsRevenue(automationId),
-    enabled:
-      !isNew &&
-      activeTab === "stats" &&
-      typeof automationId === "string" &&
-      automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsOverview = useMemo(
-    () =>
-      readStatsOverview(
-        statsOverviewQuery.data ??
-          statsPerformanceQuery.data ??
-          statsPreviewQuery.data
-      ),
-    [
-      statsOverviewQuery.data,
-      statsPerformanceQuery.data,
-      statsPreviewQuery.data,
-    ]
-  );
-  const hasGoal = useMemo(
-    () => readGoal(flowSettings) !== null,
-    [flowSettings]
-  );
-
-  const chartData = useMemo(() => {
-    const list = pickArray((statsTimeSeriesQuery.data as unknown) ?? []);
-    const mapped = list
-      .map((r) => {
-        if (!isJsonObject(r)) return null;
-        const rec = r as Record<string, unknown>;
-        return {
-          date: asString(rec.date) || asString(rec.at) || "-",
-          entries: asNumber(rec.entries),
-          conversions: asNumber(rec.conversions),
-          revenue: asNumber(rec.revenue),
-        };
-      })
-      .filter(
-        (
-          x
-        ): x is {
-          date: string;
-          entries: number;
-          conversions: number;
-          revenue: number;
-        } => !!x
-      );
-    return mapped;
-  }, [statsTimeSeriesQuery.data]);
-
-  const pathRows = useMemo(() => {
-    const list = pickArray((statsPathsQuery.data as unknown) ?? []);
-    const mapped = list
-      .map((p) => {
-        if (!isJsonObject(p)) return null;
-        const rec = p as Record<string, unknown>;
-        const rate = asNumber(rec.rate ?? rec.conversionRate);
-        return {
-          path: asString(rec.path) || "Path",
-          entries: asNumber(rec.entries),
-          conversions: asNumber(rec.conversions),
-          rate,
-          revenue: asNumber(rec.revenue),
-        };
-      })
-      .filter((x): x is PathPerformanceRow => !!x);
-    return mapped;
-  }, [statsPathsQuery.data]);
-
-  const recentRows = useMemo(() => {
-    const list = pickArray((statsEntriesQuery.data as unknown) ?? []);
-    const mapped = list
-      .map((e) => {
-        if (!isJsonObject(e)) return null;
-        const rec = e as Record<string, unknown>;
-        return {
-          id: asString(rec.id) || asString(rec.entryId) || crypto.randomUUID(),
-          wallet: asString(rec.wallet) || "-",
-          email: asString(rec.email) || "-",
-          timestamp: asString(rec.timestamp ?? rec.at) || "-",
-          outcome: asString(rec.outcome ?? rec.status) || "entered",
-          revenue: asNumber(rec.revenue),
-          path: asString(rec.path) || "-",
-        };
-      })
-      .filter((x): x is RecentEntryRow => !!x);
-    return mapped;
-  }, [statsEntriesQuery.data]);
-
-  // "Messages in this flow": the flow's send steps joined to their counts
-  // (utils/message-stats.ts), rendered by stats/messages-in-flow.tsx.
-  const messageRows = useMemo(
-    () => buildMessageRows(nodes, statsMessagesQuery.data),
-    [nodes, statsMessagesQuery.data]
-  );
-
-  const isStatsLoading =
-    !isNew &&
-    activeTab === "stats" &&
-    [
-      statsOverviewQuery,
-      statsPerformanceQuery,
-      statsPreviewQuery,
-      statsTimeSeriesQuery,
-      statsPathsQuery,
-      statsEntriesQuery,
-      statsRevenueQuery,
-    ].some((query) => query.isLoading || query.isFetching);
 
   /**
    * The goal event this flow's trigger would collide with, so the goal picker
@@ -3280,10 +3043,9 @@ const CreateAutomationContent = () => {
 
                 {selectedNodeSchemaType === "split" && (
                   <SplitStepFields
-                    variants={splitVariants(selectedNodeData.variants)}
-                    onChange={(variants) =>
-                      updateSelectedNodeData({ variants })
-                    }
+                    data={selectedNodeData}
+                    hasGoal={automationStats.hasGoal}
+                    onChange={updateSelectedNodeData}
                   />
                 )}
 
@@ -3369,218 +3131,10 @@ const CreateAutomationContent = () => {
           </aside>
         </div>
       ) : (
-        /* Stats Tab Content */
-        <div className="scrollbar-sleek flex-1 overflow-y-auto bg-muted/10 p-4 sm:p-6">
-          <div className="mx-auto max-w-[1600px] space-y-6">
-            <StatsOverviewCards
-              overview={statsOverview}
-              hasGoal={hasGoal || statsOverview.goalConversions > 0}
-              lastTriggered={automationData.lastTriggered}
-            />
-
-            {/* Charts Row */}
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <div className="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6 lg:col-span-2">
-                <div className="mb-6 flex items-center justify-between gap-3">
-                  <h3 className="font-semibold">Performance over time</h3>
-                  <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1.5">
-                      <span
-                        aria-hidden="true"
-                        className="h-2.5 w-2.5 rounded-[3px] bg-primary"
-                      />
-                      Completed the flow
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span
-                        aria-hidden="true"
-                        className="h-2.5 w-2.5 rounded-[3px] bg-primary/25"
-                      />
-                      Entered
-                    </span>
-                  </div>
-                </div>
-                <div className="h-[300px] w-full">
-                  {chartData.length > 0 ? (
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={chartData}>
-                        <defs>
-                          <linearGradient
-                            id="colCompleted"
-                            x1="0"
-                            y1="0"
-                            x2="0"
-                            y2="1"
-                          >
-                            <stop
-                              offset="5%"
-                              stopColor="var(--primary)"
-                              stopOpacity={0.35}
-                            />
-                            <stop
-                              offset="95%"
-                              stopColor="var(--primary)"
-                              stopOpacity={0.02}
-                            />
-                          </linearGradient>
-                          <linearGradient
-                            id="colEntered"
-                            x1="0"
-                            y1="0"
-                            x2="0"
-                            y2="1"
-                          >
-                            <stop
-                              offset="5%"
-                              stopColor="var(--primary)"
-                              stopOpacity={0.12}
-                            />
-                            <stop
-                              offset="95%"
-                              stopColor="var(--primary)"
-                              stopOpacity={0}
-                            />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid
-                          strokeDasharray="3 3"
-                          stroke="var(--border)"
-                          vertical={false}
-                        />
-                        <XAxis
-                          dataKey="date"
-                          stroke="var(--muted-foreground)"
-                          fontSize={12}
-                          tickLine={false}
-                          axisLine={false}
-                        />
-                        <YAxis
-                          stroke="var(--muted-foreground)"
-                          fontSize={12}
-                          tickLine={false}
-                          axisLine={false}
-                          allowDecimals={false}
-                        />
-                        {/*
-                            Recharts' default tooltip is a white box with a
-                            light-grey label — unreadable in dark mode, where
-                            the date all but disappeared. Every other element
-                            in this chart already draws from theme tokens;
-                            this was the one left on library defaults, so it
-                            was the one that did not follow the theme.
-                          */}
-                        <Tooltip
-                          contentStyle={{
-                            background: "var(--popover)",
-                            border: "1px solid var(--border)",
-                            borderRadius: "0.5rem",
-                            color: "var(--popover-foreground)",
-                          }}
-                          labelStyle={{ color: "var(--foreground)" }}
-                          itemStyle={{ color: "var(--popover-foreground)" }}
-                          cursor={{ stroke: "var(--border)" }}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="entries"
-                          name="Entered"
-                          stroke="var(--primary)"
-                          strokeOpacity={0.35}
-                          strokeWidth={1.5}
-                          fillOpacity={1}
-                          fill="url(#colEntered)"
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="conversions"
-                          name="Completed the flow"
-                          stroke="var(--primary)"
-                          strokeWidth={2}
-                          fillOpacity={1}
-                          fill="url(#colCompleted)"
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  ) : (
-                    <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-border/70 bg-muted/20 px-6 text-center">
-                      <div>
-                        <div className="text-sm font-medium text-foreground">
-                          No performance data yet
-                        </div>
-                        <div className="mt-2 text-sm leading-6 text-muted-foreground">
-                          Entries and revenue trends appear here once the
-                          automation starts processing users.
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
-                <h3 className="mb-4 font-semibold">Recent entries</h3>
-                {recentRows.length > 0 ? (
-                  <div className="space-y-3">
-                    {recentRows.slice(0, 6).map((entry) => (
-                      <div
-                        key={entry.id}
-                        className="flex items-center justify-between gap-3"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-foreground">
-                            {entry.wallet}
-                          </p>
-                          <p className="truncate text-xs text-muted-foreground">
-                            {entry.path}
-                          </p>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-2">
-                          <span
-                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                              entry.outcome === "converted" ||
-                              entry.outcome === "completed"
-                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                                : entry.outcome === "exited"
-                                  ? "bg-muted text-muted-foreground"
-                                  : "bg-primary/10 text-primary"
-                            }`}
-                          >
-                            {entry.outcome}
-                          </span>
-                          <span className="whitespace-nowrap text-xs text-muted-foreground">
-                            {formatRelativeTime(entry.timestamp) || "-"}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="flex h-[280px] items-center justify-center rounded-2xl border border-dashed border-border/70 bg-muted/20 px-6 text-center">
-                    <div>
-                      <div className="text-sm font-medium text-foreground">
-                        No entries yet
-                      </div>
-                      <div className="mt-2 text-sm leading-6 text-muted-foreground">
-                        Wallets appear here as they enter the flow.
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Messages in this flow */}
-            <MessagesInFlow rows={messageRows} />
-            {isStatsLoading &&
-            chartData.length === 0 &&
-            pathRows.length === 0 &&
-            recentRows.length === 0 ? (
-              <div className="rounded-xl border border-border bg-card px-6 py-4 text-sm text-muted-foreground shadow-sm">
-                Loading automation stats...
-              </div>
-            ) : null}
-          </div>
-        </div>
+        <AutomationStatsTab
+          stats={automationStats}
+          lastTriggered={automationData.lastTriggered}
+        />
       )}
     </div>
   );

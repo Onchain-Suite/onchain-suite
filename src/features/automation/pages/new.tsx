@@ -12,9 +12,9 @@ import { isJsonObject } from "@/lib/utils";
 import { automationService } from "../automation.service";
 import {
   type ProtocolTemplate,
-  protocolTemplates,
   type TemplateStep,
 } from "../data/protocol-templates";
+import { useProtocolTemplates } from "../hooks/use-protocol-templates";
 import { buildProtocolAutomation } from "../utils/template-graph";
 
 /** Compact "connect → wait 1h → welcome email" summary from a template's steps. */
@@ -34,6 +34,7 @@ function stepSummary(steps: TemplateStep[]): string {
 export function NewAutomationPage() {
   const router = useRouter();
   const [pending, setPending] = useState<string | null>(null);
+  const protocolTemplates = useProtocolTemplates();
 
   const applyMutation = useMutation({
     mutationFn: async (template: ProtocolTemplate) => {

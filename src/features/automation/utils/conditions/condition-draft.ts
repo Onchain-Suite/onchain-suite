@@ -141,7 +141,7 @@ const groupOf = (
 export const leavesOf = (node: ConditionNode): ContactCondition[] =>
   isGroup(node) ? groupOf(node).children.flatMap(leavesOf) : [node];
 
-const whereToDraft = (where: EventWhere): WhereDraft => ({
+export const whereToDraft = (where: EventWhere): WhereDraft => ({
   id: nextDraftId(),
   path: where.path,
   op: where.op,
@@ -250,7 +250,7 @@ const fieldToNode = (
     : { kind: "field", key, op: leaf.op, value };
 };
 
-const whereToNode = (where: WhereDraft): EventWhere => {
+export const whereToNode = (where: WhereDraft): EventWhere => {
   const path = where.path.trim();
   if (where.op === "exists") return { path, op: where.op };
   const value = isListWhereOp(where.op)

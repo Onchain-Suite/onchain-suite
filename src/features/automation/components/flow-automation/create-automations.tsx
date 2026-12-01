@@ -32,6 +32,10 @@ import {
 } from "./step-panel/audience-step-fields";
 import { BranchStepPanel } from "./step-panel/branch-step-panel";
 import {
+  DataTriggerFields,
+  hasDataTriggerPanel,
+} from "./step-panel/data-trigger-fields";
+import {
   type EmailSource,
   EmailStepFields,
 } from "./step-panel/email-step-fields";
@@ -101,6 +105,7 @@ import {
   pickText,
 } from "@/features/automation/utils/coerce";
 import { resolveContractCatalog } from "@/features/automation/utils/contracts";
+import { issuesForNode } from "@/features/automation/utils/data-steps/step-issues";
 import {
   emailNodePatch,
   hasEmailPatch,
@@ -2657,6 +2662,14 @@ const CreateAutomationContent = () => {
                         eventDefinitionByValue={eventDefinitionByValue}
                       />
                     )}
+                    {hasDataTriggerPanel(selectedNodeSchemaType) && (
+                      <DataTriggerFields
+                        type={selectedNodeSchemaType}
+                        data={selectedNodeData}
+                        issues={issuesForNode(issues, selectedNode)}
+                        onChange={updateSelectedNodeData}
+                      />
+                    )}
                     {selectedTriggerResource === "list" && (
                       <PickField
                         label="List"
@@ -2974,6 +2987,7 @@ const CreateAutomationContent = () => {
                 {!selectedTriggerIsOnchain &&
                 !selectedIsDefiHealthTrigger &&
                 !selectedTriggerResource &&
+                !hasDataTriggerPanel(selectedNodeSchemaType) &&
                 selectedNodeSchemaType !== "split" &&
                 !selectedHasDedicatedPanel &&
                 (selectedNodeSchemaQuery.isFetching ||

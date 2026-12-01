@@ -106,6 +106,7 @@ import {
   pickText,
 } from "@/features/automation/utils/coerce";
 import { resolveContractCatalog } from "@/features/automation/utils/contracts";
+import { releaseBranchTargets } from "@/features/automation/utils/data-steps/branch-rules";
 import { issuesForNode } from "@/features/automation/utils/data-steps/step-issues";
 import {
   waitOutlets,
@@ -429,7 +430,10 @@ const CreateAutomationContent = () => {
       // Backend nodes carry CANONICAL types (`swap_completed`, `add_tag`);
       // the canvas keys off renderer types. Convert on the way in so cards and
       // config panels behave exactly as they do for a freshly dragged step.
-      const nextNodes = fromWireNodes(pickArray(record?.nodes) as Node[]);
+      const nextNodes = releaseBranchTargets(
+        fromWireNodes(pickArray(record?.nodes) as Node[]),
+        pickArray(record?.edges) as Edge[]
+      );
       // Force every loaded edge to the "addable" renderer so the inline "+"
       // insert affordance shows on flows loaded from a template or the backend.
       const nextEdges = (pickArray(record?.edges) as Edge[]).map((edge) => ({
@@ -2997,6 +3001,7 @@ const CreateAutomationContent = () => {
                     nodeData={selectedNodeData}
                     nodes={nodes}
                     selectedNode={selectedNode}
+                    issues={issuesForNode(issues, selectedNode)}
                     onChange={updateSelectedNodeData}
                   />
                 )}

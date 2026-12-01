@@ -161,6 +161,29 @@ function branchEdges(
   return out;
 }
 
+/**
+ * Where each of a fork's paths leads first: the node its edge points at, by
+ * handle. Read the same way the canvas reads them, so "the Yes path" in a
+ * panel is the Yes path on screen.
+ */
+export function forkTargets(
+  node: FlowNodeLike,
+  edges: readonly FlowEdgeLike[]
+): Partial<Record<BranchHandle, string>> {
+  const handles = forkHandles(node);
+  if (!handles) return {};
+  const picked = branchEdges(
+    edges.filter((e) => e.source === node.id),
+    handles
+  );
+  const out: Partial<Record<BranchHandle, string>> = {};
+  for (const h of handles) {
+    const target = picked[h]?.target;
+    if (target) out[h] = target;
+  }
+  return out;
+}
+
 export function buildFlowTree(
   nodes: FlowNodeLike[],
   edges: FlowEdgeLike[],

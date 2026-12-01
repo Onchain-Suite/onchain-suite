@@ -1,52 +1,53 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import type { Node } from "reactflow";
 
 import { isJsonObject } from "@/lib/utils";
 
 import { BranchStepFields } from "./branch-step-fields";
-import {
-  type BranchRule,
-  normalizeBranchRule,
-} from "@/features/automation/utils/builder-schema";
+import { useConditionCatalog } from "@/features/automation/hooks/use-condition-catalog";
+import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
 import { asString, pickText } from "@/features/automation/utils/coerce";
+import {
+  branchIssuesOf,
+  type BranchPath,
+  newConditionPath,
+  readBranchPaths,
+  writeBranchPaths,
+} from "@/features/automation/utils/data-steps/branch-rules";
+import { stepKindLabel } from "@/features/automation/utils/step-summary";
 
 /**
- * The If / else step's settings: its rules, read from the node and written
- * back to it. Moved out of `create-automations.tsx` (CLAUDE.md 15.5) so the
- * branch panel can grow without growing that file.
+ * The If / else step's settings: its paths, read from the node and written
+ * back to it (`branch-rules.ts` owns the wire shape).
  */
 export function BranchStepPanel({
   nodeData,
   nodes,
   selectedNode,
+  issues,
   onChange,
 }: {
   nodeData: Record<string, unknown>;
   nodes: Node[];
   selectedNode: string;
+  /** This step's issues. */
+  issues: readonly BuilderIssue[];
   onChange: (patch: Record<string, unknown>) => void;
 }) {
-  // Branch rules, normalized from either `branches` (builder key) or `rules`
-  // (legacy/runtime key) so a node loaded from any source stays editable.
-  const branchRules = useMemo<BranchRule[]>(() => {
-    const raw = Array.isArray(nodeData.branches)
-      ? nodeData.branches
-      : Array.isArray(nodeData.rules)
-        ? nodeData.rules
-        : [];
-    return raw.map(normalizeBranchRule);
-  }, [nodeData.branches, nodeData.rules]);
+  const catalog = useConditionCatalog();
+  const paths = useMemo(() => readBranchPaths(nodeData), [nodeData]);
+  const placed = useMemo(() => branchIssuesOf(issues), [issues]);
 
-  const branchDefaultTarget = pickText(
+  const fallback = pickText(
     nodeData.defaultTarget,
     nodeData.elseTarget,
     nodeData.fallbackTarget
   );
 
-  // Nodes selectable as branch targets (everything except this node + blanks).
-  const branchTargetOptions = useMemo(
+  // Steps a path can jump to (everything except this node + blanks).
+  const steps = useMemo(
     () =>
       nodes
         .filter(
@@ -56,61 +57,30 @@ export function BranchStepPanel({
           value: node.id,
           label:
             asString(isJsonObject(node.data) ? node.data.label : "") ||
-            asString(node.type) ||
+            stepKindLabel(node.type) ||
             node.id,
         })),
     [nodes, selectedNode]
   );
 
-  // Persist rules under both keys so the runtime (reads `rules`/`branches`) and
-  // the builder stay in sync - mirrors the tolerant wait/`seconds` fix.
-  const writeBranchRules = useCallback(
-    (next: BranchRule[]) => {
-      onChange({ branches: next, rules: next });
-    },
-    [onChange]
-  );
-
-  const addBranchRule = useCallback(() => {
-    writeBranchRules([
-      ...branchRules,
-      {
-        id: `rule-${Date.now().toString(36)}`,
-        field: "",
-        operator: "eq",
-        value: "",
-        target: "",
-      },
-    ]);
-  }, [branchRules, writeBranchRules]);
-
-  const updateBranchRule = useCallback(
-    (id: string, patch: Partial<BranchRule>) => {
-      writeBranchRules(
-        branchRules.map((rule) =>
-          rule.id === id ? { ...rule, ...patch } : rule
-        )
-      );
-    },
-    [branchRules, writeBranchRules]
-  );
-
-  const removeBranchRule = useCallback(
-    (id: string) => {
-      writeBranchRules(branchRules.filter((rule) => rule.id !== id));
-    },
-    [branchRules, writeBranchRules]
-  );
+  const write = (next: BranchPath[]) => onChange(writeBranchPaths(next));
 
   return (
     <BranchStepFields
-      rules={branchRules}
-      targets={branchTargetOptions}
-      fallback={branchDefaultTarget}
-      onAdd={addBranchRule}
-      onUpdate={updateBranchRule}
-      onRemove={removeBranchRule}
-      onFallback={(next) => onChange({ defaultTarget: next })}
+      paths={paths}
+      steps={steps}
+      fallback={fallback}
+      catalog={catalog}
+      issues={placed}
+      onChange={write}
+      onAdd={() => write([...paths, newConditionPath(catalog.fields !== null)])}
+      onFallback={(next) =>
+        onChange({
+          defaultTarget: next || undefined,
+          elseTarget: undefined,
+          fallbackTarget: undefined,
+        })
+      }
     />
   );
 }

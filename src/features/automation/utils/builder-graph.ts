@@ -1,5 +1,7 @@
 import { isJsonObject } from "@/lib/utils";
 
+import { fillBranchTargets } from "./data-steps/branch-rules";
+
 /**
  * The builder's canvas and the backend name node types differently, and the
  * gap is not cosmetic: the backend validates `node.type` against its trigger
@@ -193,7 +195,9 @@ export const toWireGraph = <
         : edge
     );
 
-  return { nodes, edges };
+  // Paths that follow the canvas's Yes / No resolve to node ids here, the
+  // only form the runtime routes by.
+  return { nodes: fillBranchTargets(nodes, edges), edges };
 };
 
 /** Backend nodes → canvas nodes, so every card and config panel keys off the

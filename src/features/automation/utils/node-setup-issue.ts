@@ -2,6 +2,7 @@ import { isJsonObject } from "@/lib/utils";
 
 import { COSMOS_SOVREN_TRIGGER_TYPES } from "./builder-catalog";
 import type { IssueGraphNode } from "./builder-issues";
+import { branchSetupIssue } from "./data-steps/branch-rules";
 import { fieldTriggerSetupIssue } from "./data-steps/field-trigger";
 import { waitSetupIssue } from "./data-steps/wait-config";
 
@@ -172,7 +173,7 @@ export const nodeSetupIssue = (
     case "branch":
       // The runtime needs somewhere to send both outcomes.
       return (context.outgoingEdgeCount ?? 0) >= 2
-        ? null
+        ? branchSetupIssue(data)
         : {
             code: "INVALID_BRANCH_CONFIG",
             message: "Needs both paths connected",

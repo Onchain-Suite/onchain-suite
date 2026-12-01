@@ -122,6 +122,21 @@ const ISSUE_HINTS: Record<string, string> = {
   INVALID_INAPP_RECIPIENTS:
     "This push sends to a wallet list but the list is empty. Add wallets, or switch it back to the triggering wallet.",
 
+  // Steps on the contact's own data (field-changed trigger, waits, paths).
+  FIELD_TRIGGER_KEY_MISSING: "Open the trigger and pick the field to watch.",
+  FIELD_TRIGGER_VALUE_MISSING:
+    "Open the trigger and type the value the change is about.",
+  FIELD_TRIGGER_KEY_UNDEFINED:
+    "Define this field in Settings, Contact fields, or pick one that exists.",
+  WAIT_EVENT_MISSING: "Open the wait and pick the event it waits for.",
+  WAIT_DURATION_TOO_LONG:
+    "Shorten the wait: up to 90 days for an event, 365 for a fixed time.",
+  WAIT_FILTER_UNSUPPORTED:
+    "Built-in events carry no properties. Remove the filter, or wait for one of your own events.",
+  BRANCH_CONDITION_MISSING: "Open the If / else and add a rule to the path.",
+  BRANCH_TARGET_MISSING:
+    "Put a step on the Yes path, or choose where the path goes.",
+
   // Graph-scoped errors - no nodeId, deliberately: they are about the graph.
   EMPTY_FLOW: "Drag a trigger from the left panel onto the canvas to start.",
   MISSING_TRIGGER:

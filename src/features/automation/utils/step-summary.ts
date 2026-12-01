@@ -1,5 +1,6 @@
 import { isJsonObject } from "@/lib/utils";
 
+import { conditionBranchSummary } from "./data-steps/branch-rules";
 import { fieldTriggerSummary } from "./data-steps/field-trigger";
 import { waitUntilEventSummary } from "./data-steps/wait-config";
 
@@ -126,6 +127,8 @@ export function stepSummary(type: string | undefined, data: unknown): string {
         text(d.campaignName) || (text(d.campaignId) ? "Campaign selected" : "")
       );
     case "branch": {
+      const paths = conditionBranchSummary(d);
+      if (paths) return paths;
       const rules = Array.isArray(d.branches)
         ? d.branches
         : Array.isArray(d.rules)

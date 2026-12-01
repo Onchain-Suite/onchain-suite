@@ -141,6 +141,9 @@ describe("toWireGraph: wait-until-event paths", () => {
         { id: "2", source: "w", target: "b", sourceHandle: "timeout" },
       ],
     });
-    expect(edges.map((e) => e.label)).toEqual([undefined, "timeout"]);
+    expect(edges.map((e) => (e as { label?: unknown }).label)).toEqual([
+      undefined,
+      "timeout",
+    ]);
   });
 });

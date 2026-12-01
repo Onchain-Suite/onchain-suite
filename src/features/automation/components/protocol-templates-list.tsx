@@ -70,7 +70,10 @@ const stepSummary = (template: ProtocolTemplate) => {
     for (const s of steps) {
       if (s.kind === "email") counts.email += 1;
       else if (s.kind === "wait") counts.wait += 1;
-      else if (s.kind === "branch") {
+      else if (s.kind === "wait_for") {
+        counts.wait += 1;
+        walk(s.timeout);
+      } else if (s.kind === "branch") {
         counts.branch += 1;
         walk(s.yes);
         walk(s.no);

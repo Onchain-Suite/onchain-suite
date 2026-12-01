@@ -10,6 +10,8 @@ import { protocolTemplates } from "./protocol-templates";
 export const STANDARD_LOOP_SUMMARY: Record<string, string> = {
   "welcome-series":
     "Someone joins a list: a welcome now, getting started two days later, tips three days after that.",
+  "passport-activation":
+    "Someone joins a list: a nudge if no passport in two days, another if no stamp in three.",
   "new-holder-onboarding":
     "A wallet buys in: welcome them now, show them what to do first two days later.",
   "lead-nurture":

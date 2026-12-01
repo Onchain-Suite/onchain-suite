@@ -4,15 +4,17 @@ import { useQuery } from "@tanstack/react-query";
 
 import { audienceService } from "../audience.service";
 import { getHealthColor, HealthBar, prettifyKey } from "../utils";
+import {
+  formatHealthFactorValue,
+  healthFactorIsLow,
+  healthFactorRank,
+} from "../utils/health-factor";
 
 const bandLabel = (score: number): string => {
   if (score >= 70) return "Strong";
   if (score >= 40) return "Watch";
   return "At risk";
 };
-
-const fmtFactorValue = (value: number | string): string =>
-  typeof value === "number" ? `${value > 0 ? "+" : ""}${value}` : String(value);
 
 /**
  * The contact's health score, band and the signals behind it, from
@@ -61,7 +63,7 @@ export function ContactHealthPanel({
           {health.factors && health.factors.length > 0 ? (
             <ul className="space-y-1.5 pt-1">
               {[...health.factors]
-                .sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight))
+                .sort((a, b) => healthFactorRank(b) - healthFactorRank(a))
                 .slice(0, 5)
                 .map((f) => (
                   <li
@@ -69,16 +71,16 @@ export function ContactHealthPanel({
                     className="flex items-center justify-between gap-3 text-sm"
                   >
                     <span className="text-muted-foreground">
-                      {prettifyKey(f.key)}
+                      {f.label ?? prettifyKey(f.key)}
                     </span>
                     <span
                       className={
-                        typeof f.value === "number" && f.value < 0
+                        healthFactorIsLow(f)
                           ? "text-rose-600 dark:text-rose-400"
                           : "text-foreground"
                       }
                     >
-                      {fmtFactorValue(f.value)}
+                      {formatHealthFactorValue(f)}
                     </span>
                   </li>
                 ))}

@@ -139,6 +139,7 @@ import {
   parseWatchState,
 } from "@/features/automation/utils/server-issues";
 import { stepKindLabel } from "@/features/automation/utils/step-summary";
+import { nodeTriggerType } from "@/features/automation/utils/trigger-type";
 import { campaignsService } from "@/features/campaigns/campaigns.service";
 import { useFormsList } from "@/features/forms/hooks/use-forms";
 import { EmailSaveBlockedBanner } from "@/features/presend/components/email-save-blocked-banner";
@@ -207,7 +208,7 @@ function inspectNode(
 ): NodeSetupIssue | null {
   const type = node.type ?? "";
   const data = isJsonObject(node.data) ? node.data : {};
-  const triggerType = asString(data.triggerType) || type;
+  const triggerType = nodeTriggerType({ type, data });
   const isTrigger = nodeIsTrigger(type, asString(data.triggerType));
   return nodeSetupIssue(
     {
@@ -2240,11 +2241,10 @@ const CreateAutomationContent = () => {
     () =>
       nodes.some((n) => {
         if (n.type !== "trigger") return false;
-        const triggerType = isJsonObject(n.data)
-          ? asString(n.data.triggerType)
-          : "";
+        const triggerType = nodeTriggerType(n);
         return (
           triggerType.length > 0 &&
+          triggerType !== "trigger" &&
           !NON_ONCHAIN_TRIGGER_TYPES.has(triggerType) &&
           // The DeFi trigger reads a pool address of its own, not a saved
           // project contract, so the "save a contract" nudge does not apply.
@@ -2327,7 +2327,7 @@ const CreateAutomationContent = () => {
             type: ACTION_NODE_RENDERER[n.type ?? ""] ?? n.type,
             label: label !== "" ? label : nodePanelLabel(n.type),
             isTrigger: nodeIsTrigger(n.type, triggerType),
-            triggerType: triggerType || n.type,
+            triggerType: nodeTriggerType(n),
             // What the backend will actually see, and therefore what its
             // catalogs get checked against.
             wireType: canonicalNodeType(n),
@@ -2644,8 +2644,7 @@ const CreateAutomationContent = () => {
                   eyebrow={selectedIsTrigger ? "Trigger" : "Step"}
                   title={nodePanelLabel(
                     selectedIsTrigger
-                      ? asString(selectedNodeData.triggerType) ||
-                          selectedNodeDetails.type
+                      ? nodeTriggerType(selectedNodeDetails)
                       : asString(selectedNodeData.actionType) ||
                           asString(selectedNodeData.nodeType) ||
                           selectedNodeDetails.type

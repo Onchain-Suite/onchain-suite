@@ -43,6 +43,9 @@ export interface BuilderIssue {
   code: string;
   /** The step this issue belongs to; absent for whole-flow issues. */
   nodeId?: string;
+  /** Where in the graph the backend says it is, e.g.
+   *  `settings.goal.condition.all[1].value` or `data.branches[0].target`. */
+  path?: string;
   /** What is wrong, in plain language. */
   message: string;
   /** How to fix it. */

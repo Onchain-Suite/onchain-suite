@@ -1,5 +1,7 @@
 import { isJsonObject } from "@/lib/utils";
 
+import { fillBranchTargets } from "./data-steps/branch-rules";
+
 /**
  * The builder's canvas and the backend name node types differently, and the
  * gap is not cosmetic: the backend validates `node.type` against its trigger
@@ -177,12 +179,22 @@ export const toWireGraph = <
       };
     });
 
-  const edges = input.edges.filter(
-    (edge) =>
-      !dropped.has(asText(edge.source)) && !dropped.has(asText(edge.target))
-  );
+  const edges = input.edges
+    .filter(
+      (edge) =>
+        !dropped.has(asText(edge.source)) && !dropped.has(asText(edge.target))
+    )
+    // The runtime reads a wait-until-event's "didn't happen in time" path off
+    // the edge's `label`, never its canvas handle (API.md, "Wait").
+    .map((edge) =>
+      edge.sourceHandle === "timeout" && asText(edge.label) === ""
+        ? { ...edge, label: "timeout" }
+        : edge
+    );
 
-  return { nodes, edges };
+  // Paths that follow the canvas's Yes / No resolve to node ids here, the
+  // only form the runtime routes by.
+  return { nodes: fillBranchTargets(nodes, edges), edges };
 };
 
 /** Backend nodes → canvas nodes, so every card and config panel keys off the

@@ -1,0 +1,153 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  formatDurationLong,
+  goalName,
+  medianTimeToGoalText,
+  readStatsOverview,
+} from "./stats-overview";
+
+describe("readStatsOverview", () => {
+  it("reads the goal numbers the stats endpoint serves", () => {
+    const o = readStatsOverview({
+      entries: 200,
+      completed: 50,
+      completionRate: 25,
+      conversions: 10,
+      conversionRate: 5,
+      goalConversions: 30,
+      goalConversionRate: 15,
+      revenue: "12.5",
+    });
+    expect(o).toMatchObject({
+      entries: 200,
+      goalConversions: 30,
+      goalConversionRate: 15,
+      revenue: 12.5,
+    });
+    expect("medianTimeToGoalMs" in o).toBe(false);
+  });
+
+  it("derives a goal rate when only the count came back", () => {
+    expect(
+      readStatsOverview({ entries: 3, goalConversions: 1 }).goalConversionRate
+    ).toBe(33.3);
+  });
+
+  it("is all zeros for nothing, and keeps a real median only", () => {
+    expect(readStatsOverview(undefined)).toMatchObject({
+      entries: 0,
+      goalConversionRate: 0,
+    });
+    expect(
+      readStatsOverview({ medianTimeToGoalMs: null }).medianTimeToGoalMs
+    ).toBeUndefined();
+    expect(
+      readStatsOverview({ medianTimeToGoalMs: "5" }).medianTimeToGoalMs
+    ).toBeUndefined();
+    expect(
+      readStatsOverview({ medianTimeToGoalMs: 5000 }).medianTimeToGoalMs
+    ).toBe(5000);
+  });
+});
+
+describe("readStatsOverview goal block", () => {
+  it("reads the v2.5 goal and splits", () => {
+    const o = readStatsOverview({
+      entries: 1000,
+      completed: 887,
+      completionRate: 88.7,
+      goalConversions: 412,
+      goalConversionRate: 41.2,
+      goal: {
+        entered: 1000,
+        reached: 412,
+        conversionRate: 41.2,
+        medianTimeToGoalMs: 100_800_000,
+        timedConversions: 400,
+        denominator: "entries",
+      },
+      splits: [
+        {
+          nodeId: "split-1",
+          winnerMetric: "clicks",
+          winnerMetricSource: "configured",
+          variants: [],
+          recommendation: { status: "insufficient_data" },
+        },
+      ],
+    });
+    expect(o.goal).toEqual({
+      entered: 1000,
+      reached: 412,
+      conversionRate: 41.2,
+      medianTimeToGoalMs: 100_800_000,
+      timedConversions: 400,
+      denominator: "entries",
+    });
+    expect(o.splits.map((s) => s.nodeId)).toEqual(["split-1"]);
+    expect(medianTimeToGoalText(o)).toBe("1 day 4 hours");
+  });
+
+  it("keeps a null median as null, and says so", () => {
+    const o = readStatsOverview({
+      entries: 10,
+      goalConversions: 0,
+      goal: { reached: 0, medianTimeToGoalMs: null },
+    });
+    expect(o.goal?.medianTimeToGoalMs).toBeNull();
+    expect(o.goal?.entered).toBe(10);
+    expect(medianTimeToGoalText(o)).toBe("Not enough data");
+  });
+
+  it("has no goal block or splits on an older backend", () => {
+    const o = readStatsOverview({ entries: 3, goalConversions: 1 });
+    expect(o.goal).toBeUndefined();
+    expect(o.splits).toEqual([]);
+    expect(medianTimeToGoalText(o)).toBeNull();
+    expect(
+      medianTimeToGoalText(readStatsOverview({ medianTimeToGoalMs: 60_000 }))
+    ).toBe("1 minute");
+  });
+});
+
+describe("formatDurationLong", () => {
+  it("writes the two largest units out", () => {
+    expect(formatDurationLong(10_000)).toBe("Less than a minute");
+    expect(formatDurationLong(45 * 60_000)).toBe("45 minutes");
+    expect(formatDurationLong(60 * 60_000)).toBe("1 hour");
+    expect(formatDurationLong(200 * 60_000)).toBe("3 hours 20 minutes");
+    expect(formatDurationLong(28 * 3_600_000)).toBe("1 day 4 hours");
+    expect(formatDurationLong(48 * 3_600_000)).toBe("2 days");
+    expect(formatDurationLong(49 * 3_600_000)).toBe("2 days 1 hour");
+  });
+});
+
+describe("goalName", () => {
+  it("names a single event goal, and nothing else", () => {
+    expect(
+      goalName({
+        kind: "event",
+        event: "passport_completed",
+        op: "happened",
+        since: "entry",
+      })
+    ).toBe("passport completed");
+    expect(
+      goalName({
+        kind: "event",
+        event: "passport_completed",
+        op: "not_happened",
+        since: "entry",
+      })
+    ).toBeNull();
+    expect(
+      goalName({ kind: "field", key: "points", op: "gt", value: 1 })
+    ).toBeNull();
+    expect(
+      goalName({
+        all: [{ kind: "event", event: "a", op: "happened", since: "entry" }],
+      })
+    ).toBeNull();
+  });
+});

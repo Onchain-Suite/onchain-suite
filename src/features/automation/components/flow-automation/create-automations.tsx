@@ -37,20 +37,10 @@ import {
   useNodesState,
   useReactFlow,
 } from "reactflow";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { toast } from "sonner";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-import { formatRelativeTime } from "@/lib/date";
 import { cn, isJsonObject } from "@/lib/utils";
 
 import "reactflow/dist/style.css";
@@ -92,7 +82,13 @@ import {
   PropertySelect,
   type PropertySelectOption,
 } from "./property-select";
+import { AutomationStatsTab } from "./stats/automation-stats-tab";
+import { BranchStepFields } from "./step-panel/branch-step-fields";
+import { DataTriggerFields } from "./step-panel/data-trigger-fields";
+import { SplitStepFields } from "./step-panel/split-step-fields";
+import { WaitStepFields } from "./step-panel/wait-step-fields";
 import { audienceService } from "@/features/audience/audience.service";
+import type { WaitMode } from "@/features/automation/contracts/data-steps";
 import {
   emailTemplates as fallbackEmailTemplates,
   eventTypes,
@@ -133,23 +129,13 @@ import {
 import {
   type BuilderIssue,
   buildLocalIssues,
-  isBuilderInvalidError,
   mergeIssues,
   type NodeSetupIssue,
   nodeSetupIssue,
-  parseBuilderErrorIssues,
-  parseDurationToSeconds,
-  parseValidationIssues,
-  parseWatchesSkipped,
-  parseWatchState,
   summarizeIssues,
 } from "@/features/automation/utils/builder-issues";
 import {
-  BRANCH_OPERATORS,
-  BRANCH_VALUELESS_OPERATORS,
-  type BranchRule,
   type BuilderSchemaField,
-  normalizeBranchRule,
   normalizeSchemaFields,
 } from "@/features/automation/utils/builder-schema";
 import {
@@ -159,12 +145,29 @@ import {
   pickArray,
   pickText,
 } from "@/features/automation/utils/coerce";
+import { readGoal } from "@/features/automation/utils/conditions/goal-settings";
 import { resolveContractCatalog } from "@/features/automation/utils/contracts";
+import { releaseBranchTargets } from "@/features/automation/utils/data-steps/branch-rules";
+import { DATA_TRIGGER_TYPES } from "@/features/automation/utils/data-steps/field-trigger";
+import { issuesForNode } from "@/features/automation/utils/data-steps/step-issues";
+import {
+  waitOutlets,
+  writeWaitMode,
+} from "@/features/automation/utils/data-steps/wait-config";
 import {
   emailNodePatch,
   hasEmailPatch,
 } from "@/features/automation/utils/email-node-sync";
+import { isTimeoutEdge } from "@/features/automation/utils/flow-forks";
 import { canRunLendingHealthFactorNow } from "@/features/automation/utils/run-now";
+import {
+  isBuilderInvalidError,
+  parseBuilderErrorIssues,
+  parseValidationIssues,
+  parseWatchesSkipped,
+  parseWatchState,
+} from "@/features/automation/utils/server-issues";
+import { nodeTriggerType } from "@/features/automation/utils/trigger-type";
 import { campaignsService } from "@/features/campaigns/campaigns.service";
 import { useFormsList } from "@/features/forms/hooks/use-forms";
 import { ContractAddressNudge } from "@/features/settings/components/contract-address-nudge";
@@ -385,7 +388,7 @@ function inspectNode(
 ): NodeSetupIssue | null {
   const type = node.type ?? "";
   const data = isJsonObject(node.data) ? node.data : {};
-  const triggerType = asString(data.triggerType) || type;
+  const triggerType = nodeTriggerType({ type, data });
   const isTrigger = nodeIsTrigger(type, asString(data.triggerType));
   return nodeSetupIssue(
     {
@@ -432,29 +435,19 @@ const ensureOption = (
     ? [{ value, label: label ?? value }, ...options]
     : options;
 
-type PathPerformanceRow = {
-  path: string;
-  entries: number;
-  conversions: number;
-  rate: number;
-  revenue: number;
-};
-
-type RecentEntryRow = {
-  id: string;
-  wallet: string;
-  email: string;
-  timestamp: string;
-  outcome: string;
-  revenue: number;
-  path: string;
-};
-
 const EDGE_COLORS = {
   default: "rgba(120,130,160,0.5)",
   success: "#22c55e",
   danger: "#f97316",
 } as const;
+
+/** A fork's first path is green and its second orange, as on the cards. */
+const edgeColorFor = (handle?: string | null): string =>
+  handle === "yes" || handle === "matched"
+    ? EDGE_COLORS.success
+    : handle === "no" || handle === "timeout"
+      ? EDGE_COLORS.danger
+      : EDGE_COLORS.default;
 
 const CreateAutomationContent = () => {
   const params = useParams();
@@ -620,7 +613,12 @@ const CreateAutomationContent = () => {
       // Backend nodes carry CANONICAL types (`swap_completed`, `add_tag`);
       // the canvas keys off renderer types. Convert on the way in so cards and
       // config panels behave exactly as they do for a freshly dragged step.
-      const nextNodes = fromWireNodes(pickArray(record?.nodes) as Node[]);
+      // A path that routes to the first step of the Yes (or No) path reads as
+      // "the Yes path" again, so a step added at its top is not skipped.
+      const nextNodes = releaseBranchTargets(
+        fromWireNodes(pickArray(record?.nodes) as Node[]),
+        pickArray(record?.edges) as Edge[]
+      );
       // Force every loaded edge to the "addable" renderer so the inline "+"
       // insert affordance shows on flows loaded from a template or the backend.
       const nextEdges = (pickArray(record?.edges) as Edge[]).map((edge) => ({
@@ -1201,270 +1199,6 @@ const CreateAutomationContent = () => {
     },
   });
 
-  const statsOverviewQuery = useQuery({
-    queryKey: ["automations", automationId, "stats"],
-    queryFn: () => automationService.getStatsOverview(automationId),
-    enabled:
-      !isNew &&
-      activeTab === "stats" &&
-      typeof automationId === "string" &&
-      automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsPerformanceQuery = useQuery({
-    queryKey: ["automations", automationId, "performance"],
-    queryFn: () => automationService.getPerformance(automationId),
-    enabled:
-      !isNew &&
-      activeTab === "stats" &&
-      typeof automationId === "string" &&
-      automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsPreviewQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "preview"],
-    queryFn: () => automationService.getStatsPreview(automationId),
-    enabled:
-      !isNew &&
-      activeTab === "stats" &&
-      typeof automationId === "string" &&
-      automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsTimeSeriesQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "time-series", "30days"],
-    queryFn: () =>
-      automationService.getStatsTimeSeries(automationId, { period: "30days" }),
-    enabled:
-      !isNew &&
-      activeTab === "stats" &&
-      typeof automationId === "string" &&
-      automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsPathsQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "paths"],
-    queryFn: () => automationService.getStatsPaths(automationId),
-    enabled:
-      !isNew &&
-      activeTab === "stats" &&
-      typeof automationId === "string" &&
-      automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsEntriesQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "entries"],
-    queryFn: () =>
-      automationService.listStatsEntries(automationId, { page: 1, limit: 10 }),
-    enabled:
-      !isNew &&
-      activeTab === "stats" &&
-      typeof automationId === "string" &&
-      automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsMessagesQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "messages"],
-    queryFn: () => automationService.getMessageStats(automationId),
-    enabled:
-      !isNew &&
-      activeTab === "stats" &&
-      typeof automationId === "string" &&
-      automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsRevenueQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "revenue"],
-    queryFn: () => automationService.getStatsRevenue(automationId),
-    enabled:
-      !isNew &&
-      activeTab === "stats" &&
-      typeof automationId === "string" &&
-      automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsOverview =
-    statsOverviewQuery.data ??
-    statsPerformanceQuery.data ??
-    statsPreviewQuery.data ??
-    {};
-  const statsEntries = asNumber(
-    (statsOverview as Record<string, unknown>).entries
-  );
-  // Double-opt-in confirmation emails sent for this flow's source form(s):
-  // pending contacts that become entries once they confirm. Folded into the
-  // Entries card so this view matches the list row and header tile.
-  const statsOptInEmails = asNumber(
-    (statsOverview as Record<string, unknown>).optInEmailsSent
-  );
-  const statsConversions = asNumber(
-    (statsOverview as Record<string, unknown>).conversions
-  );
-  // The "Completed" card showed CONVERSION rate, so a flow whose every
-  // enrolment finished still read 0% unless it also converted. They are
-  // different measures: an enrolment COMPLETES when it reaches the end of its
-  // flow, and CONVERTS when it hits the flow's configured goal event.
-  const statsCompletionRate = asNumber(
-    (statsOverview as Record<string, unknown>).completionRate
-  );
-  const statsConvRate =
-    asNumber((statsOverview as Record<string, unknown>).conversionRate) ||
-    (statsEntries > 0
-      ? Math.round((statsConversions / statsEntries) * 1000) / 10
-      : 0);
-
-  const chartData = useMemo(() => {
-    const list = pickArray((statsTimeSeriesQuery.data as unknown) ?? []);
-    const mapped = list
-      .map((r) => {
-        if (!isJsonObject(r)) return null;
-        const rec = r as Record<string, unknown>;
-        return {
-          date: asString(rec.date) || asString(rec.at) || "-",
-          entries: asNumber(rec.entries),
-          conversions: asNumber(rec.conversions),
-          revenue: asNumber(rec.revenue),
-        };
-      })
-      .filter(
-        (
-          x
-        ): x is {
-          date: string;
-          entries: number;
-          conversions: number;
-          revenue: number;
-        } => !!x
-      );
-    return mapped;
-  }, [statsTimeSeriesQuery.data]);
-
-  const pathRows = useMemo(() => {
-    const list = pickArray((statsPathsQuery.data as unknown) ?? []);
-    const mapped = list
-      .map((p) => {
-        if (!isJsonObject(p)) return null;
-        const rec = p as Record<string, unknown>;
-        const rate = asNumber(rec.rate ?? rec.conversionRate);
-        return {
-          path: asString(rec.path) || "Path",
-          entries: asNumber(rec.entries),
-          conversions: asNumber(rec.conversions),
-          rate,
-          revenue: asNumber(rec.revenue),
-        };
-      })
-      .filter((x): x is PathPerformanceRow => !!x);
-    return mapped;
-  }, [statsPathsQuery.data]);
-
-  const recentRows = useMemo(() => {
-    const list = pickArray((statsEntriesQuery.data as unknown) ?? []);
-    const mapped = list
-      .map((e) => {
-        if (!isJsonObject(e)) return null;
-        const rec = e as Record<string, unknown>;
-        return {
-          id: asString(rec.id) || asString(rec.entryId) || crypto.randomUUID(),
-          wallet: asString(rec.wallet) || "-",
-          email: asString(rec.email) || "-",
-          timestamp: asString(rec.timestamp ?? rec.at) || "-",
-          outcome: asString(rec.outcome ?? rec.status) || "entered",
-          revenue: asNumber(rec.revenue),
-          path: asString(rec.path) || "-",
-        };
-      })
-      .filter((x): x is RecentEntryRow => !!x);
-    return mapped;
-  }, [statsEntriesQuery.data]);
-
-  // "Messages in this flow" is the flow's send steps, each joined to its
-  // per-message delivery counts from the backend (keyed by node id). A node with
-  // no counts yet carries nulls, which the table renders as "-".
-  const messageRows = useMemo(() => {
-    const sendTypes = new Set([
-      "send_email",
-      "email",
-      "send_inapp",
-      "inapp",
-      "dispatch_campaign",
-    ]);
-    const counts = new Map<
-      string,
-      { sent: number; delivered: number; opened: number; clicked: number }
-    >();
-    const raw = (statsMessagesQuery.data as { messages?: unknown } | undefined)
-      ?.messages;
-    if (Array.isArray(raw)) {
-      for (const m of raw) {
-        if (!isJsonObject(m)) continue;
-        const nodeId = asString((m as Record<string, unknown>).nodeId);
-        if (!nodeId) continue;
-        counts.set(nodeId, {
-          sent: asNumber((m as Record<string, unknown>).sent),
-          delivered: asNumber((m as Record<string, unknown>).delivered),
-          opened: asNumber((m as Record<string, unknown>).opened),
-          clicked: asNumber((m as Record<string, unknown>).clicked),
-        });
-      }
-    }
-    return nodes
-      .filter((n) => typeof n.type === "string" && sendTypes.has(n.type))
-      .map((n) => {
-        const data = isJsonObject(n.data)
-          ? (n.data as Record<string, unknown>)
-          : {};
-        const channel =
-          n.type === "send_email" || n.type === "email"
-            ? "Email"
-            : n.type === "dispatch_campaign"
-              ? "Campaign"
-              : "In-app push";
-        const title =
-          asString(data.subject) ||
-          asString(data.title) ||
-          asString(data.label) ||
-          channel;
-        return { id: n.id, title, channel, counts: counts.get(n.id) ?? null };
-      });
-  }, [nodes, statsMessagesQuery.data]);
-
-  // In-app read receipts are not wired yet, so only email sends get real
-  // delivered/opened/clicked numbers; the note stays while any counts are absent.
-  const hasMessageCounts = useMemo(
-    () => messageRows.some((row) => row.counts !== null),
-    [messageRows]
-  );
-
-  const isStatsLoading =
-    !isNew &&
-    activeTab === "stats" &&
-    [
-      statsOverviewQuery,
-      statsPerformanceQuery,
-      statsPreviewQuery,
-      statsTimeSeriesQuery,
-      statsPathsQuery,
-      statsEntriesQuery,
-      statsRevenueQuery,
-    ].some((query) => query.isLoading || query.isFetching);
-
   /**
    * The goal event this flow's trigger would collide with, so the goal picker
    * can warn before the user configures a rate that is always 100%.
@@ -2001,23 +1735,6 @@ const CreateAutomationContent = () => {
     [selectedNodeData, updateSelectedNodeData]
   );
 
-  // Branch rules, normalized from either `branches` (builder key) or `rules`
-  // (legacy/runtime key) so a node loaded from any source stays editable.
-  const branchRules = useMemo<BranchRule[]>(() => {
-    const raw = Array.isArray(selectedNodeData.branches)
-      ? selectedNodeData.branches
-      : Array.isArray(selectedNodeData.rules)
-        ? selectedNodeData.rules
-        : [];
-    return raw.map(normalizeBranchRule);
-  }, [selectedNodeData.branches, selectedNodeData.rules]);
-
-  const branchDefaultTarget = pickText(
-    selectedNodeData.defaultTarget,
-    selectedNodeData.elseTarget,
-    selectedNodeData.fallbackTarget
-  );
-
   // Nodes selectable as branch targets (everything except this node + blanks).
   const branchTargetOptions = useMemo(
     () =>
@@ -2033,46 +1750,6 @@ const CreateAutomationContent = () => {
             node.id,
         })),
     [nodes, selectedNode]
-  );
-
-  // Persist rules under both keys so the runtime (reads `rules`/`branches`) and
-  // the builder stay in sync - mirrors the tolerant wait/`seconds` fix.
-  const writeBranchRules = useCallback(
-    (next: BranchRule[]) => {
-      updateSelectedNodeData({ branches: next, rules: next });
-    },
-    [updateSelectedNodeData]
-  );
-
-  const addBranchRule = useCallback(() => {
-    writeBranchRules([
-      ...branchRules,
-      {
-        id: `rule-${Date.now().toString(36)}`,
-        field: "",
-        operator: "eq",
-        value: "",
-        target: "",
-      },
-    ]);
-  }, [branchRules, writeBranchRules]);
-
-  const updateBranchRule = useCallback(
-    (id: string, patch: Partial<BranchRule>) => {
-      writeBranchRules(
-        branchRules.map((rule) =>
-          rule.id === id ? { ...rule, ...patch } : rule
-        )
-      );
-    },
-    [branchRules, writeBranchRules]
-  );
-
-  const removeBranchRule = useCallback(
-    (id: string) => {
-      writeBranchRules(branchRules.filter((rule) => rule.id !== id));
-    },
-    [branchRules, writeBranchRules]
   );
 
   useEffect(() => {
@@ -2562,12 +2239,7 @@ const CreateAutomationContent = () => {
         return;
       }
 
-      const edgeColor =
-        params.sourceHandle === "yes"
-          ? EDGE_COLORS.success
-          : params.sourceHandle === "no"
-            ? EDGE_COLORS.danger
-            : EDGE_COLORS.default;
+      const edgeColor = edgeColorFor(params.sourceHandle);
 
       setEdges((eds) =>
         addEdge(
@@ -2893,6 +2565,34 @@ const CreateAutomationContent = () => {
     }
   };
 
+  /* Waiting for an event forks the wait into "Did it" / "Didn't happen in
+     time"; back to a fixed time only once the second path is empty. */
+  const switchWaitMode = (id: string, mode: WaitMode) => {
+    const out = edges.filter((e) => e.source === id);
+    if (mode === "duration" && out.some(isTimeoutEdge)) {
+      toast.error("Remove the step on the Didn't happen in time path first.");
+      return;
+    }
+    // Edges out of the wait move to the handle the card now has.
+    const handle = mode === "until_event" ? "matched" : null;
+    setEdges((eds) =>
+      eds.map((e) =>
+        e.source === id
+          ? {
+              ...e,
+              sourceHandle: handle,
+              style: { ...e.style, stroke: edgeColorFor(handle) },
+              markerEnd: {
+                type: MarkerType.ArrowClosed,
+                color: edgeColorFor(handle),
+              },
+            }
+          : e
+      )
+    );
+    updateSelectedNodeData(writeWaitMode(mode));
+  };
+
   // Drop a pre-wired recipe onto a blank canvas: build a linear spine of nodes
   // (trigger → actions) and the "addable" edges between them, so the flow lands
   // ready to configure and publish. Recipe steps carry a `data` override merged
@@ -2920,20 +2620,30 @@ const CreateAutomationContent = () => {
             data,
           });
     const newNode: Node = { id: newId, type: rendererType, position, data };
-    const color = EDGE_COLORS.default;
-    const mkEdge = (source: string, dest: string): Edge => ({
-      id: `e-${source}-${dest}-${newId}`,
-      source,
-      target: dest,
-      type: "addable",
-      animated: false,
-      style: { stroke: color, strokeWidth: 1.5 },
-      markerEnd: { type: MarkerType.ArrowClosed, color },
-    });
+    // The edge being split may leave a fork by one of its paths (Yes / No,
+    // Did it / Didn't happen in time); the new first half keeps that path.
+    const split = edges.find((e) => e.id === target.edgeId);
+    const mkEdge = (
+      source: string,
+      dest: string,
+      sourceHandle?: string | null
+    ): Edge => {
+      const color = edgeColorFor(sourceHandle);
+      return {
+        id: `e-${source}-${dest}-${newId}`,
+        source,
+        target: dest,
+        ...(sourceHandle ? { sourceHandle } : {}),
+        type: "addable",
+        animated: false,
+        style: { stroke: color, strokeWidth: 1.5 },
+        markerEnd: { type: MarkerType.ArrowClosed, color },
+      };
+    };
     setNodes((nds) => nds.concat(newNode));
     setEdges((eds) => [
       ...eds.filter((e) => e.id !== target.edgeId),
-      mkEdge(target.source, newId),
+      mkEdge(target.source, newId, split?.sourceHandle),
       mkEdge(newId, target.target),
     ]);
     setSelectedNode(newId);
@@ -2997,11 +2707,11 @@ const CreateAutomationContent = () => {
     () =>
       nodes.some((n) => {
         if (n.type !== "trigger") return false;
-        const triggerType = isJsonObject(n.data)
-          ? asString(n.data.triggerType)
-          : "";
+        // Template triggers keep their type in data.nodeType / data.type.
+        const triggerType = nodeTriggerType(n);
         return (
           triggerType.length > 0 &&
+          triggerType !== "trigger" &&
           !NON_ONCHAIN_TRIGGER_TYPES.has(triggerType) &&
           // The DeFi trigger reads a pool address of its own, not a saved
           // project contract, so the "save a contract" nudge does not apply.
@@ -3067,7 +2777,7 @@ const CreateAutomationContent = () => {
             type: ACTION_NODE_RENDERER[n.type ?? ""] ?? n.type,
             label: label !== "" ? label : nodePanelLabel(n.type),
             isTrigger: nodeIsTrigger(n.type, triggerType),
-            triggerType: triggerType || n.type,
+            triggerType: nodeTriggerType(n),
             // What the backend will actually see, and therefore what its
             // catalogs get checked against.
             wireType: canonicalNodeType(n),
@@ -3765,7 +3475,10 @@ const CreateAutomationContent = () => {
                           <h3 className="font-semibold leading-tight tracking-tight text-foreground">
                             {nodePanelLabel(
                               selectedIsTrigger
-                                ? selectedNodeDetails?.type
+                                ? nodeTriggerType({
+                                    type: selectedNodeDetails?.type,
+                                    data: selectedNodeData,
+                                  })
                                 : asString(selectedNodeData.actionType) ||
                                     asString(selectedNodeData.nodeType) ||
                                     selectedNodeDetails?.type
@@ -3859,6 +3572,14 @@ const CreateAutomationContent = () => {
                               svm={svmByTriggerType.get(selectedNodeSchemaType)}
                               eventOptions={eventOptions}
                               eventDefinitionByValue={eventDefinitionByValue}
+                            />
+                          )}
+                          {DATA_TRIGGER_TYPES.has(selectedNodeSchemaType) && (
+                            <DataTriggerFields
+                              type={selectedNodeSchemaType}
+                              data={selectedNodeData}
+                              issues={issuesForNode(issues, selectedNode)}
+                              onChange={updateSelectedNodeData}
                             />
                           )}
                           {selectedTriggerResource === "list" && (
@@ -4396,179 +4117,24 @@ const CreateAutomationContent = () => {
                       )}
 
                       {selectedIsWait && (
-                        <div className="space-y-2">
-                          <label className={PROPERTY_LABEL_CLASS}>
-                            Duration
-                          </label>
-                          <input
-                            type="text"
-                            className={PROPERTY_INPUT_CLASS}
-                            value={asString(selectedNodeData.duration)}
-                            onChange={(e) => {
-                              // The runtime wants a positive `seconds`, not
-                              // prose - without this the step reads "Wait 2
-                              // days" on the canvas and publish still fails
-                              // with INVALID_WAIT_CONFIG.
-                              const duration = e.target.value;
-                              updateSelectedNodeData({
-                                duration,
-                                seconds: parseDurationToSeconds(duration),
-                              });
-                            }}
-                            placeholder="e.g. 2 days"
-                          />
-                          <p className={PROPERTY_HINT_CLASS}>
-                            {parseDurationToSeconds(selectedNodeData.duration) >
-                            0
-                              ? `How long to wait before the next step. Saved as ${parseDurationToSeconds(
-                                  selectedNodeData.duration
-                                ).toLocaleString()} seconds.`
-                              : "How long to wait before the next step - e.g. 30 minutes, 2 days, 1 week."}
-                          </p>
-                        </div>
+                        <WaitStepFields
+                          data={selectedNodeData}
+                          issues={issuesForNode(issues, selectedNode)}
+                          outlets={waitOutlets(edges, selectedNode)}
+                          onChange={updateSelectedNodeData}
+                          onMode={(mode) =>
+                            switchWaitMode(selectedNode ?? "", mode)
+                          }
+                        />
                       )}
 
                       {selectedIsBranch && (
-                        <div className="space-y-4 rounded-[20px] border border-border bg-card p-4">
-                          <div>
-                            <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-primary">
-                              Branch logic
-                            </div>
-                            <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
-                              Rules run top to bottom. The first match routes to
-                              its target node; if none match, the else branch is
-                              used.
-                            </p>
-                          </div>
-
-                          {branchRules.length === 0 ? (
-                            <div className="rounded-xl border border-dashed border-border bg-muted/30 px-3 py-4 text-center text-[11px] text-muted-foreground">
-                              No rules yet. Add one to route matching profiles.
-                            </div>
-                          ) : (
-                            <div className="space-y-3">
-                              {branchRules.map((rule, index) => {
-                                const needsValue =
-                                  !BRANCH_VALUELESS_OPERATORS.has(
-                                    rule.operator
-                                  );
-                                return (
-                                  <div
-                                    key={rule.id}
-                                    className="space-y-2 rounded-xl border border-border bg-background p-3"
-                                  >
-                                    <div className="flex items-center justify-between">
-                                      <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                                        If #{index + 1}
-                                      </span>
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          removeBranchRule(rule.id)
-                                        }
-                                        aria-label="Remove rule"
-                                        className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                                      >
-                                        <TrashIcon
-                                          aria-hidden="true"
-                                          className="h-3.5 w-3.5"
-                                        />
-                                      </button>
-                                    </div>
-                                    <input
-                                      className={PROPERTY_INPUT_CLASS}
-                                      placeholder="Field (e.g. tier, balance)"
-                                      value={rule.field}
-                                      onChange={(e) =>
-                                        updateBranchRule(rule.id, {
-                                          field: e.target.value,
-                                        })
-                                      }
-                                    />
-                                    <div
-                                      className={
-                                        needsValue
-                                          ? "grid grid-cols-2 gap-2"
-                                          : undefined
-                                      }
-                                    >
-                                      <PropertySelect
-                                        placeholder="Operator"
-                                        value={rule.operator}
-                                        options={BRANCH_OPERATORS}
-                                        onChange={(next) =>
-                                          updateBranchRule(rule.id, {
-                                            operator: next,
-                                          })
-                                        }
-                                      />
-                                      {needsValue ? (
-                                        <input
-                                          className={PROPERTY_INPUT_CLASS}
-                                          placeholder="Value"
-                                          value={rule.value}
-                                          onChange={(e) =>
-                                            updateBranchRule(rule.id, {
-                                              value: e.target.value,
-                                            })
-                                          }
-                                        />
-                                      ) : null}
-                                    </div>
-                                    <div className="space-y-1">
-                                      <label className={PROPERTY_LABEL_CLASS}>
-                                        Route to
-                                      </label>
-                                      <PropertySelect
-                                        placeholder={
-                                          branchTargetOptions.length > 0
-                                            ? "Select node"
-                                            : "Add more nodes first"
-                                        }
-                                        value={rule.target}
-                                        options={branchTargetOptions}
-                                        onChange={(next) =>
-                                          updateBranchRule(rule.id, {
-                                            target: next,
-                                          })
-                                        }
-                                      />
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-
-                          <button
-                            type="button"
-                            onClick={addBranchRule}
-                            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
-                          >
-                            + Add rule
-                          </button>
-
-                          <div className="space-y-1 border-t border-border pt-3">
-                            <label className={PROPERTY_LABEL_CLASS}>
-                              Else → default branch
-                            </label>
-                            <PropertySelect
-                              placeholder={
-                                branchTargetOptions.length > 0
-                                  ? "Select fallback node"
-                                  : "Add more nodes first"
-                              }
-                              value={branchDefaultTarget}
-                              options={branchTargetOptions}
-                              onChange={(next) =>
-                                updateSelectedNodeData({ defaultTarget: next })
-                              }
-                            />
-                            <p className={PROPERTY_HINT_CLASS}>
-                              Where profiles go when no rule matches.
-                            </p>
-                          </div>
-                        </div>
+                        <BranchStepFields
+                          selectedNodeData={selectedNodeData}
+                          updateSelectedNodeData={updateSelectedNodeData}
+                          branchTargetOptions={branchTargetOptions}
+                          issues={issuesForNode(issues, selectedNode)}
+                        />
                       )}
 
                       {/* The schema-driven CONFIGURATION section is the low-level
@@ -4582,110 +4148,18 @@ const CreateAutomationContent = () => {
                           panel. */}
                       {/* A/B split variants — a friendly editor instead of the raw
                           JSON the schema would render. Weights are relative. */}
-                      {selectedNodeSchemaType === "split"
-                        ? (() => {
-                            const variants = Array.isArray(
-                              selectedNodeData.variants
-                            )
-                              ? (selectedNodeData.variants as unknown[]).map(
-                                  (v) => {
-                                    const r = isJsonObject(v) ? v : {};
-                                    return {
-                                      label: String(r.label ?? ""),
-                                      weight: Number(r.weight) || 0,
-                                    };
-                                  }
-                                )
-                              : [];
-                            const write = (
-                              next: { label: string; weight: number }[]
-                            ) => updateSelectedNodeData({ variants: next });
-                            const total =
-                              variants.reduce((s, v) => s + v.weight, 0) || 0;
-                            return (
-                              <div className="space-y-3 rounded-[20px] border border-border bg-card p-4">
-                                <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-primary">
-                                  Variants
-                                </div>
-                                {variants.map((v, i) => (
-                                  <div
-                                    // Variants have no stable id and the inputs
-                                    // are fully controlled (value from state), so
-                                    // an index key is safe here - there is no
-                                    // per-row local state to mismatch on edit.
-                                    // eslint-disable-next-line react/no-array-index-key
-                                    key={i}
-                                    className="flex items-center gap-2"
-                                  >
-                                    <input
-                                      className={PROPERTY_INPUT_CLASS}
-                                      placeholder="Label (e.g. A, holdout)"
-                                      value={v.label}
-                                      onChange={(e) => {
-                                        const n = [...variants];
-                                        n[i] = { ...v, label: e.target.value };
-                                        write(n);
-                                      }}
-                                    />
-                                    <input
-                                      type="number"
-                                      min={0}
-                                      className={`${PROPERTY_INPUT_CLASS} w-20 text-center`}
-                                      value={v.weight}
-                                      onChange={(e) => {
-                                        const n = [...variants];
-                                        n[i] = {
-                                          ...v,
-                                          weight: Math.max(
-                                            0,
-                                            Number(e.target.value) || 0
-                                          ),
-                                        };
-                                        write(n);
-                                      }}
-                                    />
-                                    <button
-                                      type="button"
-                                      aria-label={`Remove variant ${v.label || i + 1}`}
-                                      className="shrink-0 rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                                      onClick={() =>
-                                        write(
-                                          variants.filter((_, j) => j !== i)
-                                        )
-                                      }
-                                    >
-                                      <XMarkIcon className="h-4 w-4" />
-                                    </button>
-                                  </div>
-                                ))}
-                                <button
-                                  type="button"
-                                  className="w-full rounded-xl border border-dashed border-border py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
-                                  onClick={() =>
-                                    write([
-                                      ...variants,
-                                      { label: "", weight: 50 },
-                                    ])
-                                  }
-                                >
-                                  + Add variant
-                                </button>
-                                <p className={PROPERTY_HINT_CLASS}>
-                                  Weights are relative
-                                  {total > 0 ? ` (total ${total})` : ""}. Label
-                                  a variant{" "}
-                                  <span className="mono">holdout</span> and
-                                  leave its branch empty for a control group.
-                                  Assignment is deterministic per contact.
-                                </p>
-                              </div>
-                            );
-                          })()
-                        : null}
+                      {selectedNodeSchemaType === "split" ? (
+                        <SplitStepFields
+                          selectedNodeData={selectedNodeData}
+                          updateSelectedNodeData={updateSelectedNodeData}
+                          hasGoal={readGoal(flowSettings) !== null}
+                        />
+                      ) : null}
 
                       {!selectedTriggerIsOnchain &&
                       !selectedIsDefiHealthTrigger &&
                       !selectedTriggerResource &&
+                      !DATA_TRIGGER_TYPES.has(selectedNodeSchemaType) &&
                       selectedNodeSchemaType !== "split" &&
                       !selectedHasDedicatedPanel &&
                       (selectedNodeSchemaQuery.isFetching ||
@@ -4995,6 +4469,7 @@ const CreateAutomationContent = () => {
                   value={flowSettings}
                   onChange={setFlowSettings}
                   triggerEventType={triggerEventType}
+                  issues={issues}
                 />
                 {/* Mobile: a trigger on the canvas that opens Flow settings as a
                     bottom sheet, since the static column is hidden on phones. */}
@@ -5019,6 +4494,7 @@ const CreateAutomationContent = () => {
                       value={flowSettings}
                       onChange={setFlowSettings}
                       triggerEventType={triggerEventType}
+                      issues={issues}
                       className="w-full px-4 pb-6"
                     />
                   </SheetContent>
@@ -5027,334 +4503,13 @@ const CreateAutomationContent = () => {
             ) : null}
           </>
         ) : (
-          /* Stats Tab Content */
-          <div className="scrollbar-sleek flex-1 overflow-y-auto bg-muted/10 p-4 sm:p-6">
-            <div className="mx-auto max-w-[1600px] space-y-6">
-              {/* Overview Cards - reference layout: label over a big number,
-                  no icon badge or delta chip. */}
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-                {[
-                  {
-                    label: "Entries",
-                    value: (statsEntries + statsOptInEmails).toLocaleString(),
-                  },
-                  {
-                    label: "Completed",
-                    value: `${statsCompletionRate}%`,
-                  },
-                  {
-                    label: "Conversion rate",
-                    value: `${statsConvRate}%`,
-                  },
-                  {
-                    label: "On-chain conversions",
-                    value: statsConversions.toLocaleString(),
-                  },
-                  {
-                    label: "Last triggered",
-                    value: automationData.lastTriggered
-                      ? formatRelativeTime(automationData.lastTriggered)
-                      : "-",
-                  },
-                ].map((stat, i) => (
-                  <motion.div
-                    key={stat.label}
-                    variants={{
-                      initial: { opacity: 0, y: 20 },
-                      animate: {
-                        opacity: 1,
-                        y: 0,
-                        transition: { duration: 0.4, ease: "easeOut" },
-                      },
-                    }}
-                    initial="initial"
-                    animate="animate"
-                    transition={{ delay: i * 0.1 }}
-                    className="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5"
-                  >
-                    <span className="text-sm text-muted-foreground">
-                      {stat.label}
-                    </span>
-                    <div className="mt-1.5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                      {stat.value}
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-
-              {/* Charts Row */}
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                <div className="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6 lg:col-span-2">
-                  <div className="mb-6 flex items-center justify-between gap-3">
-                    <h3 className="font-semibold">Performance over time</h3>
-                    <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1.5">
-                        <span
-                          aria-hidden="true"
-                          className="h-2.5 w-2.5 rounded-[3px] bg-primary"
-                        />
-                        Completed the flow
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <span
-                          aria-hidden="true"
-                          className="h-2.5 w-2.5 rounded-[3px] bg-primary/25"
-                        />
-                        Entered
-                      </span>
-                    </div>
-                  </div>
-                  <div className="h-[300px] w-full">
-                    {chartData.length > 0 ? (
-                      <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={chartData}>
-                          <defs>
-                            <linearGradient
-                              id="colCompleted"
-                              x1="0"
-                              y1="0"
-                              x2="0"
-                              y2="1"
-                            >
-                              <stop
-                                offset="5%"
-                                stopColor="var(--primary)"
-                                stopOpacity={0.35}
-                              />
-                              <stop
-                                offset="95%"
-                                stopColor="var(--primary)"
-                                stopOpacity={0.02}
-                              />
-                            </linearGradient>
-                            <linearGradient
-                              id="colEntered"
-                              x1="0"
-                              y1="0"
-                              x2="0"
-                              y2="1"
-                            >
-                              <stop
-                                offset="5%"
-                                stopColor="var(--primary)"
-                                stopOpacity={0.12}
-                              />
-                              <stop
-                                offset="95%"
-                                stopColor="var(--primary)"
-                                stopOpacity={0}
-                              />
-                            </linearGradient>
-                          </defs>
-                          <CartesianGrid
-                            strokeDasharray="3 3"
-                            stroke="var(--border)"
-                            vertical={false}
-                          />
-                          <XAxis
-                            dataKey="date"
-                            stroke="var(--muted-foreground)"
-                            fontSize={12}
-                            tickLine={false}
-                            axisLine={false}
-                          />
-                          <YAxis
-                            stroke="var(--muted-foreground)"
-                            fontSize={12}
-                            tickLine={false}
-                            axisLine={false}
-                            allowDecimals={false}
-                          />
-                          {/*
-                            Recharts' default tooltip is a white box with a
-                            light-grey label — unreadable in dark mode, where
-                            the date all but disappeared. Every other element
-                            in this chart already draws from theme tokens;
-                            this was the one left on library defaults, so it
-                            was the one that did not follow the theme.
-                          */}
-                          <Tooltip
-                            contentStyle={{
-                              background: "var(--popover)",
-                              border: "1px solid var(--border)",
-                              borderRadius: "0.5rem",
-                              color: "var(--popover-foreground)",
-                            }}
-                            labelStyle={{ color: "var(--foreground)" }}
-                            itemStyle={{ color: "var(--popover-foreground)" }}
-                            cursor={{ stroke: "var(--border)" }}
-                          />
-                          <Area
-                            type="monotone"
-                            dataKey="entries"
-                            name="Entered"
-                            stroke="var(--primary)"
-                            strokeOpacity={0.35}
-                            strokeWidth={1.5}
-                            fillOpacity={1}
-                            fill="url(#colEntered)"
-                          />
-                          <Area
-                            type="monotone"
-                            dataKey="conversions"
-                            name="Completed the flow"
-                            stroke="var(--primary)"
-                            strokeWidth={2}
-                            fillOpacity={1}
-                            fill="url(#colCompleted)"
-                          />
-                        </AreaChart>
-                      </ResponsiveContainer>
-                    ) : (
-                      <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-border/70 bg-muted/20 px-6 text-center">
-                        <div>
-                          <div className="text-sm font-medium text-foreground">
-                            No performance data yet
-                          </div>
-                          <div className="mt-2 text-sm leading-6 text-muted-foreground">
-                            Entries and revenue trends appear here once the
-                            automation starts processing users.
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
-                  <h3 className="mb-4 font-semibold">Recent entries</h3>
-                  {recentRows.length > 0 ? (
-                    <div className="space-y-3">
-                      {recentRows.slice(0, 6).map((entry) => (
-                        <div
-                          key={entry.id}
-                          className="flex items-center justify-between gap-3"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-medium text-foreground">
-                              {entry.wallet}
-                            </p>
-                            <p className="truncate text-xs text-muted-foreground">
-                              {entry.path}
-                            </p>
-                          </div>
-                          <div className="flex shrink-0 items-center gap-2">
-                            <span
-                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                                entry.outcome === "converted" ||
-                                entry.outcome === "completed"
-                                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                                  : entry.outcome === "exited"
-                                    ? "bg-muted text-muted-foreground"
-                                    : "bg-primary/10 text-primary"
-                              }`}
-                            >
-                              {entry.outcome}
-                            </span>
-                            <span className="whitespace-nowrap text-xs text-muted-foreground">
-                              {formatRelativeTime(entry.timestamp) || "-"}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="flex h-[280px] items-center justify-center rounded-2xl border border-dashed border-border/70 bg-muted/20 px-6 text-center">
-                      <div>
-                        <div className="text-sm font-medium text-foreground">
-                          No entries yet
-                        </div>
-                        <div className="mt-2 text-sm leading-6 text-muted-foreground">
-                          Wallets appear here as they enter the flow.
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Messages in this flow */}
-              <div className="rounded-xl border border-border bg-card shadow-sm">
-                <div className="flex items-center justify-between border-b border-border px-6 py-4">
-                  <h3 className="font-semibold">Messages in this flow</h3>
-                  <span className="text-xs text-muted-foreground">
-                    In the order they send
-                  </span>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[640px] text-sm">
-                    <thead>
-                      <tr className="border-b border-border/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        <th className="px-6 py-3">Message</th>
-                        <th className="px-6 py-3 text-right">Sent</th>
-                        <th className="px-6 py-3 text-right">
-                          Opened / Viewed
-                        </th>
-                        <th className="px-6 py-3 text-right">Clicked</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {messageRows.length > 0 ? (
-                        messageRows.map((m) => (
-                          <tr
-                            key={m.id}
-                            className="border-b border-border/50 last:border-0"
-                          >
-                            <td className="px-6 py-4">
-                              <div className="min-w-0">
-                                <p className="truncate font-medium text-foreground">
-                                  {m.title}
-                                </p>
-                                <p className="text-xs text-muted-foreground">
-                                  {m.channel}
-                                </p>
-                              </div>
-                            </td>
-                            <td className="px-6 py-4 text-right tabular-nums text-foreground">
-                              {m.counts ? m.counts.sent.toLocaleString() : "-"}
-                            </td>
-                            <td className="px-6 py-4 text-right tabular-nums text-foreground">
-                              {m.counts
-                                ? m.counts.opened.toLocaleString()
-                                : "-"}
-                            </td>
-                            <td className="px-6 py-4 text-right tabular-nums text-foreground">
-                              {m.counts
-                                ? m.counts.clicked.toLocaleString()
-                                : "-"}
-                            </td>
-                          </tr>
-                        ))
-                      ) : (
-                        <tr>
-                          <td
-                            colSpan={4}
-                            className="px-6 py-16 text-center text-sm text-muted-foreground"
-                          >
-                            Add a Send Email or Send In-App step to see it here.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-                <div className="border-t border-border/50 px-6 py-3 text-xs leading-relaxed text-muted-foreground">
-                  Each message is measured against the wallets that reached it.
-                  {hasMessageCounts
-                    ? " Opens and clicks are counted once per recipient; in-app read receipts aren't tracked yet."
-                    : " Per-message delivery counts appear here once a message has sent."}
-                </div>
-              </div>
-              {isStatsLoading &&
-              chartData.length === 0 &&
-              pathRows.length === 0 &&
-              recentRows.length === 0 ? (
-                <div className="rounded-xl border border-border bg-card px-6 py-4 text-sm text-muted-foreground shadow-sm">
-                  Loading automation stats...
-                </div>
-              ) : null}
-            </div>
-          </div>
+          <AutomationStatsTab
+            automationId={automationId}
+            active={!isNew && activeTab === "stats"}
+            nodes={nodes}
+            flowSettings={flowSettings}
+            lastTriggered={automationData.lastTriggered}
+          />
         )}
       </div>
     </motion.div>

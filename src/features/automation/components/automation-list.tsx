@@ -22,16 +22,14 @@ import { AutomationStats } from "./stats";
 import { AutomationTabs } from "./tabs";
 import { TemplatesList } from "./templates-list";
 import { Toast } from "./toast";
-import {
-  buildProtocolAutomation,
-  type ProtocolTemplate,
-  protocolTemplates,
-} from "@/features/automation/data/protocol-templates";
+import type { ProtocolTemplate } from "@/features/automation/data/protocol-templates";
+import { useProtocolTemplates } from "@/features/automation/hooks/use-protocol-templates";
 import {
   type Automation,
   type Draft,
   type Template,
 } from "@/features/automation/types";
+import { buildProtocolAutomation } from "@/features/automation/utils/template-graph";
 import { PageHeader } from "@/shared/components/page/page-header";
 import {
   StatCardsSkeleton,
@@ -125,6 +123,7 @@ const toTemplate = (input: unknown): Template | null => {
 };
 
 export const AutomationList = () => {
+  const protocolTemplates = useProtocolTemplates();
   const [activeTab, setActiveTab] = useState("active");
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);

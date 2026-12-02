@@ -1,5 +1,6 @@
 import {
   BuildingOffice2Icon,
+  CircleStackIcon,
   CodeBracketIcon,
   CreditCardIcon,
   GiftIcon,
@@ -36,6 +37,7 @@ export const tabs = [
   { id: "profile", label: "Profile", icon: UserIcon },
   { id: "account", label: "Account", icon: BuildingOffice2Icon },
   { id: "privacy", label: "Privacy & Identity", icon: ShieldCheckIcon },
+  { id: "fields", label: "Contact fields", icon: CircleStackIcon },
   { id: "billing", label: "Billing", icon: CreditCardIcon },
   { id: "integrations", label: "Integrations", icon: CodeBracketIcon },
   { id: "rewards", label: "Rewards", icon: GiftIcon },

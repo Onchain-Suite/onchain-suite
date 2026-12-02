@@ -31,12 +31,12 @@ import {
   type InsertableType,
   PLAY_BUTTON_PATH,
   resolveColumnWidths,
-  resolveSampleTags,
   sanitizeEmailHtml,
   socialIconPath,
   STYLE_KEYS,
   type StyleKey,
 } from "./blocks";
+import { resolveSampleTags } from "./merge-tags/merge-tags";
 
 /** Where a new block gets inserted. */
 export interface InsertLocation {

@@ -49,6 +49,20 @@ describe("breadcrumbsFor", () => {
     expect(labels("/inbox")).toEqual(["Home", "Inbox"]);
   });
 
+  it("keeps Transactional's tabs as the section and names a template", () => {
+    expect(labels("/transactional")).toEqual(["Home", "Transactional"]);
+    expect(labels("/transactional/logs")).toEqual(["Home", "Transactional"]);
+    expect(labels("/transactional/templates")).toEqual([
+      "Home",
+      "Transactional",
+    ]);
+    expect(labels("/transactional/templates/welcome")).toEqual([
+      "Home",
+      "Transactional",
+      "Template",
+    ]);
+  });
+
   it("links the section from a page inside it", () => {
     expect(breadcrumbsFor("/audience/abc123")).toEqual([
       { label: "Home", href: "/dashboard" },

@@ -63,6 +63,13 @@ const SECTIONS: Section[] = [
   },
   { prefix: "/integrations", label: "Integrations" },
   {
+    prefix: "/transactional",
+    label: "Transactional",
+    // Overview, Logs, Templates, One-time codes and Settings are tabs of one
+    // section; only a single template is a page under it.
+    child: (rest) => (/^\/templates\/[^/]+/.test(rest) ? "Template" : null),
+  },
+  {
     prefix: "/settings",
     label: "Settings",
     child: (rest) => (rest.startsWith("/company") ? "Company" : null),

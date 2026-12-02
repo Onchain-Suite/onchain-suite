@@ -43,8 +43,8 @@ import {
   SliderInput,
   StyleControls,
   ToggleGroup,
-  VariableTagButton,
 } from "./inspect-inputs";
+import { VariableTagButton } from "./merge-tags/variable-tag-button";
 
 /** Textarea + Variable Tags with insert-at-cursor. */
 function ContentField({

@@ -30,7 +30,9 @@ import {
   normalizeTags,
   readChannels,
 } from "../utils";
+import { readFieldValues } from "../utils/contact-fields";
 import { ApplyTagsPopover } from "./apply-tags-popover";
+import { ContactFieldsPanel } from "./fields/contact-fields-panel";
 import {
   Sheet,
   SheetContent,
@@ -211,6 +213,12 @@ export function ContactSlideOver({
                   channels attach to it and resolve lazily.
                 </p>
               ) : null}
+
+              <ContactFieldsPanel
+                key={profile.id}
+                profileId={profile.id}
+                initialValues={readFieldValues(profile.fields)}
+              />
 
               <div>
                 <div className="mb-2 flex items-center justify-between">

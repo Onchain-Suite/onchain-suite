@@ -4,7 +4,7 @@ import type {
   EmailStatus,
   SuspensionReason,
 } from "../contracts/emails";
-import type { HealthTone } from "./developer";
+import type { HealthTone } from "@/features/integrations/utils/developer";
 
 /* Pure rules behind the Email logs tab: query building, status words, errors. */
 

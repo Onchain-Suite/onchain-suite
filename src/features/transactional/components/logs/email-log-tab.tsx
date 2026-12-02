@@ -1,6 +1,7 @@
 "use client";
 
 import { Mail01Icon } from "@hugeicons/core-free-icons";
+import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,18 +16,19 @@ import {
   hasFilters,
   toListFilters,
 } from "../../utils/email-log";
-import { EventsPane } from "../events/events-pane";
+import { API_KEYS_HREF } from "../../utils/routes";
 import { EmailDetailSheet } from "./email-detail-sheet";
 import { EmailLogFilters } from "./email-log-filters";
 import { EmailLogTable } from "./email-log-table";
+import { EventsPane } from "@/features/integrations/components/events/events-pane";
 import { Button } from "@/shared/components/ui/button";
 
 const BOX =
   "rounded-xl border border-dashed border-(--border-default) px-6 py-10 text-center text-[13px] leading-relaxed text-(--text-secondary)";
 
 /**
- * Email logs (2.7): every email sent through the transactional Email API,
- * newest first, beside the keys and webhooks that send and report on it.
+ * Logs (2.7): every email sent through the transactional Email API, newest
+ * first. Moved here from Integrations; `/integrations?tab=emails` redirects.
  * Filters narrow on the server; "Load more" follows the cursor. A row opens
  * the email, where a scheduled send can be moved or canceled.
  */
@@ -101,10 +103,15 @@ export function EmailLogTab() {
           No emails sent through the API yet
         </p>
         <p className="mt-1">
-          Create a key in the API tab and call{" "}
-          <code className="font-mono">POST /emails</code> from your server. Each
-          email, its recipients and every delivery event will show up here.
-          Emails sent with a test key appear too, marked Test.
+          <Link
+            href={API_KEYS_HREF}
+            className="text-(--text-link) hover:text-(--text-link-hover)"
+          >
+            Create an API key
+          </Link>{" "}
+          and call <code className="font-mono">POST /emails</code> from your
+          server. Each email, its recipients and every delivery event will show
+          up here. Emails sent with a test key appear too, marked Test.
         </p>
       </div>
     );

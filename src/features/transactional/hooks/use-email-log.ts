@@ -9,9 +9,9 @@ import {
 import { toast } from "sonner";
 
 import type { EmailListFilters } from "../contracts/emails";
-import { DeveloperApiError } from "../developer.service";
 import { emailsService, toEmailFailure } from "../emails.service";
 import { emailErrorCopy, emailLogKeys } from "../utils/email-log";
+import { DeveloperApiError } from "@/features/integrations/developer.service";
 import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
 
 /** The workspace's Email API log, newest first, one cursor page at a time. */

@@ -27,12 +27,15 @@ import type {
   EmailTag,
   RescheduleResult,
 } from "./contracts/emails";
-import { DeveloperApiError, developerRequest } from "./developer.service";
 import {
   buildEmailListQuery,
   EMAIL_PAGE_SIZE,
   type EmailApiFailure,
 } from "./utils/email-log";
+import {
+  DeveloperApiError,
+  developerRequest,
+} from "@/features/integrations/developer.service";
 
 export type {
   CancelResult,
@@ -133,15 +136,17 @@ const isPresent = <T>(v: T | null): v is T => v !== null;
 export const emailsService = {
   /**
    * `GET /emails` - one page, newest first. Pass the previous page's
-   * `next_cursor` to get the next; there are no page numbers.
+   * `next_cursor` to get the next; there are no page numbers. `limit` is
+   * capped at 100 by the API.
    */
   async list(
     filters: EmailListFilters,
     cursor?: string | null,
     orgId?: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    limit: number = EMAIL_PAGE_SIZE
   ): Promise<EmailListPage> {
-    const query = buildEmailListQuery(filters, cursor, EMAIL_PAGE_SIZE);
+    const query = buildEmailListQuery(filters, cursor, limit);
     const root = await developerRequest<unknown>(
       { method: "GET", url: `/emails?${query.toString()}`, signal },
       orgId

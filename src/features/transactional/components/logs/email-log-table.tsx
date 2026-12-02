@@ -6,7 +6,7 @@ import { formatDateTime, formatRelativeTime } from "@/lib/date";
 
 import type { EmailSummary } from "../../contracts/emails";
 import { emailStatusBadge } from "../../utils/email-log";
-import { ToneBadge } from "../developer/tone-badge";
+import { ToneBadge } from "@/features/integrations/components/developer/tone-badge";
 
 /* Status, subject, from, recipients, environment, time. */
 const COLUMNS =

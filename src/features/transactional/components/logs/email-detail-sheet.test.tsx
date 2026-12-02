@@ -2,9 +2,9 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { EmailDetail } from "../../contracts/emails";
-import { DeveloperApiError } from "../../developer.service";
 import { toLocalInputValue } from "../../utils/email-log";
 import { EmailDetailSheet } from "./email-detail-sheet";
+import { DeveloperApiError } from "@/features/integrations/developer.service";
 
 type Callbacks = { onSuccess?: () => void; onError?: (e: unknown) => void };
 

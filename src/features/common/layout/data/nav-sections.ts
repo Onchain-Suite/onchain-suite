@@ -4,6 +4,7 @@ import {
   DatabaseIcon,
   Home01Icon,
   InboxIcon,
+  Mail01Icon,
   Megaphone01Icon,
   RepeatIcon,
   TaskDaily01Icon,
@@ -20,7 +21,7 @@ import { isWipHref, SHOW_WIP_SECTIONS } from "@/shared/config/wip-sections";
  *
  * Home, Inbox and Audience sit on top, unlabelled: what needs you, the
  * conversations, and the people both are about. Engage is everything that
- * sends. Insights is the numbers, the questions, and the sources that feed
+ * sends, Transactional (API email) included. Insights is the numbers, the questions, and the sources that feed
  * them. Settings has no row: it is in the account menu under your name.
  * Audience is one row; Segments is a tab on the page itself.
  *
@@ -77,6 +78,11 @@ const RAW: NavSection[] = [
         title: "Forms",
         url: PRIVATE_ROUTES.FORMS,
         icon: hugeicon(TaskDaily01Icon, "FormsGlyph"),
+      },
+      {
+        title: "Transactional",
+        url: PRIVATE_ROUTES.TRANSACTIONAL,
+        icon: hugeicon(Mail01Icon, "TransactionalGlyph"),
       },
     ],
   },

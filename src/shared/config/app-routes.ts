@@ -44,6 +44,7 @@ export const PRIVATE_ROUTES = {
     `/intelligence/segments/${id}` as const,
   INTELLIGENCE_REPORTS: "/intelligence?tab=reports",
   INTEGRATIONS: "/integrations",
+  TRANSACTIONAL: "/transactional",
   SETTINGS: "/settings",
   NOTIFICATIONS: "settings/notifications",
   BILLING: "settings/billing",

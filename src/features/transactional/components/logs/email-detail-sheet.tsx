@@ -17,9 +17,9 @@ import {
   isActionable,
   recipientStatusBadge,
 } from "../../utils/email-log";
-import { ToneBadge } from "../developer/tone-badge";
 import { CancelEmailDialog } from "./cancel-email-dialog";
 import { RescheduleEmailDialog } from "./reschedule-email-dialog";
+import { ToneBadge } from "@/features/integrations/components/developer/tone-badge";
 import { Button } from "@/shared/components/ui/button";
 import {
   Sheet,

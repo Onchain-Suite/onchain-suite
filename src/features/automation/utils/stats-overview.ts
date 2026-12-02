@@ -66,6 +66,8 @@ export const readStatsOverview = (raw: unknown): AutomationStatsOverview => {
     // COMPLETION is reaching the end of the flow; it is not the conversion
     // rate, and the two used to be shown as one.
     completionRate: num(r.completionRate),
+    exitedAtGoal: num(r.exitedAtGoal),
+    exitedByRule: num(r.exitedByRule),
     conversions,
     conversionRate:
       num(r.conversionRate) ||
@@ -130,3 +132,24 @@ export const goalName = (condition: ConditionNode): string | null =>
   condition.op === "happened"
     ? humanize(condition.event) || null
     : null;
+
+/**
+ * The detail lines under "Completed". A goal exit or an exit-rule exit ends
+ * the journey early, so it is not a completion; those entries are shown
+ * beside it instead of disappearing from the card.
+ */
+export const completionDetails = (
+  o: Pick<
+    AutomationStatsOverview,
+    "completed" | "exitedAtGoal" | "exitedByRule"
+  >
+): string[] => {
+  const lines = [`${o.completed.toLocaleString()} reached the last step`];
+  if (o.exitedAtGoal > 0) {
+    lines.push(`${o.exitedAtGoal.toLocaleString()} left early at the goal`);
+  }
+  if (o.exitedByRule > 0) {
+    lines.push(`${o.exitedByRule.toLocaleString()} left by an exit rule`);
+  }
+  return lines;
+};

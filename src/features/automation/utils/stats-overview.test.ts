@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  completionDetails,
   formatDurationLong,
   goalName,
   medianTimeToGoalText,
@@ -149,5 +150,28 @@ describe("goalName", () => {
         all: [{ kind: "event", event: "a", op: "happened", since: "entry" }],
       })
     ).toBeNull();
+  });
+});
+
+describe("completionDetails", () => {
+  // Prod, 2026-12-02: 3 entered, 2 left at the goal, the tile read 100%.
+  it("shows who left early instead of counting them as completed", () => {
+    expect(
+      completionDetails({ completed: 1, exitedAtGoal: 2, exitedByRule: 0 })
+    ).toEqual(["1 reached the last step", "2 left early at the goal"]);
+  });
+
+  it("lists exit-rule exits when there are any", () => {
+    expect(
+      completionDetails({ completed: 0, exitedAtGoal: 0, exitedByRule: 3 })
+    ).toEqual(["0 reached the last step", "3 left by an exit rule"]);
+  });
+
+  it("is one line when nobody left early, or on an older backend", () => {
+    expect(
+      completionDetails(
+        readStatsOverview({ entries: 4, completed: 4, completionRate: 100 })
+      )
+    ).toEqual(["4 reached the last step"]);
   });
 });

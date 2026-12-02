@@ -5,7 +5,10 @@ import { motion } from "framer-motion";
 import { formatRelativeTime } from "@/lib/date";
 
 import type { AutomationStatsOverview } from "@/features/automation/contracts/stats";
-import { medianTimeToGoalText } from "@/features/automation/utils/stats-overview";
+import {
+  completionDetails,
+  medianTimeToGoalText,
+} from "@/features/automation/utils/stats-overview";
 
 const CARD_MOTION = {
   initial: { opacity: 0, y: 20 },
@@ -48,7 +51,7 @@ export function StatsOverviewCards({
     {
       label: "Completed",
       value: `${overview.completionRate}%`,
-      details: [`${overview.completed.toLocaleString()} ${OF_EVERYONE}`],
+      details: completionDetails(overview),
     },
   ];
   if (hasGoal) {

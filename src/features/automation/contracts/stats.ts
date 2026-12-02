@@ -7,9 +7,17 @@ export interface AutomationStatsOverview {
   entries: number;
   /** Opt-in confirmation sends for this flow's source forms. */
   optInEmailsSent: number;
+  /**
+   * Reached the end of the flow. Entries that left early at the goal or an
+   * exit rule are counted in `exitedAtGoal` / `exitedByRule`, not here.
+   */
   completed: number;
   /** `completed / entries`: the same denominator as the goal rate. */
   completionRate: number;
+  /** Left early because the goal was met. 0 on an older backend. */
+  exitedAtGoal: number;
+  /** Left early because an exit rule matched. 0 on an older backend. */
+  exitedByRule: number;
   conversions: number;
   conversionRate: number;
   revenue: number;

@@ -5,7 +5,10 @@ import { motion } from "framer-motion";
 import { formatRelativeTime } from "@/lib/date";
 
 import type { AutomationStatsOverview } from "@/features/automation/contracts/stats";
-import { medianTimeToGoalText } from "@/features/automation/utils/stats-overview";
+import {
+  completionDetails,
+  medianTimeToGoalText,
+} from "@/features/automation/utils/stats-overview";
 
 const CARD_MOTION = {
   initial: { opacity: 0, y: 20 },
@@ -50,7 +53,11 @@ export function StatsOverviewCards({
       // pending entries, so they count here as on the list row.
       value: (overview.entries + overview.optInEmailsSent).toLocaleString(),
     },
-    { label: "Completed", value: `${overview.completionRate}%` },
+    {
+      label: "Completed",
+      value: `${overview.completionRate}%`,
+      details: completionDetails(overview),
+    },
   ];
   if (hasGoal) {
     const reached = overview.goal?.reached ?? overview.goalConversions;

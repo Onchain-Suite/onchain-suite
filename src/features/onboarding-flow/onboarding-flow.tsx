@@ -144,7 +144,7 @@ export function OnboardingFlow() {
     step: persistedStep,
     setStep,
     setData,
-  } = useOnboardingPersistence<OnboardingData>();
+  } = useOnboardingPersistence<OnboardingData>(user?.id);
 
   const { progress, resume, trackStep, completeOnboarding } =
     useOnboardingTracking();

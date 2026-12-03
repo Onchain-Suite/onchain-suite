@@ -349,6 +349,38 @@ describe("Auth Proxy API", () => {
     expect(json).toEqual(expect.objectContaining({ success: false }));
   });
 
+  it.each([
+    [
+      "https://www.onchainsuite.com/auth/verify-email?status=expired",
+      410,
+      /expired/i,
+    ],
+    [
+      "https://www.onchainsuite.com/auth/sign-in?verified=already",
+      409,
+      /already verified/i,
+    ],
+  ])(
+    "names the verify-email failure from the backend redirect %s",
+    async (location, status, message) => {
+      mockedFetch.mockResolvedValueOnce(
+        createUpstreamResponse({ status: 302, headers: { location } })
+      );
+
+      const req = new NextRequest(
+        "https://www.onchainsuite.com/api/v1/auth/verify-email?token=used"
+      );
+      const res = await GET(req, {
+        params: Promise.resolve({ path: ["verify-email"] }),
+      });
+      const json = await res.json();
+
+      expect(res.status).toBe(status);
+      expect(json.success).toBe(false);
+      expect(json.message).toMatch(message);
+    }
+  );
+
   it("clears mirrored onchain cookies on sign-out", async () => {
     mockedFetch.mockResolvedValueOnce(
       createUpstreamResponse({
@@ -374,5 +406,22 @@ describe("Auth Proxy API", () => {
     expect(res.status).toBe(200);
     expect(setCookie).toContain("onchain.token=;");
     expect(setCookie).toContain("onchain.user=;");
+  });
+});
+
+describe("verify-email routing", () => {
+  // A dedicated src/app/api/v1/auth/verify-email/route.ts takes precedence over
+  // this catch-all in Next's router. One existed until 2026-12-03: it verified
+  // the token through POST /auth/verify-token, which creates no session, so
+  // every email sign-up reached onboarding signed out and the verify-email
+  // branch above (the one that forwards the session cookie) never ran.
+  it("is served by the catch-all, not a shadowing route", async () => {
+    const { existsSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const shadow = join(
+      process.cwd(),
+      "src/app/api/v1/auth/verify-email/route.ts"
+    );
+    expect(existsSync(shadow)).toBe(false);
   });
 });

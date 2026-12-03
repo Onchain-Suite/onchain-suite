@@ -131,3 +131,56 @@ describe("fromWireNodes", () => {
     expect(nodes.map((n) => n.type)).toEqual(["tag", "list"]);
   });
 });
+
+describe("toWireGraph: wait-until-event paths", () => {
+  it("labels the timeout edge the way the runtime reads it", () => {
+    const { edges } = toWireGraph({
+      nodes: [{ id: "w", type: "wait", data: { mode: "until_event" } }],
+      edges: [
+        { id: "1", source: "w", target: "a", sourceHandle: "matched" },
+        { id: "2", source: "w", target: "b", sourceHandle: "timeout" },
+      ],
+    });
+    expect(edges.map((e) => (e as { label?: unknown }).label)).toEqual([
+      undefined,
+      "timeout",
+    ]);
+  });
+});
+
+describe("toWireGraph: If / else paths", () => {
+  it("resolves a path that follows Yes, and everyone else, to node ids", () => {
+    const { nodes } = toWireGraph({
+      nodes: [
+        {
+          id: "b",
+          type: "branch",
+          data: {
+            branches: [
+              {
+                id: "p1",
+                condition: {
+                  kind: "field",
+                  key: "points",
+                  op: "gte",
+                  value: 1000,
+                },
+                target: "",
+              },
+            ],
+          },
+        },
+      ],
+      edges: [
+        { id: "1", source: "b", target: "vip", sourceHandle: "yes" },
+        { id: "2", source: "b", target: "rest", sourceHandle: "no" },
+      ],
+    });
+    const data = nodes[0].data as {
+      branches: { target: string }[];
+      defaultTarget?: string;
+    };
+    expect(data.branches[0].target).toBe("vip");
+    expect(data.defaultTarget).toBe("rest");
+  });
+});

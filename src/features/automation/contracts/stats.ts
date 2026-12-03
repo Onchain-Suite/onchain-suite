@@ -1,0 +1,99 @@
+/**
+ * `GET /automations/:id/stats` (onchain-backend `stats/entry-stats.ts`,
+ * `src/automations/API.md` "Journey report", v2.5 2026-11-30).
+ * Rates are percentages with two decimals (`12.5` means 12.5%).
+ */
+export interface AutomationStatsOverview {
+  entries: number;
+  /** Opt-in confirmation sends for this flow's source forms. */
+  optInEmailsSent: number;
+  /**
+   * Reached the end of the flow. Entries that left early at the goal or an
+   * exit rule are counted in `exitedAtGoal` / `exitedByRule`, not here.
+   */
+  completed: number;
+  /** `completed / entries`: the same denominator as the goal rate. */
+  completionRate: number;
+  /** Left early because the goal was met. 0 on an older backend. */
+  exitedAtGoal: number;
+  /** Left early because an exit rule matched. 0 on an older backend. */
+  exitedByRule: number;
+  conversions: number;
+  conversionRate: number;
+  revenue: number;
+  /** Distinct entries that met the journey goal. */
+  goalConversions: number;
+  /** `goalConversions / entries`, as a percentage. */
+  goalConversionRate: number;
+  /**
+   * Median time from entry to goal. Absent on an older backend; null when no
+   * conversion carries a time yet.
+   */
+  medianTimeToGoalMs?: number | null;
+  /** The goal block. Absent on a backend older than v2.5. */
+  goal?: AutomationGoalReport;
+  /** One report per split node; `[]` without a split or on an older backend. */
+  splits: SplitReport[];
+}
+
+export interface AutomationGoalReport {
+  /** Equals `entries`. */
+  entered: number;
+  /** Equals `goalConversions`. */
+  reached: number;
+  /** Equals `goalConversionRate`. */
+  conversionRate: number;
+  /** Null when no conversion carries `timeToGoalMs`. */
+  medianTimeToGoalMs: number | null;
+  /** How many conversions the median is over (older ones carry no time). */
+  timedConversions: number;
+  denominator: "entries";
+}
+
+/** What decides a split's winner. Never opens: Apple MPP opens every mail. */
+export type SplitWinnerMetric = "clicks" | "goal_conversions";
+
+export interface SplitVariantReport {
+  /** The variant's label, e.g. "A" or "holdout". */
+  variant: string;
+  /** Labelled `control` or `holdout`. */
+  isControl: boolean;
+  /** False: assigned in the past, no longer a variant of the node. */
+  inGraph: boolean;
+  entries: number;
+  /** Entries with at least one human email click after assignment. */
+  clicks: number;
+  clickRate: number;
+  /** Entries that reached the goal after assignment. */
+  goalConversions: number;
+  conversionRate: number;
+}
+
+export type SplitRecommendationStatus =
+  "winner" | "no_clear_winner" | "insufficient_data" | "not_applicable";
+
+export interface SplitRecommendation {
+  metric: SplitWinnerMetric;
+  status: SplitRecommendationStatus;
+  /** Only when `status` is `winner`. */
+  winner: string | null;
+  /** Leader vs runner-up; null when not computed. */
+  z: number | null;
+  /** The backend's own sentence, e.g. `"A" beats "B" on goal conversions…`. */
+  reason: string;
+  rule: {
+    minEntriesPerVariant: number;
+    minSuccesses: number;
+    /** 0-1, e.g. 0.95. */
+    confidence: number;
+  };
+}
+
+export interface SplitReport {
+  nodeId: string;
+  winnerMetric: SplitWinnerMetric;
+  /** `default` when the node has no `winnerMetric` of its own. */
+  winnerMetricSource: "configured" | "default";
+  variants: SplitVariantReport[];
+  recommendation: SplitRecommendation;
+}

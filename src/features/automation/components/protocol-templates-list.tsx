@@ -12,8 +12,8 @@ import {
   type ProtocolTemplate,
   protocolTemplateFamilies,
   type ProtocolTemplateFamily,
-  protocolTemplates,
 } from "@/features/automation/data/protocol-templates";
+import { useProtocolTemplates } from "@/features/automation/hooks/use-protocol-templates";
 
 interface ProtocolTemplatesListProps {
   onApply: (template: ProtocolTemplate) => void;
@@ -75,7 +75,10 @@ const stepSummary = (template: ProtocolTemplate) => {
     for (const s of steps) {
       if (s.kind === "email") counts.email += 1;
       else if (s.kind === "wait") counts.wait += 1;
-      else if (s.kind === "branch") {
+      else if (s.kind === "wait_for") {
+        counts.wait += 1;
+        walk(s.timeout);
+      } else if (s.kind === "branch") {
         counts.branch += 1;
         walk(s.yes);
         walk(s.no);
@@ -168,6 +171,7 @@ export const ProtocolTemplatesList = ({
   applyingId,
 }: ProtocolTemplatesListProps) => {
   const [active, setActive] = useState<ProtocolTemplateFamily | "all">("all");
+  const protocolTemplates = useProtocolTemplates();
 
   const families = useMemo(
     () =>
@@ -177,7 +181,7 @@ export const ProtocolTemplatesList = ({
           count: protocolTemplates.filter((t) => t.family === f.id).length,
         }))
         .filter((f) => f.count > 0),
-    []
+    [protocolTemplates]
   );
 
   const visible = useMemo(
@@ -185,7 +189,7 @@ export const ProtocolTemplatesList = ({
       active === "all"
         ? protocolTemplates
         : protocolTemplates.filter((t) => t.family === active),
-    [active]
+    [active, protocolTemplates]
   );
 
   return (

@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildProtocolAutomation,
-  protocolTemplates,
-} from "./protocol-templates";
+  buildTemplateGraph,
+} from "../utils/template-graph";
+import { protocolTemplates } from "./protocol-templates";
 
 /**
  * Applying a recipe used to create a draft that could never be published.
@@ -123,6 +124,8 @@ describe("protocol template payloads", () => {
           n += 1;
         } else if (s.kind === "branch") {
           n += emails(s.yes) + emails(s.no);
+        } else if (s.kind === "wait_for") {
+          n += emails(s.timeout);
         }
       }
       return n;
@@ -163,5 +166,33 @@ describe("protocol template payloads", () => {
         });
       }
     }
+  });
+});
+
+describe("a wait-for-event template", () => {
+  const template = protocolTemplates.find(
+    (t) => t.id === "passport-activation"
+  );
+
+  it("forks each wait into did it / didn't, and joins them back", () => {
+    if (!template) throw new Error("passport-activation is missing");
+    const { nodes, edges } = buildTemplateGraph(template);
+    const [first, second] = nodes.filter((n) => n.data.mode === "until_event");
+    expect(first.data).toMatchObject({
+      waitFor: "passport_completed",
+      seconds: 172_800,
+    });
+    const out = (id: string) =>
+      edges
+        .filter((e) => e.source === id)
+        .map((e) => [e.sourceHandle, e.label, e.target]);
+    const nudge = nodes.find((n) => n.data.label === "Finish your passport");
+    // Did it goes straight on to the next wait; the timeout goes to the
+    // nudge, labelled so the runtime knows it, and the nudge joins back.
+    expect(out(first.id)).toEqual([
+      ["timeout", "timeout", nudge?.id],
+      ["matched", undefined, second.id],
+    ]);
+    expect(out(nudge?.id ?? "")).toEqual([[undefined, undefined, second.id]]);
   });
 });

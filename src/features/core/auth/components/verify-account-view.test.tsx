@@ -80,3 +80,20 @@ describe("VerifyAccountView — self-serve resend", () => {
     expect(mockedFetch).not.toHaveBeenCalled();
   });
 });
+
+describe("VerifyAccountView — check your inbox copy", () => {
+  beforeEach(() => {
+    for (const key of [...searchParams.keys()]) searchParams.delete(key);
+  });
+
+  it("covers both a new account and an existing one without saying which", async () => {
+    searchParams.set("email", "ada@example.com");
+    render(<VerifyAccountView />);
+
+    expect(
+      await screen.findByText(
+        "We've sent an email to ada@example.com. If you already have an account, it has a link to sign in instead."
+      )
+    ).toBeTruthy();
+  });
+});

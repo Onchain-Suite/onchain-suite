@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 
 import { ProtectedLayout } from "@/lib/guard";
 
+// Full Tailwind build; the root layout only loads the lean marketing one (TE-07).
+import "@/styles/app.css";
 import { DashboardLayout } from "@/features/common/layout/components/dashboard-layout";
 import { AUTH_ROUTES, PRIVATE_ROUTES } from "@/shared/config/app-routes";
 

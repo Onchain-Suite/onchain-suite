@@ -21,12 +21,15 @@ export const SEAT_PRICE_USD = 10;
 /** The backend caps a single checkout at this many extra seats. */
 export const MAX_EXTRA_SEATS = 50;
 
-/** Included team seats per plan slug (matches the marketing pricing tiers). */
+/**
+ * Included team seats per plan slug: the backend plan catalog's allowances
+ * (Launch 2 -> 3 and Growth 4 -> 5 on 2026-11-15), which /pricing also shows.
+ */
 export const INCLUDED_SEATS: Record<string, number> = {
   payg: 2,
   send: 2,
-  launch: 2,
-  growth: 4,
+  launch: 3,
+  growth: 5,
   pro: 7,
 };
 

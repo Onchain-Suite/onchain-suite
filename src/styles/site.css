@@ -1,0 +1,22 @@
+/*
+ * Lean Tailwind build for the marketing site, loaded by the root layout (TE-07).
+ *
+ * The app-wide build (app.css) scans every dashboard screen and was ~248 KB of
+ * render-blocking CSS on the homepage. This one scans only the folders the
+ * marketing routes import from. src/test/site-css-sources.test.ts walks the
+ * website routes' imports and fails if one reaches a folder not listed here, so
+ * a new import cannot silently lose its styles.
+ */
+@import "tailwindcss" source(none);
+
+@source "../app/(website)";
+@source "../app/layout.tsx";
+@source "../app/error.tsx";
+@source "../app/global-error.tsx";
+@source "../app/not-found.tsx";
+@source "../features/website/onchain-suite";
+@source "../features/ai-search";
+@source "../shared/components";
+@source "../shared/providers";
+
+@import "./globals.css";

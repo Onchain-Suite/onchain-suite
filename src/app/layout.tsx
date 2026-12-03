@@ -2,7 +2,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 
-import "@/styles/globals.css";
+import "@/styles/site.css";
 import { StructuredData } from "@/onchain-suite-website/components";
 import { generateMetadata } from "@/onchain-suite-website/config";
 import { ClarityAnalytics } from "@/shared/components/clarity-analytics";

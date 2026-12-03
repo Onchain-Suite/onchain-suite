@@ -539,6 +539,7 @@ function RegistrationDialog({
           </Field>
           {form.campaign.samples.map((sample, i) => (
             <Field
+              // eslint-disable-next-line react/no-array-index-key -- samples are append-only (max 5) and never reordered
               key={i}
               label={`Sample message ${i + 1}`}
               id={`a2p-sample-${i}`}

@@ -1,0 +1,113 @@
+"use client";
+
+import { memo, useState } from "react";
+
+import type { DraftFields } from "../../utils/templates";
+import { Segmented } from "@/shared/components/page/segmented";
+import { Input } from "@/shared/components/ui/input";
+import { Label } from "@/shared/components/ui/label";
+import { Textarea } from "@/shared/components/ui/textarea";
+
+type Body = "html" | "text";
+
+const BODY_OPTIONS: { key: Body; label: string }[] = [
+  { key: "html", label: "HTML" },
+  { key: "text", label: "Plain text" },
+];
+
+function FieldError({ children }: { children?: string }) {
+  if (!children) return null;
+  return (
+    <p className="text-[12px] text-(--status-error-text)" role="alert">
+      {children}
+    </p>
+  );
+}
+
+/**
+ * Name, alias, subject and the two bodies. The bodies are code: a monospace
+ * area, not a rich editor, because what is typed is exactly what renders.
+ */
+export const TemplateFields = memo(function TemplateFields({
+  draft,
+  errors,
+  onChange,
+}: {
+  draft: DraftFields;
+  errors: Partial<Record<string, string>>;
+  onChange: (patch: Partial<DraftFields>) => void;
+}) {
+  const [body, setBody] = useState<Body>("html");
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="tpl-edit-name">Name</Label>
+          <Input
+            id="tpl-edit-name"
+            value={draft.name}
+            onChange={(e) => onChange({ name: e.target.value })}
+          />
+          <FieldError>{errors.name}</FieldError>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="tpl-edit-alias">Alias</Label>
+          <Input
+            id="tpl-edit-alias"
+            className="font-mono"
+            value={draft.alias}
+            placeholder="welcome"
+            onChange={(e) => onChange({ alias: e.target.value })}
+          />
+          <FieldError>{errors.alias}</FieldError>
+        </div>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="tpl-edit-subject">Subject</Label>
+        <Input
+          id="tpl-edit-subject"
+          value={draft.subject}
+          onChange={(e) => onChange({ subject: e.target.value })}
+        />
+        <FieldError>{errors.subject}</FieldError>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between gap-3">
+          <Label htmlFor={`tpl-edit-${body}`}>Body</Label>
+          <Segmented
+            value={body}
+            onChange={setBody}
+            options={BODY_OPTIONS}
+            label="Body format"
+          />
+        </div>
+        {body === "html" ? (
+          <Textarea
+            id="tpl-edit-html"
+            spellCheck={false}
+            className="min-h-[320px] font-mono text-[12.5px] leading-relaxed"
+            value={draft.html ?? ""}
+            placeholder="<p>Hi {{ name }},</p>"
+            onChange={(e) => onChange({ html: e.target.value })}
+          />
+        ) : (
+          <Textarea
+            id="tpl-edit-text"
+            spellCheck={false}
+            className="min-h-[320px] font-mono text-[12.5px] leading-relaxed"
+            value={draft.text ?? ""}
+            placeholder="Hi {{ name }},"
+            onChange={(e) => onChange({ text: e.target.value })}
+          />
+        )}
+        <p className="text-[12px] text-(--text-tertiary)">
+          {"{{ name }}"} inserts a variable, HTML-escaped.{" "}
+          {"{{ name | default:'there' }}"} falls back when it is blank. Send
+          both parts: the plain text is what some clients and screen readers
+          show.
+        </p>
+        <FieldError>{errors.body}</FieldError>
+      </div>
+    </div>
+  );
+});

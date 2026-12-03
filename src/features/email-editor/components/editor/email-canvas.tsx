@@ -21,11 +21,14 @@ const FooterLine = memo(function FooterLine({ line }: { line: string }) {
     <span className="eed-footer__line">
       {parts.map((p, i) => {
         const t = p.tag ? findMergeTag(p.tag) : undefined;
+        // Positional pieces of one footer line, never reordered.
         return t ? (
+          // eslint-disable-next-line react/no-array-index-key -- see above
           <span key={i} className="eed-tag">
             {t.label}
           </span>
         ) : (
+          // eslint-disable-next-line react/no-array-index-key -- see above
           <span key={i}>{p.text}</span>
         );
       })}
@@ -83,6 +86,7 @@ export function EmailCanvas({
             Required footer
           </span>
           {footer.split("\n").map((line, i) => (
+            // eslint-disable-next-line react/no-array-index-key -- lines of a static string, never reordered
             <FooterLine key={i} line={line} />
           ))}
         </div>

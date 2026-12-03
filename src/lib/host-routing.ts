@@ -54,7 +54,6 @@ const APP_PREFIXES = [
   "/onboarding",
   "/auth",
   "/verify-email",
-  "/new-dashboard",
   "/admin",
 ] as const;
 

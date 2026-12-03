@@ -1075,15 +1075,17 @@ export function Footer() {
         aria-hidden="true"
         className="pointer-events-none mt-10 flex max-h-[13vw] items-start justify-center overflow-hidden select-none sm:max-h-40"
       >
+        {/* Drawn as generated content: a 7% tint is meant to sit below text
+            contrast (decorative, WCAG 1.4.3 exempt), and real text here would
+            be scored by contrast audits as if it were content. */}
         <span
-          className="whitespace-nowrap font-semibold leading-none tracking-tight"
+          data-word="OnchainSuite"
+          className="whitespace-nowrap font-semibold leading-none tracking-tight before:content-[attr(data-word)]"
           style={{
             fontSize: "clamp(4rem, 17vw, 15rem)",
             color: "color-mix(in oklab, var(--ink) 7%, transparent)",
           }}
-        >
-          OnchainSuite
-        </span>
+        />
       </div>
     </footer>
   );

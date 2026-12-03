@@ -1,6 +1,5 @@
 import { SparklesIcon } from "@heroicons/react/24/outline";
 import { motion } from "framer-motion";
-import React from "react";
 
 const FloatingSparkles = () => {
   return (

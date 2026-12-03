@@ -14,6 +14,7 @@ import { toast } from "sonner";
 
 import { cn, isJsonObject } from "@/lib/utils";
 
+import { safeRedirectPath } from "@/auth/utils/safe-redirect";
 import { Button } from "@/shared/components/ui/button";
 import {
   Card,
@@ -39,6 +40,7 @@ function VerifyAccountContent() {
   const [resendEmail, setResendEmail] = useState(
     () => searchParams?.get("email") ?? ""
   );
+  const sentTo = searchParams?.get("email")?.trim() ?? "";
 
   useEffect(() => {
     if (!token) {
@@ -78,11 +80,7 @@ function VerifyAccountContent() {
 
         // Invited members carry a redirectTo (their invite accept link) -
         // send them there; owners continue to onboarding.
-        const redirectToRaw = searchParams?.get("redirectTo") ?? "";
-        const redirectTo =
-          redirectToRaw.startsWith("/") && !redirectToRaw.startsWith("//")
-            ? redirectToRaw
-            : null;
+        const redirectTo = safeRedirectPath(searchParams?.get("redirectTo"));
         const timer = setTimeout(() => {
           router.push(redirectTo ?? AUTH_ROUTES.ONBOARDING);
         }, 5000);
@@ -220,8 +218,12 @@ function VerifyAccountContent() {
               "Your email has been verified. We're getting your workspace ready now."}
             {status === "error" &&
               "The verification link is invalid or has expired. Please request a new one."}
+            {/* Covers both outcomes of a sign-up without saying which one
+                happened: a new account gets a verification link, an address
+                that already has an account gets a sign-in link instead. The
+                page must not reveal whether an address is registered. */}
             {status === "pending" &&
-              "We've sent a verification link to your email. Please click it to confirm your account."}
+              `We've sent an email to ${sentTo || "your inbox"}. If you already have an account, it has a link to sign in instead.`}
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-6">
@@ -233,9 +235,9 @@ function VerifyAccountContent() {
             >
               <Button
                 onClick={() => {
-                  const raw = searchParams?.get("redirectTo") ?? "";
-                  const safe =
-                    raw.startsWith("/") && !raw.startsWith("//") ? raw : null;
+                  const safe = safeRedirectPath(
+                    searchParams?.get("redirectTo")
+                  );
                   router.push(safe ?? AUTH_ROUTES.ONBOARDING);
                 }}
                 className="w-full h-12 bg-(--brand-blue) hover:bg-(--brand-blue)/90 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all duration-300"

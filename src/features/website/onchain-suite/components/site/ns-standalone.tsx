@@ -1,20 +1,16 @@
 import type { ReactNode } from "react";
 
 import "./ns.css";
-import { geistMono, instrumentSans } from "@/shared/fonts/fonts";
+import { NsThemeRoot } from "./ns-theme-root";
 
 // Brand + app typography (brand.md / design.md §4): Instrument Sans + Geist Mono.
 
 /**
  * Wrapper for redesigned ("ns") pages that already bring their OWN chrome
  * (the bundle's ProductPage renders SiteChrome itself), unlike NsShell which
- * adds SiteChrome around a *Body. It only supplies the ns.css import and the
- * font variables, which inherit into the page's `.ns` root.
+ * adds SiteChrome around a *Body. It supplies the ns.css import, the font
+ * variables and the theme root (see NsThemeRoot).
  */
 export function NsStandalone({ children }: { children: ReactNode }) {
-  return (
-    <div className={`${instrumentSans.variable} ${geistMono.variable}`}>
-      {children}
-    </div>
-  );
+  return <NsThemeRoot>{children}</NsThemeRoot>;
 }

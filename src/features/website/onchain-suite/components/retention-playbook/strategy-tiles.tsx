@@ -25,11 +25,7 @@ export function StrategyTiles() {
       <ul className="rp-tiles-list">
         {CATEGORIES.map((c) => (
           <li key={c.id}>
-            <Link
-              href={playbookPath(c.id)}
-              className="rp-tile"
-              aria-label={c.label}
-            >
+            <Link href={playbookPath(c.id)} className="rp-tile">
               <span className="rp-tile-name">{c.sector}</span>
               <span className="rp-tile-line">{c.line}</span>
               <ArrowRightIcon className="rp-tile-arrow" aria-hidden="true" />

@@ -39,7 +39,8 @@ describe("ConflictBox rename action", () => {
     const [{ conflict }] = records;
     expect(conflict?.actions[0].newHost).toBe("tok._domainkey.partner");
 
-    render(<ConflictBox conflict={conflict!} />);
+    if (!conflict) throw new Error("expected a DNS conflict");
+    render(<ConflictBox conflict={conflict} />);
     expect(
       screen.getByText("tok._domainkey.partner.surgence.io.surgence.io")
     ).toBeTruthy();

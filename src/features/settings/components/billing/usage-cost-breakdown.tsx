@@ -38,7 +38,7 @@ export function UsageCostBreakdown() {
   // render — a partial/empty payload (or an error) falls back rather than
   // throwing on data.plan.label / data.lines.map.
   const data =
-    query.data && query.data.plan && Array.isArray(query.data.lines)
+    query.data?.plan && Array.isArray(query.data.lines)
       ? query.data
       : undefined;
 

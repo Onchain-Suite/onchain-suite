@@ -234,6 +234,7 @@ function Preview({ preview: p }: { preview: SectionPreview }) {
           </div>
           {[0.82, 0.64, 0.74, 0.52, 0.68].map((w, r) => (
             <div
+              // eslint-disable-next-line react/no-array-index-key -- fixed skeleton rows
               key={r}
               className="grid items-center gap-3 border-b border-border px-3.5 py-3 last:border-b-0"
               style={{

@@ -7,11 +7,15 @@ import { authClient } from "@/lib/auth-client";
 import { SignInForm } from "./signin-form";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
-const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+const { push, search } = vi.hoisted(() => ({
+  push: vi.fn(),
+  // The page's query string, set per test (e.g. an invite's ?redirectTo=).
+  search: { current: "" },
+}));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(search.current),
 }));
 
 vi.mock("@/lib/auth-client", () => ({
@@ -69,6 +73,7 @@ const reachTwoFactorChallenge = async () => {
 describe("SignInForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    search.current = "";
   });
 
   it("redirects straight to the dashboard when 2FA is not enabled", async () => {
@@ -87,6 +92,46 @@ describe("SignInForm", () => {
     // 15s, not vitest's 5s default: this mounts the real form and waits on an
     // async sign-in + redirect, which can exceed 5s under full parallel suite
     // load (CI/pre-push), where it flaked on timeout.
+  }, 15000);
+
+  it("sends the callbackURL and the redirect to a safe redirectTo", async () => {
+    // An invited member signing in with a password. better-auth's client
+    // hard-navigates to the callbackURL the server echoes, so it must be the
+    // invite link too, not the dashboard.
+    const invite = "/invites/accept?token=abc";
+    search.current = `redirectTo=${encodeURIComponent(invite)}`;
+    mockedSignIn.mockResolvedValue({
+      data: { user: { id: "u_1" } },
+      error: null,
+    } as never);
+
+    renderForm();
+    signIn();
+
+    await waitFor(() => {
+      expect(push).toHaveBeenCalledWith(invite);
+    });
+    expect(mockedSignIn).toHaveBeenCalledWith(
+      expect.objectContaining({ callbackURL: invite })
+    );
+  }, 15000);
+
+  it("ignores an off-site redirectTo and falls back to the dashboard", async () => {
+    search.current = `redirectTo=${encodeURIComponent("/\\evil.com")}`;
+    mockedSignIn.mockResolvedValue({
+      data: { user: { id: "u_1" } },
+      error: null,
+    } as never);
+
+    renderForm();
+    signIn();
+
+    await waitFor(() => {
+      expect(push).toHaveBeenCalledWith(PRIVATE_ROUTES.DASHBOARD);
+    });
+    expect(mockedSignIn).toHaveBeenCalledWith(
+      expect.objectContaining({ callbackURL: PRIVATE_ROUTES.DASHBOARD })
+    );
   }, 15000);
 
   it("switches to the code-entry view on a twoFactorRedirect response", async () => {

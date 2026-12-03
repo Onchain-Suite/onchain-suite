@@ -218,7 +218,7 @@ const nextConfig: NextConfig = {
       // catch the /for/* marketing pages.
       {
         source:
-          "/:section(dashboard|audience|automations|campaigns|forms|inbox|intelligence|analytics|integrations|community|settings|new-dashboard|onboarding|verify-email|billing|payment|invite|invites|thank-you|auth|f)/:rest*",
+          "/:section(dashboard|audience|automations|campaigns|forms|inbox|intelligence|analytics|integrations|community|settings|onboarding|verify-email|billing|payment|invite|invites|thank-you|auth|f)/:rest*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];

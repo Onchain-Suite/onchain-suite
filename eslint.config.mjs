@@ -55,6 +55,9 @@ const eslintConfig = [
       "*.min.js",
       "next-env.d.ts",
       "**/*.d.ts",
+      // Vendored from the ReUI registry and kept as shipped so it can be
+      // upgraded from upstream; see src/shared/components/reui/README.md.
+      "src/shared/components/reui/**",
       "public/**",
       ".env*",
       "*.config.js",

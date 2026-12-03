@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 
 import "./ns.css";
+import { NsThemeRoot } from "./ns-theme-root";
 import { SiteChrome } from "./site-bundle";
-import { geistMono, instrumentSans } from "@/shared/fonts/fonts";
 
 // Brand + app typography (brand.md / design.md §4): Instrument Sans for prose,
-// Geist Mono for data/code. Wired to the ns.css --font-* variables below.
+// Geist Mono for data/code. Wired to the ns.css --font-* variables by
+// NsThemeRoot.
 
 /**
  * Renders a redesigned ("ns") page body inside the bundle's own chrome
@@ -17,8 +18,8 @@ import { geistMono, instrumentSans } from "@/shared/fonts/fonts";
  */
 export function NsShell({ children }: { children: ReactNode }) {
   return (
-    <div className={`${instrumentSans.variable} ${geistMono.variable}`}>
+    <NsThemeRoot>
       <SiteChrome>{children}</SiteChrome>
-    </div>
+    </NsThemeRoot>
   );
 }

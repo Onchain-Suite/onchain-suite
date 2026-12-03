@@ -4,6 +4,7 @@
    Generated from the site-redesign branch (commit 517cef1): every page and component of the Next.js site,
    routed in memory (addresses show as #/pricing), with styles embedded and images loaded from
    /site. Default export: <App />. Needs react and react-dom 18 or later. */
+import { NsThemeToggle } from "./ns-theme-toggle";
 import {
   useId,
   useEffect as useEffect6,
@@ -1780,6 +1781,8 @@ function SiteChrome({ children }) {
           <Logo />
           <NavMenu />
           <div className="acts">
+            {/* Light/dark theme switch (ns-theme-toggle.tsx). */}
+            <NsThemeToggle />
             <Link className="btn solid" href={CAL_URL}>
               Book a walkthrough
             </Link>

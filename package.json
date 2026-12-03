@@ -13,6 +13,7 @@
     "payload": "payload",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
+    "env:setup": "node scripts/setup-env.mjs",
     "api:pull": "node scripts/pull-api-spec.mjs",
     "api:types": "openapi-typescript openapi/swagger.json -o src/lib/api-types.ts",
     "api:types:check": "node scripts/check-api-types.mjs",

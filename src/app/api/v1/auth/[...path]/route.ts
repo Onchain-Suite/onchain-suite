@@ -539,12 +539,26 @@ const forward = async (
     const location = upstream.headers.get("location") ?? "";
     const isRedirect = upstream.status >= 300 && upstream.status < 400;
     const succeeded = isRedirect && /[?&]verified=true(?:&|$)/.test(location);
+    // The backend names the failure in its redirect (verification-redirect.ts):
+    // an expired or unknown link can be resent, and a second click on a used
+    // link means the account is already verified and should sign in.
+    const failure = /[?&]verified=already(?:&|$)/.test(location)
+      ? {
+          status: 409,
+          message: "This email is already verified. Sign in to continue.",
+        }
+      : /[?&]status=expired(?:&|$)/.test(location)
+        ? {
+            status: 410,
+            message: "This verification link has expired. Request a new one.",
+          }
+        : { status: 400, message: "Verification failed" };
 
     const res = NextResponse.json(
       succeeded
         ? { success: true }
-        : { success: false, message: "Verification failed" },
-      { status: succeeded ? 200 : 400 }
+        : { success: false, message: failure.message },
+      { status: succeeded ? 200 : failure.status }
     );
     // THE FIX: forward the session cookie the backend set on the 302 so it
     // actually lands in the browser (rewritten to the cross-subdomain Domain in

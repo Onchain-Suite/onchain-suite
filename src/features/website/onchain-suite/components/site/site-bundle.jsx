@@ -12375,6 +12375,16 @@ function ComparePage({ params }) {
               )
             )}
           </div>
+          {/* OP-07: a plain text link to /pricing in the body copy, so crawlers
+              reach the pricing page from every compare page, not only through
+              the nav and the "See pricing" button. */}
+          <div className="cmp-intro" style={{ paddingTop: 0, paddingBottom: 0 }}>
+            <p className="bridge rv">
+              <Link href="/pricing">
+                See the full OnchainSuite pricing for your contact count.
+              </Link>
+            </p>
+          </div>
         </section>
 
         <section className="vs-fair">

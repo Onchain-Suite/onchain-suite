@@ -7,6 +7,8 @@ import { FcGoogle } from "react-icons/fc";
 
 import { Button } from "@/components/ui/button";
 
+import { LEGAL_ROUTES } from "@/shared/config/app-routes";
+
 interface OAuthButtonsProps {
   onOAuthSignIn: (provider: string) => Promise<void>;
   isLoading: boolean;
@@ -77,6 +79,29 @@ export function OAuthButtons({
           </motion.div>
         );
       })}
+      {/* Google sign-up has no terms checkbox, so continuing IS the
+          acceptance: the backend stamps termsAcceptedAt on an account created
+          this way. Keep this line directly under the button. */}
+      <p className="text-center text-xs leading-relaxed text-muted-foreground">
+        By continuing with Google, you agree to our{" "}
+        <a
+          href={LEGAL_ROUTES.TERMS}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary hover:underline"
+        >
+          Terms of Service
+        </a>{" "}
+        and{" "}
+        <a
+          href={LEGAL_ROUTES.PRIVACY}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary hover:underline"
+        >
+          Privacy Policy
+        </a>
+      </p>
     </motion.div>
   );
 }

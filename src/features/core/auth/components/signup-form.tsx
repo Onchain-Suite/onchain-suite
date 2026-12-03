@@ -3,7 +3,6 @@
 import { EnvelopeIcon, UserIcon } from "@heroicons/react/24/outline";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
 import { useRef, useState } from "react";
@@ -34,7 +33,7 @@ import {
 import { syncUserDataWithGuard } from "@/auth/actions";
 import { safeRedirectPath } from "@/auth/utils/safe-redirect";
 import { type SignUpFormData, signUpSchema } from "@/auth/validation";
-import { AUTH_ROUTES } from "@/shared/config/app-routes";
+import { AUTH_ROUTES, LEGAL_ROUTES } from "@/shared/config/app-routes";
 
 interface SignUpFormProps {
   onSwitchToSignIn: () => void;
@@ -245,13 +244,23 @@ export function SignUpForm({ onSwitchToSignIn }: SignUpFormProps) {
                 label={
                   <>
                     I agree to the{" "}
-                    <Link href="#" className="text-primary hover:underline">
+                    <a
+                      href={LEGAL_ROUTES.TERMS}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline"
+                    >
                       Terms of Service
-                    </Link>{" "}
+                    </a>{" "}
                     and{" "}
-                    <Link href="#" className="text-primary hover:underline">
+                    <a
+                      href={LEGAL_ROUTES.PRIVACY}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline"
+                    >
                       Privacy Policy
-                    </Link>
+                    </a>
                   </>
                 }
               />

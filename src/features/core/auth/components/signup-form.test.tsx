@@ -81,4 +81,18 @@ describe("SignUpForm consent", () => {
       marketingEmails: false,
     });
   });
+
+  it("links the terms checkbox and the Google notice to the same legal pages", () => {
+    render(<SignUpForm onSwitchToSignIn={vi.fn()} />);
+
+    const terms = screen
+      .getAllByRole("link", { name: "Terms of Service" })
+      .map((a) => a.getAttribute("href"));
+    const privacy = screen
+      .getAllByRole("link", { name: "Privacy Policy" })
+      .map((a) => a.getAttribute("href"));
+    // One from the Google notice, one from the email sign-up checkbox.
+    expect(terms).toEqual(["/terms", "/terms"]);
+    expect(privacy).toEqual(["/privacy", "/privacy"]);
+  });
 });

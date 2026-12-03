@@ -135,8 +135,10 @@ const TwoFactorAuthModal = ({
     setError("");
     try {
       // No password in the body: allowed for passwordless (OAuth) accounts.
-      const res = await authClient.twoFactor.enable({});
-      if (res.data) {
+      // better-auth 1.7 can also enable email OTP, which has no QR code or
+      // backup codes, so ask for TOTP and only read them on a TOTP response.
+      const res = await authClient.twoFactor.enable({ method: "totp" });
+      if (res.data?.method === "totp") {
         setTotpURI(res.data.totpURI);
         setBackupCodes(res.data.backupCodes ?? []);
         setStep("qr");
@@ -160,9 +162,10 @@ const TwoFactorAuthModal = ({
     try {
       const res = await authClient.twoFactor.enable({
         password,
+        method: "totp",
       });
 
-      if (res.data) {
+      if (res.data?.method === "totp") {
         setTotpURI(res.data.totpURI);
         setBackupCodes(res.data.backupCodes ?? []);
         setPassword("");

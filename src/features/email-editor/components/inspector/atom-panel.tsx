@@ -185,6 +185,7 @@ function SocialFields({
   return (
     <>
       {all.map((l, i) => (
+        // eslint-disable-next-line react/no-array-index-key -- links have no id; inputs are controlled, so a removed row cannot leave a stale value behind
         <div className="eed-social-row" key={i}>
           <input
             aria-label={`Link ${i + 1} label`}

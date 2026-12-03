@@ -101,6 +101,7 @@ export function SocialView({ node, selected }: NodeViewProps) {
     <Frame selected={selected} label="Social links">
       <p className="eed-social">
         {links.map((l, i) => (
+          // eslint-disable-next-line react/no-array-index-key -- read-only preview of the link list
           <span key={`${l.label}${i}`}>
             {i > 0 && <i>·</i>}
             <b>{l.label}</b>
@@ -116,6 +117,7 @@ export function HtmlView({ node, selected }: NodeViewProps) {
   const clean = sanitizeEmailHtml(String(node.attrs.html ?? "")).html;
   return (
     <Frame selected={selected} label="HTML" className="eed-atom--html">
+      {/* eslint-disable-next-line react/no-danger -- sanitised above */}
       <div className="eed-html" dangerouslySetInnerHTML={{ __html: clean }} />
     </Frame>
   );

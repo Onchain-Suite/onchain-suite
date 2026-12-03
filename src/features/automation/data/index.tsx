@@ -18,7 +18,6 @@ import {
   UserPlusIcon,
   WalletIcon,
 } from "@heroicons/react/24/outline";
-import React from "react";
 
 import { LIBRARY_EMAIL_TEMPLATES } from "@/features/templates/library-templates";
 

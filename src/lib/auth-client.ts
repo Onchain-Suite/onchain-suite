@@ -6,6 +6,8 @@ import { createAuthClient } from "better-auth/react";
 import posthog from "posthog-js";
 import { toast } from "sonner";
 
+import { clearOnboardingCompleteCookie } from "@/lib/onboarding-cookie";
+
 import { AUTH_ROUTES, PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const getBaseUrl = () => {
@@ -105,6 +107,10 @@ export const signOut = async () => {
     await authClient.signOut({
       fetchOptions: {
         onSuccess: () => {
+          // The onboarding cookie belongs to the browser, not the account: left
+          // in place, the next account to sign in here skips the dashboard's
+          // org check and lands on an empty dashboard instead of onboarding.
+          clearOnboardingCompleteCookie();
           posthog.reset();
           toast.success("Successfully signed out!");
           window.location.href = "/";

@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import React from "react";
 
 import { type InboxThreadDetail, type InboxThreadListItem } from "../types";
 

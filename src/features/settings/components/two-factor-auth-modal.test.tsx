@@ -78,7 +78,8 @@ const BACKUP_CODES = ["aaaa-bbbb", "cccc-dddd", "eeee-ffff"];
 
 const enableSuccess = () => {
   mockedEnable.mockResolvedValue({
-    data: { totpURI: TOTP_URI, backupCodes: BACKUP_CODES },
+    // better-auth 1.7 tags the enable response with the 2FA method.
+    data: { method: "totp", totpURI: TOTP_URI, backupCodes: BACKUP_CODES },
     error: null,
   } as never);
 };
@@ -111,6 +112,7 @@ describe("TwoFactorAuthModal", () => {
 
       expect(mockedEnable).toHaveBeenCalledWith({
         password: "Hunter2!Strong",
+        method: "totp",
       });
       expect(screen.getByTestId("qr-code").getAttribute("data-value")).toBe(
         TOTP_URI
@@ -374,6 +376,7 @@ describe("TwoFactorAuthModal", () => {
       expect(await screen.findByTestId("qr-code")).toBeTruthy();
       expect(mockedEnable).toHaveBeenCalledWith({
         password: "Hunter2!Strong",
+        method: "totp",
       });
       expect(mockedDisable).not.toHaveBeenCalled();
     });
@@ -419,7 +422,28 @@ describe("TwoFactorAuthModal", () => {
         screen.queryByPlaceholderText("Enter your current password")
       ).toBeNull();
       // enable() is called with no password (allowPasswordless on the backend).
-      expect(mockedEnable).toHaveBeenCalledWith({});
+      expect(mockedEnable).toHaveBeenCalledWith({ method: "totp" });
+    });
+
+    it("never shows the QR step for an email-OTP response, which has no secret", async () => {
+      setSession(false);
+      setHasPassword(false);
+      mockedEnable.mockResolvedValue({
+        data: { method: "otp" },
+        error: null,
+      } as never);
+
+      render(<TwoFactorAuthModal open onOpenChange={vi.fn()} />);
+      await waitFor(() =>
+        expect(mockedGetSecurityStatus).toHaveBeenCalledTimes(1)
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Setup 2FA" }));
+
+      await waitFor(() =>
+        expect(toast.error).toHaveBeenCalledWith("Failed to start 2FA setup")
+      );
+      expect(screen.queryByTestId("qr-code")).toBeNull();
     });
 
     it("toasts a backend error and stays put if passwordless enable fails", async () => {

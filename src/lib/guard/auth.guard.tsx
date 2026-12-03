@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { type ReactNode } from "react";
 
 import { getSession } from "@/lib/auth-session";
+import { ONBOARDING_COMPLETE_COOKIE } from "@/lib/onboarding-cookie";
 import { fetchWithTimeout } from "@/lib/server-fetch";
 
 import { AUTH_ROUTES } from "@/shared/config/app-routes";
@@ -60,7 +61,7 @@ export async function AuthGuard({
       return [p.slice(0, idx), p.slice(idx + 1)] as const;
     });
   const cookieMap = new Map(cookiePairs);
-  const onboardingCompleteRaw = cookieMap.get("onchain.onboardingComplete");
+  const onboardingCompleteRaw = cookieMap.get(ONBOARDING_COMPLETE_COOKIE);
   const onboardingComplete =
     onboardingCompleteRaw && decodeURIComponent(onboardingCompleteRaw) === "1";
 
@@ -79,6 +80,10 @@ export async function AuthGuard({
       "http://localhost:3000";
     const appClean = appBase.replace(/\/$/, "");
 
+    // redirect() works by throwing, so it must run OUTSIDE the try below: inside
+    // it, the catch swallowed the redirect and a user with no org was let into
+    // the dashboard. The try only decides; the redirect happens after it.
+    let missingOrg = false;
     try {
       // Bounded so a slow org lookup can't hang the dashboard render; on
       // timeout we skip the onboarding redirect (same as the catch below).
@@ -101,12 +106,14 @@ export async function AuthGuard({
               ? orgJson.data.data
               : [];
 
-        if (!Array.isArray(list) || list.length === 0) {
-          redirect("/onboarding?reason=missing_org");
-        }
+        missingOrg = list.length === 0;
       }
-    } catch (_e) {
-      String(_e);
+    } catch {
+      // Lookup failed or timed out: fail open rather than block the dashboard.
+    }
+
+    if (missingOrg) {
+      redirect(`${AUTH_ROUTES.ONBOARDING}?reason=missing_org`);
     }
   }
 

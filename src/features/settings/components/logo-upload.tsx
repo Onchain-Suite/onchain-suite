@@ -5,7 +5,8 @@ import {
 } from "@heroicons/react/24/outline";
 import axios from "axios";
 import { motion } from "framer-motion";
-import React, { useEffect, useRef, useState } from "react";
+import type React from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
 

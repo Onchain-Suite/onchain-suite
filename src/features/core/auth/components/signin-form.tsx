@@ -32,6 +32,7 @@ import {
   OAuthButtons,
   PasswordField,
 } from "./shared";
+import { safeRedirectPath } from "@/auth/utils/safe-redirect";
 import { type SignInFormData, signInSchema } from "@/auth/validation";
 import { AUTH_ROUTES, PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
@@ -68,14 +69,6 @@ function GoogleOAuthButtons({
   setIsLoading: (next: boolean) => void;
 }) {
   const searchParams = useSearchParams();
-
-  const safeRedirectPath = (raw: string | null): string | null => {
-    if (!raw) return null;
-    const trimmed = raw.trim();
-    if (!trimmed.startsWith("/")) return null;
-    if (trimmed.startsWith("//")) return null;
-    return trimmed;
-  };
 
   const handleOAuthSignIn = async () => {
     setIsLoading(true);
@@ -162,22 +155,18 @@ export function SignInForm({
     return undefined;
   };
 
-  const safeRedirectPath = (raw: string | null): string | null => {
-    if (!raw) return null;
-    const trimmed = raw.trim();
-    if (!trimmed.startsWith("/")) return null;
-    if (trimmed.startsWith("//")) return null;
-    return trimmed;
-  };
+  // Where a successful sign-in goes: a safe ?redirectTo= (e.g. an invite
+  // accept link), else the dashboard. Used for BOTH the callbackURL sent to
+  // better-auth and the client push below. They must agree: better-auth's
+  // client redirect plugin hard-navigates to the callbackURL the server
+  // echoes, which used to send an invited member to /dashboard instead of
+  // their invite.
+  const postSignInPath = () =>
+    safeRedirectPath(searchParams?.get("redirectTo")) ??
+    PRIVATE_ROUTES.DASHBOARD;
 
   const redirectAfterSignIn = () => {
-    const redirectToRaw = searchParams?.get("redirectTo") ?? null;
-    const redirectTo = safeRedirectPath(redirectToRaw);
-    if (redirectTo) {
-      push(redirectTo);
-    } else {
-      push(PRIVATE_ROUTES.DASHBOARD);
-    }
+    push(postSignInPath());
   };
 
   const onSubmit = async (formData: SignInFormData) => {
@@ -191,7 +180,7 @@ export function SignInForm({
       const { data, error } = await authClient.signIn.email({
         email: formData.email,
         password: formData.password,
-        callbackURL: PRIVATE_ROUTES.DASHBOARD,
+        callbackURL: postSignInPath(),
         // Bot gate — the custom /auth/sign-in/email handler verifies this
         // server-side before the credential check. Sent in the body; better-auth
         // forwards it verbatim.

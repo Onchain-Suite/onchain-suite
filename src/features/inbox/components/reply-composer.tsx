@@ -3,7 +3,6 @@ import {
   PaperClipIcon,
   SparklesIcon,
 } from "@heroicons/react/24/outline";
-import React from "react";
 
 interface ReplyComposerProps {
   replyText: string;

@@ -33,6 +33,11 @@ describe("llms.txt", () => {
     expect(company).toContain("founded in 2024, incorporated 30 July 2026");
   });
 
+  it("gives the ICO registration reference", () => {
+    const company = txt.split("\n").find((l) => l.startsWith("- Company:"));
+    expect(company).toContain("registered with the ICO (Ref: ZC229106)");
+  });
+
   it("never mentions Datum Labs or Atlas", () => {
     expect(txt.toLowerCase()).not.toContain("atlas");
     expect(txt.toLowerCase()).not.toContain("datum");

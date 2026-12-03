@@ -3,7 +3,6 @@
 import { BoltIcon, ChartBarIcon } from "@heroicons/react/24/outline";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
-import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Edge, Node } from "reactflow";
 import { toast } from "sonner";

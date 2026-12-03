@@ -11,7 +11,8 @@ import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
 import { InboxIcon, Search01Icon } from "@hugeicons/core-free-icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import React, { type RefObject } from "react";
+import type React from "react";
+import { type RefObject } from "react";
 
 import { inboxService } from "../inbox.service";
 import { type InboxThreadListItem } from "../types";

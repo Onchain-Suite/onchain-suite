@@ -109,7 +109,7 @@ var COMPANY = {
   number: "17370357",
   office: "31 Nash Square, Birmingham, United Kingdom, B42 2EX",
   incorporated: "30 July 2026",
-  icoApplication: "C2013999",
+  icoReference: "ZC229106",
   jurisdiction: "England and Wales",
   privacyEmail: "privacy@onchainsuite.com",
   dpoEmail: "dpo@onchainsuite.com",
@@ -17717,10 +17717,9 @@ function PrivacyPage() {
         (&ldquo;OnchainSuite&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;), a
         company registered in {COMPANY.jurisdiction} (company number{" "}
         {COMPANY.number}), with its registered office at {COMPANY.office}. We
-        have applied to register with the UK Information Commissioner&rsquo;s
-        Office (ICO) as a fee payer (application number {COMPANY.icoApplication}
-        ); this page will show our registration reference once the ICO confirms
-        it.
+        are registered with the UK Information Commissioner&rsquo;s Office
+        (ICO) as a data protection fee payer, registration reference{" "}
+        {COMPANY.icoReference}.
       </p>
       <p>
         For questions about this policy or your personal data, contact{" "}

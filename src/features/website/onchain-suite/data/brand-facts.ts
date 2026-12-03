@@ -97,6 +97,8 @@ export const COMPANY = {
   jurisdiction: "England and Wales",
   number: "17370357",
   based: "Birmingham, United Kingdom",
+  /** Registered with the ICO as a data protection fee payer (confirmed 22 Nov 2026). */
+  icoRegistration: "ZC229106",
 } as const;
 
 /** F12. /about has no numbers section (Olusegun, 25 Nov 2026). */

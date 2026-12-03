@@ -33,6 +33,18 @@ export function StructuredData() {
         legalName: NAME.legal,
         description: ONE_LINER,
         foundingDate: COMPANY.founded,
+        identifier: [
+          {
+            "@type": "PropertyValue",
+            propertyID: "UK Companies House company number",
+            value: COMPANY.number,
+          },
+          {
+            "@type": "PropertyValue",
+            propertyID: "UK ICO registration reference",
+            value: COMPANY.icoRegistration,
+          },
+        ],
         sameAs: SAME_AS,
       },
       {

@@ -8,9 +8,12 @@ import {
 } from "./seat-pricing";
 
 describe("includedSeatsForPlan", () => {
+  // The backend plan catalog: Launch 3, Growth 5, Pro 7 (since 2026-11-15).
   it("maps known tiers and defaults unknown/empty to the entry allowance", () => {
-    expect(includedSeatsForPlan("growth")).toBe(4);
+    expect(includedSeatsForPlan("launch")).toBe(3);
+    expect(includedSeatsForPlan("growth")).toBe(5);
     expect(includedSeatsForPlan("PRO")).toBe(7);
+    expect(includedSeatsForPlan("send")).toBe(2);
     expect(includedSeatsForPlan("mystery")).toBe(2);
     expect(includedSeatsForPlan(null)).toBe(2);
   });

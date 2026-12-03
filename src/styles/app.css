@@ -1,0 +1,8 @@
+/*
+ * Full Tailwind build for the authenticated app (dashboard, auth, billing,
+ * onboarding, hosted forms and the rest). Tailwind scans the whole project, so
+ * every utility any screen uses is here. Imported by the app's route layouts,
+ * on top of site.css from the root layout (TE-07).
+ */
+@import "tailwindcss";
+@import "./globals.css";

@@ -5,6 +5,7 @@
    routed in memory (addresses show as #/pricing), with styles embedded and images loaded from
    /site. Default export: <App />. Needs react and react-dom 18 or later. */
 import {
+  useId,
   useEffect as useEffect6,
   useSyncExternalStore,
   useEffect,
@@ -2469,7 +2470,7 @@ function HomeBody() {
                     Data
                   </div>
                   <div className="u-user">
-                    <span className="u-av" style={{ background: "#E04E12" }}>
+                    <span className="u-av" style={{ background: "#C2410C" }}>
                       EC
                     </span>
                     <div>
@@ -2961,7 +2962,7 @@ function HomeBody() {
                           <use href="#a-at" />
                         </svg>
                         Wallet
-                        <span style={{ marginLeft: "auto", color: "#767B83" }}>
+                        <span style={{ marginLeft: "auto", color: "#686D75" }}>
                           ✕
                         </span>
                       </div>
@@ -3182,7 +3183,7 @@ function HomeBody() {
                               style={{
                                 margin: "6px 0 0",
                                 fontSize: "11.5px",
-                                color: "#767B83",
+                                color: "#686D75",
                               }}
                             >
                               The prompt becomes editable rules below, so you
@@ -3194,14 +3195,14 @@ function HomeBody() {
                             <span className="u-sel">Wallet balance</span>
                             <span className="u-sel">is greater than</span>
                             <span className="u-sel v">10</span>
-                            <span style={{ color: "#767B83" }}>✕</span>
+                            <span style={{ color: "#686D75" }}>✕</span>
                           </div>
                           <div className="u-rule" data-rule>
                             <span>And</span>
                             <span className="u-sel">Staked</span>
                             <span className="u-sel hot">has NOT done</span>
                             <span className="u-sel">last 30 days</span>
-                            <span style={{ color: "#767B83" }}>✕</span>
+                            <span style={{ color: "#686D75" }}>✕</span>
                           </div>
                           <div
                             style={{
@@ -3226,7 +3227,7 @@ function HomeBody() {
                           >
                             1,204
                           </div>
-                          <div style={{ fontSize: "11.5px", color: "#767B83" }}>
+                          <div style={{ fontSize: "11.5px", color: "#686D75" }}>
                             matching wallets · updates as you edit
                           </div>
                           <div className="u-wl" data-wl>
@@ -3431,7 +3432,7 @@ function HomeBody() {
                               className="ic"
                               style={{
                                 background: "#FFE4D6",
-                                color: "#E04E12",
+                                color: "#C2410C",
                               }}
                             >
                               <svg>
@@ -3552,6 +3553,14 @@ function HomeBody() {
                   </p>
                   <div className="mini u" data-scene="entries">
                     <table className="u-tbl">
+                      <thead className="sr-only">
+                        <tr>
+                          <th scope="col">Customer</th>
+                          <th scope="col">Status</th>
+                          <th scope="col">Outcome</th>
+                          <th scope="col">Last activity</th>
+                        </tr>
+                      </thead>
                       <tbody>
                         <tr>
                           <td>maya.eth</td>
@@ -3649,7 +3658,7 @@ function HomeBody() {
                           style={{
                             marginLeft: "auto",
                             fontSize: "11.5px",
-                            color: "#767B83",
+                            color: "#686D75",
                           }}
                         >
                           Last synced 1m ago · 746 wallets
@@ -3958,13 +3967,13 @@ function HomeBody() {
                       </div>
                       <div className="nums2">
                         <div>
-                          <b style={{ color: "#128355" }} data-count="8">
+                          <b style={{ color: "#0E774C" }} data-count="8">
                             8
                           </b>
                           <small>came back this week</small>
                         </div>
                         <div>
-                          <b style={{ color: "#E04E12" }} data-count="9">
+                          <b style={{ color: "#C2410C" }} data-count="9">
                             9
                           </b>
                           <small>started slipping</small>
@@ -3974,7 +3983,7 @@ function HomeBody() {
                         <span style={{ flex: "5", background: "#2F94FF" }} />
                         <span style={{ flex: "14", background: "#1727E0" }} />
                         <span style={{ flex: "12", background: "#17A66B" }} />
-                        <span style={{ flex: "8", background: "#128355" }} />
+                        <span style={{ flex: "8", background: "#0E774C" }} />
                         <span style={{ flex: "1", background: "#FF8449" }} />
                         <span style={{ flex: "8", background: "#E5484D" }} />
                       </div>
@@ -3992,7 +4001,7 @@ function HomeBody() {
                           Engaged<b>12</b>
                         </span>
                         <span>
-                          <i style={{ background: "#128355" }} />
+                          <i style={{ background: "#0E774C" }} />
                           Reactivated<b>8</b>
                         </span>
                         <span>
@@ -4211,7 +4220,7 @@ function HomeBody() {
                     <p
                       style={{
                         fontSize: "11.5px",
-                        color: "#767B83",
+                        color: "#686D75",
                         margin: "6px 0 0",
                       }}
                     >
@@ -4734,10 +4743,8 @@ function HomeBody() {
               runs on, and send through infrastructure you can trust. Segment
               and Zapier open up the rest of your stack.
             </p>
-            <div
-              className="mq"
-              aria-label="Connects directly to Ethereum, Base, Arbitrum, Optimism, Polygon, WalletConnect, Privy, Dynamic, Web3Auth, Segment, Zapier, Google Sheets, CSV import, Webhooks, AWS SES, Azure Communication Services, and through Segment or Zapier: Amplitude, Mixpanel, Firebase, Attio, HubSpot, Salesforce, PostHog, Intercom, Slack, Notion, Airtable, Stripe, Shopify"
-            >
+            <div className="mq">
+              <p className="sr-only">Connects directly to Ethereum, Base, Arbitrum, Optimism, Polygon, WalletConnect, Privy, Dynamic, Web3Auth, Segment, Zapier, Google Sheets, CSV import, Webhooks, AWS SES, Azure Communication Services, and through Segment or Zapier: Amplitude, Mixpanel, Firebase, Attio, HubSpot, Salesforce, PostHog, Intercom, Slack, Notion, Airtable, Stripe, Shopify</p>
               <div className="mq-row" aria-hidden="true">
                 <span className="lg">
                   <img
@@ -7296,7 +7303,7 @@ var ART = {
             ["#2F94FF", 5],
             ["#1727E0", 14],
             ["#17A66B", 12],
-            ["#128355", 8],
+            ["#0E774C", 8],
             ["#FF8449", 1],
             ["#E5484D", 8],
           ].reduce(
@@ -9224,7 +9231,7 @@ function AudienceScene() {
                 <use href="#a-at" />
               </svg>
               Wallet
-              <span style={{ marginLeft: "auto", color: "#767B83" }}>✕</span>
+              <span style={{ marginLeft: "auto", color: "#686D75" }}>✕</span>
             </div>
             <span className="u-addr">0x48cc…ef8d</span>
             <div className="u-kv2">
@@ -9340,7 +9347,7 @@ function SegmentScene() {
                     style={{
                       margin: "6px 0 0",
                       fontSize: "11.5px",
-                      color: "#767B83",
+                      color: "#686D75",
                     }}
                   >
                     The prompt becomes editable rules below, so you can tweak
@@ -9352,14 +9359,14 @@ function SegmentScene() {
                   <span className="u-sel">Wallet balance</span>
                   <span className="u-sel">is greater than</span>
                   <span className="u-sel v">10</span>
-                  <span style={{ color: "#767B83" }}>✕</span>
+                  <span style={{ color: "#686D75" }}>✕</span>
                 </div>
                 <div className="u-rule" data-rule>
                   <span>And</span>
                   <span className="u-sel">Staked</span>
                   <span className="u-sel hot">has NOT done</span>
                   <span className="u-sel">last 30 days</span>
-                  <span style={{ color: "#767B83" }}>✕</span>
+                  <span style={{ color: "#686D75" }}>✕</span>
                 </div>
                 <div
                   style={{
@@ -9384,7 +9391,7 @@ function SegmentScene() {
                 >
                   1,204
                 </div>
-                <div style={{ fontSize: "11.5px", color: "#767B83" }}>
+                <div style={{ fontSize: "11.5px", color: "#686D75" }}>
                   matching wallets · updates as you edit
                 </div>
                 <div className="u-wl" data-wl>
@@ -9493,7 +9500,7 @@ function LoopScene() {
                 <div className="u-node trig" data-n>
                   <span
                     className="ic"
-                    style={{ background: "#FFE4D6", color: "#E04E12" }}
+                    style={{ background: "#FFE4D6", color: "#C2410C" }}
                   >
                     <svg>
                       <use href="#a-bolt" />
@@ -9580,7 +9587,7 @@ function McpScene() {
                 style={{
                   marginLeft: "auto",
                   fontSize: "11.5px",
-                  color: "#767B83",
+                  color: "#686D75",
                 }}
               >
                 Last synced 1m ago · 746 wallets
@@ -11151,7 +11158,9 @@ function TeamPage() {
               <span
                 className="ava"
                 style={{
-                  color: f3.color,
+                  // Darker than the brand tint so the initials clear 4.5:1 on
+                  // the 10% tint behind them.
+                  color: `color-mix(in oklab, ${f3.color} 62%, #000)`,
                   background: `color-mix(in oklab, ${f3.color} 10%, #fff)`,
                   borderColor: `color-mix(in oklab, ${f3.color} 28%, #fff)`,
                 }}
@@ -12318,9 +12327,15 @@ function ComparePage({ params }) {
               OnchainSuite and {c.name}, side by side.
             </h2>
           </div>
-          <div className="cmp-table two">
+          <div
+            className="cmp-table two"
+            role="table"
+            aria-label={`OnchainSuite and ${c.name} compared`}
+          >
             <div className="cmp-head" role="row">
-              <div role="columnheader" />
+              <div role="columnheader">
+                <span className="sr-only">Capability</span>
+              </div>
               <div role="columnheader">
                 <b>OnchainSuite</b>
                 <span>From $39 a month</span>
@@ -12985,6 +13000,7 @@ var usd2 = (n) =>
   }).format(Math.round(n));
 var num = (n) => new Intl.NumberFormat("en-US").format(Math.round(n));
 function Row({ label, hint, value, min, max, step, onChange, fmt: fmt3 }) {
+  const id = useId();
   return (
     <div style={{ marginTop: 22 }}>
       <div
@@ -12996,10 +13012,18 @@ function Row({ label, hint, value, min, max, step, onChange, fmt: fmt3 }) {
         }}
       >
         <div>
-          <div style={{ fontSize: 15, fontWeight: 700, color: "#1A1A17" }}>
+          <label
+            htmlFor={id}
+            style={{
+              display: "block",
+              fontSize: 15,
+              fontWeight: 700,
+              color: "#1A1A17",
+            }}
+          >
             {label}
-          </div>
-          <div style={{ fontSize: 12.5, color: "#8A93A6", marginTop: 2 }}>
+          </label>
+          <div style={{ fontSize: 12.5, color: "#667085", marginTop: 2 }}>
             {hint}
           </div>
         </div>
@@ -13015,6 +13039,7 @@ function Row({ label, hint, value, min, max, step, onChange, fmt: fmt3 }) {
         </div>
       </div>
       <input
+        id={id}
         type="range"
         min={min}
         max={max}
@@ -13099,7 +13124,7 @@ function ChurnCalculator() {
         data-stats
       >
         <div>
-          <div style={{ fontSize: 12, color: "#8A93A6", fontWeight: 600 }}>
+          <div style={{ fontSize: 12, color: "#667085", fontWeight: 600 }}>
             Wallets lost / year
           </div>
           <div
@@ -13114,7 +13139,7 @@ function ChurnCalculator() {
           </div>
         </div>
         <div>
-          <div style={{ fontSize: 12, color: "#8A93A6", fontWeight: 600 }}>
+          <div style={{ fontSize: 12, color: "#667085", fontWeight: 600 }}>
             Revenue lost to churn / year
           </div>
           <div
@@ -13129,7 +13154,7 @@ function ChurnCalculator() {
           </div>
         </div>
         <div>
-          <div style={{ fontSize: 12, color: "#8A93A6", fontWeight: 600 }}>
+          <div style={{ fontSize: 12, color: "#667085", fontWeight: 600 }}>
             Kept by acting earlier
           </div>
           <div
@@ -13167,7 +13192,7 @@ function ChurnCalculator() {
         style={{
           margin: "14px 0 0",
           fontSize: 12,
-          color: "#8A93A6",
+          color: "#667085",
           lineHeight: 1.5,
         }}
       >
@@ -13487,7 +13512,7 @@ var th = {
   fontFamily: mono3,
   letterSpacing: ".04em",
   textTransform: "uppercase",
-  color: "#767B83",
+  color: "#686D75",
   fontWeight: 500,
 };
 var cellInput = {
@@ -13573,7 +13598,7 @@ function CostPerAcquisitionCalc() {
     {
       label: "LTV to CPA ratio",
       value: ratio > 0 ? ratio.toFixed(1) + ":1" : "—",
-      color: ratio >= 3 ? "#128355" : ratio >= 1 ? "#B53C0B" : "#9B2A2E",
+      color: ratio >= 3 ? "#0E774C" : ratio >= 1 ? "#B53C0B" : "#9B2A2E",
     },
     {
       label: "Gross margin per wallet",
@@ -13617,7 +13642,9 @@ function CostPerAcquisitionCalc() {
                 <th style={{ ...th, textAlign: "right" }}>First tx</th>
                 <th style={{ ...th, textAlign: "right" }}>CPA</th>
                 <th style={{ ...th, textAlign: "right" }}>Activation</th>
-                <th style={{ ...th, width: 28 }} />
+                <th style={{ ...th, width: 28 }}>
+                  <span className="sr-only">Remove</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -13626,13 +13653,14 @@ function CostPerAcquisitionCalc() {
                 const cpaColor = !isFinite(cpa)
                   ? "#9DA1A8"
                   : cpa <= blended
-                    ? "#128355"
+                    ? "#0E774C"
                     : "#42464D";
                 return (
                   <tr key={i} style={{ borderTop: "1px solid #ECEDEF" }}>
                     <td style={{ padding: "4px 0" }}>
                       <input
                         value={r.name}
+                        aria-label={`Channel name, row ${i + 1}`}
                         onChange={(e) => upd(i, "name", e.target.value)}
                         className="ocs-cpa-input"
                         style={{
@@ -13646,6 +13674,7 @@ function CostPerAcquisitionCalc() {
                       <input
                         type="number"
                         value={r.spend}
+                        aria-label={`Spend, ${r.name || `row ${i + 1}`}`}
                         onChange={(e) => upd(i, "spend", num5(e.target.value))}
                         className="ocs-cpa-input"
                         style={{ ...cellInput, textAlign: "right" }}
@@ -13655,6 +13684,7 @@ function CostPerAcquisitionCalc() {
                       <input
                         type="number"
                         value={r.connected}
+                        aria-label={`Wallets connected, ${r.name || `row ${i + 1}`}`}
                         onChange={(e) =>
                           upd(i, "connected", num5(e.target.value))
                         }
@@ -13666,6 +13696,7 @@ function CostPerAcquisitionCalc() {
                       <input
                         type="number"
                         value={r.activated}
+                        aria-label={`First transactions, ${r.name || `row ${i + 1}`}`}
                         onChange={(e) =>
                           upd(i, "activated", num5(e.target.value))
                         }
@@ -13706,7 +13737,7 @@ function CostPerAcquisitionCalc() {
                         onClick={() =>
                           setRows((s) => s.filter((_, j) => j !== i))
                         }
-                        aria-label="Remove channel"
+                        aria-label={`Remove ${r.name || `row ${i + 1}`}`}
                         style={{
                           border: 0,
                           background: "transparent",
@@ -13790,7 +13821,7 @@ function CostPerAcquisitionCalc() {
               fontSize: 11,
               letterSpacing: ".1em",
               textTransform: "uppercase",
-              color: "#767B83",
+              color: "#686D75",
               marginBottom: 16,
             }}
           >
@@ -13866,7 +13897,7 @@ function CostPerAcquisitionCalc() {
               fontSize: 11,
               letterSpacing: ".1em",
               textTransform: "uppercase",
-              color: "#767B83",
+              color: "#686D75",
             }}
           >
             Worksheet
@@ -13917,7 +13948,7 @@ function CostPerAcquisitionCalc() {
               <div style={{ fontSize: 15, fontWeight: 600, color: "#010F31" }}>
                 Blended CPA
               </div>
-              <div style={{ fontSize: 13, color: "#767B83" }}>
+              <div style={{ fontSize: 13, color: "#686D75" }}>
                 {money(totalConn > 0 ? totalSpend / totalConn : 0)} per connect
               </div>
             </div>
@@ -13955,7 +13986,7 @@ function CostPerAcquisitionCalc() {
               fontSize: 11,
               letterSpacing: ".1em",
               textTransform: "uppercase",
-              color: "#767B83",
+              color: "#686D75",
               marginBottom: 16,
             }}
           >
@@ -13970,10 +14001,12 @@ function CostPerAcquisitionCalc() {
                 marginBottom: 8,
                 color: "#010F31",
               }}
+              htmlFor="cpa-ltv"
             >
               Lifetime value per wallet
             </label>
             <input
+              id="cpa-ltv"
               type="number"
               value={ltv}
               onChange={(e) => setLtv(num5(e.target.value))}
@@ -14116,12 +14149,12 @@ function CpaPage() {
             aria-label="Breadcrumb"
             style={{
               fontSize: 13.5,
-              color: "#767B83",
+              color: "#686D75",
               display: "flex",
               gap: 8,
             }}
           >
-            <a href="/tools" style={{ color: "#767B83", fontWeight: 500 }}>
+            <a href="/tools" style={{ color: "#686D75", fontWeight: 500 }}>
               Tools
             </a>
             <span aria-hidden="true">/</span>
@@ -14214,7 +14247,7 @@ function CpaPage() {
                   fontSize: 11,
                   letterSpacing: ".1em",
                   textTransform: "uppercase",
-                  color: "#767B83",
+                  color: "#686D75",
                   marginBottom: 14,
                 }}
               >
@@ -14264,7 +14297,7 @@ function CpaPage() {
                   margin: "16px 0 0",
                   fontSize: 12.5,
                   lineHeight: 1.55,
-                  color: "#767B83",
+                  color: "#686D75",
                 }}
               >
                 Example figures to compare against, not measured data.
@@ -14280,7 +14313,7 @@ function CpaPage() {
               fontSize: 11,
               letterSpacing: ".1em",
               textTransform: "uppercase",
-              color: "#767B83",
+              color: "#686D75",
               marginBottom: 16,
             }}
           >
@@ -14388,6 +14421,7 @@ var display = (v, unit) =>
         ? v + " mo"
         : num2(v);
 function Slider({ label, min, max, step, value, unit, hint, onChange }) {
+  const id = useId();
   return (
     <div>
       <div
@@ -14399,7 +14433,10 @@ function Slider({ label, min, max, step, value, unit, hint, onChange }) {
           gap: 12,
         }}
       >
-        <label style={{ fontSize: 14.5, fontWeight: 500, color: "#010F31" }}>
+        <label
+          htmlFor={id}
+          style={{ fontSize: 14.5, fontWeight: 500, color: "#010F31" }}
+        >
           {label}
         </label>
         <span
@@ -14415,6 +14452,7 @@ function Slider({ label, min, max, step, value, unit, hint, onChange }) {
         </span>
       </div>
       <input
+        id={id}
         type="range"
         min={min}
         max={max}
@@ -14428,7 +14466,7 @@ function Slider({ label, min, max, step, value, unit, hint, onChange }) {
           margin: "8px 0 0",
           fontSize: 13,
           lineHeight: 1.55,
-          color: "#767B83",
+          color: "#686D75",
         }}
       >
         {hint}
@@ -14575,7 +14613,7 @@ function DormantReactivationCalc() {
             fontSize: 11,
             letterSpacing: ".1em",
             textTransform: "uppercase",
-            color: "#767B83",
+            color: "#686D75",
           }}
         >
           Worksheet
@@ -14625,7 +14663,7 @@ function DormantReactivationCalc() {
             <div style={{ fontSize: 15, fontWeight: 600, color: "#010F31" }}>
               Recoverable, net
             </div>
-            <div style={{ fontSize: 13, color: "#767B83" }}>Over 12 months</div>
+            <div style={{ fontSize: 13, color: "#686D75" }}>Over 12 months</div>
           </div>
           <span
             style={{
@@ -14658,7 +14696,7 @@ function DormantReactivationCalc() {
               fontSize: 11,
               letterSpacing: ".1em",
               textTransform: "uppercase",
-              color: "#767B83",
+              color: "#686D75",
               marginBottom: 12,
             }}
           >
@@ -14694,7 +14732,7 @@ function DormantReactivationCalc() {
               justifyContent: "space-between",
               marginTop: 10,
               fontSize: 12.5,
-              color: "#767B83",
+              color: "#686D75",
             }}
           >
             <span>Unreachable</span>
@@ -14842,12 +14880,12 @@ function DormantPage() {
             aria-label="Breadcrumb"
             style={{
               fontSize: 13.5,
-              color: "#767B83",
+              color: "#686D75",
               display: "flex",
               gap: 8,
             }}
           >
-            <a href="/tools" style={{ color: "#767B83", fontWeight: 500 }}>
+            <a href="/tools" style={{ color: "#686D75", fontWeight: 500 }}>
               Tools
             </a>
             <span aria-hidden="true">/</span>
@@ -14941,7 +14979,7 @@ function DormantPage() {
                   fontSize: 11,
                   letterSpacing: ".1em",
                   textTransform: "uppercase",
-                  color: "#767B83",
+                  color: "#686D75",
                   marginBottom: 14,
                 }}
               >
@@ -14991,7 +15029,7 @@ function DormantPage() {
                   margin: "16px 0 0",
                   fontSize: 12.5,
                   lineHeight: 1.55,
-                  color: "#767B83",
+                  color: "#686D75",
                 }}
               >
                 Example figures to compare against, not measured data.
@@ -15007,7 +15045,7 @@ function DormantPage() {
               fontSize: 11,
               letterSpacing: ".1em",
               textTransform: "uppercase",
-              color: "#767B83",
+              color: "#686D75",
               marginBottom: 20,
             }}
           >
@@ -15071,7 +15109,7 @@ function DormantPage() {
               fontSize: 11,
               letterSpacing: ".1em",
               textTransform: "uppercase",
-              color: "#767B83",
+              color: "#686D75",
               marginBottom: 16,
             }}
           >
@@ -15169,6 +15207,7 @@ var usd3 = (n) =>
     maximumFractionDigits: 0,
   }).format(Math.round(n));
 function Row2({ label, hint, value, min, max, step, onChange, fmt: fmt3 }) {
+  const id = useId();
   return (
     <div style={{ marginTop: 22 }}>
       <div
@@ -15180,10 +15219,18 @@ function Row2({ label, hint, value, min, max, step, onChange, fmt: fmt3 }) {
         }}
       >
         <div>
-          <div style={{ fontSize: 15, fontWeight: 700, color: "#1A1A17" }}>
+          <label
+            htmlFor={id}
+            style={{
+              display: "block",
+              fontSize: 15,
+              fontWeight: 700,
+              color: "#1A1A17",
+            }}
+          >
             {label}
-          </div>
-          <div style={{ fontSize: 12.5, color: "#8A93A6", marginTop: 2 }}>
+          </label>
+          <div style={{ fontSize: 12.5, color: "#667085", marginTop: 2 }}>
             {hint}
           </div>
         </div>
@@ -15199,6 +15246,7 @@ function Row2({ label, hint, value, min, max, step, onChange, fmt: fmt3 }) {
         </div>
       </div>
       <input
+        id={id}
         type="range"
         min={min}
         max={max}
@@ -15286,7 +15334,7 @@ function LtvCalculator() {
         data-stats
       >
         <div>
-          <div style={{ fontSize: 12, color: "#8A93A6", fontWeight: 600 }}>
+          <div style={{ fontSize: 12, color: "#667085", fontWeight: 600 }}>
             Avg wallet lifespan
           </div>
           <div
@@ -15301,7 +15349,7 @@ function LtvCalculator() {
           </div>
         </div>
         <div>
-          <div style={{ fontSize: 12, color: "#8A93A6", fontWeight: 600 }}>
+          <div style={{ fontSize: 12, color: "#667085", fontWeight: 600 }}>
             Wallet LTV
           </div>
           <div
@@ -15316,7 +15364,7 @@ function LtvCalculator() {
           </div>
         </div>
         <div>
-          <div style={{ fontSize: 12, color: "#8A93A6", fontWeight: 600 }}>
+          <div style={{ fontSize: 12, color: "#667085", fontWeight: 600 }}>
             LTV at improved churn
           </div>
           <div
@@ -15367,7 +15415,7 @@ function LtvCalculator() {
         style={{
           margin: "14px 0 0",
           fontSize: 12,
-          color: "#8A93A6",
+          color: "#667085",
           lineHeight: 1.5,
         }}
       >
@@ -15654,9 +15702,11 @@ var money2 = (n) => {
 var PERIODS = ["Weekly", "Monthly", "Quarterly"];
 var MONTHS_IN = { Weekly: 0.25, Monthly: 1, Quarterly: 3 };
 function Field({ label, value, onChange }) {
+  const id = useId();
   return (
     <div>
       <label
+        htmlFor={id}
         style={{
           display: "block",
           fontSize: 14.5,
@@ -15668,6 +15718,7 @@ function Field({ label, value, onChange }) {
         {label}
       </label>
       <input
+        id={id}
         type="number"
         value={value}
         onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))}
@@ -15864,7 +15915,7 @@ function WalletChurnRateCalc() {
             >
               Retention curve at this rate
             </h3>
-            <span style={{ fontFamily: mono7, fontSize: 12, color: "#767B83" }}>
+            <span style={{ fontFamily: mono7, fontSize: 12, color: "#686D75" }}>
               12 months, no reactivation
             </span>
           </div>
@@ -15899,14 +15950,14 @@ function WalletChurnRateCalc() {
                   }}
                 />
                 <span
-                  style={{ fontFamily: mono7, fontSize: 10, color: "#767B83" }}
+                  style={{ fontFamily: mono7, fontSize: 10, color: "#686D75" }}
                 >
                   {c.m}
                 </span>
               </div>
             ))}
           </div>
-          <p style={{ margin: "12px 0 0", fontSize: 13, color: "#767B83" }}>
+          <p style={{ margin: "12px 0 0", fontSize: 13, color: "#686D75" }}>
             Each bar is the share of today&apos;s active cohort still active in
             that month, if nothing changes.
           </p>
@@ -15932,7 +15983,7 @@ function WalletChurnRateCalc() {
               fontSize: 11,
               letterSpacing: ".1em",
               textTransform: "uppercase",
-              color: "#767B83",
+              color: "#686D75",
             }}
           >
             Worksheet
@@ -15984,7 +16035,7 @@ function WalletChurnRateCalc() {
               <div style={{ fontSize: 15, fontWeight: 600, color: "#010F31" }}>
                 {period} churn
               </div>
-              <div style={{ fontSize: 13, color: "#767B83" }}>
+              <div style={{ fontSize: 13, color: "#686D75" }}>
                 Wallets, not accounts
               </div>
             </div>
@@ -16070,7 +16121,7 @@ function WalletChurnRateCalc() {
               fontSize: 11,
               letterSpacing: ".1em",
               textTransform: "uppercase",
-              color: "#767B83",
+              color: "#686D75",
               marginBottom: 10,
             }}
           >
@@ -16187,12 +16238,12 @@ function WalletChurnRatePage() {
             aria-label="Breadcrumb"
             style={{
               fontSize: 13.5,
-              color: "#767B83",
+              color: "#686D75",
               display: "flex",
               gap: 8,
             }}
           >
-            <a href="/tools" style={{ color: "#767B83", fontWeight: 500 }}>
+            <a href="/tools" style={{ color: "#686D75", fontWeight: 500 }}>
               Tools
             </a>
             <span aria-hidden="true">/</span>
@@ -16285,7 +16336,7 @@ function WalletChurnRatePage() {
                     fontSize: 11,
                     letterSpacing: ".1em",
                     textTransform: "uppercase",
-                    color: "#767B83",
+                    color: "#686D75",
                     marginBottom: 10,
                   }}
                 >
@@ -16332,7 +16383,7 @@ function WalletChurnRatePage() {
                   fontSize: 11,
                   letterSpacing: ".1em",
                   textTransform: "uppercase",
-                  color: "#767B83",
+                  color: "#686D75",
                   marginBottom: 14,
                 }}
               >
@@ -16382,7 +16433,7 @@ function WalletChurnRatePage() {
                   margin: "16px 0 0",
                   fontSize: 12.5,
                   lineHeight: 1.55,
-                  color: "#767B83",
+                  color: "#686D75",
                 }}
               >
                 Example figures to compare against, not measured data.
@@ -16399,7 +16450,7 @@ function WalletChurnRatePage() {
               fontSize: 11,
               letterSpacing: ".1em",
               textTransform: "uppercase",
-              color: "#767B83",
+              color: "#686D75",
               marginBottom: 16,
             }}
           >
@@ -16576,7 +16627,7 @@ function ReachabilityScoreCalc() {
     score >= 60
       ? {
           grade: "Strong",
-          color: "#128355",
+          color: "#0E774C",
           verdict:
             "Most of your base is addressable. Segmentation, not collection, is your constraint.",
         }
@@ -16662,10 +16713,12 @@ function ReachabilityScoreCalc() {
               marginBottom: 8,
               color: "#010F31",
             }}
+            htmlFor="tool-total-wallets"
           >
             Total wallets
           </label>
           <input
+            id="tool-total-wallets"
             type="number"
             value={total}
             onChange={(e) => setTotal(Math.max(0, Number(e.target.value) || 0))}
@@ -16709,6 +16762,7 @@ function ReachabilityScoreCalc() {
                   {ICONS2[d.icon]}
                 </svg>
                 <label
+                  htmlFor={`tool-dim-${d.key}`}
                   style={{ fontSize: 14.5, fontWeight: 500, color: "#010F31" }}
                 >
                   {d.label}
@@ -16718,13 +16772,14 @@ function ReachabilityScoreCalc() {
                     marginLeft: "auto",
                     fontFamily: mono9,
                     fontSize: 12,
-                    color: "#767B83",
+                    color: "#686D75",
                   }}
                 >
                   ×{d.weight.toFixed(2)}
                 </span>
               </div>
               <input
+                id={`tool-dim-${d.key}`}
                 type="number"
                 value={vals[d.key]}
                 onChange={(e) => set(d.key, Number(e.target.value) || 0)}
@@ -16746,7 +16801,7 @@ function ReachabilityScoreCalc() {
                   margin: "8px 0 0",
                   fontSize: 13,
                   lineHeight: 1.55,
-                  color: "#767B83",
+                  color: "#686D75",
                 }}
               >
                 {d.hint}
@@ -16765,6 +16820,7 @@ function ReachabilityScoreCalc() {
             }}
           >
             <label
+              htmlFor="tool-channel-overlap"
               style={{ fontSize: 14.5, fontWeight: 500, color: "#010F31" }}
             >
               Channel overlap
@@ -16774,6 +16830,7 @@ function ReachabilityScoreCalc() {
             </span>
           </div>
           <input
+            id="tool-channel-overlap"
             type="range"
             min={0}
             max={80}
@@ -16782,7 +16839,7 @@ function ReachabilityScoreCalc() {
             onChange={(e) => setOverlap(Number(e.target.value))}
             style={{ width: "100%", accentColor: "#1727E0" }}
           />
-          <p style={{ margin: "8px 0 0", fontSize: 13, color: "#767B83" }}>
+          <p style={{ margin: "8px 0 0", fontSize: 13, color: "#686D75" }}>
             Share of reachable wallets addressable on more than one channel.
           </p>
         </div>
@@ -16800,7 +16857,7 @@ function ReachabilityScoreCalc() {
               fontSize: 11,
               letterSpacing: ".1em",
               textTransform: "uppercase",
-              color: "#767B83",
+              color: "#686D75",
               marginBottom: 12,
             }}
           >
@@ -16878,7 +16935,7 @@ function ReachabilityScoreCalc() {
               fontSize: 11,
               letterSpacing: ".1em",
               textTransform: "uppercase",
-              color: "#767B83",
+              color: "#686D75",
             }}
           >
             Worksheet
@@ -16977,7 +17034,7 @@ function ReachabilityScoreCalc() {
               fontSize: 11,
               letterSpacing: ".1em",
               textTransform: "uppercase",
-              color: "#767B83",
+              color: "#686D75",
               marginBottom: 10,
             }}
           >
@@ -17077,7 +17134,7 @@ var WEIGHTS = [
 var BANDS = [
   {
     range: "60-100",
-    color: "#128355",
+    color: "#0E774C",
     text: "Strong. Collection is solved; spend your effort on segmentation.",
   },
   {
@@ -17135,12 +17192,12 @@ function ReachabilityPage() {
             aria-label="Breadcrumb"
             style={{
               fontSize: 13.5,
-              color: "#767B83",
+              color: "#686D75",
               display: "flex",
               gap: 8,
             }}
           >
-            <a href="/tools" style={{ color: "#767B83", fontWeight: 500 }}>
+            <a href="/tools" style={{ color: "#686D75", fontWeight: 500 }}>
               Tools
             </a>
             <span aria-hidden="true">/</span>
@@ -17248,7 +17305,7 @@ function ReachabilityPage() {
                     fontSize: 11,
                     letterSpacing: ".1em",
                     textTransform: "uppercase",
-                    color: "#767B83",
+                    color: "#686D75",
                     marginBottom: 14,
                   }}
                 >
@@ -17285,7 +17342,7 @@ function ReachabilityPage() {
                           margin: "4px 0 0",
                           fontSize: 12.5,
                           lineHeight: 1.5,
-                          color: "#767B83",
+                          color: "#686D75",
                         }}
                       >
                         {w.why}
@@ -17308,7 +17365,7 @@ function ReachabilityPage() {
                     fontSize: 11,
                     letterSpacing: ".1em",
                     textTransform: "uppercase",
-                    color: "#767B83",
+                    color: "#686D75",
                     marginBottom: 14,
                   }}
                 >
@@ -17354,7 +17411,7 @@ function ReachabilityPage() {
               fontSize: 11,
               letterSpacing: ".1em",
               textTransform: "uppercase",
-              color: "#767B83",
+              color: "#686D75",
               marginBottom: 16,
             }}
           >
@@ -17638,7 +17695,7 @@ function LegalShell({
         .ocs-legal-foot { margin: 56px 0 0; padding: 22px 0 40px; border-top: 1px solid #E9E9EC; }
         .ocs-legal-foot-label {
           font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .1em;
-          text-transform: uppercase; color: #8A93A6;
+          text-transform: uppercase; color: #667085;
         }
         .ocs-legal-foot-links { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px 18px; }
         .ocs-legal-foot-links a { font-size: 14px; color: var(--acc); font-weight: 600; }

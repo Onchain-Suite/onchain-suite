@@ -125,6 +125,17 @@ function siteSources(): string[] {
 const within = (file: string, dir: string) =>
   file === dir || file.startsWith(`${dir}/`);
 
+// What Tailwind would need to see in a file: markup (a .tsx/.jsx file), a
+// className, or a string that reads like utility classes ("bg-", "px-", ...).
+// A service, contract or util with none of these renders nothing, so an
+// unscanned one costs no styles. On staging the root providers' command
+// palette reaches dozens of those.
+const CLASS_LIKE =
+  /className|["'`][^"'`\n]*\b(?:bg|text|px|py|p|m|mx|my|mt|mb|flex|grid|gap|border|rounded|w|h|size|font|items|justify)-[a-z0-9]/;
+const mayHoldClasses = (file: string) =>
+  /\.(tsx|jsx)$/.test(file) ||
+  CLASS_LIKE.test(fs.readFileSync(path.join(ROOT, file), "utf8"));
+
 describe("site.css @source coverage", () => {
   const sources = siteSources();
   const files = websiteFiles();
@@ -139,7 +150,8 @@ describe("site.css @source coverage", () => {
     const missed = files.filter(
       (f) =>
         !sources.some((s) => within(f, s)) &&
-        !NO_MARKUP.some((d) => within(f, d))
+        !NO_MARKUP.some((d) => within(f, d)) &&
+        mayHoldClasses(f)
     );
     // Add the folder to src/styles/site.css (or, if it renders no markup, to
     // NO_MARKUP above).
@@ -149,5 +161,49 @@ describe("site.css @source coverage", () => {
   it("points every @source at something that exists", () => {
     for (const s of sources)
       expect(fs.existsSync(path.join(ROOT, s))).toBe(true);
+  });
+});
+
+/**
+ * The other half of TE-07: every app route outside the marketing site must
+ * load the full build (src/styles/app.css) from its own layout, or its app
+ * components render with only the marketing utilities. /d (published
+ * dashboards) was missed this way when the split reached staging.
+ */
+const NOT_APP = new Set(["(website)", "(payload)", "api"]);
+
+/** A folder with a page somewhere under it; route-only folders (llms.txt) have none. */
+function hasPage(dir: string): boolean {
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .some((e) =>
+      e.isDirectory()
+        ? hasPage(path.join(dir, e.name))
+        : /^page\.(tsx|ts|jsx|js)$/.test(e.name)
+    );
+}
+
+describe("app routes load the full Tailwind build", () => {
+  it("gives every top-level app route a layout that imports app.css", () => {
+    const appDir = path.join(ROOT, "src/app");
+    const routes = fs
+      .readdirSync(appDir, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && !NOT_APP.has(d.name))
+      .map((d) => d.name)
+      .filter((r) => hasPage(path.join(appDir, r)));
+    const missing = routes.filter((r) => {
+      const layout = ["layout.tsx", "layout.ts", "layout.jsx"]
+        .map((f) => path.join(appDir, r, f))
+        .find((f) => fs.existsSync(f));
+      return (
+        !layout ||
+        !/import\s+["']@\/styles\/app\.css["']/.test(
+          fs.readFileSync(layout, "utf8")
+        )
+      );
+    });
+    // Add src/app/<route>/layout.tsx importing "@/styles/app.css", or, for a
+    // route group that is not the app, add it to NOT_APP above.
+    expect(missing).toEqual([]);
   });
 });

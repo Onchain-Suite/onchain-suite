@@ -93,6 +93,10 @@ export function SignUpForm({ onSwitchToSignIn }: SignUpFormProps) {
         email: data.email,
         password: data.password,
         name: `${data.firstName} ${data.lastName}`,
+        // Consent. The backend rejects a sign-up without acceptTerms: true,
+        // and records both on the account only when one is newly created.
+        acceptTerms: data.acceptTerms,
+        marketingEmails: data.marketingEmails === true,
         // Bot gate — the custom /auth/sign-up/email handler verifies this
         // server-side before the account is created.
         turnstileToken: captchaToken,
@@ -118,9 +122,9 @@ export function SignUpForm({ onSwitchToSignIn }: SignUpFormProps) {
 
       // Store form data for onboarding (used after they verify).
       setValue(data);
-      toast.success(
-        "Account created. Check your email to verify your account."
-      );
+      // Neutral on purpose: the same success comes back whether or not the
+      // address already had an account, and the email says which it was.
+      toast.success("Check your email to continue.");
       // Take them to the "check your inbox" page (with resend) instead of
       // leaving them on the signup form. The email drives the resend action;
       // an invite redirectTo is carried through to after verification.

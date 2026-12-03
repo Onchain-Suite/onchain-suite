@@ -33,6 +33,7 @@ import {
 import { track } from "@vercel/analytics";
 import { openConsentPreferences } from "@/shared/components/cookie-consent/consent";
 import { COMPARE_BY_SLUG } from "./compare-meta";
+import { useHydrated } from "../../hooks/use-hydrated";
 import NextLink from "next/link";
 import { usePathname as __useNextPathname } from "next/navigation";
 // Functional UI icons use Heroicons (house convention, CLAUDE.md §5). The
@@ -1688,6 +1689,7 @@ function SiteMotion() {
   useEffect5(() => initSite(), [path]);
   return null;
 }
+// Mounted by HomeBody once the demo panels exist: initHome() queries their DOM.
 function HomeMotion() {
   useEffect5(() => initHome(), []);
   return null;
@@ -2183,6 +2185,10 @@ function CloseArt({ mainstream = false }) {
 
 // components/ns/HomeBody.jsx
 function HomeBody() {
+  // TE-06: the demo panels (made-up names and figures) render only in the browser,
+  // so they never reach the server HTML that crawlers and AI fetchers read. Their
+  // containers keep a fixed size in ns.css, so nothing shifts when they mount.
+  const live = useHydrated();
   return (
     <>
       <div className="wrap">
@@ -2214,6 +2220,7 @@ function HomeBody() {
           </div>
           <div className="hero-stage" id="heroStage">
             <div className="sat s1" data-sx="160" data-sy="40">
+              {live && (
               <div
                 className="u u-card"
                 style={{
@@ -2274,8 +2281,10 @@ function HomeBody() {
                   </span>
                 </div>
               </div>
+              )}
             </div>
             <div className="sat s2" data-sx="140" data-sy="-60">
+              {live && (
               <div
                 className="u u-card"
                 style={{
@@ -2362,8 +2371,10 @@ function HomeBody() {
                   />
                 </svg>
               </div>
+              )}
             </div>
             <div className="sat s3" data-sx="-170" data-sy="60">
+              {live && (
               <div
                 className="u u-card"
                 style={{
@@ -2416,6 +2427,7 @@ function HomeBody() {
                   </div>
                 </div>
               </div>
+              )}
             </div>
 
             <div className="hero-win">
@@ -2424,6 +2436,7 @@ function HomeBody() {
                 <i />
                 <i />
               </div>
+              {live && (
               <div
                 className="u u-app"
                 style={{ height: "calc(100% - 32px)" }}
@@ -2663,6 +2676,7 @@ function HomeBody() {
                   </div>
                 </div>
               </div>
+              )}
             </div>
           </div>
         </section>
@@ -2713,6 +2727,7 @@ function HomeBody() {
               </div>
               <div className="vis live" data-scene="audience">
                 <div className="stagebox">
+                  {live && (
                   <div
                     className="ui-pane u"
                     role="img"
@@ -3035,6 +3050,7 @@ function HomeBody() {
                       </div>
                     </div>
                   </div>
+                  )}
                 </div>
               </div>
               <div className="pair">
@@ -3077,6 +3093,7 @@ function HomeBody() {
                     Each record shows which channels reach that person{" "}
                     <span>and how healthy their relationship with you is.</span>
                   </p>
+                  {live && (
                   <div
                     className="mini pad u"
                     data-scene="health"
@@ -3117,6 +3134,7 @@ function HomeBody() {
                       <span className="u-chip n">X not linked</span>
                     </div>
                   </div>
+                  )}
                 </div>
               </div>
               <div className="chap-bridge">
@@ -3143,6 +3161,7 @@ function HomeBody() {
               </div>
               <div className="vis live" data-scene="segment">
                 <div className="stagebox">
+                  {live && (
                   <div
                     className="ui-pane u"
                     style={{ background: "#FBFBFC" }}
@@ -3270,6 +3289,7 @@ function HomeBody() {
                       </div>
                     </div>
                   </div>
+                  )}
                 </div>
               </div>
               <div className="pair">
@@ -3292,6 +3312,7 @@ function HomeBody() {
                     You see how many wallets match and who they are{" "}
                     <span>before you send anything.</span>
                   </p>
+                  {live && (
                   <div
                     className="mini pad u"
                     data-scene="avatars"
@@ -3344,6 +3365,7 @@ function HomeBody() {
                       <span className="u-chip b bob d3">leo.eth</span>
                     </div>
                   </div>
+                  )}
                 </div>
               </div>
               <div className="chap-bridge">
@@ -3370,6 +3392,7 @@ function HomeBody() {
               </div>
               <div className="vis live" data-scene="loop">
                 <div className="stagebox">
+                  {live && (
                   <div
                     className="ui-pane u"
                     style={{ background: "#FBFBFC" }}
@@ -3516,6 +3539,7 @@ function HomeBody() {
                       </div>
                     </div>
                   </div>
+                  )}
                 </div>
               </div>
               <div className="pair">
@@ -3554,6 +3578,7 @@ function HomeBody() {
                       left.
                     </span>
                   </p>
+                  {live && (
                   <div className="mini u" data-scene="entries">
                     <table className="u-tbl">
                       <thead className="sr-only">
@@ -3614,6 +3639,7 @@ function HomeBody() {
                       </tbody>
                     </table>
                   </div>
+                  )}
                 </div>
               </div>
               <div className="chap-bridge">
@@ -3640,6 +3666,7 @@ function HomeBody() {
               </div>
               <div className="vis live" data-scene="mcp">
                 <div className="stagebox">
+                  {live && (
                   <div
                     className="ui-pane u"
                     role="img"
@@ -3832,6 +3859,7 @@ function HomeBody() {
                       </div>
                     </div>
                   </div>
+                  )}
                 </div>
               </div>
               <div className="pair">
@@ -3840,6 +3868,7 @@ function HomeBody() {
                     Every answer comes as a table, a chart and the SQL behind
                     it, <span>so you can check the working.</span>
                   </p>
+                  {live && (
                   <div data-scene="cycle">
                     <div className="split3" aria-hidden="true">
                       <span className="on">Table</span>
@@ -3882,6 +3911,7 @@ function HomeBody() {
                       </div>
                     </div>
                   </div>
+                  )}
                 </div>
                 <div>
                   <p className="h4 rv">
@@ -3917,6 +3947,7 @@ function HomeBody() {
               </div>
               <div className="vis live short" data-scene="life">
                 <div className="stagebox" style={{ height: "auto" }}>
+                  {live && (
                   <div
                     className="u"
                     style={{ display: "grid", gap: "12px" }}
@@ -4018,6 +4049,7 @@ function HomeBody() {
                       </div>
                     </div>
                   </div>
+                  )}
                 </div>
               </div>
               <div className="pair">
@@ -4143,6 +4175,7 @@ function HomeBody() {
                 role="img"
                 aria-label="Onboarding in three steps: point OnchainSuite at your contract, bring in the records you already hold, then connect email and in-app."
               >
+                {live && (<>
                 <div className="onb-pane on" data-pane="0">
                   <div
                     style={{
@@ -4440,6 +4473,7 @@ function HomeBody() {
                     <span className="u-btn p">Send your first campaign</span>
                   </div>
                 </div>
+                </>)}
               </div>
             </div>
           </div>
@@ -5592,6 +5626,7 @@ function HomeBody() {
           </div>
         </section>
       </div>
+      {live && <HomeMotion />}
     </>
   );
 }
@@ -5601,7 +5636,6 @@ function Home() {
   return (
     <SiteChrome>
       <HomeBody />
-      <HomeMotion />
     </SiteChrome>
   );
 }
@@ -18860,7 +18894,6 @@ export {
   App as default,
   Home,
   HomeBody,
-  HomeMotion,
   SiteChrome,
   PricingPage,
   PricingBody,

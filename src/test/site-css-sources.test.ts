@@ -125,6 +125,36 @@ function siteSources(): string[] {
 const within = (file: string, dir: string) =>
   file === dir || file.startsWith(`${dir}/`);
 
+// A quoted string holding something shaped like a Tailwind utility.
+const CLASS_STRING =
+  /["'`][^"'`\n]*\b(?:bg|text|border|rounded|flex|grid|gap|items|justify|p[xytrbl]?|m[xytrbl]?|w|h)-[a-z0-9[]/;
+
+// Components (.tsx/.jsx) always count. A plain .ts/.js module (a service,
+// contract or util pulled in by a scanned hook) only matters to Tailwind if it
+// carries class strings itself.
+function mayHoldClasses(file: string): boolean {
+  if (/\.(tsx|jsx)$/.test(file)) return true;
+  return CLASS_STRING.test(fs.readFileSync(path.join(ROOT, file), "utf8"));
+}
+
+// Route folders that render the app, not the marketing site: each must load the
+// full build (app.css) from its own layout, or its screens lose utilities.
+const NOT_APP = new Set(["(website)", "(payload)", "api"]);
+
+function appRouteFolders(): string[] {
+  const app = path.join(ROOT, "src/app");
+  return fs
+    .readdirSync(app, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !NOT_APP.has(d.name))
+    .map((d) => d.name)
+    .filter((name) =>
+      // Route handlers only (robots.txt, llms.txt): no pages, no CSS.
+      fs
+        .readdirSync(path.join(app, name), { recursive: true })
+        .some((f) => String(f).endsWith("page.tsx"))
+    );
+}
+
 describe("site.css @source coverage", () => {
   const sources = siteSources();
   const files = websiteFiles();
@@ -139,7 +169,8 @@ describe("site.css @source coverage", () => {
     const missed = files.filter(
       (f) =>
         !sources.some((s) => within(f, s)) &&
-        !NO_MARKUP.some((d) => within(f, d))
+        !NO_MARKUP.some((d) => within(f, d)) &&
+        mayHoldClasses(f)
     );
     // Add the folder to src/styles/site.css (or, if it renders no markup, to
     // NO_MARKUP above).
@@ -149,5 +180,21 @@ describe("site.css @source coverage", () => {
   it("points every @source at something that exists", () => {
     for (const s of sources)
       expect(fs.existsSync(path.join(ROOT, s))).toBe(true);
+  });
+});
+
+describe("app.css on app routes", () => {
+  it("loads the full build from every app route folder's layout", () => {
+    const folders = appRouteFolders();
+    expect(folders).toContain("(dashboard)");
+    const missing = folders.filter((name) => {
+      const layout = path.join(ROOT, "src/app", name, "layout.tsx");
+      return (
+        !fs.existsSync(layout) ||
+        !fs.readFileSync(layout, "utf8").includes('import "@/styles/app.css"')
+      );
+    });
+    // Add a layout.tsx importing "@/styles/app.css" (see src/app/billing).
+    expect(missing).toEqual([]);
   });
 });

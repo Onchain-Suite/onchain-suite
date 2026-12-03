@@ -79,6 +79,10 @@ export async function AuthGuard({
       "http://localhost:3000";
     const appClean = appBase.replace(/\/$/, "");
 
+    // redirect() works by throwing, so it must run OUTSIDE the try below: inside
+    // it, the catch swallowed the redirect and a user with no org was let into
+    // the dashboard. The try only decides; the redirect happens after it.
+    let missingOrg = false;
     try {
       // Bounded so a slow org lookup can't hang the dashboard render; on
       // timeout we skip the onboarding redirect (same as the catch below).
@@ -101,12 +105,14 @@ export async function AuthGuard({
               ? orgJson.data.data
               : [];
 
-        if (!Array.isArray(list) || list.length === 0) {
-          redirect("/onboarding?reason=missing_org");
-        }
+        missingOrg = list.length === 0;
       }
-    } catch (_e) {
-      String(_e);
+    } catch {
+      // Lookup failed or timed out: fail open rather than block the dashboard.
+    }
+
+    if (missingOrg) {
+      redirect(`${AUTH_ROUTES.ONBOARDING}?reason=missing_org`);
     }
   }
 

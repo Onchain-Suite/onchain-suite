@@ -32,6 +32,7 @@ import {
   PasswordStrengthIndicator,
 } from "./shared";
 import { syncUserDataWithGuard } from "@/auth/actions";
+import { safeRedirectPath } from "@/auth/utils/safe-redirect";
 import { type SignUpFormData, signUpSchema } from "@/auth/validation";
 import { AUTH_ROUTES } from "@/shared/config/app-routes";
 
@@ -40,13 +41,6 @@ interface SignUpFormProps {
 }
 
 /** Only same-origin relative paths are allowed as a post-auth redirect. */
-const safeRedirectPath = (raw: string | null): string | null => {
-  if (!raw) return null;
-  const trimmed = raw.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
-  return trimmed;
-};
-
 export function SignUpForm({ onSwitchToSignIn }: SignUpFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");

@@ -32,6 +32,7 @@ import {
   OAuthButtons,
   PasswordField,
 } from "./shared";
+import { safeRedirectPath } from "@/auth/utils/safe-redirect";
 import { type SignInFormData, signInSchema } from "@/auth/validation";
 import { AUTH_ROUTES, PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
@@ -68,14 +69,6 @@ function GoogleOAuthButtons({
   setIsLoading: (next: boolean) => void;
 }) {
   const searchParams = useSearchParams();
-
-  const safeRedirectPath = (raw: string | null): string | null => {
-    if (!raw) return null;
-    const trimmed = raw.trim();
-    if (!trimmed.startsWith("/")) return null;
-    if (trimmed.startsWith("//")) return null;
-    return trimmed;
-  };
 
   const handleOAuthSignIn = async () => {
     setIsLoading(true);
@@ -160,14 +153,6 @@ export function SignInForm({
       if (typeof value === "string" && value.trim().length > 0) return value;
     }
     return undefined;
-  };
-
-  const safeRedirectPath = (raw: string | null): string | null => {
-    if (!raw) return null;
-    const trimmed = raw.trim();
-    if (!trimmed.startsWith("/")) return null;
-    if (trimmed.startsWith("//")) return null;
-    return trimmed;
   };
 
   const redirectAfterSignIn = () => {

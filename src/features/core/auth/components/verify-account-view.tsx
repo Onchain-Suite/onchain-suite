@@ -14,6 +14,7 @@ import { toast } from "sonner";
 
 import { cn, isJsonObject } from "@/lib/utils";
 
+import { safeRedirectPath } from "@/auth/utils/safe-redirect";
 import { Button } from "@/shared/components/ui/button";
 import {
   Card,
@@ -78,11 +79,7 @@ function VerifyAccountContent() {
 
         // Invited members carry a redirectTo (their invite accept link) -
         // send them there; owners continue to onboarding.
-        const redirectToRaw = searchParams?.get("redirectTo") ?? "";
-        const redirectTo =
-          redirectToRaw.startsWith("/") && !redirectToRaw.startsWith("//")
-            ? redirectToRaw
-            : null;
+        const redirectTo = safeRedirectPath(searchParams?.get("redirectTo"));
         const timer = setTimeout(() => {
           router.push(redirectTo ?? AUTH_ROUTES.ONBOARDING);
         }, 5000);
@@ -233,9 +230,9 @@ function VerifyAccountContent() {
             >
               <Button
                 onClick={() => {
-                  const raw = searchParams?.get("redirectTo") ?? "";
-                  const safe =
-                    raw.startsWith("/") && !raw.startsWith("//") ? raw : null;
+                  const safe = safeRedirectPath(
+                    searchParams?.get("redirectTo")
+                  );
                   router.push(safe ?? AUTH_ROUTES.ONBOARDING);
                 }}
                 className="w-full h-12 bg-(--brand-blue) hover:bg-(--brand-blue)/90 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all duration-300"

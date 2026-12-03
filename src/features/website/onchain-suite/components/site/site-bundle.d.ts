@@ -7,7 +7,6 @@ import type { FC, ReactNode } from "react";
    bundle's App-level routing wrapper. */
 export const Home: FC;
 export const HomeBody: FC;
-export const HomeMotion: FC;
 export const SiteChrome: FC<{ children?: ReactNode }>;
 export const PricingPage: FC;
 export const PricingBody: FC;

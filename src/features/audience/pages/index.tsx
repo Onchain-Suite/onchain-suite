@@ -76,7 +76,10 @@ import {
   type EmailRecipient,
 } from "../components/compose-email-dialog";
 import { ContactSlideOver } from "../components/contact-slide-over";
-import { ContactsTable } from "../components/contacts-table/contacts-table";
+import {
+  ContactsTable,
+  PAGE_SIZES,
+} from "../components/contacts-table/contacts-table";
 import { EnrichSelectedControl } from "../components/enrich-selected-control";
 import { ImportContractsDialog } from "../components/import-contracts-dialog";
 import { ListsTable } from "../components/lists/lists-table";
@@ -156,6 +159,7 @@ export function AudiencePages() {
   const [deleteAllOpen, setDeleteAllOpen] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [contactsPageSize, setContactsPageSize] = useState(PAGE_SIZES[0]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   // Net-worth sort on the Lifetime column. null = the backend's default order
   // (estimated LTV, highest first, unmeasured last; the API still calls this
@@ -199,12 +203,12 @@ export function AudiencePages() {
     queryKey: [
       "audience",
       "profiles",
-      { page: currentPage, limit: ITEMS_PER_PAGE, sortDir },
+      { page: currentPage, limit: contactsPageSize, sortDir },
     ],
     queryFn: async () => {
       const res = await audienceService.listProfiles({
         page: currentPage,
-        limit: ITEMS_PER_PAGE,
+        limit: contactsPageSize,
         // `fields` adds the org's contact field values (v2.5). An older backend
         // ignores the unknown include token, so it is safe to always send.
         include: "wallets,attributes,tags,lastAction,fields",
@@ -290,7 +294,7 @@ export function AudiencePages() {
     num(meta?.totalItems) ?? num(overview?.total) ?? rows.length;
   const totalPages = Math.max(
     1,
-    num(meta?.totalPages) ?? Math.ceil(totalItems / ITEMS_PER_PAGE)
+    num(meta?.totalPages) ?? Math.ceil(totalItems / contactsPageSize)
   );
 
   const total = num(overview?.total) ?? totalItems;
@@ -700,11 +704,6 @@ export function AudiencePages() {
       toast.error(e instanceof Error ? e.message : "Failed to add to list"),
   });
 
-  const toggleOne = (id: string) =>
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
-
   // Cycle the Lifetime (net-worth) sort: desc → asc → off (default order).
   // Jumps back to page 1 since the ordering (and so what's on each page)
   // changes entirely.
@@ -922,59 +921,6 @@ export function AudiencePages() {
             <SuppressedTab />
           ) : activeTab === "contacts" ? (
             <div className="space-y-3">
-              {selectedIds.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-4 py-2.5">
-                  <span className="text-sm font-medium">
-                    {selectedIds.length} selected
-                  </span>
-                  <div className="ml-auto flex items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="rounded-lg"
-                      disabled={emailRecipients.length === 0}
-                      onClick={() => setComposeOpen(true)}
-                    >
-                      <EnvelopeIcon
-                        className="mr-1.5 size-4"
-                        aria-hidden="true"
-                      />
-                      Compose
-                    </Button>
-                    <ApplyTagsPopover
-                      availableTags={availableTags}
-                      isApplying={applyTagsMutation.isPending}
-                      onApply={(tags) => applyTagsMutation.mutateAsync(tags)}
-                      trigger={
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="rounded-lg"
-                        >
-                          Tag
-                        </Button>
-                      }
-                    />
-                    {selectedWallets.length > 0 ? (
-                      <EnrichSelectedControl
-                        walletAddresses={selectedWallets}
-                        onEnqueued={() => setSelectedIds([])}
-                      />
-                    ) : null}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="rounded-lg text-destructive hover:text-destructive"
-                      disabled={deleteMutation.isPending}
-                      onClick={() => deleteMutation.mutate(selectedIds)}
-                    >
-                      <TrashIcon className="mr-1.5 size-4" aria-hidden="true" />
-                      Delete
-                    </Button>
-                  </div>
-                </div>
-              ) : null}
-
               {profilesQuery.isLoading ? (
                 <TableSkeleton rows={8} />
               ) : profilesQuery.isError ? (
@@ -1011,48 +957,78 @@ export function AudiencePages() {
               ) : (
                 <ContactsTable
                   rows={rows}
+                  overview={overview}
                   selectedIds={selectedIds}
+                  onSelectionChange={setSelectedIds}
+                  selectionActions={
+                    <>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="rounded-lg"
+                        disabled={emailRecipients.length === 0}
+                        onClick={() => setComposeOpen(true)}
+                      >
+                        <EnvelopeIcon
+                          className="mr-1.5 size-4"
+                          aria-hidden="true"
+                        />
+                        Compose
+                      </Button>
+                      <ApplyTagsPopover
+                        availableTags={availableTags}
+                        isApplying={applyTagsMutation.isPending}
+                        onApply={(tags) => applyTagsMutation.mutateAsync(tags)}
+                        trigger={
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="rounded-lg"
+                          >
+                            Tag
+                          </Button>
+                        }
+                      />
+                      {selectedWallets.length > 0 ? (
+                        <EnrichSelectedControl
+                          walletAddresses={selectedWallets}
+                          onEnqueued={() => setSelectedIds([])}
+                        />
+                      ) : null}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="rounded-lg text-destructive hover:text-destructive"
+                        disabled={deleteMutation.isPending}
+                        onClick={() => deleteMutation.mutate(selectedIds)}
+                      >
+                        <TrashIcon
+                          className="mr-1.5 size-4"
+                          aria-hidden="true"
+                        />
+                        Delete
+                      </Button>
+                    </>
+                  }
                   sortDir={sortDir}
                   copiedId={copiedId}
                   onCycleSort={cycleNetWorthSort}
                   onOpen={openContact}
-                  onToggle={toggleOne}
                   onCopy={copyWallet}
                   fieldColumns={tableFieldColumns}
+                  paging={{
+                    page: currentPage,
+                    pageSize: contactsPageSize,
+                    totalItems,
+                    totalPages,
+                    onPageChange: setCurrentPage,
+                    onPageSizeChange: (size) => {
+                      setContactsPageSize(size);
+                      setCurrentPage(1);
+                    },
+                  }}
                 />
               )}
-
-              {totalPages > 1 ? (
-                <div className="flex items-center justify-between pt-1 text-sm text-muted-foreground">
-                  <span>
-                    Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–
-                    {Math.min(currentPage * ITEMS_PER_PAGE, totalItems)} of{" "}
-                    {totalItems.toLocaleString()}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="rounded-lg"
-                      disabled={currentPage <= 1}
-                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    >
-                      Previous
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="rounded-lg"
-                      disabled={currentPage >= totalPages}
-                      onClick={() =>
-                        setCurrentPage((p) => Math.min(totalPages, p + 1))
-                      }
-                    >
-                      Next
-                    </Button>
-                  </div>
-                </div>
-              ) : null}
             </div>
           ) : activeTab === "lists" ? (
             <div className="space-y-4">

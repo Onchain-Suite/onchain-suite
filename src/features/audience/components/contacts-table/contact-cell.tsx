@@ -1,112 +1,141 @@
 "use client";
 
 import {
-  CheckIcon,
-  ClipboardDocumentIcon,
-  EnvelopeIcon,
-} from "@heroicons/react/24/outline";
+  Copy01Icon,
+  Mail01Icon,
+  Tick02Icon,
+  Wallet01Icon,
+} from "@hugeicons/core-free-icons";
 import { memo } from "react";
 
-import { cn } from "@/lib/utils";
-
+import { resolveChainLabel } from "../../utils";
 import type { ContactRow } from "../../utils/contact-row";
 import { ChainIconCluster } from "../icon-cluster";
-import { ChannelDots } from "./channel-dots";
+import { useContactRowActions } from "./row-actions";
+import { Icon } from "@/shared/components/common/hugeicon";
+
+/** Up to two letters from a name, for the tile; null when there are none. */
+function initialsOf(name: string): string | null {
+  const words = name.replace(/\.(eth|sol|base)$/i, "").match(/[\p{L}\p{N}]+/gu);
+  if (!words?.length) return null;
+  const letters =
+    words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2);
+  return letters.toUpperCase();
+}
+
+/** A small square at the start of the row: initials, or what the contact is. */
+function ContactTile({ row }: { row: ContactRow }) {
+  const initials = row.hasNamedIdentity ? initialsOf(row.displayName) : null;
+  return (
+    <span
+      aria-hidden="true"
+      className="grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-muted text-[11px] font-semibold text-muted-foreground"
+    >
+      {initials ?? (
+        <Icon
+          icon={row.walletFull ? Wallet01Icon : Mail01Icon}
+          className="size-4"
+        />
+      )}
+    </span>
+  );
+}
+
+function Dot() {
+  return (
+    <span
+      aria-hidden="true"
+      className="size-1 shrink-0 rounded-full bg-muted-foreground/40"
+    />
+  );
+}
 
 /**
- * The Contact column: a selection box that shows on hover (or when checked),
- * the contact's name or wallet, how it can be reached, a copy-wallet button,
- * its chain, and a ZK or "Email only" marker.
+ * The Contact column: a tile, then the name (or wallet) as a button that
+ * opens the contact, with a muted line under it: the chain and wallet, a
+ * copy-wallet button, and a ZK or "Email only" marker.
  *
  * The name is a button so a keyboard user can open the contact: the grid's
  * rows take a click but are not focusable themselves.
  */
 export const ContactCell = memo(function ContactCell({
   row,
-  selected,
-  copied,
-  onOpen,
-  onToggle,
-  onCopy,
 }: {
   row: ContactRow;
-  selected: boolean;
-  copied: boolean;
-  onOpen: (id: string) => void;
-  onToggle: (id: string) => void;
-  onCopy: (row: ContactRow) => void;
 }) {
+  const { open, copyWallet, copiedId } = useContactRowActions();
+  const copied = copiedId === row.id;
+  const chainLabel = row.chain ? resolveChainLabel(row.chain) : null;
+
   return (
-    <div className="flex items-center gap-2.5">
-      <input
-        type="checkbox"
-        checked={selected}
-        onChange={() => onToggle(row.id)}
-        onClick={(e) => e.stopPropagation()}
-        aria-label={`Select ${row.displayName}`}
-        className={cn(
-          "size-4 shrink-0 cursor-pointer rounded border-border accent-primary transition-opacity",
-          selected
-            ? "opacity-100"
-            : "opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100"
-        )}
-      />
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onOpen(row.id);
-        }}
-        className="flex min-w-0 items-center gap-2 rounded-sm text-left focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-      >
-        {row.hasNamedIdentity ? (
-          <>
-            <span className="font-medium text-foreground">
-              {row.displayName}
-            </span>
-            <span className="font-mono text-xs text-muted-foreground">
-              {row.walletShort}
-            </span>
-          </>
-        ) : row.walletFull ? (
-          <span className="font-mono text-foreground">{row.walletShort}</span>
-        ) : (
-          <span className="flex items-center gap-1.5 text-muted-foreground">
-            <EnvelopeIcon className="size-4" aria-hidden="true" />
-            No wallet
-          </span>
-        )}
-      </button>
-      <ChannelDots reach={row.reach} />
-      {row.walletFull ? (
+    <div className="flex min-w-0 items-center gap-2.5">
+      <ContactTile row={row} />
+      <div className="flex min-w-0 flex-col gap-0.5">
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            onCopy(row);
+            open(row.id);
           }}
-          aria-label="Copy wallet address"
-          className="text-muted-foreground transition-colors hover:text-foreground"
+          className={`w-fit max-w-full cursor-pointer truncate rounded-sm text-left font-medium text-foreground underline-offset-2 transition-colors hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none${
+            row.walletFull && !row.hasNamedIdentity ? " font-mono" : ""
+          }`}
         >
-          {copied ? (
-            <CheckIcon className="size-3.5" aria-hidden="true" />
-          ) : (
-            <ClipboardDocumentIcon className="size-3.5" aria-hidden="true" />
-          )}
+          {row.displayName || "Unnamed contact"}
         </button>
-      ) : null}
-      {row.walletFull && row.chain ? (
-        <ChainIconCluster chains={[row.chain]} max={1} className="shrink-0" />
-      ) : null}
-      {row.walletFull && row.verified ? (
-        <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-          ZK
+        <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+          {row.walletFull ? (
+            <>
+              {row.chain ? (
+                <ChainIconCluster
+                  chains={[row.chain]}
+                  max={1}
+                  className="shrink-0"
+                />
+              ) : null}
+              <span
+                className={
+                  row.hasNamedIdentity ? "truncate font-mono" : "truncate"
+                }
+              >
+                {row.hasNamedIdentity
+                  ? row.walletShort
+                  : (chainLabel ?? "Wallet")}
+              </span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  copyWallet(row);
+                }}
+                aria-label="Copy wallet address"
+                className="shrink-0 rounded-sm transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                <Icon
+                  icon={copied ? Tick02Icon : Copy01Icon}
+                  className="size-3.5"
+                />
+              </button>
+              {row.verified ? (
+                <>
+                  <Dot />
+                  <span className="font-semibold text-primary">ZK</span>
+                </>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <span className="shrink-0">Email only</span>
+              {row.email ? (
+                <>
+                  <Dot />
+                  <span className="truncate">{row.email}</span>
+                </>
+              ) : null}
+            </>
+          )}
         </span>
-      ) : !row.walletFull ? (
-        <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-          Email only
-        </span>
-      ) : null}
+      </div>
     </div>
   );
 });

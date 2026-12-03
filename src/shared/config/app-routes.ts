@@ -2,6 +2,16 @@ export const publicRoutes = {
   HOME: "/",
 } as const;
 
+/**
+ * The legal pages. They are marketing-site pages: on the app host the proxy
+ * 308s them to the marketing origin (see @/lib/host-routing), so a relative
+ * path works from both hosts.
+ */
+export const LEGAL_ROUTES = {
+  TERMS: "/terms",
+  PRIVACY: "/privacy",
+} as const;
+
 export const AUTH_ROUTES = {
   LOGIN: "/auth/signin",
   REGISTER: "/auth/signup",

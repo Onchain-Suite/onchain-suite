@@ -1,3 +1,5 @@
+import { ONBOARDING_COMPLETE_COOKIE } from "@/lib/onboarding-cookie";
+
 import type { CompleteOnboardingBody } from "../contracts/completion";
 
 /*
@@ -10,7 +12,9 @@ import type { CompleteOnboardingBody } from "../contracts/completion";
  * repairs the server from it (see `use-onboarding-completion`).
  */
 
-export const ONBOARDING_COMPLETE_COOKIE = "onchain.onboardingComplete";
+// Owned by lib (the dashboard guard and sign-out need it too); re-exported so
+// feature imports stay put.
+export { ONBOARDING_COMPLETE_COOKIE } from "@/lib/onboarding-cookie";
 /*
  * These two are kept PER USER. A browser is shared between accounts (a second
  * sign-in, a teammate's laptop), and one account's finished wizard must never

@@ -20,6 +20,7 @@ import type {
   AutomationTimeSeriesPoint,
 } from "./automation.service";
 import { automationService } from "./automation.service";
+import { readMessageStatsPayload } from "./utils/message-stats";
 import {
   engagementRates,
   pooledEngagementRates,
@@ -233,16 +234,27 @@ async function fetchMessageTotals(
     const response = await withRateLimitRetry(() =>
       automationService.getMessageStats(automationId, undefined, { signal })
     );
-    const messages = Array.isArray(response?.messages) ? response.messages : [];
-    const totals = messages.reduce(
+    // Bare array, `{ messages }` or `{ messages, engagementAvailable }`.
+    const { messages, engagementAvailable } = readMessageStatsPayload(response);
+    const totals = messages.reduce<{
+      delivered: number;
+      opened: number;
+      clicked: number;
+    }>(
       (acc, message) => {
-        if (!isJsonObject(message)) return acc;
-        // A step whose engagement is not tracked (in-app on an older backend)
-        // reports zeroes that mean "unknown"; leave it out of the totals.
-        if (message.engagementAvailable === false) return acc;
+        // Untracked engagement reports zeroes that mean "unknown"; leave those
+        // steps out of the totals rather than counting them as no opens.
+        if (
+          message.engagementAvailable === false ||
+          (engagementAvailable === false &&
+            message.engagementAvailable !== true)
+        ) {
+          return acc;
+        }
         return {
           delivered: acc.delivered + asNumber(message.delivered),
-          opened: acc.opened + asNumber(message.opened),
+          // In-app steps report `viewed`; it is the same count as `opened`.
+          opened: acc.opened + asNumber(message.opened ?? message.viewed),
           clicked: acc.clicked + asNumber(message.clicked),
         };
       },

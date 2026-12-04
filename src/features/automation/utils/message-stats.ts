@@ -56,19 +56,52 @@ const nOrNull = (v: unknown) =>
   typeof v === "number" && Number.isFinite(v) ? v : null;
 
 /**
- * Whether a step's engagement numbers mean anything. The backend's own
- * `engagementAvailable` wins when it sends one. An older backend tracked
- * engagement for email only and sent in-app steps as zeroes, so those read as
- * unknown; a null engagement field reads as unknown on any backend.
+ * `GET /automations/:id/stats/messages` in any of the shapes it has had: a bare
+ * array (engagement always tracked), `{ messages }` (an older backend that
+ * tracked email only), or `{ messages, engagementAvailable }`.
+ */
+export const readMessageStatsPayload = (
+  payload: unknown
+): {
+  messages: Record<string, unknown>[];
+  /** The response-level flag; null when the backend did not send one. */
+  engagementAvailable: boolean | null;
+} => {
+  if (Array.isArray(payload)) {
+    return {
+      messages: payload.filter(isJsonObject),
+      engagementAvailable: true,
+    };
+  }
+  if (!isJsonObject(payload))
+    return { messages: [], engagementAvailable: null };
+  return {
+    messages: Array.isArray(payload.messages)
+      ? payload.messages.filter(isJsonObject)
+      : [],
+    engagementAvailable:
+      typeof payload.engagementAvailable === "boolean"
+        ? payload.engagementAvailable
+        : null,
+  };
+};
+
+/**
+ * Whether a step's engagement numbers mean anything. A per-message flag wins,
+ * then the response-level one; a null engagement field reads as unknown. With
+ * no flag at all (older backend, email-only tracking) in-app zeroes are
+ * unknown, not "nobody engaged".
  */
 const readEngagementAvailable = (
   m: Record<string, unknown>,
-  channel: MessageRow["channel"]
+  channel: MessageRow["channel"],
+  responseFlag: boolean | null
 ): boolean => {
   if (typeof m.engagementAvailable === "boolean") return m.engagementAvailable;
   if (m.delivered === null || m.opened === null || m.clicked === null) {
     return false;
   }
+  if (responseFlag !== null) return responseFlag;
   return channel !== "In-app push";
 };
 
@@ -103,27 +136,26 @@ export function buildMessageRows(
 ): MessageRow[] {
   const channelById = new Map(nodes.map((node) => [node.id, node.type]));
   const counts = new Map<string, MessageCounts>();
-  const raw = isJsonObject(payload) ? payload.messages : undefined;
-  if (Array.isArray(raw)) {
-    for (const m of raw) {
-      if (!isJsonObject(m)) continue;
-      const nodeId = s(m.nodeId);
-      if (!nodeId) continue;
-      counts.set(nodeId, {
-        sent: n(m.sent),
-        delivered: n(m.delivered),
-        opened: n(m.opened),
-        clicked: n(m.clicked),
-        human: readHumanStats(m),
-        clicks: nOrNull(m.clicks),
-        goalConversions: nOrNull(m.goalConversions),
-        opensNote: readableOpensNote(m.opensNote),
-        engagementAvailable: readEngagementAvailable(
-          m,
-          channelOf(channelById.get(nodeId))
-        ),
-      });
-    }
+  const { messages, engagementAvailable } = readMessageStatsPayload(payload);
+  for (const m of messages) {
+    const nodeId = s(m.nodeId);
+    if (!nodeId) continue;
+    counts.set(nodeId, {
+      sent: n(m.sent),
+      delivered: n(m.delivered),
+      // In-app steps report `viewed`; it is the same count as `opened`.
+      opened: n(m.opened ?? m.viewed),
+      clicked: n(m.clicked),
+      human: readHumanStats(m),
+      clicks: nOrNull(m.clicks),
+      goalConversions: nOrNull(m.goalConversions),
+      opensNote: readableOpensNote(m.opensNote),
+      engagementAvailable: readEngagementAvailable(
+        m,
+        channelOf(channelById.get(nodeId)),
+        engagementAvailable
+      ),
+    });
   }
   return nodes
     .filter(
@@ -142,18 +174,6 @@ export function buildMessageRows(
       };
     });
 }
-
-/**
- * True when an in-app step has counts but no engagement behind them, so the
- * table should say in-app opens and clicks are not tracked.
- */
-export const inAppEngagementMissing = (rows: readonly MessageRow[]): boolean =>
-  rows.some(
-    (r) =>
-      r.channel === "In-app push" &&
-      r.counts !== null &&
-      !r.counts.engagementAvailable
-  );
 
 /** The opens note to show: the first one the backend sent, if any. */
 export const opensNoteOf = (rows: readonly MessageRow[]): string | null =>

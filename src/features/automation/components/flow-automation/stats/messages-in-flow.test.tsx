@@ -98,23 +98,21 @@ describe("MessagesInFlow", () => {
     expect(screen.getByText("7")).toBeInTheDocument();
     expect(screen.queryByText("0")).not.toBeInTheDocument();
     expect(screen.getAllByText("-")).toHaveLength(2);
-    expect(
-      screen.getByText(/in-app views and clicks aren't tracked yet/)
-    ).toBeInTheDocument();
   });
 
-  it("drops the not-tracked note once in-app engagement is served", () => {
+  it("shows in-app views and clicks, with no stale not-tracked note", () => {
     const rows = buildMessageRows(
       [{ id: "p1", type: "send_inapp", data: { title: "Hello" } }],
       {
+        engagementAvailable: true,
         messages: [
           {
             nodeId: "p1",
+            channel: "inapp",
             sent: 7,
             delivered: 7,
-            opened: 4,
+            viewed: 4,
             clicked: 2,
-            engagementAvailable: true,
           },
         ],
       }

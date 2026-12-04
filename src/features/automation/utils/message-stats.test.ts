@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildMessageRows,
-  inAppEngagementMissing,
   opensNoteOf,
   readableOpensNote,
+  readMessageStatsPayload,
 } from "./message-stats";
 
 const nodes = [
@@ -114,7 +114,47 @@ describe("engagementAvailable", () => {
     });
     expect(rows[0].counts?.engagementAvailable).toBe(true);
     expect(rows[1].counts?.engagementAvailable).toBe(false);
-    expect(inAppEngagementMissing(rows)).toBe(true);
+  });
+
+  it("reads { messages, engagementAvailable } and in-app `viewed`", () => {
+    const rows = buildMessageRows(nodes, {
+      engagementAvailable: true,
+      messages: [
+        {
+          nodeId: "p1",
+          channel: "inapp",
+          sent: 4,
+          delivered: 4,
+          viewed: 3,
+          clicked: 1,
+        },
+      ],
+    });
+    expect(rows[1].counts).toMatchObject({
+      engagementAvailable: true,
+      delivered: 4,
+      opened: 3,
+      clicked: 1,
+    });
+  });
+
+  it("applies a response-level false to every step", () => {
+    const rows = buildMessageRows(nodes, {
+      engagementAvailable: false,
+      messages: [{ nodeId: "e1", sent: 5, delivered: 0, opened: 0 }],
+    });
+    expect(rows[0].counts?.engagementAvailable).toBe(false);
+  });
+
+  it("treats a bare array as tracked", () => {
+    const rows = buildMessageRows(nodes, [
+      { nodeId: "p1", sent: 2, delivered: 2, opened: 1, clicked: 0 },
+    ]);
+    expect(rows[1].counts?.engagementAvailable).toBe(true);
+    expect(readMessageStatsPayload([]).engagementAvailable).toBe(true);
+    expect(readMessageStatsPayload({ messages: [] }).engagementAvailable).toBe(
+      null
+    );
   });
 
   it("trusts the backend flag when it sends one", () => {
@@ -140,7 +180,6 @@ describe("engagementAvailable", () => {
     });
     expect(rows[0].counts?.engagementAvailable).toBe(false);
     expect(rows[1].counts?.engagementAvailable).toBe(true);
-    expect(inAppEngagementMissing(rows)).toBe(false);
   });
 
   it("reads null engagement as unknown", () => {

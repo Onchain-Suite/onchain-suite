@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/tooltip";
 
 import {
-  inAppEngagementMissing,
   type MessageRow,
   opensNoteOf,
 } from "@/features/automation/utils/message-stats";
@@ -102,7 +101,6 @@ export function MessagesInFlow({
   hasGoal?: boolean;
 }) {
   const hasCounts = rows.some((r) => r.counts !== null);
-  const inAppUntracked = inAppEngagementMissing(rows);
   const showGoal =
     hasGoal || rows.some((r) => (r.counts?.goalConversions ?? 0) > 0);
   const columns = showGoal ? 5 : 4;
@@ -180,11 +178,7 @@ export function MessagesInFlow({
       <div className="border-t border-border/50 px-6 py-3 text-xs leading-relaxed text-muted-foreground">
         Each message is measured against the wallets that reached it.
         {hasCounts
-          ? ` Opens and clicks are counted once per recipient${
-              inAppUntracked
-                ? "; in-app views and clicks aren't tracked yet, so those steps show -."
-                : "."
-            }`
+          ? " Opens, in-app views and clicks are counted once per recipient. A step shows - where its engagement is not tracked."
           : " Per-message delivery counts appear here once a message has sent."}
         {showGoal
           ? " A goal conversion is credited to the last message a contact got before reaching the goal, so it shows which message came last, not which one caused it. Use an A/B split to test that."

@@ -36,13 +36,6 @@ export function AutomationStatsTab({
     messageRows,
     isStatsLoading: isLoading,
   } = stats;
-  // "Completed the flow" plots completed entries. A backend that predates the
-  // `completed` series sends only conversions, which are a different thing
-  // (an on-chain event after a message), so that line is labelled as such.
-  const hasCompleted = chartData.some((point) => point.completed !== null);
-  const secondSeries = hasCompleted
-    ? { key: "completed", label: "Completed the flow" }
-    : { key: "conversions", label: "Converted" };
   return (
     <div className="scrollbar-sleek flex-1 overflow-y-auto bg-muted/10 p-4 sm:p-6">
       <div className="mx-auto max-w-[1600px] space-y-6">
@@ -64,7 +57,7 @@ export function AutomationStatsTab({
                     aria-hidden="true"
                     className="h-2.5 w-2.5 rounded-[3px] bg-primary"
                   />
-                  {secondSeries.label}
+                  Completed the flow
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span
@@ -167,8 +160,8 @@ export function AutomationStatsTab({
                     />
                     <Area
                       type="monotone"
-                      dataKey={secondSeries.key}
-                      name={secondSeries.label}
+                      dataKey="completed"
+                      name="Completed the flow"
                       stroke="var(--primary)"
                       strokeWidth={2}
                       fillOpacity={1}

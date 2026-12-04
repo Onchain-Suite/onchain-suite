@@ -31,6 +31,8 @@ export interface ContactRow {
   tags: string[];
   lastActive?: string;
   lifetimeUsd?: number;
+  /** 0-100 health score, when the backend has scored the contact. */
+  health?: number;
   reach: { email: boolean; push: boolean; x: boolean };
   /** Captured social handles (X/Telegram/Discord/Farcaster), for row glyphs. */
   socials: SocialHandles;
@@ -81,6 +83,10 @@ export const toContactRow = (p: AudienceProfile): ContactRow => {
         ? formatRelativeTime(new Date(lastActionAt))
         : undefined,
     lifetimeUsd: onchainUsd ?? undefined,
+    health:
+      typeof p.healthScore === "number" && Number.isFinite(p.healthScore)
+        ? Math.max(0, Math.min(100, p.healthScore))
+        : undefined,
     // Email/push come from the shared `profileReach` (the ONE definition the
     // campaign audience picker also uses), so the tiles and the campaign
     // "Everyone" count can't disagree. `x` stays local (not part of send).

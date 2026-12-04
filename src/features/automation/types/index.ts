@@ -58,7 +58,8 @@ export interface AutomationStats {
   date: string;
   entries: number;
   conversions: number;
-  revenue: number;
+  /** Null when unknown: shown as "-", never $0. */
+  revenue: number | null;
 }
 
 export interface AutomationEntry {
@@ -67,7 +68,8 @@ export interface AutomationEntry {
   email: string;
   timestamp: string;
   outcome: string;
-  revenue: number;
+  /** Null when unknown: shown as "-", never $0. */
+  revenue: number | null;
   path: string;
 }
 
@@ -76,7 +78,8 @@ export interface PathPerformance {
   entries: number;
   conversions: number;
   rate: number;
-  revenue: number;
+  /** Null when unknown: shown as "-", never $0. */
+  revenue: number | null;
 }
 
 export interface Automation {
@@ -92,7 +95,8 @@ export interface Automation {
   entries: number;
   conversions: number;
   conversionRate: number;
-  revenue: number;
+  /** Null when unknown: shown as "-", never $0. */
+  revenue: number | null;
   lastTriggered: string;
   createdAt: string;
 }

@@ -136,7 +136,9 @@ export const ActiveAutomationsList = ({
                 </td>
                 <td className="px-4 py-4 text-right">
                   <span className="text-sm font-medium text-primary">
-                    +${(automation.revenue / 1000).toFixed(0)}k
+                    {automation.revenue === null
+                      ? "-"
+                      : `+$${(automation.revenue / 1000).toFixed(0)}k`}
                   </span>
                 </td>
                 <td className="px-4 py-4 text-right">

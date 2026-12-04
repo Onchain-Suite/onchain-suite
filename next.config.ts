@@ -128,6 +128,17 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  // Vercel builds on a 4-core / 8 GB machine and this build sits at that
+  // ceiling: previews were SIGKILLed mid-compile by the container's OOM killer
+  // ("Creating an optimized production build" -> signal 9), so whether a PR
+  // deployed depended on how close to the limit that run happened to land.
+  // webpackMemoryOptimizations trades some build time for a lower peak heap;
+  // cpus caps the parallel static-generation workers, each of which holds its
+  // own copy of the server bundle.
+  experimental: {
+    webpackMemoryOptimizations: true,
+    cpus: 2,
+  },
   // PayloadCMS loads `sharp` on every getPayload() call (blog reads + admin).
   // `withPayload` marks sharp as a server-external package, so Next traces the
   // sharp JS - but sharp `dlopen`s its native libvips from the SEPARATE

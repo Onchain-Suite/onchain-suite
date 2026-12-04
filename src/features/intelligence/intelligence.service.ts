@@ -407,10 +407,17 @@ export interface IntelligenceQueryReportChart {
   data: Array<Record<string, unknown>>;
 }
 
-/** Summary stats for one numeric column of a stored query. */
+/**
+ * Summary stats for one numeric column of a stored query, over ALL stored rows
+ * (the table is capped at 500). Columns with no finite values, token amounts,
+ * decimals and ids get no stat (backend 2026-12-04).
+ */
 export interface IntelligenceQueryReportStat {
   key: string;
+  /** Rows with a finite value in this column. */
   count: number;
+  /** Which figure is the headline: rates/prices average, amounts sum. */
+  aggregate?: "sum" | "avg";
   sum: number;
   avg: number;
   min: number;

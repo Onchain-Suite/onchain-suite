@@ -136,7 +136,14 @@ export function formatNumber(
 }
 
 /** Which formatter a column's name implies, for tables whose cells are untyped. */
-export type NumberKind = "usd" | "percent" | "count" | "token" | "number";
+export type NumberKind =
+  | "usd"
+  | "percent"
+  | "count"
+  | "token"
+  | "number"
+  /** Identifiers that look numeric (chain id, block, year): shown verbatim. */
+  | "raw";
 
 /**
  * Infer a column's unit from its name. Conservative: only names that say what
@@ -146,16 +153,27 @@ export type NumberKind = "usd" | "percent" | "count" | "token" | "number";
  */
 export function numberKindForColumn(column: string): NumberKind {
   const c = column.toLowerCase();
-  if (/(^|_)(usd|revenue|ltv|portfolio_value|value_usd|quote)(_|$)|_usd$|usd_/.test(c)) {
+  if (/(^id$|_id$|^block|_block$|year|nonce|decimals|chainid)/.test(c))
+    return "raw";
+  if (
+    /(^|_)(usd|revenue|ltv|portfolio_value|value_usd|quote)(_|$)|_usd$|usd_/.test(
+      c
+    )
+  ) {
     return "usd";
   }
   if (/(_pct|_percent|percentage)$/.test(c) || c === "pct" || c === "percent") {
     return "percent";
   }
-  if (/(^|_)(count|total_count|holders|wallets|transactions|txs|tx_count)$/.test(c)) {
+  if (
+    /(^|_)(count|total_count|holders|wallets|transactions|txs|tx_count)$/.test(
+      c
+    )
+  ) {
     return "count";
   }
-  if (/(_formatted|^balance$|^amount$|_balance$|_amount$)/.test(c)) return "token";
+  if (/(_formatted|^balance$|^amount$|_balance$|_amount$)/.test(c))
+    return "token";
   return "number";
 }
 
@@ -170,6 +188,8 @@ export function formatByKind(value: unknown, kind: NumberKind): string {
       return formatCount(value);
     case "token":
       return formatTokenAmount(value);
+    case "raw":
+      return value === null || value === undefined ? MISSING : String(value);
     default:
       return formatNumber(value);
   }

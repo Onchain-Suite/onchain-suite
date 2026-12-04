@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  MISSING,
   formatByKind,
   formatCount,
   formatNumber,
@@ -9,6 +8,7 @@ import {
   formatRatioAsPercent,
   formatTokenAmount,
   formatUsd,
+  MISSING,
   numberKindForColumn,
 } from "./number-format";
 
@@ -114,6 +114,9 @@ describe("number-format policy", () => {
       ["balance", "token"],
       ["open_rate", "number"],
       ["score", "number"],
+      ["chain_id", "raw"],
+      ["block_number", "raw"],
+      ["contract_decimals", "raw"],
     ])("%s is %s", (column, kind) => {
       expect(numberKindForColumn(column)).toBe(kind);
     });
@@ -122,6 +125,7 @@ describe("number-format policy", () => {
       expect(formatByKind(1234.5, "usd")).toBe("$1,234.50");
       expect(formatByKind(12.34, "percent")).toBe("12.3%");
       expect(formatByKind(1e-9, "token")).toBe("<0.000001");
+      expect(formatByKind(8453, "raw")).toBe("8453");
     });
   });
 });

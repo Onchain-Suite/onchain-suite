@@ -1,9 +1,11 @@
 import {
+  formatByKind,
   formatNumber,
   formatPercent,
   formatRatioAsPercent,
   formatTokenAmount,
   formatUsd,
+  numberKindForColumn,
 } from "@/shared/utils/number-format";
 
 /**
@@ -126,4 +128,21 @@ export const formatTimestamp = (value: unknown) => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return asDisplayText(value);
   return date.toLocaleString();
+};
+
+/**
+ * A numeric table cell in its column's unit (`*_usd` as USD, `*_count` as a
+ * count, ids verbatim). Non-numeric cells come back as null so the caller keeps
+ * its own text rendering.
+ */
+export const formatNumericCell = (
+  column: string,
+  value: unknown
+): string | null => {
+  const isNumeric =
+    typeof value === "number" ||
+    (typeof value === "string" &&
+      /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(value.trim()));
+  if (!isNumeric) return null;
+  return formatByKind(value, numberKindForColumn(column));
 };

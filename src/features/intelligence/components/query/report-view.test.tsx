@@ -156,11 +156,14 @@ describe("ReportView", () => {
     );
     expect(screen.getByText("2 rows")).toBeInTheDocument();
 
-    // Stat tile for the numeric column (compact sum + avg/min/max). The label
-    // also appears as a table header, so match on all occurrences.
-    expect(screen.getAllByText("Volume Usd").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("1.5K")).toBeInTheDocument();
-    expect(screen.getByText("Avg 750")).toBeInTheDocument();
+    // Stat tile for the numeric column: a USD column reads as dollars (the
+    // old tile printed "1.5K" with no unit), labelled with what the headline
+    // is, and the detail line says how many rows it covers.
+    expect(screen.getByText("Volume Usd · Total")).toBeInTheDocument();
+    expect(screen.getByText("$1.5K")).toBeInTheDocument();
+    expect(
+      screen.getByText("Avg $750.00 · Min $300.00 · Max $1,200.00 · 2 rows")
+    ).toBeInTheDocument();
 
     // One card per backend-suggested chart, each with the branding footer.
     expect(screen.getByText("Volume Usd By Chain")).toBeInTheDocument();

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   asDisplayText,
   formatCompactNumber,
+  formatNumericCell,
   formatPercentValue,
   formatUsdValue,
   shareAsPercent,
@@ -47,5 +48,15 @@ describe("result-format", () => {
     expect(asDisplayText(1234567.891)).toBe("1,234,567.89");
     expect(asDisplayText(1e-9)).toBe("<0.000001");
     expect(asDisplayText(null)).toBe("-");
+  });
+
+  it("formats numeric table cells by column unit, ids verbatim", () => {
+    expect(formatNumericCell("portfolio_value_usd", 1234.5)).toBe("$1,234.50");
+    expect(formatNumericCell("tx_count", "12345")).toBe("12,345");
+    expect(formatNumericCell("chain_id", 8453)).toBe("8453");
+    expect(formatNumericCell("balance_formatted", "0.0000000001")).toBe(
+      "<0.000001"
+    );
+    expect(formatNumericCell("wallet", "0xabc")).toBeNull();
   });
 });

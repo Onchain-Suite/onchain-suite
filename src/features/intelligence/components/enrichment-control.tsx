@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowPathIcon, SparklesIcon } from "@heroicons/react/24/outline";
-import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import {
@@ -11,8 +10,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+import { useEnrichmentStatus } from "../hooks/use-enrichment-status";
 import { useProtocolRefresh } from "../hooks/use-protocol-refresh";
-import { intelligenceService } from "../intelligence.service";
 import { RefreshExceedsCreditsDialog } from "./refresh-exceeds-credits-dialog";
 
 const timeAgo = (iso: string | null): string => {
@@ -35,20 +34,11 @@ const timeAgo = (iso: string | null): string => {
  * return rows. Status is surfaced in the tooltip. Spends Onchain credits.
  */
 export function EnrichmentControl() {
-  const statusQuery = useQuery({
-    queryKey: ["intelligence", "enrichment", "status"],
-    queryFn: () => intelligenceService.getEnrichmentStatus(),
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchInterval: (q) => {
-      const d = q.state.data as
-        { pending?: number; idle?: boolean } | undefined;
-      return d && (d.pending ?? 0) > 0 && d.idle === false ? 3000 : false;
-    },
-  });
+  const { status, awaiting, progressing, watch } = useEnrichmentStatus();
 
   const refresh = useProtocolRefresh({
     onStarted: (res, { allowPartial }) => {
+      watch();
       // Show the audience total being enriched (the whole contact set), not
       // just the newly-discovered holders.
       const wallets = res?.contactsEnqueued ?? res?.walletsEnqueued ?? 0;
@@ -62,10 +52,8 @@ export function EnrichmentControl() {
     },
   });
 
-  const status = statusQuery.data;
   const enriched = status?.enrichedWallets ?? 0;
-  const pending = status?.pending ?? 0;
-  const busy = refresh.isPending || pending > 0;
+  const busy = refresh.isPending || progressing;
 
   return (
     <TooltipProvider>
@@ -100,9 +88,12 @@ export function EnrichmentControl() {
         </TooltipTrigger>
         <TooltipContent side="bottom" className="max-w-[240px] text-xs">
           {enriched.toLocaleString()} wallets enriched
-          {busy
-            ? ` · ${pending.toLocaleString()} job${pending === 1 ? "" : "s"} running`
-            : ` · updated ${timeAgo(status?.lastEnrichedAt ?? null)}`}
+          {awaiting !== null && awaiting > 0
+            ? ` · ${awaiting.toLocaleString()} awaiting enrichment`
+            : ""}
+          {status?.lastEnrichedAt
+            ? ` · updated ${timeAgo(status.lastEnrichedAt)}`
+            : ""}
           . Refreshes on-chain data (balances, tokens, activity) for your
           wallets so SQL and segments stay current. To add NEW wallets, use
           “Find new wallets” on the Audience page.

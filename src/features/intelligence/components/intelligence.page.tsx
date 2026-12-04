@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { cn } from "@/lib/utils";
 
+import { useEnrichmentStatus } from "../hooks/use-enrichment-status";
 import { useProtocolRefresh } from "../hooks/use-protocol-refresh";
 import { intelligenceService } from "../intelligence.service";
 import { enrichmentStatusText } from "../utils/enrichment-status-text";
@@ -32,21 +33,12 @@ const TAB_IDS = new Set(["chat", "segments", "sql"]);
 
 /** Reference header status: enriched-time + wallet count + a Refresh action. */
 function EnrichmentStatus() {
-  const statusQuery = useQuery({
-    queryKey: ["intelligence", "enrichment", "status"],
-    queryFn: () => intelligenceService.getEnrichmentStatus(),
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchInterval: (q) => {
-      const d = q.state.data as
-        { pending?: number; idle?: boolean } | undefined;
-      return d && (d.pending ?? 0) > 0 && d.idle === false ? 3000 : false;
-    },
-  });
+  const { status, progressing, watch } = useEnrichmentStatus();
 
   const refresh = useProtocolRefresh({
     failureMessage: "Failed to refresh enrichment",
     onStarted: (res, { allowPartial }) => {
+      watch();
       const wallets = res?.walletsEnqueued ?? 0;
       toast.success(
         allowPartial
@@ -58,10 +50,8 @@ function EnrichmentStatus() {
     },
   });
 
-  const status = statusQuery.data;
   const text = enrichmentStatusText(status);
-  const pending = status?.pending ?? 0;
-  const busy = refresh.isPending || pending > 0;
+  const busy = refresh.isPending || progressing;
 
   return (
     <div className="flex items-center gap-4 text-sm">

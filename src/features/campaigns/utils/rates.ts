@@ -7,8 +7,29 @@ export const SENT_STATUSES = new Set<CampaignStatus>(["sent", "paused"]);
 export const isFiniteRate = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
 
-/** True when the campaign sent over email (defaults to email when unset). */
-export const campaignUsesEmail = (campaign: Campaign) => {
+const channelSent = (
+  funnel: { sent?: number; delivered?: number } | undefined
+): boolean =>
+  (isFiniteRate(funnel?.sent) && (funnel?.sent ?? 0) > 0) ||
+  (isFiniteRate(funnel?.delivered) && (funnel?.delivered ?? 0) > 0);
+
+/**
+ * True when the campaign sent over email.
+ *
+ * What actually went out beats the campaign's channel label. A GetOn campaign
+ * labelled in-app (phone icon) had sent 9,973 emails and no pushes. The list row
+ * counted the email events and showed 10.4%, while the header tiles trusted the
+ * label, read the empty in-app funnel and showed 0.0%. The label is only a
+ * fallback for when there are no analytics yet; with no label either, email is
+ * the default.
+ */
+export const campaignUsesEmail = (
+  campaign: Campaign,
+  analytics?: CampaignAnalytics
+) => {
+  const emailSent = channelSent(analytics?.email);
+  const inappSent = channelSent(analytics?.inapp);
+  if (emailSent !== inappSent) return emailSent;
   const used =
     campaign.channelsUsed && campaign.channelsUsed.length > 0
       ? campaign.channelsUsed
@@ -24,10 +45,21 @@ export const campaignUsesEmail = (campaign: Campaign) => {
 const pickRate = (
   preferEmail: boolean,
   emailRate: number | undefined,
-  inappRate: number | undefined
+  inappRate: number | undefined,
+  analytics: CampaignAnalytics | undefined
 ): number | undefined => {
-  const primary = preferEmail ? emailRate : inappRate;
-  const secondary = preferEmail ? inappRate : emailRate;
+  // A channel that sent nothing has no rate. Its funnel still reports 0%, and
+  // that 0 used to win over the channel that really carried the send.
+  const email =
+    analytics && channelSent(analytics.inapp) && !channelSent(analytics.email)
+      ? undefined
+      : emailRate;
+  const inapp =
+    analytics && channelSent(analytics.email) && !channelSent(analytics.inapp)
+      ? undefined
+      : inappRate;
+  const primary = preferEmail ? email : inapp;
+  const secondary = preferEmail ? inapp : email;
   if (isFiniteRate(primary)) return primary;
   if (isFiniteRate(secondary)) return secondary;
   return undefined;
@@ -38,7 +70,7 @@ export const campaignRates = (
   campaign: Campaign,
   analytics: CampaignAnalytics | undefined
 ): { open: number | undefined; click: number | undefined } => {
-  const preferEmail = campaignUsesEmail(campaign);
+  const preferEmail = campaignUsesEmail(campaign, analytics);
   return {
     // Of-delivered first. An open rate measured against people who never
     // received the message is not a rate of anything, and it is what made the
@@ -50,14 +82,16 @@ export const campaignRates = (
       analytics?.email?.openRateOfDelivered ??
         analytics?.email?.openRateOfAudience ??
         analytics?.email?.openRate,
-      analytics?.inapp?.viewRate
+      analytics?.inapp?.viewRate,
+      analytics
     ),
     click: pickRate(
       preferEmail,
       analytics?.email?.clickRateOfDelivered ??
         analytics?.email?.clickRateOfAudience ??
         analytics?.email?.clickRate,
-      analytics?.inapp?.clickRate
+      analytics?.inapp?.clickRate,
+      analytics
     ),
   };
 };
@@ -82,7 +116,7 @@ export const campaignRateWeight = (
   campaign: Campaign,
   analytics: CampaignAnalytics | undefined
 ): number | undefined => {
-  const preferEmail = campaignUsesEmail(campaign);
+  const preferEmail = campaignUsesEmail(campaign, analytics);
   const primary = preferEmail ? analytics?.email : analytics?.inapp;
   const secondary = preferEmail ? analytics?.inapp : analytics?.email;
   return pickCount(

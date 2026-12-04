@@ -20,6 +20,12 @@ import type {
   AutomationTimeSeriesPoint,
 } from "./automation.service";
 import { automationService } from "./automation.service";
+import { readMessageStatsPayload } from "./utils/message-stats";
+import {
+  engagementRates,
+  pooledEngagementRates,
+  ratePercent,
+} from "./utils/report-rates";
 import type { EmailDomainSummary } from "@/features/audience/audience.service";
 import { audienceService } from "@/features/audience/audience.service";
 
@@ -101,10 +107,6 @@ const readTotal = (response: unknown): number | null => {
   return null;
 };
 
-/** Percent, or null when the denominator is 0 - never a fabricated 0%. */
-const ratePercent = (numerator: number, denominator: number): number | null =>
-  denominator > 0 ? (numerator / denominator) * 100 : null;
-
 /* ------------------------------------------------------------------ */
 /* Automations                                                         */
 /* ------------------------------------------------------------------ */
@@ -116,9 +118,13 @@ export interface AutomationReportRow {
   id: string;
   name: string;
   status: string;
-  /** Contacts enrolled into this automation. */
+  /**
+   * Enrolments, counted the way the Automations list counts "Entries":
+   * entries plus double opt-in confirmations still pending. A contact who
+   * re-enters counts again, and wallet-only contacts count too.
+   */
   captured: number;
-  /** Double-opt-in confirmation emails sent (pending captures). */
+  /** Double-opt-in confirmations still pending (included in `captured`). */
   optInEmailsSent: number;
   /** Enrolments that reached the end of the flow, as a percentage. */
   completionRate: number;
@@ -137,17 +143,14 @@ export interface AutomationReportTotals {
   delivered: number;
   opened: number;
   clicked: number;
+  /** Pooled across automations: Σopened / Σ(each row's denominator). */
   openRate: number | null;
   clickRate: number | null;
   /**
-   * Literal sum of each automation's own rate. The headline rate is the
-   * denominator-weighted one (opened ÷ delivered) because adding percentages is
-   * not a rate - but the raw sum is what "sum across all automations" asks for,
-   * so it is reported alongside rather than instead.
+   * Org-wide, last 30 days, from `/automations/metrics`. Null when that request
+   * failed, so the tile reads "unknown" rather than a made-up 0%.
    */
-  openRateSum: number;
-  clickRateSum: number;
-  completionRate: number;
+  completionRate: number | null;
   activeCount: number;
   totalCount: number;
   runningPercent: number | null;
@@ -175,12 +178,16 @@ const toAutomationRow = (
   if (!isJsonObject(input)) return null;
   const id = asString(input.id) || asString(input.automationId);
   if (!id) return null;
+  const optInEmailsSent = asNumber(input.optInEmailsSent);
   return {
     id,
     name: asString(input.name) || "Untitled automation",
     status: asString(input.status) || "draft",
-    captured: asNumber(input.entries ?? input.entryCount),
-    optInEmailsSent: asNumber(input.optInEmailsSent),
+    // Same policy as the Automations list (loops-table "Entered"): a pending
+    // double opt-in becomes an entry on confirm, so it is counted now and the
+    // two pages agree.
+    captured: asNumber(input.entries ?? input.entryCount) + optInEmailsSent,
+    optInEmailsSent,
     completionRate: asNumber(input.completionRate),
   };
 };
@@ -227,13 +234,27 @@ async function fetchMessageTotals(
     const response = await withRateLimitRetry(() =>
       automationService.getMessageStats(automationId, undefined, { signal })
     );
-    const messages = Array.isArray(response?.messages) ? response.messages : [];
-    const totals = messages.reduce(
+    // Bare array, `{ messages }` or `{ messages, engagementAvailable }`.
+    const { messages, engagementAvailable } = readMessageStatsPayload(response);
+    const totals = messages.reduce<{
+      delivered: number;
+      opened: number;
+      clicked: number;
+    }>(
       (acc, message) => {
-        if (!isJsonObject(message)) return acc;
+        // Untracked engagement reports zeroes that mean "unknown"; leave those
+        // steps out of the totals rather than counting them as no opens.
+        if (
+          message.engagementAvailable === false ||
+          (engagementAvailable === false &&
+            message.engagementAvailable !== true)
+        ) {
+          return acc;
+        }
         return {
           delivered: acc.delivered + asNumber(message.delivered),
-          opened: acc.opened + asNumber(message.opened),
+          // In-app steps report `viewed`; it is the same count as `opened`.
+          opened: acc.opened + asNumber(message.opened ?? message.viewed),
           clicked: acc.clicked + asNumber(message.clicked),
         };
       },
@@ -273,18 +294,13 @@ export async function buildAutomationReport(options?: {
       delivered: messageTotals.delivered,
       opened: messageTotals.opened,
       clicked: messageTotals.clicked,
-      openRate: ratePercent(messageTotals.opened, messageTotals.delivered),
-      clickRate: ratePercent(messageTotals.clicked, messageTotals.delivered),
+      ...engagementRates(messageTotals),
       statsAvailable: messageTotals.available,
     });
   }
 
   const sum = (pick: (row: AutomationReportRow) => number) =>
     rows.reduce((acc, row) => acc + pick(row), 0);
-  // Automations that never delivered report `null`, not 0 - they contribute
-  // nothing to the sum either way, but this keeps that explicit.
-  const sumRates = (pick: (row: AutomationReportRow) => number | null) =>
-    rows.reduce((acc, row) => acc + (pick(row) ?? 0), 0);
 
   const captured = sum((row) => row.captured);
   const delivered = sum((row) => row.delivered);
@@ -300,16 +316,13 @@ export async function buildAutomationReport(options?: {
       delivered,
       opened,
       clicked,
-      openRate: ratePercent(opened, delivered),
-      clickRate: ratePercent(clicked, delivered),
-      openRateSum: sumRates((row) => row.openRate),
-      clickRateSum: sumRates((row) => row.clickRate),
-      // Prefer the backend's own org-wide figure; it is computed over every
-      // enrolment rather than only the automations on this page.
+      ...pooledEngagementRates(rows),
+      // The backend's own org-wide figure, computed over every enrolment rather
+      // than only the automations on this page.
       completionRate:
         metrics && Number.isFinite(metrics.completionRate)
           ? metrics.completionRate
-          : 0,
+          : null,
       activeCount,
       totalCount: rows.length,
       runningPercent: ratePercent(activeCount, rows.length),

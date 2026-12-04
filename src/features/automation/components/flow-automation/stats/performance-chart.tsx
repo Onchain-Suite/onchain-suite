@@ -13,6 +13,12 @@ import {
 export interface PerformancePoint {
   date: string;
   entries: number;
+  /**
+   * Entries that finished the flow that day. "Completed the flow" plots this,
+   * never `conversions`, which the backend now uses for goal conversions. 0
+   * when the backend does not serve it yet.
+   */
+  completed: number;
   conversions: number;
   /** Null when unknown. */
   revenue: number | null;
@@ -125,7 +131,7 @@ export function PerformanceChart({
               />
               <Area
                 type="monotone"
-                dataKey="conversions"
+                dataKey="completed"
                 name="Completed the flow"
                 stroke="var(--primary)"
                 strokeWidth={2}

@@ -154,7 +154,7 @@ export function AutomationTrendChart({
   return (
     <ChartCard
       title="Enrolments & deliveries over time"
-      description="Contacts enrolled and emails delivered across your automations, by day."
+      description="Contacts enrolled and messages delivered across your automations, by day."
       isEmpty={totalEntries === 0 && totalDelivered === 0}
       emptyLabel="No automation activity in this window yet"
       className="lg:col-span-2"
@@ -364,7 +364,7 @@ export function DeliveryFunnelChart({
       title="Delivery funnel"
       description="How many of the delivered emails were opened, then clicked."
       isEmpty={delivered === 0}
-      emptyLabel="No emails delivered yet"
+      emptyLabel="No messages delivered yet"
     >
       <ChartContainer
         config={FUNNEL_CONFIG}

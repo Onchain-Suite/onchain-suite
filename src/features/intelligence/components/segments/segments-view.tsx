@@ -11,13 +11,15 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import type { SegmentRules } from "../../contracts/segment-rules";
 import { intelligenceService } from "../../intelligence.service";
+import { segmentRulesService } from "../../segment-rules.service";
 import {
-  buildConditions,
-  extractSegments,
+  fromCanonicalRules,
   newRule,
   operatorsForField,
   type Rule,
+  toCanonicalRules,
 } from "../../utils/segment-builder";
 import { SavedSegmentsList } from "./saved-segments-list";
 import { SegmentPreviewCard } from "./segment-preview-card";
@@ -31,32 +33,21 @@ export function SegmentsView() {
   const [describe, setDescribe] = useState("");
   const [match, setMatch] = useState<"AND" | "OR">("AND");
   const [rules, setRules] = useState<Rule[]>([
-    newRule("wallet_balance", "gt", "10"),
-    newRule("last_active", "within", "7 days"),
+    newRule("portfolio_value_usd", "gt", "10"),
+    newRule("last_active_at", "within_days", "7"),
   ]);
 
-  const segmentsQuery = useQuery({
-    queryKey: ["intelligence", "segments", "list"],
-    queryFn: async () => {
-      const res = await intelligenceService.listSegments({
-        page: 1,
-        limit: 100,
-      });
-      return extractSegments(res);
-    },
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const savedSegments = useMemo(
-    () => segmentsQuery.data ?? [],
-    [segmentsQuery.data]
+  // The one shape every writer saves. An incomplete row is an error naming
+  // it, never dropped: dropping a row from "all" would widen the segment.
+  const canonical = useMemo(
+    () => toCanonicalRules(match, rules),
+    [match, rules]
   );
 
   const updateRule = (id: string, key: keyof Rule, value: string) =>
     setRules((rs) => rs.map((r) => (r.id === id ? { ...r, [key]: value } : r)));
   // Changing the field can invalidate the current operator (e.g. switching a
-  // numeric field to `last_active`), so snap to a valid operator for the field.
+  // numeric field to "Last active"), so snap to a valid operator for the field.
   const changeField = (id: string, field: string) =>
     setRules((rs) =>
       rs.map((r) => {
@@ -78,18 +69,18 @@ export function SegmentsView() {
     setRules([newRule()]);
   };
 
+  const createSegment = async (missingName: string) => {
+    const trimmed = name.trim();
+    if (!trimmed) throw new Error(missingName);
+    if (!canonical.ok) throw new Error(canonical.error);
+    return intelligenceService.createSegment({
+      name: trimmed,
+      rules: canonical.rules,
+    });
+  };
+
   const saveMutation = useMutation({
-    mutationFn: async () => {
-      const trimmed = name.trim();
-      if (!trimmed) throw new Error("Segment name is required");
-      const conditions = buildConditions(rules);
-      if (conditions.length === 0)
-        throw new Error("Add at least one complete rule first");
-      return intelligenceService.createSegment({
-        name: trimmed,
-        rules: { match, conditions },
-      });
-    },
+    mutationFn: () => createSegment("Segment name is required"),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: ["intelligence", "segments"],
@@ -103,22 +94,29 @@ export function SegmentsView() {
       ),
   });
 
-  // Natural language -> structured rules. The backend fails soft to an empty
-  // rule set, so treat that as "couldn't parse" rather than an error.
+  // Natural language -> canonical rules, shown as editable rows for the user
+  // to confirm before anything is saved. Rules the builder cannot show in
+  // full are refused rather than shown narrower.
   const generateMutation = useMutation({
-    mutationFn: (prompt: string) =>
-      intelligenceService.generateSegmentRules(prompt),
-    onSuccess: ({ match: nextMatch, conditions }) => {
-      if (conditions.length === 0) {
+    mutationFn: (prompt: string) => segmentRulesService.generateRules(prompt),
+    onSuccess: ({ rules: generated }) => {
+      if (!generated) {
         toast.info(
-          "Couldn't turn that into rules - try rephrasing, or build below by hand."
+          "Couldn't turn that into rules. Try rephrasing, or build below by hand."
         );
         return;
       }
-      setMatch(nextMatch);
-      setRules(conditions.map((c) => newRule(c.field, c.operator, c.value)));
+      const rows = fromCanonicalRules(generated);
+      if (!rows) {
+        toast.info(
+          "Those rules need the API to edit. Build below by hand instead."
+        );
+        return;
+      }
+      setMatch(rows.match);
+      setRules(rows.rows);
       toast.success(
-        `Generated ${conditions.length} rule${conditions.length === 1 ? "" : "s"} - edit anything below.`
+        `Generated ${rows.rows.length} rule${rows.rows.length === 1 ? "" : "s"}. Check them below before saving.`
       );
     },
     onError: (err: unknown) =>
@@ -139,17 +137,7 @@ export function SegmentsView() {
   // "Create campaign from segment": save the segment, then open the campaign
   // builder with it pre-selected as the audience (form.tsx reads ?segment=).
   const campaignFromSegmentMutation = useMutation({
-    mutationFn: async () => {
-      const trimmed = name.trim();
-      if (!trimmed) throw new Error("Name your segment first");
-      const conditions = buildConditions(rules);
-      if (conditions.length === 0)
-        throw new Error("Add at least one complete rule first");
-      return intelligenceService.createSegment({
-        name: trimmed,
-        rules: { match, conditions },
-      });
-    },
+    mutationFn: () => createSegment("Name your segment first"),
     onSuccess: async (res) => {
       await queryClient.invalidateQueries({
         queryKey: ["intelligence", "segments"],
@@ -164,42 +152,36 @@ export function SegmentsView() {
       ),
   });
 
-  // Live preview: debounce the draft rules and ask the backend how many wallets
-  // match. Guarded - if the preview endpoint isn't available the query rejects
-  // and we fall back to the honest "computed on save" copy (no fabricated data).
-  const [previewPayload, setPreviewPayload] = useState<{
-    match: "AND" | "OR";
-    conditions: { field: string; operator: string; value: number }[];
-  } | null>(null);
-
+  // Live preview: debounce the draft rules and ask the backend, through the
+  // same evaluator a send uses. Only complete rules are previewed: the
+  // preview route counts the whole workspace when given no rules.
+  const [previewRules, setPreviewRules] = useState<SegmentRules | null>(null);
   useEffect(() => {
-    const conditions = buildConditions(rules);
-    if (conditions.length === 0) {
-      setPreviewPayload(null);
+    if (!canonical.ok) {
+      setPreviewRules(null);
       return;
     }
-    const handle = window.setTimeout(() => {
-      setPreviewPayload({ match, conditions });
-    }, 400);
+    const handle = window.setTimeout(
+      () => setPreviewRules(canonical.rules),
+      400
+    );
     return () => window.clearTimeout(handle);
-  }, [rules, match]);
+  }, [canonical]);
 
   const previewQuery = useQuery({
-    queryKey: ["intelligence", "segments", "preview", previewPayload],
+    queryKey: ["intelligence", "segments", "preview", previewRules],
     queryFn: ({ signal }) => {
-      // `enabled` guarantees a payload, but narrow explicitly for the type.
-      if (!previewPayload) throw new Error("No preview payload");
-      return intelligenceService.previewSegment(previewPayload, undefined, {
+      // `enabled` guarantees rules, but narrow explicitly for the type.
+      if (!previewRules) throw new Error("No preview rules");
+      return segmentRulesService.previewRules(previewRules, undefined, {
         signal,
       });
     },
-    enabled: previewPayload !== null,
+    enabled: previewRules !== null,
     retry: false,
     staleTime: 30_000,
     refetchOnWindowFocus: false,
   });
-  const previewCount = previewQuery.data?.matchCount ?? null;
-  const sampleWallets = previewQuery.data?.sampleWallets ?? [];
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
       {/* Builder */}
@@ -307,8 +289,9 @@ export function SegmentsView() {
             className="mt-0.5 h-4 w-4 shrink-0 text-primary"
           />
           <p>
-            Balance, token and gas rules are matched with zero-knowledge proofs
-            - wallets qualify without their exact values ever being exposed.
+            A wallet we have not priced or enriched yet is never counted as
+            above or below a value. Use &quot;is unknown&quot; to find those
+            wallets.
           </p>
         </div>
 
@@ -335,18 +318,14 @@ export function SegmentsView() {
       {/* Right column: live preview + saved segments */}
       <div className="space-y-6">
         <SegmentPreviewCard
-          previewCount={previewCount}
+          preview={previewQuery.data ?? null}
           isFetching={previewQuery.isFetching}
-          sampleWallets={sampleWallets}
-          ruleCount={rules.length}
-          match={match}
+          isError={previewQuery.isError}
+          draftProblem={canonical.ok ? null : canonical.error}
           onCreateCampaign={() => campaignFromSegmentMutation.mutate()}
           creatingCampaign={campaignFromSegmentMutation.isPending}
         />
-        <SavedSegmentsList
-          segments={savedSegments}
-          isLoading={segmentsQuery.isLoading}
-        />
+        <SavedSegmentsList />
       </div>
     </div>
   );

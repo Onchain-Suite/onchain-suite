@@ -7,28 +7,35 @@ import {
 } from "@heroicons/react/24/outline";
 import { useState } from "react";
 
-import type { IntelligenceSegmentPreviewWallet } from "../../intelligence.service";
+import type { IntelligenceSegmentPreview } from "../../segment-rules.service";
 import { truncateMiddle } from "../../utils/segment-builder";
+import { SegmentRuleExplanation } from "./segment-rule-explanation";
 import { formatCount } from "@/shared/utils/number-format";
 
-/** Live preview of the draft segment, with sample wallets. */
+/**
+ * Live preview of the draft segment: members, reachable per channel, the
+ * per-rule breakdown and sample wallets. Counted by the same evaluator a
+ * send uses, so this is the number the campaign reaches.
+ */
 export function SegmentPreviewCard({
-  previewCount,
+  preview,
   isFetching,
-  sampleWallets,
-  ruleCount,
-  match,
+  isError,
+  draftProblem,
   onCreateCampaign,
   creatingCampaign,
 }: {
-  previewCount: number | null;
+  preview: IntelligenceSegmentPreview | null;
   isFetching: boolean;
-  sampleWallets: IntelligenceSegmentPreviewWallet[];
-  ruleCount: number;
-  match: "AND" | "OR";
+  isError: boolean;
+  /** Why the draft cannot be previewed yet (an incomplete rule), or null. */
+  draftProblem: string | null;
   onCreateCampaign: () => void;
   creatingCampaign: boolean;
 }) {
+  const previewCount = draftProblem ? null : (preview?.matchCount ?? null);
+  const sampleWallets =
+    previewCount !== null ? (preview?.sampleWallets ?? []) : [];
   const [copiedWallet, setCopiedWallet] = useState<string | null>(null);
   const copyWallet = async (address: string) => {
     try {
@@ -46,23 +53,30 @@ export function SegmentPreviewCard({
       <div className="mt-4 text-3xl font-semibold tracking-tight text-foreground">
         {previewCount !== null
           ? formatCount(previewCount)
-          : isFetching
+          : isFetching && !draftProblem
             ? "…"
             : "-"}
       </div>
       <p className="mt-1 text-sm text-muted-foreground">
-        {previewCount !== null ? (
-          "matching wallets · updates as you edit"
-        ) : (
-          <>
-            Matching wallets are computed when you save. Refine your rules
-            {ruleCount > 0
-              ? ` (${ruleCount} rule${ruleCount === 1 ? "" : "s"}, match ${match === "AND" ? "all" : "any"})`
-              : ""}
-            , then save to resolve the exact set.
-          </>
-        )}
+        {draftProblem
+          ? `${draftProblem} to preview.`
+          : previewCount !== null
+            ? "matching contacts · updates as you edit"
+            : isError
+              ? "Couldn't preview these rules. Saving shows any problem."
+              : "Counting…"}
       </p>
+      {previewCount !== null && preview?.reachable ? (
+        <p className="mt-1 text-xs text-muted-foreground">
+          Reachable: {formatCount(preview.reachable.email)} by email ·{" "}
+          {formatCount(preview.reachable.push)} by push
+        </p>
+      ) : null}
+      {previewCount !== null && preview?.explanation ? (
+        <div className="mt-4">
+          <SegmentRuleExplanation explanation={preview.explanation} />
+        </div>
+      ) : null}
 
       {previewCount !== null && sampleWallets.length > 0 ? (
         <ul className="mt-4 space-y-2">

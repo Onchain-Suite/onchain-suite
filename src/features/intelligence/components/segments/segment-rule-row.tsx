@@ -4,6 +4,7 @@ import { XMarkIcon } from "@heroicons/react/24/outline";
 
 import {
   FIELDS,
+  isPresenceOperator,
   operatorsForField,
   type Rule,
 } from "../../utils/segment-builder";
@@ -85,12 +86,19 @@ export function SegmentRuleRow({
         options={operatorsForField(rule.field)}
         className="w-40"
       />
-      <input
-        value={rule.value}
-        onChange={(e) => onChange("value", e.target.value)}
-        placeholder="Value"
-        className="h-9 min-w-24 flex-1 rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-      />
+      {isPresenceOperator(rule.operator) ? (
+        // "is known" / "is unknown" take no value.
+        <span className="min-w-24 flex-1" />
+      ) : (
+        <input
+          value={rule.value}
+          onChange={(e) => onChange("value", e.target.value)}
+          aria-label="Rule value"
+          inputMode="decimal"
+          placeholder={rule.operator === "within_days" ? "Days" : "Value"}
+          className="h-9 min-w-24 flex-1 rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+        />
+      )}
       <button
         type="button"
         onClick={onRemove}

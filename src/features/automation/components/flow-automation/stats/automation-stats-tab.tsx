@@ -160,7 +160,7 @@ export function AutomationStatsTab({
                     />
                     <Area
                       type="monotone"
-                      dataKey="conversions"
+                      dataKey="completed"
                       name="Completed the flow"
                       stroke="var(--primary)"
                       strokeWidth={2}

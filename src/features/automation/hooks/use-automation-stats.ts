@@ -160,6 +160,9 @@ export function useAutomationStats({
         return {
           date: asString(rec.date) || asString(rec.at) || "-",
           entries: asNumber(rec.entries),
+          // Entries that finished the flow that day. "Completed the flow"
+          // plots this, never `conversions` (now goal conversions).
+          completed: asNumber(rec.completed),
           conversions: asNumber(rec.conversions),
           revenue: asNumber(rec.revenue),
         };
@@ -170,6 +173,7 @@ export function useAutomationStats({
         ): x is {
           date: string;
           entries: number;
+          completed: number;
           conversions: number;
           revenue: number;
         } => !!x

@@ -30,7 +30,7 @@ import type {
 /** Bars are grouped in a shared card; the legend is plain HTML below the plot
  *  so it can carry the value as well as the swatch. */
 const SERIES = {
-  captured: { label: "Captured", color: "var(--chart-1)" },
+  captured: { label: "Enrolments", color: "var(--chart-1)" },
   open: { label: "Open rate", color: "var(--chart-1)" },
   ctr: { label: "CTR", color: "var(--chart-2)" },
   company: { label: "Company domains", color: "var(--chart-1)" },
@@ -438,12 +438,12 @@ export function CapturedByAutomationChart({
 
   return (
     <ChartCard
-      title="Emails captured by automation"
-      description={`Contacts enrolled into each automation${
+      title="Enrolments by automation"
+      description={`Entries into each automation${
         rest.length > 0 ? `, top ${formatCount(shown.length)}` : ""
       }.`}
       isEmpty={data.length === 0}
-      emptyLabel="No automation has captured a contact yet"
+      emptyLabel="No automation has enrolled a contact yet"
     >
       <ChartContainer
         config={CAPTURED_CONFIG}

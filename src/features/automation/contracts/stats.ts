@@ -34,6 +34,26 @@ export interface AutomationStatsOverview {
   goal?: AutomationGoalReport;
   /** One report per split node; `[]` without a split or on an older backend. */
   splits: SplitReport[];
+  /**
+   * Distinct contacts ever enrolled, by email kind. Null when the backend
+   * could not count them (or is older than the classifier); never 0 then.
+   */
+  emailKinds: EmailKindCounts | null;
+}
+
+/**
+ * Distinct contacts by email kind (onchain-backend
+ * `src/modules/email-classification/API.md`). Every count is contacts, never
+ * entries or messages, so `total` can sit below an entries figure.
+ */
+export interface EmailKindCounts {
+  company: number;
+  personal: number;
+  disposable: number;
+  wallet_placeholder: number;
+  invalid: number;
+  unknown: number;
+  total: number;
 }
 
 export interface AutomationGoalReport {

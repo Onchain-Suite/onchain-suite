@@ -29,6 +29,15 @@ axios · react-hook-form + zod.
    in the frontend: not in UI copy, string literals, JSX text, or comments. Use
    a hyphen (`-`), a comma, a colon, or restructure the sentence. This keeps
    copy consistent and on-brand. (Ellipsis `…` and arrows `→` are fine.)
+6. **Data integrity first: we are an AI and data company.** Every number on
+   screen must be true and audited. Read figures from the API contract exactly
+   as defined; a field read under the wrong name gives a silent 0, which is a
+   bug. Missing or unknown data renders as unknown (`-`, with "No data" for
+   screen readers), never as `0` or `$0`. Format through the shared formatter
+   (`src/shared/utils/number-format.ts`); never scale token amounts in the UI by
+   a guessed 18 decimals. Prefer long-lasting fixes at the source (backend
+   contract, canonical model) over patching one screen. See the backend
+   CLAUDE.md, "What we are", for the full rule.
 
 ---
 

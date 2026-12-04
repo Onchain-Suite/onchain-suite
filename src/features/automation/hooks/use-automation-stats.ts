@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { isJsonObject } from "@/lib/utils";
 
 import { automationService } from "@/features/automation/automation.service";
+import { useEntryFilters } from "@/features/automation/hooks/use-entry-filters";
 import {
   asNullableNumber,
   asNumber,
@@ -13,6 +14,7 @@ import {
   pickArray,
 } from "@/features/automation/utils/coerce";
 import { readGoal } from "@/features/automation/utils/conditions/goal-settings";
+import { toEntryListQuery } from "@/features/automation/utils/entry-filters";
 import {
   buildMessageRows,
   type MessageNodeLike,
@@ -29,16 +31,6 @@ export type PathPerformanceRow = {
   conversions: number;
   rate: number;
   revenue: number | null;
-};
-
-export type RecentEntryRow = {
-  id: string;
-  wallet: string;
-  email: string;
-  timestamp: string;
-  outcome: string;
-  revenue: number | null;
-  path: string;
 };
 
 export type AutomationStats = ReturnType<typeof useAutomationStats>;
@@ -86,10 +78,31 @@ export function useAutomationStats({
     refetchOnWindowFocus: false,
   });
 
+  // The entries-table filters live in the URL. The chart takes the email-kind
+  // and event filters (a backend without them ignores them) but never the
+  // date window: the window is picked ON the chart, so narrowing the chart
+  // to it would erase the context the user picked it from.
+  const { filters: entryFilters, setFilters: setEntryFilters } =
+    useEntryFilters();
+  const seriesParams = useMemo(() => {
+    const q = toEntryListQuery(entryFilters, 1, 1);
+    return {
+      period: "30days",
+      ...(q.emailKind ? { emailKind: q.emailKind } : {}),
+      ...(q.event ? { event: q.event } : {}),
+    };
+  }, [entryFilters]);
+
   const statsTimeSeriesQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "time-series", "30days"],
+    queryKey: [
+      "automations",
+      automationId,
+      "stats",
+      "time-series",
+      seriesParams,
+    ],
     queryFn: () =>
-      automationService.getStatsTimeSeries(automationId, { period: "30days" }),
+      automationService.getStatsTimeSeries(automationId, seriesParams),
     enabled: on,
     retry: false,
     refetchOnWindowFocus: false,
@@ -98,15 +111,6 @@ export function useAutomationStats({
   const statsPathsQuery = useQuery({
     queryKey: ["automations", automationId, "stats", "paths"],
     queryFn: () => automationService.getStatsPaths(automationId),
-    enabled: on,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsEntriesQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "entries"],
-    queryFn: () =>
-      automationService.listStatsEntries(automationId, { page: 1, limit: 10 }),
     enabled: on,
     retry: false,
     refetchOnWindowFocus: false,
@@ -201,26 +205,6 @@ export function useAutomationStats({
     return mapped;
   }, [statsPathsQuery.data]);
 
-  const recentRows = useMemo(() => {
-    const list = pickArray((statsEntriesQuery.data as unknown) ?? []);
-    const mapped = list
-      .map((e) => {
-        if (!isJsonObject(e)) return null;
-        const rec = e as Record<string, unknown>;
-        return {
-          id: asString(rec.id) || asString(rec.entryId) || crypto.randomUUID(),
-          wallet: asString(rec.wallet) || "-",
-          email: asString(rec.email) || "-",
-          timestamp: asString(rec.timestamp ?? rec.at) || "-",
-          outcome: asString(rec.outcome ?? rec.status) || "entered",
-          revenue: asNullableNumber(rec.revenue),
-          path: asString(rec.path) || "-",
-        };
-      })
-      .filter((x): x is RecentEntryRow => !!x);
-    return mapped;
-  }, [statsEntriesQuery.data]);
-
   // "Messages in this flow": the flow's send steps joined to their counts
   // (utils/message-stats.ts), rendered by stats/messages-in-flow.tsx.
   const messageRows = useMemo(
@@ -236,18 +220,20 @@ export function useAutomationStats({
       statsPreviewQuery,
       statsTimeSeriesQuery,
       statsPathsQuery,
-      statsEntriesQuery,
       statsRevenueQuery,
     ].some((query) => query.isLoading || query.isFetching);
 
   return {
+    automationId,
+    enabled: on,
+    entryFilters,
+    setEntryFilters,
     statsOverview,
     hasGoal,
     goalLabel,
     splitTitleById,
     chartData,
     pathRows,
-    recentRows,
     messageRows,
     isStatsLoading,
   };

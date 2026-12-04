@@ -3,7 +3,7 @@ import type { AxiosError, AxiosRequestConfig } from "axios";
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
-import type { EmailKindCounts } from "./contracts/stats";
+import type { EmailKindCounts, EntryListQuery } from "./contracts/stats";
 import type { TemplateStep } from "./data/protocol-templates";
 import { withApiErrorFields } from "./utils/builder-issues";
 import type {
@@ -1148,9 +1148,17 @@ export const automationService = {
     );
   },
 
+  /**
+   * `emailKind` / `event` narrow the series on a backend that supports them;
+   * an older one ignores them and the chart shows every entry.
+   */
   getStatsTimeSeries(
     automationId: string,
-    params?: { period?: "7days" | "30days" | "90days" | string },
+    params?: {
+      period?: "7days" | "30days" | "90days" | string;
+      emailKind?: string;
+      event?: string;
+    },
     orgId?: string
   ) {
     return request<Record<string, unknown>>(
@@ -1172,13 +1180,29 @@ export const automationService = {
 
   listStatsEntries(
     automationId: string,
-    params?: { page?: number; limit?: number; sort?: string },
+    params?: EntryListQuery,
     orgId?: string
   ) {
     return request<Record<string, unknown>>(
       {
         method: "GET",
         url: `/automations/${automationId}/stats/entries`,
+        params,
+      },
+      orgId
+    );
+  },
+
+  /** Filter counts for the entries table. Read with `readEntryFacets`. */
+  getStatsEntryFacets(
+    automationId: string,
+    params?: { from?: string; to?: string },
+    orgId?: string
+  ) {
+    return request<unknown>(
+      {
+        method: "GET",
+        url: `/automations/${automationId}/stats/entry-facets`,
         params,
       },
       orgId

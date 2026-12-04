@@ -2,7 +2,7 @@
 
 import { BoltIcon, ChartBarIcon } from "@heroicons/react/24/outline";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Edge, Node } from "reactflow";
 import { toast } from "sonner";
@@ -60,6 +60,7 @@ import {
   getAutomationData,
   getInitialEdges,
   getInitialNodes,
+  hasEntryFilterParams,
 } from "@/features/automation/utils";
 import {
   buildCatalog,
@@ -293,7 +294,11 @@ const CreateAutomationContent = () => {
   // the graph's `settings` and read by the runtime. Hydrated from the backend.
   const [flowSettings, setFlowSettings] = useState<Record<string, unknown>>({});
   const [isSaving, setIsSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState("builder");
+  // A shared link to filtered Stats opens on Stats (utils/entry-filters.ts).
+  const linkedToStats = hasEntryFilterParams(useSearchParams()) && !isNew;
+  const [activeTab, setActiveTab] = useState(
+    linkedToStats ? "stats" : "builder"
+  );
   const [automationData, setAutomationData] = useState(
     getAutomationData(automationId)
   );

@@ -125,8 +125,11 @@ const nextConfig: NextConfig = {
   /* config options here */
   // Don't advertise the framework/version to every visitor.
   poweredByHeader: false,
+  // Type errors fail the build. This was `ignoreBuildErrors: true`, which hid a
+  // real error (a page exporting a non-route field, TOOL_SLUGS) from every
+  // build. CI's type-check only covers PRs; this covers every deploy.
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
   // Vercel builds on a 4-core / 8 GB machine and this build sits at that
   // ceiling: previews were SIGKILLed mid-compile by the container's OOM killer
@@ -252,7 +255,7 @@ export default process.env.NEXT_PUBLIC_SENTRY_DSN
       org: process.env.SENTRY_ORG,
       project: process.env.SENTRY_PROJECT,
       widenClientFileUpload: true,
-      disableLogger: true,
+      webpack: { treeshake: { removeDebugLogging: true } },
       sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
     })
   : configWithCms;

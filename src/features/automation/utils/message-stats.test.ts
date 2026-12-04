@@ -5,6 +5,7 @@ import {
   clicksOf,
   opensNoteOf,
   readableOpensNote,
+  readMessageStatsPayload,
 } from "./message-stats";
 
 const nodes = [
@@ -71,6 +72,104 @@ describe("buildMessageRows", () => {
   it("never throws on an unreadable payload", () => {
     expect(buildMessageRows(nodes, null)).toHaveLength(2);
     expect(buildMessageRows(nodes, { messages: [1, "x", {}] })).toHaveLength(2);
+  });
+});
+
+describe("engagementAvailable", () => {
+  it("treats an older backend's in-app zeroes as unknown, email as known", () => {
+    const rows = buildMessageRows(nodes, {
+      messages: [
+        { nodeId: "nudge", sent: 5, delivered: 5, opened: 1, clicked: 0 },
+        { nodeId: "push", sent: 4, delivered: 0, opened: 0, clicked: 0 },
+      ],
+    });
+    expect(rows[0].counts?.engagementAvailable).toBe(true);
+    expect(rows[1].counts?.engagementAvailable).toBe(false);
+  });
+
+  it("reads { messages, engagementAvailable } and in-app `viewed`", () => {
+    const rows = buildMessageRows(nodes, {
+      engagementAvailable: true,
+      messages: [
+        {
+          nodeId: "push",
+          channel: "inapp",
+          sent: 4,
+          delivered: 4,
+          viewed: 3,
+          clicked: 1,
+        },
+      ],
+    });
+    expect(rows[1].counts).toMatchObject({
+      engagementAvailable: true,
+      delivered: 4,
+      opened: 3,
+      clicked: 1,
+    });
+  });
+
+  it("applies a response-level false to every step", () => {
+    const rows = buildMessageRows(nodes, {
+      engagementAvailable: false,
+      messages: [{ nodeId: "nudge", sent: 5, delivered: 0, opened: 0 }],
+    });
+    expect(rows[0].counts?.engagementAvailable).toBe(false);
+  });
+
+  it("reads a bare array as tracked", () => {
+    const rows = buildMessageRows(nodes, [
+      { nodeId: "push", sent: 2, delivered: 2, opened: 1, clicked: 0 },
+    ]);
+    expect(rows[1].counts).toMatchObject({
+      engagementAvailable: true,
+      sent: 2,
+      opened: 1,
+    });
+    expect(readMessageStatsPayload([]).engagementAvailable).toBe(true);
+    expect(readMessageStatsPayload({ messages: [] }).engagementAvailable).toBe(
+      null
+    );
+  });
+
+  it("trusts the backend flag when it sends one", () => {
+    const rows = buildMessageRows(nodes, {
+      messages: [
+        {
+          nodeId: "push",
+          sent: 4,
+          delivered: 4,
+          opened: 2,
+          clicked: 1,
+          engagementAvailable: true,
+        },
+        {
+          nodeId: "nudge",
+          sent: 5,
+          delivered: 0,
+          opened: 0,
+          clicked: 0,
+          engagementAvailable: false,
+        },
+      ],
+    });
+    expect(rows[0].counts?.engagementAvailable).toBe(false);
+    expect(rows[1].counts?.engagementAvailable).toBe(true);
+  });
+
+  it("reads null engagement as unknown", () => {
+    const [row] = buildMessageRows([nodes[1]], {
+      messages: [
+        {
+          nodeId: "nudge",
+          sent: 2,
+          delivered: null,
+          opened: null,
+          clicked: null,
+        },
+      ],
+    });
+    expect(row.counts?.engagementAvailable).toBe(false);
   });
 });
 

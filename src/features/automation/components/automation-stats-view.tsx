@@ -266,13 +266,13 @@ export function AutomationStatsView(): ReactElement {
   const tiles = [
     {
       key: "captured",
-      label: "Emails captured",
+      label: "Enrolments",
       value: formatCount(totals.captured),
-      hint: `entered any of ${formatCount(totals.totalCount)} automations`,
+      hint: `entries into any of ${formatCount(totals.totalCount)} automations`,
     },
     {
       key: "delivered",
-      label: "Emails delivered",
+      label: "Messages delivered",
       value: formatCount(totals.delivered),
       hint: `${formatCount(totals.opened)} opens · ${formatCount(totals.clicked)} clicks`,
     },
@@ -286,7 +286,7 @@ export function AutomationStatsView(): ReactElement {
       key: "completion",
       label: "Completion",
       value: formatPercent(totals.completionRate),
-      hint: "enrolments that reached the end",
+      hint: "enrolments that reached the end · last 30 days",
     },
   ];
 
@@ -295,13 +295,13 @@ export function AutomationStatsView(): ReactElement {
       key: "open",
       label: "Open rate",
       value: totals.openRate,
-      hint: `${formatCount(totals.opened)} of ${formatCount(totals.delivered)} delivered opened · summed across automations ${formatPercent(totals.openRateSum)}`,
+      hint: `${formatCount(totals.opened)} opens · ${formatCount(totals.delivered)} delivered`,
     },
     {
       key: "ctr",
       label: "Click-through rate",
       value: totals.clickRate,
-      hint: `${formatCount(totals.clicked)} of ${formatCount(totals.delivered)} delivered clicked · summed across automations ${formatPercent(totals.clickRateSum)}`,
+      hint: `${formatCount(totals.clicked)} clicks · ${formatCount(totals.delivered)} delivered`,
     },
     {
       key: "running",
@@ -373,7 +373,7 @@ export function AutomationStatsView(): ReactElement {
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-foreground">
-          Email captured by automation
+          Enrolments by automation
         </h2>
 
         {rows.length === 0 ? (
@@ -394,7 +394,7 @@ export function AutomationStatsView(): ReactElement {
                   <tr className="border-b border-border text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     <th className="px-5 py-3">Automation</th>
                     <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Captured</th>
+                    <th className="px-4 py-3 text-right">Enrolments</th>
                     <th className="px-4 py-3 text-right">Delivered</th>
                     <th className="px-4 py-3 text-right">Open rate</th>
                     <th className="px-4 py-3 text-right">CTR</th>
@@ -418,10 +418,12 @@ export function AutomationStatsView(): ReactElement {
               className="mt-0.5 h-3.5 w-3.5 shrink-0"
             />
             <span>
-              Captured counts contacts enrolled into an automation (
-              {formatCount(totals.entriesLast30d)} enrolled in the last 30
-              days). Delivered, open rate and CTR come from each
-              automation&apos;s message stats.
+              Enrolments count every entry into an automation, the same way the
+              Automations list does: a contact who re-enters counts again, and
+              wallet-only contacts count too (
+              {formatCount(totals.entriesLast30d)} in the last 30 days).
+              Delivered, open rate and CTR come from each automation&apos;s
+              message stats.
             </span>
           </p>
           <p className="inline-flex items-start gap-1.5">
@@ -430,9 +432,9 @@ export function AutomationStatsView(): ReactElement {
               className="mt-0.5 h-3.5 w-3.5 shrink-0"
             />
             <span>
-              {formatCount(totals.optInEmailsSent)} double opt-in confirmation
-              emails were sent in the last 30 days and are not counted as
-              captured contacts until they confirm.
+              Enrolments include contacts still waiting to confirm a double
+              opt-in email ({formatCount(totals.optInEmailsSent)} in the last 30
+              days), because they become entries when they confirm.
             </span>
           </p>
           <p className="inline-flex items-start gap-1.5">

@@ -6,6 +6,7 @@ import {
   formatTokenAmount,
   formatUsd,
   numberKindForColumn,
+  scaleTokenBalance,
 } from "@/shared/utils/number-format";
 
 /**
@@ -137,12 +138,33 @@ export const formatTimestamp = (value: unknown) => {
  */
 export const formatNumericCell = (
   column: string,
-  value: unknown
+  value: unknown,
+  row?: Record<string, unknown>
 ): string | null => {
+  const kind = numberKindForColumn(column);
+  // A raw balance beside its `decimals` is base units: scale it, or 1.5 USDC
+  // prints as 1,500,000 (map D19). Not when a `<column>_formatted` sibling
+  // exists: that value is already scaled and is what the caller passed.
+  const formattedSibling = row?.[`${column}_formatted`];
+  const hasFormatted =
+    (typeof formattedSibling === "string" && formattedSibling.trim() !== "") ||
+    typeof formattedSibling === "number";
+  if (
+    kind === "token" &&
+    row &&
+    !hasFormatted &&
+    !/_formatted$/i.test(column)
+  ) {
+    const decimals = row.decimals ?? row.contract_decimals;
+    if (decimals !== undefined && decimals !== null) {
+      const scaled = scaleTokenBalance(value, decimals);
+      if (scaled !== null) return formatByKind(scaled, "token");
+    }
+  }
   const isNumeric =
     typeof value === "number" ||
     (typeof value === "string" &&
       /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(value.trim()));
   if (!isNumeric) return null;
-  return formatByKind(value, numberKindForColumn(column));
+  return formatByKind(value, kind);
 };

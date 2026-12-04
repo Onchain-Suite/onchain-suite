@@ -424,7 +424,8 @@ function ReportTable({
                         ? ""
                         : walletColumns.has(column)
                           ? String(value)
-                          : (formatNumericCell(column, value) ?? String(value));
+                          : (formatNumericCell(column, value, row) ??
+                            String(value));
                     return (
                       <td key={column} className="truncate px-4 py-2">
                         {walletColumns.has(column) && text.length > 0 ? (

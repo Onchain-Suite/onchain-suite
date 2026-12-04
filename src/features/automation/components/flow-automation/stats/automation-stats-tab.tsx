@@ -15,6 +15,7 @@ import { formatRelativeTime } from "@/lib/date";
 import { MessagesInFlow } from "./messages-in-flow";
 import { SplitReports } from "./split-reports";
 import { StatsOverviewCards } from "./stats-overview-cards";
+import { EmailKindsPanel } from "@/features/automation/components/email-kinds-panel";
 import type { AutomationStats } from "@/features/automation/hooks/use-automation-stats";
 
 /** The automation builder's Stats tab: headline cards, trend, entries, messages. */
@@ -44,6 +45,13 @@ export function AutomationStatsTab({
           hasGoal={hasGoal || overview.goalConversions > 0}
           goalLabel={goalLabel}
           lastTriggered={lastTriggered}
+        />
+
+        {/* Contacts, not entries: someone who entered three times counts
+            once here, so this total can sit below Entries. */}
+        <EmailKindsPanel
+          kinds={overview.emailKinds}
+          scope="Distinct contacts ever enrolled, each counted once (can be fewer than Entries)"
         />
 
         {/* Charts Row */}

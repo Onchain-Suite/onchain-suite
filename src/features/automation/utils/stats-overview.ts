@@ -5,6 +5,7 @@ import type {
   AutomationGoalReport,
   AutomationStatsOverview,
 } from "@/features/automation/contracts/stats";
+import { readEmailKinds } from "@/features/automation/utils/email-kinds";
 import { readSplitReports } from "@/features/automation/utils/split-report";
 
 const num = (value: unknown): number => {
@@ -80,6 +81,7 @@ export const readStatsOverview = (raw: unknown): AutomationStatsOverview => {
       : {}),
     ...(goal ? { goal } : {}),
     splits: readSplitReports(r.splits),
+    emailKinds: readEmailKinds(r.emailKinds),
   };
 };
 

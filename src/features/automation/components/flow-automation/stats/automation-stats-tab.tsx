@@ -127,6 +127,7 @@ export function AutomationStatsTab({
           isLoading={entryStats.isLoading}
           isFetching={entryStats.isFetching}
           isError={entryStats.isError}
+          errorMessage={entryStats.errorMessage}
           onRetry={entryStats.refetch}
           onPageChange={setPage}
         />

@@ -71,6 +71,9 @@ interface ParamReader {
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
+/** An `app_events` name as `/stats/entries` accepts it (onchain-backend #1115). */
+const EVENT_NAME = /^[a-z0-9_.:-]{1,64}$/;
+
 /**
  * An ISO instant from a URL value. A bare `YYYY-MM-DD` is that UTC day's
  * midnight, which is how the chart's day buckets are keyed.
@@ -97,8 +100,10 @@ export const readEntryFilters = (params: ParamReader): EntryFilters => {
       .map((k) => k.trim())
       .filter(isEmailKind)
   );
-  const eventRaw = params.get("event")?.trim() ?? "";
-  const event = eventRaw.length > 0 ? eventRaw : null;
+  // Event names are stored lower-cased and the backend 400s anything outside
+  // EVENT_NAME, so a hand-edited link is normalised or dropped, never sent.
+  const eventRaw = params.get("event")?.trim().toLowerCase() ?? "";
+  const event = EVENT_NAME.test(eventRaw) ? eventRaw : null;
   let from = readInstant(params.get("from"));
   let to = readInstant(params.get("to"));
   if (from && to && from >= to) {

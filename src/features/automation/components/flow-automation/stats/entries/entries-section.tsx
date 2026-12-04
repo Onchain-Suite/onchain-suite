@@ -48,6 +48,7 @@ export function EntriesSection({
   isLoading,
   isFetching,
   isError,
+  errorMessage = null,
   onRetry,
   onPageChange,
 }: {
@@ -58,6 +59,8 @@ export function EntriesSection({
   isLoading: boolean;
   isFetching: boolean;
   isError: boolean;
+  /** The backend's reason, e.g. a 400 naming the bad parameter. */
+  errorMessage?: string | null;
   onRetry: () => void;
   onPageChange: (page: number) => void;
 }) {
@@ -71,7 +74,11 @@ export function EntriesSection({
     body = (
       <EmptyBox
         title="Couldn't load entries"
-        body="Something went wrong fetching this list. Your filters are kept."
+        body={
+          errorMessage
+            ? `${errorMessage}. Your filters are kept.`
+            : "Something went wrong fetching this list. Your filters are kept."
+        }
         action={
           <Button variant="outline" size="sm" onClick={onRetry}>
             Try again

@@ -21,9 +21,28 @@ const extractData = <T>(payload: unknown): T => {
   return payload as T;
 };
 
+/**
+ * `extractData` for a paged list. The backend's response interceptor hoists a
+ * handler's pagination `meta` out of `data` to the envelope's top level
+ * (`{ success, data: { items }, meta }`), so unwrapping `data` alone drops
+ * the page count and the entries filter echo (`meta.filters`). Put it back.
+ */
+const extractPaged = <T>(payload: unknown): T => {
+  if (!isJsonObject(payload) || !("data" in payload)) return payload as T;
+  const data = isJsonObject(payload.data)
+    ? payload.data
+    : { items: payload.data };
+  return (
+    "meta" in payload && payload.meta !== undefined
+      ? { ...data, meta: payload.meta }
+      : data
+  ) as T;
+};
+
 const request = async <T>(
   config: AxiosRequestConfig,
-  orgId?: string
+  orgId?: string,
+  { keepMeta = false }: { keepMeta?: boolean } = {}
 ): Promise<T> => {
   const resolvedOrgId = pickOrgId(orgId);
   const headers = {
@@ -34,7 +53,7 @@ const request = async <T>(
 
   try {
     const res = await apiClient.request<T>({ ...config, headers });
-    return extractData<T>(res.data);
+    return keepMeta ? extractPaged<T>(res.data) : extractData<T>(res.data);
   } catch (e) {
     const err = e as AxiosError<unknown>;
     const data = err.response?.data;
@@ -1149,8 +1168,10 @@ export const automationService = {
   },
 
   /**
-   * `emailKind` / `event` narrow the series on a backend that supports them;
-   * an older one ignores them and the chart shows every entry.
+   * `emailKind` / `event` / `eventScope` narrow the series on a backend that
+   * supports them (onchain-backend #1115); an older one ignores them and the
+   * chart shows every entry. `from`/`to` are never sent: the series keeps
+   * `period`, and the spike window only narrows the entries list.
    */
   getStatsTimeSeries(
     automationId: string,
@@ -1158,6 +1179,7 @@ export const automationService = {
       period?: "7days" | "30days" | "90days" | string;
       emailKind?: string;
       event?: string;
+      eventScope?: string;
     },
     orgId?: string
   ) {
@@ -1189,7 +1211,8 @@ export const automationService = {
         url: `/automations/${automationId}/stats/entries`,
         params,
       },
-      orgId
+      orgId,
+      { keepMeta: true }
     );
   },
 

@@ -80,6 +80,18 @@ describe("entry filters <-> URL", () => {
     expect(params.has("eventScope")).toBe(false);
   });
 
+  it("lower-cases an event and drops one the backend would 400", () => {
+    expect(
+      readEntryFilters(new URLSearchParams("event=Call_Booked")).event
+    ).toBe("call_booked");
+    expect(
+      readEntryFilters(new URLSearchParams("event=has%20space")).event
+    ).toBeNull();
+    expect(
+      readEntryFilters(new URLSearchParams(`event=${"a".repeat(65)}`)).event
+    ).toBeNull();
+  });
+
   it("reads a blank event as no event", () => {
     expect(readEntryFilters(new URLSearchParams("event=%20")).event).toBeNull();
   });

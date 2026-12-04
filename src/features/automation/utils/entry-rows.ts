@@ -76,7 +76,15 @@ export const readEntryRow = (raw: unknown, index = 0): EntryRow | null => {
     outcome: asString(raw.outcome ?? raw.status) || "entered",
     revenue: asNullableNumber(raw.revenue),
     path: asString(raw.path) || "-",
-    emailKind: isEmailKind(raw.emailKind) ? raw.emailKind : null,
+    // An explicit null is the backend saying "unknown" (no contact, or an
+    // encrypted address never classified): the `unknown` filter returns
+    // exactly those rows, so label them the same. A missing field is the
+    // older backend, which never classified anything.
+    emailKind: isEmailKind(raw.emailKind)
+      ? raw.emailKind
+      : raw.emailKind === null
+        ? "unknown"
+        : null,
     matchedEvent: readMatchedEvent(raw.matchedEvent),
     firstEnrolledAt: dateOrNull(raw.firstEnrolledAt),
     lastEnrolledAt: dateOrNull(raw.lastEnrolledAt),
@@ -94,6 +102,8 @@ export interface EntryPage {
    * the older backend, which ignores them and returns every entry.
    */
   filtersApplied: boolean;
+  /** `meta.groupBy` echo; null on the older backend. */
+  groupedBy: "entry" | "contact" | null;
 }
 
 /** One page of `/stats/entries`, whatever envelope it came in. */
@@ -109,6 +119,10 @@ export const readEntryPage = (payload: unknown): EntryPage => {
     totalPages: countOrNull(meta?.totalPages),
     totalItems: countOrNull(meta?.totalItems),
     filtersApplied: meta !== null && isJsonObject(meta.filters),
+    groupedBy:
+      meta?.groupBy === "entry" || meta?.groupBy === "contact"
+        ? meta.groupBy
+        : null,
   };
 };
 

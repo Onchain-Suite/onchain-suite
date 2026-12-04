@@ -89,7 +89,7 @@ export function useAutomationStats({
     return {
       period: "30days",
       ...(q.emailKind ? { emailKind: q.emailKind } : {}),
-      ...(q.event ? { event: q.event } : {}),
+      ...(q.event ? { event: q.event, eventScope: q.eventScope } : {}),
     };
   }, [entryFilters]);
 

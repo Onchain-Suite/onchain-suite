@@ -120,6 +120,13 @@ describe("readEntryRow / readEntryPage", () => {
     });
   });
 
+  it("reads an explicit null kind as unknown, a missing one as not sent", () => {
+    expect(readEntryRow({ id: "n", emailKind: null })?.emailKind).toBe(
+      "unknown"
+    );
+    expect(readEntryRow({ id: "m" })?.emailKind).toBeNull();
+  });
+
   it("rejects bad dates and kinds rather than rendering them", () => {
     const row = readEntryRow({
       id: "e3",
@@ -137,15 +144,24 @@ describe("readEntryRow / readEntryPage", () => {
   it("reads meta and whether the backend applied the filters", () => {
     const page = readEntryPage({
       items: [{ id: "a" }, "junk"],
-      meta: { page: 2, limit: 25, totalItems: 30, totalPages: 2, filters: {} },
+      meta: {
+        page: 2,
+        limit: 25,
+        totalItems: 30,
+        totalPages: 2,
+        groupBy: "contact",
+        filters: {},
+      },
     });
     expect(page.rows.map((r) => r.id)).toEqual(["a"]);
     expect(page.page).toBe(2);
     expect(page.totalPages).toBe(2);
     expect(page.filtersApplied).toBe(true);
+    expect(page.groupedBy).toBe("contact");
 
     const old = readEntryPage({ items: [], meta: { page: 1 } });
     expect(old.filtersApplied).toBe(false);
+    expect(old.groupedBy).toBeNull();
     expect(readEntryPage(undefined).rows).toEqual([]);
   });
 });

@@ -68,12 +68,16 @@ describe("EntriesSection states", () => {
       <EntriesSection
         {...base}
         isError
+        errorMessage="event must be an app event name"
         onRetry={onRetry}
         filters={filtered}
         onFiltersChange={() => {}}
         entries={readEntryPage(undefined)}
       />
     );
+    expect(
+      screen.getByText(/event must be an app event name/)
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(onRetry).toHaveBeenCalled();
   });

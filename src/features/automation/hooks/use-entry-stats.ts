@@ -79,6 +79,9 @@ export function useEntryStats({
     isLoading: entriesQuery.isLoading,
     isFetching: entriesQuery.isFetching,
     isError: entriesQuery.isError,
+    // A bad filter is a 400 whose message names the parameter: show it.
+    errorMessage:
+      entriesQuery.error instanceof Error ? entriesQuery.error.message : null,
     refetch: entriesQuery.refetch,
     facetsUnavailable: facetsQuery.isError,
   };

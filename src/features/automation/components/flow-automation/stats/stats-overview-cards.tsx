@@ -47,7 +47,13 @@ export function StatsOverviewCards({
   lastTriggered?: string | null;
 }) {
   const cards: Card[] = [
-    { label: "Entries · 30d", value: overview.entries.toLocaleString() },
+    {
+      // GET /automations/:id/stats counts this flow's enrolments with no date
+      // filter, so the card is all-time. Only the workspace view
+      // (/automations/metrics) is a 30-day window.
+      label: "Entries · all time",
+      value: overview.entries.toLocaleString(),
+    },
     {
       label: "Completed",
       value: `${overview.completionRate}%`,

@@ -3,6 +3,7 @@ import type { AxiosError, AxiosRequestConfig } from "axios";
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
+import type { EmailKindCounts } from "./contracts/stats";
 import { withApiErrorFields } from "./utils/builder-issues";
 
 const pickOrgId = (orgId?: string) =>
@@ -95,6 +96,11 @@ export type AutomationsMetricsResponse = {
   revenue: number | null;
   /** Double-opt-in confirmation emails sent in the last 30 days (incl. re-sends). */
   optInEmailsSent?: number;
+  /**
+   * Distinct contacts enrolled in any automation in the 30-day window, by
+   * email kind. Null when the backend could not count; absent on an older one.
+   */
+  emailKinds?: EmailKindCounts | null;
 };
 
 /**

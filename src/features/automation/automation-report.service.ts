@@ -7,7 +7,7 @@
  *   GET /automations/metrics            → org-wide active / entries / completionRate
  *   GET /automations                    → per-automation enrolments (paged)
  *   GET /automations/{id}/stats/messages → per-automation delivered/opened/clicked
- *   GET /audience/profiles              → the company-domain scan
+ *   GET /audience/email-domains/summary → company vs consumer email, server-classified
  *
  * Every call is sequential and rate-limit-aware: this app already caps
  * `/audience/profiles` at `limit=200`, and firing hundreds of pages at once is
@@ -20,6 +20,8 @@ import type {
   AutomationTimeSeriesPoint,
 } from "./automation.service";
 import { automationService } from "./automation.service";
+import type { EmailKindCounts } from "./contracts/stats";
+import { readEmailKinds } from "./utils/email-kinds";
 import { readMessageStatsPayload } from "./utils/message-stats";
 import {
   engagementRates,
@@ -156,6 +158,11 @@ export interface AutomationReportTotals {
   runningPercent: number | null;
   entriesLast30d: number;
   optInEmailsSent: number;
+  /**
+   * Distinct contacts enrolled in any automation in the last 30 days, by
+   * email kind. Null when `/automations/metrics` failed or could not count.
+   */
+  emailKinds: EmailKindCounts | null;
 }
 
 export interface AutomationReport {
@@ -328,6 +335,7 @@ export async function buildAutomationReport(options?: {
       runningPercent: ratePercent(activeCount, rows.length),
       entriesLast30d: metrics ? asNumber(metrics.entries) : 0,
       optInEmailsSent: metrics ? asNumber(metrics.optInEmailsSent) : 0,
+      emailKinds: metrics ? readEmailKinds(metrics.emailKinds) : null,
     },
   };
 }

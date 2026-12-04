@@ -48,7 +48,10 @@ export function StatsOverviewCards({
 }) {
   const cards: Card[] = [
     {
-      label: "Entries",
+      // GET /automations/:id/stats counts this flow's enrolments and opt-in
+      // confirmations with no date filter, so the card is all-time. Only the
+      // workspace view (/automations/metrics) is a 30-day window.
+      label: "Entries · all time",
       // Double-opt-in confirmations sent for this flow's source forms are
       // pending entries, so they count here as on the list row.
       value: (overview.entries + overview.optInEmailsSent).toLocaleString(),

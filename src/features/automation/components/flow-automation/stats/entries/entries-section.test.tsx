@@ -111,7 +111,8 @@ describe("EntriesSection states", () => {
     );
     const chip = screen.getByRole("button", { name: /Personal/ });
     expect(chip).toHaveAttribute("aria-pressed", "false");
-    expect(chip).toHaveTextContent("—");
+    expect(chip).toHaveTextContent("-");
+    expect(chip).toHaveTextContent("No data");
     fireEvent.click(chip);
     expect(onFiltersChange).toHaveBeenCalledWith({
       ...EMPTY_ENTRY_FILTERS,

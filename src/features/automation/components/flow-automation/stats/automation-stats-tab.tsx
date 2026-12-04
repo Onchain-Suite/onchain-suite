@@ -148,10 +148,7 @@ export function AutomationStatsTab({
         />
 
         {/* Messages in this flow */}
-        <MessagesInFlow
-          rows={messageRows}
-          hasGoal={hasGoal}
-        />
+        <MessagesInFlow rows={messageRows} hasGoal={hasGoal} />
 
         <SplitReports
           reports={overview.splits}

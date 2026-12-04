@@ -7,7 +7,6 @@ import {
   ArrowRightIcon,
   ArrowUpTrayIcon,
   BoltIcon,
-  ChartBarIcon,
   CheckCircleIcon,
   Cog6ToothIcon,
   MagnifyingGlassIcon,
@@ -19,7 +18,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -82,7 +81,9 @@ import {
   PropertySelect,
   type PropertySelectOption,
 } from "./property-select";
+import { AnalyticsPill } from "./flow-canvas/analytics-pill";
 import { AutomationStatsTab } from "./stats/automation-stats-tab";
+import { useBuilderTab } from "@/features/automation/hooks/use-builder-tab";
 import { BranchStepFields } from "./step-panel/branch-step-fields";
 import { DataTriggerFields } from "./step-panel/data-trigger-fields";
 import { SplitStepFields } from "./step-panel/split-step-fields";
@@ -99,7 +100,6 @@ import {
   getAutomationData,
   getInitialEdges,
   getInitialNodes,
-  hasEntryFilterParams,
   isValidConnection,
 } from "@/features/automation/utils";
 import {
@@ -470,11 +470,7 @@ const CreateAutomationContent = () => {
   const [flowSettings, setFlowSettings] = useState<Record<string, unknown>>({});
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  // A shared link to filtered Stats opens on Stats (utils/entry-filters.ts).
-  const linkedToStats = hasEntryFilterParams(useSearchParams()) && !isNew;
-  const [activeTab, setActiveTab] = useState(
-    linkedToStats ? "stats" : "builder"
-  );
+  const [activeTab, setActiveTab] = useBuilderTab(isNew);
   const [automationData, setAutomationData] = useState(
     getAutomationData(automationId)
   );
@@ -2016,7 +2012,7 @@ const CreateAutomationContent = () => {
         toast.info(
           `Matched ${matched.toLocaleString()} automation${
             matched === 1 ? "" : "s"
-          }, but nobody was enrolled — re-entry or the frequency cap likely ` +
+          }, but nobody was enrolled. Re-entry or the frequency cap likely ` +
             "skipped this test contact."
         );
         return;
@@ -2335,7 +2331,7 @@ const CreateAutomationContent = () => {
       // Save the latest canvas first — publish promotes the server's draft.
       await saveMutation.mutateAsync();
       await publishMutation.mutateAsync();
-      toast.success("Published — the live automation now runs these changes.");
+      toast.success("Published. The live automation now runs these changes.");
     } catch (err) {
       reportGraphError(err, "Failed to publish");
     } finally {
@@ -3005,7 +3001,12 @@ const CreateAutomationContent = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <Tabs
+            value={activeTab}
+            onValueChange={(v) =>
+              setActiveTab(v === "stats" ? "stats" : "builder")
+            }
+          >
             <TabsList className="grid w-[180px] grid-cols-2 border border-border bg-muted/60 sm:w-[220px]">
               <TabsTrigger value="builder" className="text-xs">
                 Builder
@@ -3283,49 +3284,12 @@ const CreateAutomationContent = () => {
                   />
                   {!isNew ? (
                     <Panel position="top-center">
-                      <div className="flex items-center gap-3 rounded-full border border-border bg-card/90 px-2 py-1.5 shadow-sm backdrop-blur">
-                        <button
-                          type="button"
-                          onClick={() => setShowAnalytics((v) => !v)}
-                          className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                            showAnalytics
-                              ? "bg-primary text-primary-foreground"
-                              : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                          }`}
-                        >
-                          <ChartBarIcon className="h-3.5 w-3.5" />
-                          Analytics
-                        </button>
-                        {showAnalytics && flowAnalyticsQuery.data ? (
-                          <div className="flex items-center gap-3 pr-1.5 text-xs tabular-nums">
-                            <span className="text-muted-foreground">
-                              <span className="font-semibold text-foreground">
-                                {flowAnalyticsQuery.data.overall.enrolled.toLocaleString()}
-                              </span>{" "}
-                              enrolled
-                            </span>
-                            <span
-                              className="text-muted-foreground/50"
-                              aria-hidden="true"
-                            >
-                              →
-                            </span>
-                            <span className="text-muted-foreground">
-                              <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                                {flowAnalyticsQuery.data.overall.completed.toLocaleString()}
-                              </span>{" "}
-                              completed
-                            </span>
-                            <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">
-                              {flowAnalyticsQuery.data.overall.completionRate}%
-                            </span>
-                          </div>
-                        ) : showAnalytics && flowAnalyticsQuery.isFetching ? (
-                          <span className="pr-2 text-xs text-muted-foreground">
-                            Loading…
-                          </span>
-                        ) : null}
-                      </div>
+                      <AnalyticsPill
+                        on={showAnalytics}
+                        onToggle={() => setShowAnalytics((v) => !v)}
+                        overall={flowAnalyticsQuery.data?.overall}
+                        loading={flowAnalyticsQuery.isFetching}
+                      />
                     </Panel>
                   ) : null}
                 </ReactFlow>

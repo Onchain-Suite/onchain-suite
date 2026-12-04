@@ -57,13 +57,13 @@ describe("email kind figures", () => {
     ]);
   });
 
-  it("says — for every figure when the counts are null", () => {
+  it("has no value for any figure when the counts are null", () => {
     const all = [
       ...primaryEmailKindFigures(null),
       ...secondaryEmailKindFigures(null),
     ];
     expect(all).toHaveLength(6);
-    expect(all.every((f) => f.value === "—")).toBe(true);
+    expect(all.every((f) => f.value === null)).toBe(true);
   });
 });
 

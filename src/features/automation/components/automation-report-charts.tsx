@@ -26,6 +26,7 @@ import type {
   AutomationReportRow,
   AutomationTimeSeriesPoint,
 } from "../automation-report.service";
+import { NoValue } from "@/features/automation/components/no-value";
 
 /** Bars are grouped in a shared card; the legend is plain HTML below the plot
  *  so it can carry the value as well as the swatch. */
@@ -38,8 +39,6 @@ const SERIES = {
 } as const;
 
 const formatCount = (value: number) => value.toLocaleString();
-const formatPercent = (value: number | null) =>
-  value === null ? "—" : `${value.toFixed(1)}%`;
 
 /** Long automation names would eat the category axis; the tooltip and the table
  *  below carry the full name. */
@@ -329,7 +328,7 @@ export function CompanyDomainChart({
       <p className="mt-2 text-xs text-muted-foreground">
         {share === null
           ? "No emails to measure."
-          : `${formatPercent(share)} of emails are on a company domain.`}
+          : `${share.toFixed(1)}% of emails are on a company domain.`}
         {truncated ? " Sampled from the contacts scanned so far." : ""}
       </p>
     </ChartCard>
@@ -552,7 +551,11 @@ export function EngagementByAutomationChart({
                 indicator="dot"
                 formatter={(value) => (
                   <span className="font-medium tabular-nums">
-                    {typeof value === "number" ? `${value.toFixed(1)}%` : "—"}
+                    {typeof value === "number" ? (
+                      `${value.toFixed(1)}%`
+                    ) : (
+                      <NoValue />
+                    )}
                   </span>
                 )}
               />

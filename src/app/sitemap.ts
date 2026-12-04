@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { TOOL_SLUGS } from "./(website)/tools/[slug]/page";
+import { TOOL_SLUGS } from "./(website)/tools/[slug]/tool-slugs";
 import {
   listCategories,
   listPublishedPostRefs,

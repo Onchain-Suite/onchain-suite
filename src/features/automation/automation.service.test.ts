@@ -227,4 +227,40 @@ describe("automationService", () => {
     );
     expect(res).toMatchObject({ positionsRead: 12, crossings: 2 });
   });
+
+  it("keeps the hoisted meta on the entries list so the filter echo survives", async () => {
+    mocks.apiClient.request.mockResolvedValueOnce({
+      data: {
+        success: true,
+        data: { items: [{ id: "e1" }] },
+        meta: { page: 2, totalPages: 3, filters: { event: "call_booked" } },
+      },
+    });
+    const page = await automationService.listStatsEntries("auto_123", {
+      page: 2,
+      event: "call_booked",
+    });
+    expect(page).toEqual({
+      items: [{ id: "e1" }],
+      meta: { page: 2, totalPages: 3, filters: { event: "call_booked" } },
+    });
+    expect(mocks.apiClient.request).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        url: "/automations/auto_123/stats/entries",
+        params: { page: 2, event: "call_booked" },
+      })
+    );
+  });
+
+  it("asks for entry facets with only the window", async () => {
+    await automationService.getStatsEntryFacets("auto_123", {
+      from: "2026-12-03T00:00:00.000Z",
+    });
+    expect(mocks.apiClient.request).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        url: "/automations/auto_123/stats/entry-facets",
+        params: { from: "2026-12-03T00:00:00.000Z" },
+      })
+    );
+  });
 });

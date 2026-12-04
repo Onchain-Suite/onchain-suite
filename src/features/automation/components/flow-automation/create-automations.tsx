@@ -19,7 +19,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -99,6 +99,7 @@ import {
   getAutomationData,
   getInitialEdges,
   getInitialNodes,
+  hasEntryFilterParams,
   isValidConnection,
 } from "@/features/automation/utils";
 import {
@@ -469,7 +470,11 @@ const CreateAutomationContent = () => {
   const [flowSettings, setFlowSettings] = useState<Record<string, unknown>>({});
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState("builder");
+  // A shared link to filtered Stats opens on Stats (utils/entry-filters.ts).
+  const linkedToStats = hasEntryFilterParams(useSearchParams()) && !isNew;
+  const [activeTab, setActiveTab] = useState(
+    linkedToStats ? "stats" : "builder"
+  );
   const [automationData, setAutomationData] = useState(
     getAutomationData(automationId)
   );

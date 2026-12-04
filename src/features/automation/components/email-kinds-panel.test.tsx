@@ -30,7 +30,7 @@ describe("EmailKindsPanel", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows — rather than 0 when the counts are unavailable", () => {
+  it("shows a labelled dash rather than 0 when the counts are unavailable", () => {
     render(<EmailKindsPanel scope="scope" kinds={null} />);
     for (const key of [
       "company",
@@ -40,7 +40,9 @@ describe("EmailKindsPanel", () => {
       "invalid",
       "unknown",
     ]) {
-      expect(screen.getByTestId(`email-kind-${key}`)).toHaveTextContent("—");
+      const figure = screen.getByTestId(`email-kind-${key}`);
+      expect(figure).toHaveTextContent("-");
+      expect(figure).toHaveTextContent("No data");
     }
     expect(screen.queryByText("0")).toBeNull();
   });

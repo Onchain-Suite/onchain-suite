@@ -63,8 +63,10 @@ describe("EntriesTable", () => {
       "dateTime",
       "2026-12-04T09:00:00.000Z"
     );
-    // Unknown revenue is a dash, never $0.
-    expect(cells[6]).toHaveTextContent("–");
+    // Unknown revenue is a dash, never $0, and screen readers hear "No data".
+    expect(cells[6]).toHaveTextContent("-");
+    expect(cells[6]).toHaveTextContent("No data");
+    expect(cells[6]).not.toHaveTextContent("$0");
   });
 
   it("each-person mode shows first and last enrolment and the count", () => {

@@ -1,16 +1,17 @@
 import { formatDateTime, formatRelativeTime } from "@/lib/date";
 
+import { NoValue } from "@/features/automation/components/no-value";
 import type { EntryGroupBy } from "@/features/automation/contracts/stats";
 import { EMAIL_KIND_LABELS } from "@/features/automation/utils/entry-filters";
 import type { EntryRow } from "@/features/automation/utils/entry-rows";
 
 /** Unknown revenue is not $0 (the backend sends null when it cannot value it). */
 const formatRevenue = (value: number | null) =>
-  value === null ? "–" : `$${value.toLocaleString()}`;
+  value === null ? <NoValue /> : `$${value.toLocaleString()}`;
 
 /** Absolute date and time in the viewer's locale; "how long ago" on hover. */
 function When({ iso }: { iso: string | null }) {
-  if (!iso) return <span className="text-muted-foreground">-</span>;
+  if (!iso) return <NoValue className="text-muted-foreground" />;
   return (
     <time
       dateTime={iso}
@@ -23,7 +24,7 @@ function When({ iso }: { iso: string | null }) {
 }
 
 function KindChip({ kind }: { kind: EntryRow["emailKind"] }) {
-  if (!kind) return <span className="text-muted-foreground">-</span>;
+  if (!kind) return <NoValue className="text-muted-foreground" />;
   return (
     <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground">
       {EMAIL_KIND_LABELS[kind]}
@@ -48,7 +49,7 @@ function OutcomePill({ outcome }: { outcome: string }) {
 }
 
 function MatchedEvent({ event }: { event: EntryRow["matchedEvent"] }) {
-  if (!event) return <span className="text-muted-foreground">-</span>;
+  if (!event) return <NoValue className="text-muted-foreground" />;
   return (
     <div className="min-w-0">
       <p className="truncate text-foreground">{event.name}</p>
@@ -151,9 +152,11 @@ export function EntriesTable({
                     <When iso={row.lastEnrolledAt ?? row.enrolledAt} />
                   </td>
                   <td className={`${TD} text-right tabular-nums`}>
-                    {row.enrolments === null
-                      ? "-"
-                      : row.enrolments.toLocaleString()}
+                    {row.enrolments === null ? (
+                      <NoValue />
+                    ) : (
+                      row.enrolments.toLocaleString()
+                    )}
                   </td>
                 </>
               ) : (

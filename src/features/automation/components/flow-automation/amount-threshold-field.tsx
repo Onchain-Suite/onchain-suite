@@ -29,11 +29,11 @@ import { PropertySelect } from "./property-select";
 
 /** Decimals of the tokens people actually set thresholds on. */
 const DECIMALS_OPTIONS: PropertySelectOption[] = [
-  { value: "18", label: "18 — most ERC-20 (DAI, WETH, LINK)" },
-  { value: "6", label: "6 — USDC, USDT" },
-  { value: "9", label: "9 — SOL, most SPL tokens" },
-  { value: "8", label: "8 — WBTC" },
-  { value: "0", label: "0 — whole units / NFTs" },
+  { value: "18", label: "18: most ERC-20 (DAI, WETH, LINK)" },
+  { value: "6", label: "6: USDC, USDT" },
+  { value: "9", label: "9: SOL, most SPL tokens" },
+  { value: "8", label: "8: WBTC" },
+  { value: "0", label: "0: whole units / NFTs" },
 ];
 
 /**
@@ -114,8 +114,8 @@ export function AmountThresholdField({
         {amount.trim() && base
           ? // Shown deliberately: this is the value that gets stored, and
             // seeing it is how a decimals mistake gets caught.
-            `Fires on transfers of ${amount} or more — stored as ${base} base units.`
-          : "The amount a transfer must reach to count. Pick the token's decimals — USDC uses 6, most ERC-20s use 18."}
+            `Fires on transfers of ${amount} or more, stored as ${base} base units.`
+          : "The amount a transfer must reach to count. Pick the token's decimals: USDC uses 6, most ERC-20s use 18."}
       </p>
     </div>
   );

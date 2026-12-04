@@ -8,6 +8,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+import { NoValue } from "@/features/automation/components/no-value";
 import {
   type MessageRow,
   opensNoteOf,
@@ -21,7 +22,7 @@ import { Icon } from "@/shared/components/common/hugeicon";
 
 function ClickedCell({ row }: { row: MessageRow }) {
   const c = row.counts;
-  if (!c?.engagementAvailable) return <>-</>;
+  if (!c?.engagementAvailable) return <NoValue />;
   if (c.human.humanClicks === null) {
     return <>{(c.clicks ?? c.clicked).toLocaleString()}</>;
   }
@@ -47,7 +48,7 @@ function ClickedCell({ row }: { row: MessageRow }) {
 
 function OpenedCell({ row }: { row: MessageRow }) {
   const c = row.counts;
-  if (!c?.engagementAvailable) return <>-</>;
+  if (!c?.engagementAvailable) return <NoValue />;
   const { opens } = c.human;
   if (!opens) return <>{c.opened.toLocaleString()}</>;
   return (
@@ -145,16 +146,18 @@ export function MessagesInFlow({
                     </div>
                   </td>
                   <td className="px-6 py-4 text-right tabular-nums text-foreground">
-                    {m.counts ? m.counts.sent.toLocaleString() : "-"}
+                    {m.counts ? m.counts.sent.toLocaleString() : <NoValue />}
                   </td>
                   <td className="px-6 py-4 text-right tabular-nums text-foreground">
                     <ClickedCell row={m} />
                   </td>
                   {showGoal ? (
                     <td className="px-6 py-4 text-right tabular-nums text-foreground">
-                      {typeof m.counts?.goalConversions === "number"
-                        ? m.counts.goalConversions.toLocaleString()
-                        : "-"}
+                      {typeof m.counts?.goalConversions === "number" ? (
+                        m.counts.goalConversions.toLocaleString()
+                      ) : (
+                        <NoValue />
+                      )}
                     </td>
                   ) : null}
                   <td className="px-6 py-4 text-right tabular-nums text-muted-foreground">

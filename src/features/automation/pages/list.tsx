@@ -314,7 +314,7 @@ export function AutomationsListView() {
               <span>
                 {total !== undefined ? (
                   <>
-                    Showing {showingFrom.toLocaleString()}–
+                    Showing {showingFrom.toLocaleString()}-
                     {showingTo.toLocaleString()} of {total.toLocaleString()}
                   </>
                 ) : (

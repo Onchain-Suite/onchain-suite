@@ -1,3 +1,4 @@
+import { NoValue } from "@/features/automation/components/no-value";
 import type { EmailKindCounts } from "@/features/automation/contracts/stats";
 import {
   primaryEmailKindFigures,
@@ -37,7 +38,7 @@ export function EmailKindsPanel({
               data-testid={`email-kind-${figure.key}`}
               className="mt-1 text-2xl font-bold tracking-tight tabular-nums text-foreground sm:text-3xl"
             >
-              {figure.value}
+              {figure.value ?? <NoValue />}
             </p>
           </div>
         ))}
@@ -50,7 +51,7 @@ export function EmailKindsPanel({
               data-testid={`email-kind-${figure.key}`}
               className="tabular-nums text-foreground"
             >
-              {figure.value}
+              {figure.value ?? <NoValue />}
             </dd>
           </div>
         ))}

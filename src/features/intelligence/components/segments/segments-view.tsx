@@ -16,9 +16,17 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { formatRelativeTime } from "@/lib/date";
-import { isJsonObject } from "@/lib/utils";
 
 import { intelligenceService } from "../../intelligence.service";
+import {
+  buildConditions,
+  extractSegments,
+  FIELDS,
+  newRule,
+  operatorsForField,
+  type Rule,
+  truncateMiddle,
+} from "../../utils/segment-builder";
 import {
   Select,
   SelectContent,
@@ -26,91 +34,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
-
-interface Rule {
-  id: string;
-  field: string;
-  operator: string;
-  value: string;
-}
-
-interface SavedSegment {
-  id: string;
-  name: string;
-  size: number | null;
-  updatedAt?: string;
-  description?: string;
-}
-
-const truncateMiddle = (text: string, head = 6, tail = 4): string =>
-  text.length <= head + tail + 1
-    ? text
-    : `${text.slice(0, head)}…${text.slice(-tail)}`;
-
-const FIELDS: { value: string; label: string }[] = [
-  { value: "wallet_balance", label: "Wallet balance" },
-  { value: "last_active", label: "Last active" },
-  { value: "transaction_count", label: "Transaction count" },
-  { value: "email_opened", label: "Email opened" },
-  { value: "inapp_opened", label: "In-app opened" },
-  { value: "token_held", label: "Token held" },
-];
-
-// The backend only accepts numeric operators on count/amount fields and the
-// recency operator on `last_active`; any other combo 400s. Offer operators
-// per field so the builder can only produce valid rules.
-const NUMERIC_OPERATORS: { value: string; label: string }[] = [
-  { value: "gt", label: "is greater than" },
-  { value: "lt", label: "is less than" },
-  { value: "eq", label: "equals" },
-];
-const RECENCY_OPERATORS: { value: string; label: string }[] = [
-  { value: "within", label: "is within" },
-];
-const FIELD_KIND: Record<string, "numeric" | "recency"> = {
-  wallet_balance: "numeric",
-  transaction_count: "numeric",
-  token_held: "numeric",
-  email_opened: "numeric",
-  inapp_opened: "numeric",
-  last_active: "recency",
-};
-const operatorsForField = (field: string) =>
-  FIELD_KIND[field] === "recency" ? RECENCY_OPERATORS : NUMERIC_OPERATORS;
-
-// Rule values are free text ("10", "7 days") but the API needs numbers, so pull
-// the leading number out. Returns null for empty/non-numeric input.
-const toNumericValue = (raw: string): number | null => {
-  const found = raw.replace(/,/g, "").match(/-?\d+(?:\.\d+)?/);
-  if (!found) return null;
-  const n = Number(found[0]);
-  return Number.isFinite(n) ? n : null;
-};
-
-const buildConditions = (
-  rs: Rule[]
-): { field: string; operator: string; value: number }[] =>
-  rs
-    .map((r) => {
-      const value = toNumericValue(r.value);
-      return value === null
-        ? null
-        : { field: r.field, operator: r.operator, value };
-    })
-    .filter(
-      (c): c is { field: string; operator: string; value: number } => c !== null
-    );
-
-const newRule = (
-  field = "wallet_balance",
-  operator = "gt",
-  value = ""
-): Rule => ({
-  id: crypto.randomUUID(),
-  field,
-  operator,
-  value,
-});
+import { formatCount } from "@/shared/utils/number-format";
 
 // Themed dropdown built on the Radix Select primitive so the menu matches the
 // app's dark surfaces (a native <select> renders the OS menu, which looks
@@ -148,44 +72,6 @@ function RuleSelect({
     </div>
   );
 }
-
-const extractSegments = (res: unknown): SavedSegment[] => {
-  const root: unknown = Array.isArray(res)
-    ? res
-    : isJsonObject(res)
-      ? (res.items ?? res.segments ?? res.data ?? [])
-      : [];
-  const list = Array.isArray(root) ? root : [];
-  return list
-    .map((raw): SavedSegment | null => {
-      if (!isJsonObject(raw)) return null;
-      const id =
-        (typeof raw.id === "string" && raw.id) ||
-        (typeof raw.segmentId === "string" && raw.segmentId) ||
-        "";
-      if (!id) return null;
-      const size =
-        raw.size === null
-          ? null
-          : typeof raw.size === "number"
-            ? raw.size
-            : typeof raw.matchCount === "number"
-              ? raw.matchCount
-              : null;
-      return {
-        id,
-        name: (typeof raw.name === "string" && raw.name) || "Untitled segment",
-        size,
-        updatedAt:
-          (typeof raw.updatedAt === "string" && raw.updatedAt) ||
-          (typeof raw.lastUsedAt === "string" && raw.lastUsedAt) ||
-          undefined,
-        description:
-          typeof raw.description === "string" ? raw.description : undefined,
-      };
-    })
-    .filter((s): s is SavedSegment => s !== null);
-};
 
 export function SegmentsView() {
   const router = useRouter();
@@ -415,7 +301,7 @@ export function SegmentsView() {
             <input
               value={describe}
               onChange={(e) => setDescribe(e.target.value)}
-              placeholder="e.g. Base wallets over 10 ETH who opened our last email but didn't buy"
+              placeholder="e.g. Wallets worth over $10,000 who opened our last email but didn't buy"
               className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
             <button
@@ -543,7 +429,7 @@ export function SegmentsView() {
           </h3>
           <div className="mt-4 text-3xl font-semibold tracking-tight text-foreground">
             {previewCount !== null
-              ? previewCount.toLocaleString()
+              ? formatCount(previewCount)
               : previewQuery.isFetching
                 ? "…"
                 : "-"}
@@ -650,7 +536,7 @@ export function SegmentsView() {
                     <span className="block text-sm font-semibold tabular-nums text-foreground">
                       {segment.size === null || segment.size === undefined
                         ? "-"
-                        : segment.size.toLocaleString()}
+                        : formatCount(segment.size)}
                     </span>
                     {segment.updatedAt ? (
                       <span className="block text-[11px] text-muted-foreground">

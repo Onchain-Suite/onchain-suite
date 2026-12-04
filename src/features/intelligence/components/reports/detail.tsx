@@ -17,42 +17,15 @@ import { toast } from "sonner";
 import { isJsonObject } from "@/lib/utils";
 
 import { intelligenceService } from "../../intelligence.service";
+import {
+  formatFirstDate,
+  formatMoney,
+  formatRate,
+  formatRecipients,
+} from "../../utils/report-detail-format";
 import { ReportView } from "../query/report-view";
 
-const asNumber = (v: unknown): number | null => {
-  if (typeof v === "number" && Number.isFinite(v)) return v;
-  if (typeof v === "string" && v.trim().length > 0) {
-    const n = Number(v);
-    return Number.isFinite(n) ? n : null;
-  }
-  return null;
-};
-
 const asString = (v: unknown): string => (typeof v === "string" ? v : "");
-
-const normalizeRate = (v: unknown): number => {
-  const n = asNumber(v);
-  if (n === null) return 0;
-  if (n <= 1 && n >= 0) return Math.round(n * 100);
-  return Math.round(n);
-};
-
-const formatDate = (v: unknown): string => {
-  const raw = asString(v);
-  if (raw.length > 0) return raw;
-  const n = asNumber(v);
-  if (n === null) return "-";
-  const d = new Date(n);
-  if (Number.isNaN(d.getTime())) return "-";
-  return d.toLocaleDateString();
-};
-
-const formatMoney = (v: unknown): string => {
-  if (typeof v === "string" && v.trim().length > 0) return v;
-  const n = asNumber(v);
-  if (n === null) return "-";
-  return `$${Math.round(n).toLocaleString()}`;
-};
 
 export function ReportDetailPage() {
   const params = useParams();
@@ -95,22 +68,16 @@ export function ReportDetailPage() {
     asString(rec.title) ||
     asString(rec.subject) ||
     "Report";
-  const sentDate =
-    formatDate(rec.sentDate) ||
-    formatDate(rec.sentAt) ||
-    formatDate(rec.createdAt) ||
-    "-";
+  const sentDate = formatFirstDate(rec.sentDate, rec.sentAt, rec.createdAt);
   const status = asString(rec.status) || asString(rec.state) || "-";
 
-  const recipients =
-    asNumber(rec.recipients) ??
-    asNumber(rec.recipientCount) ??
-    asNumber(rec.audienceSize) ??
-    0;
-  const openRate = normalizeRate(
-    rec.openRate ?? rec.open_rate ?? rec.openRatio
+  const recipients = formatRecipients(
+    rec.recipients,
+    rec.recipientCount,
+    rec.audienceSize
   );
-  const clickRate = normalizeRate(
+  const openRate = formatRate(rec.openRate ?? rec.open_rate ?? rec.openRatio);
+  const clickRate = formatRate(
     rec.clickRate ?? rec.click_rate ?? rec.clickRatio
   );
   const revenue = formatMoney(rec.revenueUsd ?? rec.revenue);
@@ -184,9 +151,7 @@ export function ReportDetailPage() {
             />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold">
-              {recipients.toLocaleString()}
-            </span>
+            <span className="text-2xl font-bold">{recipients}</span>
           </div>
         </div>
         <div className="rounded-xl border border-border bg-card p-6">
@@ -201,7 +166,7 @@ export function ReportDetailPage() {
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-secondary">
-              {openRate}%
+              {openRate}
             </span>
           </div>
         </div>
@@ -216,7 +181,7 @@ export function ReportDetailPage() {
             />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold">{clickRate}%</span>
+            <span className="text-2xl font-bold">{clickRate}</span>
           </div>
         </div>
         <div className="rounded-xl border border-border bg-card p-6">

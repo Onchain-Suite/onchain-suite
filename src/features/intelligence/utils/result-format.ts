@@ -1,3 +1,11 @@
+import {
+  formatNumber,
+  formatPercent,
+  formatRatioAsPercent,
+  formatTokenAmount,
+  formatUsd,
+} from "@/shared/utils/number-format";
+
 /**
  * Display formatting for structured agent / SQL results (moved out of the
  * query view so it can be tested without rendering it).
@@ -19,7 +27,7 @@ const ISO_TIMESTAMP_RE =
 
 export const asDisplayText = (value: unknown) => {
   if (value === null || value === undefined || value === "") return "-";
-  if (typeof value === "number") return value.toLocaleString();
+  if (typeof value === "number") return formatTokenAmount(value);
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (typeof value === "string" && ISO_TIMESTAMP_RE.test(value)) {
     const parsed = new Date(value);
@@ -64,32 +72,52 @@ export const asIdentifierText = (value: unknown) => {
   return text;
 };
 
+/** Amounts in a result card: K/M/B from 1,000, size-aware digits below (dust stays visible). */
 export const formatCompactNumber = (value: unknown) => {
   const numericValue = asNumber(value);
   if (numericValue === null) return asDisplayText(value);
-  return new Intl.NumberFormat("en-US", {
-    notation: "compact",
-    maximumFractionDigits: numericValue >= 100 ? 0 : 2,
-  }).format(numericValue);
+  return Math.abs(numericValue) >= 1000
+    ? formatNumber(numericValue, { compact: true })
+    : formatTokenAmount(numericValue);
 };
 
+/** USD in a result card: always 2 dp (the old view dropped cents from $100 up). */
 export const formatUsdValue = (value: unknown) => {
   const numericValue = asNumber(value);
   if (numericValue === null) return asDisplayText(value);
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: numericValue >= 100 ? 0 : 2,
-  }).format(numericValue);
+  return formatUsd(numericValue);
 };
 
-export const formatPercentValue = (value: unknown) => {
+/** Whether a share column holds 0..1 ratios or 0..100 percents. */
+export type ShareScale = "ratio" | "percent";
+
+/**
+ * Decide a share column's scale ONCE, from all its values. Deciding per value
+ * (the old `v <= 1 ? v * 100 : v`) misread a 0.8% holder in a percent column
+ * as 80%, and scaled bar widths against an unscaled maximum.
+ */
+export const shareScaleOf = (values: number[]): ShareScale => {
+  const finite = values.filter((v) => Number.isFinite(v));
+  return finite.length > 0 && finite.every((v) => v >= 0 && v <= 1)
+    ? "ratio"
+    : "percent";
+};
+
+/** A share as a percent, 1 dp, using the column's scale. */
+export const formatPercentValue = (
+  value: unknown,
+  scale: ShareScale = "percent"
+) => {
   const numericValue = asNumber(value);
   if (numericValue === null) return asDisplayText(value);
-  const normalized =
-    numericValue > 0 && numericValue <= 1 ? numericValue * 100 : numericValue;
-  return `${normalized.toFixed(normalized >= 10 ? 1 : 2)}%`;
+  return scale === "ratio"
+    ? formatRatioAsPercent(numericValue)
+    : formatPercent(numericValue);
 };
+
+/** A share on the 0..100 scale, for bar widths. */
+export const shareAsPercent = (value: number, scale: ShareScale): number =>
+  scale === "ratio" ? value * 100 : value;
 
 export const formatTimestamp = (value: unknown) => {
   if (typeof value !== "string" && typeof value !== "number") {

@@ -50,6 +50,8 @@ import {
   formatPercentValue,
   formatTimestamp,
   formatUsdValue,
+  shareAsPercent,
+  shareScaleOf,
 } from "../../utils/result-format";
 import { type ChartSeriesPoint, ChatResultCard } from "./chat-result-card";
 import { HistoryView } from "./history-view";
@@ -2573,7 +2575,11 @@ export function QueryTab({
         const shareValues = structuredRows
           .map((row) => (shareColumn ? asNumber(row[shareColumn]) : null))
           .filter((value): value is number => value !== null);
-        const maxShare = Math.max(...shareValues, 0);
+        const shareScale = shareScaleOf(shareValues);
+        const maxShare = Math.max(
+          ...shareValues.map((v) => shareAsPercent(v, shareScale)),
+          0
+        );
 
         return (
           <div className="overflow-hidden rounded-2xl border border-primary/15 bg-card">
@@ -2597,9 +2603,7 @@ export function QueryTab({
                 const normalizedShare =
                   shareValue === null
                     ? 0
-                    : shareValue > 0 && shareValue <= 1
-                      ? shareValue * 100
-                      : shareValue;
+                    : shareAsPercent(shareValue, shareScale);
                 const width =
                   normalizedShare > 0 && maxShare > 0
                     ? Math.max(10, (normalizedShare / maxShare) * 100)
@@ -2639,7 +2643,7 @@ export function QueryTab({
                       </div>
                       <div className="mt-1 text-xs text-muted-foreground">
                         {shareColumn
-                          ? formatPercentValue(row[shareColumn])
+                          ? formatPercentValue(row[shareColumn], shareScale)
                           : "Share unavailable"}
                       </div>
                     </div>

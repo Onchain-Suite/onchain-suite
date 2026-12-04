@@ -22,13 +22,17 @@ export const truncateMiddle = (text: string, head = 6, tail = 4): string =>
     ? text
     : `${text.slice(0, head)}…${text.slice(-tail)}`;
 
+/**
+ * Labels carry the unit the backend compares in (segment-fields.ts):
+ * wallet_balance is portfolio_value_usd, transaction_count is the 90-day count.
+ */
 export const FIELDS: { value: string; label: string }[] = [
-  { value: "wallet_balance", label: "Wallet balance" },
+  { value: "wallet_balance", label: "Portfolio value (USD)" },
   { value: "last_active", label: "Last active" },
-  { value: "transaction_count", label: "Transaction count" },
-  { value: "email_opened", label: "Email opened" },
-  { value: "inapp_opened", label: "In-app opened" },
-  { value: "token_held", label: "Token held" },
+  { value: "transaction_count", label: "Transactions (last 90 days)" },
+  { value: "email_opened", label: "Email opens (count)" },
+  { value: "inapp_opened", label: "In-app opens (count)" },
+  { value: "token_held", label: "Tokens held (count)" },
 ];
 
 // The backend only accepts numeric operators on count/amount fields and the

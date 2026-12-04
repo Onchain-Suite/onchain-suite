@@ -34,6 +34,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
+import { formatCount } from "@/shared/utils/number-format";
 
 // Themed dropdown built on the Radix Select primitive so the menu matches the
 // app's dark surfaces (a native <select> renders the OS menu, which looks
@@ -300,7 +301,7 @@ export function SegmentsView() {
             <input
               value={describe}
               onChange={(e) => setDescribe(e.target.value)}
-              placeholder="e.g. Base wallets over 10 ETH who opened our last email but didn't buy"
+              placeholder="e.g. Wallets worth over $10,000 who opened our last email but didn't buy"
               className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
             <button
@@ -428,7 +429,7 @@ export function SegmentsView() {
           </h3>
           <div className="mt-4 text-3xl font-semibold tracking-tight text-foreground">
             {previewCount !== null
-              ? previewCount.toLocaleString()
+              ? formatCount(previewCount)
               : previewQuery.isFetching
                 ? "…"
                 : "-"}
@@ -535,7 +536,7 @@ export function SegmentsView() {
                     <span className="block text-sm font-semibold tabular-nums text-foreground">
                       {segment.size === null || segment.size === undefined
                         ? "-"
-                        : segment.size.toLocaleString()}
+                        : formatCount(segment.size)}
                     </span>
                     {segment.updatedAt ? (
                       <span className="block text-[11px] text-muted-foreground">

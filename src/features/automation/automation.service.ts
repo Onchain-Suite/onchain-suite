@@ -96,9 +96,24 @@ export type AutomationsMetricsResponse = {
   /** `completed / entries`, served by the backend. */
   completionRate: number;
   conversions: number;
-  revenue: number;
+  /** Attributed revenue; null when it is unknown (shown as "-", never $0). */
+  revenue: number | null;
   /** Double-opt-in confirmation emails sent in the last 30 days (incl. re-sends). */
   optInEmailsSent?: number;
+};
+
+/**
+ * `GET /automations/:id/stats/revenue`. Revenue and average order value are
+ * null when unknown (a conversion the backend could not value), which the UI
+ * shows as "-", never $0. The other fields are absent on an older backend.
+ */
+export type AutomationRevenueStats = {
+  revenue?: number | null;
+  averageOrderValue?: number | null;
+  currency?: string;
+  orders?: number;
+  unknownValueConversions?: number;
+  [key: string]: unknown;
 };
 
 /** One day of the org-wide automation trend. `date` is a UTC `YYYY-MM-DD`. */
@@ -1175,7 +1190,7 @@ export const automationService = {
   },
 
   getStatsRevenue(automationId: string, orgId?: string) {
-    return request<Record<string, unknown>>(
+    return request<AutomationRevenueStats>(
       { method: "GET", url: `/automations/${automationId}/stats/revenue` },
       orgId
     );

@@ -29,6 +29,14 @@ describe("readStatsOverview", () => {
     expect("medianTimeToGoalMs" in o).toBe(false);
   });
 
+  it("reads unknown revenue as null, never $0", () => {
+    // Backend #1110 sends null when it cannot value a conversion; an older
+    // backend may not send the field at all.
+    expect(readStatsOverview({ entries: 1, revenue: null }).revenue).toBeNull();
+    expect(readStatsOverview({ entries: 1 }).revenue).toBeNull();
+    expect(readStatsOverview({ entries: 1, revenue: 0 }).revenue).toBe(0);
+  });
+
   it("derives a goal rate when only the count came back", () => {
     expect(
       readStatsOverview({ entries: 3, goalConversions: 1 }).goalConversionRate

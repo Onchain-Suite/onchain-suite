@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { asBoolean, asNumber, asString, pickArray, pickText } from "./coerce";
+import {
+  asBoolean,
+  asNullableNumber,
+  asNumber,
+  asString,
+  pickArray,
+  pickText,
+} from "./coerce";
 
 describe("asString", () => {
   it("returns strings as-is and everything else as empty", () => {
@@ -24,6 +31,21 @@ describe("asNumber", () => {
     expect(asNumber("")).toBe(0);
     expect(asNumber("abc")).toBe(0);
     expect(asNumber(null)).toBe(0);
+  });
+});
+
+describe("asNullableNumber", () => {
+  it("keeps finite numbers, including a real 0, and parses numeric strings", () => {
+    expect(asNullableNumber(0)).toBe(0);
+    expect(asNullableNumber(12.5)).toBe(12.5);
+    expect(asNullableNumber("7")).toBe(7);
+  });
+  it("is null, not 0, for unknown or missing values", () => {
+    expect(asNullableNumber(null)).toBeNull();
+    expect(asNullableNumber(undefined)).toBeNull();
+    expect(asNullableNumber("")).toBeNull();
+    expect(asNullableNumber("abc")).toBeNull();
+    expect(asNullableNumber(Number.NaN)).toBeNull();
   });
 });
 

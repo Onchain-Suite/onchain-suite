@@ -20,7 +20,8 @@ export interface AutomationStatsOverview {
   exitedByRule: number;
   conversions: number;
   conversionRate: number;
-  revenue: number;
+  /** Attributed revenue; null when unknown or not served (older backend). */
+  revenue: number | null;
   /** Distinct entries that met the journey goal. */
   goalConversions: number;
   /** `goalConversions / entries`, as a percentage. */

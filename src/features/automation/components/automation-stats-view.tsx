@@ -272,7 +272,7 @@ export function AutomationStatsView(): ReactElement {
     },
     {
       key: "delivered",
-      label: "Emails delivered",
+      label: "Messages delivered",
       value: formatCount(totals.delivered),
       hint: `${formatCount(totals.opened)} opens · ${formatCount(totals.clicked)} clicks`,
     },

@@ -503,7 +503,10 @@ export interface IntelligenceCreditMeter {
 
 /** Enrichment progress - `GET /intelligence/query/enrichment/status`. */
 export interface IntelligenceEnrichmentStatus {
+  /** Wallets enriched at least once (backend 2026-12-04: excludes never-enriched rows). */
   enrichedWallets: number;
+  /** Every wallet with a metrics row, enriched or not. */
+  trackedWallets?: number;
   lastEnrichedAt: string | null;
   queue: {
     active: number;
@@ -512,8 +515,10 @@ export interface IntelligenceEnrichmentStatus {
     completed: number;
     failed: number;
   } | null;
-  pending: number;
-  idle: boolean;
+  /** Jobs in the SHARED enrichment queue (all workspaces); null without a queue. */
+  pending: number | null;
+  idle: boolean | null;
+  queueScope?: "fleet";
 }
 
 /** Result of seeding enrichment from saved contracts. */

@@ -3,6 +3,9 @@ import type { AxiosError, AxiosRequestConfig } from "axios";
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
+import type { IntelligenceQueryReportDataResponse } from "./contracts/query-report";
+import { normalizeSegmentProfiles } from "./utils/segment-profiles";
+
 export type IntelligenceQueryStatus =
   "running" | "completed" | "failed" | string;
 
@@ -388,45 +391,12 @@ export interface IntelligenceSegmentFromQueryResponse {
   contactsCreated?: number;
 }
 
-/** Column type inferred by the backend report layer. */
-export type IntelligenceReportColumnType =
-  "number" | "date" | "wallet" | "string";
-
-/**
- * A backend-suggested visualization for a stored query. Line/bar charts carry
- * `xKey`/`yKey`; pie charts carry `labelKey`/`valueKey`. `data` is chart-ready
- * (already aggregated/sorted/bounded server-side).
- */
-export interface IntelligenceQueryReportChart {
-  type: "line" | "bar" | "pie";
-  title: string;
-  xKey?: string;
-  yKey?: string;
-  labelKey?: string;
-  valueKey?: string;
-  data: Array<Record<string, unknown>>;
-}
-
-/** Summary stats for one numeric column of a stored query. */
-export interface IntelligenceQueryReportStat {
-  key: string;
-  count: number;
-  sum: number;
-  avg: number;
-  min: number;
-  max: number;
-}
-
-/** `GET /intelligence/query/:queryId/report-data` - chart-ready report payload. */
-export interface IntelligenceQueryReportDataResponse {
-  queryId: string;
-  generatedAt?: string;
-  rowCount: number;
-  columns: Array<{ key: string; type: IntelligenceReportColumnType }>;
-  table: { columns: string[]; rows: Array<Record<string, unknown>> };
-  charts: IntelligenceQueryReportChart[];
-  stats: IntelligenceQueryReportStat[];
-}
+export type {
+  IntelligenceQueryReportChart,
+  IntelligenceQueryReportDataResponse,
+  IntelligenceQueryReportStat,
+  IntelligenceReportColumnType,
+} from "./contracts/query-report";
 
 export interface IntelligenceCampaignFromQueryResponse {
   campaignId: string;
@@ -533,7 +503,10 @@ export interface IntelligenceCreditMeter {
 
 /** Enrichment progress - `GET /intelligence/query/enrichment/status`. */
 export interface IntelligenceEnrichmentStatus {
+  /** Wallets enriched at least once (backend 2026-12-04: excludes never-enriched rows). */
   enrichedWallets: number;
+  /** Every wallet with a metrics row, enriched or not. */
+  trackedWallets?: number;
   lastEnrichedAt: string | null;
   queue: {
     active: number;
@@ -542,8 +515,10 @@ export interface IntelligenceEnrichmentStatus {
     completed: number;
     failed: number;
   } | null;
-  pending: number;
-  idle: boolean;
+  /** Jobs in the SHARED enrichment queue (all workspaces); null without a queue. */
+  pending: number | null;
+  idle: boolean | null;
+  queueScope?: "fleet";
 }
 
 /** Result of seeding enrichment from saved contracts. */
@@ -570,20 +545,20 @@ const extractData = <T>(payload: unknown): T => {
   return payload as T;
 };
 
-const request = async <T>(
+/** One request, returning the whole `{ success, data, meta }` envelope. */
+const requestEnvelope = async (
   config: AxiosRequestConfig,
   orgId?: string
-): Promise<T> => {
+): Promise<unknown> => {
   const resolvedOrgId = pickOrgId(orgId);
   const headers = {
     ...(config.headers ?? {}),
     ...(resolvedOrgId ? { "x-org-id": resolvedOrgId } : {}),
     "x-onchain-silent-error": "1",
   };
-
   try {
-    const res = await apiClient.request<T>({ ...config, headers });
-    return extractData<T>(res.data);
+    const res = await apiClient.request<unknown>({ ...config, headers });
+    return res.data;
   } catch (e) {
     const err = e as AxiosError<unknown>;
     const data = err.response?.data;
@@ -599,6 +574,11 @@ const request = async <T>(
     throw new Error(String(message), { cause: e });
   }
 };
+
+const request = async <T>(
+  config: AxiosRequestConfig,
+  orgId?: string
+): Promise<T> => extractData<T>(await requestEnvelope(config, orgId));
 
 const appendUniqueSearchParams = (
   params: URLSearchParams,
@@ -1746,12 +1726,19 @@ export const intelligenceService = {
     );
   },
 
-  getSegmentProfiles(
+  /**
+   * The backend returns `{ data: { data: rows }, meta: { totalItems, ... } }`:
+   * the envelope hoists pagination `meta` OUT of `data`, so `request()`'s
+   * single unwrap loses the total and leaves the rows under `data`, not
+   * `items`. Reading `items`/`total` off that gave an empty table and
+   * "0 total" for every segment. Read the envelope here, once.
+   */
+  async getSegmentProfiles(
     segmentId: string,
     params?: { page?: number; limit?: number },
     orgId?: string
-  ) {
-    return request<IntelligenceSegmentProfilesResponse>(
+  ): Promise<IntelligenceSegmentProfilesResponse> {
+    const envelope = await requestEnvelope(
       {
         method: "GET",
         url: `/intelligence/segments/${segmentId}/profiles`,
@@ -1759,6 +1746,7 @@ export const intelligenceService = {
       },
       orgId
     );
+    return normalizeSegmentProfiles(envelope);
   },
 
   markSegmentUsed(segmentId: string, orgId?: string) {

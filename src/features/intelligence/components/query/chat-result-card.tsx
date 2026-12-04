@@ -8,6 +8,9 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/ui/chart";
 
 import { cn } from "@/lib/utils";
 
+import { formatCompactNumber } from "@/features/intelligence/utils/result-format";
+import { formatPercent, MISSING } from "@/shared/utils/number-format";
+
 /** One label/value pair for the chart tab (derived from the result rows). */
 export type ChartSeriesPoint = { label: string; value: number };
 
@@ -20,24 +23,6 @@ const CHART_COLORS = [
 ];
 
 type ResultTab = "table" | "chart";
-
-// Compact, human-readable across every magnitude (K, M, B, T and beyond) so a
-// raw on-chain balance renders as "1.3T", never "1332204369811403.0M".
-const compactFormatter =
-  typeof Intl !== "undefined" && typeof Intl.NumberFormat === "function"
-    ? new Intl.NumberFormat("en-US", {
-        notation: "compact",
-        maximumFractionDigits: 1,
-      })
-    : null;
-
-const formatCompact = (value: number): string => {
-  if (!Number.isFinite(value)) return "0";
-  if (compactFormatter && Math.abs(value) >= 1000) {
-    return compactFormatter.format(value);
-  }
-  return value.toLocaleString(undefined, { maximumFractionDigits: 2 });
-};
 
 const truncateMiddle = (text: string, head = 6, tail = 4): string =>
   text.length <= head + tail + 1
@@ -140,14 +125,16 @@ export function ChatResultCard({
               </ChartContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                 <span className="text-lg font-semibold text-foreground">
-                  {formatCompact(total)}
+                  {formatCompactNumber(total)}
                 </span>
                 <span className="text-[11px] text-muted-foreground">total</span>
               </div>
             </div>
             <ul className="min-w-0 flex-1 space-y-2">
               {series.map((p, i) => {
-                const pct = total > 0 ? Math.round((p.value / total) * 100) : 0;
+                // 1 dp, and a real sliver reads "<0.1%" rather than "0%".
+                const pct =
+                  total > 0 ? formatPercent((p.value / total) * 100) : MISSING;
                 return (
                   <li key={p.label} className="flex items-center gap-2 text-sm">
                     <span
@@ -161,7 +148,7 @@ export function ChatResultCard({
                       {truncateMiddle(p.label)}
                     </span>
                     <span className="shrink-0 tabular-nums text-muted-foreground">
-                      {formatCompact(p.value)} · {pct}%
+                      {formatCompactNumber(p.value)} · {pct}
                     </span>
                   </li>
                 );

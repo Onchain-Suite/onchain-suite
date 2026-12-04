@@ -5,6 +5,7 @@ import type {
   AutomationGoalReport,
   AutomationStatsOverview,
 } from "@/features/automation/contracts/stats";
+import { asNullableNumber } from "@/features/automation/utils/coerce";
 import { readSplitReports } from "@/features/automation/utils/split-report";
 
 const num = (value: unknown): number => {
@@ -72,7 +73,7 @@ export const readStatsOverview = (raw: unknown): AutomationStatsOverview => {
     conversionRate:
       num(r.conversionRate) ||
       (entries > 0 ? Math.round((conversions / entries) * 1000) / 10 : 0),
-    revenue: num(r.revenue),
+    revenue: asNullableNumber(r.revenue),
     goalConversions,
     goalConversionRate,
     ...(typeof median === "number" && Number.isFinite(median) && median >= 0

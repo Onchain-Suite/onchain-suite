@@ -14,7 +14,8 @@ export interface PerformancePoint {
   date: string;
   entries: number;
   conversions: number;
-  revenue: number;
+  /** Null when unknown. */
+  revenue: number | null;
 }
 
 /** Entered vs completed over the last 30 days. */

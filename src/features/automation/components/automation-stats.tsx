@@ -13,11 +13,13 @@ interface AutomationStatsProps {
     active: number;
     entries: number;
     conversions: number;
-    revenue: number;
+    revenue: number | null;
   };
 }
 
-const formatRevenue = (value: number) => {
+const formatRevenue = (value: number | null) => {
+  // Unknown revenue is not $0.
+  if (value === null) return "-";
   if (value >= 1000)
     return `$${(value / 1000).toFixed(value >= 10000 ? 0 : 1)}k`;
   return `$${value.toLocaleString()}`;

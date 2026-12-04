@@ -8,6 +8,7 @@ import { isJsonObject } from "@/lib/utils";
 
 import { automationService } from "@/features/automation/automation.service";
 import {
+  asNullableNumber,
   asNumber,
   asString,
   pickArray,
@@ -25,7 +26,7 @@ export type PathPerformanceRow = {
   entries: number;
   conversions: number;
   rate: number;
-  revenue: number;
+  revenue: number | null;
 };
 
 export type RecentEntryRow = {
@@ -34,7 +35,7 @@ export type RecentEntryRow = {
   email: string;
   timestamp: string;
   outcome: string;
-  revenue: number;
+  revenue: number | null;
   path: string;
 };
 
@@ -163,7 +164,7 @@ export function useAutomationStats({
           date: asString(rec.date) || asString(rec.at) || "-",
           entries: asNumber(rec.entries),
           conversions: asNumber(rec.conversions),
-          revenue: asNumber(rec.revenue),
+          revenue: asNullableNumber(rec.revenue),
         };
       })
       .filter(
@@ -173,7 +174,7 @@ export function useAutomationStats({
           date: string;
           entries: number;
           conversions: number;
-          revenue: number;
+          revenue: number | null;
         } => !!x
       );
     return mapped;
@@ -191,7 +192,7 @@ export function useAutomationStats({
           entries: asNumber(rec.entries),
           conversions: asNumber(rec.conversions),
           rate,
-          revenue: asNumber(rec.revenue),
+          revenue: asNullableNumber(rec.revenue),
         };
       })
       .filter((x): x is PathPerformanceRow => !!x);
@@ -210,7 +211,7 @@ export function useAutomationStats({
           email: asString(rec.email) || "-",
           timestamp: asString(rec.timestamp ?? rec.at) || "-",
           outcome: asString(rec.outcome ?? rec.status) || "entered",
-          revenue: asNumber(rec.revenue),
+          revenue: asNullableNumber(rec.revenue),
           path: asString(rec.path) || "-",
         };
       })

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   AppIconCluster,
@@ -8,13 +8,10 @@ import {
 } from "./icon-cluster";
 
 describe("ChainIconCluster", () => {
-  it("renders our Cloudinary logo first for a chain (alt = label)", () => {
+  it("renders the logo bundled with the app first (alt = label)", () => {
     render(<ChainIconCluster chains={["eth-mainnet"]} />);
     const img = screen.getByAltText("Ethereum");
-    expect(img).toHaveAttribute(
-      "src",
-      "https://res.cloudinary.com/dwnkqkx8q/image/upload/onchain/chains/ethereum.svg"
-    );
+    expect(img).toHaveAttribute("src", "/onchain/chains/ethereum.webp");
   });
 
   it("collapses chains that resolve to the same label", () => {
@@ -32,17 +29,50 @@ describe("ChainIconCluster", () => {
     );
   });
 
-  it("cascades Cloudinary → DefiLlama → ticker chip as sources fail", () => {
+  it("cascades bundled → DefiLlama → Cloudinary → ticker chip as sources fail", () => {
     render(<ChainIconCluster chains={["eth-mainnet"]} />);
-    const img = screen.getByAltText("Ethereum");
-    expect(img).toHaveAttribute("src", expect.stringContaining("cloudinary"));
-    fireEvent.error(img); // Cloudinary miss → DefiLlama
-    expect(screen.getByAltText("Ethereum")).toHaveAttribute(
+    const logo = () => screen.getByAltText("Ethereum");
+    expect(logo()).toHaveAttribute("src", "/onchain/chains/ethereum.webp");
+    fireEvent.error(logo());
+    expect(logo()).toHaveAttribute("src", expect.stringContaining("llamao.fi"));
+    fireEvent.error(logo());
+    expect(logo()).toHaveAttribute(
       "src",
-      expect.stringContaining("llamao.fi")
+      expect.stringContaining("cloudinary")
     );
-    fireEvent.error(screen.getByAltText("Ethereum")); // DefiLlama miss → ticker
+    fireEvent.error(logo());
     expect(screen.getByText("ETH")).toBeInTheDocument();
+  });
+
+  describe("an image that finished before React attached onError", () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    const finished = (decode: () => Promise<void>) => {
+      vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(
+        true
+      );
+      Object.defineProperty(HTMLImageElement.prototype, "decode", {
+        configurable: true,
+        value: vi.fn(decode),
+      });
+    };
+
+    it("moves on to the next source when it had failed", async () => {
+      finished(() => Promise.reject(new Error("broken")));
+      render(<ChainIconCluster chains={["celo-mainnet"]} />);
+      // Every source fails, so the cascade runs out to the ticker.
+      expect(await screen.findByText("CEL")).toBeInTheDocument();
+    });
+
+    it("keeps it when it had loaded", async () => {
+      finished(() => Promise.resolve());
+      render(<ChainIconCluster chains={["eth-mainnet"]} />);
+      await Promise.resolve();
+      expect(screen.getByAltText("Ethereum")).toHaveAttribute(
+        "src",
+        "/onchain/chains/ethereum.webp"
+      );
+    });
   });
 
   it("shows a +N overflow chip past the max", () => {
@@ -153,12 +183,9 @@ describe("TokenIconCluster", () => {
         ]}
       />
     );
-    // No token logo, so the first source is its chain's Cloudinary icon.
+    // No token logo, so the first source is its chain's bundled icon.
     const img = screen.getByAltText("WETH");
-    expect(img).toHaveAttribute(
-      "src",
-      expect.stringContaining("onchain/chains/ethereum.svg")
-    );
+    expect(img).toHaveAttribute("src", "/onchain/chains/ethereum.webp");
   });
 
   it("falls back to the ticker chip only when there's no logo and no chain", () => {

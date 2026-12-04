@@ -11,6 +11,7 @@ import type { ReactElement } from "react";
 import { formatDateTime } from "@/lib/date";
 
 import { PROTOCOL_REGISTRY } from "../protocols.generated";
+import { chainLogoUrls } from "./chain-logos";
 
 export type NormalizedTag = string;
 export type SocialHandles = {
@@ -462,12 +463,12 @@ const CHAIN_VISUALS: Record<string, { abbr: string; color: string }> = {
   evm: { abbr: "ETH", color: "#627EEA" },
   // ADI is a first-class chain here (adi-mainnet / adi-testnet). Without an entry
   // it fell through to a hashed hue and, worse, an ADI wallet enriched as
-  // eth-mainnet borrowed the ETH chip entirely. The real logo layers on
-  // automatically once onchain/chains/adi.svg is uploaded to Cloudinary.
+  // eth-mainnet borrowed the ETH chip entirely. Its logo ships with the app
+  // (see ./chain-logos).
   adi: { abbr: "ADI", color: "#FF7A18" },
   // Sovren (sovr-1), a Cosmos chain. Full slug as the key — the `-1` is not a
   // network suffix so it is not stripped. Brand indigo is the fallback chip
-  // color behind the local logo (LOCAL_CHAIN_LOGO["Sovren"]).
+  // color behind its bundled logo (see ./chain-logos).
   "sovr-1": { abbr: "SOVR", color: "#5B4BC4" },
   sovren: { abbr: "SOVR", color: "#5B4BC4" },
 };
@@ -478,77 +479,15 @@ function iconInitials(label: string, take = 3): string {
   return (clean.slice(0, take) || "?").toUpperCase();
 }
 
-// Chain/protocol logos come from two sources, tried in order per chip:
-//   1. Cloudinary — our own CDN (cloud `dwnkqkx8q`), one SVG per chain under
-//      `onchain/chains/<slug>.svg`. Self-hosted and comprehensive: supporting a
-//      new chain's logo is just an upload, no code change, and it's derived from
-//      the chain so it's attempted for EVERY chain.
-//   2. DefiLlama — a public CDN that already has the popular chains, a
-//      no-upload-needed backup for those until Cloudinary is populated.
-// IconChip walks the list and falls back to the inline colored ticker chip once
-// both miss, so a chain we haven't uploaded a logo for still renders.
-const CLOUDINARY = "https://res.cloudinary.com/dwnkqkx8q/image/upload";
-
-// Cloudinary filename per chain (the public_id under onchain/chains/). Most
-// labels lowercase cleanly; only the few with spaces/odd casing are overridden.
-const CHAIN_CLOUDINARY_SLUG: Record<string, string> = {
-  "BNB Chain": "bnb",
-  // The EVM family borrows the Ethereum logo (the universal EVM symbol).
-  EVM: "ethereum",
-};
-
-function chainCloudinarySlug(label: string): string {
-  return (
-    CHAIN_CLOUDINARY_SLUG[label] ??
-    label.toLowerCase().replace(/[^a-z0-9]+/g, "-")
-  );
-}
-
-// DefiLlama chain-icon slug, for the popular chains it covers.
-const CHAIN_LLAMA_SLUG: Record<string, string> = {
-  Ethereum: "ethereum",
-  EVM: "ethereum",
-  Base: "base",
-  Arbitrum: "arbitrum",
-  Optimism: "optimism",
-  Polygon: "polygon",
-  "BNB Chain": "binance",
-  Avalanche: "avalanche",
-  Solana: "solana",
-};
-
-// Chains we ship a logo SVG for locally under public/onchain/chains/. Tried
-// first so they render with ZERO external dependency (no Cloudinary, no CDN) —
-// the fallback the product wanted. ADI has no public CDN icon, so its mark lives
-// here; drop a chain's <label>.svg in that folder to give it a local logo.
-const LOCAL_CHAIN_LOGO: Record<string, string> = {
-  ADI: "/onchain/chains/adi.svg",
-  // Sovren (sovr-1) — a Cosmos chain with no public CDN icon. Its brand mark
-  // (the hexagon grid from sovrentech.io) ships locally as a PNG.
-  Sovren: "/onchain/chains/sovren.png",
-};
-
-/**
- * Ordered logo sources for a chain by its resolved label: a locally-bundled SVG
- * first (zero external dependency), then our Cloudinary SVG, then DefiLlama for
- * the popular ones. Exported so the Tokens column can fall a logo-less token back
- * to its chain icon.
- */
-export function chainLogoUrls(label: string): string[] {
-  const urls: string[] = [];
-  const local = LOCAL_CHAIN_LOGO[label];
-  if (local) urls.push(local);
-  urls.push(`${CLOUDINARY}/onchain/chains/${chainCloudinarySlug(label)}.svg`);
-  const llama = CHAIN_LLAMA_SLUG[label];
-  if (llama) urls.push(`https://icons.llamao.fi/icons/chains/rsz_${llama}`);
-  return urls;
-}
+// Chain logo sources (bundled, then DefiLlama, then Cloudinary) live in
+// ./chain-logos; re-exported so existing imports keep working.
+export { chainLogoUrls } from "./chain-logos";
 
 /**
  * Resolve a raw chain value (slug/name/ticker) to its {@link IconVisual}.
  * Returns null only for a blank/non-string input; every present chain gets a
  * chip — curated brand color when known, a deterministic hue otherwise, with
- * real logos layered on (Cloudinary, then DefiLlama).
+ * real logos layered on (see ./chain-logos).
  */
 export function chainVisual(input: unknown): IconVisual | null {
   const label = resolveChainLabel(input);

@@ -18,7 +18,7 @@ const OPENS_EXPLANATION =
 
 function OpenedCell({ row }: { row: MessageRow }) {
   const c = row.counts;
-  if (!c) return <>-</>;
+  if (!c?.engagementAvailable) return <>-</>;
   if (c.opensEstimate) {
     return (
       <span className="flex flex-col items-end">
@@ -125,7 +125,9 @@ export function MessagesInFlow({
                     {m.counts ? m.counts.sent.toLocaleString() : "-"}
                   </td>
                   <td className="px-6 py-4 text-right tabular-nums text-foreground">
-                    {m.counts ? clicksOf(m.counts).toLocaleString() : "-"}
+                    {m.counts?.engagementAvailable
+                      ? clicksOf(m.counts).toLocaleString()
+                      : "-"}
                   </td>
                   {showGoal ? (
                     <td className="px-6 py-4 text-right tabular-nums text-foreground">
@@ -155,7 +157,7 @@ export function MessagesInFlow({
       <div className="border-t border-border/50 px-6 py-3 text-xs leading-relaxed text-muted-foreground">
         Each message is measured against the wallets that reached it.
         {hasCounts
-          ? " Opens and clicks are counted once per recipient; in-app read receipts aren't tracked yet."
+          ? " Opens, in-app views and clicks are counted once per recipient. A step shows - where its engagement is not tracked."
           : " Per-message delivery counts appear here once a message has sent."}
         {showGoal
           ? " A goal conversion is credited to the last message a contact got before reaching the goal, so it shows which message came last, not which one caused it. Use an A/B split to test that."

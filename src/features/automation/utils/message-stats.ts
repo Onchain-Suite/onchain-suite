@@ -40,6 +40,11 @@ export interface MessageCounts {
   opensNote: string | null;
   /** `opens.humanEstimateLow`-`humanEstimateHigh`, when served. */
   opensEstimate: OpensEstimate | null;
+  /**
+   * False when the backend does not track delivered / opened / clicked for
+   * this step, so its zeroes mean "unknown" and the table shows "-".
+   */
+  engagementAvailable: boolean;
 }
 
 export interface MessageRow {
@@ -61,6 +66,63 @@ const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 const s = (v: unknown) => (typeof v === "string" ? v : "");
 const nOrNull = (v: unknown) =>
   typeof v === "number" && Number.isFinite(v) ? v : null;
+
+/**
+ * `GET /automations/:id/stats/messages` in any of the shapes it has had: a bare
+ * array (engagement always tracked), `{ messages }` (an older backend that
+ * tracked email only), or `{ messages, engagementAvailable }`.
+ */
+export const readMessageStatsPayload = (
+  payload: unknown
+): {
+  messages: Record<string, unknown>[];
+  /** The response-level flag; null when the backend did not send one. */
+  engagementAvailable: boolean | null;
+} => {
+  if (Array.isArray(payload)) {
+    return {
+      messages: payload.filter(isJsonObject),
+      engagementAvailable: true,
+    };
+  }
+  if (!isJsonObject(payload))
+    return { messages: [], engagementAvailable: null };
+  return {
+    messages: Array.isArray(payload.messages)
+      ? payload.messages.filter(isJsonObject)
+      : [],
+    engagementAvailable:
+      typeof payload.engagementAvailable === "boolean"
+        ? payload.engagementAvailable
+        : null,
+  };
+};
+
+/**
+ * Whether a step's engagement numbers mean anything. A per-message flag wins,
+ * then the response-level one; a null engagement field reads as unknown. With
+ * no flag at all (older backend, email-only tracking) in-app zeroes are
+ * unknown, not "nobody engaged".
+ */
+const readEngagementAvailable = (
+  m: Record<string, unknown>,
+  channel: MessageRow["channel"],
+  responseFlag: boolean | null
+): boolean => {
+  if (typeof m.engagementAvailable === "boolean") return m.engagementAvailable;
+  if (m.delivered === null || m.opened === null || m.clicked === null) {
+    return false;
+  }
+  if (responseFlag !== null) return responseFlag;
+  return channel !== "In-app push";
+};
+
+const channelOf = (type: string | undefined): MessageRow["channel"] =>
+  type === "send_email" || type === "email"
+    ? "Email"
+    : type === "dispatch_campaign"
+      ? "Campaign"
+      : "In-app push";
 
 /**
  * The backend's opens note, minus any sentence written for API readers
@@ -87,25 +149,29 @@ export function buildMessageRows(
   nodes: readonly MessageNodeLike[],
   payload: unknown
 ): MessageRow[] {
+  const channelById = new Map(nodes.map((node) => [node.id, node.type]));
   const counts = new Map<string, MessageCounts>();
-  const raw = isJsonObject(payload) ? payload.messages : undefined;
-  if (Array.isArray(raw)) {
-    for (const m of raw) {
-      if (!isJsonObject(m)) continue;
-      const nodeId = s(m.nodeId);
-      if (!nodeId) continue;
-      counts.set(nodeId, {
-        sent: n(m.sent),
-        delivered: n(m.delivered),
-        opened: n(m.opened),
-        clicked: n(m.clicked),
-        clicks: nOrNull(m.clicks),
-        goalConversions: nOrNull(m.goalConversions),
-        opensUnreliable: m.opensReliable === false,
-        opensNote: readableOpensNote(m.opensNote),
-        opensEstimate: readOpensEstimate(m.opens),
-      });
-    }
+  const { messages, engagementAvailable } = readMessageStatsPayload(payload);
+  for (const m of messages) {
+    const nodeId = s(m.nodeId);
+    if (!nodeId) continue;
+    counts.set(nodeId, {
+      sent: n(m.sent),
+      delivered: n(m.delivered),
+      // In-app steps report `viewed`; it is the same count as `opened`.
+      opened: n(m.opened ?? m.viewed),
+      clicked: n(m.clicked),
+      clicks: nOrNull(m.clicks),
+      goalConversions: nOrNull(m.goalConversions),
+      opensUnreliable: m.opensReliable === false,
+      opensNote: readableOpensNote(m.opensNote),
+      opensEstimate: readOpensEstimate(m.opens),
+      engagementAvailable: readEngagementAvailable(
+        m,
+        channelOf(channelById.get(nodeId)),
+        engagementAvailable
+      ),
+    });
   }
   return nodes
     .filter(
@@ -113,12 +179,7 @@ export function buildMessageRows(
     )
     .map((node) => {
       const data = isJsonObject(node.data) ? node.data : {};
-      const channel: MessageRow["channel"] =
-        node.type === "send_email" || node.type === "email"
-          ? "Email"
-          : node.type === "dispatch_campaign"
-            ? "Campaign"
-            : "In-app push";
+      const channel = channelOf(node.type);
       const title =
         s(data.subject) || s(data.title) || s(data.label) || channel;
       return {

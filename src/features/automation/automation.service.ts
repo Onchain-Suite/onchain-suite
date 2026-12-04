@@ -1002,23 +1002,38 @@ export const automationService = {
     );
   },
 
-  /** Per-message delivery counts (sent/delivered/opened/clicked) keyed by node. */
+  /**
+   * Per-message delivery counts keyed by node. Read it through
+   * `readMessageStatsPayload`: older backends send a bare array or
+   * `{ messages }` without the `engagementAvailable` flag.
+   */
   getMessageStats(
     automationId: string,
     orgId?: string,
     options?: { signal?: AbortSignal }
   ) {
-    return request<{
-      messages: {
-        nodeId: string;
-        sent: number;
-        delivered: number;
-        opened: number;
-        clicked: number;
-        bounced: number;
-        failed: number;
-      }[];
-    }>(
+    type MessageNodeStats = {
+      nodeId: string;
+      /** "email" | "inapp" | ... (newer backends). */
+      channel?: string;
+      sent: number;
+      delivered: number;
+      opened: number;
+      /** In-app only; equals `opened`. */
+      viewed?: number;
+      clicked: number;
+      bounced: number;
+      failed: number;
+      engagementAvailable?: boolean;
+    };
+    return request<
+      | MessageNodeStats[]
+      | {
+          messages: MessageNodeStats[];
+          /** False when delivered / opened / clicked are not tracked. */
+          engagementAvailable?: boolean;
+        }
+    >(
       {
         method: "GET",
         url: `/automations/${automationId}/stats/messages`,

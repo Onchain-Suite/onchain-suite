@@ -7,6 +7,7 @@ import { PerformanceChart } from "./performance-chart";
 import { RecentEntries } from "./recent-entries";
 import { SplitReports } from "./split-reports";
 import { StatsOverviewCards } from "./stats-overview-cards";
+import { EmailKindsPanel } from "@/features/automation/components/email-kinds-panel";
 import { useAutomationStats } from "@/features/automation/hooks/use-automation-stats";
 
 /** The builder's Stats tab: overview, trend, recent entries and messages. */
@@ -45,6 +46,13 @@ export function AutomationStatsTab({
           hasGoal={hasGoal}
           goalLabel={goalLabel}
           lastTriggered={lastTriggered}
+        />
+
+        {/* Contacts, not entries: someone who entered three times counts
+            once here, so this total can sit below Entries. */}
+        <EmailKindsPanel
+          kinds={statsOverview.emailKinds}
+          scope="Distinct contacts ever enrolled, each counted once (can be fewer than Entries)"
         />
 
         {/* Charts Row */}

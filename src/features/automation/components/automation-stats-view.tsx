@@ -30,6 +30,8 @@ import {
   EngagementByAutomationChart,
 } from "./automation-report-charts";
 import { AutomationStatsSkeleton } from "./automation-stats-skeleton";
+import { EmailKindsPanel } from "./email-kinds-panel";
+import { domainSummaryExclusions } from "@/features/automation/utils/email-kinds";
 import { useOrgSwitcherContextOptional } from "@/features/common/layout/components/org-switcher-context";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
@@ -341,6 +343,13 @@ export function AutomationStatsView(): ReactElement {
 
       <StatStrip tiles={tiles} />
 
+      {/* Contacts, not enrolments: someone in three flows counts once, so
+          this is not the sum of each automation's own figure. */}
+      <EmailKindsPanel
+        kinds={totals.emailKinds}
+        scope="Distinct contacts enrolled in any automation in the last 30 days, each counted once"
+      />
+
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {trendQuery.data ? (
           <AutomationTrendChart series={trendQuery.data} />
@@ -444,7 +453,10 @@ export function AutomationStatsView(): ReactElement {
             />
             <span>
               A valid company domain is any email domain that is not a consumer
-              provider (Gmail, Yahoo, Outlook, iCloud, Proton and similar).
+              provider (Gmail, Yahoo, Outlook, iCloud, Proton and similar) or a
+              disposable inbox service; disposable addresses count with the
+              consumer providers. Email types are classified by the server.{" "}
+              {domainSummaryExclusions(domains)}
             </span>
           </p>
           {report.automationsTruncated ? (

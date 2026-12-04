@@ -1,77 +1,27 @@
 "use client";
 
 import {
-  CheckIcon,
-  ClipboardDocumentIcon,
-  MegaphoneIcon,
   PlusIcon,
   ShieldCheckIcon,
   SparklesIcon,
   UserGroupIcon,
-  XMarkIcon,
 } from "@heroicons/react/24/outline";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { formatRelativeTime } from "@/lib/date";
-
 import { intelligenceService } from "../../intelligence.service";
 import {
   buildConditions,
   extractSegments,
-  FIELDS,
   newRule,
   operatorsForField,
   type Rule,
-  truncateMiddle,
 } from "../../utils/segment-builder";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/components/ui/select";
-import { formatCount } from "@/shared/utils/number-format";
-
-// Themed dropdown built on the Radix Select primitive so the menu matches the
-// app's dark surfaces (a native <select> renders the OS menu, which looks
-// out of place). Keyboard + a11y come from Radix.
-function RuleSelect({
-  value,
-  onChange,
-  options,
-  className,
-  ariaLabel,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  options: { value: string; label: string }[];
-  className?: string;
-  ariaLabel: string;
-}) {
-  return (
-    <div className={className}>
-      <Select value={value} onValueChange={onChange}>
-        <SelectTrigger
-          aria-label={ariaLabel}
-          className="h-9 w-full rounded-lg border-border bg-background"
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((o) => (
-            <SelectItem key={o.value} value={o.value}>
-              {o.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
-  );
-}
+import { SavedSegmentsList } from "./saved-segments-list";
+import { SegmentPreviewCard } from "./segment-preview-card";
+import { SegmentRuleRow } from "./segment-rule-row";
 
 export function SegmentsView() {
   const router = useRouter();
@@ -250,17 +200,6 @@ export function SegmentsView() {
   });
   const previewCount = previewQuery.data?.matchCount ?? null;
   const sampleWallets = previewQuery.data?.sampleWallets ?? [];
-  const [copiedWallet, setCopiedWallet] = useState<string | null>(null);
-  const copyWallet = async (address: string) => {
-    try {
-      await navigator.clipboard.writeText(address);
-      setCopiedWallet(address);
-      window.setTimeout(() => setCopiedWallet(null), 1500);
-    } catch {
-      /* clipboard unavailable - no-op */
-    }
-  };
-
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
       {/* Builder */}
@@ -343,42 +282,14 @@ export function SegmentsView() {
 
         <div className="mt-4 space-y-2">
           {rules.map((rule, index) => (
-            <div
+            <SegmentRuleRow
               key={rule.id}
-              className="flex flex-wrap items-center gap-2 rounded-xl border border-border/60 bg-background/40 p-2"
-            >
-              <span className="w-10 shrink-0 pl-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                {index === 0 ? "Where" : match}
-              </span>
-              <RuleSelect
-                ariaLabel="Rule field"
-                value={rule.field}
-                onChange={(v) => changeField(rule.id, v)}
-                options={FIELDS}
-                className="min-w-36 flex-1"
-              />
-              <RuleSelect
-                ariaLabel="Rule operator"
-                value={rule.operator}
-                onChange={(v) => updateRule(rule.id, "operator", v)}
-                options={operatorsForField(rule.field)}
-                className="w-40"
-              />
-              <input
-                value={rule.value}
-                onChange={(e) => updateRule(rule.id, "value", e.target.value)}
-                placeholder="Value"
-                className="h-9 min-w-24 flex-1 rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-              />
-              <button
-                type="button"
-                onClick={() => removeRule(rule.id)}
-                aria-label="Remove rule"
-                className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
-                <XMarkIcon aria-hidden="true" className="h-4 w-4" />
-              </button>
-            </div>
+              rule={rule}
+              prefix={index === 0 ? "Where" : match}
+              onFieldChange={(v) => changeField(rule.id, v)}
+              onChange={(key, v) => updateRule(rule.id, key, v)}
+              onRemove={() => removeRule(rule.id)}
+            />
           ))}
           <button
             type="button"
@@ -423,133 +334,19 @@ export function SegmentsView() {
 
       {/* Right column: live preview + saved segments */}
       <div className="space-y-6">
-        <div className="rounded-2xl border border-border/60 bg-card/60 p-6">
-          <h3 className="text-base font-semibold text-foreground">
-            Live preview
-          </h3>
-          <div className="mt-4 text-3xl font-semibold tracking-tight text-foreground">
-            {previewCount !== null
-              ? formatCount(previewCount)
-              : previewQuery.isFetching
-                ? "…"
-                : "-"}
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {previewCount !== null ? (
-              "matching wallets · updates as you edit"
-            ) : (
-              <>
-                Matching wallets are computed when you save. Refine your rules
-                {rules.length > 0
-                  ? ` (${rules.length} rule${rules.length === 1 ? "" : "s"}, match ${match === "AND" ? "all" : "any"})`
-                  : ""}
-                , then save to resolve the exact set.
-              </>
-            )}
-          </p>
-
-          {previewCount !== null && sampleWallets.length > 0 ? (
-            <ul className="mt-4 space-y-2">
-              {sampleWallets.map((w) => (
-                <li key={w.address} className="flex items-center gap-2 text-sm">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-semibold uppercase text-primary">
-                    {(w.ens ?? w.address).slice(0, 2)}
-                  </span>
-                  {w.ens ? (
-                    <span className="shrink-0 truncate font-medium text-foreground">
-                      {w.ens}
-                    </span>
-                  ) : null}
-                  <span className="truncate font-mono text-xs text-muted-foreground">
-                    {truncateMiddle(w.address)}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => copyWallet(w.address)}
-                    aria-label="Copy wallet address"
-                    className="ml-auto shrink-0 text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    {copiedWallet === w.address ? (
-                      <CheckIcon
-                        className="h-3.5 w-3.5 text-emerald-500"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <ClipboardDocumentIcon
-                        className="h-3.5 w-3.5"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => campaignFromSegmentMutation.mutate()}
-            disabled={campaignFromSegmentMutation.isPending}
-            className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 disabled:opacity-50"
-          >
-            <MegaphoneIcon aria-hidden="true" className="h-4 w-4" />
-            {campaignFromSegmentMutation.isPending
-              ? "Creating…"
-              : "Create campaign from segment"}
-          </button>
-        </div>
-
-        <div>
-          <div className="px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            Saved segments
-          </div>
-          <div className="mt-3 space-y-2">
-            {segmentsQuery.isLoading ? (
-              <div className="rounded-xl border border-border/60 bg-card/60 px-4 py-6 text-center text-sm text-muted-foreground">
-                Loading…
-              </div>
-            ) : savedSegments.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border/70 bg-card/40 px-4 py-8 text-center text-sm text-muted-foreground">
-                No saved segments yet.
-              </div>
-            ) : (
-              savedSegments.map((segment) => (
-                <button
-                  key={segment.id}
-                  type="button"
-                  onClick={() =>
-                    router.push(`/intelligence/segments/detail/${segment.id}`)
-                  }
-                  className="flex w-full items-center gap-3 rounded-xl border border-border/60 bg-card/60 px-4 py-3 text-left transition-colors hover:border-border hover:bg-muted/40"
-                >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                    <UserGroupIcon aria-hidden="true" className="h-4 w-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-foreground">
-                      {segment.name}
-                    </span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {segment.description ?? "Rule-based segment"}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-right">
-                    <span className="block text-sm font-semibold tabular-nums text-foreground">
-                      {segment.size === null || segment.size === undefined
-                        ? "-"
-                        : formatCount(segment.size)}
-                    </span>
-                    {segment.updatedAt ? (
-                      <span className="block text-[11px] text-muted-foreground">
-                        synced{" "}
-                        {formatRelativeTime(segment.updatedAt) ?? "recently"}
-                      </span>
-                    ) : null}
-                  </span>
-                </button>
-              ))
-            )}
-          </div>
-        </div>
+        <SegmentPreviewCard
+          previewCount={previewCount}
+          isFetching={previewQuery.isFetching}
+          sampleWallets={sampleWallets}
+          ruleCount={rules.length}
+          match={match}
+          onCreateCampaign={() => campaignFromSegmentMutation.mutate()}
+          creatingCampaign={campaignFromSegmentMutation.isPending}
+        />
+        <SavedSegmentsList
+          segments={savedSegments}
+          isLoading={segmentsQuery.isLoading}
+        />
       </div>
     </div>
   );

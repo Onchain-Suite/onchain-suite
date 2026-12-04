@@ -16,7 +16,7 @@ import {
   formatUsd,
   isAddressLike,
   isSyntheticWalletEmail,
-  lifetimeUsd,
+  portfolioUsd,
   readChannels,
 } from "../utils";
 
@@ -30,7 +30,7 @@ export interface DetailMember {
   emailReachable: boolean;
   pushReachable: boolean;
   /** Real on-chain lifetime USD when the API returned it, else null. */
-  lifetimeUsd: number | null;
+  portfolioUsd: number | null;
 }
 
 export function toDetailMemberFromProfile(p: AudienceProfile): DetailMember {
@@ -54,7 +54,7 @@ export function toDetailMemberFromProfile(p: AudienceProfile): DetailMember {
       ? Boolean(channels.email)
       : Boolean(email) || (verified && Boolean(walletFull)),
     pushReachable: channels ? Boolean(channels.inapp) : Boolean(walletFull),
-    lifetimeUsd: lifetimeUsd(p),
+    portfolioUsd: portfolioUsd(p),
   };
 }
 
@@ -76,7 +76,7 @@ export function toDetailMemberFromSegment(
     walletShort,
     emailReachable: Boolean(m.emailReachable) || Boolean(email),
     pushReachable: Boolean(m.pushReachable),
-    lifetimeUsd: lifetimeUsd(m),
+    portfolioUsd: portfolioUsd(m),
   };
 }
 
@@ -99,7 +99,7 @@ export function MemberTable({
             <th className="px-5 py-3 font-medium">Contact</th>
             <th className="px-4 py-3 font-medium">Email</th>
             <th className="px-4 py-3 font-medium">Reachable via</th>
-            <th className="px-4 py-3 text-right font-medium">Lifetime</th>
+            <th className="px-4 py-3 text-right font-medium">Portfolio</th>
             {onRemove ? (
               <th className="px-4 py-3 text-right font-medium">
                 <span className="sr-only">Actions</span>
@@ -170,8 +170,8 @@ export function MemberTable({
                 </div>
               </td>
               <td className="px-4 py-4 text-right tabular-nums text-foreground">
-                {typeof m.lifetimeUsd === "number"
-                  ? formatUsd(m.lifetimeUsd)
+                {typeof m.portfolioUsd === "number"
+                  ? formatUsd(m.portfolioUsd)
                   : "-"}
               </td>
               {onRemove ? (

@@ -19,7 +19,7 @@ const row = (over: Partial<ContactRow>): ContactRow =>
     socials: {},
     stage: "engaged",
     fields: {},
-    lifetimeUsd: 1200,
+    portfolioUsd: 1200,
     health: 72,
     lastActive: "2h ago",
     ...over,
@@ -32,7 +32,7 @@ const ROWS = [
     displayName: "0x71C7…976F",
     hasNamedIdentity: false,
     walletShort: "0x71C7…976F",
-    lifetimeUsd: undefined,
+    portfolioUsd: undefined,
     health: undefined,
     lastActive: undefined,
   }),
@@ -151,13 +151,15 @@ describe("ContactsTable (ReUI data grid)", () => {
 
   it("leaves sorting to the page, and says which way it is sorted", () => {
     const { props, rerender } = setup();
-    const sort = screen.getByRole("button", { name: "Sort by lifetime value" });
+    const sort = screen.getByRole("button", {
+      name: "Sort by portfolio value",
+    });
     fireEvent.click(sort);
     expect(props.onCycleSort).toHaveBeenCalledTimes(1);
     rerender(<ContactsTable {...props} sortDir="desc" />);
     expect(
       screen.getByRole("button", {
-        name: "Sorted by lifetime value, highest first. Sort lowest first",
+        name: "Sorted by portfolio value, highest first. Sort lowest first",
       })
     ).toBeInTheDocument();
   });
@@ -176,8 +178,28 @@ describe("ContactsTable (ReUI data grid)", () => {
     const { bodyRows, headers } = setup();
     const cells = bodyRows()[1].querySelectorAll("td");
     const at = (title: string) => headers().indexOf(title);
-    expect(cells[at("Value")]).toHaveTextContent("-");
+    expect(cells[at("Portfolio")]).toHaveTextContent("-");
     expect(cells[at("Last seen")]).toHaveTextContent("-");
+  });
+
+  it("marks a partial portfolio value and says what it is as of", () => {
+    const { bodyRows, headers } = setup({
+      rows: [
+        row({
+          onchainAsOf: "2026-11-03T10:00:00.000Z",
+          onchainPartial: true,
+        }),
+      ],
+    });
+    const cell =
+      bodyRows()[0].querySelectorAll("td")[headers().indexOf("Portfolio")];
+    expect(cell).toHaveTextContent("$1,200*");
+    expect(cell.querySelector("[title]")?.getAttribute("title")).toContain(
+      "as of 3 Nov 2026"
+    );
+    expect(cell.querySelector("[title]")?.getAttribute("title")).toContain(
+      "partial"
+    );
   });
 
   it("adds a column per contact field shown in the table", () => {
@@ -217,9 +239,9 @@ describe("ContactsTable (ReUI data grid)", () => {
       })
     );
     const { headers, findByText } = setup({ selectedIds: [] });
-    await findByText("Value");
+    await findByText("Portfolio");
     const order = headers().filter(Boolean);
-    expect(order.indexOf("Value")).toBeLessThan(order.indexOf("Contact"));
+    expect(order.indexOf("Portfolio")).toBeLessThan(order.indexOf("Contact"));
     expect(order).not.toContain("Tags");
   });
 

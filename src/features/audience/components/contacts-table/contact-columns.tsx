@@ -60,9 +60,9 @@ function EndTitle({ column }: { column: HeaderColumn }) {
 }
 
 const SORT_LABEL = {
-  desc: "Sorted by lifetime value, highest first. Sort lowest first",
-  asc: "Sorted by lifetime value, lowest first. Clear sort",
-  none: "Sort by lifetime value",
+  desc: "Sorted by portfolio value, highest first. Sort lowest first",
+  asc: "Sorted by portfolio value, lowest first. Clear sort",
+  none: "Sort by portfolio value",
 } as const;
 
 /**
@@ -82,13 +82,13 @@ function ValueHeader({
         type="button"
         onClick={onCycleSort}
         aria-label={SORT_LABEL[sortDir ?? "none"]}
-        title="On-chain lifetime value: the wallet's total portfolio value in USD at its last enrichment. A dash means it has not been enriched yet."
+        title="Portfolio value: what the wallet holds in USD at its last enrichment. Not estimated lifetime value. * means partial: a chain's data was older than 90 days. A dash means it has not been enriched yet."
         className={cn(
           "inline-flex h-6 items-center gap-1.5 rounded-lg px-2 text-[0.8125rem] font-normal text-secondary-foreground/80 transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
           sortDir && "text-foreground"
         )}
       >
-        Value
+        Portfolio
         <Icon
           icon={
             sortDir === "desc"
@@ -175,7 +175,7 @@ export function buildContactColumns({
       header: () => <ValueHeader sortDir={sortDir} onCycleSort={onCycleSort} />,
       cell: ({ row }) => <ValueCell row={row.original} />,
       size: 120,
-      meta: { headerTitle: "Value", cellClassName: END_CELL },
+      meta: { headerTitle: "Portfolio", cellClassName: END_CELL },
     },
     {
       id: "tags",

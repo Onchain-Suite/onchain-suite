@@ -5,7 +5,7 @@ import { memo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 
-import { formatUsd } from "../../utils";
+import { formatAsOf, formatUsd } from "../../utils";
 import type { ContactRow } from "../../utils/contact-row";
 import { ChannelDots } from "./channel-dots";
 
@@ -60,14 +60,32 @@ export const HealthCell = memo(function HealthCell({
   );
 });
 
-/** On-chain lifetime value, end-aligned under its title. */
+/**
+ * On-chain portfolio value, end-aligned under its title. Marked when the
+ * figure is partial (a chain's data was older than the window and left out),
+ * with when it is as of in the tooltip.
+ */
 export const ValueCell = memo(function ValueCell({ row }: { row: ContactRow }) {
-  return typeof row.lifetimeUsd === "number" ? (
-    <span className="font-medium text-foreground tabular-nums">
-      {formatUsd(row.lifetimeUsd)}
+  if (typeof row.portfolioUsd !== "number") return DASH;
+  const asOf = formatAsOf(row.onchainAsOf);
+  const title = [
+    "Portfolio value",
+    asOf,
+    row.onchainPartial
+      ? "partial: some chains have data older than 90 days"
+      : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  return (
+    <span className="font-medium text-foreground tabular-nums" title={title}>
+      {formatUsd(row.portfolioUsd)}
+      {row.onchainPartial ? (
+        <span className="ms-0.5 text-muted-foreground" aria-label="partial">
+          *
+        </span>
+      ) : null}
     </span>
-  ) : (
-    DASH
   );
 });
 

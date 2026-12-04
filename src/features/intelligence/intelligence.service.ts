@@ -579,6 +579,10 @@ const request = async <T>(
   config: AxiosRequestConfig,
   orgId?: string
 ): Promise<T> => extractData<T>(await requestEnvelope(config, orgId));
+export {
+  request as intelligenceRequest,
+  requestEnvelope as intelligenceRequestEnvelope,
+};
 
 const appendUniqueSearchParams = (
   params: URLSearchParams,
@@ -686,128 +690,7 @@ const createAbortError = () => {
   return new Error("The SSE stream was aborted.");
 };
 
-/** A wallet returned by the live segment-preview endpoint. */
-export interface IntelligenceSegmentPreviewWallet {
-  address: string;
-  ens?: string | null;
-}
-
-/**
- * Result of `POST /intelligence/segments/preview` - a live estimate of how many
- * wallets a draft segment matches, plus a few examples. `matchCount` is null when
- * the endpoint is unavailable so the UI can fall back to an honest "computed on
- * save" state instead of showing a fabricated number.
- */
-export interface IntelligenceSegmentPreview {
-  matchCount: number | null;
-  sampleWallets: IntelligenceSegmentPreviewWallet[];
-}
-
-const normalizeSegmentPreview = (
-  payload: unknown
-): IntelligenceSegmentPreview => {
-  const obj = isJsonObject(payload) ? payload : {};
-  const countRaw =
-    obj.matchCount ?? obj.count ?? obj.size ?? obj.matchingWallets ?? obj.total;
-  const matchCount =
-    typeof countRaw === "number" && Number.isFinite(countRaw) ? countRaw : null;
-  const listRaw =
-    obj.sampleWallets ?? obj.samples ?? obj.wallets ?? obj.preview ?? obj.items;
-  const sampleWallets: IntelligenceSegmentPreviewWallet[] = Array.isArray(
-    listRaw
-  )
-    ? listRaw
-        .map((entry): IntelligenceSegmentPreviewWallet | null => {
-          if (typeof entry === "string") return { address: entry };
-          if (!isJsonObject(entry)) return null;
-          const address = [
-            entry.address,
-            entry.wallet,
-            entry.walletAddress,
-            entry.id,
-          ].find((v) => typeof v === "string" && v.length > 0);
-          if (typeof address !== "string") return null;
-          const ens = [entry.ens, entry.name, entry.label].find(
-            (v) => typeof v === "string" && v.length > 0
-          );
-          return { address, ens: typeof ens === "string" ? ens : null };
-        })
-        .filter((w): w is IntelligenceSegmentPreviewWallet => w !== null)
-        .slice(0, 5)
-    : [];
-  return { matchCount, sampleWallets };
-};
-
 export const intelligenceService = {
-  /**
-   * Live estimate for a draft segment. Guarded: the backend endpoint may not
-   * exist yet, in which case the caller treats a rejection as "no live count".
-   */
-  async previewSegment(
-    body: {
-      match: "AND" | "OR";
-      conditions: { field: string; operator: string; value: number }[];
-    },
-    orgId?: string,
-    options?: { signal?: AbortSignal }
-  ): Promise<IntelligenceSegmentPreview> {
-    const payload = await request<unknown>(
-      {
-        method: "POST",
-        url: "/intelligence/segments/preview",
-        data: body,
-        signal: options?.signal,
-      },
-      orgId
-    );
-    return normalizeSegmentPreview(payload);
-  },
-
-  /**
-   * Natural-language -> structured segment rules. `POST /intelligence/segments/
-   * generate-rules` (EDITOR+). Returns the same `{ match, conditions }` shape the
-   * builder uses; the backend fails soft to an empty rule set (never 500), so an
-   * empty `conditions` array is a valid "couldn't parse - build by hand" result.
-   */
-  async generateSegmentRules(
-    prompt: string,
-    orgId?: string
-  ): Promise<{
-    match: "AND" | "OR";
-    conditions: { field: string; operator: string; value: string }[];
-  }> {
-    const payload = await request<unknown>(
-      {
-        method: "POST",
-        url: "/intelligence/segments/generate-rules",
-        data: { prompt },
-      },
-      orgId
-    );
-    const root = isJsonObject(payload) ? payload : {};
-    const match = root.match === "OR" ? "OR" : "AND";
-    const rawConditions = Array.isArray(root.conditions) ? root.conditions : [];
-    const conditions = rawConditions
-      .map((c) => {
-        if (!isJsonObject(c)) return null;
-        const field = typeof c.field === "string" ? c.field : "";
-        const operator = typeof c.operator === "string" ? c.operator : "";
-        if (!field || !operator) return null;
-        const value =
-          typeof c.value === "string"
-            ? c.value
-            : typeof c.value === "number"
-              ? String(c.value)
-              : "";
-        return { field, operator, value };
-      })
-      .filter(
-        (c): c is { field: string; operator: string; value: string } =>
-          c !== null
-      );
-    return { match, conditions };
-  },
-
   /**
    * Upload a chat attachment to Azure via the shared storage endpoint and return
    * its file id. The agent later resolves that id server-side (ownership-checked)

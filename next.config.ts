@@ -159,8 +159,17 @@ const nextConfig: NextConfig = {
   // Hugeicons is the icon set: 5k+ icons behind one barrel. Rewrite named
   // imports to per-icon modules so dev compiles and bundles only load the
   // icons a file actually uses.
+  //
+  // Vercel builds on a 4-core / 8 GB machine and this build sits at that
+  // ceiling: previews were SIGKILLed mid-compile by the container's OOM killer
+  // ("Creating an optimized production build" -> signal 9).
+  // webpackMemoryOptimizations trades some build time for a lower peak heap;
+  // cpus caps the parallel static-generation workers, each of which holds its
+  // own copy of the server bundle.
   experimental: {
     optimizePackageImports: ["@hugeicons/core-free-icons"],
+    webpackMemoryOptimizations: true,
+    cpus: 2,
   },
   // PayloadCMS loads `sharp` on every getPayload() call (blog reads + admin).
   // `withPayload` marks sharp as a server-external package, so Next traces the

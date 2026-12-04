@@ -76,7 +76,9 @@ const APP_CSP_REPORT_ONLY = [
   "img-src 'self' data: blob: https://res.cloudinary.com https://*.clarity.ms https://icons.llamao.fi https://logos.covalenthq.com https://*.google-analytics.com https://*.googletagmanager.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   // basket.databuddy.cc is Databuddy's event + session-replay ingest endpoint.
-  "connect-src 'self' https://*.clarity.ms https://challenges.cloudflare.com https://basket.databuddy.cc https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+  // *.ingest.de.sentry.io: Sentry error reports (the org's EU ingest host, from
+  // NEXT_PUBLIC_SENTRY_DSN; see src/instrumentation-client.ts).
+  "connect-src 'self' https://*.clarity.ms https://challenges.cloudflare.com https://basket.databuddy.cc https://*.ingest.de.sentry.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
   "frame-src 'self' https://challenges.cloudflare.com",
   "worker-src 'self' blob:",
   "manifest-src 'self'",

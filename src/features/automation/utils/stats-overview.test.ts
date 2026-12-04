@@ -183,3 +183,26 @@ describe("completionDetails", () => {
     ).toEqual(["4 reached the last step"]);
   });
 });
+
+describe("readStatsOverview emailKinds", () => {
+  it("reads the distinct-contact email kinds", () => {
+    const o = readStatsOverview({
+      entries: 230,
+      emailKinds: {
+        company: 41,
+        personal: 120,
+        disposable: 3,
+        wallet_placeholder: 57,
+        invalid: 2,
+        unknown: 1,
+        total: 224,
+      },
+    });
+    expect(o.emailKinds).toMatchObject({ company: 41, total: 224 });
+  });
+
+  it("is null when the backend could not count, or is older", () => {
+    expect(readStatsOverview({ emailKinds: null }).emailKinds).toBeNull();
+    expect(readStatsOverview({ entries: 5 }).emailKinds).toBeNull();
+  });
+});

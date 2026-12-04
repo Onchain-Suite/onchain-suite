@@ -16,6 +16,7 @@ import {
   type LoopStatus,
   relativeTime,
 } from "../utils/loop-rows";
+import { NoValue } from "@/features/automation/components/no-value";
 import { Icon } from "@/shared/components/common/hugeicon";
 
 const BADGE: Record<LoopStatus, string> = {
@@ -121,14 +122,14 @@ export function LoopsTable({
                   <LoopStatusBadge status={row.status} />
                 </td>
                 <td className={cn(TD, "text-right tabular-nums")}>
-                  {ran ? entered.toLocaleString() : "-"}
+                  {ran ? entered.toLocaleString() : <NoValue />}
                 </td>
                 <td className={cn(TD, "text-right tabular-nums")}>
                   {/* Completion (reached the end of the flow), not conversion. */}
-                  {ran ? `${row.completionRate.toFixed(1)}%` : "-"}
+                  {ran ? `${row.completionRate.toFixed(1)}%` : <NoValue />}
                 </td>
                 <td className={cn(TD, "text-right tabular-nums")}>
-                  {ran ? row.conversions.toLocaleString() : "-"}
+                  {ran ? row.conversions.toLocaleString() : <NoValue />}
                 </td>
                 <td className={cn(TD, "text-right text-(--text-secondary)")}>
                   {ran ? relativeTime(row.lastTriggered) : "Never"}

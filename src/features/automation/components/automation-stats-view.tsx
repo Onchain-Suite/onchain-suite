@@ -10,7 +10,13 @@ import {
 } from "@heroicons/react/24/outline";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { type ReactElement, useCallback, useEffect, useState } from "react";
+import {
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 
 import { Button } from "@/ui/button";
 
@@ -31,13 +37,14 @@ import {
 } from "./automation-report-charts";
 import { AutomationStatsSkeleton } from "./automation-stats-skeleton";
 import { EmailKindsPanel } from "./email-kinds-panel";
+import { NoValue } from "@/features/automation/components/no-value";
 import { domainSummaryExclusions } from "@/features/automation/utils/email-kinds";
 import { useOrgSwitcherContextOptional } from "@/features/common/layout/components/org-switcher-context";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const formatCount = (value: number) => value.toLocaleString();
-const formatPercent = (value: number | null) =>
-  value === null ? "—" : `${value.toFixed(1)}%`;
+const formatPercent = (value: number | null): ReactNode =>
+  value === null ? <NoValue /> : `${value.toFixed(1)}%`;
 
 /** Query key root - shared with the Refresh button so every query invalidates. */
 const REPORT_QUERY_ROOT = ["reports", "automation"] as const;
@@ -60,7 +67,7 @@ const STATUS_TONE: Record<string, string> = {
 function StatStrip({
   tiles,
 }: {
-  tiles: { key: string; label: string; value: string; hint: string }[];
+  tiles: { key: string; label: string; value: ReactNode; hint: string }[];
 }) {
   return (
     <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border/60 lg:grid-cols-4">
@@ -144,7 +151,7 @@ function AutomationRowCells({ row }: { row: AutomationReportRow }) {
         {formatCount(row.captured)}
       </td>
       <td className="px-4 py-4 text-right tabular-nums text-foreground">
-        {row.statsAvailable ? formatCount(row.delivered) : "—"}
+        {row.statsAvailable ? formatCount(row.delivered) : <NoValue />}
       </td>
       <td className="px-4 py-4 text-right tabular-nums text-muted-foreground">
         {formatPercent(row.openRate)}
@@ -255,7 +262,11 @@ export function AutomationStatsView(): ReactElement {
     domainSummaryQuery.isFetching ||
     trendQuery.isFetching;
 
-  const domainValue = domains ? formatCount(domains.companyDomain) : "—";
+  const domainValue = domains ? (
+    formatCount(domains.companyDomain)
+  ) : (
+    <NoValue />
+  );
 
   const domainHint = (() => {
     if (domainSummaryQuery.isError) return "contact lookup unavailable";

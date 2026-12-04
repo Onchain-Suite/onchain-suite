@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { FC } from "react";
 
+import { isToolSlug, TOOL_SLUGS, type ToolSlug } from "./tool-slugs";
 import { NsStandalone } from "@/onchain-suite-website/components/site/ns-standalone";
 import {
   ChurnCalculatorPage,
@@ -20,8 +21,8 @@ interface ToolDef {
   Component: FC;
 }
 
-/** Free-tool calculators keyed by slug (cost-per-acquisition has its own route). */
-const TOOLS: Record<string, ToolDef> = {
+/** Free-tool calculators keyed by slug: one entry per slug in tool-slugs.ts. */
+const TOOLS: Record<ToolSlug, ToolDef> = {
   "churn-calculator": {
     name: "Wallet churn cost calculator",
     description:
@@ -54,10 +55,6 @@ const TOOLS: Record<string, ToolDef> = {
   },
 };
 
-/** Slugs with a dedicated calculator — reused by the sitemap so each tool page
- * is discoverable, not just prerendered. */
-export const TOOL_SLUGS = Object.keys(TOOLS);
-
 export function generateStaticParams() {
   return TOOL_SLUGS.map((slug) => ({ slug }));
 }
@@ -68,7 +65,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const tool = TOOLS[slug];
+  const tool = isToolSlug(slug) ? TOOLS[slug] : undefined;
   if (!tool) return { title: "Free tools" };
   return pageMeta(`/tools/${slug}`, {
     title: tool.name,
@@ -82,7 +79,7 @@ export default async function Page({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const tool = TOOLS[slug];
+  const tool = isToolSlug(slug) ? TOOLS[slug] : undefined;
   if (!tool) notFound();
   const { Component } = tool;
   return (

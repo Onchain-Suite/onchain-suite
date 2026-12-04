@@ -39,14 +39,12 @@ export const readEmailKinds = (raw: unknown): EmailKindCounts | null => {
 export interface EmailKindFigure {
   key: string;
   label: string;
-  /** Formatted count, or "—" when the counts are unavailable. */
-  value: string;
+  /** Formatted count, or null when the counts are unavailable (not zero). */
+  value: string | null;
 }
 
-const UNAVAILABLE = "—";
-
 const fmt = (kinds: EmailKindCounts | null, key: keyof EmailKindCounts) =>
-  kinds ? kinds[key].toLocaleString() : UNAVAILABLE;
+  kinds ? kinds[key].toLocaleString() : null;
 
 /** The two headline figures: what the panel is for. */
 export const primaryEmailKindFigures = (

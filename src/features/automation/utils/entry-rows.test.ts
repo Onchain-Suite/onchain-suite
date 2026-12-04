@@ -9,8 +9,6 @@ import {
   windowEmailKinds,
 } from "./entry-rows";
 
-const DASH = "—";
-
 describe("readEntryFacets", () => {
   it("reads a full payload", () => {
     const facets = readEntryFacets({
@@ -40,7 +38,7 @@ describe("readEntryFacets", () => {
     for (const payload of [undefined, null, "oops", 42, []]) {
       expect(readEntryFacets(payload)).toEqual(EMPTY_FACETS);
     }
-    expect(formatFacetCount(EMPTY_FACETS.emailKinds.company)).toBe(DASH);
+    expect(formatFacetCount(EMPTY_FACETS.emailKinds.company)).toBeNull();
   });
 
   it("keeps good counts when one is malformed", () => {
@@ -49,9 +47,9 @@ describe("readEntryFacets", () => {
       events: "nope",
     });
     expect(facets.emailKinds.company).toBe(4);
-    expect(formatFacetCount(facets.emailKinds.personal)).toBe(DASH);
-    expect(formatFacetCount(facets.emailKinds.disposable)).toBe(DASH);
-    expect(formatFacetCount(facets.emailKinds.unknown)).toBe(DASH);
+    expect(formatFacetCount(facets.emailKinds.personal)).toBeNull();
+    expect(formatFacetCount(facets.emailKinds.disposable)).toBeNull();
+    expect(formatFacetCount(facets.emailKinds.unknown)).toBeNull();
     expect(facets.emailKindsComplete).toBe(false);
     expect(facets.events).toEqual([]);
   });

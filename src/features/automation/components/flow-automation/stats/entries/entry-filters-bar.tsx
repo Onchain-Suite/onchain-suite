@@ -13,6 +13,7 @@ import {
 
 import { cn } from "@/lib/utils";
 
+import { NoValue } from "@/features/automation/components/no-value";
 import {
   isoToPickedDay,
   isoToPickedLastDay,
@@ -149,7 +150,7 @@ export function EntryFiltersBar({
             >
               {EMAIL_KIND_LABELS[kind]}
               <span className="tabular-nums opacity-70">
-                {formatFacetCount(facets.emailKinds[kind])}
+                {formatFacetCount(facets.emailKinds[kind]) ?? <NoValue />}
               </span>
             </button>
           );
@@ -182,7 +183,7 @@ export function EntryFiltersBar({
                 <SelectItem key={event.name} value={event.name}>
                   {event.name}
                   <span className="ml-2 tabular-nums text-muted-foreground">
-                    {formatFacetCount(event.contacts)}
+                    {formatFacetCount(event.contacts) ?? <NoValue />}
                   </span>
                 </SelectItem>
               ))}

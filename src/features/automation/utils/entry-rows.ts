@@ -174,9 +174,12 @@ export const readEntryFacets = (payload: unknown): FacetsView => {
   };
 };
 
-/** A facet count for a chip or option: a dash when unknown, matching EmailKindsPanel. */
-export const formatFacetCount = (count: number | null): string =>
-  count === null ? "—" : count.toLocaleString();
+/**
+ * A facet count for a chip or option, or null when unknown (not zero): the
+ * caller renders NoValue, matching EmailKindsPanel.
+ */
+export const formatFacetCount = (count: number | null): string | null =>
+  count === null ? null : count.toLocaleString();
 
 const ALL_TIME_SCOPE =
   "Distinct contacts ever enrolled, each counted once (can be fewer than Entries)";

@@ -1094,6 +1094,11 @@ export const automationService = {
         clicked: number;
         bounced: number;
         failed: number;
+        /**
+         * False when delivered / opened / clicked are not tracked for this
+         * step (their zeroes mean "unknown"). Absent on older backends.
+         */
+        engagementAvailable?: boolean;
       }[];
     }>(
       {

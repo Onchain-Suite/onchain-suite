@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildMessageRows,
+  inAppEngagementMissing,
   opensNoteOf,
   readableOpensNote,
 } from "./message-stats";
@@ -100,6 +101,55 @@ describe("v2.5 per-message fields", () => {
       opensNote: null,
     });
     expect(opensNoteOf([row])).toBeNull();
+  });
+});
+
+describe("engagementAvailable", () => {
+  it("treats an older backend's in-app zeroes as unknown, email as known", () => {
+    const rows = buildMessageRows(nodes, {
+      messages: [
+        { nodeId: "e1", sent: 5, delivered: 5, opened: 1, clicked: 0 },
+        { nodeId: "p1", sent: 4, delivered: 0, opened: 0, clicked: 0 },
+      ],
+    });
+    expect(rows[0].counts?.engagementAvailable).toBe(true);
+    expect(rows[1].counts?.engagementAvailable).toBe(false);
+    expect(inAppEngagementMissing(rows)).toBe(true);
+  });
+
+  it("trusts the backend flag when it sends one", () => {
+    const rows = buildMessageRows(nodes, {
+      messages: [
+        {
+          nodeId: "p1",
+          sent: 4,
+          delivered: 4,
+          opened: 2,
+          clicked: 1,
+          engagementAvailable: true,
+        },
+        {
+          nodeId: "e1",
+          sent: 5,
+          delivered: 0,
+          opened: 0,
+          clicked: 0,
+          engagementAvailable: false,
+        },
+      ],
+    });
+    expect(rows[0].counts?.engagementAvailable).toBe(false);
+    expect(rows[1].counts?.engagementAvailable).toBe(true);
+    expect(inAppEngagementMissing(rows)).toBe(false);
+  });
+
+  it("reads null engagement as unknown", () => {
+    const [row] = buildMessageRows([nodes[1]], {
+      messages: [
+        { nodeId: "e1", sent: 2, delivered: null, opened: null, clicked: null },
+      ],
+    });
+    expect(row.counts?.engagementAvailable).toBe(false);
   });
 });
 

@@ -28,6 +28,11 @@ export interface MessageCounts {
   goalConversions: number | null;
   /** Why opens are unreliable, for the opens tooltip; null when not served. */
   opensNote: string | null;
+  /**
+   * False when the backend does not track delivered / opened / clicked for
+   * this step, so its zeroes mean "unknown" and the table shows "-".
+   */
+  engagementAvailable: boolean;
 }
 
 export interface MessageRow {
@@ -51,6 +56,30 @@ const nOrNull = (v: unknown) =>
   typeof v === "number" && Number.isFinite(v) ? v : null;
 
 /**
+ * Whether a step's engagement numbers mean anything. The backend's own
+ * `engagementAvailable` wins when it sends one. An older backend tracked
+ * engagement for email only and sent in-app steps as zeroes, so those read as
+ * unknown; a null engagement field reads as unknown on any backend.
+ */
+const readEngagementAvailable = (
+  m: Record<string, unknown>,
+  channel: MessageRow["channel"]
+): boolean => {
+  if (typeof m.engagementAvailable === "boolean") return m.engagementAvailable;
+  if (m.delivered === null || m.opened === null || m.clicked === null) {
+    return false;
+  }
+  return channel !== "In-app push";
+};
+
+const channelOf = (type: string | undefined): MessageRow["channel"] =>
+  type === "send_email" || type === "email"
+    ? "Email"
+    : type === "dispatch_campaign"
+      ? "Campaign"
+      : "In-app push";
+
+/**
  * The backend's opens note, minus any sentence written for API readers
  * (one that names a response field such as `opens.humanEstimateLow`).
  */
@@ -72,6 +101,7 @@ export function buildMessageRows(
   nodes: MessageNodeLike[],
   payload: unknown
 ): MessageRow[] {
+  const channelById = new Map(nodes.map((node) => [node.id, node.type]));
   const counts = new Map<string, MessageCounts>();
   const raw = isJsonObject(payload) ? payload.messages : undefined;
   if (Array.isArray(raw)) {
@@ -88,6 +118,10 @@ export function buildMessageRows(
         clicks: nOrNull(m.clicks),
         goalConversions: nOrNull(m.goalConversions),
         opensNote: readableOpensNote(m.opensNote),
+        engagementAvailable: readEngagementAvailable(
+          m,
+          channelOf(channelById.get(nodeId))
+        ),
       });
     }
   }
@@ -97,12 +131,7 @@ export function buildMessageRows(
     )
     .map((node) => {
       const data = isJsonObject(node.data) ? node.data : {};
-      const channel: MessageRow["channel"] =
-        node.type === "send_email" || node.type === "email"
-          ? "Email"
-          : node.type === "dispatch_campaign"
-            ? "Campaign"
-            : "In-app push";
+      const channel = channelOf(node.type);
       const title =
         s(data.subject) || s(data.title) || s(data.label) || channel;
       return {
@@ -113,6 +142,18 @@ export function buildMessageRows(
       };
     });
 }
+
+/**
+ * True when an in-app step has counts but no engagement behind them, so the
+ * table should say in-app opens and clicks are not tracked.
+ */
+export const inAppEngagementMissing = (rows: readonly MessageRow[]): boolean =>
+  rows.some(
+    (r) =>
+      r.channel === "In-app push" &&
+      r.counts !== null &&
+      !r.counts.engagementAvailable
+  );
 
 /** The opens note to show: the first one the backend sent, if any. */
 export const opensNoteOf = (rows: readonly MessageRow[]): string | null =>

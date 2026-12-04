@@ -160,6 +160,12 @@ export function useAutomationStats({
         return {
           date: asString(rec.date) || asString(rec.at) || "-",
           entries: asNumber(rec.entries),
+          // Entries that finished the flow. Null on a backend that predates
+          // it, so the chart never passes conversions off as completions.
+          completed:
+            typeof rec.completed === "number" && Number.isFinite(rec.completed)
+              ? rec.completed
+              : null,
           conversions: asNumber(rec.conversions),
           revenue: asNumber(rec.revenue),
         };
@@ -170,6 +176,7 @@ export function useAutomationStats({
         ): x is {
           date: string;
           entries: number;
+          completed: number | null;
           conversions: number;
           revenue: number;
         } => !!x

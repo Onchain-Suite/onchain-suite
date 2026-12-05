@@ -7,9 +7,9 @@ import {
   SEND_OPTIONS,
 } from "@/campaigns/constants/campaign-form";
 import { restoreDiscord } from "@/campaigns/discord/discord-content";
-import { ALL_CONTACTS_SELECTION_ID } from "@/campaigns/lib/audience";
 import { smsFormValues } from "@/campaigns/sms/sms-content";
 import { restoreTelegram } from "@/campaigns/telegram/telegram-content";
+import { ALL_CONTACTS_SELECTION_ID } from "@/campaigns/utils/audience";
 import { trackingToFormValues } from "@/campaigns/utils/tracking-payload";
 import type { CampaignFormData } from "@/campaigns/validations";
 

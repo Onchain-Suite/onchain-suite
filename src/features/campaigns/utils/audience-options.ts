@@ -2,8 +2,8 @@ import { isJsonObject } from "@/lib/utils";
 
 import { pickString, unwrapData } from "./json-pick";
 import type { audienceService, AudienceTag } from "@/audience";
-import { parseReachable, tagSelectionId } from "@/campaigns/lib/audience";
 import type { List, Segment } from "@/campaigns/types";
+import { parseReachable, tagSelectionId } from "@/campaigns/utils/audience";
 import type { IntelligenceSegment } from "@/intelligence";
 
 type AudienceSegmentRow = Awaited<

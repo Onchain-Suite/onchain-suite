@@ -453,9 +453,9 @@ Every request/response type that mirrors `docs/backend.md` belongs in
 ### 15.3 `utils/` inside a feature, `src/lib/` for the app
 
 - `<feature>/utils/` - pure, testable helpers for that feature. **Do not add
-  another `lib/` folder inside a feature**; `campaigns/lib` and
-  `campaigns/utils` currently mean the same thing, and that ambiguity is the
-  mess. Fold `lib/` into `utils/` when you next touch it.
+  another `lib/` folder inside a feature** (`campaigns/lib` was folded into
+  `utils/` on 2026-12-05). A helper that calls a service is not pure: it is a
+  `<family>.service.ts` (e.g. `campaigns/audience-sync.service.ts`).
 - `src/lib/` - app-wide infrastructure only (api client, auth, dates, env).
   Feature logic never goes here.
 - `src/shared/` - components, hooks, providers and types used by 2+ features.

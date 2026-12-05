@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
 import { audienceQueries } from "@/audience";
-import { automationService } from "@/automation/automation.service";
+import { automationBuilderQueries } from "@/automation/automation-builder.queries";
 import { BUILT_IN_CONDITION_EVENTS } from "@/automation/data/condition-events";
 import type { ConditionCatalog } from "@/automation/types/condition-catalog";
 import { toBuilderContactFields } from "@/automation/utils/builder-contact-fields";
@@ -15,13 +15,7 @@ import { toBuilderContactFields } from "@/automation/utils/builder-contact-field
  * settings panel costs no extra request.
  */
 export function useConditionCatalog(): ConditionCatalog {
-  const eventsQuery = useQuery({
-    queryKey: ["automations", "builder", "events-catalog"],
-    queryFn: () => automationService.getEventsCatalog(),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 300_000,
-  });
+  const eventsQuery = useQuery(automationBuilderQueries.eventsCatalog());
   const fieldsQuery = useQuery({
     ...audienceQueries.contactFields(),
     select: toBuilderContactFields,

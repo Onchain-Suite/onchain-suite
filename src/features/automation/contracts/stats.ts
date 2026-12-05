@@ -194,3 +194,11 @@ export interface EntryFacets {
   events: { name: string; contacts: number }[];
   window: { from: string | null; to: string | null };
 }
+
+/** Query of `GET /automations/:id/stats/time-series`. */
+export interface StatsTimeSeriesParams {
+  period?: "7days" | "30days" | "90days" | string;
+  emailKind?: string;
+  event?: string;
+  eventScope?: string;
+}

@@ -3,7 +3,9 @@ import {
   type CampaignAudienceSelection,
   campaignsService,
   type CampaignTrackingSettings,
-} from "../campaigns.service";
+} from "./campaigns.service";
+import { extractProfileIds } from "./utils/audience";
+import { audienceService } from "@/audience";
 
 /**
  * Change-detection cache for audience/tracking sync. The backend rate-limits
@@ -103,4 +105,130 @@ export async function syncAudienceSettings(
   }
 
   return { audienceChanged, trackingChanged, estimate };
+}
+
+const wait = (ms: number) =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
+
+const throwIfAborted = (signal?: AbortSignal) => {
+  if (signal?.aborted) {
+    throw new DOMException("Aborted", "AbortError");
+  }
+};
+
+const isRateLimitedError = (error: unknown) => {
+  if (!error || typeof error !== "object") return false;
+  const err = error as { cause?: unknown; message?: unknown };
+  const candidate = (err.cause ?? err) as {
+    response?: { status?: unknown };
+    status?: unknown;
+    message?: unknown;
+  };
+  const status =
+    typeof candidate.response?.status === "number"
+      ? candidate.response.status
+      : typeof candidate.status === "number"
+        ? candidate.status
+        : null;
+  if (status === 429) return true;
+  const msg =
+    typeof err.message === "string"
+      ? err.message
+      : typeof candidate.message === "string"
+        ? candidate.message
+        : "";
+  return msg.includes("429") || msg.toLowerCase().includes("rate limit");
+};
+
+interface TagPageProgress {
+  tag: string;
+  page: number;
+}
+
+interface ListTagProfileIdsParams {
+  signal?: AbortSignal;
+  onProgress?: (value: TagPageProgress) => void;
+}
+
+const listTagProfileIds = async (
+  tag: string,
+  options?: ListTagProfileIdsParams
+) => {
+  const limit = 200;
+  const ids: string[] = [];
+  let page = 1;
+
+  for (;;) {
+    let payload!: unknown;
+    let attempts = 0;
+    for (;;) {
+      throwIfAborted(options?.signal);
+      try {
+        payload = await audienceService.listProfiles(
+          { tag, page, limit },
+          undefined,
+          { signal: options?.signal }
+        );
+        break;
+      } catch (error) {
+        if (!isRateLimitedError(error) || attempts >= 3) throw error;
+        attempts += 1;
+        await wait(2000 + Math.floor(Math.random() * 3000));
+      }
+    }
+    options?.onProgress?.({ tag, page });
+    const pageIds = extractProfileIds(payload);
+    if (pageIds.length === 0) break;
+    ids.push(...pageIds);
+    if (pageIds.length < limit) break;
+    page += 1;
+  }
+
+  return ids;
+};
+
+interface ResolveTagsProgress extends TagPageProgress {
+  current: number;
+  total: number;
+}
+
+export interface ResolveTagsToProfileIdsParams {
+  signal?: AbortSignal;
+  onProgress?: (value: ResolveTagsProgress) => void;
+}
+
+/**
+ * Expand selected tag names into the tagged contacts' profile ids
+ * (GET /audience/profiles?tag=). Failures per tag resolve to an empty set
+ * rather than failing the whole save.
+ */
+export async function resolveTagsToProfileIds(
+  tagNames: string[],
+  options?: ResolveTagsToProfileIdsParams
+): Promise<string[]> {
+  if (tagNames.length === 0) return [];
+  const seen = new Set<string>();
+  for (let i = 0; i < tagNames.length; i += 1) {
+    const tag = tagNames[i] ?? "";
+    if (!tag) continue;
+    try {
+      const ids = await listTagProfileIds(tag, {
+        signal: options?.signal,
+        onProgress: ({ page }) => {
+          options?.onProgress?.({
+            current: i + 1,
+            total: tagNames.length,
+            tag,
+            page,
+          });
+        },
+      });
+      for (const id of ids) seen.add(id);
+    } catch (_e) {
+      String(_e);
+    }
+  }
+  return Array.from(seen);
 }

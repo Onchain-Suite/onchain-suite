@@ -7,18 +7,16 @@ import type { UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";
 
 import {
+  isRateLimitError,
+  resolveTagsToProfileIds,
+  syncAudienceSettings,
+} from "@/campaigns/audience-sync.service";
+import {
   AUDIENCE_RATE_LIMIT_WAIT_MS,
   TOTAL_STEPS,
 } from "@/campaigns/constants/campaign-form";
-import {
-  partitionAudienceSelection,
-  resolveTagsToProfileIds,
-} from "@/campaigns/lib/audience";
-import {
-  isRateLimitError,
-  syncAudienceSettings,
-} from "@/campaigns/lib/audience-sync";
 import type { Segment } from "@/campaigns/types";
+import { partitionAudienceSelection } from "@/campaigns/utils/audience";
 import { persistCampaignContent } from "@/campaigns/utils/persist-campaign-content";
 import { buildTrackingPayload } from "@/campaigns/utils/tracking-payload";
 import { fieldsForStep } from "@/campaigns/utils/wizard-steps";

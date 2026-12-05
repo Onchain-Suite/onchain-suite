@@ -61,6 +61,7 @@ export type {
   SplitReport,
   SplitVariantReport,
   SplitWinnerMetric,
+  StatsTimeSeriesParams,
 } from "./stats";
 export type {
   AutomationSunsetSetting,

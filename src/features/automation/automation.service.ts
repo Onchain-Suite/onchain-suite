@@ -12,7 +12,10 @@ import type {
   HealthThresholdTriggerBody,
   OnchainEventTriggerBody,
   SegmentTriggerBody,
+  StatsTimeSeriesParams,
 } from "./contracts";
+
+export type { StatsTimeSeriesParams } from "./contracts";
 import type { TemplateStep } from "./data/protocol-templates";
 import { withApiErrorFields } from "./utils/builder-issues";
 import type { AutomationPresendGraph, PresendResult } from "@/presend";
@@ -453,14 +456,6 @@ export interface ContractEventsResponse {
   presetMatch?: PresetEventMatch;
   suggestions?: ContractSuggestion[];
   discovered?: DiscoveredContract[];
-}
-
-/** Query of `GET /automations/:id/stats/time-series`. */
-export interface StatsTimeSeriesParams {
-  period?: "7days" | "30days" | "90days" | string;
-  emailKind?: string;
-  event?: string;
-  eventScope?: string;
 }
 
 /** What `GET .../contracts/interface` returns. */

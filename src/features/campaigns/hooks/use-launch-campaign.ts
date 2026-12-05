@@ -16,11 +16,11 @@ import {
   WHATSAPP_SEND_COPY,
 } from "@/campaigns/constants/campaign-form";
 import { dmChannelFor, useDmSend } from "@/campaigns/dm-send/use-dm-send";
-import { parseSenderNotVerified } from "@/campaigns/lib/launch-errors";
 import { socialSender } from "@/campaigns/social-send";
 import type { ChannelSendCopy } from "@/campaigns/types/campaign-form";
 import type { InAppReadiness } from "@/campaigns/utils/inapp-readiness";
 import { placementDeliverable } from "@/campaigns/utils/inapp-readiness";
+import { parseSenderNotVerified } from "@/campaigns/utils/launch-errors";
 import {
   channelSendOutcome,
   inAppPushSuccessMessage,

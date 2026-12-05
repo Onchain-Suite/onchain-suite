@@ -12,9 +12,9 @@ import type {
   HumanEngagement,
   SendPreflight,
 } from "./contracts";
-import { withApiErrorFields } from "./lib/launch-errors";
 import type { SmsContentResult } from "./sms/sms-content";
 import type { Campaign, CampaignSendProgress } from "./types/campaign";
+import { withApiErrorFields } from "./utils/launch-errors";
 import type { PresendResult } from "@/presend";
 
 export interface ListCampaignsParams {

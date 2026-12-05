@@ -35,8 +35,15 @@ import {
   normalizeTags,
   profileReach,
 } from "@/audience";
+import {
+  isRateLimitError,
+  resolveTagsToProfileIds,
+  seedAudienceSyncCache,
+  syncAudienceSettings,
+} from "@/campaigns/audience-sync.service";
 import { type CampaignAudienceEstimate } from "@/campaigns/campaigns.service";
 import { useChannelConnections } from "@/campaigns/hooks/use-channel-connections";
+import type { List, ReachableCounts, Segment } from "@/campaigns/types";
 import {
   ALL_CONTACTS_SELECTION_ID,
   getEstimatedRecipientsFromSelection,
@@ -44,14 +51,7 @@ import {
   partitionAudienceSelection,
   reachabilityGate,
   reachChannelCount,
-  resolveTagsToProfileIds,
-} from "@/campaigns/lib/audience";
-import {
-  isRateLimitError,
-  seedAudienceSyncCache,
-  syncAudienceSettings,
-} from "@/campaigns/lib/audience-sync";
-import type { List, ReachableCounts, Segment } from "@/campaigns/types";
+} from "@/campaigns/utils/audience";
 import { buildTrackingPayload } from "@/campaigns/utils/tracking-payload";
 import type {
   CampaignChannel,

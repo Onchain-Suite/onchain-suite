@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { automationService } from "@/automation/automation.service";
+import { automationBuilderQueries } from "@/automation/automation-builder.queries";
 
 /**
  * The org's own app-event names (`GET /events/catalog`, the last 30 days).
@@ -11,12 +11,6 @@ import { automationService } from "@/automation/automation.service";
  * backend) is an empty list: the pickers still take a typed name.
  */
 export function useAppEventNames(): string[] {
-  const query = useQuery({
-    queryKey: ["automations", "builder", "events-catalog"],
-    queryFn: () => automationService.getEventsCatalog(),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 300_000,
-  });
+  const query = useQuery(automationBuilderQueries.eventsCatalog());
   return query.data ?? [];
 }

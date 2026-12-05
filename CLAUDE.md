@@ -481,17 +481,19 @@ Every request/response type that mirrors `docs/backend.md` belongs in
 - **When you edit a file already over budget, extract the part you touched**
   rather than growing it. Leaving it larger than you found it is not acceptable
   in a file this size.
-- Current offenders, in order, so nobody has to guess:
-  `forms/components/form-builder.tsx` (~1.6k),
-  `audience/pages/index.tsx` (~1.55k),
-  `campaigns/campaigns.service.ts` (~1.5k),
-  `automation/automation.service.ts` (~1.2k),
-  `campaigns/pages/detail.tsx` (~860).
-  The split references are `intelligence/components/query/`,
-  `automation/components/flow-automation/create-automations.tsx`,
-  `campaigns/pages/form.tsx`, `audience/components/import-export.tsx` and
-  `campaigns/components/campaign-form/` (`audience-step.tsx`,
-  `template-selector.tsx`, `in-app-message-step.tsx`).
+- Current offenders, in order, so nobody has to guess (generated files and
+  vendored `reui/` excluded): `intelligence/intelligence.service.ts` (~1.7k),
+  `audience/audience.service.ts` (~1.55k), `billing/billing.service.ts`
+  (~1.4k), `audience/components/profile-detail.tsx` (~1.15k),
+  `website/components/landing/v2/shared.tsx` (~1.1k),
+  `audience/utils/index.tsx` (~1.05k), then a tail of ~20 files at 600-820
+  lines (`find src -name '*.ts*' | xargs wc -l | sort -rn`).
+  The split references: components `campaigns/components/campaign-form/`
+  (`audience-step.tsx`, `template-selector.tsx`), pages
+  `campaigns/pages/form.tsx` and `audience/pages/index.tsx`, the builder
+  `automation/components/flow-automation/create-automations.tsx`, and services
+  `campaigns/campaigns.service.ts` / `automation/automation.service.ts` (one
+  `<feature>-<family>.service.ts` per API family, composed by the entry).
 
 ### 15.6 Naming
 

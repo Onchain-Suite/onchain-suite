@@ -202,3 +202,50 @@ export interface StatsTimeSeriesParams {
   event?: string;
   eventScope?: string;
 }
+
+/**
+ * `GET /automations/:id/stats/revenue`. Revenue and average order value are
+ * null when unknown (a conversion the backend could not value), which the UI
+ * shows as "-", never $0. The other fields are absent on an older backend.
+ */
+export type AutomationRevenueStats = {
+  revenue?: number | null;
+  averageOrderValue?: number | null;
+  currency?: string;
+  orders?: number;
+  unknownValueConversions?: number;
+  [key: string]: unknown;
+};
+
+/** One day of the org-wide automation trend. `date` is a UTC `YYYY-MM-DD`. */
+export type AutomationTimeSeriesPoint = {
+  date: string;
+  entries: number;
+  delivered: number;
+  opened: number;
+  clicked: number;
+};
+
+export type AutomationTimeSeriesResponse = {
+  period: string;
+  days: number;
+  series: AutomationTimeSeriesPoint[];
+};
+
+export type AutomationTimeSeriesPeriod = "7days" | "30days" | "90days";
+
+/** Per-node delivery counts from `GET /automations/:id/stats/messages`. */
+export type MessageNodeStats = {
+  nodeId: string;
+  /** "email" | "inapp" | ... (newer backends). */
+  channel?: string;
+  sent: number;
+  delivered: number;
+  opened: number;
+  /** In-app only; equals `opened`. */
+  viewed?: number;
+  clicked: number;
+  bounced: number;
+  failed: number;
+  engagementAvailable?: boolean;
+};

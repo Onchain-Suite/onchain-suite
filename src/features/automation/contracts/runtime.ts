@@ -57,3 +57,9 @@ export interface FlowAnalytics {
   overall: { enrolled: number; completed: number; completionRate: number };
   nodes: FlowAnalyticsNode[];
 }
+
+export type AutomationRuntimeTriggerResponse = {
+  matchedAutomations?: number;
+  entries?: number;
+  [key: string]: unknown;
+};

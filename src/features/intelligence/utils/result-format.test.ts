@@ -60,3 +60,32 @@ describe("result-format", () => {
     expect(formatNumericCell("wallet", "0xabc")).toBeNull();
   });
 });
+
+describe("formatNumericCell: token balances and windowed columns (map D19)", () => {
+  it("scales a raw balance by the row's decimals", async () => {
+    const { formatNumericCell } = await import("./result-format");
+    expect(
+      formatNumericCell("balance", "1500000", {
+        balance: "1500000",
+        decimals: 6,
+      })
+    ).toBe("1.5");
+  });
+
+  it("never scales a value that is already the formatted sibling", async () => {
+    const { formatNumericCell } = await import("./result-format");
+    expect(
+      formatNumericCell("balance", "1.5", {
+        balance: "1500000",
+        balance_formatted: "1.5",
+        decimals: 6,
+      })
+    ).toBe("1.5");
+  });
+
+  it("shows 90-day volume as USD and the 90-day transaction count as a count", async () => {
+    const { formatNumericCell } = await import("./result-format");
+    expect(formatNumericCell("volume_last_90d", 1234.5)).toBe("$1,234.50");
+    expect(formatNumericCell("transaction_count_90d", 1234)).toBe("1,234");
+  });
+});

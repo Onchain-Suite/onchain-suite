@@ -704,7 +704,7 @@ export function AudiencePages() {
       toast.error(e instanceof Error ? e.message : "Failed to add to list"),
   });
 
-  // Cycle the Lifetime (net-worth) sort: desc → asc → off (default order).
+  // Cycle the portfolio-value sort: desc → asc → off (default order).
   // Jumps back to page 1 since the ordering (and so what's on each page)
   // changes entirely.
   const cycleNetWorthSort = () => {

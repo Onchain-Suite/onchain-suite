@@ -152,11 +152,13 @@ export type NumberKind =
  * `rate`/`ratio` stay plain numbers rather than risk printing 0.12 as "0.1%".
  */
 export function numberKindForColumn(column: string): NumberKind {
-  const c = column.toLowerCase();
+  // A window suffix names the period, not the unit: `volume_last_90d` is a
+  // volume, `transaction_count_90d` a count (map D19).
+  const c = column.toLowerCase().replace(/_(last_)?\d+d$/, "");
   if (/(^id$|_id$|^block|_block$|year|nonce|decimals|chainid)/.test(c))
     return "raw";
   if (
-    /(^|_)(usd|revenue|ltv|portfolio_value|value_usd|quote)(_|$)|_usd$|usd_/.test(
+    /(^|_)(usd|revenue|ltv|portfolio_value|value_usd|quote|volume)(_|$)|_usd$|usd_/.test(
       c
     )
   ) {
@@ -175,6 +177,46 @@ export function numberKindForColumn(column: string): NumberKind {
   if (/(_formatted|^balance$|^amount$|_balance$|_amount$)/.test(c))
     return "token";
   return "number";
+}
+
+/**
+ * A raw token balance in base units (decimal or hex string, or a number)
+ * scaled by its decimals: "1500000" at 6 decimals is 1.5. Exact BigInt
+ * arithmetic, so an 18-decimal wei balance does not lose its digits before it
+ * is rounded for display. Null when it is not a whole number of base units or
+ * the decimals are not a sane integer.
+ */
+export function scaleTokenBalance(
+  raw: unknown,
+  decimals: unknown
+): number | null {
+  const d = typeof decimals === "string" ? Number(decimals) : decimals;
+  if (typeof d !== "number" || !Number.isInteger(d) || d < 0 || d > 77)
+    return null;
+  let units: bigint;
+  try {
+    if (typeof raw === "number") {
+      if (!Number.isSafeInteger(raw)) return null;
+      units = BigInt(raw);
+    } else if (
+      typeof raw === "string" &&
+      /^(-?\d+|0x[0-9a-f]+)$/i.test(raw.trim())
+    ) {
+      units = BigInt(raw.trim());
+    } else {
+      return null;
+    }
+  } catch {
+    return null;
+  }
+  const negative = units < BigInt(0);
+  const abs = negative ? -units : units;
+  const base = BigInt(10) ** BigInt(d);
+  const whole = abs / base;
+  const frac = (abs % base).toString().padStart(d, "0").slice(0, 18);
+  const n = Number(`${whole.toString()}${d > 0 ? `.${frac}` : ""}`);
+  if (!Number.isFinite(n)) return null;
+  return negative ? -n : n;
 }
 
 /** Format a number by the kind its column implies. */

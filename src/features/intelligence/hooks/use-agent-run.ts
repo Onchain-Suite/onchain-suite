@@ -28,6 +28,7 @@ import {
   toStreamStep,
 } from "@/features/intelligence/utils/query/agent-stream";
 import { buildAssistantMessage } from "@/features/intelligence/utils/query/assistant-message";
+import { isStreamIdleTimeoutError } from "@/features/intelligence/utils/stream-idle-timeout";
 
 interface AgentRunVariables {
   prompt: string;
@@ -207,6 +208,9 @@ export function useAgentRun({
         })
         .catch((error) => {
           if (isAbortError(error)) return;
+          // A silent stream is a failed run (reported through onError), not a
+          // cue to start a second blocking run that could hang the same way.
+          if (isStreamIdleTimeoutError(error)) throw error;
           setStreamFallbackUsed(true);
         });
 

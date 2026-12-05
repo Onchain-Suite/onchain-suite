@@ -16,6 +16,7 @@ import {
   SQL_STATUS_POLL_TIMEOUT_MS,
 } from "@/features/intelligence/constants/query";
 import { useSqlCopy } from "@/features/intelligence/hooks/use-sql-copy";
+import { useSuggestionAttribution } from "@/features/intelligence/hooks/use-suggestion-attribution";
 import {
   type IntelligenceQueryResultsResponse,
   type IntelligenceQueryRunResponse,
@@ -35,6 +36,10 @@ import {
   invalidQueryToast,
   toValidationIssue,
 } from "@/features/intelligence/utils/query/sql-feedback";
+import {
+  isSqlPollTimedOut,
+  isSqlStatusTerminal,
+} from "@/features/intelligence/utils/query/sql-poll";
 
 export interface UseSqlRunParams {
   initialSql?: string;
@@ -103,13 +108,16 @@ export function useSqlRun({
   // Bounded status polling: once the poll exceeds SQL_STATUS_POLL_TIMEOUT_MS
   // we stop and show an explicit timeout error (with a retry) in the results
   // area - a run must never end with nothing visible.
-  const [sqlPollTimedOut, setSqlPollTimedOut] = useState(false);
-  const sqlPollStartedAtRef = useRef<number | null>(null);
+  // The timed-out state is derived (see isSqlPollTimedOut), not stored. The ref
+  // only remembers when the current run's poll began.
+  const sqlPollRef = useRef<{ queryId: string | null; startedAt: number }>({
+    queryId: null,
+    startedAt: 0,
+  });
   const [page, setPage] = useState(1);
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
-  const [activeSuggestionId, setActiveSuggestionId] = useState<string | null>(
-    null
-  );
+  const { setActiveSuggestionId, recordRun, trackForResult } =
+    useSuggestionAttribution();
   const limit = SQL_RESULTS_PAGE_SIZE;
 
   const { copied: sqlCopied, copy: handleCopySql } = useSqlCopy(sqlQuery);
@@ -119,18 +127,9 @@ export function useSqlRun({
   const executableSql = toExecutableSql(sqlQuery);
 
   const trackSuggestionInteraction = useCallback(
-    async (payload: IntelligenceQuerySuggestionTrackRequest) => {
-      if (!activeSuggestionId) return;
-      try {
-        await intelligenceService.trackQuerySuggestion(
-          activeSuggestionId,
-          payload
-        );
-      } catch {
-        // Analytics should never block the main query flow.
-      }
-    },
-    [activeSuggestionId]
+    (payload: IntelligenceQuerySuggestionTrackRequest) =>
+      trackForResult(queryId, payload),
+    [queryId, trackForResult]
   );
 
   const validateMutation = useMutation({
@@ -164,10 +163,7 @@ export function useSqlRun({
       setHasRunQuery(true);
       setPage(1);
       setSelectedRows([]);
-      trackSuggestionInteraction({
-        executed: true,
-        metadata: { source: "sql-run" },
-      });
+      recordRun(res.queryId);
     },
     onError: (err) => {
       const message =
@@ -175,6 +171,16 @@ export function useSqlRun({
       toast.error(message);
     },
   });
+
+  // Lazily stamps the poll clock the first time a new queryId is seen. Idempotent
+  // (same id returns the same stamp), so it is safe in render and in callbacks.
+  const getPollStartedAt = (id: string | null): number | null => {
+    if (!id) return null;
+    if (sqlPollRef.current.queryId !== id) {
+      sqlPollRef.current = { queryId: id, startedAt: Date.now() };
+    }
+    return sqlPollRef.current.startedAt;
+  };
 
   const statusQuery = useQuery({
     queryKey: ["intelligence", "query", queryId, "status"],
@@ -184,31 +190,24 @@ export function useSqlRun({
     retry: false,
     refetchOnWindowFocus: false,
     refetchInterval: (q) => {
-      const s = (q.state.data as { status?: string } | null)?.status;
-      if (s === "completed" || s === "failed") return false;
-      const startedAt = sqlPollStartedAtRef.current;
-      if (
-        startedAt !== null &&
-        Date.now() - startedAt >= SQL_STATUS_POLL_TIMEOUT_MS
-      ) {
-        // Bounded polling: give up and surface an explicit timeout state.
-        setSqlPollTimedOut(true);
-        return false;
-      }
-      return SQL_STATUS_POLL_INTERVAL_MS;
+      const status = (q.state.data as { status?: string } | null)?.status;
+      if (isSqlStatusTerminal(status)) return false;
+      const timedOut = isSqlPollTimedOut({
+        status,
+        startedAt: getPollStartedAt(queryId),
+        lastObservedAt: Math.max(q.state.dataUpdatedAt, q.state.errorUpdatedAt),
+        timeoutMs: SQL_STATUS_POLL_TIMEOUT_MS,
+      });
+      // Bounded polling: give up; the render derives the timeout state.
+      return timedOut ? false : SQL_STATUS_POLL_INTERVAL_MS;
     },
   });
 
-  // Every new run restarts the polling clock and clears a previous timeout.
-  useEffect(() => {
-    sqlPollStartedAtRef.current = queryId ? Date.now() : null;
-    setSqlPollTimedOut(false);
-  }, [queryId]);
-
   const { refetch: refetchStatus } = statusQuery;
   const retryStatusPoll = useCallback(() => {
-    sqlPollStartedAtRef.current = Date.now();
-    setSqlPollTimedOut(false);
+    // Restart the clock; the next status result is newer than the new start, so
+    // the derived timeout clears and the interval resumes.
+    sqlPollRef.current = { ...sqlPollRef.current, startedAt: Date.now() };
     refetchStatus().catch(() => undefined);
   }, [refetchStatus]);
 
@@ -245,6 +244,15 @@ export function useSqlRun({
 
   const latestRunData = runMutation.data;
   const status = statusQuery.data?.status ?? latestRunData?.status ?? "";
+  const sqlPollTimedOut = isSqlPollTimedOut({
+    status,
+    startedAt: getPollStartedAt(queryId),
+    lastObservedAt: Math.max(
+      statusQuery.dataUpdatedAt,
+      statusQuery.errorUpdatedAt
+    ),
+    timeoutMs: SQL_STATUS_POLL_TIMEOUT_MS,
+  });
   // A run is settled only at a terminal status (or once the bounded poll gave
   // up). Anything else - "running", "queued", a status endpoint that errors
   // between polls - keeps the loader up instead of a silent blank area.
@@ -356,7 +364,7 @@ export function useSqlRun({
       resetValidate();
       resetRun();
     },
-    [resetValidate, resetRun]
+    [resetValidate, resetRun, setActiveSuggestionId]
   );
 
   return {

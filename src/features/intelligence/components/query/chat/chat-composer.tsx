@@ -109,7 +109,7 @@ export const ChatComposer = memo(function ChatComposer({
             </button>
           </div>
         ) : null}
-        <div className="flex items-end gap-2 rounded-[14px] border border-border bg-muted/40 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-all focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/25">
+        <div className="flex items-end gap-2 rounded-[14px] border border-border bg-muted/40 p-2 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--primary-foreground)_5%,transparent)] transition-all focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/25">
           <input
             ref={fileInputRef}
             type="file"

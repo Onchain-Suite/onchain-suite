@@ -1,3 +1,4 @@
+import { base58DecodedLength } from "./base58";
 import { normalizeStructuredRows } from "./result-shaping";
 import { columnsFromRows } from "./row-cells";
 import {
@@ -12,6 +13,18 @@ import type {
   NextStep,
 } from "@/features/intelligence/types/query";
 
+const SOLANA_PUBKEY_BYTES = 32;
+
+const IN_APP_STEP: NextStep = {
+  label: "Yes, draft the in-app message",
+  prompt: "Yes - draft that in-app message for the cohort and propose it.",
+};
+const CAMPAIGN_STEP: NextStep = {
+  label: "Yes, propose that campaign",
+  prompt:
+    "Yes - save the cohort as a segment and propose that campaign for my approval.",
+};
+
 export const answerTargetsAudience = (
   structured?: IntelligenceAgentStructuredResult | null
 ): boolean => {
@@ -24,9 +37,16 @@ export const answerTargetsAudience = (
   );
 };
 
-export const isWalletAddress = (value: unknown): value is string =>
-  typeof value === "string" &&
-  (EVM_ADDRESS_RE.test(value.trim()) || BASE58_ADDRESS_RE.test(value.trim()));
+/** EVM (0x + 40 hex) or a Solana public key (base58 that decodes to 32 bytes). */
+export const isWalletAddress = (value: unknown): value is string => {
+  if (typeof value !== "string") return false;
+  const trimmed = value.trim();
+  if (EVM_ADDRESS_RE.test(trimmed)) return true;
+  return (
+    BASE58_ADDRESS_RE.test(trimmed) &&
+    base58DecodedLength(trimmed) === SOLANA_PUBKEY_BYTES
+  );
+};
 
 /** The distinct wallet addresses in an answer's rows, so an audience answer can
  *  become a segment even when it has no queryId (agentic/onchain answers). Only
@@ -69,13 +89,13 @@ export const buildNextSteps = (message: ChatMessage): NextStep[] => {
   // repeating the last question. This is what makes the ghost text feel live.
   const content = (message.content ?? "").toLowerCase();
   const asksQuestion = content.includes("?");
-  if (asksQuestion && content.includes("in-app")) {
+  const offersInApp = asksQuestion && content.includes("in-app");
+  const offersCampaign = asksQuestion && content.includes("campaign");
+  // Both channels named: offer both rather than guess which one was meant.
+  if (offersInApp && offersCampaign) return [IN_APP_STEP, CAMPAIGN_STEP];
+  if (offersInApp) {
     return [
-      {
-        label: "Yes, draft the in-app message",
-        prompt:
-          "Yes - draft that in-app message for the cohort and propose it.",
-      },
+      IN_APP_STEP,
       {
         label: "Do an email instead",
         prompt:
@@ -83,13 +103,9 @@ export const buildNextSteps = (message: ChatMessage): NextStep[] => {
       },
     ];
   }
-  if (asksQuestion && content.includes("campaign")) {
+  if (offersCampaign) {
     return [
-      {
-        label: "Yes, propose that campaign",
-        prompt:
-          "Yes - save the cohort as a segment and propose that campaign for my approval.",
-      },
+      CAMPAIGN_STEP,
       {
         label: "Draft an in-app message instead",
         prompt:

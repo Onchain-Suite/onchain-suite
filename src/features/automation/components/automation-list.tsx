@@ -448,7 +448,7 @@ export const AutomationList = () => {
         actions={
           <Link
             href="/automations/new-id"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-[0_14px_34px_-16px_rgba(86,112,255,0.9)] transition-all hover:bg-primary/90 hover:shadow-[0_18px_40px_-14px_rgba(86,112,255,1)]"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-glow-brand-lg transition-all hover:bg-primary/90 hover:shadow-glow-brand-xl"
           >
             <PlusIcon className="h-4 w-4" aria-hidden="true" />
             Create automation

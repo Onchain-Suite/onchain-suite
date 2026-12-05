@@ -275,6 +275,21 @@
   --elevation-0: none;
   /* Hairline lift: the workspace panel and the active sidebar row. */
   --elevation-xs: 0 1px 2px rgba(1, 15, 49, 0.05);
+  /* Component shadows (same in both themes). Mapped in @theme as shadow-*. */
+  --glow-brand: #5670ff;
+  --elev-card: 0 1px 0 rgba(0, 0, 0, 0.02), 0 18px 48px rgba(34, 42, 53, 0.06);
+  --elev-menu: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --elev-navbar:
+    0 0 24px rgba(34, 42, 53, 0.06), 0 1px 1px rgba(0, 0, 0, 0.05),
+    0 0 0 1px rgba(34, 42, 53, 0.04), 0 0 4px rgba(34, 42, 53, 0.08),
+    0 16px 68px rgba(47, 48, 55, 0.05), 0 1px 0 rgba(255, 255, 255, 0.1) inset;
+  --elev-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --elev-inset-highlight-strong: inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  --elev-glow-brand: 0 8px 24px -12px
+    color-mix(in srgb, var(--glow-brand) 90%, transparent);
+  --elev-glow-brand-lg: 0 14px 34px -16px
+    color-mix(in srgb, var(--glow-brand) 90%, transparent);
+  --elev-glow-brand-xl: 0 18px 40px -14px var(--glow-brand);
   --elevation-1: 0 1px 2px rgba(1, 15, 49, 0.07);
   --elevation-2: 0 2px 8px rgba(1, 15, 49, 0.1);
   --elevation-3: 0 8px 24px rgba(1, 15, 49, 0.14);
@@ -357,6 +372,11 @@
   --brand-blue: #1727e0;
   --brand-dodger-blue: #2f94ff;
   --brand-orange: #ff6828;
+  /* Thinking orb: screen-blended spheres, same in both themes. */
+  --orb-highlight: #ffffff;
+  --orb-blue: #96aaff;
+  --orb-pink: #ff96be;
+  --orb-glow: #c8beff;
 }
 
 .dark {
@@ -474,6 +494,11 @@
     0rem 0.25rem 0.5rem 0.125rem hsl(222 48% 10% / 0.32),
     0rem 8px 10px -0.875px hsl(222 48% 10% / 0.24);
   --shadow-2xl: 0rem 0.25rem 0.5rem 0.125rem hsl(222 48% 10% / 0.5);
+  /* Thinking orb: screen-blended spheres, same in both themes. */
+  --orb-highlight: #ffffff;
+  --orb-blue: #96aaff;
+  --orb-pink: #ff96be;
+  --orb-glow: #c8beff;
 }
 
 @theme inline {
@@ -550,6 +575,10 @@
   --color-data-7: var(--data-7);
   --color-data-8: var(--data-8);
   --color-chart-axis: var(--chart-axis);
+  --color-orb-highlight: var(--orb-highlight);
+  --color-orb-blue: var(--orb-blue);
+  --color-orb-pink: var(--orb-pink);
+  --color-orb-glow: var(--orb-glow);
   --color-chart-grid: var(--chart-grid);
 
   --font-sans: var(--font-sans);
@@ -634,6 +663,14 @@
   --shadow-lg: var(--shadow-lg);
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
+  --shadow-card: var(--elev-card);
+  --shadow-menu: var(--elev-menu);
+  --shadow-navbar: var(--elev-navbar);
+  --shadow-inset-highlight: var(--elev-inset-highlight);
+  --shadow-inset-highlight-strong: var(--elev-inset-highlight-strong);
+  --shadow-glow-brand: var(--elev-glow-brand);
+  --shadow-glow-brand-lg: var(--elev-glow-brand-lg);
+  --shadow-glow-brand-xl: var(--elev-glow-brand-xl);
 
   /* Motion + effects → `ease-standard`, `backdrop-blur-glass`, … */
   --ease-standard: var(--ease-standard);

@@ -34,7 +34,7 @@ export function QuickCreate() {
         <button
           type="button"
           aria-label={rail ? "Quick create" : undefined}
-          className="flex h-[34px] w-full cursor-pointer items-center gap-2 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground shadow-[var(--elevation-xs),inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-[state=open]:bg-primary/90 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+          className="flex h-[34px] w-full cursor-pointer items-center gap-2 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground shadow-[var(--elevation-xs),var(--elev-inset-highlight)] transition-colors outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-[state=open]:bg-primary/90 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
         >
           <Icon icon={PlusSignIcon} className="size-4 shrink-0" />
           <span className="group-data-[collapsible=icon]:hidden">

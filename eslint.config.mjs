@@ -456,7 +456,9 @@ const eslintConfig = [
               "text-white / bg-black and friends don't follow the theme. Use primary-foreground, on-status, card, foreground, ... - CLAUDE.md directive 7.",
           },
           {
-            selector: `${node}=/(bg|text|border|ring|fill|stroke|from|to|via|outline|shadow)-\\[(#|rgb|hsl|oklch)/]`,
+            // A color literal anywhere inside an arbitrary value: bg-[#fff],
+            // shadow-[0_8px_24px_rgba(...)], bg-[linear-gradient(...#fff...)].
+            selector: `${node}=/-\\[[^\\]]*(#[0-9a-fA-F]{3,8}(?![\\w-])|(rgba?|hsla?|oklch|oklab)\\()/]`,
             message:
               "Arbitrary color value. Add a token in globals.css instead - CLAUDE.md directive 7.",
           },

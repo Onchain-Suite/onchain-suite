@@ -1,6 +1,6 @@
 import { parseAsStringLiteral } from "nuqs/server";
 
-import type { AgentFailureGuidanceRule } from "../types/query";
+import type { AgentFailureGuidanceRule, QueryScope } from "../types/query";
 
 export const DEFAULT_SQL_QUERY = "";
 
@@ -12,6 +12,12 @@ export const DEFAULT_SQL_QUERY = "";
  */
 export const SQL_STATUS_POLL_TIMEOUT_MS = 90_000;
 export const SQL_STATUS_POLL_INTERVAL_MS = 1_000;
+
+/**
+ * Idle ceiling for the agent SSE stream: if no event arrives for this long the
+ * run is aborted and reported as a failure instead of spinning forever.
+ */
+export const AGENT_STREAM_IDLE_TIMEOUT_MS = 60_000;
 
 export const ROWS_PER_PAGE = 8;
 
@@ -101,7 +107,9 @@ export const MCP_FAILURE_GUIDANCE: AgentFailureGuidanceRule[] = [
       "Your organization has used its Onchain credits for this month and the usage wallet can't cover more. Questions about your own audience and campaigns still work; onchain lookups resume after a top-up or upgrade in Settings → Billing.",
   },
   {
-    match: /plan_limit_exceeded|credit/i,
+    // Only the backend's real code (common/plan-limits, 402 PLAN_LIMIT_EXCEEDED).
+    // A generic sentence that merely contains "credit" falls through.
+    match: /\bPLAN_LIMIT_EXCEEDED\b/i,
     guidance:
       "Your organization has reached a plan limit and the usage wallet can't cover the overage. Top up the wallet or upgrade in Settings → Billing.",
   },
@@ -206,6 +214,16 @@ export const DEFAULT_MCP_CHAINS = [
   "polygon-mainnet",
   "solana-mainnet",
 ] as const;
+
+/**
+ * The scope for agent runs. No UI changes protocol, chain or sector today, so
+ * this is a constant (a stable reference, never rebuilt per render).
+ */
+export const DEFAULT_QUERY_SCOPE: QueryScope = {
+  chains: [...DEFAULT_MCP_CHAINS],
+  primaryChain: DEFAULT_MCP_CHAINS[0],
+  sector: "general",
+};
 
 // Upload policy for chat attachments. The file goes to Azure via the shared
 // storage endpoint; the server (ownership-checked) extracts its text and folds it

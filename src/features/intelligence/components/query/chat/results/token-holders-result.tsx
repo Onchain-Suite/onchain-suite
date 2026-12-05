@@ -80,7 +80,7 @@ export function TokenHoldersResult({ rows, columns }: TokenHoldersResultProps) {
                 </div>
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted/60">
                   <div
-                    className="h-full rounded-full bg-[linear-gradient(90deg,rgba(87,115,255,0.95),rgba(88,211,255,0.9))]"
+                    className="h-full rounded-full bg-linear-to-r from-primary to-chart-2"
                     style={{ width: `${width}%` }}
                   />
                 </div>

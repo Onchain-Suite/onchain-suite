@@ -10,6 +10,7 @@ import {
   formatUsd,
   MISSING,
   numberKindForColumn,
+  parseDisplayNumber,
   scaleTokenBalance,
 } from "./number-format";
 
@@ -169,5 +170,44 @@ describe("number-format policy", () => {
         expect(scaled).toBeGreaterThanOrEqual(0);
       }
     });
+  });
+});
+
+describe("parseDisplayNumber", () => {
+  it.each([
+    ["42", 42],
+    [" 1,234.5 ", 1234.5],
+    ["-7", -7],
+    ["$1,234.56", 1234.56],
+    ["-$5", -5],
+    ["12.5%", 12.5],
+    ["$1.2K", 1200],
+    ["3.4M", 3_400_000],
+    ["1e5", 100000],
+    ["2.5E-3", 0.0025],
+    [".5", 0.5],
+    [7, 7],
+  ])("parses %p as %p", (input, expected) => {
+    expect(parseDisplayNumber(input)).toBe(expected);
+  });
+
+  it.each([
+    "5-6",
+    "abc",
+    "",
+    "  ",
+    "1,23",
+    "12 apples",
+    "1e",
+    "K",
+    "$",
+    "1.2.3",
+    null,
+    undefined,
+    NaN,
+    Infinity,
+    {},
+  ])("never coerces %p to a number", (input) => {
+    expect(parseDisplayNumber(input)).toBeNull();
   });
 });

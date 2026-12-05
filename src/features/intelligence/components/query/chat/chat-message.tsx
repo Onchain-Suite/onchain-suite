@@ -47,7 +47,7 @@ export const ChatMessage = memo(function ChatMessage({
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[78%] rounded-[14px_14px_4px_14px] border border-primary/30 bg-primary px-4 py-3 text-sm text-primary-foreground shadow-[0_22px_60px_-28px_rgba(86,112,255,0.7)]">
+        <div className="max-w-[78%] rounded-[14px_14px_4px_14px] border border-primary/30 bg-primary px-4 py-3 text-sm text-primary-foreground shadow-[0_22px_60px_-28px_color-mix(in_srgb,var(--primary)_70%,transparent)]">
           <div className="leading-6">{message.content}</div>
           {message.attachmentName ? (
             <div className="mt-2 flex items-center gap-1.5 border-t border-primary-foreground/20 pt-2 text-xs text-primary-foreground/80">

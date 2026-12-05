@@ -52,7 +52,7 @@ export function BalancesResult({
           return (
             <div
               key={rowKey}
-              className="rounded-2xl border border-border/60 bg-card p-4 shadow-[0_20px_60px_-40px_rgba(70,120,255,0.42)]"
+              className="rounded-2xl border border-border/60 bg-card p-4 shadow-[0_20px_60px_-40px_color-mix(in_srgb,var(--primary)_42%,transparent)]"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>

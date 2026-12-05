@@ -15,7 +15,7 @@ export const ChatEmptyState = memo(function ChatEmptyState({
 }: ChatEmptyStateProps) {
   return (
     <div className="flex flex-col items-center px-4 py-10 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl text-primary shadow-[0_20px_50px_-28px_rgba(86,112,255,0.8)]">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl text-primary shadow-[0_20px_50px_-28px_color-mix(in_srgb,var(--primary)_80%,transparent)]">
         <Icon icon={SparklesIcon} className="h-6 w-6" />
       </div>
       <h2 className="mt-5 max-w-md text-xl font-medium tracking-[-0.02em] text-foreground">

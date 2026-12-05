@@ -1,4 +1,5 @@
 import { isJsonObject } from "@/lib/utils";
+import { parseDisplayNumber } from "@/utils/number-format";
 
 import { asRecord, columnsFromRows, prettifyColumnLabel } from "./row-cells";
 import type { ChartSeriesPoint } from "@/features/intelligence/components/query/chat-result-card";
@@ -117,12 +118,10 @@ export const deriveChatChartSeries = (
   if (!labelColumn || !valueColumn) return [];
   const points: ChartSeriesPoint[] = [];
   for (const row of rows) {
-    const rawValue = row[valueColumn];
-    const value =
-      typeof rawValue === "number"
-        ? rawValue
-        : Number(String(rawValue ?? "").replace(/[^0-9.-]/g, ""));
-    if (!Number.isFinite(value)) continue;
+    // Unknown or non-numeric cells ("5-6", free text) are excluded, never
+    // coerced to a digit-stripped number or 0.
+    const value = parseDisplayNumber(row[valueColumn]);
+    if (value === null) continue;
     const rawLabel = row[labelColumn];
     const label =
       rawLabel === null || rawLabel === undefined

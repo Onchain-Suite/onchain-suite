@@ -42,7 +42,7 @@ export function SqlEditor({ sql, isRunning, assistant }: SqlEditorProps) {
   } = sql;
 
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-primary/20 bg-card shadow-[0_28px_80px_-48px_rgba(66,118,255,0.75)] transition-shadow focus-within:shadow-[0_28px_90px_-40px_rgba(66,118,255,0.9)]">
+    <div className="group relative overflow-hidden rounded-2xl border border-primary/20 bg-card shadow-[0_28px_80px_-48px_color-mix(in_srgb,var(--primary)_75%,transparent)] transition-shadow focus-within:shadow-[0_28px_90px_-40px_color-mix(in_srgb,var(--primary)_90%,transparent)]">
       {/* ambient glow */}
       <div className="ocs-anim-float-glow pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-primary/25 blur-3xl" />
       {/* editor window header */}
@@ -112,7 +112,7 @@ export function SqlEditor({ sql, isRunning, assistant }: SqlEditorProps) {
           <button
             onClick={() => runMutation.mutate()}
             disabled={isRunning}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground shadow-[0_12px_30px_-12px_rgba(86,112,255,0.9)] transition-all hover:bg-primary/90 hover:shadow-[0_16px_36px_-12px_rgba(86,112,255,1)] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground shadow-[0_12px_30px_-12px_color-mix(in_srgb,var(--primary)_90%,transparent)] transition-all hover:bg-primary/90 hover:shadow-[0_16px_36px_-12px_var(--primary)] disabled:opacity-50"
           >
             {isRunning ? (
               <ArrowPathIcon
@@ -128,7 +128,7 @@ export function SqlEditor({ sql, isRunning, assistant }: SqlEditorProps) {
       </div>
       {/* editor body */}
       <div className="relative">
-        <div className="pointer-events-none absolute inset-0 opacity-[0.13] [background-image:linear-gradient(rgba(122,140,255,0.18)_1px,transparent_1px),linear-gradient(90deg,rgba(122,140,255,0.18)_1px,transparent_1px)] [background-size:22px_22px]" />
+        <div className="pointer-events-none absolute inset-0 opacity-[0.13] [background-image:linear-gradient(color-mix(in_srgb,var(--primary)_18%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--primary)_18%,transparent)_1px,transparent_1px)] [background-size:22px_22px]" />
         {/* blockchain chain accent gutter */}
         <div className="pointer-events-none absolute inset-y-0 left-0 flex w-9 flex-col items-center justify-start gap-3 border-r border-border/60 bg-muted/20 py-4">
           {["g0", "g1", "g2", "g3", "g4", "g5"].map((k) => (

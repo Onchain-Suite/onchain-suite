@@ -55,7 +55,7 @@ export function PageTabs({
               {isActive ? (
                 <motion.div
                   layoutId={layoutId}
-                  className="absolute inset-0 rounded-lg bg-primary shadow-[0_8px_24px_-12px_rgba(86,112,255,0.9)]"
+                  className="absolute inset-0 rounded-lg bg-primary shadow-glow-brand"
                   transition={{ type: "spring", bounce: 0.18, duration: 0.5 }}
                 />
               ) : null}

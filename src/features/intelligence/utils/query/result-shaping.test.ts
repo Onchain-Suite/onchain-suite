@@ -120,6 +120,24 @@ describe("deriveChatChartSeries", () => {
     ]);
   });
 
+  it("parses real numbers and excludes unknown values instead of coercing them", () => {
+    const series = deriveChatChartSeries({
+      kind: "generic_rows",
+      rows: [
+        { label: "sci", count: "1e5" },
+        { label: "range", count: "5-6" },
+        { label: "text", count: "n/a" },
+        { label: "money", count: "$1,200" },
+        { label: "pct", count: "12.5%" },
+      ],
+    });
+    expect(series).toEqual([
+      { label: "sci", value: 100000 },
+      { label: "money", value: 1200 },
+      { label: "pct", value: 12.5 },
+    ]);
+  });
+
   it("caps at the top eight points", () => {
     const rows = Array.from({ length: 12 }, (_, i) => ({
       label: `L${i}`,

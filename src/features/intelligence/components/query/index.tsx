@@ -1,17 +1,18 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useCallback } from "react";
 
 import { ChatSurface } from "./chat/chat-surface";
 import { NameDialog } from "./dialogs/name-dialog";
 import { SegmentResultDialog } from "./dialogs/segment-result-dialog";
 import { SqlSurface } from "./sql/sql-surface";
-import { useProtocolScope } from "@/features/intelligence/hooks/use-protocol-scope";
+import { DEFAULT_QUERY_SCOPE } from "@/features/intelligence/constants/query";
 import { useQueryConversions } from "@/features/intelligence/hooks/use-query-conversions";
 import { useQuerySurface } from "@/features/intelligence/hooks/use-query-surface";
 import { useSqlRun } from "@/features/intelligence/hooks/use-sql-run";
-import { intelligenceService } from "@/features/intelligence/intelligence.service";
+import { getChainCoverageLabel } from "@/features/intelligence/utils/query/chain-coverage";
+
+const CHAIN_COVERAGE_LABEL = getChainCoverageLabel(DEFAULT_QUERY_SCOPE.chains);
 
 interface QueryTabProps {
   openEmailComposer: (recipient: unknown) => void;
@@ -52,7 +53,6 @@ export function QueryTab({
   className,
 }: QueryTabProps) {
   const [surface] = useQuerySurface();
-  const { scope, chainCoverageLabel } = useProtocolScope();
   const sql = useSqlRun({
     initialSql,
     initialQueryId,
@@ -62,14 +62,6 @@ export function QueryTab({
     queryId: sql.queryId,
     trackSuggestionInteraction: sql.trackSuggestionInteraction,
     setActiveTab,
-  });
-
-  // Warms the schema cache for the SQL editor; result read elsewhere via cache.
-  const _schemaQuery = useQuery({
-    queryKey: ["intelligence", "schema"],
-    queryFn: () => intelligenceService.getSchema(),
-    retry: false,
-    refetchOnWindowFocus: false,
   });
 
   const handleEmailRow = useCallback(
@@ -84,27 +76,31 @@ export function QueryTab({
 
   return (
     <div className={className ?? "space-y-4"}>
-      {surface === "chat" ? (
+      {/* Both surfaces stay mounted and the inactive one is hidden, so the chat
+          conversation (and the SQL editor) survive switching. `contents` keeps
+          the wrappers out of the layout; the `hidden` attribute wins over it. */}
+      <div hidden={surface !== "chat"} className="contents">
         <ChatSurface
-          scope={scope}
-          chainCoverageLabel={chainCoverageLabel}
+          scope={DEFAULT_QUERY_SCOPE}
+          chainCoverageLabel={CHAIN_COVERAGE_LABEL}
           sql={sql}
           conversions={conversions}
           onEmail={handleEmailRow}
           initialChatPrompt={initialChatPrompt}
-          autoAsk={autoAsk}
+          autoAsk={surface === "chat" ? autoAsk : undefined}
           historyOpen={historyOpen}
           onHistoryOpenChange={onHistoryOpenChange}
           className={className}
         />
-      ) : (
+      </div>
+      <div hidden={surface !== "sql"} className="space-y-4">
         <SqlSurface
-          scope={scope}
+          scope={DEFAULT_QUERY_SCOPE}
           sql={sql}
           conversions={conversions}
           onEmail={handleEmailRow}
         />
-      )}
+      </div>
 
       <NameDialog
         open={conversions.nameDialogOpen}

@@ -25,6 +25,16 @@ describe("isWalletAddress", () => {
     expect(isWalletAddress("contact_123")).toBe(false);
     expect(isWalletAddress(42)).toBe(false);
   });
+
+  it("requires a base58 string to decode to exactly 32 bytes", () => {
+    // 44 base58 characters that decode to 33 bytes: not a Solana public key.
+    expect(isWalletAddress("z".repeat(44))).toBe(false);
+    // 32 chars of valid base58 that decode to far fewer than 32 bytes.
+    expect(isWalletAddress("2".repeat(32))).toBe(false);
+    // A plain 32-char alphanumeric word that happens to be base58 only.
+    expect(isWalletAddress("ProtocolTreasuryMultisigWalletXY")).toBe(false);
+    expect(isWalletAddress("11111111111111111111111111111111")).toBe(true);
+  });
 });
 
 describe("answerTargetsAudience", () => {
@@ -86,11 +96,24 @@ describe("buildNextSteps", () => {
     ]);
   });
 
-  it("checks in-app before campaign when both appear", () => {
+  it("offers both next steps when in-app and campaign are both mentioned", () => {
     const steps = buildNextSteps(
       assistant({ content: "Send an in-app push or a campaign?" })
     );
-    expect(steps[0].label).toBe("Yes, draft the in-app message");
+    expect(steps.map((s) => s.label)).toEqual([
+      "Yes, draft the in-app message",
+      "Yes, propose that campaign",
+    ]);
+  });
+
+  it("an in-app only question keeps the in-app branch", () => {
+    const steps = buildNextSteps(
+      assistant({ content: "Want me to send an in-app push?" })
+    );
+    expect(steps.map((s) => s.label)).toEqual([
+      "Yes, draft the in-app message",
+      "Do an email instead",
+    ]);
   });
 
   it("offers a generic yes for any other question", () => {

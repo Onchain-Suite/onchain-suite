@@ -28,6 +28,55 @@ const toFinite = (n: unknown): number | null => {
   return null;
 };
 
+const COMPACT_SCALE: Record<string, number> = {
+  K: 1e3,
+  M: 1e6,
+  B: 1e9,
+  T: 1e12,
+};
+const PLAIN_NUMBER = /^(?:\d{1,3}(?:,\d{3})+|\d+)?(?:\.\d+)?$/;
+const SCIENTIFIC = /^(?:\d+\.?\d*|\.\d+)[eE][+-]?\d+$/;
+
+/**
+ * Parses a displayed numeric cell back to a number, or null when it is not
+ * unambiguously one. Accepts: plain numbers, thousands separators ("1,234.5"),
+ * scientific notation ("1e5"), a sign, a leading currency symbol ("$", the
+ * USD/EUR/GBP/JPY forms the formatter emits), a trailing "%" (the value stays in
+ * percent units, as formatPercent expects) and the compact suffixes K/M/B/T that
+ * the compact formatters above print. Anything else (ranges like "5-6", free
+ * text, bad grouping) is null: unknown is never coerced to 0 or to the digits
+ * that happen to be in it.
+ */
+export function parseDisplayNumber(value: unknown): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value !== "string") return null;
+  let text = value.trim();
+  let sign = 1;
+  if (text.startsWith("-") || text.startsWith("+")) {
+    if (text[0] === "-") sign = -1;
+    text = text.slice(1).trimStart();
+  }
+  text = text.replace(/^[$€£¥]/, "");
+  text = text.replace(/%$/, "");
+  let scale = 1;
+  const suffix = text.slice(-1);
+  if (suffix in COMPACT_SCALE) {
+    scale = COMPACT_SCALE[suffix];
+    text = text.slice(0, -1);
+  }
+  if (!text) return null;
+  let parsed: number;
+  if (PLAIN_NUMBER.test(text) && /\d/.test(text)) {
+    parsed = Number(text.replace(/,/g, ""));
+  } else if (scale === 1 && SCIENTIFIC.test(text)) {
+    parsed = Number(text);
+  } else {
+    return null;
+  }
+  const result = sign * parsed * scale;
+  return Number.isFinite(result) ? result : null;
+}
+
 /** `-0` → `0`, everything else unchanged. */
 const unsign = (n: number): number => (Object.is(n, -0) ? 0 : n);
 

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useSqlRun } from "./use-sql-run";
 
@@ -132,5 +132,112 @@ describe("useSqlRun", () => {
     expect(result.current.hasRunQuery).toBe(false);
     expect(result.current.openQueryResult).toBe(openQueryResult);
     expect(result.current.loadSqlIntoEditor).toBe(loadSqlIntoEditor);
+  });
+
+  describe("bounded status poll", () => {
+    afterEach(() => vi.useRealTimers());
+
+    const advance = (ms: number) =>
+      act(async () => {
+        await vi.advanceTimersByTimeAsync(ms);
+      });
+
+    it("derives the timeout, stops polling, and restarts on retryStatusPoll", async () => {
+      vi.useFakeTimers();
+      mocks.intelligenceService.getQueryStatus.mockResolvedValue({
+        queryId: "q1",
+        status: "running",
+      });
+      const { result } = setup();
+
+      act(() => result.current.openQueryResult("q1"));
+      await advance(0);
+      expect(result.current.sqlPollTimedOut).toBe(false);
+      expect(result.current.sqlStatusSettled).toBe(false);
+
+      await advance(89_000);
+      expect(result.current.sqlPollTimedOut).toBe(false);
+
+      await advance(3_000);
+      expect(result.current.sqlPollTimedOut).toBe(true);
+      expect(result.current.sqlStatusSettled).toBe(true);
+
+      // Polling really stopped.
+      const calls = mocks.intelligenceService.getQueryStatus.mock.calls.length;
+      await advance(10_000);
+      expect(mocks.intelligenceService.getQueryStatus).toHaveBeenCalledTimes(
+        calls
+      );
+
+      // Retry: one immediate re-check, timeout cleared, polling resumes.
+      act(() => result.current.retryStatusPoll());
+      await advance(0);
+      expect(result.current.sqlPollTimedOut).toBe(false);
+      expect(mocks.intelligenceService.getQueryStatus).toHaveBeenCalledTimes(
+        calls + 1
+      );
+      await advance(2_000);
+      expect(
+        mocks.intelligenceService.getQueryStatus.mock.calls.length
+      ).toBeGreaterThan(calls + 1);
+    });
+
+    it("does not report a timeout for a run that completes", async () => {
+      vi.useFakeTimers();
+      mocks.intelligenceService.getQueryStatus.mockResolvedValue({
+        queryId: "q2",
+        status: "completed",
+      });
+      mocks.intelligenceService.getQueryResults.mockResolvedValue({
+        rows: [],
+        total: 0,
+      });
+      const { result } = setup();
+
+      act(() => result.current.openQueryResult("q2"));
+      await advance(100_000);
+      expect(result.current.sqlPollTimedOut).toBe(false);
+      expect(result.current.status).toBe("completed");
+    });
+  });
+
+  it("credits a conversion only to the suggestion behind the result it acts on", async () => {
+    mocks.intelligenceService.runQuery.mockResolvedValue({
+      queryId: "q1",
+      status: "running",
+    });
+    mocks.intelligenceService.getQueryStatus.mockResolvedValue({
+      queryId: "q1",
+      status: "running",
+    });
+    const track = mocks.intelligenceService.trackQuerySuggestion;
+    const { result } = setup();
+
+    act(() => result.current.loadSqlIntoEditor("SELECT 1", "sug_1"));
+    act(() => result.current.runMutation.mutate());
+    await waitFor(() => expect(result.current.queryId).toBe("q1"));
+    expect(track).toHaveBeenCalledWith("sug_1", {
+      executed: true,
+      metadata: { source: "sql-run" },
+    });
+
+    // The result this suggestion produced: attributed.
+    await act(() => result.current.trackSuggestionInteraction({ saved: true }));
+    expect(track).toHaveBeenCalledWith("sug_1", { saved: true });
+
+    // An older chat answer retargets the shared queryId: unknown, so skipped.
+    act(() => result.current.openQueryResult("q-from-chat"));
+    track.mockClear();
+    await act(() =>
+      result.current.trackSuggestionInteraction({ convertedToSegment: true })
+    );
+    expect(track).not.toHaveBeenCalled();
+
+    // Pointing back at the suggestion's own run attributes again.
+    act(() => result.current.openQueryResult("q1"));
+    await act(() =>
+      result.current.trackSuggestionInteraction({ convertedToCampaign: true })
+    );
+    expect(track).toHaveBeenCalledWith("sug_1", { convertedToCampaign: true });
   });
 });

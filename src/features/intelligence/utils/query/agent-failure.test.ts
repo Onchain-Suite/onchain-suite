@@ -27,6 +27,23 @@ describe("agent failure guidance names the meter that ran out", () => {
   });
 });
 
+describe("plan limit guidance", () => {
+  it("matches the PLAN_LIMIT_EXCEEDED code", () => {
+    expect(guidanceForAgentFailure("PLAN_LIMIT_EXCEEDED", 402)).toMatch(
+      /plan limit/
+    );
+  });
+
+  it("a generic sentence containing credit falls through", () => {
+    expect(
+      guidanceForAgentFailure("Your credit card was declined", 500)
+    ).toBeUndefined();
+    expect(
+      guidanceForAgentFailure("Credits are shown in the header", 503)
+    ).toMatch(/temporarily/);
+  });
+});
+
 describe("guidanceForAgentFailure fallbacks", () => {
   it("explains a not-configured agent", () => {
     expect(

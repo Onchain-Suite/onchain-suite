@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useAgentRun } from "./use-agent-run";
 import type { QueryScope } from "@/features/intelligence/types/query";
+import { StreamIdleTimeoutError } from "@/features/intelligence/utils/stream-idle-timeout";
 
 const mocks = vi.hoisted(() => ({
   intelligenceService: {
@@ -234,5 +235,25 @@ describe("useAgentRun", () => {
       kind: "error",
     });
     expect(mocks.toast.error).toHaveBeenCalled();
+  });
+
+  it("reports an idle-timeout stream failure through the error path without a second run", async () => {
+    mocks.intelligenceService.streamAgentQuery.mockRejectedValue(
+      new StreamIdleTimeoutError(60_000)
+    );
+    const { result } = setup();
+
+    act(() => {
+      result.current.submit("question");
+    });
+    await waitFor(() => expect(result.current.isPending).toBe(false));
+
+    expect(mocks.intelligenceService.queryAgent).not.toHaveBeenCalled();
+    expect(mocks.toast.error).toHaveBeenCalled();
+    expect(result.current.chatMessages.at(-1)).toMatchObject({
+      role: "assistant",
+      kind: "error",
+      errorReport: { message: expect.stringContaining("went quiet") },
+    });
   });
 });

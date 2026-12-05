@@ -26,17 +26,17 @@ export function ThinkingOrb({
   // reads near-white while the edges keep their tint.
   const spheres: Array<{ bg: string; pos: string; anim: string }> = [
     {
-      bg: "radial-gradient(circle at 38% 36%, rgba(255,255,255,0.95), rgba(255,255,255,0) 70%)",
+      bg: "radial-gradient(circle at 38% 36%, color-mix(in srgb, var(--orb-highlight) 95%, transparent), transparent 70%)",
       pos: "left-0 top-0",
       anim: "ocs-anim-orb-a",
     },
     {
-      bg: "radial-gradient(circle at 50% 50%, rgba(150,170,255,0.8), rgba(150,170,255,0) 68%)",
+      bg: "radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--orb-blue) 80%, transparent), transparent 68%)",
       pos: "left-0 bottom-0",
       anim: "ocs-anim-orb-b",
     },
     {
-      bg: "radial-gradient(circle at 55% 45%, rgba(255,150,190,0.72), rgba(255,150,190,0) 68%)",
+      bg: "radial-gradient(circle at 55% 45%, color-mix(in srgb, var(--orb-pink) 72%, transparent), transparent 68%)",
       pos: "right-0 top-1/2 -translate-y-1/2",
       anim: "ocs-anim-orb-c",
     },
@@ -49,7 +49,7 @@ export function ThinkingOrb({
       style={{
         width: size,
         height: size,
-        filter: `drop-shadow(0 0 ${Math.round(size / 3)}px rgba(200,190,255,0.35))`,
+        filter: `drop-shadow(0 0 ${Math.round(size / 3)}px color-mix(in srgb, var(--orb-glow) 35%, transparent))`,
       }}
     >
       {spheres.map((s) => (

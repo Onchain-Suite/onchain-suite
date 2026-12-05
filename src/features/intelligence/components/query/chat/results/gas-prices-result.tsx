@@ -35,7 +35,7 @@ export function GasPricesResult({ rows, columns }: GasPricesResultProps) {
         return (
           <div
             key={rowKey}
-            className="rounded-2xl border border-border/60 bg-card p-4 shadow-[0_20px_60px_-42px_rgba(130,96,255,0.44)]"
+            className="rounded-2xl border border-border/60 bg-card p-4 shadow-[0_20px_60px_-42px_color-mix(in_srgb,var(--primary)_44%,transparent)]"
           >
             <div className="flex items-center justify-between gap-3">
               <div className="text-sm font-medium text-foreground">

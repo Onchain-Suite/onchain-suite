@@ -38,7 +38,7 @@ export function TransactionsResult({ rows, columns }: TransactionsResultProps) {
         return (
           <div
             key={rowKey}
-            className="rounded-2xl border border-border/60 bg-card p-4 shadow-[0_18px_60px_-42px_rgba(58,171,255,0.35)]"
+            className="rounded-2xl border border-border/60 bg-card p-4 shadow-[0_18px_60px_-42px_color-mix(in_srgb,var(--chart-2)_35%,transparent)]"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">

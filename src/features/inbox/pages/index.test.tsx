@@ -4,7 +4,6 @@ import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { inboxService } from "../inbox.service";
-
 import { InboxPages } from "./index";
 
 vi.mock("../inbox.service", () => ({

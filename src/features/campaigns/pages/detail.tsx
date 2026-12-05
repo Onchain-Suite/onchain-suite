@@ -49,27 +49,27 @@ const STATUS_META: Record<
 > = {
   sent: {
     label: "Sent",
-    dot: "bg-emerald-500",
-    text: "text-emerald-600 dark:text-emerald-400",
-    bg: "bg-emerald-500/10",
+    dot: "bg-success",
+    text: "text-success",
+    bg: "bg-success/10",
   },
   sending: {
     label: "Sending",
-    dot: "bg-blue-500",
-    text: "text-blue-600 dark:text-blue-400",
-    bg: "bg-blue-500/10",
+    dot: "bg-info",
+    text: "text-info",
+    bg: "bg-info/10",
   },
   scheduled: {
     label: "Scheduled",
-    dot: "bg-blue-500",
-    text: "text-blue-600 dark:text-blue-400",
-    bg: "bg-blue-500/10",
+    dot: "bg-info",
+    text: "text-info",
+    bg: "bg-info/10",
   },
   paused: {
     label: "Paused",
-    dot: "bg-amber-500",
-    text: "text-amber-600 dark:text-amber-400",
-    bg: "bg-amber-500/10",
+    dot: "bg-warning",
+    text: "text-warning",
+    bg: "bg-warning/10",
   },
   draft: {
     label: "Draft",
@@ -79,9 +79,9 @@ const STATUS_META: Record<
   },
   failed: {
     label: "Failed",
-    dot: "bg-red-500",
-    text: "text-red-600 dark:text-red-400",
-    bg: "bg-red-500/10",
+    dot: "bg-error",
+    text: "text-error",
+    bg: "bg-error/10",
   },
 };
 
@@ -545,9 +545,7 @@ function Stat({
         <p
           className={cn(
             "mt-1 inline-flex items-center gap-1 text-xs font-medium",
-            delta >= 0
-              ? "text-emerald-600 dark:text-emerald-400"
-              : "text-rose-600 dark:text-rose-400"
+            delta >= 0 ? "text-success" : "text-error"
           )}
         >
           <ArrowTrendingUpIcon
@@ -563,16 +561,16 @@ function Stat({
 }
 
 const EVENT_TONE: Record<string, string> = {
-  opened: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-  open: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-  viewed: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-  clicked: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  click: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+  opened: "bg-info/10 text-info",
+  open: "bg-info/10 text-info",
+  viewed: "bg-info/10 text-info",
+  clicked: "bg-success/10 text-success",
+  click: "bg-success/10 text-success",
   unsubscribed: "bg-muted text-muted-foreground",
   unsubscribe: "bg-muted text-muted-foreground",
-  bounced: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  bounce: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  failed: "bg-red-500/10 text-red-600 dark:text-red-400",
+  bounced: "bg-warning/10 text-warning",
+  bounce: "bg-warning/10 text-warning",
+  failed: "bg-error/10 text-error",
 };
 
 type ActivityRow = {
@@ -842,9 +840,7 @@ function RateCell({
         <span
           className={cn(
             "inline-flex items-center gap-0.5 text-xs font-medium",
-            delta >= 0
-              ? "text-emerald-600 dark:text-emerald-400"
-              : "text-rose-600 dark:text-rose-400"
+            delta >= 0 ? "text-success" : "text-error"
           )}
         >
           <ArrowTrendingUpIcon

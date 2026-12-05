@@ -26,10 +26,10 @@ export function DiscordMessageStep({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-3 rounded-xl border border-violet-500/20 bg-violet-500/5 p-4">
+      <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
         <PaperAirplaneIcon
           aria-hidden="true"
-          className="mt-0.5 h-5 w-5 shrink-0 text-violet-600 dark:text-violet-400"
+          className="mt-0.5 h-5 w-5 shrink-0 text-primary"
         />
         <div className="text-sm text-muted-foreground">
           Sent through your connected bot. Connect a bot in{" "}

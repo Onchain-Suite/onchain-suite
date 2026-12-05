@@ -17,7 +17,7 @@ export function ExportPendingNotice({
   return (
     <div
       role="status"
-      className="flex gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-300"
+      className="flex gap-3 rounded-2xl border border-warning/40 bg-warning-bg p-4 text-sm text-warning"
     >
       <Icon icon={Clock01Icon} className="mt-0.5 size-5 shrink-0" />
       <div className="space-y-1">

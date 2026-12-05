@@ -140,7 +140,11 @@ export function NavUserMenu({
                     />
                   ) : null}
                   <AvatarFallback
-                    style={{ backgroundColor: avatarColor, color: "#fff" }}
+                    style={
+                      avatarColor
+                        ? { backgroundColor: avatarColor, color: "#fff" }
+                        : undefined
+                    }
                   >
                     {initials}
                   </AvatarFallback>

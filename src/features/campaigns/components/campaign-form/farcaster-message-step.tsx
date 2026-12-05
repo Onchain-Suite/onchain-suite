@@ -39,10 +39,10 @@ export function FarcasterMessageStep({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-3 rounded-xl border border-purple-500/20 bg-purple-500/5 p-4">
+      <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
         <PaperAirplaneIcon
           aria-hidden="true"
-          className="mt-0.5 h-5 w-5 shrink-0 text-purple-600 dark:text-purple-400"
+          className="mt-0.5 h-5 w-5 shrink-0 text-primary"
         />
         <div className="text-sm text-muted-foreground">
           Sent through your connected Farcaster account. Connect it in{" "}
@@ -181,9 +181,7 @@ function Field({
       )}
       <p
         className={
-          over
-            ? "text-xs text-red-600 dark:text-red-400"
-            : "text-xs text-muted-foreground"
+          over ? "text-xs text-error" : "text-xs text-muted-foreground"
         }
       >
         {value.length} / {max} characters{over ? " - over the limit" : ""}

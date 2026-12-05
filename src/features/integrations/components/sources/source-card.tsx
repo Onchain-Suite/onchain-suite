@@ -44,7 +44,7 @@ export function SourceCard({
             {connected ? (
               <CheckCircleIcon
                 aria-hidden="true"
-                className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                className="size-3.5 shrink-0 text-success"
               />
             ) : null}
           </span>

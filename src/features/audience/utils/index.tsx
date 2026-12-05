@@ -33,21 +33,18 @@ export function getStatusIcon(status: string): ReactElement {
     case "verified":
       return (
         <CheckCircleIcon
-          className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+          className="h-3.5 w-3.5 text-success"
           aria-hidden="true"
         />
       );
     case "pending":
       return (
-        <ClockIcon
-          className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400"
-          aria-hidden="true"
-        />
+        <ClockIcon className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
       );
     default:
       return (
         <ExclamationCircleIcon
-          className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400"
+          className="h-3.5 w-3.5 text-error"
           aria-hidden="true"
         />
       );
@@ -56,19 +53,19 @@ export function getStatusIcon(status: string): ReactElement {
 
 /**
  * Health tiers map to the semantic status family used across the app
- * (emerald = healthy, amber = cooling, rose = at risk), with dark: variants
+ * (success = healthy, warning = cooling, error = at risk), with tokens
  * so both themes read clearly.
  */
 export function getHealthColor(score: number): string {
-  if (score >= 70) return "text-emerald-700 dark:text-emerald-300";
-  if (score >= 40) return "text-amber-700 dark:text-amber-300";
-  return "text-rose-700 dark:text-rose-300";
+  if (score >= 70) return "text-success";
+  if (score >= 40) return "text-warning";
+  return "text-error";
 }
 
 export function getHealthBarColor(score: number): string {
-  if (score >= 70) return "bg-emerald-500 dark:bg-emerald-400";
-  if (score >= 40) return "bg-amber-500 dark:bg-amber-400";
-  return "bg-rose-500 dark:bg-rose-400";
+  if (score >= 70) return "bg-success";
+  if (score >= 40) return "bg-warning";
+  return "bg-error";
 }
 
 /**
@@ -848,7 +845,7 @@ const Svg = ({
 };
 
 const EthereumIcon = () => (
-  <Svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-slate-500">
+  <Svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-muted-foreground">
     <path
       d="M12 2L6.2 12.1 12 15.4l5.8-3.3L12 2z"
       fill="currentColor"
@@ -859,7 +856,7 @@ const EthereumIcon = () => (
 );
 
 const PolygonIcon = () => (
-  <Svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-purple-500">
+  <Svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-data-1">
     <path
       d="M8.2 9.2l3.2-1.9 3.2 1.9v3.6l-3.2 1.9-3.2-1.9V9.2z"
       stroke="currentColor"
@@ -882,7 +879,7 @@ const PolygonIcon = () => (
 );
 
 const OptimismIcon = () => (
-  <Svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-red-500">
+  <Svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-error">
     <circle cx="12" cy="12" r="10" fill="currentColor" />
     <path
       d="M9 8h3.6c2 0 3.4 1.3 3.4 3.2 0 2-1.4 3.3-3.5 3.3H9V8zm2.2 2v4.4h1.3c1 0 1.6-.7 1.6-2.2 0-1.3-.6-2.2-1.6-2.2h-1.3z"
@@ -892,7 +889,7 @@ const OptimismIcon = () => (
 );
 
 const BaseIcon = () => (
-  <Svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-blue-500">
+  <Svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-info">
     <circle cx="12" cy="12" r="10" fill="currentColor" />
     <path
       d="M10.2 7.8h3.2c2.1 0 3.6 1.3 3.6 3.2 0 1.1-.5 2-1.3 2.5.9.5 1.5 1.5 1.5 2.7 0 2.1-1.6 3.6-3.9 3.6h-3.1V7.8zm2.2 2v2.8h1.2c.8 0 1.4-.6 1.4-1.4 0-.8-.6-1.4-1.4-1.4h-1.2zm0 4.6v3.2h1.2c1 0 1.7-.7 1.7-1.6 0-1-.7-1.6-1.7-1.6h-1.2z"
@@ -902,7 +899,7 @@ const BaseIcon = () => (
 );
 
 const ArbitrumIcon = () => (
-  <Svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-sky-500">
+  <Svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-info">
     <path
       d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4l8-4.6z"
       stroke="currentColor"
@@ -933,7 +930,7 @@ const ArbitrumIcon = () => (
 );
 
 const SolanaIcon = () => (
-  <Svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-emerald-500">
+  <Svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-success">
     <path
       d="M6 7.3c.3-.3.7-.5 1.1-.5h12.2c.4 0 .6.5.3.8l-1.2 1.2c-.3.3-.7.5-1.1.5H5.1c-.4 0-.6-.5-.3-.8L6 7.3z"
       fill="currentColor"
@@ -953,7 +950,7 @@ const SolanaIcon = () => (
 );
 
 const BnbIcon = () => (
-  <Svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-amber-500">
+  <Svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-warning">
     <path d="M12 3l3.8 3.8L12 10.6 8.2 6.8 12 3z" fill="currentColor" />
     <path
       d="M6.8 8.2L10.6 12 6.8 15.8 3 12l3.8-3.8z"

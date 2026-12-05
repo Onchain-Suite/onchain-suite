@@ -129,7 +129,7 @@ export function HoldoutCard() {
           <Skeleton className="h-6 w-64 rounded-lg" />
         </div>
       ) : policyQuery.isError || !policy ? (
-        <p className="text-sm text-amber-500">
+        <p className="text-sm text-warning">
           Couldn&apos;t load the holdout policy.{" "}
           <button
             type="button"

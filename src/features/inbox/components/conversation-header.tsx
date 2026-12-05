@@ -53,12 +53,12 @@ const ConversationHeader = ({ thread }: ConversationHeaderProps) => {
           <button
             type="button"
             onClick={() => starMutation.mutate()}
-            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-amber-500"
+            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-warning"
             title="Star"
           >
             {thread.starred ? (
               <StarSolidIcon
-                className="h-4 w-4 text-amber-500"
+                className="h-4 w-4 text-warning"
                 aria-hidden="true"
               />
             ) : (

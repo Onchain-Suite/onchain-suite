@@ -29,7 +29,7 @@ export function SetupGuide({ channel }: { channel: ChannelId }) {
       <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-muted-foreground">
         <Icon
           icon={Alert02Icon}
-          className="mt-0.5 size-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+          className="mt-0.5 size-3.5 shrink-0 text-warning"
         />
         {guide.gotcha}
       </p>

@@ -38,6 +38,20 @@ axios · react-hook-form + zod.
    a guessed 18 decimals. Prefer long-lasting fixes at the source (backend
    contract, canonical model) over patching one screen. See the backend
    CLAUDE.md, "What we are", for the full rule.
+7. **Design tokens only, no hardcoded colors.** Every color comes from the
+   design system in `src/styles/globals.css`: Tailwind semantic utilities
+   (`bg-primary`, `text-foreground`, `bg-card`, `border-border`,
+   `text-muted-foreground`, `text-link`, `bg-success-bg`/`text-success`,
+   `text-error`, ...) in components, and `var(--token)` in CSS. Never write a
+   hex/`rgb()`/`oklab()` value, an arbitrary `bg-[#…]`, or a raw palette class
+   (`text-blue-600`, `bg-red-50`, `text-white`) in a component. Semantic
+   tokens already flip under `.dark`, so a tokenized component needs no
+   `dark:` variants; if you are writing `dark:` to fix a color, use a token
+   instead. When no token fits, **add one** (define it in `:root` and `.dark`,
+   map it in `@theme` as `--color-<name>`), don't inline the value. For an
+   alpha tint use `color-mix(in srgb, var(--token) N%, transparent)` or the
+   utility's `/N` modifier. Text must pass WCAG AA contrast (4.5:1 body,
+   3:1 large) in **both** themes.
 
 ---
 
@@ -302,7 +316,8 @@ Where things run (so links, env and DNS land in the right place):
 - [ ] Derived data memoized; callbacks stable; keys are entity ids?
 - [ ] Icons: Hugeicons per-import via the `Icon` wrapper, `currentColor`, fixed size, no dynamic icon registry?
 - [ ] Heavy dep (chart/flow/editor/motion) dynamically imported?
-- [ ] Colors use semantic tokens (light + dark both work)?
+- [ ] Colors use semantic tokens only - no hex, `rgb()`, `bg-[#…]` or raw
+      palette classes (Section 0, directive 7); light + dark both pass AA contrast?
 - [ ] Every new file in the right folder (Section 15) - no loose files at a
       feature root?
 - [ ] New/changed backend types in `<feature>/contracts/`, not inline in the

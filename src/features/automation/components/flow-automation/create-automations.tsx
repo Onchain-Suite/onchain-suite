@@ -2424,7 +2424,7 @@ const CreateAutomationContent = () => {
           ? cn(
               n.className,
               "rounded-lg ring-2 ring-offset-2 ring-offset-background",
-              severity === "error" ? "ring-red-500/70" : "ring-amber-500/70"
+              severity === "error" ? "ring-error/70" : "ring-warning/70"
             )
           : n.className,
       };

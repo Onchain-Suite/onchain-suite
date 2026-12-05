@@ -115,7 +115,11 @@ export function OnboardingFlow() {
   React.useEffect(() => {
     const reason = searchParams?.get("reason") ?? null;
     if (reason === "missing_org") {
-      toast.error("Please complete onboarding to continue.");
+      // A fixed id dedupes the toast: this effect re-runs under StrictMode and
+      // whenever searchParams changes (e.g. `step` being set).
+      toast.error("Please complete onboarding to continue.", {
+        id: "onboarding-missing-org",
+      });
     }
   }, [searchParams]);
 

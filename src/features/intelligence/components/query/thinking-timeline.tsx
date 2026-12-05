@@ -103,15 +103,12 @@ function StepMarker({
   switch (tone) {
     case "success":
       return (
-        <CheckCircleIcon
-          className="h-4 w-4 text-emerald-500"
-          aria-hidden="true"
-        />
+        <CheckCircleIcon className="h-4 w-4 text-success" aria-hidden="true" />
       );
     case "warning":
       return (
         <ExclamationTriangleIcon
-          className="h-4 w-4 text-amber-500"
+          className="h-4 w-4 text-warning"
           aria-hidden="true"
         />
       );

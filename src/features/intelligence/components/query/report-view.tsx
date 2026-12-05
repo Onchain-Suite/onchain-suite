@@ -344,7 +344,7 @@ function WalletCell({ value }: { value: string }) {
     >
       {truncateMiddle(value, 8, 6)}
       {copied ? (
-        <CheckIcon className="h-3 w-3 text-emerald-500" aria-hidden="true" />
+        <CheckIcon className="h-3 w-3 text-success" aria-hidden="true" />
       ) : (
         <ClipboardDocumentIcon
           className="h-3 w-3 text-muted-foreground"

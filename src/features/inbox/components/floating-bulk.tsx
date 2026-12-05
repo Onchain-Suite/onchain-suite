@@ -38,7 +38,7 @@ const FloatingBulk = ({
           </button>
           <button
             type="button"
-            className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-amber-500"
+            className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-warning"
             title="Star"
           >
             <StarIcon className="h-4 w-4" aria-hidden="true" />

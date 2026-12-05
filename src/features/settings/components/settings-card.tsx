@@ -168,11 +168,11 @@ export function StatusPill({
 }) {
   const toneClass =
     tone === "success"
-      ? "bg-emerald-500/10 text-emerald-600 ring-emerald-500/20 dark:text-emerald-400"
+      ? "bg-success-bg text-success ring-success/20"
       : tone === "pending"
-        ? "bg-amber-500/10 text-amber-600 ring-amber-500/20 dark:text-amber-400"
+        ? "bg-warning-bg text-warning ring-warning/20"
         : tone === "danger"
-          ? "bg-rose-500/10 text-rose-600 ring-rose-500/20 dark:text-rose-400"
+          ? "bg-error-bg text-error ring-error/20"
           : "bg-muted text-muted-foreground ring-border";
   return (
     <span
@@ -184,7 +184,7 @@ export function StatusPill({
       {tone === "success" ? (
         <span
           aria-hidden="true"
-          className="h-1.5 w-1.5 rounded-full bg-emerald-500"
+          className="h-1.5 w-1.5 rounded-full bg-success"
         />
       ) : null}
       {children}
@@ -246,7 +246,7 @@ export function UsageMeter({
         <div
           className={cn(
             "h-full rounded-full transition-all",
-            near ? "bg-amber-500" : "bg-primary"
+            near ? "bg-warning" : "bg-primary"
           )}
           style={{ width: `${pct}%` }}
         />

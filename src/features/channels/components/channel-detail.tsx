@@ -63,10 +63,10 @@ export function ChannelDetail({
 
       {/* Email's panel counts its own records, so a banner would say it twice. */}
       {channel.blocker && channel.id !== "email" ? (
-        <p className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-sm text-foreground">
+        <p className="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning-bg px-3.5 py-2.5 text-sm text-foreground">
           <Icon
             icon={Alert02Icon}
-            className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
+            className="mt-0.5 size-4 shrink-0 text-warning"
           />
           {channel.blocker}
         </p>

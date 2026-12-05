@@ -9,7 +9,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { motion } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { cn, isJsonObject } from "@/lib/utils";
@@ -41,12 +41,27 @@ function VerifyAccountContent() {
     () => searchParams?.get("email") ?? ""
   );
   const sentTo = searchParams?.get("email")?.trim() ?? "";
+  // A verification token is single-use. The effect can run twice for one token
+  // (StrictMode, or a new searchParams identity); a second call gets "already
+  // verified" and would flip the UI to an error while the first call's
+  // redirect still fires. Verify each token once.
+  const verifiedTokenRef = useRef<string | null>(null);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    },
+    []
+  );
 
   useEffect(() => {
     if (!token) {
       setStatus("pending");
       return;
     }
+    if (verifiedTokenRef.current === token) return;
+    verifiedTokenRef.current = token;
 
     const verifyEmail = async () => {
       try {
@@ -81,10 +96,9 @@ function VerifyAccountContent() {
         // Invited members carry a redirectTo (their invite accept link) -
         // send them there; owners continue to onboarding.
         const redirectTo = safeRedirectPath(searchParams?.get("redirectTo"));
-        const timer = setTimeout(() => {
+        redirectTimerRef.current = setTimeout(() => {
           router.push(redirectTo ?? AUTH_ROUTES.ONBOARDING);
         }, 5000);
-        return () => clearTimeout(timer);
       } catch (error) {
         console.error("Verification exception:", error);
         setStatus("error");
@@ -134,7 +148,7 @@ function VerifyAccountContent() {
   };
 
   // Input + button shared by the "pending" (check your inbox) and "error"
-  // (expired/invalid link) states — both let an unverified user resend.
+  // (expired/invalid link) states: both let an unverified user resend.
   const resendBlock = (
     <div className="space-y-3">
       <input
@@ -145,12 +159,12 @@ function VerifyAccountContent() {
         onChange={(e) => setResendEmail(e.target.value)}
         placeholder="you@example.com"
         aria-label="Email address"
-        className="h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground outline-none transition-colors focus:border-(--brand-blue)"
+        className="h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-primary"
       />
       <Button
         onClick={handleResend}
         disabled={resending}
-        className="w-full h-12 bg-(--brand-blue) hover:bg-(--brand-blue)/90 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all duration-300"
+        className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-lg shadow-primary/20 transition-all duration-300"
       >
         {resending ? (
           <ArrowPathIcon
@@ -172,20 +186,16 @@ function VerifyAccountContent() {
       transition={{ duration: 0.5 }}
       className="w-full max-w-md mx-auto"
     >
-      <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.1)] bg-card/50 backdrop-blur-sm">
+      <Card className="border-none shadow-none bg-card/50 backdrop-blur-sm">
         <CardHeader className="text-center pb-2">
           <div className="flex justify-center mb-6">
             <div
               className={cn(
                 "h-20 w-20 rounded-2xl flex items-center justify-center transition-all duration-500",
-                status === "verifying" &&
-                  "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 animate-pulse",
-                status === "success" &&
-                  "bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 scale-110",
-                status === "error" &&
-                  "bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400",
-                status === "pending" &&
-                  "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400"
+                status === "verifying" && "bg-info-bg text-info animate-pulse",
+                status === "success" && "bg-success-bg text-success scale-110",
+                status === "error" && "bg-error-bg text-error",
+                status === "pending" && "bg-brand-subtle text-link"
               )}
             >
               {status === "verifying" && (
@@ -205,7 +215,7 @@ function VerifyAccountContent() {
               )}
             </div>
           </div>
-          <CardTitle className="text-3xl font-light tracking-tight text-(--brand-oxford-blue) dark:text-foreground">
+          <CardTitle className="text-3xl font-light tracking-tight text-foreground">
             {status === "verifying" && "Verifying account"}
             {status === "success" && "Welcome aboard!"}
             {status === "error" && "Verification failed"}
@@ -240,7 +250,7 @@ function VerifyAccountContent() {
                   );
                   router.push(safe ?? AUTH_ROUTES.ONBOARDING);
                 }}
-                className="w-full h-12 bg-(--brand-blue) hover:bg-(--brand-blue)/90 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all duration-300"
+                className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-lg shadow-primary/20 transition-all duration-300"
               >
                 Go to Dashboard
               </Button>
@@ -274,7 +284,7 @@ function VerifyAccountContent() {
             Need help?{" "}
             <a
               href="mailto:support@onchain.com"
-              className="text-(--brand-blue) hover:underline font-medium"
+              className="text-link hover:underline font-medium"
             >
               Contact Support
             </a>
@@ -292,7 +302,7 @@ export function VerifyAccountView() {
         <div className="flex items-center justify-center min-h-[400px]">
           <ArrowPathIcon
             aria-hidden="true"
-            className="h-8 w-8 animate-spin text-blue-600"
+            className="h-8 w-8 animate-spin text-primary"
           />
         </div>
       }

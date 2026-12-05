@@ -11,9 +11,8 @@ import { fmtPts, liftTone } from "../../utils/holdout";
 const fmtRate = (fraction: number) => `${(fraction * 100).toFixed(1)}%`;
 
 const TONE_CLASS = {
-  positive:
-    "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  negative: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300",
+  positive: "border-success/30 bg-success/10 text-success",
+  negative: "border-error/30 bg-error/10 text-error",
   neutral: "border-border bg-card text-foreground",
 } as const;
 

@@ -75,9 +75,7 @@ export function ContactHealthPanel({
                     </span>
                     <span
                       className={
-                        healthFactorIsLow(f)
-                          ? "text-rose-600 dark:text-rose-400"
-                          : "text-foreground"
+                        healthFactorIsLow(f) ? "text-error" : "text-foreground"
                       }
                     >
                       {formatHealthFactorValue(f)}

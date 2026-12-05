@@ -13,10 +13,10 @@ import {
  */
 
 const TONE_CLASS: Record<StageTone, string> = {
-  new: "bg-sky-500/10 text-sky-700 dark:text-sky-400",
-  good: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
-  warn: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
-  bad: "bg-rose-500/10 text-rose-700 dark:text-rose-400",
+  new: "bg-info-bg text-info",
+  good: "bg-success-bg text-success",
+  warn: "bg-warning-bg text-warning",
+  bad: "bg-error-bg text-error",
 };
 
 export function StageBadge({

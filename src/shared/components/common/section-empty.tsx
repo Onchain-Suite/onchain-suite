@@ -143,7 +143,7 @@ export function SectionEmpty({
           </p>
 
           {waits && indexing ? (
-            <p className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs text-primary">
+            <p className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs text-link">
               <ArrowPathIcon
                 className="h-3.5 w-3.5 animate-spin"
                 aria-hidden="true"
@@ -191,7 +191,7 @@ export function SectionEmpty({
                   {onChain}{" "}
                   <Link
                     href={`${PRIVATE_ROUTES.INTEGRATIONS}?tab=events`}
-                    className="font-medium text-primary underline underline-offset-2"
+                    className="font-medium text-link underline underline-offset-2"
                   >
                     Index a contract
                   </Link>

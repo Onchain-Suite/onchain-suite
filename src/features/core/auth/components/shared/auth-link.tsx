@@ -26,7 +26,7 @@ export function AuthLink({
         {text}{" "}
         <button
           onClick={onClick}
-          className="text-primary font-medium transition-colors hover:underline"
+          className="text-link font-medium transition-colors hover:underline"
         >
           {linkText}
         </button>

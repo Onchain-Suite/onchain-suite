@@ -97,6 +97,13 @@ export function InboxPages() {
     },
   });
 
+  // Mark read once per thread per new activity. The mutation object changes
+  // identity on every state transition and the unread count lags until the
+  // invalidation lands, so without this guard the effect re-POSTed mark-read
+  // several times per open. Keying on `updatedAt` still re-marks when a new
+  // message arrives in the open thread.
+  const markedReadKeyRef = useRef<string | null>(null);
+  const { mutate: markRead } = markReadMutation;
   useEffect(() => {
     if (!selectedThreadId) return;
     const unreadCount =
@@ -104,12 +111,15 @@ export function InboxPages() {
       ((threadDetailQuery.data as { unreadCount?: number } | null)
         ?.unreadCount ??
         0);
-    if (unreadCount > 0) {
-      markReadMutation.mutate(selectedThreadId);
-    }
+    if (unreadCount <= 0) return;
+    const key = `${selectedThreadId}:${selectedThread?.updatedAt ?? ""}`;
+    if (markedReadKeyRef.current === key) return;
+    markedReadKeyRef.current = key;
+    markRead(selectedThreadId);
   }, [
-    markReadMutation,
+    markRead,
     selectedThread?.unreadCount,
+    selectedThread?.updatedAt,
     selectedThreadId,
     threadDetailQuery.data,
   ]);

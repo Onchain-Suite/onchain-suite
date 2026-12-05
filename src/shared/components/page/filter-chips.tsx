@@ -38,7 +38,7 @@ export function FilterChips<K extends string>({
             className={cn(
               "h-7 rounded-md border px-2.5 text-[13px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none",
               on
-                ? "border-primary/50 bg-primary/10 text-primary"
+                ? "border-primary/50 bg-primary/10 text-link"
                 : "border-(--border-subtle) bg-card text-(--text-secondary) hover:text-(--text-primary)"
             )}
           >

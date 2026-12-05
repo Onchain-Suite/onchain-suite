@@ -27,7 +27,7 @@ export function TelegramActivate() {
         who starts your bot can be reached from then on.
       </p>
       {activate.isSuccess ? (
-        <p className="inline-flex items-center gap-1.5 text-sm text-emerald-600 dark:text-emerald-400">
+        <p className="inline-flex items-center gap-1.5 text-sm text-success">
           <CheckCircleIcon aria-hidden="true" className="size-4" />
           Opt-ins are on.
         </p>

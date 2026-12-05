@@ -53,16 +53,16 @@ export const DraftsList = ({ drafts, onDelete }: DraftsListProps) => {
           key={draft.id}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="group relative flex flex-col overflow-hidden rounded-xl border border-dashed border-amber-500/40 bg-amber-500/[0.03] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-500/70 hover:shadow-md hover:shadow-amber-500/10"
+          className="group relative flex flex-col overflow-hidden rounded-xl border border-dashed border-warning/40 bg-warning/[0.03] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-warning/70 hover:shadow-md hover:shadow-warning/10"
         >
           {/* amber WIP accent stripe */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-amber-500/60 via-amber-400/40 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-warning/60 via-warning/40 to-transparent"
           />
 
           <div className="flex items-start justify-between gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-300">
+            <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning-bg px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warning">
               <PencilSquareIcon className="h-3 w-3" aria-hidden="true" />
               Draft
             </span>
@@ -97,7 +97,7 @@ export const DraftsList = ({ drafts, onDelete }: DraftsListProps) => {
 
           {/* trigger summary */}
           <div className="mt-2.5 inline-flex w-fit items-center gap-1.5 rounded-md border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground">
-            <BoltIcon className="h-3 w-3 text-amber-500" aria-hidden="true" />
+            <BoltIcon className="h-3 w-3 text-warning" aria-hidden="true" />
             <span className="truncate">
               {draft.trigger?.event || "No trigger set"}
             </span>
@@ -108,12 +108,12 @@ export const DraftsList = ({ drafts, onDelete }: DraftsListProps) => {
               className="flex items-center gap-1.5"
               title={formatDateTime(draft.lastEdited)}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+              <span className="h-1.5 w-1.5 rounded-full bg-warning" />
               Saved {formatRelativeTime(draft.lastEdited) || "recently"}
             </span>
             <Link
               href={`/automations/${draft.id}`}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-amber-500/40 px-2 py-1 text-[11px] font-medium text-amber-700 transition-colors hover:bg-amber-500 hover:text-white dark:text-amber-300"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-warning/40 px-2 py-1 text-[11px] font-medium text-warning transition-colors hover:bg-warning hover:text-on-status"
             >
               Resume
               <ArrowRightIcon

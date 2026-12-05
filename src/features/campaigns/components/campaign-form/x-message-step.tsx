@@ -79,9 +79,7 @@ export function XMessageStep({
           />
           <p
             className={
-              over
-                ? "text-xs text-red-600 dark:text-red-400"
-                : "text-xs text-muted-foreground"
+              over ? "text-xs text-error" : "text-xs text-muted-foreground"
             }
           >
             {text.length.toLocaleString()} / {limit.toLocaleString()} characters

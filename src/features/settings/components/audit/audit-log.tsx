@@ -98,7 +98,7 @@ export function AuditLog() {
           ))}
         </div>
       ) : query.isError ? (
-        <p className="text-sm text-amber-500">
+        <p className="text-sm text-warning">
           Couldn&apos;t load the audit log.{" "}
           <button
             type="button"

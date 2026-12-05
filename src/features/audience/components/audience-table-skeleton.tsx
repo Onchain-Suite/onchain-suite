@@ -13,7 +13,7 @@ export function AudienceTableSkeleton() {
       <div className="sr-only" aria-live="polite">
         Loading audience…
       </div>
-      <div className="flex items-center justify-between rounded-lg border border-indigo-500/20 bg-indigo-500/5 px-4 py-3">
+      <div className="flex items-center justify-between rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
         <div className="flex items-center gap-3">
           <div className="h-5 w-5 rounded skeleton-wave" />
           <div className="h-4 w-64 rounded skeleton-wave" />

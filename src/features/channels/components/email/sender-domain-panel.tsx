@@ -43,11 +43,11 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 const STATUS: Record<SenderDomain["status"], { label: string; cls: string }> = {
   verified: {
     label: "Verified",
-    cls: "border-emerald-500/30 text-emerald-600 dark:text-emerald-400",
+    cls: "border-success/30 text-success",
   },
   pending: {
     label: "Waiting on DNS",
-    cls: "border-amber-500/40 text-amber-600 dark:text-amber-400",
+    cls: "border-warning/40 text-warning",
   },
   failed: { label: "Failed", cls: "border-destructive/40 text-destructive" },
 };
@@ -236,7 +236,7 @@ export function SenderDomainPanel({
           className="h-1 overflow-hidden rounded-full bg-muted"
         >
           <span
-            className="block h-full rounded-full bg-emerald-500 transition-[width] duration-300"
+            className="block h-full rounded-full bg-success transition-[width] duration-300"
             style={{
               width: `${String(verified ? 100 : progressPercent(progress))}%`,
             }}
@@ -294,10 +294,10 @@ export function SenderDomainPanel({
       </div>
 
       {!verified && progress.conflicts > 0 ? (
-        <div className="flex gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-3">
+        <div className="flex gap-2.5 rounded-xl border border-warning/40 bg-warning-bg px-3.5 py-3">
           <Icon
             icon={Alert02Icon}
-            className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
+            className="mt-0.5 size-4 shrink-0 text-warning"
           />
           <p className="text-sm leading-6 text-muted-foreground">
             <b className="text-foreground">
@@ -312,7 +312,7 @@ export function SenderDomainPanel({
       ) : null}
 
       {!verified && dns && dns.fixes.length > 0 ? (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-3">
+        <div className="rounded-xl border border-warning/40 bg-warning-bg px-3.5 py-3">
           <div className="text-sm font-medium text-foreground">
             How to fix your DNS
           </div>

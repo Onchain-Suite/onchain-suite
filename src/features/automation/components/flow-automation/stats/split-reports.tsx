@@ -62,7 +62,7 @@ function VariantRow({
             </span>
           ) : null}
           {isWinner ? (
-            <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+            <span className="rounded-full bg-success-bg px-2 py-0.5 text-[11px] font-medium text-success">
               Winning
             </span>
           ) : null}
@@ -111,7 +111,7 @@ function SplitReportCard({
           className={cn(
             "text-sm font-medium",
             recommendation.status === "winner"
-              ? "text-emerald-600 dark:text-emerald-400"
+              ? "text-success"
               : "text-foreground"
           )}
           title={recommendation.reason || undefined}

@@ -16,7 +16,7 @@ export function ConflictBox({
         "mt-2 rounded-lg border p-2.5 text-xs leading-5",
         conflict.informational
           ? "border-border/70 bg-muted/30 text-muted-foreground"
-          : "border-amber-500/40 bg-amber-500/10 text-foreground"
+          : "border-warning/40 bg-warning-bg text-foreground"
       )}
     >
       <div className="font-medium">

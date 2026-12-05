@@ -930,12 +930,12 @@ function CampaignPreviewStep({
           ) : null}
 
           {!canLaunch ? (
-            <div className="flex gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
+            <div className="flex gap-3 rounded-2xl border border-warning/40 bg-warning/10 p-4">
               <ExclamationTriangleIcon
                 aria-hidden="true"
-                className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400"
+                className="mt-0.5 h-5 w-5 shrink-0 text-warning"
               />
-              <p className="text-sm leading-relaxed text-amber-700 dark:text-amber-400">
+              <p className="text-sm leading-relaxed text-warning">
                 You can&apos;t send this campaign yet. Your role can&apos;t
                 launch campaigns for this organization - ask an admin to send,
                 or check your sending domain in Integrations → Channels.
@@ -1048,7 +1048,7 @@ function CampaignPreviewStep({
           </div>
 
           {!isWalletChannel && previewMissingFields.length > 0 ? (
-            <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
+            <div className="rounded-2xl border border-warning/40 bg-warning/10 p-4">
               <div className="text-sm font-medium text-foreground">
                 {previewMissingFields.length} merge variable
                 {previewMissingFields.length > 1 ? "s" : ""} won&apos;t resolve

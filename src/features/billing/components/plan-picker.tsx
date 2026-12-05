@@ -557,7 +557,7 @@ export function PlanPicker({
 
           {/* Cliff warning near a tier boundary. */}
           {nearCliff ? (
-            <p className="mt-3 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-600 dark:text-amber-400">
+            <p className="mt-3 flex items-start gap-2 rounded-lg border border-warning/40 bg-warning-bg px-3 py-2 text-xs text-warning">
               <ExclamationTriangleIcon
                 aria-hidden="true"
                 className="mt-0.5 h-4 w-4 shrink-0"

@@ -70,13 +70,13 @@ export function ContractAddressNudge({
   return (
     <div
       className={cn(
-        "flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4",
+        "flex items-start gap-3 rounded-xl border border-warning/40 bg-warning-bg p-4",
         className
       )}
     >
       <CubeTransparentIcon
         aria-hidden="true"
-        className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400"
+        className="mt-0.5 size-5 shrink-0 text-warning"
       />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-foreground">{copy.title}</p>
@@ -86,7 +86,7 @@ export function ContractAddressNudge({
       </div>
       <Link
         href={SETTINGS_CONTRACTS_HREF}
-        className="shrink-0 rounded-lg bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-700 transition-colors hover:bg-amber-500/30 dark:text-amber-300"
+        className="shrink-0 rounded-lg bg-warning/20 px-3 py-1.5 text-xs font-semibold text-warning transition-colors hover:bg-warning/30"
       >
         Add contract
       </Link>

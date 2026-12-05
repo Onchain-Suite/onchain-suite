@@ -106,14 +106,14 @@ export const ActiveAutomationsList = ({
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
                       automation.status === "active"
-                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                        ? "bg-success-bg text-success"
                         : "bg-secondary text-secondary-foreground"
                     }`}
                   >
                     {automation.status === "active" ? (
                       <span className="relative flex h-2 w-2">
-                        <span className="ocs-anim-think-pulse absolute inline-flex h-full w-full rounded-full bg-emerald-400/70" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                        <span className="ocs-anim-think-pulse absolute inline-flex h-full w-full rounded-full bg-success/70" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
                       </span>
                     ) : (
                       <PauseIcon className="h-3 w-3" aria-hidden="true" />

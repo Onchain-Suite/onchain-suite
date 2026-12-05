@@ -23,10 +23,10 @@ const ROW = cn(
 );
 
 const TONE = {
-  success: "text-emerald-600 dark:text-emerald-400",
+  success: "text-success",
   danger: "text-destructive",
   pending: "text-muted-foreground",
-  fix: "text-amber-600 dark:text-amber-400",
+  fix: "text-warning",
 } as const;
 
 /**

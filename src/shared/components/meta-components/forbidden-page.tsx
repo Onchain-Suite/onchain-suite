@@ -43,16 +43,16 @@ export default function ForbiddenPage() {
   }, [controls]);
 
   return (
-    <div className="from-background via-background relative flex min-h-screen items-center justify-center overflow-hidden bg-linear-to-br to-yellow-500/5">
+    <div className="from-background via-background relative flex min-h-screen items-center justify-center overflow-hidden bg-linear-to-br to-warning/5">
       {/* Animated Background */}
       <div className="absolute inset-0">
         <motion.div
           className="absolute inset-0 opacity-20"
           style={{
             background: `
-              radial-gradient(circle at 20% 80%, #f59e0b 0%, transparent 50%),
+              radial-gradient(circle at 20% 80%, var(--color-warning) 0%, transparent 50%),
               radial-gradient(circle at 80% 20%, var(--color-primary) 0%, transparent 50%),
-              radial-gradient(circle at 40% 40%, #f59e0b 0%, transparent 50%)
+              radial-gradient(circle at 40% 40%, var(--color-warning) 0%, transparent 50%)
             `,
           }}
           animate={{
@@ -70,7 +70,8 @@ export default function ForbiddenPage() {
         <motion.div
           className="pointer-events-none absolute h-96 w-96 rounded-full"
           style={{
-            background: "radial-gradient(circle, #f59e0b 0%, transparent 70%)",
+            background:
+              "radial-gradient(circle, var(--color-warning) 0%, transparent 70%)",
             opacity: 0.08,
           }}
           animate={{
@@ -83,7 +84,7 @@ export default function ForbiddenPage() {
         {/* Floating lock symbols */}
         <FloatingSymbol elementNo={8}>
           <LockClosedIcon
-            className="h-5 w-5 text-yellow-500/30"
+            className="h-5 w-5 text-warning/30"
             aria-hidden="true"
           />
         </FloatingSymbol>
@@ -102,9 +103,9 @@ export default function ForbiddenPage() {
               animate={controls}
               className="relative mx-auto mb-6 h-32 w-32"
             >
-              <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-3xl border-2 border-yellow-500/30 bg-linear-to-r from-yellow-500/20 to-yellow-500/10">
+              <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-3xl border-2 border-warning/30 bg-linear-to-r from-warning/20 to-warning/10">
                 <ShieldCheckIcon
-                  className="h-16 w-16 text-yellow-500"
+                  className="h-16 w-16 text-warning"
                   aria-hidden="true"
                 />
 
@@ -121,7 +122,7 @@ export default function ForbiddenPage() {
                   }}
                 >
                   <LockClosedIcon
-                    className="h-8 w-8 text-yellow-600"
+                    className="h-8 w-8 text-warning"
                     aria-hidden="true"
                   />
                 </motion.div>
@@ -129,7 +130,7 @@ export default function ForbiddenPage() {
 
               {/* Pulsing glow */}
               <motion.div
-                className="absolute inset-0 rounded-3xl bg-yellow-500/20 blur-xl"
+                className="absolute inset-0 rounded-3xl bg-warning/20 blur-xl"
                 animate={{
                   scale: [1, 1.2, 1],
                   opacity: [0.3, 0.6, 0.3],
@@ -148,7 +149,7 @@ export default function ForbiddenPage() {
               transition={{ duration: 0.6, delay: 0.3 }}
               className="mb-4 text-6xl font-black sm:text-7xl md:text-8xl"
             >
-              <span className="bg-linear-to-r from-yellow-500 via-yellow-500 to-yellow-600 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-warning via-warning to-warning bg-clip-text text-transparent">
                 403
               </span>
             </motion.h1>
@@ -163,7 +164,7 @@ export default function ForbiddenPage() {
           >
             <h2 className="mb-4 text-2xl font-bold sm:text-3xl md:text-4xl">
               Access{" "}
-              <span className="bg-linear-to-r from-yellow-500 to-yellow-600 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-warning to-warning bg-clip-text text-transparent">
                 Denied
               </span>
             </h2>
@@ -177,7 +178,7 @@ export default function ForbiddenPage() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, delay: 0.6 }}
-              className="inline-flex items-center gap-3 rounded-xl border border-yellow-500/20 bg-yellow-500/10 px-6 py-3 text-yellow-700 dark:text-yellow-400"
+              className="inline-flex items-center gap-3 rounded-xl border border-warning/20 bg-warning/10 px-6 py-3 text-warning"
             >
               <ExclamationCircleIcon className="h-5 w-5" aria-hidden="true" />
               <span className="font-medium">Authentication Required</span>
@@ -196,22 +197,22 @@ export default function ForbiddenPage() {
                 icon: ShieldCheckIcon,
                 title: "Secure Access",
                 description: "Protected by enterprise-grade security",
-                color: "text-blue-500",
-                bg: "bg-blue-500/10 border-blue-500/20",
+                color: "text-data-1",
+                bg: "bg-data-1/10 border-data-1/20",
               },
               {
                 icon: KeyIcon,
                 title: "Authentication",
                 description: "Valid credentials required",
-                color: "text-green-500",
-                bg: "bg-green-500/10 border-green-500/20",
+                color: "text-data-2",
+                bg: "bg-data-2/10 border-data-2/20",
               },
               {
                 icon: LockClosedIcon,
                 title: "Encryption",
                 description: "Data protected with AES-256",
-                color: "text-purple-500",
-                bg: "bg-purple-500/10 border-purple-500/20",
+                color: "text-data-3",
+                bg: "bg-data-3/10 border-data-3/20",
               },
             ].map((feature, index) => {
               const FeatureIcon = feature.icon;

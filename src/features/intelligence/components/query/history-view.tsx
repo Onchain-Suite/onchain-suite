@@ -100,11 +100,7 @@ export function HistoryView({
                   <span
                     className={cn(
                       "mt-1 h-1.5 w-1.5 shrink-0 rounded-full",
-                      ok
-                        ? "bg-emerald-500"
-                        : failed
-                          ? "bg-rose-500"
-                          : "bg-amber-500"
+                      ok ? "bg-success" : failed ? "bg-error" : "bg-warning"
                     )}
                   />
                   <span className="mt-0.5 shrink-0 rounded-full border border-border/60 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">

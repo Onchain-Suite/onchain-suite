@@ -41,7 +41,7 @@ export function SendPreflightNote({ campaignId }: { campaignId: string }) {
           </p>
         ) : null}
         {lines.includingUnengaged ? (
-          <p className="text-amber-700 dark:text-amber-400">
+          <p className="text-warning">
             Unengaged contacts are included in this send.
           </p>
         ) : null}

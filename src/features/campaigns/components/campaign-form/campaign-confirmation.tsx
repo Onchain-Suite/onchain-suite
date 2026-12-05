@@ -85,10 +85,10 @@ export function ConfirmationPage({
       {/* Animated background elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div
-          className={`absolute top-20 -right-20 w-96 h-96 bg-primary/5 dark:bg-primary/10 rounded-full blur-3xl transition-transform duration-2000 ${mounted ? "translate-x-0 scale-100" : "translate-x-full scale-0"}`}
+          className={`absolute top-20 -right-20 w-96 h-96 bg-primary/5 rounded-full blur-3xl transition-transform duration-2000 ${mounted ? "translate-x-0 scale-100" : "translate-x-full scale-0"}`}
         />
         <div
-          className={`absolute -bottom-20 -left-20 w-96 h-96 bg-primary/5 dark:bg-primary/10 rounded-full blur-3xl transition-transform duration-2000 delay-200 ${mounted ? "translate-x-0 scale-100" : "-translate-x-full scale-0"}`}
+          className={`absolute -bottom-20 -left-20 w-96 h-96 bg-primary/5 rounded-full blur-3xl transition-transform duration-2000 delay-200 ${mounted ? "translate-x-0 scale-100" : "-translate-x-full scale-0"}`}
         />
         {mounted && (
           <>
@@ -204,7 +204,7 @@ export function ConfirmationPage({
 
           {/* Info Box */}
           <div
-            className={`bg-primary/5 dark:bg-primary/10 border border-primary/20 rounded-xl p-4 mb-5 transition-all duration-700 delay-700 ${showDetails ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
+            className={`bg-primary/5 border border-primary/20 rounded-xl p-4 mb-5 transition-all duration-700 delay-700 ${showDetails ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
           >
             <p className="text-sm text-muted-foreground leading-relaxed">
               {isScheduled ? (

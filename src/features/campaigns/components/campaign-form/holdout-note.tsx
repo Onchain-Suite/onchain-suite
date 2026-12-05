@@ -42,7 +42,7 @@ export function HoldoutNote({ eligible }: HoldoutNoteProps) {
     isMeasurable(eligible, policy.singleCampaignFloor);
 
   return (
-    <div className="flex gap-3 rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 text-sm text-sky-700 dark:text-sky-300">
+    <div className="flex gap-3 rounded-xl border border-info/30 bg-info/10 p-3 text-sm text-info">
       <BeakerIcon aria-hidden="true" className="h-5 w-5 shrink-0" />
       <div className="space-y-1">
         <p>

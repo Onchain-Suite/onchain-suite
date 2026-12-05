@@ -741,7 +741,7 @@ export function AudienceTagsTab({
                   Keep the tag
                 </AlertDialogCancel>
                 <AlertDialogAction
-                  className="bg-destructive text-white hover:bg-destructive/90"
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   disabled={deleteMutation.isPending}
                   onClick={(e) => {
                     e.preventDefault();
@@ -773,7 +773,7 @@ export function AudienceTagsTab({
                   Cancel
                 </AlertDialogCancel>
                 <AlertDialogAction
-                  className="bg-destructive text-white hover:bg-destructive/90"
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   disabled={deleteMutation.isPending}
                   onClick={(e) => {
                     e.preventDefault();

@@ -122,11 +122,11 @@ export function DmConsentDialog({
           <div className="space-y-4">
             <div
               role="note"
-              className="flex gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
+              className="flex gap-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm"
             >
               <ExclamationTriangleIcon
                 aria-hidden="true"
-                className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400"
+                className="mt-0.5 h-5 w-5 shrink-0 text-warning"
               />
               <div className="min-w-0 space-y-1">
                 <p className="text-foreground">{p.consent.rule}</p>

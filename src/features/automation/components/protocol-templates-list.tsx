@@ -27,19 +27,19 @@ const ACCENT: Record<
   { dot: string; chip: string; ring: string }
 > = {
   "welcome-onboard": {
-    dot: "bg-emerald-500",
-    chip: "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-    ring: "hover:border-emerald-500/50",
+    dot: "bg-success",
+    chip: "border-success/40 bg-success-bg text-success",
+    ring: "hover:border-success/50",
   },
   "engage-grow": {
-    dot: "bg-sky-500",
-    chip: "border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400",
-    ring: "hover:border-sky-500/50",
+    dot: "bg-info",
+    chip: "border-info/40 bg-info-bg text-info",
+    ring: "hover:border-info/50",
   },
   "keep-winback": {
-    dot: "bg-amber-500",
-    chip: "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-    ring: "hover:border-amber-500/50",
+    dot: "bg-warning",
+    chip: "border-warning/40 bg-warning-bg text-warning",
+    ring: "hover:border-warning/50",
   },
 };
 

@@ -4,7 +4,7 @@ import { ArrowLeftIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { isJsonObject } from "@/lib/utils";
@@ -100,10 +100,15 @@ export function SegmentDetailPage() {
     onError: () => {},
   });
 
+  // Once per segment: the mutation object changes identity on every state
+  // transition, so depending on it re-fired this request in a loop.
+  const markedSegmentRef = useRef<string | null>(null);
+  const { mutate: markUsed } = markUsedMutation;
   useEffect(() => {
-    if (!segmentId) return;
-    markUsedMutation.mutate();
-  }, [markUsedMutation, segmentId]);
+    if (!segmentId || markedSegmentRef.current === segmentId) return;
+    markedSegmentRef.current = segmentId;
+    markUsed();
+  }, [markUsed, segmentId]);
 
   const segment = segmentQuery.data ?? null;
   useEffect(() => {

@@ -183,7 +183,7 @@ export function SendAsSelector({
       </div>
 
       {needsSetup ? (
-        <div className="flex gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-600 dark:text-amber-400">
+        <div className="flex gap-3 rounded-xl border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
           <ExclamationTriangleIcon
             aria-hidden="true"
             className="h-5 w-5 shrink-0"

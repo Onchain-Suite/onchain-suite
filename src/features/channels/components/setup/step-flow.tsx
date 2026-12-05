@@ -35,7 +35,7 @@ export function StepFlow({
               className={cn(
                 "flex size-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold tabular-nums",
                 step.done
-                  ? "border-emerald-500 bg-emerald-500 text-white"
+                  ? "border-success bg-success text-on-status"
                   : isCurrent
                     ? "border-primary text-primary"
                     : "border-border text-muted-foreground"
@@ -65,7 +65,7 @@ export function StepFlow({
                 aria-hidden="true"
                 className={cn(
                   "h-px w-8",
-                  step.done ? "bg-emerald-500/60" : "bg-border"
+                  step.done ? "bg-success/60" : "bg-border"
                 )}
               />
             ) : null}

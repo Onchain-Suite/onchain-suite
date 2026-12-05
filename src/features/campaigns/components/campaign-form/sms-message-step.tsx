@@ -32,10 +32,10 @@ export function SmsMessageStep({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
+      <div className="flex items-start gap-3 rounded-xl border border-success/20 bg-success/5 p-4">
         <ChatBubbleLeftEllipsisIcon
           aria-hidden="true"
-          className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400"
+          className="mt-0.5 h-5 w-5 shrink-0 text-success"
         />
         <div className="text-sm text-muted-foreground">
           Sent through your connected SMS account to every audience wallet with

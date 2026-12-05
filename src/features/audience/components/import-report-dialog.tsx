@@ -17,9 +17,9 @@ import type { AudienceImportReportBucket } from "../audience.service";
 import { audienceService } from "../audience.service";
 
 const TONE_DOT: Record<AudienceImportReportBucket["tone"], string> = {
-  positive: "bg-emerald-500",
+  positive: "bg-success",
   neutral: "bg-muted-foreground",
-  warning: "bg-amber-500",
+  warning: "bg-warning",
   negative: "bg-destructive",
 };
 

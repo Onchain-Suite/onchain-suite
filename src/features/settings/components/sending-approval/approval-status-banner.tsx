@@ -12,7 +12,7 @@ import { Icon } from "@/shared/components/common/hugeicon";
 const TONE = {
   pending: {
     icon: Clock01Icon,
-    box: "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300",
+    box: "border-warning/40 bg-warning-bg text-warning",
   },
   rejected: {
     icon: Alert02Icon,
@@ -20,7 +20,7 @@ const TONE = {
   },
   approved: {
     icon: CheckmarkCircle02Icon,
-    box: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    box: "border-success/30 bg-success-bg text-success",
   },
 } as const;
 

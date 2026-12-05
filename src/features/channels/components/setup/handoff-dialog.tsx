@@ -154,7 +154,7 @@ export function HandoffDialog({
                           <li key={step}>{step}</li>
                         ))}
                       </ol>
-                      <p className="mt-2 text-xs leading-5 text-amber-700 dark:text-amber-400">
+                      <p className="mt-2 text-xs leading-5 text-warning">
                         {guide.gotcha}
                       </p>
                     </div>

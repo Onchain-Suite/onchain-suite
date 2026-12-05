@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import "../analytics.css";
 import { dashboardsApi } from "../../dashboards.service";
@@ -21,7 +21,10 @@ export function PublicDashboard({ token }: { token: string }) {
   });
 
   // Count this open (anonymous, deduped per visit); never blocks the render.
+  const recordedToken = useRef<string | null>(null);
   useEffect(() => {
+    if (recordedToken.current === token) return;
+    recordedToken.current = token;
     dashboardsApi.recordView(token).catch(() => {});
   }, [token]);
 

@@ -47,10 +47,7 @@ export function SourceDetail({
         </div>
         {effective === "connected" ? (
           <div className="flex items-center gap-2">
-            <Badge
-              variant="outline"
-              className="border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-            >
+            <Badge variant="outline" className="border-success/30 text-success">
               Connected
             </Badge>
             {connectorFor(source.id) ? (

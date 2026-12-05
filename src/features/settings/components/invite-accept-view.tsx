@@ -73,11 +73,12 @@ export function InviteAcceptView({ token }: { token: string }) {
     acceptStartedRef.current = true;
     setState({ phase: "accepting" });
 
-    let cancelled = false;
+    // No cancel flag: the ref guard skips the effect's second run (StrictMode
+    // or a changing `router`/`session` identity), so cancelling on cleanup
+    // would drop the only response this mount will ever get.
     organizationMembersService
       .acceptInvite(token)
       .then((result) => {
-        if (cancelled) return;
         // Invited members skip onboarding entirely (docs/backend.md
         // 2026-07-29: accept marks onboarding COMPLETE server-side and binds
         // sessions to the inviting org) - mirror that locally and go
@@ -93,11 +94,8 @@ export function InviteAcceptView({ token }: { token: string }) {
         router.replace(PRIVATE_ROUTES.DASHBOARD);
       })
       .catch((error: unknown) => {
-        if (!cancelled) setState(toErrorState(error));
+        setState(toErrorState(error));
       });
-    return () => {
-      cancelled = true;
-    };
   }, [isPending, session, token, router]);
 
   const goToDashboard = () => router.push(PRIVATE_ROUTES.DASHBOARD);
@@ -124,7 +122,7 @@ export function InviteAcceptView({ token }: { token: string }) {
           <>
             <div
               aria-hidden="true"
-              className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-success-bg text-success"
             >
               ✓
             </div>
@@ -147,7 +145,7 @@ export function InviteAcceptView({ token }: { token: string }) {
           <>
             <div
               aria-hidden="true"
-              className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400"
+              className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-error-bg text-error"
             >
               !
             </div>

@@ -62,7 +62,11 @@ export function InputFormField<T extends FieldValues>({
           <div className="flex items-center justify-between">
             <FormLabel className="text-sm font-medium">
               {label}
-              {required && <span className="text-destructive">*</span>}
+              {required && (
+                <span aria-hidden="true" className="text-error">
+                  *
+                </span>
+              )}
             </FormLabel>
             {additionalLabel && (
               <span className="text-muted-foreground text-sm">

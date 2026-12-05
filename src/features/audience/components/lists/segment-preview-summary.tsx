@@ -52,7 +52,7 @@ export function SegmentPreviewSummary({
         <span
           className={cn(
             "text-muted-foreground",
-            state === "failed" && "text-amber-500"
+            state === "failed" && "text-warning"
           )}
         >
           {PREVIEW_MESSAGES[state as keyof typeof PREVIEW_MESSAGES]}

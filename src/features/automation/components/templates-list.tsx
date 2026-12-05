@@ -101,7 +101,7 @@ export const TemplatesList = ({ templates, onApply }: TemplatesListProps) => {
                 className="h-5 w-5 text-primary"
                 aria-hidden="true"
               />
-              <span className="rounded-full bg-white dark:bg-card border dark:border-muted/40 px-2 py-0.5 text-[10px] font-medium capitalize text-muted-foreground">
+              <span className="rounded-full bg-card border px-2 py-0.5 text-[10px] font-medium capitalize text-muted-foreground">
                 {template.category || "other"}
               </span>
             </div>

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { enrichmentStatusText, timeAgo } from "./enrichment-status-text";
+import {
+  enrichmentStatusText,
+  timeAgo,
+  walletsAwaitingEnrichment,
+} from "./enrichment-status-text";
 
 const NOW = Date.parse("2026-12-04T12:00:00Z");
 
@@ -33,7 +37,31 @@ describe("enrichment status text", () => {
     );
     expect(text.line).toBe("Data enriched 3h ago · 12,345 wallets");
     expect(text.detail).toContain("12,345 of 20,000 tracked wallets enriched");
-    expect(text.detail).toContain("across all workspaces");
+    expect(text.detail).toContain("7,655 wallets awaiting enrichment");
+    // The shared queue's job count (every workspace) is not this workspace's.
+    expect(text.detail).not.toMatch(/queued|all workspaces/);
+  });
+
+  it("awaiting is unknown, not zero, without a tracked count", () => {
+    expect(
+      walletsAwaitingEnrichment({
+        enrichedWallets: 5,
+        lastEnrichedAt: null,
+        queue: null,
+        pending: 900,
+        idle: false,
+      })
+    ).toBeNull();
+    expect(
+      walletsAwaitingEnrichment({
+        enrichedWallets: 5,
+        trackedWallets: 3,
+        lastEnrichedAt: null,
+        queue: null,
+        pending: 0,
+        idle: true,
+      })
+    ).toBe(0);
   });
 
   it("returns null for missing or invalid times", () => {

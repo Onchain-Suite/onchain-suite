@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { isJsonObject } from "@/lib/utils";
 
 import { intelligenceService } from "../../intelligence.service";
+import { SegmentExplainPanel } from "./segment-explain-panel";
 import { readReachable, SegmentStatTiles } from "./segment-stat-tiles";
 import {
   deriveDisplayName,
@@ -208,6 +209,7 @@ export function SegmentDetailPage() {
       </div>
 
       <SegmentStatTiles size={size} reachable={reachable} />
+      <SegmentExplainPanel segmentId={segmentId} />
 
       <div className="rounded-xl border border-border bg-card p-6">
         <h3 className="font-medium text-foreground">Settings</h3>

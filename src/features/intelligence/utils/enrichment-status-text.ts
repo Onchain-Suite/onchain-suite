@@ -19,13 +19,26 @@ export const timeAgo = (
 };
 
 /**
+ * This workspace's wallets that have a metrics row but were never enriched
+ * (tracked minus enriched). Null when the API does not say how many are
+ * tracked: unknown, not zero.
+ */
+export function walletsAwaitingEnrichment(
+  status: IntelligenceEnrichmentStatus | undefined
+): number | null {
+  if (!status || typeof status.trackedWallets !== "number") return null;
+  return Math.max(0, status.trackedWallets - status.enrichedWallets);
+}
+
+/**
  * The Intelligence header's status line and its tooltip.
  *
  * A workspace that has never been enriched used to read "Data enriched just
  * now · 0 wallets": a missing timestamp fell through to "just now". It now
  * says it has not been enriched. The tooltip carries the detail the API
- * already returns: enriched vs tracked wallets, the exact time, and that the
- * pending count is the shared queue, not this workspace's jobs.
+ * already returns: enriched vs tracked wallets, the exact time, and how many
+ * of THIS workspace's wallets are still awaiting enrichment. The shared
+ * queue's job count (every workspace) is never shown: it is not ours.
  */
 export function enrichmentStatusText(
   status: IntelligenceEnrichmentStatus | undefined,
@@ -48,9 +61,10 @@ export function enrichmentStatusText(
       `${enriched} of ${formatCount(status.trackedWallets)} tracked wallets enriched`
     );
   }
-  if (typeof status.pending === "number" && status.pending > 0) {
+  const awaiting = walletsAwaitingEnrichment(status);
+  if (awaiting !== null && awaiting > 0) {
     parts.push(
-      `${formatCount(status.pending)} enrichment jobs queued across all workspaces`
+      `${formatCount(awaiting)} wallet${awaiting === 1 ? "" : "s"} awaiting enrichment`
     );
   }
   return { line, detail: parts.join("\n") };

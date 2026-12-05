@@ -10,7 +10,7 @@ import {
   type FacebookSdk,
   loadFacebookSdk,
   readSignupMessage,
-} from "../../utils/facebook-sdk";
+} from "@/features/channels/utils/facebook-sdk";
 import { connectionsService } from "@/features/integrations/connections.service";
 import {
   CONNECTIONS_PREFIX,

@@ -4,7 +4,7 @@
 
 import Image from "next/image";
 
-import { CHAIN_LOGO_URLS } from "@/shared/config/brand-logos";
+import { CHAIN_LOGO_URLS } from "@/config/brand-logos";
 
 type LogoProps = { size?: number; className?: string };
 

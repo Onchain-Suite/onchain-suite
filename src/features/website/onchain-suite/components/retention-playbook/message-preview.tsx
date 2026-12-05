@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-import { UI } from "@/onchain-suite-website/data/retention-playbook";
-import type { ExampleMessage } from "@/onchain-suite-website/types/retention-playbook";
+import { UI } from "@/features/website/onchain-suite/data/retention-playbook";
+import type { ExampleMessage } from "@/features/website/onchain-suite/types/retention-playbook";
 
 type View = "email" | "in-app";
 

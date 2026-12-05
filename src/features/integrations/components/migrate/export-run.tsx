@@ -5,16 +5,16 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { Icon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
-import { connectorRunsService } from "../../connector-runs.service";
-import type { IterableJobStatus } from "../../contracts/connections";
-import type { RunStatus } from "../../hooks/use-paged-run";
-import type { ConnectorDef } from "../../types/connectors";
-import { EMPTY_MIGRATION } from "../../utils/connections";
 import { MigrationSummary } from "./migration-summary";
 import type { ImportConsentDeclaration } from "@/features/audience/contracts/consent";
-import { Icon } from "@/shared/components/common/hugeicon";
+import { connectorRunsService } from "@/features/integrations/connector-runs.service";
+import type { IterableJobStatus } from "@/features/integrations/contracts/connections";
+import type { RunStatus } from "@/features/integrations/hooks/use-paged-run";
+import type { ConnectorDef } from "@/features/integrations/types/connectors";
+import { EMPTY_MIGRATION } from "@/features/integrations/utils/connections";
 
 const POLL_MS = 5_000;
 /** Stop watching after an hour; the job carries on server-side regardless. */

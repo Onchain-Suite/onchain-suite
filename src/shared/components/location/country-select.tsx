@@ -8,7 +8,8 @@ import {
 import { useCallback, useMemo, useState } from "react";
 import type { Country } from "react-country-state-city/dist/esm/types";
 
-import { Button } from "@/ui/button";
+import { hugeicon } from "@/components/common/hugeicon";
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -16,8 +17,12 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 import { cn } from "@/lib/utils";
 
@@ -25,7 +30,6 @@ import { useCountries } from "./hooks";
 import { ErrorDisplay, LoadingSpinner } from "./shared";
 import type { BaseSelectProps } from "./types";
 import { createCountryMap, getCountryFlag } from "./utils";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");

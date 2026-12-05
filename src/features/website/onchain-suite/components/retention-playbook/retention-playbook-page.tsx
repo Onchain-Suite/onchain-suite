@@ -1,15 +1,15 @@
 import "./playbook-styles";
-import { Annotator } from "@/onchain-suite-website/components/retention-playbook/annotator";
-import { ChapterShell } from "@/onchain-suite-website/components/retention-playbook/chapter-shell";
-import { InitialHashScroll } from "@/onchain-suite-website/components/retention-playbook/initial-hash-scroll";
-import { LegacyHashRedirect } from "@/onchain-suite-website/components/retention-playbook/legacy-hash-redirect";
-import { handFont } from "@/onchain-suite-website/components/retention-playbook/playbook-fonts";
-import { PlaybookHeader } from "@/onchain-suite-website/components/retention-playbook/playbook-header";
-import { ReadingProgress } from "@/onchain-suite-website/components/retention-playbook/reading-progress";
-import { PlaybookHero } from "@/onchain-suite-website/components/retention-playbook/sections/playbook-hero";
-import { StrategyTiles } from "@/onchain-suite-website/components/retention-playbook/strategy-tiles";
-import { NsShell } from "@/onchain-suite-website/components/site/ns-shell";
-import { SUMMARY } from "@/onchain-suite-website/data/retention-playbook";
+import { Annotator } from "@/features/website/onchain-suite/components/retention-playbook/annotator";
+import { ChapterShell } from "@/features/website/onchain-suite/components/retention-playbook/chapter-shell";
+import { InitialHashScroll } from "@/features/website/onchain-suite/components/retention-playbook/initial-hash-scroll";
+import { LegacyHashRedirect } from "@/features/website/onchain-suite/components/retention-playbook/legacy-hash-redirect";
+import { handFont } from "@/features/website/onchain-suite/components/retention-playbook/playbook-fonts";
+import { PlaybookHeader } from "@/features/website/onchain-suite/components/retention-playbook/playbook-header";
+import { ReadingProgress } from "@/features/website/onchain-suite/components/retention-playbook/reading-progress";
+import { PlaybookHero } from "@/features/website/onchain-suite/components/retention-playbook/sections/playbook-hero";
+import { StrategyTiles } from "@/features/website/onchain-suite/components/retention-playbook/strategy-tiles";
+import { NsShell } from "@/features/website/onchain-suite/components/site/ns-shell";
+import { SUMMARY } from "@/features/website/onchain-suite/data/retention-playbook";
 
 /**
  * /retention-playbook: the landing page. The hero, then the short case for

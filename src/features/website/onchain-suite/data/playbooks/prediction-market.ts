@@ -21,7 +21,7 @@
    Section ids shared by every strategy page: says, campaigns, loops,
    lifecycle, retention-triggers, measure, platform, need. */
 
-import type { PlaybookChapter } from "@/onchain-suite-website/types/retention-playbook";
+import type { PlaybookChapter } from "@/features/website/onchain-suite/types/retention-playbook";
 
 export const PREDICTION_MARKET: PlaybookChapter = {
   id: "prediction-market",

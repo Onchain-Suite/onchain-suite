@@ -7,6 +7,11 @@ import { useEffect, useMemo, useState } from "react";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import {
+  getWipSection,
+  SHOW_WIP_SECTIONS,
+  type WipSection,
+} from "@/config/wip-sections";
 import { authClient } from "@/lib/auth-client";
 import {
   cn,
@@ -32,11 +37,6 @@ import { PendingCheckoutBanner } from "@/features/billing/components/pending-che
 import { ProductTour } from "@/features/onboarding/components/product-tour";
 import { useOnboardingCompletion } from "@/features/onboarding/hooks/use-onboarding-completion";
 import { SendingApprovalAppBanner } from "@/features/settings/components/sending-approval/sending-approval-app-banner";
-import {
-  getWipSection,
-  SHOW_WIP_SECTIONS,
-  type WipSection,
-} from "@/shared/config/wip-sections";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;

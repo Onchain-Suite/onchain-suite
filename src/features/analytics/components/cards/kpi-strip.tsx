@@ -6,16 +6,20 @@ import {
   InformationCircleIcon as InformationCircleGlyph,
 } from "@hugeicons/core-free-icons";
 
-import type { AnalyticsPeriod, KpiValue } from "../../contracts/org-analytics";
-import { useAnalyticsSource } from "../../hooks/use-analytics-source";
+import { hugeicon } from "@/components/common";
+import { Skeleton } from "@/components/ui/skeleton";
+
+import type {
+  AnalyticsPeriod,
+  KpiValue,
+} from "@/features/analytics/contracts/org-analytics";
+import { useAnalyticsSource } from "@/features/analytics/hooks/use-analytics-source";
 import {
   type Delta,
   formatCount,
   formatDelta,
   formatPercent,
-} from "../../utils/format";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+} from "@/features/analytics/utils/format";
 
 const ArrowTrendingDownIcon = hugeicon(
   ChartDecreaseIcon,

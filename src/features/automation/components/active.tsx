@@ -12,6 +12,7 @@ import {
 import { motion } from "framer-motion";
 import Link from "next/link";
 
+import { hugeicon } from "@/components/common";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,7 +21,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { type Automation } from "@/features/automation/types";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowTopRightOnSquareIcon = hugeicon(
   ArrowUpRight03Icon,

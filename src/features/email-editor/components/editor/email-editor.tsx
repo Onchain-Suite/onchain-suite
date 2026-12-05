@@ -9,16 +9,6 @@ import {
 } from "react";
 
 import "./email-editor.css";
-import { selectedParts } from "../../editor/selection";
-import { useEmailTiptap } from "../../hooks/use-email-tiptap";
-import type { DocNode } from "../../types/email-doc";
-import {
-  hiddenSections,
-  missingRequiredTags,
-  recipientTags,
-  sectionTags,
-} from "../../utils/doc-text";
-import { emailBytes, renderEmailHtml } from "../../utils/render-email";
 import { AtomPanel } from "../inspector/atom-panel";
 import { FooterPanel } from "../inspector/footer-panel";
 import { PreviewPanel } from "../inspector/preview-panel";
@@ -31,6 +21,19 @@ import { ImportHtmlDialog, ViewHtmlDialog } from "./html-dialogs";
 import { InsertPanel } from "./insert-panel";
 import { SuggestionList } from "./suggestion-list";
 import { type EditorDevice, type EditorMode, TopBar } from "./top-bar";
+import { selectedParts } from "@/features/email-editor/editor/selection";
+import { useEmailTiptap } from "@/features/email-editor/hooks/use-email-tiptap";
+import type { DocNode } from "@/features/email-editor/types/email-doc";
+import {
+  hiddenSections,
+  missingRequiredTags,
+  recipientTags,
+  sectionTags,
+} from "@/features/email-editor/utils/doc-text";
+import {
+  emailBytes,
+  renderEmailHtml,
+} from "@/features/email-editor/utils/render-email";
 
 export interface EmailEditorProps {
   name: string;

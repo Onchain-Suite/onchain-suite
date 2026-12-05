@@ -1,5 +1,5 @@
-import { CATEGORIES } from "@/onchain-suite-website/data/retention-playbook";
-import type { CategoryId } from "@/onchain-suite-website/types/retention-playbook";
+import { CATEGORIES } from "@/features/website/onchain-suite/data/retention-playbook";
+import type { CategoryId } from "@/features/website/onchain-suite/types/retention-playbook";
 
 const CATEGORY_IDS: readonly CategoryId[] = CATEGORIES.map((c) => c.id);
 

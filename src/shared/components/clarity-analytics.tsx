@@ -2,7 +2,7 @@
 
 import Script from "next/script";
 
-import { useConsent } from "@/shared/components/cookie-consent";
+import { useConsent } from "@/components/cookie-consent";
 
 /**
  * Microsoft Clarity (session replay + heatmaps). Loads only when

@@ -4,27 +4,27 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 
-import { ContactFieldsError } from "../../contact-fields.service";
+import { ContactFieldValueText } from "./contact-field-value";
+import { ContactFieldValueInput } from "./contact-field-value-input";
+import { ContactFieldsError } from "@/features/audience/contact-fields.service";
 import type {
   ContactFieldDefinition,
   ContactFieldValues,
-} from "../../contracts/contact-fields";
+} from "@/features/audience/contracts/contact-fields";
 import {
   useCanEditContactFields,
   useContactFields,
-} from "../../hooks/use-contact-fields";
-import { useSaveProfileFields } from "../../hooks/use-save-profile-fields";
-import { contactFieldErrorMessage } from "../../utils/contact-field-errors";
+} from "@/features/audience/hooks/use-contact-fields";
+import { useSaveProfileFields } from "@/features/audience/hooks/use-save-profile-fields";
+import { contactFieldErrorMessage } from "@/features/audience/utils/contact-field-errors";
 import {
   coerceFieldDraft,
   draftFromValue,
   type FieldDraft,
   sameFieldValue,
-} from "../../utils/contact-fields";
-import { ContactFieldValueText } from "./contact-field-value";
-import { ContactFieldValueInput } from "./contact-field-value-input";
-import { Label } from "@/shared/components/ui/label";
+} from "@/features/audience/utils/contact-fields";
 
 type Drafts = Record<string, FieldDraft>;
 type Errors = Record<string, string>;

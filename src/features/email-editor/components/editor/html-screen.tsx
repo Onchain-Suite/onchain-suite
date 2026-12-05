@@ -4,18 +4,19 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { type ReactNode, useRef } from "react";
 
 import {
-  CLIP_WARN_BYTES,
-  GMAIL_CLIP_BYTES,
-  kb,
-} from "../../utils/render-email";
-import { EditorIcon } from "../editor-icon";
-import {
   Dialog,
   DialogDescription,
   DialogOverlay,
   DialogPortal,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
+} from "@/components/ui/dialog";
+
+import { EditorIcon } from "../editor-icon";
+import {
+  CLIP_WARN_BYTES,
+  GMAIL_CLIP_BYTES,
+  kb,
+} from "@/features/email-editor/utils/render-email";
 
 /*
  * A full-screen surface for reading and editing raw email HTML.

@@ -10,8 +10,26 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+
+import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 import { formatDateTime } from "@/lib/date";
 
+import { useAccountOrg } from "../account/use-account-org";
+import { SettingsCard, StatusPill } from "../settings-card";
 import {
   type ApnsConfig,
   type ApnsInput,
@@ -20,24 +38,7 @@ import {
   type PushCredential,
   pushCredentialsService,
   type PushProvider,
-} from "../../push-credentials.service";
-import { useAccountOrg } from "../account/use-account-org";
-import { SettingsCard, StatusPill } from "../settings-card";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
-import { Switch } from "@/shared/components/ui/switch";
-import { Textarea } from "@/shared/components/ui/textarea";
-import { useMyOrgRole } from "@/shared/hooks/client/use-my-org-role";
+} from "@/features/settings/push-credentials.service";
 
 const ArrowTopRightOnSquareIcon = hugeicon(
   ArrowUpRight03Icon,

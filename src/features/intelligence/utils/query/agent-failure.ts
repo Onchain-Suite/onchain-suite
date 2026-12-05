@@ -1,12 +1,12 @@
 import { isJsonObject } from "@/lib/utils";
 
-import { MCP_FAILURE_GUIDANCE } from "../../constants/query";
+import { collectObjectCandidates } from "./agent-stream";
+import { pickFirstText } from "./row-cells";
+import { MCP_FAILURE_GUIDANCE } from "@/features/intelligence/constants/query";
 import type {
   AgentFailureContext,
   AgentFailureReport,
-} from "../../types/query";
-import { collectObjectCandidates } from "./agent-stream";
-import { pickFirstText } from "./row-cells";
+} from "@/features/intelligence/types/query";
 
 export const guidanceForAgentFailure = (
   message: string,

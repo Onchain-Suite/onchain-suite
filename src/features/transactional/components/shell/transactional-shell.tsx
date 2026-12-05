@@ -10,19 +10,19 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useMemo } from "react";
 
-import { useTransactionalCapabilities } from "../../hooks/use-capabilities";
-import { isShown, type TransactionalPart } from "../../utils/capabilities";
+import { PageHeader } from "@/components/page/page-header";
+import { type PillTab, pillTabId, PillTabs } from "@/components/page/pill-tabs";
+
+import { useTransactionalCapabilities } from "@/features/transactional/hooks/use-capabilities";
+import {
+  isShown,
+  type TransactionalPart,
+} from "@/features/transactional/utils/capabilities";
 import {
   SECTION_HREF,
   sectionForPath,
   type TransactionalSection,
-} from "../../utils/routes";
-import { PageHeader } from "@/shared/components/page/page-header";
-import {
-  type PillTab,
-  pillTabId,
-  PillTabs,
-} from "@/shared/components/page/pill-tabs";
+} from "@/features/transactional/utils/routes";
 
 const TABS: (PillTab<TransactionalSection> & { part?: TransactionalPart })[] = [
   { key: "overview", label: "Overview", icon: DashboardSquare01Icon },

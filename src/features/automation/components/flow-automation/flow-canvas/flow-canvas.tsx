@@ -8,7 +8,17 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 
+import { hugeicon } from "@/components/common";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+
 import "./flow-canvas.css";
+import { EntryTools } from "./entry-tools";
+import { FlowCard, type FlowCardNode } from "./flow-card";
+import { StepMenu, type StepMenuGroup } from "./step-menu";
 import {
   type BranchHandle,
   canUnsplit,
@@ -16,16 +26,7 @@ import {
   type FlowTree,
   MAX_TRIGGERS,
   type Slot,
-} from "../../../utils/flow-tree";
-import { EntryTools } from "./entry-tools";
-import { FlowCard, type FlowCardNode } from "./flow-card";
-import { StepMenu, type StepMenuGroup } from "./step-menu";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/shared/components/ui/popover";
+} from "@/features/automation/utils/flow-tree";
 
 const ArrowsPointingInIcon = hugeicon(MinimizeIcon, "ArrowsPointingInIcon");
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");

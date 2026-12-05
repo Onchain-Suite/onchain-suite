@@ -3,6 +3,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
+import { Segmented } from "@/components/page/segmented";
+
 import { connectionsService } from "../connections.service";
 import { contractsTile, productEventsTile } from "../utils/events";
 import { ContractsView } from "./events/contracts-view";
@@ -15,7 +17,6 @@ import {
 } from "@/features/settings/components/account/project-card";
 import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
 import { projectSettingsService } from "@/features/settings/project-settings.service";
-import { Segmented } from "@/shared/components/page/segmented";
 
 type View = "contracts" | "product";
 

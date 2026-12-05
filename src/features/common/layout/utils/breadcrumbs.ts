@@ -1,4 +1,4 @@
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 
 /** One step of the trail. The current page is the last one and has no `href`. */
 export interface Crumb {

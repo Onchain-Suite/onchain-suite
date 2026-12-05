@@ -3,7 +3,8 @@ import { Alert02Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import type { UseFormReturn } from "react-hook-form";
 
-import { Checkbox } from "@/ui/checkbox";
+import { hugeicon } from "@/components/common";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   FormControl,
   FormDescription,
@@ -11,20 +12,19 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/ui/form";
-import { Input } from "@/ui/input";
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/ui/select";
+} from "@/components/ui/select";
 
-import type { CampaignFormData } from "../../validations";
 import { SubjectLineInput } from "./subject-line-input";
+import type { CampaignFormData } from "@/features/campaigns/validations";
 import { channelSetupHref } from "@/features/channels/data/channels";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

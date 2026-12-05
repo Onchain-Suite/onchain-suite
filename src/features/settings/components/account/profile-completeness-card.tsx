@@ -3,6 +3,9 @@
 import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
+import { hugeicon } from "@/components/common";
+import { Skeleton } from "@/components/ui/skeleton";
+
 import { cn } from "@/lib/utils";
 
 import { SettingsCard } from "../settings-card";
@@ -10,8 +13,6 @@ import {
   type CompletenessItem,
   useProfileCompleteness,
 } from "./use-profile-completeness";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Skeleton } from "@/shared/components/ui/skeleton";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 

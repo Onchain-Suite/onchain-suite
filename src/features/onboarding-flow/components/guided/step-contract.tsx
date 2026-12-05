@@ -3,25 +3,25 @@
 import { PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useMemo, useState } from "react";
 
+import { Icon } from "@/components/common";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { type ManualContractDraft } from "../../constants/guided";
-import { useContractLookup } from "../../hooks/use-contract-lookup";
-import { useSupportedChains } from "../../hooks/use-supported-chains";
+import { ChainRequestForm } from "./chain-request-form";
+import { ContractLookupNote } from "./contract-lookup-note";
+import { ContractManualEntry } from "./contract-manual-entry";
+import { ObSelect } from "./ob-select";
+import { ResolvedContractCard } from "./resolved-contract-card";
+import { type ManualContractDraft } from "@/features/onboarding-flow/constants/guided";
+import { useContractLookup } from "@/features/onboarding-flow/hooks/use-contract-lookup";
+import { useSupportedChains } from "@/features/onboarding-flow/hooks/use-supported-chains";
 import {
   ANY_CHAIN,
   isElsewhere,
   markElsewhere,
   OTHER_CHAIN,
   toAddress,
-} from "../../utils/contract-lookup";
-import { ChainRequestForm } from "./chain-request-form";
-import { ContractLookupNote } from "./contract-lookup-note";
-import { ContractManualEntry } from "./contract-manual-entry";
-import { ObSelect } from "./ob-select";
-import { ResolvedContractCard } from "./resolved-contract-card";
-import { Icon } from "@/shared/components/common/hugeicon";
+} from "@/features/onboarding-flow/utils/contract-lookup";
 
 const EMPTY_MANUAL: ManualContractDraft = {
   name: "",

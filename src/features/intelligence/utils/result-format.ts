@@ -7,7 +7,7 @@ import {
   formatUsd,
   numberKindForColumn,
   scaleTokenBalance,
-} from "@/shared/utils/number-format";
+} from "@/utils/number-format";
 
 /**
  * Display formatting for structured agent / SQL results (moved out of the

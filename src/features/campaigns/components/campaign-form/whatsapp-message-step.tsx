@@ -3,6 +3,7 @@
 import { Message01Icon } from "@hugeicons/core-free-icons";
 import type { UseFormReturn } from "react-hook-form";
 
+import { hugeicon } from "@/components/common";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -13,8 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import type { CampaignFormData } from "../../validations";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import type { CampaignFormData } from "@/features/campaigns/validations";
 
 const ChatBubbleLeftRightIcon = hugeicon(
   Message01Icon,

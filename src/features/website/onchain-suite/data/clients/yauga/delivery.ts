@@ -2,7 +2,7 @@
    OnchainSuite, and what we need from Yauga and never send. The platform's
    limits were checked against the OnchainSuite documentation. */
 
-import type { ChapterSection } from "@/onchain-suite-website/types/retention-playbook";
+import type { ChapterSection } from "@/features/website/onchain-suite/types/retention-playbook";
 
 export const MEASURE: ChapterSection = {
   id: "measure",

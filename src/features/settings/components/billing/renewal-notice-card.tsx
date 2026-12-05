@@ -3,12 +3,13 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
+
 import { getSelectedOrganizationId } from "@/lib/utils";
 
 import { SettingsCard } from "../settings-card";
 import { renewalService } from "@/features/billing/renewal.service";
 import { renewalNotice } from "@/features/settings/utils/renewal-notice";
-import { Button } from "@/shared/components/ui/button";
 
 /**
  * Shown only to a workspace that still renews through our own invoices: the

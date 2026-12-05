@@ -7,16 +7,17 @@ import {
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
-import { formatRelativeTime } from "@/lib/date";
+import { hugeicon } from "@/components/common";
 
-import { segmentRulesService } from "../../segment-rules.service";
+import { formatRelativeTime } from "@/lib/date";
+import { formatCount } from "@/utils/number-format";
+
+import { segmentRulesService } from "@/features/intelligence/segment-rules.service";
 import {
   extractSegments,
   extractSegmentsPage,
   type SavedSegment,
-} from "../../utils/segment-builder";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { formatCount } from "@/shared/utils/number-format";
+} from "@/features/intelligence/utils/segment-builder";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

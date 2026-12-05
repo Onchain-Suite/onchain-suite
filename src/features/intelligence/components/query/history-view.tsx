@@ -7,10 +7,11 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useEffect, useMemo, useState } from "react";
 
+import { hugeicon } from "@/components/common";
+
 import { cn } from "@/lib/utils";
 
 import type { QueryHistoryItem } from "@/features/intelligence/utils/query-history";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowUturnLeftIcon = hugeicon(Undo02Icon, "ArrowUturnLeftIcon");
 const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");

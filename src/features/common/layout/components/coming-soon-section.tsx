@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import type { WipSection } from "@/shared/config/wip-sections";
+import type { WipSection } from "@/config/wip-sections";
 
 /**
  * Production placeholder for a work-in-progress section: explains what the

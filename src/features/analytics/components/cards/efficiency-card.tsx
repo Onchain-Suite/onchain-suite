@@ -1,9 +1,9 @@
 "use client";
 
-import type { AnalyticsPeriod } from "../../contracts/org-analytics";
-import { useAnalyticsSources } from "../../hooks/use-analytics-source";
-import { formatCount } from "../../utils/format";
 import { AnalyticsCard, CardEmpty, CardLoading } from "../analytics-card";
+import type { AnalyticsPeriod } from "@/features/analytics/contracts/org-analytics";
+import { useAnalyticsSources } from "@/features/analytics/hooks/use-analytics-source";
+import { formatCount } from "@/features/analytics/utils/format";
 
 const per = (a: number | null | undefined, b: number | null | undefined) =>
   typeof a === "number" && typeof b === "number" && b > 0

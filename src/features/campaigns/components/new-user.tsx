@@ -4,10 +4,10 @@ import {
 } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
-import { Button } from "@/ui/button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 
 const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
 const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");

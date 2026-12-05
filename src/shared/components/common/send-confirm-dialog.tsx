@@ -3,10 +3,8 @@
 import { RefreshIcon, SentIcon } from "@hugeicons/core-free-icons";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 
-import { cn } from "@/lib/utils";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+import { hugeicon } from "@/components/common/hugeicon";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,7 +12,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
+} from "@/components/ui/dialog";
+
+import { cn } from "@/lib/utils";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");

@@ -9,40 +9,40 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 
+import { Icon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
-import type {
-  TemplateVariable,
-  TemplateVersion,
-} from "../../contracts/templates";
-import { toEmailFailure } from "../../emails.service";
-import {
-  type SaveState,
-  useTemplateDraft,
-} from "../../hooks/use-template-draft";
-import {
-  useTemplate,
-  useTemplateActions,
-  useTemplateVersions,
-} from "../../hooks/use-templates";
-import { TRANSACTIONAL_ROUTES } from "../../utils/routes";
-import {
-  hasUnpublishedChanges,
-  templateErrorCopy,
-} from "../../utils/templates";
 import { Notice } from "../shell/notice";
 import { ArchiveTemplateDialog } from "./archive-template-dialog";
 import { TemplateFields } from "./template-fields";
 import { TemplatePreview } from "./template-preview";
 import { TemplateVariables } from "./template-variables";
 import { TemplateVersions } from "./template-versions";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+import type {
+  TemplateVariable,
+  TemplateVersion,
+} from "@/features/transactional/contracts/templates";
+import { toEmailFailure } from "@/features/transactional/emails.service";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/shared/components/ui/tooltip";
+  type SaveState,
+  useTemplateDraft,
+} from "@/features/transactional/hooks/use-template-draft";
+import {
+  useTemplate,
+  useTemplateActions,
+  useTemplateVersions,
+} from "@/features/transactional/hooks/use-templates";
+import { TRANSACTIONAL_ROUTES } from "@/features/transactional/utils/routes";
+import {
+  hasUnpublishedChanges,
+  templateErrorCopy,
+} from "@/features/transactional/utils/templates";
 
 const SAVE_LABEL: Record<SaveState["kind"], string> = {
   saved: "Draft saved",

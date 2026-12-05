@@ -5,6 +5,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
+import { hugeicon } from "@/components/common";
+import { PageHeader } from "@/components/page/page-header";
+import {
+  StatCardsSkeleton,
+  TableSkeleton,
+} from "@/components/page/page-skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 
 import { isJsonObject } from "@/lib/utils";
@@ -39,12 +45,6 @@ import {
   isPresendStopped,
   requestErrorMessage,
 } from "@/features/presend/utils/presend-errors";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { PageHeader } from "@/shared/components/page/page-header";
-import {
-  StatCardsSkeleton,
-  TableSkeleton,
-} from "@/shared/components/page/page-skeleton";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 

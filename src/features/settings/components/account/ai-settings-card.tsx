@@ -4,16 +4,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
+
+import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
+
 import { SettingsCard } from "@/features/settings/components/settings-card";
 import {
   type AiSettings,
   messagingSettingsService,
 } from "@/features/settings/messaging-settings.service";
-import { Button } from "@/shared/components/ui/button";
-import { Label } from "@/shared/components/ui/label";
-import { Skeleton } from "@/shared/components/ui/skeleton";
-import { Switch } from "@/shared/components/ui/switch";
-import { useMyOrgRole } from "@/shared/hooks/client/use-my-org-role";
 
 const AI_QUERY_KEY = ["organization", "settings", "ai"];
 

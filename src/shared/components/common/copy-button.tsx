@@ -4,7 +4,7 @@ import { Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common/hugeicon";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");

@@ -1,9 +1,10 @@
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
+
 import { RichText } from "./rich-text";
-import { UI } from "@/onchain-suite-website/data/retention-playbook";
-import type { RichSegment } from "@/onchain-suite-website/utils/glossary-marker";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { UI } from "@/features/website/onchain-suite/data/retention-playbook";
+import type { RichSegment } from "@/features/website/onchain-suite/utils/glossary-marker";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 

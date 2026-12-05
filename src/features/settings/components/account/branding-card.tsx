@@ -5,6 +5,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+
 import { apiClient } from "@/lib/api-client";
 import { resolveBrandAssetUrl } from "@/lib/brand-assets";
 import { isJsonObject } from "@/lib/utils";
@@ -13,8 +16,6 @@ import ColorPicker from "../color-picker";
 import LogoUpload from "../logo-upload";
 import { DefinitionGrid, SettingsCard } from "../settings-card";
 import { useAccountOrg } from "./use-account-org";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
 
 const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
 

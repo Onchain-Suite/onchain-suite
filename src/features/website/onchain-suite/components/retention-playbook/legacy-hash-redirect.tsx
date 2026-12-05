@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import {
   categoryOfAnchor,
   playbookPath,
-} from "@/onchain-suite-website/utils/retention-playbook-params";
+} from "@/features/website/onchain-suite/utils/retention-playbook-params";
 
 /**
  * The playbooks used to live on this page behind anchors, so links already

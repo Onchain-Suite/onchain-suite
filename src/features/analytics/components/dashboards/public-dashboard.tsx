@@ -3,10 +3,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
+import { Skeleton } from "@/components/ui/skeleton";
+
 import "../analytics.css";
-import { dashboardsApi } from "../../dashboards.service";
 import { MetricCard } from "../metric-card";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+import { dashboardsApi } from "@/features/analytics/dashboards.service";
 
 /**
  * A published dashboard, read-only and without the app shell. Each chart is

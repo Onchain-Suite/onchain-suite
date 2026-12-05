@@ -7,7 +7,7 @@ import {
   passcodeMatches,
   strategyGateCookie,
   strategyGateOn,
-} from "@/onchain-suite-website/utils/strategy-gate";
+} from "@/features/website/onchain-suite/utils/strategy-gate";
 
 // Hard split between the marketing site (apex) and the app (app./staging.).
 // OFF by default: flip HOST_SPLIT_ENABLED=true in Vercel only once DNS and the

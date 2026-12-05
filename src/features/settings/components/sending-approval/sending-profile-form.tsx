@@ -21,16 +21,16 @@ import { getSelectedOrganizationId } from "@/lib/utils";
 import type {
   SendingApproval,
   SendingProjectType,
-} from "../../contracts/sending-approval";
-import { sendingApprovalKey } from "../../hooks/use-sending-approval";
-import { sendingApprovalService } from "../../sending-approval.service";
+} from "@/features/settings/contracts/sending-approval";
+import { sendingApprovalKey } from "@/features/settings/hooks/use-sending-approval";
+import { sendingApprovalService } from "@/features/settings/sending-approval.service";
 import {
   draftFromApproval,
   profileDraftErrors,
   profileDraftToBody,
   PROJECT_TYPE_OPTIONS,
   type SendingProfileDraft,
-} from "../../utils/sending-approval";
+} from "@/features/settings/utils/sending-approval";
 
 function FieldError({ text }: { text?: string }) {
   return text ? <p className="text-xs text-destructive">{text}</p> : null;

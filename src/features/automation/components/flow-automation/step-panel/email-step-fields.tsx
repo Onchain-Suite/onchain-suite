@@ -16,11 +16,12 @@ import {
   useState,
 } from "react";
 
+import { hugeicon } from "@/components/common";
+
 import { PropertySelect, type PropertySelectOption } from "../property-select";
 import { Field, TextField } from "./panel-ui";
 import { PasteHtmlDialog } from "./paste-html-dialog";
 import { PickField } from "./pick-field";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ChevronRightIcon = hugeicon(ArrowRight01Icon, "ChevronRightIcon");
 const CodeBracketIcon = hugeicon(SourceCodeIcon, "CodeBracketIcon");

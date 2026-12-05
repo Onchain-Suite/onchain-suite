@@ -10,12 +10,16 @@ import {
 } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
+import { Icon, type IconSvgElement } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
 import { cn } from "@/lib/utils";
 
-import type { TodayIcon, TodayItem, Urgency } from "../../utils/today";
-import { Icon, type IconSvgElement } from "@/shared/components/common/hugeicon";
+import type {
+  TodayIcon,
+  TodayItem,
+  Urgency,
+} from "@/features/dashboard/utils/today";
 
 const GLYPH: Record<TodayIcon, IconSvgElement> = {
   inbox: InboxIcon,

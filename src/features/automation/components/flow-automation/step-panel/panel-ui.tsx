@@ -9,8 +9,9 @@ import {
 } from "@hugeicons/core-free-icons";
 import { type ReactNode, useId } from "react";
 
+import { hugeicon } from "@/components/common";
+
 import "./step-panel.css";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
 const ChevronUpIcon = hugeicon(ArrowUp01Icon, "ChevronUpIcon");

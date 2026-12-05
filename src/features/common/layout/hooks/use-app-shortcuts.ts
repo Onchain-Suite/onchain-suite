@@ -3,9 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
+import { useCommandPalette } from "@/components/command-palette";
+
 import { resolveShortcut } from "../utils/shortcuts";
 import { useTour } from "@/features/onboarding/hooks/use-tour";
-import { useCommandPalette } from "@/shared/components/command-palette";
 
 /** Rows J and K can walk: focusable table rows and anything marked as a row. */
 const ROWS = 'main tr[tabindex="0"], main [data-row]';

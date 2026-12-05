@@ -3,9 +3,8 @@ import { Moon02Icon, Sun03Icon } from "@hugeicons/core-free-icons";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
+import { hugeicon } from "@/components/common/hugeicon";
 import { Button } from "@/components/ui/button";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const MoonIcon = hugeicon(Moon02Icon, "MoonIcon");
 const SunIcon = hugeicon(Sun03Icon, "SunIcon");

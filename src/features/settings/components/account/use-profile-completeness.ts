@@ -3,9 +3,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import { projectSettingsService } from "../../project-settings.service";
 import { projectSettingsKey } from "./project-card";
 import { useAccountOrg } from "./use-account-org";
+import { projectSettingsService } from "@/features/settings/project-settings.service";
 import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
 import {
   SETTINGS_ACCOUNT_HREF,

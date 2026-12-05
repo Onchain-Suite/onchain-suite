@@ -8,9 +8,10 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/ui/button";
-import { Label } from "@/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/tabs";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import type { CaptureFieldSpec } from "../forms.service";
 import {
@@ -18,7 +19,6 @@ import {
   buildFetchExample,
   submittableFields,
 } from "../utils/custom-form-snippet";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardIcon = hugeicon(ClipboardGlyph, "ClipboardIcon");

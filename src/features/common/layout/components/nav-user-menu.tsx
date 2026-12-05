@@ -14,6 +14,8 @@ import {
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { useCommandPalette } from "@/components/command-palette";
+import { Icon } from "@/components/common";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Dialog,
@@ -40,6 +42,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { signOut } from "@/lib/auth-client";
 import { getAvatarColor, getInitials, isValidImageUrl } from "@/lib/user-utils";
 import { cn } from "@/lib/utils";
@@ -47,9 +50,6 @@ import { cn } from "@/lib/utils";
 import { useOrgSwitcherContext } from "./org-switcher-context";
 import { CerebraBugReport } from "@/features/intelligence/components/cerebra/cerebra-bug-report";
 import { startTour } from "@/features/onboarding/hooks/use-tour";
-import { useCommandPalette } from "@/shared/components/command-palette";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const MENU_ICON = "mr-2 size-4";
 

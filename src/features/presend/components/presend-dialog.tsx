@@ -3,8 +3,9 @@
 import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useId, useState } from "react";
 
-import { Button } from "@/ui/button";
-import { Checkbox } from "@/ui/checkbox";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -12,13 +13,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/ui/dialog";
-import { Label } from "@/ui/label";
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 
 import type { PresendCheck } from "../contracts/presend";
 import { presendCopy } from "../utils/presend-copy";
 import { CheckRow } from "./presend-check-row";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 

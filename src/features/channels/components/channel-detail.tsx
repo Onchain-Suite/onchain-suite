@@ -2,6 +2,8 @@
 
 import { Alert02Icon, ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 
+import { Icon } from "@/components/common";
+
 import { CHANNEL_META } from "../data/channels";
 import type { ChannelReadiness } from "../types/channel";
 import type { ReadinessInputs } from "../utils/readiness";
@@ -13,7 +15,6 @@ import { PushSetup } from "./push/push-setup";
 import { HandoffInline } from "./setup/handoff-inline";
 import { StepFlow } from "./setup/step-flow";
 import { ChannelConnect } from "./social/channel-connect";
-import { Icon } from "@/shared/components/common/hugeicon";
 
 /**
  * One channel's setup, start to live. Every channel opens the same way: what

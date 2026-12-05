@@ -3,9 +3,10 @@
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 
+import { hugeicon } from "@/components/common";
+
 import { PropertySelect, type PropertySelectOption } from "../property-select";
 import { Field } from "./panel-ui";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 

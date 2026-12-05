@@ -17,7 +17,7 @@ import {
   parseCsv,
   REQUIRED_COLUMNS,
   toRows,
-} from "../../utils/consent-csv";
+} from "@/features/channels/utils/consent-csv";
 import { connectionsService } from "@/features/integrations/connections.service";
 import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
 

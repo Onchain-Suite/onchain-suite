@@ -1,5 +1,6 @@
+import { Badge } from "@/components/ui/badge";
+
 import type { ChannelReadinessStatus } from "../types/channel";
-import { Badge } from "@/shared/components/ui/badge";
 
 const STATUS: Record<ChannelReadinessStatus, { label: string; cls: string }> = {
   connected: {

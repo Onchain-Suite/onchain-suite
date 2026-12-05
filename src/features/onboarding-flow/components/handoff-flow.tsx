@@ -4,8 +4,10 @@ import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { useSession } from "@/lib/auth-client";
 import { getSelectedOrganizationId } from "@/lib/utils";
 
@@ -18,8 +20,6 @@ import { DEFAULT_CHAIN } from "../data/chains";
 import { useStartIndexing } from "../hooks/use-start-indexing";
 import { INDEXING_START_WAIT_MS, settleWithin } from "../utils/indexing-start";
 import { GuidedShell, StepContract, StepDns } from "./guided";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 

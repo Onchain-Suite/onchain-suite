@@ -15,9 +15,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon, SectionEmpty } from "@/components/common";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { cn } from "@/lib/utils";
+import { formatCount } from "@/utils/number-format";
 
 import { useEnrichmentStatus } from "../hooks/use-enrichment-status";
 import { useProtocolRefresh } from "../hooks/use-protocol-refresh";
@@ -29,10 +32,6 @@ import { RefreshExceedsCreditsDialog } from "./refresh-exceeds-credits-dialog";
 import { SegmentsView } from "./segments/segments-view";
 import { useWorkspaceMode } from "@/features/onboarding/hooks/use-workspace-mode";
 import { ContractAddressNudge } from "@/features/settings/components/contract-address-nudge";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { SectionEmpty } from "@/shared/components/common/section-empty";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
-import { formatCount } from "@/shared/utils/number-format";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ArrowUpTrayIcon = hugeicon(Upload04Icon, "ArrowUpTrayIcon");

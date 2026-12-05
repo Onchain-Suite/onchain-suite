@@ -23,7 +23,7 @@ import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { ChainLogo } from "@/components/common/chain-logo";
+import { ChainLogo, hugeicon } from "@/components/common";
 import { CopyButton } from "@/components/common/copy-button";
 
 import { isJsonObject } from "@/lib/utils";
@@ -51,7 +51,6 @@ import {
   prettifyKey,
   shortenWallet,
 } from "@/features/audience/utils";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowsRightLeftIcon = hugeicon(

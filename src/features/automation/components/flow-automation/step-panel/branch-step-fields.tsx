@@ -2,6 +2,8 @@
 
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
+
 import { ConditionIssueList } from "@/features/automation/components/conditions/condition-issue-list";
 import type { PropertySelectOption } from "@/features/automation/components/flow-automation/property-select";
 import {
@@ -16,7 +18,6 @@ import {
   type BranchPath,
   convertLegacyPath,
 } from "@/features/automation/utils/data-steps/branch-rules";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 

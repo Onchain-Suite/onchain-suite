@@ -4,6 +4,8 @@ import {
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
+
 import { cn } from "@/lib/utils";
 
 import {
@@ -12,9 +14,8 @@ import {
   type FormTemplateId,
   getStyle,
   getTemplate,
-} from "../../forms.catalog";
-import type { CaptureFieldSpec } from "../../forms.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+} from "@/features/forms/forms.catalog";
+import type { CaptureFieldSpec } from "@/features/forms/forms.service";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardDocumentListIcon = hugeicon(

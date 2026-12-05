@@ -30,9 +30,10 @@ import {
   useState,
 } from "react";
 
+import { hugeicon } from "@/components/common";
+
 import "./landing-v2.css";
 import { Reveal } from "./primitives";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 const ArrowTopRightOnSquareIcon = hugeicon(

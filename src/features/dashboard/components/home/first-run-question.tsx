@@ -6,10 +6,11 @@ import {
   UserListIcon,
 } from "@hugeicons/core-free-icons";
 
-import { START_OPTIONS } from "../../data/start-options";
+import { Icon, type IconSvgElement } from "@/components/common";
+
+import { START_OPTIONS } from "@/features/dashboard/data/start-options";
 import { startTour } from "@/features/onboarding/hooks/use-tour";
 import type { StartPath } from "@/features/onboarding/utils/start-path";
-import { Icon, type IconSvgElement } from "@/shared/components/common/hugeicon";
 
 const GLYPH: Record<StartPath, IconSvgElement> = {
   people: UserListIcon,

@@ -9,8 +9,10 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { EmptyState, hugeicon, Icon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { formatRelativeTime } from "@/lib/date";
 
 import { AudienceTableSkeleton } from "./audience-table-skeleton";
@@ -18,9 +20,6 @@ import {
   type IntelligenceSegment,
   intelligenceService,
 } from "@/features/intelligence/intelligence.service";
-import { EmptyState } from "@/shared/components/common/empty-state";
-import { hugeicon, Icon } from "@/shared/components/common/hugeicon";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const ChevronRightIcon = hugeicon(ArrowRight01Icon, "ChevronRightIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");

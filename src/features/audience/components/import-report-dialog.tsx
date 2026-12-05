@@ -4,18 +4,18 @@ import { Download04Icon } from "@hugeicons/core-free-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { Button } from "@/ui/button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/ui/dialog";
+} from "@/components/ui/dialog";
 
 import type { AudienceImportReportBucket } from "../audience.service";
 import { audienceService } from "../audience.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 

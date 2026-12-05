@@ -4,24 +4,24 @@ import { Mail01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import type { EmailSummary } from "../../contracts/emails";
-import { toEmailFailure } from "../../emails.service";
-import { useEmailLog } from "../../hooks/use-email-log";
+import { EmailDetailSheet } from "./email-detail-sheet";
+import { EmailLogFilters } from "./email-log-filters";
+import { EmailLogTable } from "./email-log-table";
+import { EventsPane } from "@/features/integrations/components/events/events-pane";
+import type { EmailSummary } from "@/features/transactional/contracts/emails";
+import { toEmailFailure } from "@/features/transactional/emails.service";
+import { useEmailLog } from "@/features/transactional/hooks/use-email-log";
 import {
   emailErrorCopy,
   type EmailLogFilterInput,
   EMPTY_FILTERS,
   hasFilters,
   toListFilters,
-} from "../../utils/email-log";
-import { API_KEYS_HREF } from "../../utils/routes";
-import { EmailDetailSheet } from "./email-detail-sheet";
-import { EmailLogFilters } from "./email-log-filters";
-import { EmailLogTable } from "./email-log-table";
-import { EventsPane } from "@/features/integrations/components/events/events-pane";
-import { Button } from "@/shared/components/ui/button";
+} from "@/features/transactional/utils/email-log";
+import { API_KEYS_HREF } from "@/features/transactional/utils/routes";
 
 const BOX =
   "rounded-xl border border-dashed border-border px-6 py-10 text-center text-[13px] leading-relaxed text-ink-secondary";

@@ -29,6 +29,13 @@ import {
 import type React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+// --- Real feature components under test ------------------------------------
+import { CommandPaletteProvider } from "@/components/common/command-palette";
+
+// --- Settings tabs ---------------------------------------------------------
+// Settings hides owner-only tabs (Billing) when the role hook says the caller
+// is not an OWNER. Force OWNER so every tab is reachable and clickable.
+import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 import type * as LibUtils from "@/lib/utils";
 
 import { AnalyticsDashboard } from "@/features/analytics/analytics-dashboard";
@@ -40,12 +47,6 @@ import { FormsPage } from "@/features/forms/pages";
 import { InboxPages } from "@/features/inbox/pages";
 import IntelligencePage from "@/features/intelligence/components/intelligence.page";
 import SettingsPage from "@/features/settings/pages/page";
-// --- Real feature components under test ------------------------------------
-import { CommandPaletteProvider } from "@/shared/components/common/command-palette";
-// --- Settings tabs ---------------------------------------------------------
-// Settings hides owner-only tabs (Billing) when the role hook says the caller
-// is not an OWNER. Force OWNER so every tab is reachable and clickable.
-import { useMyOrgRole } from "@/shared/hooks/client/use-my-org-role";
 
 // --- next/navigation: inert router, empty params ---------------------------
 vi.mock("next/navigation", () => ({
@@ -253,7 +254,7 @@ describe("dashboard surfaces smoke", () => {
   });
 });
 
-vi.mock("@/shared/hooks/client/use-my-org-role", () => ({
+vi.mock("@/hooks/client/use-my-org-role", () => ({
   useMyOrgRole: vi.fn(() => ({ role: "OWNER", loading: false })),
 }));
 

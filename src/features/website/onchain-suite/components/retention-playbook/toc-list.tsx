@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { JumpLink } from "./jump-link";
-import type { MapEntry } from "@/onchain-suite-website/utils/playbook-toc";
+import type { MapEntry } from "@/features/website/onchain-suite/utils/playbook-toc";
 import {
   roughEllipse,
   seededRandom,
   seedFrom,
-} from "@/onchain-suite-website/utils/sketch";
+} from "@/features/website/onchain-suite/utils/sketch";
 
 /** The pen circle drawn around the current entry's number. */
 function NumberCircle({ seed }: { seed: string }) {

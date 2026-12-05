@@ -9,10 +9,11 @@ import {
 } from "@hugeicons/core-free-icons";
 import { memo, useState } from "react";
 
+import { hugeicon } from "@/components/common";
+
 import { cn } from "@/lib/utils";
 
 import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");

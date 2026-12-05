@@ -70,7 +70,7 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
 }));
 
 // Mock Dialog components from shadcn/ui
-vi.mock("@/shared/components/ui/dialog", () => ({
+vi.mock("@/components/ui/dialog", () => ({
   Dialog: ({ children, open }: { children?: ReactNode; open?: boolean }) =>
     open ? <div>{children}</div> : null,
   DialogContent: ({ children }: { children?: ReactNode }) => (
@@ -91,7 +91,7 @@ vi.mock("@/shared/components/ui/dialog", () => ({
 }));
 
 // Mock Button
-vi.mock("@/shared/components/ui/button", () => ({
+vi.mock("@/components/ui/button", () => ({
   Button: ({
     children,
     onClick,
@@ -110,7 +110,7 @@ vi.mock("@/shared/components/ui/button", () => ({
 }));
 
 // Mock Progress
-vi.mock("@/shared/components/ui/progress", () => ({
+vi.mock("@/components/ui/progress", () => ({
   Progress: ({ value, className }: { value?: number; className?: string }) => (
     <div className={className} data-testid="progress" data-value={value} />
   ),

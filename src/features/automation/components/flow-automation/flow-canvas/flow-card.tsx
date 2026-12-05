@@ -3,15 +3,16 @@
 import { AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { memo } from "react";
 
+import { hugeicon } from "@/components/common";
+
 import { isJsonObject } from "@/lib/utils";
 
+import { LibraryIcon } from "../node-icons";
 import {
   stepKindLabel,
   stepSummary,
   stepType,
-} from "../../../utils/step-summary";
-import { LibraryIcon } from "../node-icons";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+} from "@/features/automation/utils/step-summary";
 
 const ExclamationCircleIcon = hugeicon(
   AlertCircleIcon,

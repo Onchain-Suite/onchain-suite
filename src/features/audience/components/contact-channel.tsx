@@ -6,7 +6,7 @@ import {
   SentIcon,
 } from "@hugeicons/core-free-icons";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 
 const AtSymbolIcon = hugeicon(AtIcon, "AtSymbolIcon");
 const ChatBubbleLeftRightIcon = hugeicon(

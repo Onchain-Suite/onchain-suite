@@ -10,7 +10,7 @@ import {
   PLANS,
   SITE_URL,
   TOP_TIER,
-} from "@/onchain-suite-website/data/brand-facts";
+} from "@/features/website/onchain-suite/data/brand-facts";
 
 /** Pages an AI tool should read first, with what each one answers. */
 const KEY_PAGES: ReadonlyArray<[path: string, label: string, note: string]> = [

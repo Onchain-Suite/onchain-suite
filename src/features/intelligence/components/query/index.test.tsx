@@ -102,7 +102,7 @@ vi.mock("framer-motion", () => ({
   },
 }));
 
-vi.mock("@/ui/button", () => ({
+vi.mock("@/components/ui/button", () => ({
   Button: ({
     children,
     ...props
@@ -113,13 +113,13 @@ vi.mock("@/ui/button", () => ({
   ),
 }));
 
-vi.mock("@/ui/input", () => ({
+vi.mock("@/components/ui/input", () => ({
   Input: (props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <input {...props} />
   ),
 }));
 
-vi.mock("@/ui/popover", () => ({
+vi.mock("@/components/ui/popover", () => ({
   Popover: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   PopoverTrigger: ({
     children,
@@ -132,7 +132,7 @@ vi.mock("@/ui/popover", () => ({
   ),
 }));
 
-vi.mock("@/ui/tooltip", () => ({
+vi.mock("@/components/ui/tooltip", () => ({
   Tooltip: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   TooltipTrigger: ({
     children,
@@ -148,7 +148,7 @@ vi.mock("@/ui/tooltip", () => ({
   }) => <div>{children}</div>,
 }));
 
-vi.mock("@/ui/dialog", () => ({
+vi.mock("@/components/ui/dialog", () => ({
   Dialog: ({
     open,
     children,
@@ -168,7 +168,7 @@ vi.mock("@/ui/dialog", () => ({
   ),
 }));
 
-vi.mock("../../intelligence.service", () => ({
+vi.mock("@/features/intelligence/intelligence.service", () => ({
   intelligenceService: mocks.intelligenceService,
 }));
 

@@ -3,9 +3,10 @@
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useState } from "react";
 
+import { hugeicon } from "@/components/common";
+
 import "./cerebra-guide.css";
 import { CerebraMark } from "./cerebra-mark";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 

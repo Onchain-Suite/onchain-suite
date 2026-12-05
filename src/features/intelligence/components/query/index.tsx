@@ -25,14 +25,30 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { ChainLogo } from "@/components/common/chain-logo";
-import { Button } from "@/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/ui/dialog";
-import { Input } from "@/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
+import { ChainLogo, hugeicon, MarkdownLite } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
+import { useVoiceInput } from "@/hooks/use-voice-input";
 import { cn, isJsonObject } from "@/lib/utils";
 
+import { ChatResultCard } from "./chat-result-card";
+import { HistoryView } from "./history-view";
+import { ProposedActionCard } from "./proposed-action-card";
+import { SqlBlockchainLoader } from "./sql-blockchain-loader";
+import { SqlResultsTable } from "./sql-results-table";
+import { ThinkingTimeline } from "./thinking-timeline";
 import {
   ALLOWED_UPLOAD_RE,
   DEFAULT_MCP_CHAINS,
@@ -42,25 +58,28 @@ import {
   SQL_STATUS_POLL_INTERVAL_MS,
   SQL_STATUS_POLL_TIMEOUT_MS,
   THINKING_NOISE_EVENTS,
-} from "../../constants/query";
+} from "@/features/intelligence/constants/query";
+import { useAutoAsk } from "@/features/intelligence/hooks/use-auto-ask";
 import {
   type IntelligenceAgentQueryResponse,
   type IntelligenceAgentStep,
   type IntelligenceAgentStructuredResult,
   type IntelligenceProposedAction,
   intelligenceService,
-} from "../../intelligence.service";
+} from "@/features/intelligence/intelligence.service";
 import type {
   ChatMessage,
   NextStep,
   StreamActivityEntry,
   StructuredResultRow,
   SuggestionSector,
-} from "../../types/query";
+} from "@/features/intelligence/types/query";
+import { preferFormattedCell } from "@/features/intelligence/utils";
+import { toExecutableSql } from "@/features/intelligence/utils/executable-sql";
 import {
   formatAgentFailureReport,
   toAgentFailureReport,
-} from "../../utils/query/agent-failure";
+} from "@/features/intelligence/utils/query/agent-failure";
 import {
   extractAnswerToken,
   extractConversationId,
@@ -69,11 +88,11 @@ import {
   toStreamActivityEntry,
   toStreamFinalResponse,
   toStreamStep,
-} from "../../utils/query/agent-stream";
+} from "@/features/intelligence/utils/query/agent-stream";
 import {
   buildNextSteps,
   extractWalletsFromMessage,
-} from "../../utils/query/next-steps";
+} from "@/features/intelligence/utils/query/next-steps";
 import {
   deriveChatChartSeries,
   describeStructuredAnswer,
@@ -82,7 +101,7 @@ import {
   isStructuredResult,
   meaningfulStructuredRows,
   normalizeStructuredRows,
-} from "../../utils/query/result-shaping";
+} from "@/features/intelligence/utils/query/result-shaping";
 import {
   createStructuredRowKey,
   prettifyColumnLabel,
@@ -90,7 +109,8 @@ import {
   toRunColumnKeys,
   toRunColumnLabels,
   toRunRows,
-} from "../../utils/query/row-cells";
+} from "@/features/intelligence/utils/query/row-cells";
+import { toQueryHistoryItems } from "@/features/intelligence/utils/query-history";
 import {
   asDisplayText,
   asIdentifierText,
@@ -101,20 +121,7 @@ import {
   formatUsdValue,
   shareAsPercent,
   shareScaleOf,
-} from "../../utils/result-format";
-import { ChatResultCard } from "./chat-result-card";
-import { HistoryView } from "./history-view";
-import { ProposedActionCard } from "./proposed-action-card";
-import { SqlBlockchainLoader } from "./sql-blockchain-loader";
-import { SqlResultsTable } from "./sql-results-table";
-import { ThinkingTimeline } from "./thinking-timeline";
-import { useAutoAsk } from "@/features/intelligence/hooks/use-auto-ask";
-import { preferFormattedCell } from "@/features/intelligence/utils";
-import { toExecutableSql } from "@/features/intelligence/utils/executable-sql";
-import { toQueryHistoryItems } from "@/features/intelligence/utils/query-history";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { MarkdownLite } from "@/shared/components/common/markdown-lite";
-import { useVoiceInput } from "@/shared/hooks/use-voice-input";
+} from "@/features/intelligence/utils/result-format";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");

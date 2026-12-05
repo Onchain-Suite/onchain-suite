@@ -9,8 +9,9 @@ import {
   WhatsappIcon,
 } from "@hugeicons/core-free-icons";
 
+import type { IconSvgElement } from "@/components/common";
+
 import type { ChannelId } from "../types/channel";
-import type { IconSvgElement } from "@/shared/components/common/hugeicon";
 
 /**
  * One icon per channel, named explicitly so only these ship. Farcaster has no

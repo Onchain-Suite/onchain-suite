@@ -15,10 +15,10 @@ import { motion, useAnimation } from "framer-motion";
 import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 
-import { FloatingParticle, FloatingSymbol } from "@/components/common";
+import { FloatingParticle } from "@/components/common/floating-particle";
+import { FloatingSymbol } from "@/components/common/floating-symbol";
+import { hugeicon } from "@/components/common/hugeicon";
 import { Button } from "@/components/ui/button";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");

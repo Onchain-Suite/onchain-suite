@@ -3,10 +3,10 @@ import {
   UserGroupIcon as UserGroupGlyph,
 } from "@hugeicons/core-free-icons";
 
-import { isJsonObject } from "@/lib/utils";
+import { hugeicon } from "@/components/common";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { formatCount, MISSING } from "@/shared/utils/number-format";
+import { isJsonObject } from "@/lib/utils";
+import { formatCount, MISSING } from "@/utils/number-format";
 
 const ArrowTrendingUpIcon = hugeicon(ChartIncreaseIcon, "ArrowTrendingUpIcon");
 const UserGroupIcon = hugeicon(UserGroupGlyph, "UserGroupIcon");

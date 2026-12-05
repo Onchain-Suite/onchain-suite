@@ -2,20 +2,21 @@
 
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 
-import {
-  FIELDS,
-  isPresenceOperator,
-  operatorsForField,
-  type Rule,
-} from "../../utils/segment-builder";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/shared/components/ui/select";
+} from "@/components/ui/select";
+
+import {
+  FIELDS,
+  isPresenceOperator,
+  operatorsForField,
+  type Rule,
+} from "@/features/intelligence/utils/segment-builder";
 
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 

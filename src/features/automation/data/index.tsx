@@ -19,8 +19,9 @@ import {
   Wallet01Icon,
 } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
+
 import { LIBRARY_EMAIL_TEMPLATES } from "@/features/templates/library-templates";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowsRightLeftIcon = hugeicon(
   ArrowDataTransferHorizontalIcon,

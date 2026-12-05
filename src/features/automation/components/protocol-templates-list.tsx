@@ -8,13 +8,14 @@ import {
 import { motion } from "framer-motion";
 import { useMemo, useState } from "react";
 
+import { hugeicon } from "@/components/common";
+
 import {
   type ProtocolTemplate,
   protocolTemplateFamilies,
   type ProtocolTemplateFamily,
   protocolTemplates,
 } from "@/features/automation/data/protocol-templates";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");

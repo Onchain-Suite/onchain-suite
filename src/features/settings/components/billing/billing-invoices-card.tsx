@@ -4,22 +4,23 @@ import { ArrowUpRight03Icon, Download04Icon } from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+
 import { isJsonObject } from "@/lib/utils";
 
-import { usePagination } from "../../hooks/use-pagination";
 import { ListPager } from "../list-pager";
 import { SettingsCard, StatusPill } from "../settings-card";
 import {
   billingService,
   type CustomerInvoice,
 } from "@/features/billing/billing.service";
+import { usePagination } from "@/features/settings/hooks/use-pagination";
 import {
   invoiceRowAction,
   isPaidInvoice,
 } from "@/features/settings/utils/invoice-row-action";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
-import { Skeleton } from "@/shared/components/ui/skeleton";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 const ArrowTopRightOnSquareIcon = hugeicon(

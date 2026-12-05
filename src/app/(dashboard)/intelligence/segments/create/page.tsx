@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 
 /**
  * The standalone create page was a weaker duplicate of the segment builder in

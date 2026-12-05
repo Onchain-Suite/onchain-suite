@@ -1,8 +1,8 @@
 import { Fragment, type ReactNode } from "react";
 
-import type { BookSheet } from "@/onchain-suite-website/components/retention-playbook/book/book-leaves";
-import type { ViewerPart } from "@/onchain-suite-website/components/retention-playbook/book/book-types";
-import type { PackEntry } from "@/onchain-suite-website/utils/book-pack";
+import type { BookSheet } from "@/features/website/onchain-suite/components/retention-playbook/book/book-leaves";
+import type { ViewerPart } from "@/features/website/onchain-suite/components/retention-playbook/book/book-types";
+import type { PackEntry } from "@/features/website/onchain-suite/utils/book-pack";
 
 /** One item of a run: a section heading, or a piece of a section. */
 export interface RunItem {

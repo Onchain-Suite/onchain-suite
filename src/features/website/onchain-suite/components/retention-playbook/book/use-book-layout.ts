@@ -6,7 +6,7 @@ import {
   type PackEntry,
   packFlow,
   type PackItem,
-} from "@/onchain-suite-website/utils/book-pack";
+} from "@/features/website/onchain-suite/utils/book-pack";
 
 /** Room left at the foot of a page, so a page never ends flush on its folio. */
 const SAFETY = 0.97;

@@ -1,14 +1,14 @@
 "use client";
 
-import type { AnalyticsPeriod } from "../../contracts/org-analytics";
-import { useAnalyticsSource } from "../../hooks/use-analytics-source";
-import { formatCount } from "../../utils/format";
 import {
   AnalyticsCard,
   CardEmpty,
   CardError,
   CardLoading,
 } from "../analytics-card";
+import type { AnalyticsPeriod } from "@/features/analytics/contracts/org-analytics";
+import { useAnalyticsSource } from "@/features/analytics/hooks/use-analytics-source";
+import { formatCount } from "@/features/analytics/utils/format";
 
 /**
  * How conversions are credited: last touch, within a window. The reference's

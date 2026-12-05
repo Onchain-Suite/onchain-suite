@@ -4,7 +4,7 @@ import {
   SparklesIcon as SparklesGlyph,
 } from "@hugeicons/core-free-icons";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 
 const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 const PaperClipIcon = hugeicon(Attachment01Icon, "PaperClipIcon");

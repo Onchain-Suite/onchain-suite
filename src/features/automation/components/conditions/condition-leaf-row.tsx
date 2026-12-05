@@ -2,6 +2,8 @@
 
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 
+import { Icon } from "@/components/common";
+
 import { ConditionIssueList } from "./condition-issue-list";
 import { EventLeafFields } from "./event-leaf-fields";
 import { FieldLeafFields } from "./field-leaf-fields";
@@ -13,7 +15,6 @@ import {
   type LeafKind,
 } from "@/features/automation/utils/conditions/condition-draft";
 import type { ConditionIssue } from "@/features/automation/utils/conditions/condition-issues";
-import { Icon } from "@/shared/components/common/hugeicon";
 
 const KIND_LABELS: Record<LeafKind, string> = {
   event: "An event",

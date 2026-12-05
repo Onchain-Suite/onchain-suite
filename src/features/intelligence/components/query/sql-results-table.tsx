@@ -11,17 +11,21 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { motion } from "framer-motion";
 import { memo, useMemo, useRef } from "react";
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/tooltip";
+import { hugeicon } from "@/components/common";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 import { isJsonObject } from "@/lib/utils";
+import { formatCount } from "@/utils/number-format";
 
 import {
   dropFormattedSiblingColumns,
   preferFormattedCell,
 } from "@/features/intelligence/utils";
 import { formatNumericCell } from "@/features/intelligence/utils/result-format";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { formatCount } from "@/shared/utils/number-format";
 
 const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");
 const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");

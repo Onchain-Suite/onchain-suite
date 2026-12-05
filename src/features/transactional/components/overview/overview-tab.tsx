@@ -8,23 +8,26 @@ import {
 } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
+import { Icon, type IconSvgElement } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import { toEmailFailure } from "../../emails.service";
-import { useTransactionalCapabilities } from "../../hooks/use-capabilities";
-import { useTodayOverview } from "../../hooks/use-overview";
-import { isShown } from "../../utils/capabilities";
-import { emailErrorCopy } from "../../utils/email-log";
+import { Notice } from "../shell/notice";
+import { StatTile } from "./stat-tile";
+import { toEmailFailure } from "@/features/transactional/emails.service";
+import { useTransactionalCapabilities } from "@/features/transactional/hooks/use-capabilities";
+import { useTodayOverview } from "@/features/transactional/hooks/use-overview";
+import { isShown } from "@/features/transactional/utils/capabilities";
+import { emailErrorCopy } from "@/features/transactional/utils/email-log";
 import {
   deliveredShare,
   OVERVIEW_SAMPLE,
   overviewAnswer,
-} from "../../utils/overview";
-import { API_KEYS_HREF, TRANSACTIONAL_ROUTES } from "../../utils/routes";
-import { Notice } from "../shell/notice";
-import { StatTile } from "./stat-tile";
-import { Icon, type IconSvgElement } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+} from "@/features/transactional/utils/overview";
+import {
+  API_KEYS_HREF,
+  TRANSACTIONAL_ROUTES,
+} from "@/features/transactional/utils/routes";
 
 const n = (v: number) => v.toLocaleString("en-US");
 

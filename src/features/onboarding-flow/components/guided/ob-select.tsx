@@ -10,8 +10,8 @@ import {
 
 import { cn } from "@/lib/utils";
 
-import type { ChainKey } from "@/onchain-suite-website/components/landing/v2/chain-logos";
-import { ChainLogo } from "@/onchain-suite-website/components/landing/v2/chain-logos";
+import type { ChainKey } from "@/features/website/onchain-suite/components/landing/v2/chain-logos";
+import { ChainLogo } from "@/features/website/onchain-suite/components/landing/v2/chain-logos";
 
 export interface ObSelectOption {
   value: string;

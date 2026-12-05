@@ -19,7 +19,21 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -28,20 +42,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/ui/dropdown-menu";
-import { Tabs, TabsList, TabsTrigger } from "@/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import {
   cn,
@@ -50,7 +51,7 @@ import {
   isJsonObject,
 } from "@/lib/utils";
 
-import type { CampaignFormData } from "../../validations";
+import type { CampaignFormData } from "@/features/campaigns/validations";
 import {
   buildTemplateSeedPayload,
   LIBRARY_EMAIL_TEMPLATES,
@@ -64,7 +65,6 @@ import {
   type TemplateItem,
   templatesService,
 } from "@/features/templates/templates.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");

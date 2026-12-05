@@ -3,10 +3,11 @@
 import { ArrowUp02Icon } from "@hugeicons/core-free-icons";
 import { useMemo } from "react";
 
-import { useActiveHeading } from "../../hooks/use-active-heading";
-import { prefersReducedMotion } from "../../hooks/use-scroll-frame";
-import type { OutlineItem } from "../../utils/outline";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
+
+import { useActiveHeading } from "@/features/website/onchain-suite/blog/hooks/use-active-heading";
+import { prefersReducedMotion } from "@/features/website/onchain-suite/blog/hooks/use-scroll-frame";
+import type { OutlineItem } from "@/features/website/onchain-suite/blog/utils/outline";
 
 const ArrowUpIcon = hugeicon(ArrowUp02Icon, "ArrowUpIcon");
 

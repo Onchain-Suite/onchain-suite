@@ -6,9 +6,20 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+
 import { apiClient } from "@/lib/api-client";
 
-import { usePagination } from "../../hooks/use-pagination";
 import { ListPager } from "../list-pager";
 import { SettingsCard } from "../settings-card";
 import { BILLING_HREF, TeamSeats } from "./team-seats";
@@ -18,23 +29,13 @@ import {
   includedSeatsForPlan,
   seatUsage,
 } from "@/features/billing/seat-pricing";
+import { usePagination } from "@/features/settings/hooks/use-pagination";
 import {
   type AssignableRole,
   isSeatLimitError,
   organizationMembersService,
   SEATS_FULL_MESSAGE,
 } from "@/features/settings/organization-members.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/components/ui/select";
-import { Skeleton } from "@/shared/components/ui/skeleton";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 

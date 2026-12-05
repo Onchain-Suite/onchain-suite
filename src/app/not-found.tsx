@@ -1,10 +1,10 @@
 import { GridViewIcon, Home01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { PRIVATE_ROUTES, publicRoutes } from "@/shared/config/app-routes";
+import { PRIVATE_ROUTES, publicRoutes } from "@/config/app-routes";
 
 const HomeIcon = hugeicon(Home01Icon, "HomeIcon");
 const Squares2X2Icon = hugeicon(GridViewIcon, "Squares2X2Icon");

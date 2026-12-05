@@ -14,7 +14,7 @@ vi.mock("@/features/onboarding/hooks/use-onboarding-completion", () => ({
 }));
 
 let role: string | null = "OWNER";
-vi.mock("@/shared/hooks/client/use-my-org-role", () => ({
+vi.mock("@/hooks/client/use-my-org-role", () => ({
   useMyOrgRole: () => ({ role }),
 }));
 

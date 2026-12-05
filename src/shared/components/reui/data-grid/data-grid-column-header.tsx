@@ -5,7 +5,7 @@
 // Prefer upgrading from the registry over hand edits; see README.md here.
 
 import { ArrowDown02Icon, ArrowLeft02Icon, ArrowLeft03Icon, ArrowRight02Icon, ArrowRight03Icon, ArrowUp02Icon, PinOffIcon, SlidersHorizontalIcon, Tick02Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons"
-import { Icon } from "@/shared/components/common/hugeicon"
+import { Icon } from "@/components/common/hugeicon"
 
 // Opted out of React Compiler with the rest of the grid (see data-grid.tsx).
 "use no memo"

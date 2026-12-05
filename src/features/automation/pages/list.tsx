@@ -15,6 +15,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
+import { EmptyState, hugeicon, Icon, SectionEmpty } from "@/components/common";
+import {
+  type FilterChip,
+  FilterChips,
+  validChip,
+} from "@/components/page/filter-chips";
+import { PageHeader } from "@/components/page/page-header";
+import { TableSkeleton } from "@/components/page/page-skeleton";
+import { type PageTabItem, PageTabs } from "@/components/page/page-tabs";
+import { Button } from "@/components/ui/button";
+
 import { useLocalStorage } from "@/hooks/client/use-local-storage";
 
 import {
@@ -35,18 +46,6 @@ import {
   toLoopRow,
 } from "../utils/loop-rows";
 import { ContractAddressNudge } from "@/features/settings/components/contract-address-nudge";
-import { EmptyState } from "@/shared/components/common/empty-state";
-import { hugeicon, Icon } from "@/shared/components/common/hugeicon";
-import { SectionEmpty } from "@/shared/components/common/section-empty";
-import {
-  type FilterChip,
-  FilterChips,
-  validChip,
-} from "@/shared/components/page/filter-chips";
-import { PageHeader } from "@/shared/components/page/page-header";
-import { TableSkeleton } from "@/shared/components/page/page-skeleton";
-import { type PageTabItem, PageTabs } from "@/shared/components/page/page-tabs";
-import { Button } from "@/shared/components/ui/button";
 
 type Filter = "all" | LoopStatus;
 const FILTERS: Filter[] = ["all", "active", "paused", "draft"];

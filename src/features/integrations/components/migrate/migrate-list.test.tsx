@@ -1,10 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { MIGRATIONS } from "../../data/migrations";
 import { MigrateList } from "./migrate-list";
+import { MIGRATIONS } from "@/features/integrations/data/migrations";
 
-vi.mock("../../hooks/use-connections", () => ({
+vi.mock("@/features/integrations/hooks/use-connections", () => ({
   useConnections: () => ({
     connections: [{ connector: "mailchimp", verified: true, config: {} }],
     isLoading: false,

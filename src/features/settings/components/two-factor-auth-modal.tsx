@@ -11,6 +11,8 @@ import { useEffect, useMemo, useState } from "react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
+import { CopyButton } from "@/components/common/copy-button";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,9 +26,6 @@ import { Label } from "@/components/ui/label";
 
 import { authClient } from "@/lib/auth-client";
 import { getSecurityStatus } from "@/lib/passkey";
-
-import { CopyButton } from "@/shared/components/common/copy-button";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");

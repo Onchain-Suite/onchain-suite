@@ -3,14 +3,15 @@
 import { BeakerIcon as BeakerGlyph } from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 
+import { hugeicon } from "@/components/common";
+
 import {
   expectedHoldoutFraction,
   heldFromEligible,
   holdoutActive,
   isMeasurable,
-} from "../../utils/holdout";
+} from "@/features/campaigns/utils/holdout";
 import { holdoutService } from "@/features/settings/holdout.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const BeakerIcon = hugeicon(BeakerGlyph, "BeakerIcon");
 

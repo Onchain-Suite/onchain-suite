@@ -5,6 +5,8 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { ReactElement } from "react";
 
+import { hugeicon } from "@/components/common";
+
 // Date formatting is app-wide, not audience-specific - it lives in
 // @/lib/date. Imported for local use below and re-exported so existing
 // audience imports keep working.
@@ -12,7 +14,6 @@ import { formatDateTime } from "@/lib/date";
 
 import { PROTOCOL_REGISTRY } from "../protocols.generated";
 import { chainLogoUrls } from "./chain-logos";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");

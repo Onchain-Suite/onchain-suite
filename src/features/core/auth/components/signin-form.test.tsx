@@ -2,10 +2,10 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { toast } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { authClient } from "@/lib/auth-client";
 
 import { SignInForm } from "./signin-form";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const { push, search } = vi.hoisted(() => ({
   push: vi.fn(),

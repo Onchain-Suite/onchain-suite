@@ -5,8 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import React from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
+import { AUTH_ROUTES, PRIVATE_ROUTES } from "@/config/app-routes";
 import { useSession } from "@/lib/auth-client";
 
 import {
@@ -55,8 +57,6 @@ import {
   WIZARD_STARTED_KEY,
 } from "@/features/onboarding/utils/onboarding-timing";
 import { stampPendingStartPath } from "@/features/onboarding/utils/start-path";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { AUTH_ROUTES, PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 

@@ -4,6 +4,10 @@ import { ArrowRight01Icon, SentIcon } from "@hugeicons/core-free-icons";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 
+import { Icon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+
 import { CHANNEL_META } from "../data/channels";
 import { useChannelReadiness } from "../hooks/use-channel-readiness";
 import type { ChannelId } from "../types/channel";
@@ -12,9 +16,6 @@ import { ChannelDetail } from "./channel-detail";
 import { CHANNEL_ICON } from "./channel-icons";
 import { ChannelStatusBadge } from "./channel-status-badge";
 import { HandoffDialog } from "./setup/handoff-dialog";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
-import { Skeleton } from "@/shared/components/ui/skeleton";
 
 const isChannelId = (value: string | null): value is ChannelId =>
   value !== null && value in CHANNEL_META;

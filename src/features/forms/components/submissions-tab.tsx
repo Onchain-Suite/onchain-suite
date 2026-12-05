@@ -10,10 +10,11 @@ import { formatDistanceToNow } from "date-fns";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
+
 import { formsService, type FormSubmission } from "../forms.service";
 import { useSubmissions } from "../hooks/use-forms";
 import { FormPerformance } from "./form-performance";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const CheckBadgeIcon = hugeicon(CheckmarkBadge01Icon, "CheckBadgeIcon");
 const ClipboardDocumentCheckIcon = hugeicon(

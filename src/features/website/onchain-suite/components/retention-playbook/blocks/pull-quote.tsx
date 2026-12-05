@@ -1,5 +1,5 @@
-import { RichText } from "@/onchain-suite-website/components/retention-playbook/rich-text";
-import type { RichSegment } from "@/onchain-suite-website/utils/glossary-marker";
+import { RichText } from "@/features/website/onchain-suite/components/retention-playbook/rich-text";
+import type { RichSegment } from "@/features/website/onchain-suite/utils/glossary-marker";
 
 /**
  * A pull quote: one sentence from the section, set large, so a reader who

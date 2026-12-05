@@ -12,11 +12,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { cn, isJsonObject } from "@/lib/utils";
-
-import { safeRedirectPath } from "@/auth/utils/safe-redirect";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -24,8 +21,12 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/shared/components/ui/card";
-import { AUTH_ROUTES } from "@/shared/config/app-routes";
+} from "@/components/ui/card";
+
+import { AUTH_ROUTES } from "@/config/app-routes";
+import { cn, isJsonObject } from "@/lib/utils";
+
+import { safeRedirectPath } from "@/features/core/auth/utils/safe-redirect";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");

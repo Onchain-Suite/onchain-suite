@@ -1,11 +1,11 @@
 "use client";
 
-import type { ChainRef } from "../../contracts/resolve-contract";
+import type { ChainRef } from "@/features/onboarding-flow/contracts/resolve-contract";
 import {
   chainList,
   describeContract,
   type LookupState,
-} from "../../utils/contract-lookup";
+} from "@/features/onboarding-flow/utils/contract-lookup";
 
 const LINK =
   "text-link font-medium underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none";

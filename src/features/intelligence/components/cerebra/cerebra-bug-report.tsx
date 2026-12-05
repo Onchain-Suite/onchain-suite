@@ -7,8 +7,9 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useRef, useState } from "react";
 
-import { intelligenceService } from "../../intelligence.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
+
+import { intelligenceService } from "@/features/intelligence/intelligence.service";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const PaperClipIcon = hugeicon(Attachment01Icon, "PaperClipIcon");

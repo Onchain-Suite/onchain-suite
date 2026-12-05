@@ -9,6 +9,9 @@ import {
 import type { Table } from "@tanstack/react-table";
 import { useId } from "react";
 
+import { Icon } from "@/components/common";
+import type { DataGridFeatures } from "@/components/reui/data-grid/data-grid";
+import { DataGridColumnVisibility } from "@/components/reui/data-grid/data-grid-column-visibility";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -25,14 +28,11 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 
-import type { ContactRow } from "../../utils/contact-row";
+import type { ContactRow } from "@/features/audience/utils/contact-row";
 import type {
   ContactsGridSettings,
   GridDensity,
-} from "../../utils/contacts-grid-layout";
-import { Icon } from "@/shared/components/common/hugeicon";
-import type { DataGridFeatures } from "@/shared/components/reui/data-grid/data-grid";
-import { DataGridColumnVisibility } from "@/shared/components/reui/data-grid/data-grid-column-visibility";
+} from "@/features/audience/utils/contacts-grid-layout";
 
 function SwitchRow({
   id,

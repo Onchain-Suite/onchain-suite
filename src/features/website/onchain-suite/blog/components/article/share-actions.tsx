@@ -3,8 +3,12 @@
 import { Link01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useState } from "react";
 
-import { shareOnLinkedInUrl, shareOnXUrl } from "../../utils/share";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
+
+import {
+  shareOnLinkedInUrl,
+  shareOnXUrl,
+} from "@/features/website/onchain-suite/blog/utils/share";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const LinkIcon = hugeicon(Link01Icon, "LinkIcon");

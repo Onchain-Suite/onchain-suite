@@ -2,12 +2,13 @@
 
 import { CheckmarkBadge01Icon, FlashIcon } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
+
 import { FloatingChip, IllustrationShell } from "./illustration-frame";
 import {
   type ChainKey,
   ChainLogo,
-} from "@/onchain-suite-website/components/landing/v2/chain-logos";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+} from "@/features/website/onchain-suite/components/landing/v2/chain-logos";
 
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
 const CheckBadgeIcon = hugeicon(CheckmarkBadge01Icon, "CheckBadgeIcon");

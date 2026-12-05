@@ -11,8 +11,8 @@ import {
   NavbarLogo,
   NavBody,
   NavItems,
-} from "@/ui/resizable-navbar";
-import { ThemeModeToggle } from "@/ui/theme-mode-toggle";
+} from "@/components/ui/resizable-navbar";
+import { ThemeModeToggle } from "@/components/ui/theme-mode-toggle";
 
 import { useSession } from "@/lib/auth-client";
 

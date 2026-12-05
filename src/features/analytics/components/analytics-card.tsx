@@ -7,8 +7,8 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { ReactNode } from "react";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+import { hugeicon } from "@/components/common";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const ChartBarIcon = hugeicon(ChartLineData01Icon, "ChartBarIcon");
 const ExclamationTriangleIcon = hugeicon(

@@ -4,10 +4,10 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 
-import type { MigrationResult } from "../../contracts/connections";
-import type { RunStatus } from "../../hooks/use-paged-run";
-import { heldTotal } from "../../utils/connections";
 import { RunProgress } from "../connect/run-progress";
+import type { MigrationResult } from "@/features/integrations/contracts/connections";
+import type { RunStatus } from "@/features/integrations/hooks/use-paged-run";
+import { heldTotal } from "@/features/integrations/utils/connections";
 
 /** The tally of a migration, paged or async, and where the contacts went. */
 export function MigrationSummary({

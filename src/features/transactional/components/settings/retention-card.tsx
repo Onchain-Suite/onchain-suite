@@ -2,25 +2,25 @@
 
 import { useEffect, useState } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import type { EmailSettings } from "../../contracts/settings";
-import { toEmailFailure } from "../../emails.service";
+import { Notice } from "../shell/notice";
+import type { EmailSettings } from "@/features/transactional/contracts/settings";
+import { toEmailFailure } from "@/features/transactional/emails.service";
 import {
   useEmailSettings,
   useUpdateEmailSettings,
-} from "../../hooks/use-email-settings";
-import { emailErrorCopy } from "../../utils/email-log";
+} from "@/features/transactional/hooks/use-email-settings";
+import { emailErrorCopy } from "@/features/transactional/utils/email-log";
 import {
   parseRetentionForm,
   RETENTION_LIMITS,
   type RetentionField,
   settingsPatch,
-} from "../../utils/settings";
-import { Notice } from "../shell/notice";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
+} from "@/features/transactional/utils/settings";
 
 const FIELDS: { field: RetentionField; label: string; help: string }[] = [
   {

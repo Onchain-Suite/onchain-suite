@@ -2,8 +2,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
-import { type ConsentDraft, EMPTY_CONSENT_DRAFT } from "../../utils/consent";
 import { ConsentDeclarationFields } from "./consent-declaration-fields";
+import {
+  type ConsentDraft,
+  EMPTY_CONSENT_DRAFT,
+} from "@/features/audience/utils/consent";
 
 function Harness({ onDraft }: { onDraft: (d: ConsentDraft) => void }) {
   const [d, setD] = useState<ConsentDraft>({

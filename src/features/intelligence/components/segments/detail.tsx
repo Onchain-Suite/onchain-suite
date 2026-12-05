@@ -7,17 +7,18 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { isJsonObject } from "@/lib/utils";
+import { hugeicon } from "@/components/common";
 
-import { intelligenceService } from "../../intelligence.service";
+import { isJsonObject } from "@/lib/utils";
+import { formatCount, MISSING } from "@/utils/number-format";
+
 import { SegmentExplainPanel } from "./segment-explain-panel";
 import { readReachable, SegmentStatTiles } from "./segment-stat-tiles";
 import {
   deriveDisplayName,
   extractWalletFields,
 } from "@/features/audience/utils";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { formatCount, MISSING } from "@/shared/utils/number-format";
+import { intelligenceService } from "@/features/intelligence/intelligence.service";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");

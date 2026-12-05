@@ -6,7 +6,7 @@ import {
   sectionAnchor,
   strategyContents,
 } from "./playbook-toc";
-import { PERP_DEX } from "@/onchain-suite-website/data/playbooks/perp-dex";
+import { PERP_DEX } from "@/features/website/onchain-suite/data/playbooks/perp-dex";
 
 describe("playbook map", () => {
   it("lists the landing page, then one page per sector", () => {

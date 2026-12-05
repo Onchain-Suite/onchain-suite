@@ -4,9 +4,10 @@ import {
   InformationCircleIcon as InformationCircleGlyph,
 } from "@hugeicons/core-free-icons";
 
-import { RichText } from "@/onchain-suite-website/components/retention-playbook/rich-text";
-import type { RichSegment } from "@/onchain-suite-website/utils/glossary-marker";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
+
+import { RichText } from "@/features/website/onchain-suite/components/retention-playbook/rich-text";
+import type { RichSegment } from "@/features/website/onchain-suite/utils/glossary-marker";
 
 const CheckBadgeIcon = hugeicon(CheckmarkBadge01Icon, "CheckBadgeIcon");
 const ExclamationTriangleIcon = hugeicon(

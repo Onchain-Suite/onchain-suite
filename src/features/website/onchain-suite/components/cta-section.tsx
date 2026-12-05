@@ -4,11 +4,11 @@ import { useScroll, useTransform } from "motion/react";
 import { useRouter } from "next/navigation";
 import React from "react";
 
-import { Button } from "@/ui/button";
-import { GoogleGeminiEffect } from "@/ui/google-gemini-effect";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { GoogleGeminiEffect } from "@/components/ui/google-gemini-effect";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { AUTH_ROUTES } from "@/shared/config/app-routes";
+import { AUTH_ROUTES } from "@/config/app-routes";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 

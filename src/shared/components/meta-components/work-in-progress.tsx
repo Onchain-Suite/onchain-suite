@@ -17,13 +17,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 
+import { hugeicon } from "@/components/common/hugeicon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import type { FloatingIcon, Particle } from "@/types/ui";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const BellIcon = hugeicon(Notification03Icon, "BellIcon");

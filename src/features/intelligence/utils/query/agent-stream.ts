@@ -1,17 +1,17 @@
 import { isJsonObject } from "@/lib/utils";
 
-import { TOOL_SOURCE_RULES } from "../../constants/query";
-import type {
-  IntelligenceAgentQueryResponse,
-  IntelligenceAgentStep,
-  IntelligenceAgentStreamEvent,
-} from "../../intelligence.service";
-import type { StreamActivityEntry } from "../../types/query";
 import {
   pickFirstText,
   pickUnknownArray,
   prettifyColumnLabel,
 } from "./row-cells";
+import { TOOL_SOURCE_RULES } from "@/features/intelligence/constants/query";
+import type {
+  IntelligenceAgentQueryResponse,
+  IntelligenceAgentStep,
+  IntelligenceAgentStreamEvent,
+} from "@/features/intelligence/intelligence.service";
+import type { StreamActivityEntry } from "@/features/intelligence/types/query";
 
 export const collectObjectCandidates = (
   payload: unknown

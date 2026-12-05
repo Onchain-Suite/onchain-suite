@@ -3,8 +3,9 @@ import { render, screen } from "@testing-library/react";
 import type React from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { hugeicon } from "@/components/common/hugeicon";
+
 import { SectionEmpty } from "./section-empty";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const UsersIcon = hugeicon(UserMultipleIcon, "UsersIcon");
 

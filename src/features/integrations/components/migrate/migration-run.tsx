@@ -5,18 +5,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useState } from "react";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
-import { connectionsService } from "../../connections.service";
-import type { MigrationResult } from "../../contracts/connections";
-import { usePagedRun } from "../../hooks/use-paged-run";
-import type { ConnectorDef } from "../../types/connectors";
-import {
-  EMPTY_MIGRATION,
-  madeProgress,
-  mergeMigration,
-  nextMigrationBody,
-} from "../../utils/connections";
 import { BackgroundMigration } from "./background-migration";
 import { ExportRun } from "./export-run";
 import { MigrationSummary } from "./migration-summary";
@@ -28,7 +19,16 @@ import {
   EMPTY_CONSENT_DRAFT,
   toConsentDeclaration,
 } from "@/features/audience/utils/consent";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { connectionsService } from "@/features/integrations/connections.service";
+import type { MigrationResult } from "@/features/integrations/contracts/connections";
+import { usePagedRun } from "@/features/integrations/hooks/use-paged-run";
+import type { ConnectorDef } from "@/features/integrations/types/connectors";
+import {
+  EMPTY_MIGRATION,
+  madeProgress,
+  mergeMigration,
+  nextMigrationBody,
+} from "@/features/integrations/utils/connections";
 
 const ArrowsRightLeftIcon = hugeicon(
   ArrowDataTransferHorizontalIcon,

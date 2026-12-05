@@ -7,13 +7,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Edge, Node } from "reactflow";
 import { toast } from "sonner";
 
-import { cn, isJsonObject } from "@/lib/utils";
+import { hugeicon } from "@/components/common";
+import { SendConfirmDialog } from "@/components/common/send-confirm-dialog";
 
-import {
-  automationService,
-  type AutomationWatchTrigger,
-  type OnchainCatalogDefinition,
-} from "../../automation.service";
+import { cn, isJsonObject } from "@/lib/utils";
+import { subscribeEmailDesignSaved } from "@/utils/email-design-channel";
+
 import { AutomationBuilderSkeleton } from "./automation-builder-skeleton";
 import { BuilderIssuesPanel } from "./builder-issues-panel";
 import { DefiHealthFactorFields } from "./defi-health-factor-fields";
@@ -50,6 +49,11 @@ import { SchemaFields } from "./step-panel/schema-fields";
 import { SplitStepFields } from "./step-panel/split-step-fields";
 import { WaitStepFields } from "./step-panel/wait-step-fields";
 import { audienceService } from "@/features/audience/audience.service";
+import {
+  automationService,
+  type AutomationWatchTrigger,
+  type OnchainCatalogDefinition,
+} from "@/features/automation/automation.service";
 import type { WaitMode } from "@/features/automation/contracts/data-steps";
 import {
   emailTemplates as fallbackEmailTemplates,
@@ -158,9 +162,6 @@ import {
 import { ContractAddressNudge } from "@/features/settings/components/contract-address-nudge";
 import { projectSettingsService } from "@/features/settings/project-settings.service";
 import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { SendConfirmDialog } from "@/shared/components/common/send-confirm-dialog";
-import { subscribeEmailDesignSaved } from "@/shared/utils/email-design-channel";
 
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
 

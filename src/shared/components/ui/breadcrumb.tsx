@@ -5,9 +5,9 @@ import {
 import { Slot } from "radix-ui";
 import type * as React from "react";
 
-import { cn } from "@/lib/utils";
+import { hugeicon } from "@/components/common/hugeicon";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { cn } from "@/lib/utils";
 
 const ChevronRightIcon = hugeicon(ArrowRight01Icon, "ChevronRightIcon");
 const EllipsisHorizontalIcon = hugeicon(

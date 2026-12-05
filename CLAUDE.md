@@ -226,7 +226,7 @@ Where things run (so links, env and DNS land in the right place):
 - **Per-icon named imports only**, rendered through the shared wrapper:
   `import { Search01Icon } from "@hugeicons/core-free-icons"` +
   `<Icon icon={Search01Icon} className="size-4" />` from
-  `@/shared/components/common/hugeicon`. Where a component is needed (sidebar
+  `@/components/common`. Where a component is needed (sidebar
   rows, menus), use `hugeicon(Search01Icon, "SearchGlyph")` at module level.
   The barrel is listed in `experimental.optimizePackageImports`, so named
   imports stay tree-shaken.
@@ -463,6 +463,31 @@ Every request/response type that mirrors `docs/backend.md` belongs in
 - An `index.ts` may re-export the files **of its own folder** (e.g.
   `components/flow-automation/nodes/index.ts`). It must never re-export a whole
   feature - see Section 7 on barrels.
+
+### 15.8 Import paths and aliases
+
+Aliases are defined once in `tsconfig.json` (Vitest reads them from there) and
+enforced by `no-restricted-imports`.
+
+| Alias              | Points at                     |
+| ------------------ | ----------------------------- |
+| `@/components/*`   | `src/shared/components/*` (shadcn `ui/` included: `@/components/ui/button`) |
+| `@/hooks/*`, `@/types/*`, `@/config/*`, `@/utils/*`, `@/services/*`, `@/providers`, `@/emails/*`, `@/fonts/*` | the same folder under `src/shared/` |
+| `@/lib/*`          | `src/lib/*`                   |
+| `@/features/*`, `@/app/*`, ... | anything else under `src/` |
+
+- **Relative imports go up at most one level** (`./x`, `../x`). Anything
+  further uses an alias; `../../` is a lint error.
+- **Never** `@/shared/...`, `@/ui/...`, `@/auth/...` or other retired aliases.
+- **Barrels**: an `index.ts` may re-export its own folder when the members are
+  light and server-safe. `@/components/common` is the example: icons
+  (`Icon`, `hugeicon`), chain logos, empty states and `MarkdownLite` come from
+  `import { Icon } from "@/components/common"`. Client components and modules
+  with heavy deps or hooks (framer-motion, react-query, the brand `Logo`, the
+  command palette) stay out of
+  barrels and are imported by path, so an icon import never drags them into a
+  chunk. Files inside the barrel's own tree import by path, never through the
+  barrel, to avoid cycles.
 
 ### 15.7 Deciding where a new file goes
 

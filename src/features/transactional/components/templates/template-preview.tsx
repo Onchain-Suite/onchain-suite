@@ -2,15 +2,18 @@
 
 import { memo, useEffect, useMemo, useState } from "react";
 
+import { Segmented } from "@/components/page/segmented";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import type { TemplateVariable } from "../../contracts/templates";
-import { toEmailFailure } from "../../emails.service";
-import { useTemplateRender } from "../../hooks/use-templates";
-import { previewVariables, templateErrorCopy } from "../../utils/templates";
 import { Notice } from "../shell/notice";
-import { Segmented } from "@/shared/components/page/segmented";
-import { Input } from "@/shared/components/ui/input";
+import type { TemplateVariable } from "@/features/transactional/contracts/templates";
+import { toEmailFailure } from "@/features/transactional/emails.service";
+import { useTemplateRender } from "@/features/transactional/hooks/use-templates";
+import {
+  previewVariables,
+  templateErrorCopy,
+} from "@/features/transactional/utils/templates";
 
 type View = "html" | "text";
 

@@ -7,13 +7,14 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
+
 import { contactFieldsService } from "../contact-fields.service";
 import type {
   ContactFieldDefinition,
   CreateContactFieldInput,
   UpdateContactFieldInput,
 } from "../contracts/contact-fields";
-import { useMyOrgRole } from "@/shared/hooks/client/use-my-org-role";
 
 /** One stable empty list, so `fields` is a safe memo/effect dependency. */
 const NO_FIELDS: ContactFieldDefinition[] = [];

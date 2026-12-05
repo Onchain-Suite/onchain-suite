@@ -4,10 +4,10 @@ import { SourceCodeIcon } from "@hugeicons/core-free-icons";
 
 import { Skeleton } from "@/components/ui/skeleton";
 
-import type { EventsCatalog } from "../../contracts/connections";
 import { EventsApiPanel } from "../sources/events-api-panel";
 import { EventsPane } from "./events-pane";
 import { EventsEmpty, EventsRow, EventsTable } from "./events-table";
+import type { EventsCatalog } from "@/features/integrations/contracts/connections";
 
 const fmt = new Intl.NumberFormat("en-US");
 

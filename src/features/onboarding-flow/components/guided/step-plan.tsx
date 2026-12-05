@@ -5,6 +5,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
 import { cn, getSelectedOrganizationId } from "@/lib/utils";
@@ -18,7 +19,6 @@ import {
   openCheckoutInNewTab,
   startPlanCheckout,
 } from "@/features/billing/checkout";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 

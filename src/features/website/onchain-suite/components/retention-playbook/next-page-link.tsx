@@ -1,9 +1,10 @@
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
+import { hugeicon } from "@/components/common";
+
 import { WalkthroughButton } from "./walkthrough-button";
-import { nextEntry } from "@/onchain-suite-website/utils/playbook-toc";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { nextEntry } from "@/features/website/onchain-suite/utils/playbook-toc";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 

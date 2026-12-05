@@ -4,13 +4,17 @@ import { PieChartIcon, Table01Icon } from "@hugeicons/core-free-icons";
 import { type ReactNode, useMemo, useState } from "react";
 import { Cell, Pie, PieChart } from "recharts";
 
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/ui/chart";
+import { hugeicon } from "@/components/common";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
 
 import { cn } from "@/lib/utils";
+import { formatPercent, MISSING } from "@/utils/number-format";
 
 import { formatCompactNumber } from "@/features/intelligence/utils/result-format";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { formatPercent, MISSING } from "@/shared/utils/number-format";
 
 const ChartPieIcon = hugeicon(PieChartIcon, "ChartPieIcon");
 const TableCellsIcon = hugeicon(Table01Icon, "TableCellsIcon");

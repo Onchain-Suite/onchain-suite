@@ -6,12 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { getSelectedOrganizationId } from "@/lib/utils";
-
-import { billingService } from "@/features/billing/billing.service";
-import { openCheckoutInNewTab } from "@/features/billing/checkout";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -19,10 +15,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+
+import { getSelectedOrganizationId } from "@/lib/utils";
+
+import { billingService } from "@/features/billing/billing.service";
+import { openCheckoutInNewTab } from "@/features/billing/checkout";
 
 const WalletIcon = hugeicon(Wallet01Icon, "WalletIcon");
 

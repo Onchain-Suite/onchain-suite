@@ -3,6 +3,9 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+
 import { cn } from "@/lib/utils";
 
 import {
@@ -10,8 +13,6 @@ import {
   auditService,
 } from "@/features/settings/audit.service";
 import { SettingsCard } from "@/features/settings/components/settings-card";
-import { Button } from "@/shared/components/ui/button";
-import { Skeleton } from "@/shared/components/ui/skeleton";
 
 /** Human labels for the area filter chips (ids come from the backend). */
 const AREA_LABEL: Record<string, string> = {

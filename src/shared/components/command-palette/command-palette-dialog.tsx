@@ -7,6 +7,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { Icon } from "@/components/common/hugeicon";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 import { cn } from "@/lib/utils";
@@ -15,7 +16,6 @@ import { CREATE_ITEMS, DESTINATIONS } from "./palette-data";
 import { buildRows, type PaletteRow } from "./palette-model";
 import { readRecent } from "./recent";
 import { usePaletteRecords } from "./use-palette-records";
-import { Icon } from "@/shared/components/common/hugeicon";
 
 /*
  * ⌘K, the one door (2.7 reference, 7 Nov 2026). It finds any contact,

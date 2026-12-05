@@ -13,13 +13,13 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { Button } from "@/ui/button";
-import { Form } from "@/ui/form";
-import { LoadingButton } from "@/ui/loading-button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
+import { LoadingButton } from "@/components/ui/loading-button";
 
 import { type ResetPasswordFormData, resetPasswordSchema } from "../validation";
 import { AuthHeader, PasswordField, PasswordStrengthIndicator } from "./shared";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");

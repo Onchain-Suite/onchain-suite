@@ -7,6 +7,7 @@ import {
 import { useState } from "react";
 import type { Control, FieldPath, FieldValues } from "react-hook-form";
 
+import { hugeicon } from "@/components/common";
 import {
   FormControl,
   FormField,
@@ -15,8 +16,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const EyeIcon = hugeicon(ViewIcon, "EyeIcon");
 const EyeSlashIcon = hugeicon(ViewOffIcon, "EyeSlashIcon");

@@ -6,9 +6,8 @@ import { createAuthClient } from "better-auth/react";
 import posthog from "posthog-js";
 import { toast } from "sonner";
 
+import { AUTH_ROUTES, PRIVATE_ROUTES } from "@/config/app-routes";
 import { clearOnboardingCompleteCookie } from "@/lib/onboarding-cookie";
-
-import { AUTH_ROUTES, PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const getBaseUrl = () => {
   if (typeof window !== "undefined") {

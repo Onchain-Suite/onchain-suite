@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { NsStandalone } from "@/onchain-suite-website/components/site/ns-standalone";
-import { BlockchainCompanies } from "@/onchain-suite-website/components/site/site-bundle";
-import { pageMeta } from "@/onchain-suite-website/config/page-meta";
+import { NsStandalone } from "@/features/website/onchain-suite/components/site/ns-standalone";
+import { BlockchainCompanies } from "@/features/website/onchain-suite/components/site/site-bundle";
+import { pageMeta } from "@/features/website/onchain-suite/config/page-meta";
 
 export const metadata: Metadata = pageMeta("/for/blockchain-companies", {
   title: "Retention for blockchain companies",

@@ -1,4 +1,4 @@
-import { buildLlmsTxt } from "@/onchain-suite-website/utils/llms-txt";
+import { buildLlmsTxt } from "@/features/website/onchain-suite/utils/llms-txt";
 
 // Built once at deploy time from data/brand-facts.ts; the facts only change
 // with a commit, so there is nothing to revalidate.

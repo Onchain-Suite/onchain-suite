@@ -10,21 +10,21 @@ import {
 } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
+import { Icon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { cn } from "@/lib/utils";
 
 import {
   START_OPTIONS,
   STEP_ACTION,
   STEP_EFFORT,
-} from "../../data/start-options";
-import type { SetupStep } from "../../hooks/use-setup-steps";
+} from "@/features/dashboard/data/start-options";
+import type { SetupStep } from "@/features/dashboard/hooks/use-setup-steps";
 import { startTour } from "@/features/onboarding/hooks/use-tour";
 import type { StartPath } from "@/features/onboarding/utils/start-path";
 import { CerebraMark } from "@/features/onboarding-flow/components/guided/cerebra-mark";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const H2 = "mb-3 text-[15px] font-semibold text-foreground";
 const CARD =

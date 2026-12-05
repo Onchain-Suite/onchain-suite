@@ -13,8 +13,10 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { cn } from "@/lib/utils";
 
 import { campaignsService } from "../campaigns.service";
@@ -34,8 +36,6 @@ import {
   campaignUsesEmail,
   SENT_STATUSES,
 } from "../utils/rates";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const DocumentDuplicateIcon = hugeicon(Copy01Icon, "DocumentDuplicateIcon");

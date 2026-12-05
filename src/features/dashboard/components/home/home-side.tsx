@@ -3,14 +3,15 @@
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
+import { Icon } from "@/components/common";
+
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { formatRelativeTime } from "@/lib/date";
 
 import type { DashboardOverview } from "@/features/analytics/analytics.service";
 import type { LoopRow } from "@/features/automation/utils/loop-rows";
 import { resolveNotificationMeta } from "@/features/notifications/notification-meta";
 import type { NotificationItem } from "@/features/notifications/notifications.service";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const PANEL =
   "rounded-xl border border-line-subtle bg-card shadow-(--elevation-xs)";

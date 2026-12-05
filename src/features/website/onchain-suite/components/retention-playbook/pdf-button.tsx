@@ -2,9 +2,10 @@
 
 import { Download04Icon } from "@hugeicons/core-free-icons";
 
-import { UI } from "@/onchain-suite-website/data/retention-playbook";
-import { trackPlaybookEvent } from "@/onchain-suite-website/utils/playbook-analytics";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
+
+import { UI } from "@/features/website/onchain-suite/data/retention-playbook";
+import { trackPlaybookEvent } from "@/features/website/onchain-suite/utils/playbook-analytics";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 

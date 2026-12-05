@@ -25,21 +25,26 @@ import {
 } from "recharts";
 import { toast } from "sonner";
 
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/ui/chart";
+import { hugeicon } from "@/components/common";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
 
+import { formatNumber } from "@/utils/number-format";
+
+import { ReportStats } from "./report-stats";
 import {
   type IntelligenceQueryReportChart,
   type IntelligenceQueryReportDataResponse,
   intelligenceService,
-} from "../../intelligence.service";
-import { ReportStats } from "./report-stats";
+} from "@/features/intelligence/intelligence.service";
 import {
   dropFormattedSiblingColumns,
   preferFormattedCell,
 } from "@/features/intelligence/utils";
 import { formatNumericCell } from "@/features/intelligence/utils/result-format";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { formatNumber } from "@/shared/utils/number-format";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");

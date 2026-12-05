@@ -1,23 +1,23 @@
 import type { ReactNode } from "react";
 
 import "../styles/book.css";
-import { renderBlocks } from "@/onchain-suite-website/components/retention-playbook/blocks/block-list";
-import { BookEndpaper } from "@/onchain-suite-website/components/retention-playbook/book/book-endpaper";
-import type { ViewerPart } from "@/onchain-suite-website/components/retention-playbook/book/book-types";
-import { BookViewer } from "@/onchain-suite-website/components/retention-playbook/book/book-viewer";
-import { PricingSheet } from "@/onchain-suite-website/components/retention-playbook/book/pricing-sheet";
-import { PdfButton } from "@/onchain-suite-website/components/retention-playbook/pdf-button";
-import { RichText } from "@/onchain-suite-website/components/retention-playbook/rich-text";
-import { WalkthroughButton } from "@/onchain-suite-website/components/retention-playbook/walkthrough-button";
-import type { ClientStrategy } from "@/onchain-suite-website/data/clients";
+import { renderBlocks } from "@/features/website/onchain-suite/components/retention-playbook/blocks/block-list";
+import { BookEndpaper } from "@/features/website/onchain-suite/components/retention-playbook/book/book-endpaper";
+import type { ViewerPart } from "@/features/website/onchain-suite/components/retention-playbook/book/book-types";
+import { BookViewer } from "@/features/website/onchain-suite/components/retention-playbook/book/book-viewer";
+import { PricingSheet } from "@/features/website/onchain-suite/components/retention-playbook/book/pricing-sheet";
+import { PdfButton } from "@/features/website/onchain-suite/components/retention-playbook/pdf-button";
+import { RichText } from "@/features/website/onchain-suite/components/retention-playbook/rich-text";
+import { WalkthroughButton } from "@/features/website/onchain-suite/components/retention-playbook/walkthrough-button";
+import type { ClientStrategy } from "@/features/website/onchain-suite/data/clients";
 import {
   type BookPart,
   bookParts,
   partKey,
   partTitle,
-} from "@/onchain-suite-website/utils/book-pages";
-import { createGlossaryTracker } from "@/onchain-suite-website/utils/glossary-marker";
-import { pdfPathForSlug } from "@/onchain-suite-website/utils/retention-playbook-params";
+} from "@/features/website/onchain-suite/utils/book-pages";
+import { createGlossaryTracker } from "@/features/website/onchain-suite/utils/glossary-marker";
+import { pdfPathForSlug } from "@/features/website/onchain-suite/utils/retention-playbook-params";
 
 /** One fixed page's frame: the running head, then the page's own content. */
 function Sheet({

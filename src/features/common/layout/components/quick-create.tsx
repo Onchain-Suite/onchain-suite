@@ -4,6 +4,8 @@ import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { Fragment } from "react";
 
+import { CREATE_GROUPS } from "@/components/command-palette";
+import { Icon } from "@/components/common";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,9 +14,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useSidebar } from "@/components/ui/sidebar";
-
-import { CREATE_GROUPS } from "@/shared/components/command-palette";
-import { Icon } from "@/shared/components/common/hugeicon";
 
 /*
  * Everything you can make, from one place (2.7 reference "Quick create"),

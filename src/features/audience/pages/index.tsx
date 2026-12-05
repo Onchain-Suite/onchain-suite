@@ -21,6 +21,10 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon, SectionEmpty } from "@/components/common";
+import { FilterChips } from "@/components/page/filter-chips";
+import { PageHeader } from "@/components/page/page-header";
+import { TableSkeleton } from "@/components/page/page-skeleton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -48,6 +52,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { cn, isJsonObject } from "@/lib/utils";
 
 import type {
@@ -91,12 +96,6 @@ import { type ContactRow, toContactRow } from "../utils/contact-row";
 import { isRuleSegment } from "../utils/segment-rules";
 import { EnrichmentControl } from "@/features/intelligence/components/enrichment-control";
 import { intelligenceService } from "@/features/intelligence/intelligence.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { SectionEmpty } from "@/shared/components/common/section-empty";
-import { FilterChips } from "@/shared/components/page/filter-chips";
-import { PageHeader } from "@/shared/components/page/page-header";
-import { TableSkeleton } from "@/shared/components/page/page-skeleton";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");

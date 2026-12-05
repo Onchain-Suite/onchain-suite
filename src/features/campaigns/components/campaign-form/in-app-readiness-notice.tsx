@@ -7,8 +7,9 @@ import {
 } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
-import type { InAppReadiness } from "../../utils/inapp-readiness";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
+
+import type { InAppReadiness } from "@/features/campaigns/utils/inapp-readiness";
 
 const ArrowTopRightOnSquareIcon = hugeicon(
   ArrowUpRight03Icon,

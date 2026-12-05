@@ -21,6 +21,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Icon, type IconSvgElement } from "@/components/common";
+
 import { isJsonObject } from "@/lib/utils";
 
 import { automationService } from "../automation.service";
@@ -33,7 +35,6 @@ import {
 } from "../data/protocol-templates";
 import { standardLoopSummary } from "../data/standard-loops";
 import { groupPlaysByFamily } from "../utils/plays";
-import { Icon, type IconSvgElement } from "@/shared/components/common/hugeicon";
 
 /** A line icon per standard Loop; anything new gets the generic one. */
 const LOOP_ICON: Record<string, IconSvgElement> = {

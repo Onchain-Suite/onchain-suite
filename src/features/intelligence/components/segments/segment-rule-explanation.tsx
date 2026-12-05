@@ -2,10 +2,12 @@
 
 import { Alert02Icon } from "@hugeicons/core-free-icons";
 
-import type { SegmentExplanation } from "../../contracts/segment-rules";
-import { describeRule } from "../../utils/segment-builder";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { formatCount } from "@/shared/utils/number-format";
+import { hugeicon } from "@/components/common";
+
+import { formatCount } from "@/utils/number-format";
+
+import type { SegmentExplanation } from "@/features/intelligence/contracts/segment-rules";
+import { describeRule } from "@/features/intelligence/utils/segment-builder";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

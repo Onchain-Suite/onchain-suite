@@ -10,11 +10,8 @@ import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { authClient } from "@/lib/auth-client";
-import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -22,9 +19,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { Progress } from "@/shared/components/ui/progress";
-import { organizationQueries } from "@/shared/services/organization.service";
+} from "@/components/ui/dialog";
+import { Progress } from "@/components/ui/progress";
+
+import { organizationQueries } from "@/services/organization.service";
+import { authClient } from "@/lib/auth-client";
+import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ArrowUpTrayIcon = hugeicon(Upload04Icon, "ArrowUpTrayIcon");

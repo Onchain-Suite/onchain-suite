@@ -3,9 +3,8 @@ import { Moon02Icon, Sun03Icon } from "@hugeicons/core-free-icons";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
+import { Icon } from "@/components/common/hugeicon";
 import { Button } from "@/components/ui/button";
-
-import { Icon } from "@/shared/components/common/hugeicon";
 
 export function ThemeModeToggle({ className = "" }: { className?: string }) {
   const { setTheme, resolvedTheme } = useTheme();

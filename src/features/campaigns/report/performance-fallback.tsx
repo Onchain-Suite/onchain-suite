@@ -2,8 +2,9 @@
 
 import { Mail01Icon, SmartPhone01Icon } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
+
 import type { CampaignAnalytics } from "../campaigns.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const DevicePhoneMobileIcon = hugeicon(
   SmartPhone01Icon,

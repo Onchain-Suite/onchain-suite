@@ -5,8 +5,8 @@ import {
   Search01Icon,
 } from "@hugeicons/core-free-icons";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { type PageTabItem, PageTabs } from "@/shared/components/page/page-tabs";
+import { hugeicon } from "@/components/common";
+import { type PageTabItem, PageTabs } from "@/components/page/page-tabs";
 
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
 const DocumentTextIcon = hugeicon(File01Icon, "DocumentTextIcon");

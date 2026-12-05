@@ -20,10 +20,17 @@ import type { FieldErrors, UseFormReturn } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { Button } from "@/ui/button";
-import { Form } from "@/ui/form";
-import { Input } from "@/ui/input";
+import { hugeicon } from "@/components/common";
+import {
+  type SendConfirmDetail,
+  SendConfirmDialog,
+} from "@/components/common/send-confirm-dialog";
+import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 
+import { PRIVATE_ROUTES } from "@/config/app-routes";
+import { useActiveTimezone } from "@/hooks/client/use-timezones";
 import { apiClient } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -38,10 +45,6 @@ import {
   isJsonObject,
 } from "@/lib/utils";
 
-import {
-  type CampaignFormData,
-  campaignFormSchema,
-} from "../../campaigns/validations";
 import {
   audienceService,
   type AudienceTag,
@@ -112,6 +115,10 @@ import {
   buildTrackingPayload,
   trackingToFormValues,
 } from "@/features/campaigns/utils/tracking-payload";
+import {
+  type CampaignFormData,
+  campaignFormSchema,
+} from "@/features/campaigns/validations";
 import { xContent } from "@/features/campaigns/x/x-content";
 import { channelSetupHref } from "@/features/channels/data/channels";
 import { useOrgSwitcherContext } from "@/features/common/layout/components/org-switcher-context";
@@ -134,13 +141,6 @@ import {
 import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
 import { LIBRARY_EMAIL_TEMPLATES } from "@/features/templates/library-templates";
 import { templatesService } from "@/features/templates/templates.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import {
-  type SendConfirmDetail,
-  SendConfirmDialog,
-} from "@/shared/components/common/send-confirm-dialog";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
-import { useActiveTimezone } from "@/shared/hooks/client/use-timezones";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");

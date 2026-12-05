@@ -4,13 +4,8 @@ import { Alert02Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import type { Dashboard } from "../../contracts/dashboards";
-import {
-  useDashboardActions,
-  useDashboardLinks,
-} from "../../hooks/use-dashboards";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -18,7 +13,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
+} from "@/components/ui/dialog";
+
+import type { Dashboard } from "@/features/analytics/contracts/dashboards";
+import {
+  useDashboardActions,
+  useDashboardLinks,
+} from "@/features/analytics/hooks/use-dashboards";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

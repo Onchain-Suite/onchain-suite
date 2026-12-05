@@ -1,10 +1,10 @@
 import "./playbook-styles";
 import "./styles/book.css";
 import "./styles/gate.css";
-import { BookEndpaper } from "@/onchain-suite-website/components/retention-playbook/book/book-endpaper";
-import { PlaybookHeader } from "@/onchain-suite-website/components/retention-playbook/playbook-header";
-import { NsShell } from "@/onchain-suite-website/components/site/ns-shell";
-import type { ClientStrategy } from "@/onchain-suite-website/data/clients";
+import { BookEndpaper } from "@/features/website/onchain-suite/components/retention-playbook/book/book-endpaper";
+import { PlaybookHeader } from "@/features/website/onchain-suite/components/retention-playbook/playbook-header";
+import { NsShell } from "@/features/website/onchain-suite/components/site/ns-shell";
+import type { ClientStrategy } from "@/features/website/onchain-suite/data/clients";
 
 /**
  * What a gated strategy shows at its own address until the reader enters its

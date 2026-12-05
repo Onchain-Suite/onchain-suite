@@ -1,7 +1,7 @@
 "use client";
 
-import { ResetPasswordForm } from "@/auth/components";
-import { AuthLayout } from "@/auth/components/shared";
+import { ResetPasswordForm } from "@/features/core/auth/components";
+import { AuthLayout } from "@/features/core/auth/components/shared";
 
 interface ResetPasswordPageProps {
   token?: string;

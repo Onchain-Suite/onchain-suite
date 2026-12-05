@@ -1,4 +1,4 @@
-import { GO_TO } from "@/shared/components/command-palette";
+import { GO_TO } from "@/components/command-palette";
 
 /** How long after G the next key still counts as "go to". */
 export const GO_WINDOW_MS = 1200;

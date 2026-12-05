@@ -11,10 +11,10 @@ import Link from "next/link";
 import React, { useRef, useState } from "react";
 import { v7 } from "uuid";
 
+import { hugeicon } from "@/components/common/hugeicon";
+
 import { useGetLogo } from "@/hooks/client";
 import { cn } from "@/lib/utils";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const Bars3Icon = hugeicon(Menu01Icon, "Bars3Icon");
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");

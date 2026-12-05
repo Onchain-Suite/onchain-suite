@@ -2,9 +2,9 @@
 
 import { Cancel01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 
-import { cn } from "@/lib/utils";
+import { hugeicon } from "@/components/common";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { cn } from "@/lib/utils";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");

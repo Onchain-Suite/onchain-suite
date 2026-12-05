@@ -12,11 +12,12 @@ import { motion, useAnimation } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { FloatingParticle, FloatingSymbol } from "@/components/common";
-import { Button } from "@/ui/button";
+import { FloatingParticle } from "@/components/common/floating-particle";
+import { FloatingSymbol } from "@/components/common/floating-symbol";
+import { hugeicon } from "@/components/common/hugeicon";
+import { Button } from "@/components/ui/button";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { AUTH_ROUTES } from "@/shared/config/app-routes";
+import { AUTH_ROUTES } from "@/config/app-routes";
 
 const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
 const ExclamationCircleIcon = hugeicon(

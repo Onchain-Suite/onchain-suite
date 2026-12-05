@@ -3,13 +3,13 @@
 import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import { useMutation } from "@tanstack/react-query";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
 import {
   explainTelegramError,
   telegramService,
 } from "@/features/settings/telegram.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 

@@ -4,17 +4,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { projectSettingsService } from "../../project-settings.service";
-import { DefinitionGrid, SettingsCard, StatusPill } from "../settings-card";
-import { Button } from "@/shared/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { Switch } from "@/shared/components/ui/switch";
+} from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
+
+import { DefinitionGrid, SettingsCard, StatusPill } from "../settings-card";
+import { projectSettingsService } from "@/features/settings/project-settings.service";
 
 /**
  * Privacy & Identity settings - how wallets link to email/socials, how the

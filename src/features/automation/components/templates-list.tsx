@@ -4,8 +4,9 @@ import { ArrowRight01Icon, GridViewIcon } from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import { useMemo, useState } from "react";
 
+import { hugeicon } from "@/components/common";
+
 import { type Template } from "@/features/automation/types";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 const Squares2X2Icon = hugeicon(GridViewIcon, "Squares2X2Icon");

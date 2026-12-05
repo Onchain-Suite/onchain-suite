@@ -4,9 +4,9 @@ import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import * as SheetPrimitive from "@radix-ui/react-dialog";
 import type * as React from "react";
 
-import { cn } from "@/lib/utils";
+import { hugeicon } from "@/components/common/hugeicon";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { cn } from "@/lib/utils";
 
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 

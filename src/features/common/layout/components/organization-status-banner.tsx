@@ -4,10 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
+import { organizationQueries } from "@/services/organization.service";
 import { authClient } from "@/lib/auth-client";
 import { isOrganizationConfirmed } from "@/lib/utils";
-
-import { organizationQueries } from "@/shared/services/organization.service";
 
 export function OrganizationStatusBanner() {
   const { data: session } = authClient.useSession();

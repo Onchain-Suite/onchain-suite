@@ -10,12 +10,11 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { parseTimeOfDay, zonedWallTimeToUtcDate } from "@/lib/timezone";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 const CalendarIcon = hugeicon(Calendar03Icon, "CalendarIcon");

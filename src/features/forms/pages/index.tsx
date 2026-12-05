@@ -4,17 +4,16 @@ import { PlusSignIcon, TaskDaily01Icon } from "@hugeicons/core-free-icons";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { Button } from "@/ui/button";
+import { hugeicon, SectionEmpty } from "@/components/common";
+import { PageHeader } from "@/components/page/page-header";
+import { TableSkeleton } from "@/components/page/page-skeleton";
+import { Button } from "@/components/ui/button";
 
 import { FormsTable } from "../components/forms-table";
 import { FormWizard } from "../components/wizard/form-wizard";
 import type { CaptureForm } from "../forms.service";
 import { useFormsList } from "../hooks/use-forms";
 import { formsAnswer } from "../utils/answer";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { SectionEmpty } from "@/shared/components/common/section-empty";
-import { PageHeader } from "@/shared/components/page/page-header";
-import { TableSkeleton } from "@/shared/components/page/page-skeleton";
 
 const NewGlyph = hugeicon(PlusSignIcon, "NewGlyph");
 const FormGlyph = hugeicon(TaskDaily01Icon, "FormGlyph");

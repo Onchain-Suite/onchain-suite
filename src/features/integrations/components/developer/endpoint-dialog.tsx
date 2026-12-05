@@ -5,6 +5,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { Icon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -13,18 +15,20 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import type { WebhookEndpoint } from "../../contracts/developer";
-import { developerService } from "../../developer.service";
-import { useWebhookTopics } from "../../hooks/use-webhooks";
-import { groupTopics, isHttpsUrl, sameTopics } from "../../utils/developer";
 import { SecretReveal } from "./secret-reveal";
+import type { WebhookEndpoint } from "@/features/integrations/contracts/developer";
+import { developerService } from "@/features/integrations/developer.service";
+import { useWebhookTopics } from "@/features/integrations/hooks/use-webhooks";
+import {
+  groupTopics,
+  isHttpsUrl,
+  sameTopics,
+} from "@/features/integrations/utils/developer";
 import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
 
 /** Every webhook list, whichever workspace it was read for. */
 const DEVELOPER_WEBHOOKS = ["developer", "webhooks"] as const;

@@ -7,7 +7,7 @@ import {
   NS_THEME_BOOT_SCRIPT,
   NS_THEME_SYSTEM,
 } from "./ns-theme";
-import { geistMono, instrumentSans } from "@/shared/fonts/fonts";
+import { geistMono, instrumentSans } from "@/fonts/fonts";
 
 /**
  * The outer wrapper of every redesigned ("ns") page, used by both NsShell and

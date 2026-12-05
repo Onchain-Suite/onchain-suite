@@ -9,15 +9,17 @@ import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
 import { CheckboxFormField, InputFormField } from "@/components/form-fields";
-import { Form } from "@/ui/form";
-import { LoadingButton } from "@/ui/loading-button";
+import { Form } from "@/components/ui/form";
+import { LoadingButton } from "@/components/ui/loading-button";
 import {
   isTurnstileConfigured,
   type TurnstileHandle,
   TurnstileWidget,
-} from "@/ui/turnstile-widget";
+} from "@/components/ui/turnstile-widget";
 
+import { AUTH_ROUTES, LEGAL_ROUTES } from "@/config/app-routes";
 import { useLocalStorage } from "@/hooks/client";
 import { authClient, signInWithGoogle } from "@/lib/auth-client";
 import { isJsonObject } from "@/lib/utils";
@@ -30,11 +32,12 @@ import {
   PasswordField,
   PasswordStrengthIndicator,
 } from "./shared";
-import { syncUserDataWithGuard } from "@/auth/actions";
-import { safeRedirectPath } from "@/auth/utils/safe-redirect";
-import { type SignUpFormData, signUpSchema } from "@/auth/validation";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { AUTH_ROUTES, LEGAL_ROUTES } from "@/shared/config/app-routes";
+import { syncUserDataWithGuard } from "@/features/core/auth/actions";
+import { safeRedirectPath } from "@/features/core/auth/utils/safe-redirect";
+import {
+  type SignUpFormData,
+  signUpSchema,
+} from "@/features/core/auth/validation";
 
 const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
 const UserIcon = hugeicon(UserGlyph, "UserIcon");

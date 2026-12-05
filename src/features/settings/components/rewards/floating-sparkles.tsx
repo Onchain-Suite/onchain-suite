@@ -1,7 +1,7 @@
 import { SparklesIcon as SparklesGlyph } from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 
 const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 

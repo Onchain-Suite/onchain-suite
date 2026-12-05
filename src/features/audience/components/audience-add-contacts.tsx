@@ -14,13 +14,13 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { cn } from "@/lib/utils";
 
 import { type AudienceProfile, audienceService } from "../audience.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");

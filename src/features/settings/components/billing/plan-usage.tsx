@@ -9,6 +9,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
 import ChangePlanDialog from "./change-plan-dialog";
@@ -29,8 +32,6 @@ import {
   usageBlockState,
   usageRows,
 } from "@/features/settings/utils/usage-rows";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
 
 const ArrowUpRightIcon = hugeicon(ArrowUpRight01Icon, "ArrowUpRightIcon");
 const CreditCardIcon = hugeicon(CreditCardGlyph, "CreditCardIcon");

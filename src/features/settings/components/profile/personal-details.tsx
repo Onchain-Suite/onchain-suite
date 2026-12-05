@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { type SyntheticEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,20 +16,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 
+import { useTimezones } from "@/hooks/client/use-timezones";
 import { apiClient } from "@/lib/api-client";
 
-import { fadeInUp } from "../../utils";
 import { DefinitionGrid, SettingsCard } from "../settings-card";
 import {
   type UserProfilePreferenceField,
   useUserProfile,
 } from "./use-user-profile";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Badge } from "@/shared/components/ui/badge";
-import { Skeleton } from "@/shared/components/ui/skeleton";
-import { Switch } from "@/shared/components/ui/switch";
-import { useTimezones } from "@/shared/hooks/client/use-timezones";
+import { fadeInUp } from "@/features/settings/utils";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const PencilIcon = hugeicon(Edit02Icon, "PencilIcon");

@@ -7,16 +7,17 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
+import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
+
 import type {
   ExportRequest,
   ExportRequestFilter,
-} from "../../contracts/export-requests";
-import { exportRequestsService } from "../../export-requests.service";
+} from "@/features/audience/contracts/export-requests";
+import { exportRequestsService } from "@/features/audience/export-requests.service";
 import {
   EXPORT_STATUS_LABEL,
   exportDecisionError,
-} from "../../utils/export-requests";
-import { useMyOrgRole } from "@/shared/hooks/client/use-my-org-role";
+} from "@/features/audience/utils/export-requests";
 
 const FILTERS: { value: ExportRequestFilter; label: string }[] = [
   { value: "pending", label: "Waiting" },

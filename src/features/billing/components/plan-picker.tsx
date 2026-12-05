@@ -15,6 +15,7 @@ import posthog from "posthog-js";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
 import { cn, getSelectedOrganizationId } from "@/lib/utils";
@@ -32,7 +33,6 @@ import {
   SEAT_PRICE_USD,
 } from "../seat-pricing";
 import { type CurrentPlanSize, planSubmit } from "../utils/plan-change";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");

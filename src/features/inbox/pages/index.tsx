@@ -4,14 +4,15 @@ import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { hugeicon } from "@/components/common";
+import { PageHeader } from "@/components/page/page-header";
+
 import ConversationPanel from "../components/conversation";
 import EmailListPanel from "../components/email-list-panel";
 import FloatingBulk from "../components/floating-bulk";
 import { folders } from "../data";
 import { connectInboxSocket, inboxService } from "../inbox.service";
 import { type InboxThreadListItem } from "../types";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { PageHeader } from "@/shared/components/page/page-header";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 

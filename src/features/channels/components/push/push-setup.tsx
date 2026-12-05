@@ -1,9 +1,12 @@
 "use client";
 
-import { SETUP_GUIDES } from "../../data/setup-guides";
-import type { ReadinessInputs } from "../../utils/readiness";
-import { mobilePushFlow, webPushFlow } from "../../utils/setup-flow";
 import { StepFlow } from "../setup/step-flow";
+import { SETUP_GUIDES } from "@/features/channels/data/setup-guides";
+import type { ReadinessInputs } from "@/features/channels/utils/readiness";
+import {
+  mobilePushFlow,
+  webPushFlow,
+} from "@/features/channels/utils/setup-flow";
 import InAppIntegration from "@/features/settings/components/integrations/inapp";
 import { PushCredentialsCard } from "@/features/settings/components/integrations/push-credentials";
 

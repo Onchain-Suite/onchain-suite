@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -12,20 +13,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 import { cn } from "@/lib/utils";
 
+import { SecretReveal } from "./secret-reveal";
 import type {
   CreateKeyInput,
   DeveloperKeyWithToken,
   KeyScope,
-} from "../../contracts/developer";
-import { developerService } from "../../developer.service";
-import { SecretReveal } from "./secret-reveal";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
+} from "@/features/integrations/contracts/developer";
+import { developerService } from "@/features/integrations/developer.service";
 
 /** Every key list, whichever workspace: a new key belongs in all of them. */
 const DEVELOPER_KEYS = ["developer", "keys"] as const;

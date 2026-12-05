@@ -1,9 +1,7 @@
-import {
-  NotificationBell,
-  SearchTrigger,
-  ThemeModeToggle,
-} from "@/components/common";
 import { useCommandPalette } from "@/components/common/command-palette";
+import { NotificationBell } from "@/components/common/notification";
+import { SearchTrigger } from "@/components/common/search-trigger";
+import { ThemeModeToggle } from "@/components/common/theme-mode-toggle";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 

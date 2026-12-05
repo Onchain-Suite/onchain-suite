@@ -8,7 +8,8 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/ui/button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 
 import { cn, isJsonObject } from "@/lib/utils";
 
@@ -16,7 +17,6 @@ import {
   type IntelligenceProposedAction,
   intelligenceService,
 } from "@/features/intelligence/intelligence.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");

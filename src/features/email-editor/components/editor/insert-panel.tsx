@@ -3,8 +3,8 @@
 import type { Editor } from "@tiptap/react";
 import { memo, useEffect, useState } from "react";
 
-import { BLOCKS } from "../../editor/blocks";
 import { EditorIcon } from "../editor-icon";
+import { BLOCKS } from "@/features/email-editor/editor/blocks";
 
 const isMacPlatform = () =>
   typeof navigator !== "undefined" &&

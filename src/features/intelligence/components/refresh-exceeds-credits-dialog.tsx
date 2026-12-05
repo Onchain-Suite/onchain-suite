@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 
-import { buttonVariants } from "@/components/ui/button";
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,7 +11,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/shared/components/ui/alert-dialog";
+} from "@/components/ui/alert-dialog";
+import { buttonVariants } from "@/components/ui/button";
 
 const BILLING_HREF = "/settings?tab=billing";
 

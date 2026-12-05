@@ -3,23 +3,23 @@
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import type { UseFormReturn } from "react-hook-form";
 
+import { hugeicon } from "@/components/common";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/ui/select";
-import { Switch } from "@/ui/switch";
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 
 import { cn } from "@/lib/utils";
 
-import type { InAppReadiness } from "../../utils/inapp-readiness";
-import type { CampaignFormData } from "../../validations";
 import { InAppReadinessNotice } from "./in-app-readiness-notice";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import type { InAppReadiness } from "@/features/campaigns/utils/inapp-readiness";
+import type { CampaignFormData } from "@/features/campaigns/validations";
 
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 

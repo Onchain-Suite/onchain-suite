@@ -2,6 +2,8 @@
 
 import { Cancel01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
+
 import { isJsonObject } from "@/lib/utils";
 
 import { PropertySelect } from "../property-select";
@@ -11,7 +13,6 @@ import {
   winnerMetricOptions,
   winnerMetricPatch,
 } from "@/features/automation/utils/split-report";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");

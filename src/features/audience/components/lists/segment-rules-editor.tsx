@@ -5,10 +5,10 @@
 import { useMemo } from "react";
 
 import "@/features/automation/components/flow-automation/step-panel/step-panel.css";
-import type { SegmentRules } from "../../contracts/segment-rules";
-import { useSegmentPreview } from "../../hooks/use-segment-preview";
-import { pointsNotInDiscordExample } from "../../utils/segment-rules";
 import { SegmentPreviewSummary } from "./segment-preview-summary";
+import type { SegmentRules } from "@/features/audience/contracts/segment-rules";
+import { useSegmentPreview } from "@/features/audience/hooks/use-segment-preview";
+import { pointsNotInDiscordExample } from "@/features/audience/utils/segment-rules";
 import { ConditionEditor } from "@/features/automation/components/conditions/condition-editor";
 import { useConditionCatalog } from "@/features/automation/hooks/use-condition-catalog";
 import type { ConditionIssue } from "@/features/automation/utils/conditions/condition-issues";

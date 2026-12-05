@@ -6,15 +6,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { isJsonObject } from "@/lib/utils";
-
-import { automationService } from "../automation.service";
-import {
-  buildProtocolAutomation,
-  type ProtocolTemplate,
-} from "../data/protocol-templates";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -22,7 +15,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
+} from "@/components/ui/dialog";
+
+import { isJsonObject } from "@/lib/utils";
+
+import { automationService } from "../automation.service";
+import {
+  buildProtocolAutomation,
+  type ProtocolTemplate,
+} from "../data/protocol-templates";
 
 const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 

@@ -6,16 +6,17 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { usePagination } from "../../hooks/use-pagination";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+
 import { ListPager } from "../list-pager";
 import { SettingsCard, StatusPill } from "../settings-card";
 import { useAccountOrg } from "./use-account-org";
 import { channelSetupHref } from "@/features/channels/data/channels";
+import { usePagination } from "@/features/settings/hooks/use-pagination";
 import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Skeleton } from "@/shared/components/ui/skeleton";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 

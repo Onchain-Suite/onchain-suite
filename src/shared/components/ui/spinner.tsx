@@ -1,9 +1,9 @@
 import { Loading03Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
-import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/common/hugeicon";
 
-import { ICON_STROKE } from "@/shared/components/common/hugeicon";
+import { cn } from "@/lib/utils";
 
 /**
  * A spinning loading glyph, the shadcn `Spinner` shape. The ReUI data grid

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildRobotsTxt } from "@/onchain-suite-website/utils/robots-txt";
+import { buildRobotsTxt } from "@/features/website/onchain-suite/utils/robots-txt";
 
 describe("robots.txt", () => {
   const txt = buildRobotsTxt("https://www.onchainsuite.com");

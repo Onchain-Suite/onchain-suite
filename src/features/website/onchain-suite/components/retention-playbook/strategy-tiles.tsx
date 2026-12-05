@@ -1,12 +1,13 @@
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
+import { hugeicon } from "@/components/common";
+
 import {
   CATEGORIES,
   STRATEGIES_HEADING,
-} from "@/onchain-suite-website/data/retention-playbook";
-import { playbookPath } from "@/onchain-suite-website/utils/retention-playbook-params";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+} from "@/features/website/onchain-suite/data/retention-playbook";
+import { playbookPath } from "@/features/website/onchain-suite/utils/retention-playbook-params";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 

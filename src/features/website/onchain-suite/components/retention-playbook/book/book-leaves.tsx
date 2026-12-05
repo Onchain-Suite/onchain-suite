@@ -7,7 +7,7 @@ import {
   isOpen,
   leafCount,
   spreadOf,
-} from "@/onchain-suite-website/utils/book-spread";
+} from "@/features/website/onchain-suite/utils/book-spread";
 
 export interface BookSheet {
   key: string;

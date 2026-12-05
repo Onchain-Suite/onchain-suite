@@ -2,11 +2,10 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { type ReactNode } from "react";
 
+import { AUTH_ROUTES } from "@/config/app-routes";
 import { getSession } from "@/lib/auth-session";
 import { ONBOARDING_COMPLETE_COOKIE } from "@/lib/onboarding-cookie";
 import { fetchWithTimeout } from "@/lib/server-fetch";
-
-import { AUTH_ROUTES } from "@/shared/config/app-routes";
 
 // Types
 interface AuthGuardProps {

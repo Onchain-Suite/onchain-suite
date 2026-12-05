@@ -1,4 +1,4 @@
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 
 /**
  * The product tour's stops (v2.7 onboarding migration, step 6; anchored upgrade).

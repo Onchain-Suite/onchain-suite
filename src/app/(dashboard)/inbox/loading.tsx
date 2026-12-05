@@ -1,6 +1,5 @@
+import { PageHeaderSkeleton } from "@/components/page/page-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
-
-import { PageHeaderSkeleton } from "@/shared/components/page/page-skeleton";
 
 /**
  * Mirrors InboxPages: header → a single full-height two-pane card (thread

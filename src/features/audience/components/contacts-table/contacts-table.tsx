@@ -9,27 +9,14 @@ import {
 } from "@tanstack/react-table";
 import { type ReactNode, useCallback, useMemo } from "react";
 
-import { Button } from "@/components/ui/button";
-
-import type { AudienceOverview } from "../../audience.service";
-import type { ContactFieldDefinition } from "../../contracts/contact-fields";
-import { useContactsGridLayout } from "../../hooks/use-contacts-grid-layout";
-import type { ContactRow } from "../../utils/contact-row";
-import { buildContactColumns, CONTROL_COLUMN_PINNING } from "./contact-columns";
-import { ContactsKpiBand } from "./contacts-kpi-band";
-import { GridToolbar } from "./grid-toolbar";
-import {
-  type ContactRowActions,
-  ContactRowActionsProvider,
-} from "./row-actions";
 import {
   DataGrid,
   DataGridContainer,
   dataGridFeatures,
-} from "@/shared/components/reui/data-grid/data-grid";
-import type { DataGridI18nOverrides } from "@/shared/components/reui/data-grid/data-grid-i18n";
-import { DataGridPagination } from "@/shared/components/reui/data-grid/data-grid-pagination";
-import { DataGridTableDnd } from "@/shared/components/reui/data-grid/data-grid-table-dnd";
+} from "@/components/reui/data-grid/data-grid";
+import type { DataGridI18nOverrides } from "@/components/reui/data-grid/data-grid-i18n";
+import { DataGridPagination } from "@/components/reui/data-grid/data-grid-pagination";
+import { DataGridTableDnd } from "@/components/reui/data-grid/data-grid-table-dnd";
 import {
   Frame,
   FrameDescription,
@@ -37,7 +24,20 @@ import {
   FrameHeader,
   FramePanel,
   FrameTitle,
-} from "@/shared/components/reui/frame";
+} from "@/components/reui/frame";
+import { Button } from "@/components/ui/button";
+
+import { buildContactColumns, CONTROL_COLUMN_PINNING } from "./contact-columns";
+import { ContactsKpiBand } from "./contacts-kpi-band";
+import { GridToolbar } from "./grid-toolbar";
+import {
+  type ContactRowActions,
+  ContactRowActionsProvider,
+} from "./row-actions";
+import type { AudienceOverview } from "@/features/audience/audience.service";
+import type { ContactFieldDefinition } from "@/features/audience/contracts/contact-fields";
+import { useContactsGridLayout } from "@/features/audience/hooks/use-contacts-grid-layout";
+import type { ContactRow } from "@/features/audience/utils/contact-row";
 
 const whole = new Intl.NumberFormat("en-US");
 const contactsLabel = (n: number) =>

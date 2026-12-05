@@ -5,14 +5,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { apiClient } from "@/lib/api-client";
-import { signOut } from "@/lib/auth-client";
-import { isJsonObject } from "@/lib/utils";
-
-import { useOrgSwitcherContextOptional } from "@/features/common/layout/components/org-switcher-context";
-import { SettingsCard } from "@/features/settings/components/settings-card";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -20,9 +14,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+import { apiClient } from "@/lib/api-client";
+import { signOut } from "@/lib/auth-client";
+import { isJsonObject } from "@/lib/utils";
+
+import { useOrgSwitcherContextOptional } from "@/features/common/layout/components/org-switcher-context";
+import { SettingsCard } from "@/features/settings/components/settings-card";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

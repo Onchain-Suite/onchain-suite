@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { useMemo } from "react";
 import { v4 as uuidV4 } from "uuid";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 

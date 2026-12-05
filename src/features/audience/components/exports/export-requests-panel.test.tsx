@@ -7,14 +7,14 @@ import { ExportRequestsPanel } from "./export-requests-panel";
 const list = vi.fn();
 const approve = vi.fn();
 const reject = vi.fn();
-vi.mock("../../export-requests.service", () => ({
+vi.mock("@/features/audience/export-requests.service", () => ({
   exportRequestsService: {
     list: (...a: unknown[]) => list(...a),
     approve: (...a: unknown[]) => approve(...a),
     reject: (...a: unknown[]) => reject(...a),
   },
 }));
-vi.mock("@/shared/hooks/client/use-my-org-role", () => ({
+vi.mock("@/hooks/client/use-my-org-role", () => ({
   useMyOrgRole: () => ({ role: "ADMIN", loading: false }),
 }));
 const toastError = vi.fn();

@@ -1,8 +1,7 @@
 import { SecurityCheckIcon } from "@hugeicons/core-free-icons";
 
+import { Icon } from "@/components/common";
 import { CopyButton } from "@/components/common/copy-button";
-
-import { Icon } from "@/shared/components/common/hugeicon";
 
 /** One-time reveal-and-copy panel for a `token` / `whsec_…` secret. */
 export function SecretReveal({

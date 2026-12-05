@@ -6,6 +6,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
 import {
   Tooltip,
   TooltipContent,
@@ -16,7 +17,6 @@ import {
 import { useEnrichmentStatus } from "../hooks/use-enrichment-status";
 import { useProtocolRefresh } from "../hooks/use-protocol-refresh";
 import { RefreshExceedsCreditsDialog } from "./refresh-exceeds-credits-dialog";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");

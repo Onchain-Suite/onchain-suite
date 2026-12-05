@@ -1,9 +1,8 @@
-import { Skeleton } from "@/components/ui/skeleton";
-
 import {
   PageHeaderSkeleton,
   TableSkeleton,
-} from "@/shared/components/page/page-skeleton";
+} from "@/components/page/page-skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 /** Mirrors FormsPage (2.7 frame): header (the answer sentence, New form) → forms table. */
 export default function FormsLoading() {

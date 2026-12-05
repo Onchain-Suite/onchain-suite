@@ -3,10 +3,10 @@
 import { Alert02Icon, RefreshIcon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
+import { hugeicon } from "@/components/common/hugeicon";
 import { Button } from "@/components/ui/button";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ExclamationTriangleIcon = hugeicon(

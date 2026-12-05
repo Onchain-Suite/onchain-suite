@@ -1,6 +1,6 @@
 import { toIsoDate } from "./blog.format";
 import type { BlogPost } from "./blog.types";
-import { SITE_CONFIG } from "@/onchain-suite-website/config/site";
+import { SITE_CONFIG } from "@/features/website/onchain-suite/config/site";
 
 /**
  * Canonical site origin for SEO (canonical tags, JSON-LD, RSS links).

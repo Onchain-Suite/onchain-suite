@@ -4,12 +4,16 @@ import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { type ReactNode } from "react";
 
-import { Logo } from "@/components/common";
+import { hugeicon } from "@/components/common";
+import { Logo } from "@/components/common/logo";
 
-import { STEP_LABEL, type StepId } from "../../constants/guided";
+import { PRIVATE_ROUTES } from "@/config/app-routes";
+
 import { ObIllustration } from "./ob-illustration";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+import {
+  STEP_LABEL,
+  type StepId,
+} from "@/features/onboarding-flow/constants/guided";
 
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 

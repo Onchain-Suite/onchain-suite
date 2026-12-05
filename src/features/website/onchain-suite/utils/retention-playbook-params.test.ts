@@ -7,7 +7,7 @@ import {
   parseCategory,
   playbookPath,
 } from "./retention-playbook-params";
-import { CATEGORIES } from "@/onchain-suite-website/data/retention-playbook";
+import { CATEGORIES } from "@/features/website/onchain-suite/data/retention-playbook";
 
 describe("playbookPath and categoryOfSlug", () => {
   it("gives each sector its own page", () => {

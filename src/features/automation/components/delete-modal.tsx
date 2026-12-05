@@ -1,8 +1,9 @@
 import { Alert02Icon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 
+import { hugeicon } from "@/components/common";
+
 import { type Automation } from "@/features/automation/types";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ExclamationTriangleIcon = hugeicon(

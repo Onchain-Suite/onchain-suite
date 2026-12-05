@@ -12,17 +12,17 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
 import { InputFormField } from "@/components/form-fields";
-import { Button } from "@/ui/button";
-import { Form } from "@/ui/form";
-import { LoadingButton } from "@/ui/loading-button";
+import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
+import { LoadingButton } from "@/components/ui/loading-button";
 
 import {
   type ForgotPasswordFormData,
   forgotPasswordSchema,
 } from "../validation";
 import { AuthHeader } from "./shared";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");

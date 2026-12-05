@@ -3,12 +3,12 @@ import { queryOptions } from "@tanstack/react-query";
 import type {
   BrandingEnvelope,
   OrganizationSummary,
-} from "@/shared/types/organization";
+} from "@/types/organization";
 
 export type {
   BrandingEnvelope,
   OrganizationSummary,
-} from "@/shared/types/organization";
+} from "@/types/organization";
 
 export const BRANDING_URL = "/api/v1/organization/branding";
 export const ORGANIZATION_URL = "/api/v1/organization";

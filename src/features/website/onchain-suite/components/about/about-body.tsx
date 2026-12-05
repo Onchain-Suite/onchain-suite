@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { LogoRow } from "@/onchain-suite-website/components/site/site-bundle";
+import { LogoRow } from "@/features/website/onchain-suite/components/site/site-bundle";
 import {
   ABOUT_CTA,
   ABOUT_DASHBOARD,
@@ -12,11 +12,11 @@ import {
   JOURNEY_HEADING,
   PLATFORM,
   PLATFORM_HEADING,
-} from "@/onchain-suite-website/data/about-copy";
+} from "@/features/website/onchain-suite/data/about-copy";
 import {
   ABOUT_UPDATED,
   SITE_URL,
-} from "@/onchain-suite-website/data/brand-facts";
+} from "@/features/website/onchain-suite/data/brand-facts";
 
 const PAGE_URL = `${SITE_URL}/about`;
 

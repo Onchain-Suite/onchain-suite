@@ -3,12 +3,13 @@
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
+import { Icon } from "@/components/common";
+
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { cn } from "@/lib/utils";
 
 import { useSetupSteps } from "../hooks/use-setup-steps";
 import { useWorkspaceMode } from "@/features/onboarding/hooks/use-workspace-mode";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 /**
  * Setup, as one line in the sidebar (v2.7 reference, 7 Nov 2026).

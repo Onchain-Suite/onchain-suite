@@ -2,14 +2,14 @@
 
 import { FlashIcon, PlusSignIcon } from "@hugeicons/core-free-icons";
 
+import { Icon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import { shortAddress } from "../../utils/events";
 import { EventsPane } from "./events-pane";
 import { EventsEmpty, EventsRow, EventsTable } from "./events-table";
+import { shortAddress } from "@/features/integrations/utils/events";
 import type { ProjectSettingsAddressRow } from "@/features/settings/project-settings.service";
-import { Icon } from "@/shared/components/common/hugeicon";
 
 /** The contracts we index: where every on-chain trigger comes from. */
 export function ContractsView({

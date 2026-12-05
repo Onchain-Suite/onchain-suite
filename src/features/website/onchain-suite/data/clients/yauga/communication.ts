@@ -3,7 +3,7 @@
    is the only member channel. Event names are a working draft for Yauga's
    developers to confirm. */
 
-import type { ChapterSection } from "@/onchain-suite-website/types/retention-playbook";
+import type { ChapterSection } from "@/features/website/onchain-suite/types/retention-playbook";
 
 export const CAMPAIGNS: ChapterSection = {
   id: "campaigns",

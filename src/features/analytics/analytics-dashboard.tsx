@@ -11,6 +11,12 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon, SectionEmpty } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+
+import { PRIVATE_ROUTES } from "@/config/app-routes";
+
 import "./components/analytics.css";
 import { ChartBuilderDialog } from "./components/builder/chart-builder-dialog";
 import { BuiltInCards } from "./components/builtin-tab";
@@ -35,11 +41,6 @@ import {
 import { describeChart, isBuiltIn, newChartSpec } from "./utils/dashboards";
 import { DEFAULT_DASHBOARDS, defaultFor } from "./utils/gallery";
 import { useWorkspaceMode } from "@/features/onboarding/hooks/use-workspace-mode";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { SectionEmpty } from "@/shared/components/common/section-empty";
-import { Button } from "@/shared/components/ui/button";
-import { Skeleton } from "@/shared/components/ui/skeleton";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 const ChartBarIcon = hugeicon(ChartLineData01Icon, "ChartBarIcon");

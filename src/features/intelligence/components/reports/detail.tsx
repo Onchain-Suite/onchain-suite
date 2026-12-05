@@ -14,17 +14,18 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
+
 import { isJsonObject } from "@/lib/utils";
 
-import { intelligenceService } from "../../intelligence.service";
+import { ReportView } from "../query/report-view";
+import { intelligenceService } from "@/features/intelligence/intelligence.service";
 import {
   formatFirstDate,
   formatMoney,
   formatRate,
   formatRecipients,
-} from "../../utils/report-detail-format";
-import { ReportView } from "../query/report-view";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+} from "@/features/intelligence/utils/report-detail-format";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");

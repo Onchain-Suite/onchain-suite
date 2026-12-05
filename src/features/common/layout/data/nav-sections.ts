@@ -11,10 +11,11 @@ import {
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import type { NavItem, NavSection } from "@/shared/components/layout/nav-utils";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
-import { isWipHref, SHOW_WIP_SECTIONS } from "@/shared/config/wip-sections";
+import { hugeicon } from "@/components/common";
+import type { NavItem, NavSection } from "@/components/layout/nav-utils";
+
+import { PRIVATE_ROUTES } from "@/config/app-routes";
+import { isWipHref, SHOW_WIP_SECTIONS } from "@/config/wip-sections";
 
 /**
  * The sidebar, regrouped by what people come to do (2.7 reference, 7 Nov 2026).

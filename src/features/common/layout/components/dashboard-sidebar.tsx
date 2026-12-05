@@ -13,7 +13,9 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar";
 
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { useGetLogo } from "@/hooks/client";
+import { defaultLogos } from "@/hooks/client/use-get-logo";
 
 import { withCounts } from "../data/nav-sections";
 import { BrandLogo } from "./brand-logo";
@@ -21,8 +23,6 @@ import { NavUserMenu } from "./nav-user-menu";
 import { QuickCreate } from "./quick-create";
 import { GettingStarted } from "@/features/dashboard/components/getting-started";
 import { inboxService } from "@/features/inbox/inbox.service";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
-import { defaultLogos } from "@/shared/hooks/client/use-get-logo";
 
 interface DashboardSidebarProps {
   sections: NavSection[];

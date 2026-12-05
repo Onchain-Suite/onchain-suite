@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { Button } from "@/ui/button";
+import { Button } from "@/components/ui/button";
 
 import { EntriesTable } from "./entries-table";
 import { EntryFiltersBar } from "./entry-filters-bar";

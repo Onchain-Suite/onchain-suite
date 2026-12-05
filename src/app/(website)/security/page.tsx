@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { SecurityPage } from "@/onchain-suite-website/components/landing/v2/security-page";
-import { pageMeta } from "@/onchain-suite-website/config/page-meta";
+import { SecurityPage } from "@/features/website/onchain-suite/components/landing/v2/security-page";
+import { pageMeta } from "@/features/website/onchain-suite/config/page-meta";
 
 export const metadata: Metadata = pageMeta("/security", {
   title: "Security",

@@ -1,5 +1,5 @@
-import type { BlogPostSummary } from "../../blog.types";
 import { PostCard } from "../post-card";
+import type { BlogPostSummary } from "@/features/website/onchain-suite/blog/blog.types";
 
 /** "Keep reading": up to three posts, same category first. */
 export function RelatedPosts({ posts }: { posts: BlogPostSummary[] }) {

@@ -1,14 +1,14 @@
 "use client";
 
-import { useAnalyticsSource } from "../../hooks/use-analytics-source";
-import { cohortGrid } from "../../utils/cohorts";
-import { formatCount } from "../../utils/format";
 import {
   AnalyticsCard,
   CardEmpty,
   CardError,
   CardLoading,
 } from "../analytics-card";
+import { useAnalyticsSource } from "@/features/analytics/hooks/use-analytics-source";
+import { cohortGrid } from "@/features/analytics/utils/cohorts";
+import { formatCount } from "@/features/analytics/utils/format";
 
 const WEEKS = 8;
 

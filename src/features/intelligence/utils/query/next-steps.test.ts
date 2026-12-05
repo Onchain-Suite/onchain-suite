@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import type { ChatMessage } from "../../types/query";
 import {
   answerTargetsAudience,
   buildNextSteps,
   extractWalletsFromMessage,
   isWalletAddress,
 } from "./next-steps";
+import type { ChatMessage } from "@/features/intelligence/types/query";
 
 const EVM = "0x1111111111111111111111111111111111111111";
 const SOL = "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU";

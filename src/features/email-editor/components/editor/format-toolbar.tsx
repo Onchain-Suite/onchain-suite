@@ -4,17 +4,18 @@ import type { Editor } from "@tiptap/react";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
-import { TAG_ITEMS } from "../../editor/extensions";
-import { rewriteSelection } from "../../editor/rewrite-selection";
-import { REWRITES } from "../../utils/rewrite";
-import { EditorIcon, type EditorIconName } from "../editor-icon";
-import { Button } from "@/shared/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
+} from "@/components/ui/dropdown-menu";
+
+import { EditorIcon, type EditorIconName } from "../editor-icon";
+import { TAG_ITEMS } from "@/features/email-editor/editor/extensions";
+import { rewriteSelection } from "@/features/email-editor/editor/rewrite-selection";
+import { REWRITES } from "@/features/email-editor/utils/rewrite";
 
 const keepFocus = (e: React.MouseEvent) => e.preventDefault();
 

@@ -5,8 +5,8 @@ import type { ReactNode } from "react";
 // current `ns` chrome instead of the old v2 PageShell nav/footer, so the blog
 // matches the rest of the site. Both systems share the same accent (#1727E0)
 // and Instrument Sans, so the content island reads consistently under ns.
-import "@/onchain-suite-website/components/landing/v2/landing-v2.css";
-import { NsShell } from "@/onchain-suite-website/components/site/ns-shell";
+import "@/features/website/onchain-suite/components/landing/v2/landing-v2.css";
+import { NsShell } from "@/features/website/onchain-suite/components/site/ns-shell";
 
 /**
  * Chrome for the blog. Wraps the `.ocs2`-scoped blog content in the redesigned

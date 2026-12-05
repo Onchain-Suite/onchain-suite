@@ -5,16 +5,19 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { profileReady, type ProjectProfile } from "../../constants/guided";
+import { ProjectContractField } from "./project-contract-field";
+import { StartPathPicker } from "./start-path-picker";
+import {
+  profileReady,
+  type ProjectProfile,
+} from "@/features/onboarding-flow/constants/guided";
 import {
   KNOWN_SECTOR_LABELS,
   sectorGroupOf,
   shortSectorLabel,
   WEB2_SECTOR_OPTIONS,
   WEB3_SECTOR_OPTIONS,
-} from "../../utils/sector";
-import { ProjectContractField } from "./project-contract-field";
-import { StartPathPicker } from "./start-path-picker";
+} from "@/features/onboarding-flow/utils/sector";
 
 type SectorTab = "web3" | "web2";
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
+
 import { DashboardTodaySkeleton } from "../components/dashboard-skeletons";
 import { TodayView } from "../components/home/today-view";
 import { HomeFirstRun } from "../components/home-first-run";
@@ -8,7 +10,6 @@ import { SETUP_DEADLINE_MS, useElapsed } from "../hooks/use-setup-steps";
 import { nonEmpty } from "../utils/text";
 import { useTimeToValue } from "@/features/onboarding/hooks/use-time-to-value";
 import { useWorkspaceMode } from "@/features/onboarding/hooks/use-workspace-mode";
-import { Skeleton } from "@/shared/components/ui/skeleton";
 
 interface MainDashboardProps {
   /** Who to greet. Falls back to a neutral word when the session has no name. */

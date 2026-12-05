@@ -13,14 +13,25 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 
-import { ContactFieldsError } from "../../contact-fields.service";
+import { ContactFieldValueInput } from "./contact-field-value-input";
+import { ContactFieldsError } from "@/features/audience/contact-fields.service";
 import type {
   ContactFieldDefinition,
   ContactFieldType,
-} from "../../contracts/contact-fields";
-import { useContactFieldMutations } from "../../hooks/use-contact-fields";
-import { contactFieldErrorMessage } from "../../utils/contact-field-errors";
+} from "@/features/audience/contracts/contact-fields";
+import { useContactFieldMutations } from "@/features/audience/hooks/use-contact-fields";
+import { contactFieldErrorMessage } from "@/features/audience/utils/contact-field-errors";
 import {
   coerceFieldDraft,
   draftFromValue,
@@ -30,18 +41,7 @@ import {
   parseFieldOptions,
   sameFieldValue,
   suggestFieldKey,
-} from "../../utils/contact-fields";
-import { ContactFieldValueInput } from "./contact-field-value-input";
-import { Label } from "@/shared/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/components/ui/select";
-import { Switch } from "@/shared/components/ui/switch";
-import { Textarea } from "@/shared/components/ui/textarea";
+} from "@/features/audience/utils/contact-fields";
 
 const TYPES = Object.keys(FIELD_TYPE_LABEL) as ContactFieldType[];
 const KEY_CODES = new Set([

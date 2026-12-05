@@ -3,7 +3,7 @@
 import { RefreshIcon } from "@hugeicons/core-free-icons";
 import { useEffect, useMemo, useState } from "react";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 

@@ -8,13 +8,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { memo, useEffect, useMemo, useState } from "react";
 
-import { Button } from "@/ui/button";
-
-import { cn } from "@/lib/utils";
-
-import { type CaptureForm, readFormMeta } from "../forms.service";
-import { useDeleteForm } from "../hooks/use-forms";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,7 +18,13 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/shared/components/ui/alert-dialog";
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+
+import { cn } from "@/lib/utils";
+
+import { type CaptureForm, readFormMeta } from "../forms.service";
+import { useDeleteForm } from "../hooks/use-forms";
 
 const ArrowTopRightOnSquareIcon = hugeicon(
   ArrowUpRight03Icon,

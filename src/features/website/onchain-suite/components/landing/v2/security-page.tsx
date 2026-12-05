@@ -9,10 +9,11 @@ import {
   Wallet01Icon,
 } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
+
 import "./landing-v2.css";
 import { Reveal } from "./primitives";
 import { PageShell } from "./shared";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ChatBubbleLeftRightIcon = hugeicon(
   Message01Icon,

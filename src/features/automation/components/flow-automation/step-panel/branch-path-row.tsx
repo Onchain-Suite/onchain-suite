@@ -2,6 +2,8 @@
 
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 
+import { Icon } from "@/components/common";
+
 import { ConditionEditor } from "@/features/automation/components/conditions/condition-editor";
 import { ConditionIssueList } from "@/features/automation/components/conditions/condition-issue-list";
 import {
@@ -14,7 +16,6 @@ import type {
   ConditionPath,
   LegacyPath,
 } from "@/features/automation/utils/data-steps/branch-rules";
-import { Icon } from "@/shared/components/common/hugeicon";
 
 function RemoveButton({
   index,

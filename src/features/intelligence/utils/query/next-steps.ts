@@ -1,13 +1,16 @@
+import { normalizeStructuredRows } from "./result-shaping";
+import { columnsFromRows } from "./row-cells";
 import {
   AUDIENCE_COLUMN_HINTS,
   BASE58_ADDRESS_RE,
   EVM_ADDRESS_RE,
   WALLET_COLUMN_HINTS,
-} from "../../constants/query";
-import type { IntelligenceAgentStructuredResult } from "../../intelligence.service";
-import type { ChatMessage, NextStep } from "../../types/query";
-import { normalizeStructuredRows } from "./result-shaping";
-import { columnsFromRows } from "./row-cells";
+} from "@/features/intelligence/constants/query";
+import type { IntelligenceAgentStructuredResult } from "@/features/intelligence/intelligence.service";
+import type {
+  ChatMessage,
+  NextStep,
+} from "@/features/intelligence/types/query";
 
 export const answerTargetsAudience = (
   structured?: IntelligenceAgentStructuredResult | null

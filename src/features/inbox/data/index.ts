@@ -5,7 +5,7 @@ import {
   StarIcon as StarGlyph,
 } from "@hugeicons/core-free-icons";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 
 const ArchiveBoxIcon = hugeicon(Archive02Icon, "ArchiveBoxIcon");
 const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");

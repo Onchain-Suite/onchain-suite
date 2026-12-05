@@ -2,14 +2,17 @@
 
 import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 
 import { cn } from "@/lib/utils";
 
-import { LANE_LABEL } from "../../data/sources";
-import type { DataSource, SourceStatus } from "../../types/sources";
 import { FreshChip, SourceMark } from "./source-visuals";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { LANE_LABEL } from "@/features/integrations/data/sources";
+import type {
+  DataSource,
+  SourceStatus,
+} from "@/features/integrations/types/sources";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 

@@ -18,21 +18,21 @@ import { Button } from "@/components/ui/button";
 
 import { cn } from "@/lib/utils";
 
+import { SegmentRulesEditor } from "./segment-rules-editor";
 import type {
   PutSegmentRulesResult,
   SegmentRules,
-} from "../../contracts/segment-rules";
+} from "@/features/audience/contracts/segment-rules";
 import {
   SegmentRulesError,
   segmentRulesService,
-} from "../../segment-rules.service";
+} from "@/features/audience/segment-rules.service";
 import {
   describeRules,
   isRulesComplete,
   ruleIssuesOf,
   segmentRulesErrorMessage,
-} from "../../utils/segment-rules";
-import { SegmentRulesEditor } from "./segment-rules-editor";
+} from "@/features/audience/utils/segment-rules";
 import { useConditionCatalog } from "@/features/automation/hooks/use-condition-catalog";
 import type { ConditionIssue } from "@/features/automation/utils/conditions/condition-issues";
 

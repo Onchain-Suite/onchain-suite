@@ -4,9 +4,9 @@ import { ArrowRight01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import type * as React from "react";
 
-import { cn } from "@/lib/utils";
+import { hugeicon } from "@/components/common/hugeicon";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { cn } from "@/lib/utils";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ChevronRightIcon = hugeicon(ArrowRight01Icon, "ChevronRightIcon");

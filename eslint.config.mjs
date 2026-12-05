@@ -14,6 +14,39 @@ import unusedImportsPlugin from "eslint-plugin-unused-imports";
 import { dirname } from "path";
 import { fileURLToPath } from "url";
 
+// Shared by the main rule set and the src/shared/components override below.
+const BASE_IMPORT_PATTERNS = [
+  {
+    group: ["@heroicons/*", "@phosphor-icons/*", "lucide-react"],
+    message:
+      "Use Hugeicons (@hugeicons/core-free-icons) via the Icon wrapper or hugeicon() - CLAUDE.md Section 5.",
+  },
+  {
+    group: ["../../*"],
+    message:
+      "Go up at most one level (./ or ../); use an @/ alias beyond that - CLAUDE.md Section 15.8.",
+  },
+  {
+    group: [
+      "@/shared/*",
+      "@/ui/*",
+      "@/auth/*",
+      "@/onchain-suite-website/*",
+    ],
+    message:
+      "Use the canonical alias: @/components, @/hooks, @/types, @/config, @/utils, @/services, @/providers or @/features/... - CLAUDE.md Section 15.8.",
+  },
+];
+
+// The light primitives of src/shared/components/common come through its
+// barrel. Files inside src/shared/components use paths (no barrel cycles).
+const COMMON_BARREL_PATTERN = {
+  regex:
+    "^@/components/common/(hugeicon|chain-logo|empty-state|section-empty|markdown-lite)$",
+  message: 'Import from "@/components/common" - CLAUDE.md Section 15.8.',
+};
+
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
@@ -190,11 +223,13 @@ const eslintConfig = [
             // External packages (ascending order) including types - @ packages come first
             ["^@[a-zA-Z]", "^[a-zA-Z]"],
             // Internal (react-components in ascending order)
-            ["^@/components", "^@/ui"],
+            ["^@/components"],
             // Internal (config, constants, hooks, lib/, server-actions, utils/, validation)
             [
               "^@/config",
               "^@/constants",
+              "^@/providers",
+              "^@/services",
               "^@/hooks",
               "^@/lib",
               "^@/server",
@@ -297,19 +332,10 @@ const eslintConfig = [
 
       // General JavaScript/TypeScript rules
       "no-console": ["warn", { allow: ["warn", "error"] }],
-      // Hugeicons is the icon set (CLAUDE.md Section 5): render through the
-      // Icon wrapper or hugeicon() from @/shared/components/common/hugeicon.
+      // Icons (CLAUDE.md Section 5) and import paths (Section 15.8).
       "no-restricted-imports": [
         "error",
-        {
-          patterns: [
-            {
-              group: ["@heroicons/*", "@phosphor-icons/*", "lucide-react"],
-              message:
-                "Use Hugeicons (@hugeicons/core-free-icons) via the Icon wrapper or hugeicon() - CLAUDE.md Section 5.",
-            },
-          ],
-        },
+        { patterns: [...BASE_IMPORT_PATTERNS, COMMON_BARREL_PATTERN] },
       ],
       "no-debugger": "error",
       "no-alert": "warn",
@@ -400,6 +426,15 @@ const eslintConfig = [
   },
 
   // Prettier config (should be last to override conflicting rules)
+  {
+    files: ["src/shared/components/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: BASE_IMPORT_PATTERNS },
+      ],
+    },
+  },
   prettierConfig,
 ];
 

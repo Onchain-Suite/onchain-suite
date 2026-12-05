@@ -4,6 +4,7 @@ import { UserGroupIcon as UserGroupGlyph } from "@hugeicons/core-free-icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,7 +13,6 @@ import { RunProgress } from "@/features/integrations/components/connect/run-prog
 import { connectionsService } from "@/features/integrations/connections.service";
 import type { DiscordImportResult } from "@/features/integrations/contracts/connections";
 import { usePagedRun } from "@/features/integrations/hooks/use-paged-run";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const UserGroupIcon = hugeicon(UserGroupGlyph, "UserGroupIcon");
 

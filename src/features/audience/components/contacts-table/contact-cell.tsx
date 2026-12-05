@@ -8,11 +8,12 @@ import {
 } from "@hugeicons/core-free-icons";
 import { memo } from "react";
 
-import { resolveChainLabel } from "../../utils";
-import type { ContactRow } from "../../utils/contact-row";
+import { Icon } from "@/components/common";
+
 import { ChainIconCluster } from "../icon-cluster";
 import { useContactRowActions } from "./row-actions";
-import { Icon } from "@/shared/components/common/hugeicon";
+import { resolveChainLabel } from "@/features/audience/utils";
+import type { ContactRow } from "@/features/audience/utils/contact-row";
 
 /** Up to two letters from a name, for the tile; null when there are none. */
 function initialsOf(name: string): string | null {

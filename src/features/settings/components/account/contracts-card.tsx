@@ -10,7 +10,17 @@ import {
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { usePagination } from "../../hooks/use-pagination";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
 import { ListPager } from "../list-pager";
 import { SettingsCard } from "../settings-card";
 import { ContractFeeRate, FeeRateInput } from "./contract-fee-rate";
@@ -21,22 +31,13 @@ import {
   ContractInterfaceDialog,
   InterfaceSubmittedBadge,
 } from "@/features/automation/components/contract-interface-dialog";
+import { usePagination } from "@/features/settings/hooks/use-pagination";
 import {
   type ProjectSettingsAddressRow,
   type ProjectSettingsFormData,
   projectSettingsService,
 } from "@/features/settings/project-settings.service";
 import { percentToBps } from "@/features/settings/utils/project-value";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/components/ui/select";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 

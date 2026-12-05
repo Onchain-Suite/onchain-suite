@@ -5,6 +5,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { Icon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
 import { SettingsCard } from "../settings-card";
 import { projectSettingsKey } from "./project-card";
 import { useAccountOrg } from "./use-account-org";
@@ -16,9 +20,6 @@ import {
   sanitizeRevenueEvents,
   validateRevenueEvents,
 } from "@/features/settings/utils/project-value";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
 
 interface Row {
   id: string;

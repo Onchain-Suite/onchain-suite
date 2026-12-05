@@ -5,7 +5,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/ui/button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -13,13 +14,16 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 import { intelligenceService } from "@/features/intelligence/intelligence.service";
 import { classifyEnrichmentError } from "@/features/intelligence/utils/enrichment-credit-error";
 import { projectSettingsService } from "@/features/settings/project-settings.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");

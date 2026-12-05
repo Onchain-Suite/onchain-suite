@@ -9,6 +9,8 @@ import {
 } from "@hugeicons/core-free-icons";
 import { type CSSProperties, type ReactNode, useMemo, useState } from "react";
 
+import { hugeicon } from "@/components/common";
+
 import { cn } from "@/lib/utils";
 
 import { FIELD_CATALOG, radiusForCorners } from "../forms.catalog";
@@ -21,7 +23,6 @@ import {
   readFormMeta,
 } from "../forms.service";
 import { fieldsForStep, fieldStep } from "../utils/steps";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
 const ChevronUpIcon = hugeicon(ArrowUp01Icon, "ChevronUpIcon");

@@ -1,6 +1,5 @@
+import { TableSkeleton } from "@/components/page/page-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
-
-import { TableSkeleton } from "@/shared/components/page/page-skeleton";
 
 /**
  * Mirrors CampaignsListsView (2.7 frame): title + the answer sentence and

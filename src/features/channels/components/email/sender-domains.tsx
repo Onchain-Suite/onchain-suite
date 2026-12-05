@@ -5,20 +5,21 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 
+import { Icon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+
+import { SenderDomainPanel } from "./sender-domain-panel";
 import {
   senderDomainsKey,
   useSenderDomains,
-} from "../../hooks/use-sender-domains";
-import { cleanDomain, isDomain } from "../../utils/dns-view";
-import { SenderDomainPanel } from "./sender-domain-panel";
+} from "@/features/channels/hooks/use-sender-domains";
+import { cleanDomain, isDomain } from "@/features/channels/utils/dns-view";
 import { useOrgSwitcherContextOptional } from "@/features/common/layout/components/org-switcher-context";
 import { ListPager } from "@/features/settings/components/list-pager";
 import { usePagination } from "@/features/settings/hooks/use-pagination";
 import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Skeleton } from "@/shared/components/ui/skeleton";
 
 const DOMAINS_PER_PAGE = 5;
 

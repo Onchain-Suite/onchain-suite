@@ -10,6 +10,7 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Icon } from "@/components/common";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,18 +23,17 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-import { ContactFieldsError } from "../../contact-fields.service";
-import type { ContactFieldDefinition } from "../../contracts/contact-fields";
+import { ContactFieldDialog } from "./contact-field-dialog";
+import { ContactFieldValueText } from "./contact-field-value";
+import { ContactFieldsError } from "@/features/audience/contact-fields.service";
+import type { ContactFieldDefinition } from "@/features/audience/contracts/contact-fields";
 import {
   useCanEditContactFields,
   useContactFieldMutations,
   useContactFields,
-} from "../../hooks/use-contact-fields";
-import { contactFieldErrorMessage } from "../../utils/contact-field-errors";
-import { FIELD_TYPE_LABEL } from "../../utils/contact-fields";
-import { ContactFieldDialog } from "./contact-field-dialog";
-import { ContactFieldValueText } from "./contact-field-value";
-import { Icon } from "@/shared/components/common/hugeicon";
+} from "@/features/audience/hooks/use-contact-fields";
+import { contactFieldErrorMessage } from "@/features/audience/utils/contact-field-errors";
+import { FIELD_TYPE_LABEL } from "@/features/audience/utils/contact-fields";
 
 const errorText = (e: unknown) =>
   e instanceof ContactFieldsError

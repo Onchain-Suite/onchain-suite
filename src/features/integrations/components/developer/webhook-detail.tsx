@@ -6,17 +6,17 @@ import {
   SentIcon,
 } from "@hugeicons/core-free-icons";
 
+import { Icon } from "@/components/common";
 import { CopyButton } from "@/components/common/copy-button";
+import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 
 import { formatDate, formatRelativeTime } from "@/lib/date";
 
-import type { WebhookEndpoint } from "../../contracts/developer";
-import { SIGNATURE_HEADER } from "../../data/api-reference";
-import { TOPIC_DESCRIPTIONS } from "../../data/webhook-topics";
 import { ToneBadge } from "./tone-badge";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+import type { WebhookEndpoint } from "@/features/integrations/contracts/developer";
+import { SIGNATURE_HEADER } from "@/features/integrations/data/api-reference";
+import { TOPIC_DESCRIPTIONS } from "@/features/integrations/data/webhook-topics";
 
 const LABEL =
   "text-[11.5px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase";

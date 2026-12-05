@@ -9,13 +9,16 @@ import {
 } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
+import { Icon, type IconSvgElement } from "@/components/common";
 import { CopyButton } from "@/components/common/copy-button";
 
-import { API_KEYS_HREF, DOMAINS_HREF } from "../../utils/routes";
-import { SMTP_RELAY } from "../../utils/settings";
 import { RetentionCard } from "./retention-card";
 import { EventsPane } from "@/features/integrations/components/events/events-pane";
-import { Icon, type IconSvgElement } from "@/shared/components/common/hugeicon";
+import {
+  API_KEYS_HREF,
+  DOMAINS_HREF,
+} from "@/features/transactional/utils/routes";
+import { SMTP_RELAY } from "@/features/transactional/utils/settings";
 
 const CARD = "rounded-xl border border-line-subtle bg-card p-4 sm:p-5";
 

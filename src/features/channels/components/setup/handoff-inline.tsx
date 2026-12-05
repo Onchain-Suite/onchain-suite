@@ -3,10 +3,11 @@
 import { SentIcon } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 
-import { SETUP_GUIDES } from "../../data/setup-guides";
-import type { ChannelId } from "../../types/channel";
+import { Icon } from "@/components/common";
+
 import { HandoffDialog } from "./handoff-dialog";
-import { Icon } from "@/shared/components/common/hugeicon";
+import { SETUP_GUIDES } from "@/features/channels/data/setup-guides";
+import type { ChannelId } from "@/features/channels/types/channel";
 
 /**
  * Handoff at the blocker, not on a page of its own: every channel that is not

@@ -4,10 +4,11 @@ import {
   Clock01Icon,
 } from "@hugeicons/core-free-icons";
 
+import { Icon } from "@/components/common";
+
 import { cn } from "@/lib/utils";
 
-import type { ApprovalBanner } from "../../utils/sending-approval";
-import { Icon } from "@/shared/components/common/hugeicon";
+import type { ApprovalBanner } from "@/features/settings/utils/sending-approval";
 
 const TONE = {
   pending: {

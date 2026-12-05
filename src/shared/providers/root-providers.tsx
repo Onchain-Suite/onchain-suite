@@ -7,8 +7,8 @@ import posthog from "posthog-js";
 import { useEffect, useRef } from "react";
 
 import { CommandPaletteProvider } from "@/components/common/command-palette";
-import { BackToTop } from "@/ui/back-to-top";
-import { Toaster } from "@/ui/sonner";
+import { BackToTop } from "@/components/ui/back-to-top";
+import { Toaster } from "@/components/ui/sonner";
 
 import { useSession } from "@/lib/auth-client";
 import { getQueryClient } from "@/lib/query/get-query-client";

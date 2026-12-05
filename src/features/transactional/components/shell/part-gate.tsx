@@ -2,9 +2,9 @@
 
 import { Skeleton } from "@/components/ui/skeleton";
 
-import { useTransactionalCapabilities } from "../../hooks/use-capabilities";
-import type { TransactionalPart } from "../../utils/capabilities";
 import { Notice } from "./notice";
+import { useTransactionalCapabilities } from "@/features/transactional/hooks/use-capabilities";
+import type { TransactionalPart } from "@/features/transactional/utils/capabilities";
 
 const NAMES: Record<TransactionalPart, string> = {
   templates: "Templates",

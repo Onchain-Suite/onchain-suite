@@ -9,7 +9,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/shared/components/ui/alert-dialog";
+} from "@/components/ui/alert-dialog";
 
 /** Confirm deleting a dashboard: its charts go, and so does every link to it. */
 export function DeleteDashboardDialog({

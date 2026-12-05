@@ -4,7 +4,7 @@ import type {
   MergeTag,
   Segment,
   Timezone,
-} from "../../campaigns/types";
+} from "@/features/campaigns/types";
 import { ALL_VARIABLES } from "@/features/templates/onchain-variables";
 
 export const CAMPAIGN_LISTS: List[] = [

@@ -219,13 +219,15 @@ describe("dashboard surfaces smoke", () => {
 
   it("IntelligencePage mounts", async () => {
     renderWithClient(<IntelligencePage />);
-    expect(
-      await screen.findByRole(
-        "heading",
-        { name: /intelligence/i },
-        HEADING_TIMEOUT
-      )
-    ).toBeInTheDocument();
+    // The page swaps its heading when the workspace mode resolves (live to
+    // empty), so assert on the live DOM rather than on the first match.
+    await waitFor(
+      () =>
+        expect(
+          screen.getByRole("heading", { name: /intelligence/i })
+        ).toBeInTheDocument(),
+      HEADING_TIMEOUT
+    );
   });
 
   it("AnalyticsDashboard mounts", async () => {

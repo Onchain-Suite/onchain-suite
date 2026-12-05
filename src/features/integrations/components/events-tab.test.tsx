@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { EventsTab } from "./events-tab";
 
-vi.mock("@/features/settings/components/account/use-account-org", () => ({
+vi.mock("@/hooks/client/use-account-org", () => ({
   useAccountOrg: () => ({ organizationId: "org_1" }),
 }));
 vi.mock("@/features/settings/project-settings.service", () => ({

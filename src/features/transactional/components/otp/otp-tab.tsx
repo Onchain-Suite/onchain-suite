@@ -21,7 +21,7 @@ import {
 
 import { CodeBlock } from "../shell/code-block";
 import { OtpPreviewCard } from "./otp-preview-card";
-import { EventsPane } from "@/features/integrations/components/events/events-pane";
+import { EventsPane } from "@/features/integrations/client";
 import type { OtpPurpose } from "@/features/transactional/contracts/otp";
 import {
   GMAIL_RULES,

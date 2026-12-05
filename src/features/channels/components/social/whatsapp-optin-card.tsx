@@ -1,8 +1,9 @@
 "use client";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import { OptInLinkCard } from "./opt-in-link-card";
-import { connectionsService } from "@/features/integrations/connections.service";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
+import { connectionsService } from "@/features/integrations";
 
 /**
  * WhatsApp opt-in: a wa.me link that opens WhatsApp with the opt-in message

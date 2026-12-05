@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 
 import { Icon } from "@/components/common";
 
+import "../flow-automation/step-panel/step-panel.css";
 import "./condition-editor.css";
 import { ConditionIssueList } from "./condition-issue-list";
 import { ConditionLeafRow, type LeafRowOptions } from "./condition-leaf-row";

@@ -18,7 +18,7 @@ import ChangePlanDialog from "./change-plan-dialog";
 import { PaygWalletCard } from "./payg-wallet-card";
 import { UsageCostBreakdown } from "./usage-cost-breakdown";
 import { UsageRows } from "./usage-rows";
-import { billingService } from "@/features/billing/billing.service";
+import { billingService } from "@/features/billing";
 import {
   SettingsCard,
   StatTile,

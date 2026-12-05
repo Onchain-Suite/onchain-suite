@@ -10,7 +10,7 @@ import {
   describeRecommendation,
   describeWinnerMetric,
 } from "@/features/automation/utils/split-report";
-import { formatRate } from "@/features/campaigns/utils/human-engagement";
+import { formatRate } from "@/features/campaigns";
 
 function CountCell({
   count,

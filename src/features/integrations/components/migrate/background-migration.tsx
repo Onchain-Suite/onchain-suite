@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 
 import { RunStatusError } from "../connect/run-status-error";
 import { MigrationSummary } from "./migration-summary";
-import type { ImportConsentDeclaration } from "@/features/audience/contracts/consent";
+import type { ImportConsentDeclaration } from "@/features/audience";
 import { useConnectorRun } from "@/features/integrations/hooks/use-connector-run";
 import type { ConnectorDef } from "@/features/integrations/types/connectors";
 import {

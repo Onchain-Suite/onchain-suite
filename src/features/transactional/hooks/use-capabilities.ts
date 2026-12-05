@@ -2,13 +2,14 @@
 
 import { useQueries } from "@tanstack/react-query";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import { capabilitiesService } from "../capabilities.service";
 import {
   type Capability,
   capabilityKeys,
   type TransactionalPart,
 } from "../utils/capabilities";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
 
 const PARTS: TransactionalPart[] = ["templates", "otp", "settings"];
 

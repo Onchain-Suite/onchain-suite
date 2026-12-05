@@ -9,6 +9,7 @@ import { CopyButton } from "@/components/common/copy-button";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { formatRelativeTime } from "@/lib/date";
 
 import { CreateKeyDialog } from "./create-key-dialog";
@@ -28,7 +29,6 @@ import {
   developerService,
 } from "@/features/integrations/developer.service";
 import { developerKeys } from "@/features/integrations/utils/developer";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
 
 const ROW = "rounded-lg border border-line-subtle bg-card px-3 py-2.5 text-sm";
 

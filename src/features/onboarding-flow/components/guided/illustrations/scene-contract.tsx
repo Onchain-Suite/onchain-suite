@@ -3,12 +3,9 @@
 import { CheckmarkBadge01Icon, FlashIcon } from "@hugeicons/core-free-icons";
 
 import { hugeicon } from "@/components/common";
+import { type ChainKey, ChainLogo } from "@/components/common/chain-logos";
 
 import { FloatingChip, IllustrationShell } from "./illustration-frame";
-import {
-  type ChainKey,
-  ChainLogo,
-} from "@/features/website/onchain-suite/components/landing/v2/chain-logos";
 
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
 const CheckBadgeIcon = hugeicon(CheckmarkBadge01Icon, "CheckBadgeIcon");

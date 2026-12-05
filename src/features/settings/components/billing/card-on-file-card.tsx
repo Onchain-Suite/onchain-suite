@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { SettingsCard, StatusPill } from "../settings-card";
-import { billingService } from "@/features/billing/billing.service";
+import { billingService } from "@/features/billing";
 import { cardOnFileView } from "@/features/settings/utils/card-on-file-view";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");

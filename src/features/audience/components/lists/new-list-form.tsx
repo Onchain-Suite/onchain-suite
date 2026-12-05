@@ -19,7 +19,7 @@ import {
   ruleIssuesOf,
   segmentRulesErrorMessage,
 } from "@/features/audience/utils/segment-rules";
-import type { ConditionIssue } from "@/features/automation/utils/conditions/condition-issues";
+import type { ConditionIssue } from "@/features/automation";
 
 type ListKind = "picked" | "rules";
 

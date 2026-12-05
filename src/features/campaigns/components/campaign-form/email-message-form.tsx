@@ -24,7 +24,7 @@ import {
 
 import { SubjectLineInput } from "./subject-line-input";
 import type { CampaignFormData } from "@/features/campaigns/validations";
-import { channelSetupHref } from "@/features/channels/data/channels";
+import { channelSetupHref } from "@/features/channels";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

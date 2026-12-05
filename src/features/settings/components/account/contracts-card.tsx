@@ -11,6 +11,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { hugeicon } from "@/components/common";
+import { ListPager } from "@/components/common/list-pager";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -21,17 +22,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { ListPager } from "../list-pager";
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+import { usePagination } from "@/hooks/client/use-pagination";
+
 import { SettingsCard } from "../settings-card";
 import { ContractFeeRate, FeeRateInput } from "./contract-fee-rate";
 import { projectSettingsKey, supportedChainsKey } from "./project-card";
-import { useAccountOrg } from "./use-account-org";
-import { automationService } from "@/features/automation/automation.service";
+import { automationService } from "@/features/automation";
 import {
   ContractInterfaceDialog,
   InterfaceSubmittedBadge,
-} from "@/features/automation/components/contract-interface-dialog";
-import { usePagination } from "@/features/settings/hooks/use-pagination";
+} from "@/features/automation/client";
 import {
   type ProjectSettingsAddressRow,
   type ProjectSettingsFormData,

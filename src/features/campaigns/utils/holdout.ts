@@ -1,4 +1,4 @@
-import type { HoldoutPolicy } from "@/features/settings/holdout.service";
+import type { HoldoutPolicy } from "@/features/settings";
 
 /**
  * Pure holdout/lift helpers shared by the wizard note and the detail LiftRow.

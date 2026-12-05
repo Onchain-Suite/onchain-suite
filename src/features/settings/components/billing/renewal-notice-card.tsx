@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { getSelectedOrganizationId } from "@/lib/utils";
 
 import { SettingsCard } from "../settings-card";
-import { renewalService } from "@/features/billing/renewal.service";
+import { renewalService } from "@/features/billing";
 import { renewalNotice } from "@/features/settings/utils/renewal-notice";
 
 /**

@@ -9,7 +9,7 @@ import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { cn } from "@/lib/utils";
 
 import { useSetupSteps } from "../hooks/use-setup-steps";
-import { useWorkspaceMode } from "@/features/onboarding/hooks/use-workspace-mode";
+import { useWorkspaceMode } from "@/features/onboarding";
 
 /**
  * Setup, as one line in the sidebar (v2.7 reference, 7 Nov 2026).

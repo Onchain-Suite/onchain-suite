@@ -7,7 +7,7 @@ import { SenderDomains } from "./sender-domains";
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn(), message: vi.fn() },
 }));
-vi.mock("@/features/settings/components/account/use-account-org", () => ({
+vi.mock("@/hooks/client/use-account-org", () => ({
   useAccountOrg: () => ({ organizationId: "org1" }),
 }));
 vi.mock("@/layout/components/org-switcher-context", () => ({

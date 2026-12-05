@@ -12,7 +12,7 @@ import { toRunStatus } from "@/features/integrations/utils/runs";
 vi.mock("@/features/integrations/connector-runs.service", () => ({
   connectorRunsService: { status: vi.fn(), start: vi.fn(), stop: vi.fn() },
 }));
-vi.mock("@/features/settings/components/account/use-account-org", () => ({
+vi.mock("@/hooks/client/use-account-org", () => ({
   useAccountOrg: () => ({ organizationId: "org_1" }),
 }));
 

@@ -7,11 +7,11 @@ import { apiClient } from "@/lib/api-client";
 import { useSession } from "@/lib/auth-client";
 import { isJsonObject } from "@/lib/utils";
 
-import { completionService } from "@/features/onboarding/completion.service";
 import {
+  completionService,
   markServerConfirmed,
   savePendingCompletion,
-} from "@/features/onboarding/utils/completion";
+} from "@/features/onboarding";
 
 type OnboardingStep =
   | "welcome"

@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { hugeicon } from "@/components/common";
+import { ListPager } from "@/components/common/list-pager";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -18,18 +19,17 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+import { usePagination } from "@/hooks/client/use-pagination";
 import { apiClient } from "@/lib/api-client";
 
-import { ListPager } from "../list-pager";
 import { SettingsCard } from "../settings-card";
 import { BILLING_HREF, TeamSeats } from "./team-seats";
-import { useAccountOrg } from "./use-account-org";
-import { billingService } from "@/features/billing/billing.service";
 import {
+  billingService,
   includedSeatsForPlan,
   seatUsage,
-} from "@/features/billing/seat-pricing";
-import { usePagination } from "@/features/settings/hooks/use-pagination";
+} from "@/features/billing";
 import {
   type AssignableRole,
   isSeatLimitError,

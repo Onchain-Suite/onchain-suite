@@ -6,10 +6,12 @@ import { useId, useState } from "react";
 import { toast } from "sonner";
 
 import { Icon } from "@/components/common";
+import { ListPager } from "@/components/common/list-pager";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { usePagination } from "@/hooks/client/use-pagination";
 import { useOrgSwitcherContextOptional } from "@/layout/components/org-switcher-context";
 
 import { SenderDomainPanel } from "./sender-domain-panel";
@@ -18,9 +20,7 @@ import {
   useSenderDomains,
 } from "@/features/channels/hooks/use-sender-domains";
 import { cleanDomain, isDomain } from "@/features/channels/utils/dns-view";
-import { ListPager } from "@/features/settings/components/list-pager";
-import { usePagination } from "@/features/settings/hooks/use-pagination";
-import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
+import { senderIdentitiesService } from "@/features/settings";
 
 const DOMAINS_PER_PAGE = 5;
 

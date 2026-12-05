@@ -1,4 +1,4 @@
-import type { ProjectSettingsAddressRow } from "@/features/settings/project-settings.service";
+import type { ProjectSettingsAddressRow } from "@/features/settings";
 
 export interface AutomationContractOption {
   address: string;

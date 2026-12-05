@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmailDetailSheet } from "./email-detail-sheet";
 import { EmailLogFilters } from "./email-log-filters";
 import { EmailLogTable } from "./email-log-table";
-import { EventsPane } from "@/features/integrations/components/events/events-pane";
+import { EventsPane } from "@/features/integrations/client";
 import type { EmailSummary } from "@/features/transactional/contracts/emails";
 import { toEmailFailure } from "@/features/transactional/emails.service";
 import { useEmailLog } from "@/features/transactional/hooks/use-email-log";

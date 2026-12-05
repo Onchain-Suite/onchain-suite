@@ -1,5 +1,5 @@
 import type { OtpPurpose, SendOtpInput } from "../contracts/otp";
-import { API_BASE_URL } from "@/features/integrations/data/api-reference";
+import { API_BASE_URL } from "@/features/integrations";
 
 /*
  * One-time codes (brief NEW 2): the shape that gives Gmail's "Copy code" card

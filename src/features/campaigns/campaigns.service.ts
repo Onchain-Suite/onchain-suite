@@ -14,7 +14,7 @@ import type { CampaignLiftResult } from "./contracts/lift";
 import type { SendPreflight } from "./contracts/send-preflight";
 import { withApiErrorFields } from "./lib/launch-errors";
 import type { Campaign, CampaignSendProgress } from "./types/campaign";
-import type { PresendResult } from "@/features/presend/contracts/presend";
+import type { PresendResult } from "@/features/presend";
 
 export interface ListCampaignsParams {
   page?: number;

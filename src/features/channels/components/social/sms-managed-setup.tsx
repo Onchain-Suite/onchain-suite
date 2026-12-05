@@ -26,12 +26,12 @@ import {
 import type {
   AvailableSmsNumber,
   SmsNumberType,
-} from "@/features/integrations/connections.service";
-import { connectionsService } from "@/features/integrations/connections.service";
+} from "@/features/integrations";
 import {
   CONNECTIONS_PREFIX,
+  connectionsService,
   useConnection,
-} from "@/features/integrations/hooks/use-connections";
+} from "@/features/integrations";
 
 /** Countries offered first. Twilio sells in more; the server checks each one. */
 const COUNTRIES: ReadonlyArray<{ code: string; name: string }> = [

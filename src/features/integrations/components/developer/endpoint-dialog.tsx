@@ -19,6 +19,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import { SecretReveal } from "./secret-reveal";
 import type { WebhookEndpoint } from "@/features/integrations/contracts/developer";
 import { developerService } from "@/features/integrations/developer.service";
@@ -28,7 +30,6 @@ import {
   isHttpsUrl,
   sameTopics,
 } from "@/features/integrations/utils/developer";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
 
 /** Every webhook list, whichever workspace it was read for. */
 const DEVELOPER_WEBHOOKS = ["developer", "webhooks"] as const;

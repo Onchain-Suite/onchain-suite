@@ -1,6 +1,6 @@
 import { PRIVATE_ROUTES } from "@/config/app-routes";
 
-import type { StartPath } from "@/features/onboarding/utils/start-path";
+import type { StartPath } from "@/features/onboarding";
 
 /**
  * The setup checklist (v2.7 reference `data/setup.ts`). Six steps, in the

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AUTH_ROUTES } from "@/config/app-routes";
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
-import { useOnboardingCompletion } from "@/features/onboarding/hooks/use-onboarding-completion";
+import { useOnboardingCompletion } from "@/features/onboarding";
 
 /**
  * A quiet way back into the setup wizard for an owner who left it partway.

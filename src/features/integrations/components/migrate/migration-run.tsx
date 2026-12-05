@@ -11,14 +11,14 @@ import { Button } from "@/components/ui/button";
 import { BackgroundMigration } from "./background-migration";
 import { ExportRun } from "./export-run";
 import { MigrationSummary } from "./migration-summary";
-import { ConsentDeclarationFields } from "@/features/audience/components/consent/consent-declaration-fields";
-import type { ImportConsentDeclaration } from "@/features/audience/contracts/consent";
 import {
   type ConsentDraft,
   consentDraftError,
   EMPTY_CONSENT_DRAFT,
+  type ImportConsentDeclaration,
   toConsentDeclaration,
-} from "@/features/audience/utils/consent";
+} from "@/features/audience";
+import { ConsentDeclarationFields } from "@/features/audience/client";
 import { connectionsService } from "@/features/integrations/connections.service";
 import type { MigrationResult } from "@/features/integrations/contracts/connections";
 import { usePagedRun } from "@/features/integrations/hooks/use-paged-run";

@@ -13,7 +13,7 @@ import { Icon, type IconSvgElement } from "@/components/common";
 import { CopyButton } from "@/components/common/copy-button";
 
 import { RetentionCard } from "./retention-card";
-import { EventsPane } from "@/features/integrations/components/events/events-pane";
+import { EventsPane } from "@/features/integrations/client";
 import {
   API_KEYS_HREF,
   DOMAINS_HREF,

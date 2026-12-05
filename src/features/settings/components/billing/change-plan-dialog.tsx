@@ -15,8 +15,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-import { PlanPicker } from "@/features/billing/components/plan-picker";
-import { useCurrentPlanSize } from "@/features/billing/hooks/use-current-plan-size";
+import { useCurrentPlanSize } from "@/features/billing";
+import { PlanPicker } from "@/features/billing/client";
 
 const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 

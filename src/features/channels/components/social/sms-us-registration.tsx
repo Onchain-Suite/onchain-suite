@@ -25,13 +25,13 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
-import type {
-  SmsA2pStatus,
-  SmsA2pSubmission,
-} from "@/features/integrations/connections.service";
-import { connectionsService } from "@/features/integrations/connections.service";
-import { CONNECTIONS_PREFIX } from "@/features/integrations/hooks/use-connections";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
+import type { SmsA2pStatus, SmsA2pSubmission } from "@/features/integrations";
+import {
+  CONNECTIONS_PREFIX,
+  connectionsService,
+} from "@/features/integrations";
 
 const BUSINESS_TYPES = [
   "Corporation",

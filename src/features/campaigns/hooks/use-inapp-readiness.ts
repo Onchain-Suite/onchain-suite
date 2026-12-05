@@ -6,8 +6,7 @@ import {
   computeInAppReadiness,
   type InAppReadiness,
 } from "../utils/inapp-readiness";
-import { inAppService } from "@/features/settings/inapp.service";
-import { pushCredentialsService } from "@/features/settings/push-credentials.service";
+import { inAppService, pushCredentialsService } from "@/features/settings";
 
 /**
  * Whether this workspace can actually deliver in-app push, split by channel:

@@ -46,10 +46,7 @@ import {
   isJsonObject,
 } from "@/lib/utils";
 
-import {
-  audienceService,
-  type AudienceTag,
-} from "@/features/audience/audience.service";
+import { audienceService, type AudienceTag } from "@/features/audience";
 import {
   type CampaignPushContent,
   campaignsService,
@@ -121,26 +118,30 @@ import {
   campaignFormSchema,
 } from "@/features/campaigns/validations";
 import { xContent } from "@/features/campaigns/x/x-content";
-import { channelSetupHref } from "@/features/channels/data/channels";
+import { channelSetupHref } from "@/features/channels";
 import {
   type IntelligenceSegment,
   intelligenceService,
-} from "@/features/intelligence/intelligence.service";
-import { EmailSaveBlockedBanner } from "@/features/presend/components/email-save-blocked-banner";
-import { PresendDialog } from "@/features/presend/components/presend-dialog";
-import { SaveBlockedReason } from "@/features/presend/components/save-blocked-reason";
-import { useEmailSaveBlock } from "@/features/presend/hooks/use-email-save-block";
-import { usePresendGate } from "@/features/presend/hooks/use-presend-gate";
-import { EMAIL_SAVE_BLOCKED_REASON } from "@/features/presend/utils/email-save-block";
+} from "@/features/intelligence";
 import {
+  EMAIL_SAVE_BLOCKED_REASON,
   isPresendStopped,
   otherValidationErrors,
   requestErrorMessage,
   toPresendResult,
-} from "@/features/presend/utils/presend-errors";
-import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
-import { LIBRARY_EMAIL_TEMPLATES } from "@/features/templates/library-templates";
-import { templatesService } from "@/features/templates/templates.service";
+  useEmailSaveBlock,
+  usePresendGate,
+} from "@/features/presend";
+import {
+  EmailSaveBlockedBanner,
+  PresendDialog,
+  SaveBlockedReason,
+} from "@/features/presend/client";
+import { senderIdentitiesService } from "@/features/settings";
+import {
+  LIBRARY_EMAIL_TEMPLATES,
+  templatesService,
+} from "@/features/templates";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");

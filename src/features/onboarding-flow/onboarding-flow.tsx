@@ -48,15 +48,13 @@ import { INDEXING_START_WAIT_MS, settleWithin } from "./utils/indexing-start";
 import { sectorGroupOf } from "./utils/sector";
 import {
   answersService,
-  type SetWorkspaceAnswersBody,
-} from "@/features/onboarding/answers.service";
-import { useOnboardingAbandonment } from "@/features/onboarding/hooks/use-onboarding-abandonment";
-import {
   FIRST_MILE_SECTOR_KEY,
   FIRST_MILE_STARTED_KEY,
+  type SetWorkspaceAnswersBody,
+  stampPendingStartPath,
+  useOnboardingAbandonment,
   WIZARD_STARTED_KEY,
-} from "@/features/onboarding/utils/onboarding-timing";
-import { stampPendingStartPath } from "@/features/onboarding/utils/start-path";
+} from "@/features/onboarding";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 

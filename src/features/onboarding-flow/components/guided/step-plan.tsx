@@ -12,13 +12,11 @@ import { cn, getSelectedOrganizationId } from "@/lib/utils";
 
 import {
   billingService,
-  SEND_MIN_SUBSCRIBERS,
-  SUITE_TIER_ANCHORS,
-} from "@/features/billing/billing.service";
-import {
   openCheckoutInNewTab,
+  SEND_MIN_SUBSCRIBERS,
   startPlanCheckout,
-} from "@/features/billing/checkout";
+  SUITE_TIER_ANCHORS,
+} from "@/features/billing";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 

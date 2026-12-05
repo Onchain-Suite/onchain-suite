@@ -20,7 +20,7 @@ vi.mock("@/features/integrations/hooks/use-webhooks", () => ({
     isPending: false,
   }),
 }));
-vi.mock("@/features/settings/components/account/use-account-org", () => ({
+vi.mock("@/hooks/client/use-account-org", () => ({
   useAccountOrg: () => ({ organizationId: "org_1" }),
 }));
 

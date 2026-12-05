@@ -7,7 +7,7 @@
  * (it matches the `chainHint` shape from suggest-contracts, e.g. "eth-mainnet").
  */
 
-import { type ChainKey } from "@/features/website/onchain-suite/components/landing/v2/chain-logos";
+import { type ChainKey } from "@/components/common/chain-logos";
 
 export interface SupportedChain {
   /** Backend chain key sent to the indexer / resolver. */

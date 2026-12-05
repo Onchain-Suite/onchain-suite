@@ -32,10 +32,7 @@ import {
   EMAIL_PAGE_SIZE,
   type EmailApiFailure,
 } from "./utils/email-log";
-import {
-  DeveloperApiError,
-  developerRequest,
-} from "@/features/integrations/developer.service";
+import { DeveloperApiError, developerRequest } from "@/features/integrations";
 
 export type {
   CancelResult,

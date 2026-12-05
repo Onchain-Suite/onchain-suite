@@ -8,7 +8,7 @@ import {
   isMeasurable,
   liftTone,
 } from "./holdout";
-import type { HoldoutPolicy } from "@/features/settings/holdout.service";
+import type { HoldoutPolicy } from "@/features/settings";
 
 const policy = (over: Partial<HoldoutPolicy>): HoldoutPolicy => ({
   campaignPct: 0,

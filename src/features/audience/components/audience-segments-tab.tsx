@@ -19,7 +19,7 @@ import { AudienceTableSkeleton } from "./audience-table-skeleton";
 import {
   type IntelligenceSegment,
   intelligenceService,
-} from "@/features/intelligence/intelligence.service";
+} from "@/features/intelligence";
 
 const ChevronRightIcon = hugeicon(ArrowRight01Icon, "ChevronRightIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");

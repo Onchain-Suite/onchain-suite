@@ -4,7 +4,7 @@ import { memo } from "react";
 
 import { formatDateTime, formatRelativeTime } from "@/lib/date";
 
-import { ToneBadge } from "@/features/integrations/components/developer/tone-badge";
+import { ToneBadge } from "@/features/integrations/client";
 import type { EmailSummary } from "@/features/transactional/contracts/emails";
 import { emailStatusBadge } from "@/features/transactional/utils/email-log";
 

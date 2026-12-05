@@ -21,9 +21,11 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-import { intelligenceService } from "@/features/intelligence/intelligence.service";
-import { classifyEnrichmentError } from "@/features/intelligence/utils/enrichment-credit-error";
-import { projectSettingsService } from "@/features/settings/project-settings.service";
+import {
+  classifyEnrichmentError,
+  intelligenceService,
+} from "@/features/intelligence";
+import { projectSettingsService } from "@/features/settings";
 
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");

@@ -39,7 +39,7 @@ import {
   isTimeoutError,
   RECHECK_TIMEOUT_MESSAGE,
 } from "@/features/channels/utils/recheck-error";
-import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
+import { senderIdentitiesService } from "@/features/settings";
 
 const STATUS: Record<SenderDomain["status"], { label: string; cls: string }> = {
   verified: {

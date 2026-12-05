@@ -3,10 +3,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import type { WebhookEndpoint, WebhookStatus } from "../contracts/developer";
 import { developerService } from "../developer.service";
 import { developerKeys } from "../utils/developer";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
 
 const reason = (err: unknown, fallback: string) =>
   err instanceof Error && err.message ? err.message : fallback;

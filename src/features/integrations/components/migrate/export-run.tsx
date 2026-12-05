@@ -9,7 +9,7 @@ import { Icon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
 import { MigrationSummary } from "./migration-summary";
-import type { ImportConsentDeclaration } from "@/features/audience/contracts/consent";
+import type { ImportConsentDeclaration } from "@/features/audience";
 import { connectorRunsService } from "@/features/integrations/connector-runs.service";
 import type { IterableJobStatus } from "@/features/integrations/contracts/connections";
 import type { RunStatus } from "@/features/integrations/hooks/use-paged-run";

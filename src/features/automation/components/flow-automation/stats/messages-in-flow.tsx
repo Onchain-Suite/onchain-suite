@@ -18,7 +18,7 @@ import {
   formatOpenRange,
   formatRate,
   OPEN_RANGE_EXPLANATION,
-} from "@/features/campaigns/utils/human-engagement";
+} from "@/features/campaigns";
 
 function ClickedCell({ row }: { row: MessageRow }) {
   const c = row.counts;

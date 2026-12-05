@@ -17,7 +17,7 @@ import { formatDateTime } from "@/lib/date";
 
 import { CancelEmailDialog } from "./cancel-email-dialog";
 import { RescheduleEmailDialog } from "./reschedule-email-dialog";
-import { ToneBadge } from "@/features/integrations/components/developer/tone-badge";
+import { ToneBadge } from "@/features/integrations/client";
 import type {
   EmailDetail,
   EmailRecipient,

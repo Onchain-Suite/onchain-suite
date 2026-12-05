@@ -40,7 +40,7 @@ import {
 } from "./hooks/use-dashboards";
 import { describeChart, isBuiltIn, newChartSpec } from "./utils/dashboards";
 import { DEFAULT_DASHBOARDS, defaultFor } from "./utils/gallery";
-import { useWorkspaceMode } from "@/features/onboarding/hooks/use-workspace-mode";
+import { useWorkspaceMode } from "@/features/onboarding";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 const ChartBarIcon = hugeicon(ChartLineData01Icon, "ChartBarIcon");

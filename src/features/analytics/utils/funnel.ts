@@ -1,5 +1,5 @@
 import type { OrgAttribution } from "../contracts/org-analytics";
-import type { CampaignAnalyticsOverview } from "@/features/campaigns/campaigns.service";
+import type { CampaignAnalyticsOverview } from "@/features/campaigns";
 
 /** A funnel's steps, drawn as a Sankey with a "lost" branch after each. Pure. */
 

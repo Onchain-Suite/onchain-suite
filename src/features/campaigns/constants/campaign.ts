@@ -5,7 +5,7 @@ import type {
   Segment,
   Timezone,
 } from "@/features/campaigns/types";
-import { ALL_VARIABLES } from "@/features/templates/onchain-variables";
+import { ALL_VARIABLES } from "@/features/templates";
 
 export const CAMPAIGN_LISTS: List[] = [
   { id: "newsletter", name: "Newsletter", count: 1, starred: true },

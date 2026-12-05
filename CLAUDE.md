@@ -267,8 +267,10 @@ Where things run (so links, env and DNS land in the right place):
   for simple hovers/reveals (see the landing's CSS-driven reveals). Don't import
   `motion` into otherwise-static components.
 - **Avoid barrel files that re-export everything** (`index.ts` exporting a whole
-  feature) on hot paths - they can pull unrelated code into a chunk. Import from
-  the specific module.
+  feature, or any `export *`) on hot paths - they can pull unrelated code into a
+  chunk. Import from the specific module. The exception is a feature's public
+  entry `src/features/<f>/index.ts` (Section 15.9): named re-exports of only
+  what other features use, so a cross-feature import stays small.
 - **Watch import cost.** Before adding a dependency, check its size and whether a
   platform primitive (Intl, URL, fetch, CSS) already does the job.
 - Run the **bundle analyzer** when adding/upgrading deps; keep route JS lean.
@@ -461,8 +463,10 @@ Every request/response type that mirrors `docs/backend.md` belongs in
 - Services `<family>.service.ts`, hooks `use-<thing>.ts`, contracts named after
   the API family.
 - An `index.ts` may re-export the files **of its own folder** (e.g.
-  `components/flow-automation/nodes/index.ts`). It must never re-export a whole
-  feature - see Section 7 on barrels.
+  `components/flow-automation/nodes/index.ts`). The one feature-level
+  `src/features/<f>/index.ts` is the feature's public entry (Section 15.9):
+  named re-exports only, never `export *`, never the whole feature - see
+  Section 7 on barrels.
 
 ### 15.8 Import paths and aliases
 
@@ -488,6 +492,33 @@ enforced by `no-restricted-imports`.
   barrels and are imported by path, so an icon import never drags them into a
   chunk. Files inside the barrel's own tree import by path, never through the
   barrel, to avoid cycles.
+
+### 15.9 Feature boundaries
+
+- **Services, contracts and components stay in the feature that owns them.**
+  Moving a service to `src/shared` because a second feature calls it is the
+  wrong fix: it still owns that feature's endpoint and data.
+- **Other features import only from `@/features/<f>`** (for `core` and
+  `website`: `@/features/core/<x>`). That entry is
+  `src/features/<f>/index.ts`: named re-exports of exactly what other features
+  use (`export { a } from "./x.service";`, `export type { T } from
+  "./contracts/x";`), never `export *`. Do not add things nobody outside uses;
+  add a line when a new cross-feature need appears. Client components are
+  re-exported from a second entry, `@/features/<f>/client` (`client.ts`), so a
+  service or hook import never drags a feature's component tree into a chunk
+  (and a marketing-route import graph stays free of dashboard UI). It is
+  deliberately not named `components`, which is the feature's own folder.
+- **Within a feature**, import by path as before; never import your own
+  feature's `index.ts` from inside it (that makes module-init cycles).
+- **Domain-free code used by 2+ features lives in `src/shared`** (a
+  localStorage hook, a pager, a formatter, a brand logo). If it carries a
+  feature's endpoint, data or copy, it is not domain-free: it stays, and other
+  features reach it through the owner's `index.ts`.
+- **Lint enforces it**: `eslint.config.mjs` generates one
+  `no-restricted-imports` block per feature that bans
+  `@/features/<other>/<deep path>`. Mutual imports between two features are
+  allowed through the entries but are a smell; break them by moving the shared
+  piece to the owner or to `src/shared`.
 
 ### 15.7 Deciding where a new file goes
 

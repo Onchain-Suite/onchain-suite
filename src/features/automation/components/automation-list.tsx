@@ -39,12 +39,12 @@ import {
   type Template,
 } from "@/features/automation/types";
 import { asNullableNumber } from "@/features/automation/utils/coerce";
-import { PresendDialog } from "@/features/presend/components/presend-dialog";
-import { usePresendGate } from "@/features/presend/hooks/use-presend-gate";
 import {
   isPresendStopped,
   requestErrorMessage,
-} from "@/features/presend/utils/presend-errors";
+  usePresendGate,
+} from "@/features/presend";
+import { PresendDialog } from "@/features/presend/client";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 

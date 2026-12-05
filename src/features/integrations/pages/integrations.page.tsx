@@ -25,7 +25,7 @@ import { MigrateList } from "../components/migrate/migrate-list";
 import { SourceDirectory } from "../components/sources/source-directory";
 import { CONNECTORS } from "../data/connectors";
 import { oauthReturnMessage } from "../utils/connections";
-import { ChannelsTab } from "@/features/channels/components/channels-tab";
+import { ChannelsTab } from "@/features/channels/client";
 
 /**
  * Integrations (2.7): every connection to something outside, sources in and

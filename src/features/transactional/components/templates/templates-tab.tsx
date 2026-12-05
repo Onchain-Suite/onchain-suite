@@ -17,8 +17,7 @@ import { formatDateTime, formatRelativeTime } from "@/lib/date";
 
 import { Notice } from "../shell/notice";
 import { CreateTemplateDialog } from "./create-template-dialog";
-import { ToneBadge } from "@/features/integrations/components/developer/tone-badge";
-import { EventsPane } from "@/features/integrations/components/events/events-pane";
+import { EventsPane, ToneBadge } from "@/features/integrations/client";
 import type { TemplateSummary } from "@/features/transactional/contracts/templates";
 import { toEmailFailure } from "@/features/transactional/emails.service";
 import { useTemplateList } from "@/features/transactional/hooks/use-templates";

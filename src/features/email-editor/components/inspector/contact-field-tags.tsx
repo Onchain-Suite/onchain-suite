@@ -3,7 +3,7 @@
 import type { Editor } from "@tiptap/react";
 import { useMemo } from "react";
 
-import { useContactFields } from "@/features/audience/hooks/use-contact-fields";
+import { useContactFields } from "@/features/audience";
 import { personMergeTag } from "@/features/email-editor/data/merge-tags";
 import { insertTag } from "@/features/email-editor/editor/extensions";
 

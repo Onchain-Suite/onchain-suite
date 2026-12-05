@@ -2,9 +2,8 @@
 
 import { Button } from "@/components/ui/button";
 
+import type { Pagination } from "@/hooks/client/use-pagination";
 import { cn } from "@/lib/utils";
-
-import type { Pagination } from "../hooks/use-pagination";
 
 interface ListPagerProps {
   /** The object returned by `usePagination`. */

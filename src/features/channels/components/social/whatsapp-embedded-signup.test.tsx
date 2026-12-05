@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { WhatsAppEmbeddedSignup } from "./whatsapp-embedded-signup";
 import type * as FacebookSdkModule from "@/features/channels/utils/facebook-sdk";
-import { connectionsService } from "@/features/integrations/connections.service";
+import { connectionsService } from "@/features/integrations";
 
 vi.mock("@/features/integrations/connections.service", () => ({
   connectionsService: {

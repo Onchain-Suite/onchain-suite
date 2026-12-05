@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
 import { connectionsService } from "../connections.service";
@@ -11,7 +12,6 @@ import type {
   ConnectionSummary,
 } from "../contracts/connections";
 import { findConnection } from "../utils/connections";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
 
 /** Prefix shared with the Settings Telegram/Discord cards, so saving here
  *  refreshes them too (and vice versa). */

@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 
 import { EditorIcon } from "../editor-icon";
-import { audienceService } from "@/features/audience/audience.service";
+import { audienceService } from "@/features/audience";
 
 /** Tag names from GET /audience/tags; the backend tests sections against contact tag names. */
 function useTagNames(orgId?: string) {

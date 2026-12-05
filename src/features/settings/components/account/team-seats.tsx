@@ -2,10 +2,7 @@ import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
-import {
-  SEAT_PRICE_USD,
-  type SeatUsage,
-} from "@/features/billing/seat-pricing";
+import { SEAT_PRICE_USD, type SeatUsage } from "@/features/billing";
 
 export const BILLING_HREF = "/settings?tab=billing";
 

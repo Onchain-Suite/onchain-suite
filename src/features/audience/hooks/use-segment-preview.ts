@@ -9,7 +9,7 @@ import {
   segmentRulesService,
 } from "../segment-rules.service";
 import { isRulesComplete, ruleIssuesOf } from "../utils/segment-rules";
-import type { ConditionIssue } from "@/features/automation/utils/conditions/condition-issues";
+import type { ConditionIssue } from "@/features/automation";
 
 /** Typing pauses this long before the count is asked for. */
 export const PREVIEW_DEBOUNCE_MS = 400;

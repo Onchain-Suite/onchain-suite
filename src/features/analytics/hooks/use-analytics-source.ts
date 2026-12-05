@@ -19,14 +19,11 @@ import type {
   RetentionCohortsReport,
 } from "../contracts/reports";
 import { orgAnalyticsService } from "../org-analytics.service";
-import {
-  type AudienceOverview,
-  audienceService,
-} from "@/features/audience/audience.service";
+import { type AudienceOverview, audienceService } from "@/features/audience";
 import {
   type CampaignAnalyticsOverview,
   campaignsService,
-} from "@/features/campaigns/campaigns.service";
+} from "@/features/campaigns";
 
 /**
  * Every endpoint the Analytics tabs read, as one registry, so a built-in card

@@ -27,7 +27,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 
 import { buildEmailPayload, emailService } from "@/emails/email.service";
-import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
+import { senderIdentitiesService } from "@/features/settings";
 
 const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 

@@ -10,7 +10,7 @@ import {
   type PresendSteps,
   usePresendGate,
 } from "./use-presend-gate";
-import { automationService } from "@/features/automation/automation.service";
+import { automationService } from "@/features/automation";
 
 const requestMock = vi.hoisted(() => vi.fn());
 

@@ -18,8 +18,8 @@ import {
 } from "../test/fixtures";
 import { isPresendStopped } from "../utils/presend-errors";
 import { type PresendRunOptions, usePresendGate } from "./use-presend-gate";
-import { automationService } from "@/features/automation/automation.service";
-import { campaignsService } from "@/features/campaigns/campaigns.service";
+import { automationService } from "@/features/automation";
+import { campaignsService } from "@/features/campaigns";
 
 const requestMock = vi.hoisted(() => vi.fn());
 

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { apiClient } from "@/lib/api-client";
 import { resolveBrandAssetUrl } from "@/lib/brand-assets";
 import { isJsonObject } from "@/lib/utils";
@@ -15,7 +16,6 @@ import { isJsonObject } from "@/lib/utils";
 import ColorPicker from "../color-picker";
 import LogoUpload from "../logo-upload";
 import { DefinitionGrid, SettingsCard } from "../settings-card";
-import { useAccountOrg } from "./use-account-org";
 
 const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
 

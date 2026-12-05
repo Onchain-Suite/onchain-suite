@@ -45,7 +45,7 @@ import {
   readTotal,
   toLoopRow,
 } from "../utils/loop-rows";
-import { ContractAddressNudge } from "@/features/settings/components/contract-address-nudge";
+import { ContractAddressNudge } from "@/features/settings/client";
 
 type Filter = "all" | LoopStatus;
 const FILTERS: Filter[] = ["all", "active", "paused", "draft"];

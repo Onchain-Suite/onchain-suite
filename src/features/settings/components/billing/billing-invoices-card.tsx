@@ -5,18 +5,15 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { hugeicon } from "@/components/common";
+import { ListPager } from "@/components/common/list-pager";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { usePagination } from "@/hooks/client/use-pagination";
 import { isJsonObject } from "@/lib/utils";
 
-import { ListPager } from "../list-pager";
 import { SettingsCard, StatusPill } from "../settings-card";
-import {
-  billingService,
-  type CustomerInvoice,
-} from "@/features/billing/billing.service";
-import { usePagination } from "@/features/settings/hooks/use-pagination";
+import { billingService, type CustomerInvoice } from "@/features/billing";
 import {
   invoiceRowAction,
   isPaidInvoice,

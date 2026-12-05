@@ -7,8 +7,10 @@ import {
   mobilePushFlow,
   webPushFlow,
 } from "@/features/channels/utils/setup-flow";
-import InAppIntegration from "@/features/settings/components/integrations/inapp";
-import { PushCredentialsCard } from "@/features/settings/components/integrations/push-credentials";
+import {
+  InAppIntegration,
+  PushCredentialsCard,
+} from "@/features/settings/client";
 
 const PART =
   "text-xs font-semibold uppercase tracking-wider text-muted-foreground";

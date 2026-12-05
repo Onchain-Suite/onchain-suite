@@ -23,17 +23,14 @@ import { cn } from "@/lib/utils";
 import { type ContactOption } from "./audience-selector";
 import { HoldoutNote } from "./holdout-note";
 import { SendAsSelector } from "./send-as-selector";
-import {
-  type AudienceProfile,
-  audienceService,
-} from "@/features/audience/audience.service";
+import { type AudienceProfile, audienceService } from "@/features/audience";
 import {
   deriveDisplayName,
   extractWalletFields,
   isSyntheticWalletEmail,
   normalizeTags,
   profileReach,
-} from "@/features/audience/utils";
+} from "@/features/audience";
 import { type CampaignAudienceEstimate } from "@/features/campaigns/campaigns.service";
 import { useChannelConnections } from "@/features/campaigns/hooks/use-channel-connections";
 import {
@@ -56,7 +53,7 @@ import type {
   CampaignChannel,
   CampaignFormData,
 } from "@/features/campaigns/validations";
-import { smartSendingService } from "@/features/settings/smart-sending.service";
+import { smartSendingService } from "@/features/settings";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");

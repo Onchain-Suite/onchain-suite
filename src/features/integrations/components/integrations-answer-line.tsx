@@ -2,11 +2,12 @@
 
 import { useQuery } from "@tanstack/react-query";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import { integrationsAnswer } from "../utils/answer";
-import { useChannelReadiness } from "@/features/channels/hooks/use-channel-readiness";
-import { projectSettingsKey } from "@/features/settings/components/account/project-card";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
-import { projectSettingsService } from "@/features/settings/project-settings.service";
+import { useChannelReadiness } from "@/features/channels";
+import { projectSettingsService } from "@/features/settings";
+import { projectSettingsKey } from "@/features/settings/client";
 
 const PURPOSE =
   "Every connection in and out: where people come from, and how your messages reach them.";

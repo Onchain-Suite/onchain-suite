@@ -11,6 +11,7 @@ import reactPlugin from "eslint-plugin-react";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
 import simpleImportSortPlugin from "eslint-plugin-simple-import-sort";
 import unusedImportsPlugin from "eslint-plugin-unused-imports";
+import { readdirSync } from "fs";
 import { dirname } from "path";
 import { fileURLToPath } from "url";
 
@@ -46,6 +47,48 @@ const COMMON_BARREL_PATTERN = {
   message: 'Import from "@/components/common" - CLAUDE.md Section 15.8.',
 };
 
+
+// Feature boundaries (CLAUDE.md Section 15.9): a feature reaches another feature
+// only through its public entry (@/features/<name>, or @/features/core/<x> and
+// @/features/website/<x> for the two-level groups). One block per feature.
+const FEATURES_DIR = "src/features";
+const NESTED_FEATURE_GROUPS = new Set(["core", "website"]);
+const featureNames = readdirSync(FEATURES_DIR, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .flatMap((entry) =>
+    NESTED_FEATURE_GROUPS.has(entry.name)
+      ? readdirSync(`${FEATURES_DIR}/${entry.name}`, { withFileTypes: true })
+          .filter((child) => child.isDirectory())
+          .map((child) => `${entry.name}/${child.name}`)
+      : [entry.name]
+  );
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const GROUPS_PATTERN = [...NESTED_FEATURE_GROUPS].join("|");
+const featureBoundaryBlocks = featureNames.map((name) => {
+  // Bans a deep path (@/features/<other>/<file>, or @/features/core/<x>/<file>)
+  // into any feature but this one; the bare entry and the `client` second
+  // entry (client components, Section 15.9) stay allowed.
+  const otherFeatureDeepImport = `^@/features/(?!${escapeRegex(name)}(/|$))(?:(?:${GROUPS_PATTERN})/[^/]+|(?!(?:${GROUPS_PATTERN})/)[^/]+)/(?!client$).+`;
+  return {
+    files: [`${FEATURES_DIR}/${name}/**/*.{ts,tsx}`],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            ...BASE_IMPORT_PATTERNS,
+            COMMON_BARREL_PATTERN,
+            {
+              regex: otherFeatureDeepImport,
+              message:
+                "Import another feature through its public entry @/features/<name> - CLAUDE.md Section 15.9.",
+            },
+          ],
+        },
+      ],
+    },
+  };
+});
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -421,6 +464,9 @@ const eslintConfig = [
       ],
     },
   },
+
+  // Feature boundaries: one block per feature (generated above).
+  ...featureBoundaryBlocks,
 
   // Prettier config (should be last to override conflicting rules)
   {

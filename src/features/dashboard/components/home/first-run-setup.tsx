@@ -22,9 +22,9 @@ import {
   STEP_EFFORT,
 } from "@/features/dashboard/data/start-options";
 import type { SetupStep } from "@/features/dashboard/hooks/use-setup-steps";
-import { startTour } from "@/features/onboarding/hooks/use-tour";
-import type { StartPath } from "@/features/onboarding/utils/start-path";
-import { CerebraMark } from "@/features/onboarding-flow/components/guided/cerebra-mark";
+import type { StartPath } from "@/features/onboarding";
+import { startTour } from "@/features/onboarding";
+import { CerebraMark } from "@/features/onboarding-flow/client";
 
 const H2 = "mb-3 text-[15px] font-semibold text-foreground";
 const CARD =

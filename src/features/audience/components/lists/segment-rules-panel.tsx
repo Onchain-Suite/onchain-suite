@@ -33,8 +33,8 @@ import {
   ruleIssuesOf,
   segmentRulesErrorMessage,
 } from "@/features/audience/utils/segment-rules";
-import { useConditionCatalog } from "@/features/automation/hooks/use-condition-catalog";
-import type { ConditionIssue } from "@/features/automation/utils/conditions/condition-issues";
+import type { ConditionIssue } from "@/features/automation";
+import { useConditionCatalog } from "@/features/automation";
 
 const NO_ISSUES: ConditionIssue[] = [];
 

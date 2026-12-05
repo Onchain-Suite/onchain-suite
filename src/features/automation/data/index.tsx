@@ -21,7 +21,7 @@ import {
 
 import { hugeicon } from "@/components/common";
 
-import { LIBRARY_EMAIL_TEMPLATES } from "@/features/templates/library-templates";
+import { LIBRARY_EMAIL_TEMPLATES } from "@/features/templates";
 
 const ArrowsRightLeftIcon = hugeicon(
   ArrowDataTransferHorizontalIcon,

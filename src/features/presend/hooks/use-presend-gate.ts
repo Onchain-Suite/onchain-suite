@@ -2,11 +2,11 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 
+import type { PresendCheck, PresendResult } from "../contracts/presend";
 import type {
   PresendAction,
   PresendDialogProps,
-} from "../components/presend-dialog";
-import type { PresendCheck, PresendResult } from "../contracts/presend";
+} from "../types/presend-dialog";
 import {
   hasWarns,
   parsePresendError,

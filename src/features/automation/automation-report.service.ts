@@ -28,8 +28,8 @@ import {
   pooledEngagementRates,
   ratePercent,
 } from "./utils/report-rates";
-import type { EmailDomainSummary } from "@/features/audience/audience.service";
-import { audienceService } from "@/features/audience/audience.service";
+import type { EmailDomainSummary } from "@/features/audience";
+import { audienceService } from "@/features/audience";
 
 /* ------------------------------------------------------------------ */
 /* Shared helpers                                                      */

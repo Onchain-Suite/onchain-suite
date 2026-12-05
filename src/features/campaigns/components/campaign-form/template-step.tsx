@@ -14,7 +14,7 @@ import type { CampaignFormData } from "@/features/campaigns/validations";
 import {
   extractTemplatePushContent,
   templatesService,
-} from "@/features/templates/templates.service";
+} from "@/features/templates";
 
 export interface TemplateStepProps {
   form: UseFormReturn<CampaignFormData>;

@@ -22,8 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { getSelectedOrganizationId } from "@/lib/utils";
 
-import { billingService } from "@/features/billing/billing.service";
-import { openCheckoutInNewTab } from "@/features/billing/checkout";
+import { billingService, openCheckoutInNewTab } from "@/features/billing";
 
 const WalletIcon = hugeicon(Wallet01Icon, "WalletIcon");
 

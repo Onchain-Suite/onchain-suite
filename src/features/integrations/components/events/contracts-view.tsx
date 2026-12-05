@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EventsPane } from "./events-pane";
 import { EventsEmpty, EventsRow, EventsTable } from "./events-table";
 import { shortAddress } from "@/features/integrations/utils/events";
-import type { ProjectSettingsAddressRow } from "@/features/settings/project-settings.service";
+import type { ProjectSettingsAddressRow } from "@/features/settings";
 
 /** The contracts we index: where every on-chain trigger comes from. */
 export function ContractsView({

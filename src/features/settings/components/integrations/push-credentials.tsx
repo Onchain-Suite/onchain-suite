@@ -25,10 +25,10 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 import { formatDateTime } from "@/lib/date";
 
-import { useAccountOrg } from "../account/use-account-org";
 import { SettingsCard, StatusPill } from "../settings-card";
 import {
   type ApnsConfig,

@@ -11,7 +11,7 @@ import {
   holdoutActive,
   isMeasurable,
 } from "@/features/campaigns/utils/holdout";
-import { holdoutService } from "@/features/settings/holdout.service";
+import { holdoutService } from "@/features/settings";
 
 const BeakerIcon = hugeicon(BeakerGlyph, "BeakerIcon");
 

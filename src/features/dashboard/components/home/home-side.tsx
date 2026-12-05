@@ -8,10 +8,10 @@ import { Icon } from "@/components/common";
 import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { formatRelativeTime } from "@/lib/date";
 
-import type { DashboardOverview } from "@/features/analytics/analytics.service";
-import type { LoopRow } from "@/features/automation/utils/loop-rows";
-import { resolveNotificationMeta } from "@/features/notifications/notification-meta";
-import type { NotificationItem } from "@/features/notifications/notifications.service";
+import type { DashboardOverview } from "@/features/analytics";
+import type { LoopRow } from "@/features/automation";
+import type { NotificationItem } from "@/features/notifications";
+import { resolveNotificationMeta } from "@/features/notifications";
 
 const PANEL =
   "rounded-xl border border-line-subtle bg-card shadow-(--elevation-xs)";

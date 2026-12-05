@@ -29,10 +29,10 @@ import {
 } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { cn } from "@/lib/utils";
 
 import { DefinitionGrid, SettingsCard } from "../settings-card";
-import { useAccountOrg } from "./use-account-org";
 import {
   type ProjectSettingsFormData,
   projectSettingsService,

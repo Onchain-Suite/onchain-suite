@@ -366,17 +366,23 @@ export const senderIdentitiesService = {
    * per-domain authentication rollup in parallel (the rollup is best-effort)
    * and merges them, so `status === "verified"` is reliable for gating.
    */
-  async listSenderIdentities(orgId?: string): Promise<SenderIdentity[]> {
+  /**
+   * `GET /sender-identities`, joined with domain authentication. Pass
+   * `loadDomainAuth` to read that through a shared cache (the query layer
+   * does), so the authentication URL is fetched once per screen.
+   */
+  async listSenderIdentities(
+    orgId?: string,
+    loadDomainAuth: () => Promise<DomainAuthMap> = () =>
+      senderIdentitiesService.getDomainAuthentication(orgId)
+  ): Promise<SenderIdentity[]> {
     const [identities, domainAuth] = await Promise.all([
       request<unknown>({ method: "GET", url: "/sender-identities" }, orgId),
-      request<unknown>(
-        { method: "GET", url: "/sender-identities/domains/authentication" },
-        orgId
-      ).catch(() => null),
+      loadDomainAuth().catch(() => null),
     ]);
     return normalizeSenderIdentities(
       identities,
-      extractDomainAuthMap(domainAuth)
+      domainAuth ?? extractDomainAuthMap(null)
     );
   },
 
@@ -575,8 +581,12 @@ export const senderIdentitiesQueries = {
     return queryOptions({
       queryKey: senderIdentitiesKeys.list(orgId),
       retry: false,
-      queryFn: () =>
-        senderIdentitiesService.listSenderIdentities(orgId ?? undefined),
+      // Domain authentication comes through its own query, so a screen that
+      // also reads it (the setup checklist) shares one request.
+      queryFn: ({ client }) =>
+        senderIdentitiesService.listSenderIdentities(orgId ?? undefined, () =>
+          client.fetchQuery(senderIdentitiesQueries.domainAuthentication(orgId))
+        ),
     });
   },
   domains: (organizationId?: string | null) => {

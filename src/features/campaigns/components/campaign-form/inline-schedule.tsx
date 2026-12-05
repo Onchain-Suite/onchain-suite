@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import type { UseFormReturn } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
@@ -19,14 +20,21 @@ import type { CampaignFormData } from "@/campaigns/validations";
  * time field that reveal in place on the review step, so scheduling never
  * pops a modal. The org timezone (from settings) is fixed and shown as context.
  */
-export function InlineSchedule({
+export const InlineSchedule = memo(function InlineSchedule({
   form,
 }: {
   form: UseFormReturn<CampaignFormData>;
 }) {
-  const scheduleDate = form.watch("scheduleDate");
-  const scheduleTime = form.watch("scheduleTime");
-  const timezone = form.watch("timezone") ?? "UTC";
+  const scheduleDate = useWatch({
+    control: form.control,
+    name: "scheduleDate",
+  });
+  const scheduleTime = useWatch({
+    control: form.control,
+    name: "scheduleTime",
+  });
+  const timezone =
+    useWatch({ control: form.control, name: "timezone" }) ?? "UTC";
 
   const minSelectableDate = useMemo(() => {
     const today = getZonedDateTimeParts(new Date(), timezone);
@@ -87,4 +95,4 @@ export function InlineSchedule({
       </div>
     </div>
   );
-}
+});

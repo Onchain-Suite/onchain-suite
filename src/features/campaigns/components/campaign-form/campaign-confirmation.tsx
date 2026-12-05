@@ -8,7 +8,7 @@ import {
   SparklesIcon as SparklesGlyph,
 } from "@hugeicons/core-free-icons";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,7 @@ interface ConfirmationPageProps {
   timezone?: string;
 }
 
-export function ConfirmationPage({
+export const ConfirmationPage = memo(function ConfirmationPage({
   sendOption,
   scheduleDate,
   scheduleTime,
@@ -268,4 +268,4 @@ export function ConfirmationPage({
       </div>
     </div>
   );
-}
+});

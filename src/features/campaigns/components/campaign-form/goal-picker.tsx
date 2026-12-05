@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 import { cn } from "@/lib/utils";
 
 import { type CampaignGoalId, goalById, GOALS } from "@/campaigns/data/goals";
@@ -16,7 +18,11 @@ export interface GoalPickerProps {
  * selectable until its app-event source lands. Presentational - persistence is
  * the caller's (see `use-campaign-goal`).
  */
-export function GoalPicker({ value, onChange, disabled }: GoalPickerProps) {
+export const GoalPicker = memo(function GoalPicker({
+  value,
+  onChange,
+  disabled,
+}: GoalPickerProps) {
   const selected = goalById(value);
   return (
     <div className="space-y-3">
@@ -68,4 +74,4 @@ export function GoalPicker({ value, onChange, disabled }: GoalPickerProps) {
       </p>
     </div>
   );
-}
+});

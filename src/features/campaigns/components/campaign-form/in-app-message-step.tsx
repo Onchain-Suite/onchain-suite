@@ -1,7 +1,9 @@
 "use client";
 
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { memo } from "react";
 import type { UseFormReturn } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 
 import { hugeicon } from "@/components/common";
 import { Input } from "@/components/ui/input";
@@ -306,28 +308,45 @@ export interface InAppMessageStepProps {
  * push title); the rest of the display/delivery settings are frontend-only
  * until the in-app settings API ships.
  */
-export function InAppMessageStep({
+export const InAppMessageStep = memo(function InAppMessageStep({
   form,
   appDomain = "your-dapp.com",
   brandMark = "APP",
   readiness,
   readinessLoading,
 }: InAppMessageStepProps) {
-  const placement = (form.watch("pushPlacement") ?? "modal") as PushPlacement;
-  const title = form.watch("emailSubject") ?? "";
-  const body = form.watch("pushBody") ?? "";
-  const ctaLabel = form.watch("pushCtaLabel") ?? "";
-  const ctaUrl = form.watch("pushCtaUrl") ?? "";
+  const placement = (useWatch({
+    control: form.control,
+    name: "pushPlacement",
+  }) ?? "modal") as PushPlacement;
+  const title = useWatch({ control: form.control, name: "emailSubject" }) ?? "";
+  const body = useWatch({ control: form.control, name: "pushBody" }) ?? "";
+  const ctaLabel =
+    useWatch({ control: form.control, name: "pushCtaLabel" }) ?? "";
+  const ctaUrl = useWatch({ control: form.control, name: "pushCtaUrl" }) ?? "";
   // Mirror the backend: reject dangerous URL schemes on the CTA (the backend
   // refuses javascript:/data:/vbscript:/file:/blob: - 422 / dropped field).
   const ctaUrlError = /^\s*(javascript|data|vbscript|file|blob):/i.test(ctaUrl)
     ? "That link type isn't allowed. Use https://, a relative path (/settings), mailto:, or a deep link (myapp://…)."
     : "";
-  const accent = form.watch("pushAccent") ?? ACCENTS[0];
-  const dismissible = form.watch("pushDismissible") ?? true;
-  const frequency = (form.watch("pushFrequency") ??
-    "once-per-wallet") as PushFrequency;
-  const delivery = form.watch("pushDelivery") ?? "wait-for-connect";
+  const accent =
+    useWatch({ control: form.control, name: "pushAccent" }) ?? ACCENTS[0];
+  const dismissible =
+    useWatch({ control: form.control, name: "pushDismissible" }) ?? true;
+  const frequency = (useWatch({
+    control: form.control,
+    name: "pushFrequency",
+  }) ?? "once-per-wallet") as PushFrequency;
+  const delivery =
+    useWatch({ control: form.control, name: "pushDelivery" }) ??
+    "wait-for-connect";
+  const trigger =
+    useWatch({ control: form.control, name: "pushTrigger" }) ??
+    "wallet-connect";
+  const expiresDays =
+    useWatch({ control: form.control, name: "pushExpiresDays" }) ?? "14";
+  const maxPerSession =
+    useWatch({ control: form.control, name: "pushMaxPerSession" }) ?? "1";
 
   // `as never` sidesteps react-hook-form's path-value generic; every call
   // below passes a string or boolean for a known field.
@@ -476,7 +495,7 @@ export function InAppMessageStep({
               <div>
                 <FieldLabel>When it fires</FieldLabel>
                 <Select
-                  value={form.watch("pushTrigger") ?? "wallet-connect"}
+                  value={trigger}
                   onValueChange={(v) => set("pushTrigger", v)}
                 >
                   <SelectTrigger className="h-10 rounded-xl">
@@ -497,7 +516,7 @@ export function InAppMessageStep({
                 <div>
                   <FieldLabel>Show</FieldLabel>
                   <Select
-                    value={form.watch("pushFrequency") ?? "once-per-wallet"}
+                    value={frequency}
                     onValueChange={(v) => set("pushFrequency", v)}
                   >
                     <SelectTrigger className="h-10 rounded-xl">
@@ -568,9 +587,7 @@ export function InAppMessageStep({
                       },
                     ] as const
                   ).map((opt) => {
-                    const active =
-                      (form.watch("pushDelivery") ?? "wait-for-connect") ===
-                      opt.key;
+                    const active = delivery === opt.key;
                     return (
                       <button
                         key={opt.key}
@@ -614,7 +631,7 @@ export function InAppMessageStep({
                   <div>
                     <FieldLabel>Expires after</FieldLabel>
                     <Select
-                      value={form.watch("pushExpiresDays") ?? "14"}
+                      value={expiresDays}
                       onValueChange={(v) => set("pushExpiresDays", v)}
                     >
                       <SelectTrigger className="h-10 rounded-xl">
@@ -634,7 +651,7 @@ export function InAppMessageStep({
                   <div>
                     <FieldLabel>Max per session</FieldLabel>
                     <Select
-                      value={form.watch("pushMaxPerSession") ?? "1"}
+                      value={maxPerSession}
                       onValueChange={(v) => set("pushMaxPerSession", v)}
                     >
                       <SelectTrigger className="h-10 rounded-xl">
@@ -684,4 +701,4 @@ export function InAppMessageStep({
       </div>
     </div>
   );
-}
+});

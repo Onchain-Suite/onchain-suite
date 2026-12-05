@@ -1,7 +1,9 @@
 "use client";
 
 import { Message01Icon } from "@hugeicons/core-free-icons";
+import { memo } from "react";
 import type { UseFormReturn } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 
 import { hugeicon } from "@/components/common";
 import { Input } from "@/components/ui/input";
@@ -38,13 +40,16 @@ const LANGUAGES: { code: string; label: string }[] = [
  * collects the approved template name + the language to send. Persisted to
  * `channelsContent.whatsapp.{templateName,languageCode}`.
  */
-export function WhatsAppMessageStep({
+export const WhatsAppMessageStep = memo(function WhatsAppMessageStep({
   form,
 }: {
   form: UseFormReturn<CampaignFormData>;
 }) {
-  const templateName = form.watch("whatsappTemplateName") ?? "";
-  const languageCode = form.watch("whatsappLanguageCode") ?? "en_US";
+  const templateName =
+    useWatch({ control: form.control, name: "whatsappTemplateName" }) ?? "";
+  const languageCode =
+    useWatch({ control: form.control, name: "whatsappLanguageCode" }) ??
+    "en_US";
 
   return (
     <div className="space-y-5">
@@ -108,4 +113,4 @@ export function WhatsAppMessageStep({
       </div>
     </div>
   );
-}
+});

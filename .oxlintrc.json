@@ -382,7 +382,9 @@
         "src/features/transactional/components/templates/template-preview.tsx",
         "src/features/campaigns/components/campaign-form/template-selector.tsx",
         "src/features/campaigns/components/campaign-form/in-app-message-step.tsx",
-        "src/features/campaigns/pages/form.tsx",
+        "src/features/campaigns/components/campaign-form/preview/discord-mockup.tsx",
+        "src/features/campaigns/components/campaign-form/preview/email-preview-frame.tsx",
+        "src/features/campaigns/components/campaign-form/preview/telegram-mockup.tsx",
         "src/features/audience/components/icon-cluster.tsx",
         "src/features/onboarding-flow/components/guided/illustrations/**",
         "**/*.test.tsx"

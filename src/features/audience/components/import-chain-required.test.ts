@@ -72,8 +72,13 @@ describe("import chain requirement", () => {
  * that catches a second call site being added later, which is exactly how this
  * broke the first time.
  */
-describe("import-export.tsx chain guards", () => {
-  const source = readFileSync(join(__dirname, "import-export.tsx"), "utf8");
+describe("import wizard chain guards", () => {
+  const source = [
+    "../hooks/use-import-submit.ts",
+    "../utils/import-export/import-readiness.ts",
+  ]
+    .map((file) => readFileSync(join(__dirname, file), "utf8"))
+    .join("\n");
 
   it("has no unguarded `!selectedChain` throw", () => {
     const unguarded = /if\s*\(\s*!selectedChain\s*\)/.test(source);

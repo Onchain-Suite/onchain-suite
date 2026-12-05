@@ -482,9 +482,14 @@ Every request/response type that mirrors `docs/backend.md` belongs in
   rather than growing it. Leaving it larger than you found it is not acceptable
   in a file this size.
 - Current offenders, in order, so nobody has to guess:
-  `automation/components/flow-automation/create-automations.tsx` (~5.6k),
-  `campaigns/pages/form.tsx` (~2.5k),
-  `audience/components/import-export.tsx` (~2.5k).
+  `forms/components/form-builder.tsx` (~1.6k),
+  `audience/pages/index.tsx` (~1.55k),
+  `campaigns/components/campaign-form/audience-step.tsx` (~1.5k),
+  `campaigns/components/campaign-form/template-selector.tsx` (~1.2k),
+  `campaigns/components/campaign-form/in-app-message-step.tsx` (~700).
+  The split references are `intelligence/components/query/`,
+  `automation/components/flow-automation/create-automations.tsx`,
+  `campaigns/pages/form.tsx` and `audience/components/import-export.tsx`.
 
 ### 15.6 Naming
 

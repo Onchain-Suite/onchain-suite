@@ -9,8 +9,9 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 
 import { hugeicon } from "@/components/common";
 import { UnengagedContactsToggle } from "@/components/common/unengaged-contacts";
@@ -99,7 +100,7 @@ const getEstimatedRecipientsValue = (estimate: CampaignAudienceEstimate) => {
 
 type SendTab = "segments" | "lists" | "tags" | "contacts" | "everyone";
 
-export function AudienceStep({
+export const AudienceStep = memo(function AudienceStep({
   form,
   campaignId,
   canSync = false,
@@ -115,7 +116,8 @@ export function AudienceStep({
   const accountSettingsHref = `${PRIVATE_ROUTES.SETTINGS}?tab=account`;
   // Schema defaults this to "email"; coerce so the typed SendAsSelector and the
   // channel branches never see undefined.
-  const channel: CampaignChannel = form.watch("channel") ?? "email";
+  const channel: CampaignChannel =
+    useWatch({ control: form.control, name: "channel" }) ?? "email";
   const isPush = channel === "in-app-push";
   const isTelegram = channel === "telegram";
   // Every channel except email is the non-email (wallet-reachable) audience
@@ -125,15 +127,28 @@ export function AudienceStep({
   // apply.
   const isWalletChannel = channel !== "email";
   const channelConnections = useChannelConnections();
-  const selectedAudiences = form.watch("selectedAudiences");
-  const smartSending = form.watch("smartSending");
-  const windowOverrideDraft = form.watch("smartSendingWindowHours");
-  const trackingParameters = form.watch("trackingParameters");
-  const utmSource = form.watch("utmSource");
-  const utmMedium = form.watch("utmMedium");
-  const utmCampaign = form.watch("utmCampaign");
-  const utmTerm = form.watch("utmTerm");
-  const utmContent = form.watch("utmContent");
+  const selectedAudiences = useWatch({
+    control: form.control,
+    name: "selectedAudiences",
+  });
+  const smartSending = useWatch({
+    control: form.control,
+    name: "smartSending",
+  });
+  const windowOverrideDraft = useWatch({
+    control: form.control,
+    name: "smartSendingWindowHours",
+  });
+  const trackingParameters = useWatch({
+    control: form.control,
+    name: "trackingParameters",
+  });
+  const utmSource = useWatch({ control: form.control, name: "utmSource" });
+  const utmMedium = useWatch({ control: form.control, name: "utmMedium" });
+  const utmCampaign = useWatch({ control: form.control, name: "utmCampaign" });
+  const utmTerm = useWatch({ control: form.control, name: "utmTerm" });
+  const utmContent = useWatch({ control: form.control, name: "utmContent" });
+  const utmValues = { utmSource, utmMedium, utmCampaign, utmTerm, utmContent };
   const [estimatedRecipients, setEstimatedRecipients] = useState<number | null>(
     null
   );
@@ -155,7 +170,8 @@ export function AudienceStep({
   // Sunset is ON by default (backend 2026-11-22); the sender can opt this send
   // in to unengaged contacts. Lives in the form (hydrated from GET tracking)
   // so the wizard's Continue flush sends the same value as this autosync.
-  const sendToUnengaged = form.watch("sendToUnengaged") === true;
+  const sendToUnengaged =
+    useWatch({ control: form.control, name: "sendToUnengaged" }) === true;
 
   const [syncError, setSyncError] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -1292,7 +1308,7 @@ export function AudienceStep({
                       utm_{f.label}
                     </label>
                     <Input
-                      value={form.watch(f.name) ?? ""}
+                      value={utmValues[f.name] ?? ""}
                       onChange={(e) =>
                         form.setValue(f.name, e.target.value, {
                           shouldDirty: true,
@@ -1310,7 +1326,7 @@ export function AudienceStep({
       </div>
     </div>
   );
-}
+});
 
 interface SelectListProps {
   rows: {

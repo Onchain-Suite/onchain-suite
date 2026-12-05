@@ -17,6 +17,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { hugeicon } from "@/components/common";
@@ -263,7 +264,10 @@ export function TemplateSelector({
   const [deleteTitle, setDeleteTitle] = useState("");
   const orgId = getSelectedOrganizationId();
 
-  const selectedTemplate = form.watch("selectedTemplate");
+  const selectedTemplate = useWatch({
+    control: form.control,
+    name: "selectedTemplate",
+  });
   const templatesQuery = useQuery({
     queryKey: [
       "templates",

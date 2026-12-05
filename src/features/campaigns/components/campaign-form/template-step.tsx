@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useRef } from "react";
+import { memo, useCallback, useMemo, useRef } from "react";
 import type { UseFormReturn } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { extractEmailContent } from "@/lib/utils";
@@ -24,13 +25,14 @@ export interface TemplateStepProps {
   canSendEmail: boolean;
 }
 
-export function TemplateStep({
+export const TemplateStep = memo(function TemplateStep({
   form,
   campaignId,
   verifiedSenderIdentities,
   senderIdentitiesLoading,
 }: TemplateStepProps) {
   const router = useRouter();
+  const channel = useWatch({ control: form.control, name: "channel" });
   // Guards against out-of-order writes when templates are selected in quick
   // succession - only the latest selection is applied to the campaign.
   const applyTemplateSeqRef = useRef(0);
@@ -108,9 +110,7 @@ export function TemplateStep({
         <div>
           <TemplateSelector
             form={form}
-            channel={
-              form.watch("channel") === "in-app-push" ? "in-app-push" : "email"
-            }
+            channel={channel === "in-app-push" ? "in-app-push" : "email"}
             onUseTemplate={async (templateId, templateName) => {
               const clean = templateId.trim();
               form.setValue("selectedTemplate", clean, { shouldDirty: true });
@@ -244,4 +244,4 @@ export function TemplateStep({
       </div>
     </div>
   );
-}
+});

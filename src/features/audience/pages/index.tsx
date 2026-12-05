@@ -138,7 +138,7 @@ export function AudiencePages() {
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  // Net-worth sort on the Lifetime column. null = the backend's default order
+  // Net-worth sort on the Portfolio column. null = the backend's default order
   // (health score); a click cycles desc → asc → off. Only one sortable column
   // today, so the key doubles as the "is anything sorted" flag.
   const [sortDir, setSortDir] = useState<"asc" | "desc" | null>(null);
@@ -694,8 +694,8 @@ export function AudiencePages() {
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
 
-  // Cycle the Lifetime (net-worth) sort: desc → asc → off (default order).
-  // Jumps back to page 1 since the ordering — and so what's on each page —
+  // Cycle the portfolio-value sort: desc → asc → off (default order).
+  // Jumps back to page 1 since the ordering (and so what's on each page)
   // changes entirely.
   const cycleNetWorthSort = () => {
     setSortDir((prev) =>

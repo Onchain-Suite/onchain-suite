@@ -22,13 +22,15 @@ import {
   deriveDisplayName,
   extractSocialHandles,
   extractWalletFields,
+  formatAsOf,
   formatUsd,
   getChainMeta,
   isAddressLike,
   isSyntheticWalletEmail,
-  lifetimeUsd,
   normalizeTags,
+  portfolioUsd,
   readChannels,
+  readOnchainFreshness,
 } from "../utils";
 import { readFieldValues } from "../utils/contact-fields";
 import { ApplyTagsPopover } from "./apply-tags-popover";
@@ -129,7 +131,8 @@ export function ContactSlideOver({
       verified,
       tags: normalizeTags(profile.tags),
       homeChain: chain?.name ?? primaryWallet?.chain ?? "-",
-      lifetimeUsd: lifetimeUsd(profile),
+      portfolioUsd: portfolioUsd(profile),
+      freshness: readOnchainFreshness(profile),
       emailLinked: channels
         ? Boolean(channels.email)
         : Boolean(email) || verified,
@@ -163,14 +166,29 @@ export function ContactSlideOver({
             <div className="space-y-6 p-6">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-border bg-card p-4">
+                  {/* What the wallet holds, not estimated lifetime value:
+                      the profile's est. LTV is a different figure. */}
                   <p className="text-xs text-muted-foreground">
-                    Lifetime value
+                    Portfolio value
                   </p>
                   <p className="mt-1 text-xl font-semibold text-foreground">
-                    {typeof derived.lifetimeUsd === "number"
-                      ? formatUsd(derived.lifetimeUsd)
+                    {typeof derived.portfolioUsd === "number"
+                      ? formatUsd(derived.portfolioUsd)
                       : "-"}
                   </p>
+                  {typeof derived.portfolioUsd === "number" &&
+                  (derived.freshness.asOf || derived.freshness.partial) ? (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {[
+                        formatAsOf(derived.freshness.asOf),
+                        derived.freshness.partial
+                          ? "partial: some chains have data older than 90 days"
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(", ")}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="rounded-xl border border-border bg-card p-4">
                   <p className="text-xs text-muted-foreground">Home chain</p>

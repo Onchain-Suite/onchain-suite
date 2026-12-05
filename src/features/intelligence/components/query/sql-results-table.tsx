@@ -51,9 +51,13 @@ export interface SqlResultsTableProps {
 const ISO_TIMESTAMP_RE =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/;
 
-const formatCell = (v: unknown, column?: string): string => {
+const formatCell = (
+  v: unknown,
+  column?: string,
+  row?: Record<string, unknown>
+): string => {
   if (column !== undefined) {
-    const numeric = formatNumericCell(column, v);
+    const numeric = formatNumericCell(column, v, row);
     if (numeric !== null) return numeric;
   }
   if (typeof v === "string" && ISO_TIMESTAMP_RE.test(v)) {
@@ -269,9 +273,9 @@ function SqlResultsTableImpl({
                     <td
                       key={c}
                       className="truncate px-4 py-3"
-                      title={formatCell(preferFormattedCell(row, c), c)}
+                      title={formatCell(preferFormattedCell(row, c), c, row)}
                     >
-                      {formatCell(preferFormattedCell(row, c), c)}
+                      {formatCell(preferFormattedCell(row, c), c, row)}
                     </td>
                   ))}
                   <td className="px-4 py-3 text-right">

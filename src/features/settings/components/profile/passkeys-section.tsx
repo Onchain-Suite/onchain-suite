@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  ArrowPathIcon,
-  CheckIcon,
-  FingerPrintIcon,
-  PencilIcon,
-  PlusIcon,
-  TrashIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  Cancel01Icon,
+  Delete02Icon,
+  Edit02Icon,
+  FingerPrintIcon as FingerPrintGlyph,
+  PlusSignIcon,
+  RefreshIcon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -25,7 +25,16 @@ import {
   renamePasskey,
 } from "@/lib/passkey";
 
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const FingerPrintIcon = hugeicon(FingerPrintGlyph, "FingerPrintIcon");
+const PencilIcon = hugeicon(Edit02Icon, "PencilIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
+const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 const PASSKEYS_QUERY_KEY = ["settings", "passkeys"] as const;
 

@@ -1,7 +1,15 @@
 "use client";
 
-import { CheckIcon, ClipboardIcon } from "@heroicons/react/20/solid";
+import {
+  ClipboardIcon as ClipboardGlyph,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { useEffect, useState } from "react";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ClipboardIcon = hugeicon(ClipboardGlyph, "ClipboardIcon");
 
 /** Copy button laid over a code block. The block itself stays server-rendered. */
 export function CopyCodeButton({ code }: { code: string }) {

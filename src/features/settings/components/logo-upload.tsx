@@ -1,8 +1,8 @@
 import {
-  ArrowPathIcon,
-  ArrowUpTrayIcon,
-  CheckCircleIcon,
-} from "@heroicons/react/24/outline";
+  CheckmarkCircle02Icon,
+  RefreshIcon,
+  Upload04Icon,
+} from "@hugeicons/core-free-icons";
 import axios from "axios";
 import { motion } from "framer-motion";
 import type React from "react";
@@ -13,6 +13,7 @@ import { useSWRConfig } from "swr";
 import { authClient } from "@/lib/auth-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -23,6 +24,10 @@ import {
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { Progress } from "@/shared/components/ui/progress";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const ArrowUpTrayIcon = hugeicon(Upload04Icon, "ArrowUpTrayIcon");
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 
 interface LogoUploadProps {
   showLogoUploadModal: boolean;

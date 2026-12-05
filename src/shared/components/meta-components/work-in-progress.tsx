@@ -1,18 +1,17 @@
 "use client";
 
 import {
-  ArrowLeftIcon,
-  BellIcon,
-  BoltIcon,
-  CodeBracketIcon,
-  Cog6ToothIcon,
-  EnvelopeIcon,
-  LightBulbIcon,
-  RocketLaunchIcon,
-  SparklesIcon,
-  WrenchIcon,
-  WrenchScrewdriverIcon,
-} from "@heroicons/react/24/outline";
+  ArrowLeft01Icon,
+  FlashIcon,
+  Idea01Icon,
+  Mail01Icon,
+  Notification03Icon,
+  Rocket01Icon,
+  Settings02Icon,
+  SourceCodeIcon,
+  SparklesIcon as SparklesGlyph,
+  Wrench01Icon,
+} from "@hugeicons/core-free-icons";
 import { motion, useAnimation } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -23,6 +22,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import type { FloatingIcon, Particle } from "@/types/ui";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const BellIcon = hugeicon(Notification03Icon, "BellIcon");
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const CodeBracketIcon = hugeicon(SourceCodeIcon, "CodeBracketIcon");
+const Cog6ToothIcon = hugeicon(Settings02Icon, "Cog6ToothIcon");
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const LightBulbIcon = hugeicon(Idea01Icon, "LightBulbIcon");
+const RocketLaunchIcon = hugeicon(Rocket01Icon, "RocketLaunchIcon");
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
+const WrenchIcon = hugeicon(Wrench01Icon, "WrenchIcon");
+const WrenchScrewdriverIcon = hugeicon(Wrench01Icon, "WrenchScrewdriverIcon");
 
 interface WorkInProgressPageProps {
   featureName?: string;

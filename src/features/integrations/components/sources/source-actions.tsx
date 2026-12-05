@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowPathIcon } from "@heroicons/react/24/outline";
+import { RefreshIcon } from "@hugeicons/core-free-icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,9 @@ import {
 import { syncIntro } from "../../utils/sync-intro";
 import { RunProgress } from "../connect/run-progress";
 import { SourceRun } from "./source-run";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 
 /** What a connected source does next, for the ones with nothing to run. */
 const AFTER_CONNECT: Record<string, string> = {

@@ -1,39 +1,88 @@
+import {
+  Alert02Icon,
+  ArrowDataTransferHorizontalIcon,
+  BeakerIcon as BeakerGlyph,
+  ChartDecreaseIcon,
+  ChartIncreaseIcon,
+  ChartLineData01Icon,
+  ClipboardListIcon,
+  Clock01Icon,
+  CursorPointer01Icon,
+  DocumentValidationIcon,
+  FavouriteIcon,
+  FlashIcon,
+  GiftIcon as GiftGlyph,
+  Globe02Icon,
+  JusticeScale01Icon,
+  Mail01Icon,
+  MailOpen01Icon,
+  Megaphone01Icon,
+  Money01Icon,
+  SentIcon,
+  ShieldCheckIcon as ShieldCheckGlyph,
+  ShoppingBag01Icon,
+  SmartPhone01Icon,
+  SparklesIcon as SparklesGlyph,
+  Tag01Icon,
+  TaskDaily01Icon,
+  UnfoldMoreIcon,
+  UserGroupIcon as UserGroupGlyph,
+} from "@hugeicons/core-free-icons";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowsRightLeftIcon = hugeicon(
+  ArrowDataTransferHorizontalIcon,
+  "ArrowsRightLeftIcon"
+);
+const ArrowsUpDownIcon = hugeicon(UnfoldMoreIcon, "ArrowsUpDownIcon");
+const ArrowTrendingDownIcon = hugeicon(
+  ChartDecreaseIcon,
+  "ArrowTrendingDownIcon"
+);
+const ArrowTrendingUpIcon = hugeicon(ChartIncreaseIcon, "ArrowTrendingUpIcon");
+const BanknotesIcon = hugeicon(Money01Icon, "BanknotesIcon");
+const BeakerIcon = hugeicon(BeakerGlyph, "BeakerIcon");
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const ChartBarIcon = hugeicon(ChartLineData01Icon, "ChartBarIcon");
+const ClipboardDocumentListIcon = hugeicon(
+  ClipboardListIcon,
+  "ClipboardDocumentListIcon"
+);
+const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");
+const CursorArrowRaysIcon = hugeicon(
+  CursorPointer01Icon,
+  "CursorArrowRaysIcon"
+);
+const DevicePhoneMobileIcon = hugeicon(
+  SmartPhone01Icon,
+  "DevicePhoneMobileIcon"
+);
+const DocumentCheckIcon = hugeicon(DocumentValidationIcon, "DocumentCheckIcon");
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const EnvelopeOpenIcon = hugeicon(MailOpen01Icon, "EnvelopeOpenIcon");
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
+const GiftIcon = hugeicon(GiftGlyph, "GiftIcon");
+const GlobeAltIcon = hugeicon(Globe02Icon, "GlobeAltIcon");
+const HeartIcon = hugeicon(FavouriteIcon, "HeartIcon");
+const MegaphoneIcon = hugeicon(Megaphone01Icon, "MegaphoneIcon");
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
+const QueueListIcon = hugeicon(TaskDaily01Icon, "QueueListIcon");
+const ScaleIcon = hugeicon(JusticeScale01Icon, "ScaleIcon");
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
+const ShoppingBagIcon = hugeicon(ShoppingBag01Icon, "ShoppingBagIcon");
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
+const TagIcon = hugeicon(Tag01Icon, "TagIcon");
+const UserGroupIcon = hugeicon(UserGroupGlyph, "UserGroupIcon");
 /**
  * Icon maps for the automation builder: a distinct glyph per trigger/action
  * `type` (the backend catalogs otherwise ship one generic icon) and per recipe
  * `iconKey`. Per-icon named imports keep these tree-shaken (CLAUDE.md 5).
  * Extracted from create-automations.tsx (CLAUDE.md 15.5).
  */
-import {
-  ArrowsRightLeftIcon,
-  ArrowsUpDownIcon,
-  ArrowTrendingDownIcon,
-  ArrowTrendingUpIcon,
-  BanknotesIcon,
-  BeakerIcon,
-  BoltIcon,
-  ChartBarIcon,
-  ClipboardDocumentListIcon,
-  ClockIcon,
-  CursorArrowRaysIcon,
-  DevicePhoneMobileIcon,
-  DocumentCheckIcon,
-  EnvelopeIcon,
-  EnvelopeOpenIcon,
-  ExclamationTriangleIcon,
-  GiftIcon,
-  GlobeAltIcon,
-  HeartIcon,
-  MegaphoneIcon,
-  PaperAirplaneIcon,
-  QueueListIcon,
-  ScaleIcon,
-  ShieldCheckIcon,
-  ShoppingBagIcon,
-  SparklesIcon,
-  TagIcon,
-  UserGroupIcon,
-} from "@heroicons/react/24/outline";
 
 /** Recipe card icons, keyed by `AutomationRecipe.iconKey` (recipes.ts is JSX-free). */
 export const RECIPE_ICONS: Record<

@@ -1,14 +1,23 @@
 import {
-  ArchiveBoxIcon,
-  EllipsisHorizontalIcon,
-  StarIcon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
-import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
+  Archive02Icon,
+  Delete02Icon,
+  MoreHorizontalIcon,
+  StarIcon as StarGlyph,
+} from "@hugeicons/core-free-icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { inboxService } from "../inbox.service";
 import { type InboxThreadDetail, type InboxThreadListItem } from "../types";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArchiveBoxIcon = hugeicon(Archive02Icon, "ArchiveBoxIcon");
+const EllipsisHorizontalIcon = hugeicon(
+  MoreHorizontalIcon,
+  "EllipsisHorizontalIcon"
+);
+const StarIcon = hugeicon(StarGlyph, "StarIcon");
+const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
+const StarSolidIcon = hugeicon(StarGlyph, "StarSolidIcon");
 
 export type ConversationHeaderProps = {
   thread: InboxThreadDetail | InboxThreadListItem;

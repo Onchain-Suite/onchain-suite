@@ -1,6 +1,9 @@
 "use client";
 
-import { ArrowPathIcon, SparklesIcon } from "@heroicons/react/24/outline";
+import {
+  RefreshIcon,
+  SparklesIcon as SparklesGlyph,
+} from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 
 import {
@@ -13,6 +16,10 @@ import {
 import { useEnrichmentStatus } from "../hooks/use-enrichment-status";
 import { useProtocolRefresh } from "../hooks/use-protocol-refresh";
 import { RefreshExceedsCreditsDialog } from "./refresh-exceeds-credits-dialog";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 
 const timeAgo = (iso: string | null): string => {
   if (!iso) return "never";

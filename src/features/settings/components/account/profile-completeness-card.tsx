@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircleIcon } from "@heroicons/react/24/solid";
+import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
@@ -10,7 +10,10 @@ import {
   type CompletenessItem,
   useProfileCompleteness,
 } from "./use-profile-completeness";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 
 /** Circular percent ring. SVG uses `var(--primary)` so it themes correctly. */
 function CompletionRing({ percent }: { percent: number }) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
+import { ArrowUpRight03Icon } from "@hugeicons/core-free-icons";
 import type { FormEvent } from "react";
 import { useId, useState } from "react";
 
@@ -13,6 +13,12 @@ import type { ConnectionSummary } from "../../contracts/connections";
 import { useConnectionMutations } from "../../hooks/use-connections";
 import type { ConnectorDef } from "../../types/connectors";
 import { missingFields, toCredentials } from "../../utils/connections";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowTopRightOnSquareIcon = hugeicon(
+  ArrowUpRight03Icon,
+  "ArrowTopRightOnSquareIcon"
+);
 
 /**
  * Paste-in credentials for one connector, or the OAuth hand-off for the ones

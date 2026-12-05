@@ -1,6 +1,9 @@
 "use client";
 
-import { CheckCircleIcon, PlusIcon } from "@heroicons/react/24/outline";
+import {
+  CheckmarkCircle02Icon,
+  PlusSignIcon,
+} from "@hugeicons/core-free-icons";
 import { useState } from "react";
 
 import { CopyButton } from "@/components/common/copy-button";
@@ -22,6 +25,10 @@ import { ConnectorPanel } from "../connect/connector-panel";
 import { EventsApiPanel } from "./events-api-panel";
 import { SourceActions } from "./source-actions";
 import { FreshChip } from "./source-visuals";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
 /** Sources that are the events API itself rather than a connector. */
 const EVENTS_API_SOURCES = new Set(["sdk", "webhook-in"]);

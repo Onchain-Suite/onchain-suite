@@ -1,6 +1,6 @@
 "use client";
 
-import { SparklesIcon } from "@heroicons/react/24/outline";
+import { SparklesIcon as SparklesGlyph } from "@hugeicons/core-free-icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -16,6 +16,9 @@ import {
 
 import { PlanPicker } from "@/features/billing/components/plan-picker";
 import { useCurrentPlanSize } from "@/features/billing/hooks/use-current-plan-size";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 
 /**
  * Settings > Billing "Change plan" - renders the shared {@link PlanPicker}

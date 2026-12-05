@@ -1,9 +1,13 @@
 "use client";
 
-import { CheckIcon, LinkIcon } from "@heroicons/react/20/solid";
+import { Link01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useState } from "react";
 
 import { shareOnLinkedInUrl, shareOnXUrl } from "../../utils/share";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const LinkIcon = hugeicon(Link01Icon, "LinkIcon");
 
 /* Brand marks aren't in Heroicons; these are the networks' own glyphs. */
 function XGlyph() {

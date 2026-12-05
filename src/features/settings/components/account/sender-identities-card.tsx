@@ -1,6 +1,6 @@
 "use client";
 
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
@@ -12,9 +12,12 @@ import { SettingsCard, StatusPill } from "../settings-card";
 import { useAccountOrg } from "./use-account-org";
 import { channelSetupHref } from "@/features/channels/data/channels";
 import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
 const sendersKey = (orgId: string | null) =>
   ["account", "senders", orgId] as const;

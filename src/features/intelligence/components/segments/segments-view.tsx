@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  PlusIcon,
-  ShieldCheckIcon,
-  SparklesIcon,
-  UserGroupIcon,
-} from "@heroicons/react/24/outline";
+  PlusSignIcon,
+  ShieldCheckIcon as ShieldCheckGlyph,
+  SparklesIcon as SparklesGlyph,
+  UserGroupIcon as UserGroupGlyph,
+} from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -24,6 +24,12 @@ import {
 import { SavedSegmentsList } from "./saved-segments-list";
 import { SegmentPreviewCard } from "./segment-preview-card";
 import { SegmentRuleRow } from "./segment-rule-row";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
+const UserGroupIcon = hugeicon(UserGroupGlyph, "UserGroupIcon");
 
 export function SegmentsView() {
   const router = useRouter();

@@ -1,8 +1,8 @@
 import {
-  CheckCircleIcon,
-  ClockIcon,
-  ExclamationCircleIcon,
-} from "@heroicons/react/24/outline";
+  AlertCircleIcon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+} from "@hugeicons/core-free-icons";
 import type { ReactElement } from "react";
 
 // Date formatting is app-wide, not audience-specific - it lives in
@@ -12,6 +12,14 @@ import { formatDateTime } from "@/lib/date";
 
 import { PROTOCOL_REGISTRY } from "../protocols.generated";
 import { chainLogoUrls } from "./chain-logos";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");
+const ExclamationCircleIcon = hugeicon(
+  AlertCircleIcon,
+  "ExclamationCircleIcon"
+);
 
 export type NormalizedTag = string;
 export type SocialHandles = {

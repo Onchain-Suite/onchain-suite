@@ -1,10 +1,16 @@
 "use client";
 
-import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { Alert02Icon } from "@hugeicons/core-free-icons";
 
 import type { SegmentExplanation } from "../../contracts/segment-rules";
 import { describeRule } from "../../utils/segment-builder";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { formatCount } from "@/shared/utils/number-format";
+
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
 
 /**
  * Why a segment has the members it has: per rule, how many contacts it

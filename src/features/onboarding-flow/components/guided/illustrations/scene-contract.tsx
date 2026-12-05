@@ -1,12 +1,16 @@
 "use client";
 
-import { BoltIcon, CheckBadgeIcon } from "@heroicons/react/24/outline";
+import { CheckmarkBadge01Icon, FlashIcon } from "@hugeicons/core-free-icons";
 
 import { FloatingChip, IllustrationShell } from "./illustration-frame";
 import {
   type ChainKey,
   ChainLogo,
 } from "@/onchain-suite-website/components/landing/v2/chain-logos";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const CheckBadgeIcon = hugeicon(CheckmarkBadge01Icon, "CheckBadgeIcon");
 
 const CHAINS: ChainKey[] = ["ethereum", "base", "arbitrum"];
 const EVENTS: { name: string; sub: string; count: string }[] = [

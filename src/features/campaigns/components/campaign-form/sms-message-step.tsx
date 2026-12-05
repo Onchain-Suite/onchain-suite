@@ -1,6 +1,6 @@
 "use client";
 
-import { ChatBubbleLeftEllipsisIcon } from "@heroicons/react/24/outline";
+import { Message01Icon } from "@hugeicons/core-free-icons";
 import type { UseFormReturn } from "react-hook-form";
 
 import { Label } from "@/components/ui/label";
@@ -10,6 +10,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { smsLinks, withTrackedLinks } from "../../sms/sms-content";
 import { countSmsSegments } from "../../utils/sms-segments";
 import type { CampaignFormData } from "../../validations";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ChatBubbleLeftEllipsisIcon = hugeicon(
+  Message01Icon,
+  "ChatBubbleLeftEllipsisIcon"
+);
 
 /**
  * SMS content step. An SMS is a single plain-text body sent through the org's

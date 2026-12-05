@@ -1,13 +1,21 @@
 "use client";
 
 import {
-  ChartBarIcon,
-  ExclamationTriangleIcon,
-  PencilSquareIcon,
-} from "@heroicons/react/24/outline";
+  Alert02Icon,
+  ChartLineData01Icon,
+  PencilEdit02Icon,
+} from "@hugeicons/core-free-icons";
 import type { ReactNode } from "react";
 
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+
+const ChartBarIcon = hugeicon(ChartLineData01Icon, "ChartBarIcon");
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
+const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
 
 export type CardSpan = 1 | 2 | "full";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { XMarkIcon } from "@heroicons/react/20/solid";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { type ReactNode } from "react";
 
@@ -8,7 +8,10 @@ import { Logo } from "@/components/common";
 
 import { STEP_LABEL, type StepId } from "../../constants/guided";
 import { ObIllustration } from "./ob-illustration";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 interface GuidedShellProps {
   /** Zero-based index of the active step within `flow`. */

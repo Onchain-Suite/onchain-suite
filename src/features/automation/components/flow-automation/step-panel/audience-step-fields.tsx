@@ -1,10 +1,13 @@
 "use client";
 
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 
 import { PropertySelect, type PropertySelectOption } from "../property-select";
 import { Field } from "./panel-ui";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 /** "Type a name, Create": a new tag or list without leaving the builder. */
 function CreateRow({

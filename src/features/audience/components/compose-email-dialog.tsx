@@ -1,6 +1,6 @@
 "use client";
 
-import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
+import { SentIcon } from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -26,7 +26,10 @@ import {
 import { Textarea } from "@/ui/textarea";
 
 import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { buildEmailPayload, emailService } from "@/shared/emails/email.service";
+
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 
 export interface EmailRecipient {
   id: string;

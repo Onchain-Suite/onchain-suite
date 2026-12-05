@@ -1,9 +1,13 @@
 "use client";
 
-import { CheckCircleIcon } from "@heroicons/react/24/outline";
+import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import { useMemo } from "react";
 import { v4 as uuidV4 } from "uuid";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 
 interface PasswordStrengthIndicatorProps {
   password: string;

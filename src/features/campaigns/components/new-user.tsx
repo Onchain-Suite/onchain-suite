@@ -1,9 +1,16 @@
-import { EnvelopeIcon, SparklesIcon } from "@heroicons/react/24/outline";
+import {
+  Mail01Icon,
+  SparklesIcon as SparklesGlyph,
+} from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
 import { Button } from "@/ui/button";
 
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 
 export const NewUserFlow = () => {
   return (

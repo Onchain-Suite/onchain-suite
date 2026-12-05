@@ -1,13 +1,24 @@
 "use client";
 
 import {
-  ArrowTopRightOnSquareIcon,
-  CheckCircleIcon,
-  ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+  Alert02Icon,
+  ArrowUpRight03Icon,
+  CheckmarkCircle02Icon,
+} from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
 import type { InAppReadiness } from "../../utils/inapp-readiness";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowTopRightOnSquareIcon = hugeicon(
+  ArrowUpRight03Icon,
+  "ArrowTopRightOnSquareIcon"
+);
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
 
 /** Deep-link to Settings -> Integrations, where in-app keys/origins and mobile
  *  push credentials are set up. */

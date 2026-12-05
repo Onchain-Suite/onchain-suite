@@ -1,12 +1,12 @@
 "use client";
 
-import {
-  ArrowRightIcon,
-  CheckCircleIcon,
-  ExclamationCircleIcon,
-  ShieldCheckIcon,
-} from "@heroicons/react/24/outline";
 import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  AlertCircleIcon,
+  ArrowRight01Icon,
+  CheckmarkCircle02Icon,
+  ShieldCheckIcon as ShieldCheckGlyph,
+} from "@hugeicons/core-free-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useState } from "react";
@@ -19,6 +19,15 @@ import { LoadingButton } from "@/ui/loading-button";
 
 import { type ResetPasswordFormData, resetPasswordSchema } from "../validation";
 import { AuthHeader, PasswordField, PasswordStrengthIndicator } from "./shared";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const ExclamationCircleIcon = hugeicon(
+  AlertCircleIcon,
+  "ExclamationCircleIcon"
+);
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
 
 interface ResetPasswordFormProps {
   token?: string;

@@ -1,16 +1,15 @@
 "use client";
 
 import {
-  ArrowPathIcon,
-  ArrowUpTrayIcon,
-  ChatBubbleLeftRightIcon,
-  CheckIcon,
-  ClipboardDocumentListIcon,
-  ClockIcon,
-  // CodeBracketIcon, // re-add when the hidden SQL tab is restored
-  SparklesIcon,
-  UserGroupIcon,
-} from "@heroicons/react/24/outline";
+  ClipboardListIcon,
+  Clock01Icon,
+  Message01Icon,
+  RefreshIcon,
+  SparklesIcon as SparklesGlyph,
+  Tick02Icon,
+  Upload04Icon,
+  UserGroupIcon as UserGroupGlyph,
+} from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -30,9 +29,25 @@ import { RefreshExceedsCreditsDialog } from "./refresh-exceeds-credits-dialog";
 import { SegmentsView } from "./segments/segments-view";
 import { useWorkspaceMode } from "@/features/onboarding/hooks/use-workspace-mode";
 import { ContractAddressNudge } from "@/features/settings/components/contract-address-nudge";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { SectionEmpty } from "@/shared/components/common/section-empty";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 import { formatCount } from "@/shared/utils/number-format";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const ArrowUpTrayIcon = hugeicon(Upload04Icon, "ArrowUpTrayIcon");
+const ChatBubbleLeftRightIcon = hugeicon(
+  Message01Icon,
+  "ChatBubbleLeftRightIcon"
+);
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ClipboardDocumentListIcon = hugeicon(
+  ClipboardListIcon,
+  "ClipboardDocumentListIcon"
+);
+const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
+const UserGroupIcon = hugeicon(UserGroupGlyph, "UserGroupIcon");
 
 /** Tab ids that `/intelligence?tab=` accepts, so deep links can't land nowhere. */
 const TAB_IDS = new Set(["chat", "segments", "sql"]);

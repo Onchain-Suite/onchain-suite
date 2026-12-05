@@ -1,12 +1,20 @@
 import {
-  BoltIcon,
-  ChartBarIcon,
-  CheckCircleIcon,
-  CurrencyDollarIcon,
-  RectangleStackIcon,
-} from "@heroicons/react/24/outline";
+  ChartLineData01Icon,
+  CheckmarkCircle02Icon,
+  DollarCircleIcon,
+  FlashIcon,
+  Layers01Icon,
+} from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import { type ComponentType, type SVGProps } from "react";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const ChartBarIcon = hugeicon(ChartLineData01Icon, "ChartBarIcon");
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const CurrencyDollarIcon = hugeicon(DollarCircleIcon, "CurrencyDollarIcon");
+const RectangleStackIcon = hugeicon(Layers01Icon, "RectangleStackIcon");
 
 interface AutomationStatsProps {
   stats: {

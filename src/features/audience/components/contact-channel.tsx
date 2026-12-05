@@ -1,10 +1,21 @@
 import {
-  AtSymbolIcon,
-  ChatBubbleLeftRightIcon,
-  CheckCircleIcon,
-  HashtagIcon,
-  PaperAirplaneIcon,
-} from "@heroicons/react/24/outline";
+  AtIcon,
+  CheckmarkCircle02Icon,
+  HashtagIcon as HashtagGlyph,
+  Message01Icon,
+  SentIcon,
+} from "@hugeicons/core-free-icons";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const AtSymbolIcon = hugeicon(AtIcon, "AtSymbolIcon");
+const ChatBubbleLeftRightIcon = hugeicon(
+  Message01Icon,
+  "ChatBubbleLeftRightIcon"
+);
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const HashtagIcon = hugeicon(HashtagGlyph, "HashtagIcon");
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 
 /** One reachable-channel row in the contact slide-over. */
 export function ContactChannel({

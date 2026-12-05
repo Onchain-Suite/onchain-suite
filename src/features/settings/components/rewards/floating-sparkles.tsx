@@ -1,5 +1,9 @@
-import { SparklesIcon } from "@heroicons/react/24/outline";
+import { SparklesIcon as SparklesGlyph } from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 
 const FloatingSparkles = () => {
   return (

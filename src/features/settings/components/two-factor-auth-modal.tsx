@@ -1,11 +1,11 @@
 import {
-  ArrowPathIcon,
-  CheckIcon,
-  ExclamationCircleIcon,
-  LockClosedIcon,
-  QrCodeIcon,
-  ShieldCheckIcon,
-} from "@heroicons/react/24/outline";
+  AlertCircleIcon,
+  LockPasswordIcon,
+  QrCodeIcon as QrCodeGlyph,
+  RefreshIcon,
+  ShieldCheckIcon as ShieldCheckGlyph,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "react-qr-code";
@@ -26,6 +26,17 @@ import { authClient } from "@/lib/auth-client";
 import { getSecurityStatus } from "@/lib/passkey";
 
 import { CopyButton } from "@/shared/components/common/copy-button";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ExclamationCircleIcon = hugeicon(
+  AlertCircleIcon,
+  "ExclamationCircleIcon"
+);
+const LockClosedIcon = hugeicon(LockPasswordIcon, "LockClosedIcon");
+const QrCodeIcon = hugeicon(QrCodeGlyph, "QrCodeIcon");
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
 
 interface TwoFactorAuthModalProps {
   open: boolean;

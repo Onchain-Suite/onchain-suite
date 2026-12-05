@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  ArrowLeftIcon,
-  ArrowPathIcon,
-  ArrowTrendingUpIcon,
-  CalendarIcon,
-  CursorArrowRaysIcon,
-  EyeIcon,
-  UserGroupIcon,
-} from "@heroicons/react/24/outline";
+  ArrowLeft01Icon,
+  Calendar03Icon,
+  ChartIncreaseIcon,
+  CursorPointer01Icon,
+  RefreshIcon,
+  UserGroupIcon as UserGroupGlyph,
+  ViewIcon,
+} from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -24,6 +24,18 @@ import {
   formatRecipients,
 } from "../../utils/report-detail-format";
 import { ReportView } from "../query/report-view";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const ArrowTrendingUpIcon = hugeicon(ChartIncreaseIcon, "ArrowTrendingUpIcon");
+const CalendarIcon = hugeicon(Calendar03Icon, "CalendarIcon");
+const CursorArrowRaysIcon = hugeicon(
+  CursorPointer01Icon,
+  "CursorArrowRaysIcon"
+);
+const EyeIcon = hugeicon(ViewIcon, "EyeIcon");
+const UserGroupIcon = hugeicon(UserGroupGlyph, "UserGroupIcon");
 
 const asString = (v: unknown): string => (typeof v === "string" ? v : "");
 

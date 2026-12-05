@@ -1,22 +1,22 @@
 "use client";
 
 import {
-  ArrowLeftIcon,
-  ArrowsRightLeftIcon,
-  ArrowTopRightOnSquareIcon,
-  CheckCircleIcon,
-  ClipboardDocumentIcon,
-  ClockIcon,
-  CubeIcon,
-  CursorArrowRaysIcon,
-  EnvelopeIcon,
-  ExclamationCircleIcon,
-  EyeIcon,
-  PaperAirplaneIcon,
-  PlusIcon,
-  TagIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  AlertCircleIcon,
+  ArrowDataTransferHorizontalIcon,
+  ArrowLeft01Icon,
+  ArrowUpRight03Icon,
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  Copy01Icon,
+  CubeIcon as CubeGlyph,
+  CursorPointer01Icon,
+  Mail01Icon,
+  PlusSignIcon,
+  SentIcon,
+  Tag01Icon,
+  ViewIcon,
+} from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -51,6 +51,35 @@ import {
   prettifyKey,
   shortenWallet,
 } from "@/features/audience/utils";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const ArrowsRightLeftIcon = hugeicon(
+  ArrowDataTransferHorizontalIcon,
+  "ArrowsRightLeftIcon"
+);
+const ArrowTopRightOnSquareIcon = hugeicon(
+  ArrowUpRight03Icon,
+  "ArrowTopRightOnSquareIcon"
+);
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");
+const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");
+const CubeIcon = hugeicon(CubeGlyph, "CubeIcon");
+const CursorArrowRaysIcon = hugeicon(
+  CursorPointer01Icon,
+  "CursorArrowRaysIcon"
+);
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const ExclamationCircleIcon = hugeicon(
+  AlertCircleIcon,
+  "ExclamationCircleIcon"
+);
+const EyeIcon = hugeicon(ViewIcon, "EyeIcon");
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
+const TagIcon = hugeicon(Tag01Icon, "TagIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 const formatUsd = (value: number | undefined) => {
   if (typeof value !== "number" || !Number.isFinite(value)) return "";

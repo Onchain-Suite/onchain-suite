@@ -1,6 +1,9 @@
 "use client";
 
-import { ArrowPathIcon, CreditCardIcon } from "@heroicons/react/24/outline";
+import {
+  CreditCardIcon as CreditCardGlyph,
+  RefreshIcon,
+} from "@hugeicons/core-free-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -9,8 +12,12 @@ import { toast } from "sonner";
 import { SettingsCard, StatusPill } from "../settings-card";
 import { billingService } from "@/features/billing/billing.service";
 import { cardOnFileView } from "@/features/settings/utils/card-on-file-view";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const CreditCardIcon = hugeicon(CreditCardGlyph, "CreditCardIcon");
 
 const BILLING_TAB_HREF = "/settings?tab=billing";
 

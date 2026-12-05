@@ -1,8 +1,12 @@
 "use client";
-import { ChevronUpIcon } from "@heroicons/react/24/outline";
+import { ArrowUp01Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/ui/button";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ChevronUpIcon = hugeicon(ArrowUp01Icon, "ChevronUpIcon");
 
 export const BackToTop = () => {
   const [isVisible, setIsVisible] = useState(false);

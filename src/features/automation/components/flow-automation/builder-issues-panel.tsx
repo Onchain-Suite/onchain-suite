@@ -1,17 +1,30 @@
 "use client";
 
 import {
-  ArrowPathIcon,
-  ArrowRightIcon,
-  ChevronDownIcon,
-  ExclamationCircleIcon,
-  ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+  Alert02Icon,
+  AlertCircleIcon,
+  ArrowDown01Icon,
+  ArrowRight01Icon,
+  RefreshIcon,
+} from "@hugeicons/core-free-icons";
 import { memo, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
 import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
+const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
+const ExclamationCircleIcon = hugeicon(
+  AlertCircleIcon,
+  "ExclamationCircleIcon"
+);
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
 
 interface BuilderIssuesPanelProps {
   issues: BuilderIssue[];

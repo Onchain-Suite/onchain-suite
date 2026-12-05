@@ -1,12 +1,12 @@
 "use client";
 import {
-  ArrowRightIcon,
-  CalendarIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  EnvelopeIcon,
-  SparklesIcon,
-} from "@heroicons/react/24/outline";
+  ArrowRight01Icon,
+  Calendar03Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  Mail01Icon,
+  SparklesIcon as SparklesGlyph,
+} from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
@@ -14,7 +14,15 @@ import { Button } from "@/components/ui/button";
 
 import { parseTimeOfDay, zonedWallTimeToUtcDate } from "@/lib/timezone";
 
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
+const CalendarIcon = hugeicon(Calendar03Icon, "CalendarIcon");
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 
 interface ConfirmationPageProps {
   sendOption: "now" | "schedule";

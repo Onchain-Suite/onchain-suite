@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  CheckIcon,
-  EnvelopeIcon,
-  GiftIcon,
-  SparklesIcon,
-} from "@heroicons/react/24/outline";
+  GiftIcon as GiftGlyph,
+  Mail01Icon,
+  SparklesIcon as SparklesGlyph,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -13,6 +13,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 import { authClient } from "@/lib/auth-client";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const GiftIcon = hugeicon(GiftGlyph, "GiftIcon");
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 
 const RewardsContent = () => {
   const { data: session } = authClient.useSession();

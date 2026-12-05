@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowsRightLeftIcon } from "@heroicons/react/24/outline";
+import { ArrowDataTransferHorizontalIcon } from "@hugeicons/core-free-icons";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -28,6 +28,12 @@ import {
   EMPTY_CONSENT_DRAFT,
   toConsentDeclaration,
 } from "@/features/audience/utils/consent";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowsRightLeftIcon = hugeicon(
+  ArrowDataTransferHorizontalIcon,
+  "ArrowsRightLeftIcon"
+);
 
 /**
  * Start a migration once the tool is connected. The person declares how these

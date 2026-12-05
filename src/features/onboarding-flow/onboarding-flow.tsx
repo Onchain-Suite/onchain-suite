@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightIcon } from "@heroicons/react/20/solid";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { useRouter, useSearchParams } from "next/navigation";
 import React from "react";
 import { toast } from "sonner";
@@ -55,7 +55,10 @@ import {
   WIZARD_STARTED_KEY,
 } from "@/features/onboarding/utils/onboarding-timing";
 import { stampPendingStartPath } from "@/features/onboarding/utils/start-path";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { AUTH_ROUTES, PRIVATE_ROUTES } from "@/shared/config/app-routes";
+
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 
 const FLOW_VERSION = "onboarding-guided-v2";
 

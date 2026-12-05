@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  CheckCircleIcon,
-  ShieldCheckIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  ShieldCheckIcon as ShieldCheckGlyph,
+} from "@hugeicons/core-free-icons";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -16,6 +16,11 @@ import {
   type IntelligenceProposedAction,
   intelligenceService,
 } from "@/features/intelligence/intelligence.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 /**
  * Renders a confirm-gated action the agent PROPOSED but did not run, with an

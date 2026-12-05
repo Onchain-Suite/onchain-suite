@@ -1,16 +1,21 @@
 "use client";
 
 import {
-  CheckIcon,
-  ClipboardDocumentIcon,
-  MegaphoneIcon,
-} from "@heroicons/react/24/outline";
+  Copy01Icon,
+  Megaphone01Icon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { useState } from "react";
 
 import type { IntelligenceSegmentPreview } from "../../segment-rules.service";
 import { truncateMiddle } from "../../utils/segment-builder";
 import { SegmentRuleExplanation } from "./segment-rule-explanation";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { formatCount } from "@/shared/utils/number-format";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");
+const MegaphoneIcon = hugeicon(Megaphone01Icon, "MegaphoneIcon");
 
 /**
  * Live preview of the draft segment: members, reachable per channel, the

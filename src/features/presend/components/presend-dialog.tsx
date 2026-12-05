@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircleIcon } from "@heroicons/react/24/outline";
+import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useId, useState } from "react";
 
 import { Button } from "@/ui/button";
@@ -18,6 +18,9 @@ import { Label } from "@/ui/label";
 import type { PresendCheck } from "../contracts/presend";
 import { presendCopy } from "../utils/presend-copy";
 import { CheckRow } from "./presend-check-row";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 
 export type PresendAction = "send" | "activate" | "save";
 

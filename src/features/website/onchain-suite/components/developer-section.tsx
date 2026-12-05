@@ -1,9 +1,17 @@
 "use client";
 
-import { CheckIcon, ClipboardIcon } from "@heroicons/react/24/outline";
+import {
+  ClipboardIcon as ClipboardGlyph,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ClipboardIcon = hugeicon(ClipboardGlyph, "ClipboardIcon");
 
 type Snippet = { id: string; label: string; language: string; code: string };
 

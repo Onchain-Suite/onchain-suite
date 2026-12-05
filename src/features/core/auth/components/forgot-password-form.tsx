@@ -1,12 +1,12 @@
 "use client";
 
-import {
-  ArrowLeftIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  EnvelopeIcon,
-} from "@heroicons/react/24/outline";
 import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  ArrowLeft01Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  Mail01Icon,
+} from "@hugeicons/core-free-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -22,6 +22,12 @@ import {
   forgotPasswordSchema,
 } from "../validation";
 import { AuthHeader } from "./shared";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
 
 interface ForgotPasswordFormProps {
   onSwitchToSignIn: () => void;

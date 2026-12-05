@@ -1,6 +1,6 @@
 "use client";
 
-import { BoltIcon } from "@heroicons/react/24/outline";
+import { FlashIcon } from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -158,8 +158,11 @@ import {
 import { ContractAddressNudge } from "@/features/settings/components/contract-address-nudge";
 import { projectSettingsService } from "@/features/settings/project-settings.service";
 import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { SendConfirmDialog } from "@/shared/components/common/send-confirm-dialog";
 import { subscribeEmailDesignSaved } from "@/shared/utils/email-design-channel";
+
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
 
 // Off-chain triggers whose core config is "which <resource>?" - they get a real
 // dropdown of existing lists / tags / campaigns instead of a free-text field.

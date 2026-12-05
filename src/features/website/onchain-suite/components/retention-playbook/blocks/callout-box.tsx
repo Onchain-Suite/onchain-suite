@@ -1,11 +1,22 @@
 import {
-  CheckBadgeIcon,
-  ExclamationTriangleIcon,
-  InformationCircleIcon,
-} from "@heroicons/react/20/solid";
+  Alert02Icon,
+  CheckmarkBadge01Icon,
+  InformationCircleIcon as InformationCircleGlyph,
+} from "@hugeicons/core-free-icons";
 
 import { RichText } from "@/onchain-suite-website/components/retention-playbook/rich-text";
 import type { RichSegment } from "@/onchain-suite-website/utils/glossary-marker";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckBadgeIcon = hugeicon(CheckmarkBadge01Icon, "CheckBadgeIcon");
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
+const InformationCircleIcon = hugeicon(
+  InformationCircleGlyph,
+  "InformationCircleIcon"
+);
 
 const ICONS = {
   rules: CheckBadgeIcon,

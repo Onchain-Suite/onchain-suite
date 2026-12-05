@@ -1,14 +1,13 @@
 import {
-  ArchiveBoxIcon,
-  CheckIcon,
-  ClockIcon,
-  MagnifyingGlassIcon,
-  PaperAirplaneIcon,
-  PaperClipIcon,
-  StarIcon,
-} from "@heroicons/react/24/outline";
-import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
-import { InboxIcon, Search01Icon } from "@hugeicons/core-free-icons";
+  Archive02Icon,
+  Attachment01Icon,
+  Clock01Icon,
+  InboxIcon,
+  Search01Icon,
+  SentIcon,
+  StarIcon as StarGlyph,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import type React from "react";
@@ -17,6 +16,16 @@ import { type RefObject } from "react";
 import { inboxService } from "../inbox.service";
 import { type InboxThreadListItem } from "../types";
 import { EmptyState } from "@/shared/components/common/empty-state";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArchiveBoxIcon = hugeicon(Archive02Icon, "ArchiveBoxIcon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");
+const MagnifyingGlassIcon = hugeicon(Search01Icon, "MagnifyingGlassIcon");
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
+const PaperClipIcon = hugeicon(Attachment01Icon, "PaperClipIcon");
+const StarIcon = hugeicon(StarGlyph, "StarIcon");
+const StarSolidIcon = hugeicon(StarGlyph, "StarSolidIcon");
 
 interface Folder {
   name: string;

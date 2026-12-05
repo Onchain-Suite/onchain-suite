@@ -1,7 +1,10 @@
 "use client";
 
-import { EnvelopeIcon, FingerPrintIcon } from "@heroicons/react/24/outline";
 import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  FingerPrintIcon as FingerPrintGlyph,
+  Mail01Icon,
+} from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
@@ -34,7 +37,11 @@ import {
 } from "./shared";
 import { safeRedirectPath } from "@/auth/utils/safe-redirect";
 import { type SignInFormData, signInSchema } from "@/auth/validation";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { AUTH_ROUTES, PRIVATE_ROUTES } from "@/shared/config/app-routes";
+
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const FingerPrintIcon = hugeicon(FingerPrintGlyph, "FingerPrintIcon");
 
 /**
  * Detects "account does not exist" sign-in failures.

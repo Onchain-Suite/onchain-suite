@@ -1,15 +1,21 @@
 "use client";
 
 import {
-  CheckIcon,
-  ClipboardIcon,
-  LinkIcon,
-} from "@heroicons/react/24/outline";
+  ClipboardIcon as ClipboardGlyph,
+  Link01Icon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/ui/button";
 import { Label } from "@/ui/label";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ClipboardIcon = hugeicon(ClipboardGlyph, "ClipboardIcon");
+const LinkIcon = hugeicon(Link01Icon, "LinkIcon");
 
 /**
  * Pretty-print a one-line `<script … ></script>` embed onto indented lines so

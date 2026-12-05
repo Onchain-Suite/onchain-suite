@@ -1,18 +1,18 @@
 "use client";
 
 import {
-  ArrowPathIcon,
-  CheckIcon,
-  DocumentDuplicateIcon,
-  EllipsisVerticalIcon,
-  ListBulletIcon,
-  MagnifyingGlassIcon,
-  PaperClipIcon,
-  PencilIcon,
-  PlusIcon,
-  Squares2X2Icon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
+  Attachment01Icon,
+  Copy01Icon,
+  Delete02Icon,
+  Edit02Icon,
+  GridViewIcon,
+  LeftToRightListBulletIcon,
+  MoreVerticalIcon,
+  PlusSignIcon,
+  RefreshIcon,
+  Search01Icon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -64,6 +64,19 @@ import {
   type TemplateItem,
   templatesService,
 } from "@/features/templates/templates.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const DocumentDuplicateIcon = hugeicon(Copy01Icon, "DocumentDuplicateIcon");
+const EllipsisVerticalIcon = hugeicon(MoreVerticalIcon, "EllipsisVerticalIcon");
+const ListBulletIcon = hugeicon(LeftToRightListBulletIcon, "ListBulletIcon");
+const MagnifyingGlassIcon = hugeicon(Search01Icon, "MagnifyingGlassIcon");
+const PaperClipIcon = hugeicon(Attachment01Icon, "PaperClipIcon");
+const PencilIcon = hugeicon(Edit02Icon, "PencilIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
+const Squares2X2Icon = hugeicon(GridViewIcon, "Squares2X2Icon");
+const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
 
 interface TemplateSelectorProps {
   form: UseFormReturn<CampaignFormData>;

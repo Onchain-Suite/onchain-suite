@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircleIcon } from "@heroicons/react/24/solid";
+import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -16,6 +16,9 @@ import {
 } from "../forms.service";
 import { useFormFunnel } from "../hooks/use-form-funnel";
 import { FormRenderer } from "./form-renderer";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 
 /** A URL is safe to redirect to only if it's http(s) or a same-origin path. */
 function safeRedirect(raw: string): string | null {

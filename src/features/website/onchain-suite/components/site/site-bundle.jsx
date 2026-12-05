@@ -36,15 +36,16 @@ import { COMPARE_BY_SLUG } from "./compare-meta";
 import { useHydrated } from "../../hooks/use-hydrated";
 import NextLink from "next/link";
 import { usePathname as __useNextPathname } from "next/navigation";
+import { BookOpen01Icon, Calculator01Icon, ArrowDown01Icon, NewspaperIcon as NewspaperGlyph, JusticeScale01Icon } from "@hugeicons/core-free-icons";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const BookOpenIcon = hugeicon(BookOpen01Icon, "BookOpenIcon");
+const CalculatorIcon = hugeicon(Calculator01Icon, "CalculatorIcon");
+const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
+const NewspaperIcon = hugeicon(NewspaperGlyph, "NewspaperIcon");
+const ScaleIcon = hugeicon(JusticeScale01Icon, "ScaleIcon");
 // Functional UI icons use Heroicons (house convention, CLAUDE.md §5). The
 // bespoke product-mockup glyphs stay on the local sprite.
-import {
-  BookOpenIcon,
-  CalculatorIcon,
-  ChevronDownIcon,
-  NewspaperIcon,
-  ScaleIcon,
-} from "@heroicons/react/24/outline";
 function usePathname() {
   return __useNextPathname() || "/";
 }

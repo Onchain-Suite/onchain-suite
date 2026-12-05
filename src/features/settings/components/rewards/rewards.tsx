@@ -1,12 +1,15 @@
 "use client";
 
-import { GiftIcon } from "@heroicons/react/24/outline";
+import { GiftIcon as GiftGlyph } from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 
 import { fadeInUp } from "../../utils";
 import FloatingSparkles from "./floating-sparkles";
 import RewardsContent from "./rewards-content";
 import SettingsSectionCard from "@/features/settings/components/settings-section-card";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const GiftIcon = hugeicon(GiftGlyph, "GiftIcon");
 
 export default function RewardsSettings() {
   return (

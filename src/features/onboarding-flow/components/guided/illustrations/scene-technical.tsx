@@ -1,14 +1,24 @@
 "use client";
 
-import { CheckCircleIcon } from "@heroicons/react/20/solid";
 import {
-  AtSymbolIcon,
-  DevicePhoneMobileIcon,
-  EnvelopeIcon,
-  PaperAirplaneIcon,
-} from "@heroicons/react/24/outline";
+  AtIcon,
+  CheckmarkCircle02Icon,
+  Mail01Icon,
+  SentIcon,
+  SmartPhone01Icon,
+} from "@hugeicons/core-free-icons";
 
 import { FloatingChip, IllustrationShell } from "./illustration-frame";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const AtSymbolIcon = hugeicon(AtIcon, "AtSymbolIcon");
+const DevicePhoneMobileIcon = hugeicon(
+  SmartPhone01Icon,
+  "DevicePhoneMobileIcon"
+);
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 
 const TASKS: {
   label: string;

@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  ComputerDesktopIcon,
-  DevicePhoneMobileIcon,
-  PencilIcon,
-} from "@heroicons/react/24/outline";
+  ComputerIcon,
+  Edit02Icon,
+  SmartPhone01Icon,
+} from "@hugeicons/core-free-icons";
 
 import { cn } from "@/lib/utils";
 
@@ -15,6 +15,14 @@ import type {
   FormDisplaySettings,
 } from "../forms.service";
 import { FormRenderer, type FormRendererEditing } from "./form-renderer";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ComputerDesktopIcon = hugeicon(ComputerIcon, "ComputerDesktopIcon");
+const DevicePhoneMobileIcon = hugeicon(
+  SmartPhone01Icon,
+  "DevicePhoneMobileIcon"
+);
+const PencilIcon = hugeicon(Edit02Icon, "PencilIcon");
 
 /** Faint page content the widget sits on top of, so positioning reads clearly. */
 const MOCK_BARS = [

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowPathIcon } from "@heroicons/react/24/outline";
+import { RefreshIcon } from "@hugeicons/core-free-icons";
 import { useId, useState } from "react";
 
 import type { BuilderSchemaField } from "../../../utils/builder-schema";
@@ -8,6 +8,9 @@ import { asBoolean, pickText } from "../../../utils/coerce";
 import { AutoGrowTextarea } from "../auto-grow-textarea";
 import { PropertySelect } from "../property-select";
 import { Field, Toggle } from "./panel-ui";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 
 const label = (f: BuilderSchemaField) => `${f.label}${f.required ? " *" : ""}`;
 

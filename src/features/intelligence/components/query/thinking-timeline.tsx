@@ -1,18 +1,28 @@
 "use client";
 
 import {
-  CheckCircleIcon,
-  ChevronDownIcon,
-  ExclamationTriangleIcon,
-  SparklesIcon,
-  XCircleIcon,
-} from "@heroicons/react/24/outline";
+  Alert02Icon,
+  ArrowDown01Icon,
+  CancelCircleIcon,
+  CheckmarkCircle02Icon,
+  SparklesIcon as SparklesGlyph,
+} from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
 import { ThinkingOrb } from "./thinking-orb";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
+const XCircleIcon = hugeicon(CancelCircleIcon, "XCircleIcon");
 
 export type ThinkingTone = "default" | "success" | "warning" | "error";
 

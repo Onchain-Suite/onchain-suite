@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  ChevronRightIcon,
-  CodeBracketIcon,
-  EyeIcon,
-  InformationCircleIcon,
-  PencilSquareIcon,
-  Square3Stack3DIcon,
-} from "@heroicons/react/24/outline";
+  ArrowRight01Icon,
+  InformationCircleIcon as InformationCircleGlyph,
+  Layers01Icon,
+  PencilEdit02Icon,
+  SourceCodeIcon,
+  ViewIcon,
+} from "@hugeicons/core-free-icons";
 import {
   type ComponentType,
   type SVGProps,
@@ -20,6 +20,17 @@ import { PropertySelect, type PropertySelectOption } from "../property-select";
 import { Field, TextField } from "./panel-ui";
 import { PasteHtmlDialog } from "./paste-html-dialog";
 import { PickField } from "./pick-field";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ChevronRightIcon = hugeicon(ArrowRight01Icon, "ChevronRightIcon");
+const CodeBracketIcon = hugeicon(SourceCodeIcon, "CodeBracketIcon");
+const EyeIcon = hugeicon(ViewIcon, "EyeIcon");
+const InformationCircleIcon = hugeicon(
+  InformationCircleGlyph,
+  "InformationCircleIcon"
+);
+const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
+const Square3Stack3DIcon = hugeicon(Layers01Icon, "Square3Stack3DIcon");
 
 /** How the email is made. Kept on the step so the panel reopens on the same card. */
 export type EmailSource = "write" | "saved" | "html";

@@ -1,6 +1,6 @@
 "use client";
 
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import type { UseFormReturn } from "react-hook-form";
 
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,9 @@ import { cn } from "@/lib/utils";
 import type { InAppReadiness } from "../../utils/inapp-readiness";
 import type { CampaignFormData } from "../../validations";
 import { InAppReadinessNotice } from "./in-app-readiness-notice";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 export type PushPlacement =
   "modal" | "banner" | "slide-in" | "inline" | "mobile-push";

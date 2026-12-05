@@ -1,8 +1,11 @@
-import { ArrowRightIcon } from "@heroicons/react/20/solid";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
 import { WalkthroughButton } from "./walkthrough-button";
 import { nextEntry } from "@/onchain-suite-website/utils/playbook-toc";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 
 /**
  * The foot of every page, Atlas style: the next page in the map, by name and

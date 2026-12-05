@@ -1,17 +1,31 @@
 "use client";
 
 import {
-  ChatBubbleLeftRightIcon,
-  FingerPrintIcon,
-  KeyIcon,
-  NoSymbolIcon,
-  ShieldExclamationIcon,
-  WalletIcon,
-} from "@heroicons/react/24/outline";
+  FingerPrintIcon as FingerPrintGlyph,
+  Key01Icon,
+  Message01Icon,
+  SecurityWarningIcon,
+  UnavailableIcon,
+  Wallet01Icon,
+} from "@hugeicons/core-free-icons";
 
 import "./landing-v2.css";
 import { Reveal } from "./primitives";
 import { PageShell } from "./shared";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ChatBubbleLeftRightIcon = hugeicon(
+  Message01Icon,
+  "ChatBubbleLeftRightIcon"
+);
+const FingerPrintIcon = hugeicon(FingerPrintGlyph, "FingerPrintIcon");
+const KeyIcon = hugeicon(Key01Icon, "KeyIcon");
+const NoSymbolIcon = hugeicon(UnavailableIcon, "NoSymbolIcon");
+const ShieldExclamationIcon = hugeicon(
+  SecurityWarningIcon,
+  "ShieldExclamationIcon"
+);
+const WalletIcon = hugeicon(Wallet01Icon, "WalletIcon");
 
 const SUPPORT_EMAIL = "info@onchainsuite.com";
 

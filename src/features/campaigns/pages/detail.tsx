@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  ArrowLeftIcon,
-  DocumentDuplicateIcon,
-  PencilIcon,
-  PencilSquareIcon,
-} from "@heroicons/react/24/outline";
-import { ArrowTrendingUpIcon } from "@heroicons/react/24/solid";
+  ArrowLeft01Icon,
+  ChartIncreaseIcon,
+  Copy01Icon,
+  Edit02Icon,
+  PencilEdit02Icon,
+} from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -34,7 +34,14 @@ import {
   campaignUsesEmail,
   SENT_STATUSES,
 } from "../utils/rates";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const DocumentDuplicateIcon = hugeicon(Copy01Icon, "DocumentDuplicateIcon");
+const PencilIcon = hugeicon(Edit02Icon, "PencilIcon");
+const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
+const ArrowTrendingUpIcon = hugeicon(ChartIncreaseIcon, "ArrowTrendingUpIcon");
 
 const TYPE_LABEL: Record<string, string> = {
   "email-blast": "Email blast",

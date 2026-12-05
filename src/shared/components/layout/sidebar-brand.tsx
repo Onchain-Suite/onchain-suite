@@ -1,6 +1,6 @@
 "use client";
 
-import { Sidebar, SidebarSimple } from "@phosphor-icons/react/ssr";
+import { SidebarLeft01Icon, SidebarLeftIcon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import type * as React from "react";
 
@@ -12,6 +12,11 @@ import {
 } from "@/components/ui/tooltip";
 
 import { cn } from "@/lib/utils";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const SidebarSimple = hugeicon(SidebarLeft01Icon, "SidebarSimple");
+const Sidebar = hugeicon(SidebarLeftIcon, "Sidebar");
 
 /**
  * Brand row: mark + wordmark on the left, collapse toggle on the right. When

@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  ArrowDownTrayIcon,
-  ArrowPathIcon,
-  CheckIcon,
-  ClipboardDocumentIcon,
-  PhotoIcon,
-  PresentationChartLineIcon,
-} from "@heroicons/react/24/outline";
+  Copy01Icon,
+  Download04Icon,
+  Image01Icon,
+  PresentationLineChart01Icon,
+  RefreshIcon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useCallback, useRef, useState } from "react";
@@ -38,7 +38,18 @@ import {
   preferFormattedCell,
 } from "@/features/intelligence/utils";
 import { formatNumericCell } from "@/features/intelligence/utils/result-format";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { formatNumber } from "@/shared/utils/number-format";
+
+const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");
+const PhotoIcon = hugeicon(Image01Icon, "PhotoIcon");
+const PresentationChartLineIcon = hugeicon(
+  PresentationLineChart01Icon,
+  "PresentationChartLineIcon"
+);
 
 /** Palette for pie slices / multi-series marks (theme-aware CSS vars). */
 const CHART_COLORS = [

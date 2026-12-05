@@ -1,6 +1,9 @@
 "use client";
+import { ChartLineData01Icon } from "@hugeicons/core-free-icons";
 
-import { ChartBarIcon } from "@heroicons/react/24/outline";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ChartBarIcon = hugeicon(ChartLineData01Icon, "ChartBarIcon");
 
 type FlowOverall = {
   enrolled: number;

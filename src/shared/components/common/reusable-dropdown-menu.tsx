@@ -1,4 +1,4 @@
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { v4 as uuidv4 } from "uuid";
 
 import { Button } from "@/ui/button";
@@ -8,6 +8,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/ui/dropdown-menu";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
 
 interface MenuItem {
   icon: React.ComponentType<{ className?: string }>;

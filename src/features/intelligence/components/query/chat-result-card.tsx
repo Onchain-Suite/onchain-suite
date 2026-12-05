@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartPieIcon, TableCellsIcon } from "@heroicons/react/24/outline";
+import { PieChartIcon, Table01Icon } from "@hugeicons/core-free-icons";
 import { type ReactNode, useMemo, useState } from "react";
 import { Cell, Pie, PieChart } from "recharts";
 
@@ -9,7 +9,11 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/ui/chart";
 import { cn } from "@/lib/utils";
 
 import { formatCompactNumber } from "@/features/intelligence/utils/result-format";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { formatPercent, MISSING } from "@/shared/utils/number-format";
+
+const ChartPieIcon = hugeicon(PieChartIcon, "ChartPieIcon");
+const TableCellsIcon = hugeicon(Table01Icon, "TableCellsIcon");
 
 /** One label/value pair for the chart tab (derived from the result rows). */
 export type ChartSeriesPoint = { label: string; value: number };

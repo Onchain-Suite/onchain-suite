@@ -1,6 +1,6 @@
 "use client";
 
-import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
+import { SentIcon } from "@hugeicons/core-free-icons";
 import { useMutation } from "@tanstack/react-query";
 import type { UseFormReturn } from "react-hook-form";
 
@@ -12,6 +12,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { DeliveryChoice } from "../../dm-send/delivery-choice";
 import { checkTelegramChannel } from "../../telegram/telegram-content";
 import type { CampaignFormData } from "../../validations";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 
 /**
  * Telegram content step. One plain-text message, sent either as a DM to each

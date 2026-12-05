@@ -1,9 +1,9 @@
 "use client";
 
 import {
-  ExclamationTriangleIcon,
-  UserGroupIcon,
-} from "@heroicons/react/24/outline";
+  Alert02Icon,
+  UserGroupIcon as UserGroupGlyph,
+} from "@hugeicons/core-free-icons";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
@@ -15,7 +15,14 @@ import {
   extractSegmentsPage,
   type SavedSegment,
 } from "../../utils/segment-builder";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { formatCount } from "@/shared/utils/number-format";
+
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
+const UserGroupIcon = hugeicon(UserGroupGlyph, "UserGroupIcon");
 
 const PAGE_SIZE = 50;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon } from "@heroicons/react/20/solid";
+import { Tick02Icon } from "@hugeicons/core-free-icons";
 import {
   type ComponentType,
   createContext,
@@ -10,6 +10,9 @@ import {
 } from "react";
 
 import { STEP_LABEL, type StepId } from "../../../constants/guided";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 
 /** Where the flow is up to, so every scene can show the same setup progress at its top. */
 const StepperContext = createContext<{

@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  ArrowLeftIcon,
-  PlusIcon,
-  UsersIcon,
-} from "@heroicons/react/24/outline";
+  ArrowLeft01Icon,
+  PlusSignIcon,
+  UserMultipleIcon,
+} from "@hugeicons/core-free-icons";
 import {
   keepPreviousData,
   useMutation,
@@ -35,6 +35,11 @@ import {
   MemberTable,
   toDetailMemberFromSegment,
 } from "./member-table";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
+const UsersIcon = hugeicon(UserMultipleIcon, "UsersIcon");
 
 const MEMBERS_PER_PAGE = 25;
 

@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRightIcon } from "@heroicons/react/24/outline";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { useScroll, useTransform } from "motion/react";
 import { useRouter } from "next/navigation";
 import React from "react";
@@ -7,7 +7,10 @@ import React from "react";
 import { Button } from "@/ui/button";
 import { GoogleGeminiEffect } from "@/ui/google-gemini-effect";
 
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { AUTH_ROUTES } from "@/shared/config/app-routes";
+
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 
 export function CTASection() {
   const ref = React.useRef(null);

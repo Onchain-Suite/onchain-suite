@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, PlusIcon } from "@heroicons/react/24/outline";
+import { ArrowLeft01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 
 import { CopyButton } from "@/components/common/copy-button";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +11,10 @@ import { FRESHNESS, LANE_LABEL, SOURCE_KINDS } from "../../data/sources";
 import type { DataSource, SourceStatus } from "../../types/sources";
 import { setupDocUrl } from "../../utils/sources";
 import { SourceMark } from "./source-visuals";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
 export function SourceDetail({
   source,

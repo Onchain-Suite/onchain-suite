@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDownIcon } from "@heroicons/react/20/solid";
+import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { useMemo, useRef } from "react";
 
 import {
@@ -8,6 +8,9 @@ import {
   useActiveHeading,
 } from "../../hooks/use-active-heading";
 import type { OutlineItem } from "../../utils/outline";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
 
 /**
  * Below the wide-screen breakpoint the side columns go away and the outline

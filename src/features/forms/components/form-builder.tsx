@@ -1,23 +1,23 @@
 "use client";
 
 import {
-  ArrowDownTrayIcon,
-  ArrowLeftIcon,
-  ArrowUpTrayIcon,
-  AtSymbolIcon,
-  Bars3BottomLeftIcon,
-  CheckIcon,
-  EnvelopeIcon,
-  InformationCircleIcon,
-  PauseIcon,
-  PencilIcon,
-  PlayIcon,
-  QrCodeIcon,
-  ShieldCheckIcon,
-  SignalIcon,
-  WalletIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  ArrowLeft01Icon,
+  AtIcon,
+  Cancel01Icon,
+  Download04Icon,
+  Edit02Icon,
+  InformationCircleIcon as InformationCircleGlyph,
+  Mail01Icon,
+  Menu01Icon,
+  PauseIcon as PauseGlyph,
+  PlayIcon as PlayGlyph,
+  QrCodeIcon as QrCodeGlyph,
+  ShieldCheckIcon as ShieldCheckGlyph,
+  SignalIcon as SignalGlyph,
+  Tick02Icon,
+  Upload04Icon,
+  Wallet01Icon,
+} from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -81,7 +81,28 @@ import { FormStepTabs } from "./form-step-tabs";
 import { SubmissionsTab } from "./submissions-tab";
 import { audienceService } from "@/features/audience/audience.service";
 import { automationService } from "@/features/automation/automation.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { SendConfirmDialog } from "@/shared/components/common/send-confirm-dialog";
+
+const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const ArrowUpTrayIcon = hugeicon(Upload04Icon, "ArrowUpTrayIcon");
+const AtSymbolIcon = hugeicon(AtIcon, "AtSymbolIcon");
+const Bars3BottomLeftIcon = hugeicon(Menu01Icon, "Bars3BottomLeftIcon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const InformationCircleIcon = hugeicon(
+  InformationCircleGlyph,
+  "InformationCircleIcon"
+);
+const PauseIcon = hugeicon(PauseGlyph, "PauseIcon");
+const PencilIcon = hugeicon(Edit02Icon, "PencilIcon");
+const PlayIcon = hugeicon(PlayGlyph, "PlayIcon");
+const QrCodeIcon = hugeicon(QrCodeGlyph, "QrCodeIcon");
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
+const SignalIcon = hugeicon(SignalGlyph, "SignalIcon");
+const WalletIcon = hugeicon(Wallet01Icon, "WalletIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 type Tab = "build" | "submissions" | "share";
 type BuildTab = "fields" | "display" | "settings";

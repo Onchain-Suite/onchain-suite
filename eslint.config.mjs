@@ -297,6 +297,20 @@ const eslintConfig = [
 
       // General JavaScript/TypeScript rules
       "no-console": ["warn", { allow: ["warn", "error"] }],
+      // Hugeicons is the icon set (CLAUDE.md Section 5): render through the
+      // Icon wrapper or hugeicon() from @/shared/components/common/hugeicon.
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@heroicons/*", "@phosphor-icons/*", "lucide-react"],
+              message:
+                "Use Hugeicons (@hugeicons/core-free-icons) via the Icon wrapper or hugeicon() - CLAUDE.md Section 5.",
+            },
+          ],
+        },
+      ],
       "no-debugger": "error",
       "no-alert": "warn",
       "no-duplicate-imports": "off",

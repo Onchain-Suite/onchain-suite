@@ -1,11 +1,21 @@
 "use client";
 
-import { CheckIcon, PlusIcon, TagIcon } from "@heroicons/react/24/outline";
+import {
+  PlusSignIcon,
+  Tag01Icon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { useMemo, useState } from "react";
 
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
+const TagIcon = hugeicon(Tag01Icon, "TagIcon");
 
 interface ApplyTagsPopoverProps {
   /** Tag names already known to the org (for quick selection). */

@@ -1,12 +1,15 @@
 "use client";
 
-import { BeakerIcon } from "@heroicons/react/24/outline";
+import { BeakerIcon as BeakerGlyph } from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 
 import { cn } from "@/lib/utils";
 
 import { campaignsService } from "../../campaigns.service";
 import { fmtPts, liftTone } from "../../utils/holdout";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const BeakerIcon = hugeicon(BeakerGlyph, "BeakerIcon");
 
 const fmtRate = (fraction: number) => `${(fraction * 100).toFixed(1)}%`;
 

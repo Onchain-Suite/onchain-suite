@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  EnvelopeIcon,
-  ExclamationCircleIcon,
-  HomeIcon,
-  KeyIcon,
-  LockClosedIcon,
-  ShieldCheckIcon,
-} from "@heroicons/react/24/outline";
+  AlertCircleIcon,
+  Home01Icon,
+  Key01Icon,
+  LockPasswordIcon,
+  Mail01Icon,
+  ShieldCheckIcon as ShieldCheckGlyph,
+} from "@hugeicons/core-free-icons";
 import { motion, useAnimation } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -15,7 +15,18 @@ import { useEffect, useState } from "react";
 import { FloatingParticle, FloatingSymbol } from "@/components/common";
 import { Button } from "@/ui/button";
 
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { AUTH_ROUTES } from "@/shared/config/app-routes";
+
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const ExclamationCircleIcon = hugeicon(
+  AlertCircleIcon,
+  "ExclamationCircleIcon"
+);
+const HomeIcon = hugeicon(Home01Icon, "HomeIcon");
+const KeyIcon = hugeicon(Key01Icon, "KeyIcon");
+const LockClosedIcon = hugeicon(LockPasswordIcon, "LockClosedIcon");
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
 
 export default function ForbiddenPage() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });

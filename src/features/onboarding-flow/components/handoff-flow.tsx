@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightIcon } from "@heroicons/react/20/solid";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 
@@ -18,7 +18,10 @@ import { DEFAULT_CHAIN } from "../data/chains";
 import { useStartIndexing } from "../hooks/use-start-indexing";
 import { INDEXING_START_WAIT_MS, settleWithin } from "../utils/indexing-start";
 import { GuidedShell, StepContract, StepDns } from "./guided";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 
 /**
  * The invited-developer handoff flow (`/onboarding?mode=handoff`).

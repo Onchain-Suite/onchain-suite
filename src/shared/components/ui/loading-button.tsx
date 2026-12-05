@@ -1,10 +1,14 @@
 "use client";
 
-import { ArrowRightIcon } from "@heroicons/react/24/outline";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import type React from "react";
 
 import { Button, type ButtonProps } from "@/ui/button";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 
 interface LoadingButtonProps extends ButtonProps {
   isLoading: boolean;

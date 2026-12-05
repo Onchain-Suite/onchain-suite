@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  CheckCircleIcon,
-  ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+import { Alert02Icon, CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -29,6 +26,13 @@ import {
 import type { ConnectorDef } from "../../types/connectors";
 import { connectionLabel, connectionState } from "../../utils/connections";
 import { ConnectionForm } from "./connection-form";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
 
 const when = (iso: string | null) => {
   if (!iso) return null;

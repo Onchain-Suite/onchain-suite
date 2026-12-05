@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightIcon } from "@heroicons/react/24/outline";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
@@ -17,7 +17,10 @@ import {
 } from "../hooks/use-tour";
 import { useWorkspaceMode } from "../hooks/use-workspace-mode";
 import { CerebraMark } from "@/features/onboarding-flow/components/guided/cerebra-mark";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
+
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 
 /**
  * The product tour callout (v2.7 onboarding migration, step 6; anchored upgrade).

@@ -1,25 +1,25 @@
 "use client";
 
 import {
-  ArrowLeftIcon,
-  ArrowPathIcon,
-  BoltIcon,
-  CheckCircleIcon,
-  CheckIcon,
-  ChevronUpIcon,
-  ClipboardDocumentIcon,
-  CodeBracketIcon,
-  EnvelopeOpenIcon,
-  LinkIcon,
-  MegaphoneIcon,
-  MicrophoneIcon,
-  PaperClipIcon,
-  PlayIcon,
-  SparklesIcon,
-  Square3Stack3DIcon,
-  StopIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  ArrowLeft01Icon,
+  ArrowUp01Icon,
+  Attachment01Icon,
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  Copy01Icon,
+  FlashIcon,
+  Layers01Icon,
+  Link01Icon,
+  MailOpen01Icon,
+  Megaphone01Icon,
+  Mic01Icon,
+  PlayIcon as PlayGlyph,
+  RefreshIcon,
+  SourceCodeIcon,
+  SparklesIcon as SparklesGlyph,
+  StopIcon as StopGlyph,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -66,8 +66,28 @@ import {
 } from "@/features/intelligence/utils";
 import { toExecutableSql } from "@/features/intelligence/utils/executable-sql";
 import { toQueryHistoryItems } from "@/features/intelligence/utils/query-history";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { MarkdownLite } from "@/shared/components/common/markdown-lite";
 import { useVoiceInput } from "@/shared/hooks/use-voice-input";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ChevronUpIcon = hugeicon(ArrowUp01Icon, "ChevronUpIcon");
+const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");
+const CodeBracketIcon = hugeicon(SourceCodeIcon, "CodeBracketIcon");
+const EnvelopeOpenIcon = hugeicon(MailOpen01Icon, "EnvelopeOpenIcon");
+const LinkIcon = hugeicon(Link01Icon, "LinkIcon");
+const MegaphoneIcon = hugeicon(Megaphone01Icon, "MegaphoneIcon");
+const MicrophoneIcon = hugeicon(Mic01Icon, "MicrophoneIcon");
+const PaperClipIcon = hugeicon(Attachment01Icon, "PaperClipIcon");
+const PlayIcon = hugeicon(PlayGlyph, "PlayIcon");
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
+const Square3Stack3DIcon = hugeicon(Layers01Icon, "Square3Stack3DIcon");
+const StopIcon = hugeicon(StopGlyph, "StopIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 const DEFAULT_SQL_QUERY = "";
 

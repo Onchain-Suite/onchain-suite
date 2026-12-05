@@ -1,6 +1,6 @@
 "use client";
 
-import { WalletIcon } from "@heroicons/react/24/outline";
+import { Wallet01Icon } from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -10,6 +10,7 @@ import { getSelectedOrganizationId } from "@/lib/utils";
 
 import { billingService } from "@/features/billing/billing.service";
 import { openCheckoutInNewTab } from "@/features/billing/checkout";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -22,6 +23,8 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+
+const WalletIcon = hugeicon(Wallet01Icon, "WalletIcon");
 
 const formatUsd = (value: number) =>
   value.toLocaleString("en-US", {

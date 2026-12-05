@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -10,7 +10,10 @@ import FloatingBulk from "../components/floating-bulk";
 import { folders } from "../data";
 import { connectInboxSocket, inboxService } from "../inbox.service";
 import { type InboxThreadListItem } from "../types";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { PageHeader } from "@/shared/components/page/page-header";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 
 export function InboxPages() {
   const [selectedFolder, setSelectedFolder] = useState("All");

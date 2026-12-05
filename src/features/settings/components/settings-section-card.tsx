@@ -1,11 +1,12 @@
 "use client";
 
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import { type ReactNode, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import {
   Card,
   CardContent,
@@ -18,6 +19,8 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/shared/components/ui/collapsible";
+
+const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
 
 interface SettingsSectionCardProps {
   title: string;

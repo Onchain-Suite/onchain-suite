@@ -1,16 +1,22 @@
 "use client";
 
 import {
-  PencilSquareIcon,
-  PlusIcon,
-  Squares2X2Icon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
+  Delete02Icon,
+  GridViewIcon,
+  PencilEdit02Icon,
+  PlusSignIcon,
+} from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
 import type { Dashboard } from "../contracts/dashboards";
 import type { AnalyticsPeriod } from "../contracts/org-analytics";
 import { defaultFor } from "../utils/gallery";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
+const Squares2X2Icon = hugeicon(GridViewIcon, "Squares2X2Icon");
+const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
 
 const PERIODS: Array<{ id: AnalyticsPeriod; label: string }> = [
   { id: "7d", label: "Last 7 days" },

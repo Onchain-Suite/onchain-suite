@@ -1,9 +1,9 @@
 "use client";
 import {
-  EyeIcon,
-  EyeSlashIcon,
-  LockClosedIcon,
-} from "@heroicons/react/24/outline";
+  LockPasswordIcon,
+  ViewIcon,
+  ViewOffIcon,
+} from "@hugeicons/core-free-icons";
 import { useState } from "react";
 import type { Control, FieldPath, FieldValues } from "react-hook-form";
 
@@ -15,6 +15,12 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const EyeIcon = hugeicon(ViewIcon, "EyeIcon");
+const EyeSlashIcon = hugeicon(ViewOffIcon, "EyeSlashIcon");
+const LockClosedIcon = hugeicon(LockPasswordIcon, "LockClosedIcon");
 
 interface PasswordFieldProps<T extends FieldValues> {
   control: Control<T>;

@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  CheckIcon,
-} from "@heroicons/react/24/outline";
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { useRouter } from "next/navigation";
 import posthog from "posthog-js";
 import { useState } from "react";
@@ -35,6 +35,11 @@ import {
 import { useCreateForm } from "../../hooks/use-forms";
 import { FormSummary } from "./form-summary";
 import { StyleThumb, TemplateThumb } from "./style-thumb";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 
 type Step = "style" | "template" | "content";
 

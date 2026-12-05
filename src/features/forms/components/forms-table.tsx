@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  ArrowTopRightOnSquareIcon,
-  BoltIcon,
-  ChevronRightIcon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
+  ArrowRight01Icon,
+  ArrowUpRight03Icon,
+  Delete02Icon,
+  FlashIcon,
+} from "@hugeicons/core-free-icons";
 import { memo, useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/ui/button";
@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 
 import { type CaptureForm, readFormMeta } from "../forms.service";
 import { useDeleteForm } from "../hooks/use-forms";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,6 +25,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/shared/components/ui/alert-dialog";
+
+const ArrowTopRightOnSquareIcon = hugeicon(
+  ArrowUpRight03Icon,
+  "ArrowTopRightOnSquareIcon"
+);
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const ChevronRightIcon = hugeicon(ArrowRight01Icon, "ChevronRightIcon");
+const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
 
 const PER_PAGE = 10;
 

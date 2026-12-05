@@ -1,6 +1,6 @@
 "use client";
 
-import { PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { Cancel01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 
 import { isJsonObject } from "@/lib/utils";
 
@@ -11,6 +11,10 @@ import {
   winnerMetricOptions,
   winnerMetricPatch,
 } from "@/features/automation/utils/split-report";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 export interface SplitVariant {
   label: string;

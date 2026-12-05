@@ -1,6 +1,9 @@
 "use client";
 
-import { BellIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
+import {
+  ArrowDown01Icon,
+  Notification03Icon,
+} from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { useMemo, useState } from "react";
@@ -19,6 +22,10 @@ import {
   resolveNotificationMeta,
 } from "@/features/notifications/notification-meta";
 import { notificationsService } from "@/features/notifications/notifications.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const BellIcon = hugeicon(Notification03Icon, "BellIcon");
+const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
 
 /** Flattened, render-ready view of a backend notification row. */
 interface NotificationView {

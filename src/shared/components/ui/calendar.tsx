@@ -1,9 +1,9 @@
 "use client";
 import {
-  ChevronDownIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-} from "@heroicons/react/24/outline";
+  ArrowDown01Icon,
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+} from "@hugeicons/core-free-icons";
 import * as React from "react";
 import {
   type DayButton,
@@ -14,6 +14,12 @@ import {
 import { Button, buttonVariants } from "@/components/ui/button";
 
 import { cn } from "@/lib/utils";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
+const ChevronLeftIcon = hugeicon(ArrowLeft01Icon, "ChevronLeftIcon");
+const ChevronRightIcon = hugeicon(ArrowRight01Icon, "ChevronRightIcon");
 
 function Calendar({
   className,

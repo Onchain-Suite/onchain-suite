@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  ArrowTopRightOnSquareIcon,
-  CheckCircleIcon,
-  DevicePhoneMobileIcon,
-  ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+  Alert02Icon,
+  ArrowUpRight03Icon,
+  CheckmarkCircle02Icon,
+  SmartPhone01Icon,
+} from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -23,6 +23,7 @@ import {
 } from "../../push-credentials.service";
 import { useAccountOrg } from "../account/use-account-org";
 import { SettingsCard, StatusPill } from "../settings-card";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -37,6 +38,20 @@ import { Label } from "@/shared/components/ui/label";
 import { Switch } from "@/shared/components/ui/switch";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { useMyOrgRole } from "@/shared/hooks/client/use-my-org-role";
+
+const ArrowTopRightOnSquareIcon = hugeicon(
+  ArrowUpRight03Icon,
+  "ArrowTopRightOnSquareIcon"
+);
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const DevicePhoneMobileIcon = hugeicon(
+  SmartPhone01Icon,
+  "DevicePhoneMobileIcon"
+);
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
 
 const APPLE_KEYS_URL =
   "https://developer.apple.com/account/resources/authkeys/list";

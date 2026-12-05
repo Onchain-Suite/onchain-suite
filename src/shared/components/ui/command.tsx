@@ -1,6 +1,6 @@
 "use client";
 
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
+import { Search01Icon } from "@hugeicons/core-free-icons";
 import { Command as CommandPrimitive } from "cmdk";
 import type * as React from "react";
 
@@ -13,6 +13,10 @@ import {
 } from "@/components/ui/dialog";
 
 import { cn } from "@/lib/utils";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const MagnifyingGlassIcon = hugeicon(Search01Icon, "MagnifyingGlassIcon");
 
 function Command({
   className,

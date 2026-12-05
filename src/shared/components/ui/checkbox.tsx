@@ -1,10 +1,14 @@
 "use client";
 
-import { CheckIcon } from "@heroicons/react/24/outline";
+import { Tick02Icon } from "@hugeicons/core-free-icons";
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 
 function Checkbox({
   className,

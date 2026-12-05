@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  ArrowPathIcon,
-  ArrowTopRightOnSquareIcon,
-  BuildingOffice2Icon,
-  CheckCircleIcon,
-  EnvelopeIcon,
-  ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+  Alert02Icon,
+  ArrowUpRight03Icon,
+  Building03Icon,
+  CheckmarkCircle02Icon,
+  Mail01Icon,
+  RefreshIcon,
+} from "@hugeicons/core-free-icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import {
@@ -40,7 +40,21 @@ import { EmailKindsPanel } from "./email-kinds-panel";
 import { NoValue } from "@/features/automation/components/no-value";
 import { domainSummaryExclusions } from "@/features/automation/utils/email-kinds";
 import { useOrgSwitcherContextOptional } from "@/features/common/layout/components/org-switcher-context";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const ArrowTopRightOnSquareIcon = hugeicon(
+  ArrowUpRight03Icon,
+  "ArrowTopRightOnSquareIcon"
+);
+const BuildingOffice2Icon = hugeicon(Building03Icon, "BuildingOffice2Icon");
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
 
 const formatCount = (value: number) => value.toLocaleString();
 const formatPercent = (value: number | null): ReactNode =>

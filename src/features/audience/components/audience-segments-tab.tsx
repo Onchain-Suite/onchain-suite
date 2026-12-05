@@ -1,7 +1,10 @@
 "use client";
 
-import { ChevronRightIcon, PlusIcon } from "@heroicons/react/24/outline";
-import { FilterIcon, PlusSignIcon } from "@hugeicons/core-free-icons";
+import {
+  ArrowRight01Icon,
+  FilterIcon,
+  PlusSignIcon,
+} from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,8 +19,11 @@ import {
   intelligenceService,
 } from "@/features/intelligence/intelligence.service";
 import { EmptyState } from "@/shared/components/common/empty-state";
-import { Icon } from "@/shared/components/common/hugeicon";
+import { hugeicon, Icon } from "@/shared/components/common/hugeicon";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+
+const ChevronRightIcon = hugeicon(ArrowRight01Icon, "ChevronRightIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
 /** Shared query key so the tab count (fetched in the parent) and this body
  *  read the same cached list. */

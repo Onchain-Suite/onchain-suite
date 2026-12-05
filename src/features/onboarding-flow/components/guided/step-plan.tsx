@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightIcon } from "@heroicons/react/20/solid";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -18,6 +18,9 @@ import {
   openCheckoutInNewTab,
   startPlanCheckout,
 } from "@/features/billing/checkout";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 
 const usd = (n: number): string => `$${Math.round(n).toLocaleString("en-US")}`;
 const clamp = (n: number, lo: number, hi: number): number =>

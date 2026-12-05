@@ -73,6 +73,11 @@ const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 const Squares2X2Icon = hugeicon(GridViewIcon, "Squares2X2Icon");
 const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
 
+interface TemplateRenamePayload {
+  id: string;
+  name: string;
+}
+
 interface TemplateSelectorProps {
   form: UseFormReturn<CampaignFormData>;
   /** Campaign delivery channel - push campaigns default to push templates. */
@@ -414,7 +419,7 @@ export function TemplateSelector({
   };
 
   const renameMutation = useMutation({
-    mutationFn: async (payload: { id: string; name: string }) => {
+    mutationFn: async (payload: TemplateRenamePayload) => {
       return templatesService.update(
         payload.id,
         { name: payload.name },

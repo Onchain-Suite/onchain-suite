@@ -46,13 +46,16 @@ export async function safeExecute<T>(
   }
 }
 
+/** What a paginated action resolves with: one page plus the counts to derive its meta. */
+export interface PaginatedActionResult<T> {
+  data: T[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
 export async function safePaginatedExecute<T>(
-  action: () => Promise<{
-    data: T[];
-    total: number;
-    page: number;
-    limit: number;
-  }>,
+  action: () => Promise<PaginatedActionResult<T>>,
   successMessage?: string
 ): Promise<SafePaginatedResponse<T>> {
   try {

@@ -17,12 +17,14 @@ export type Role = "builder" | "operator";
 /** Icon key for a role card; mapped to a heroicon by the step component. */
 export type RoleIcon = "builder" | "operator";
 
-export const ROLES: Array<{
+export interface RoleOption {
   id: Role;
   label: string;
   desc: string;
   icon: RoleIcon;
-}> = [
+}
+
+export const ROLES: RoleOption[] = [
   {
     id: "builder",
     label: "I am",
@@ -104,11 +106,13 @@ export interface ManualContractDraft {
  */
 export type { StartPath } from "@/onboarding";
 
-export const START_PATHS: Array<{
+export interface StartPathOption {
   id: StartPath;
   label: string;
   desc: string;
-}> = [
+}
+
+export const START_PATHS: StartPathOption[] = [
   {
     id: "people",
     label: "A list of people",

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 
 import { EditorIcon } from "../editor-icon";
 import { audienceService } from "@/audience";
+import type { SectionRule } from "@/email-editor/utils/doc-text";
 
 /** Tag names from GET /audience/tags; the backend tests sections against contact tag names. */
 function useTagNames(orgId?: string) {
@@ -23,7 +24,7 @@ export interface SectionPanelProps {
   tag: string;
   mode: "only" | "except";
   orgId?: string;
-  onChange: (attrs: { tag?: string; mode?: "only" | "except" }) => void;
+  onChange: (attrs: Partial<SectionRule>) => void;
   onUnwrap: () => void;
 }
 

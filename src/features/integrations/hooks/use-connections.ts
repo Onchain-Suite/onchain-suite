@@ -56,6 +56,11 @@ export function useConnection(connector: string | null) {
   return { ...all, connection };
 }
 
+interface SaveConnectionVars {
+  connector: string;
+  credentials: ConnectionCredentials;
+}
+
 export function useConnectionMutations() {
   const { organizationId } = useAccountOrg();
   const qc = useQueryClient();
@@ -64,10 +69,7 @@ export function useConnectionMutations() {
   const refresh = () => qc.invalidateQueries({ queryKey: CONNECTIONS_PREFIX });
 
   const save = useMutation({
-    mutationFn: (v: {
-      connector: string;
-      credentials: ConnectionCredentials;
-    }) =>
+    mutationFn: (v: SaveConnectionVars) =>
       connectionsService.save(
         v.connector,
         v.credentials,

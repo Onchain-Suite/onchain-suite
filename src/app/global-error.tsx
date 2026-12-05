@@ -8,12 +8,12 @@ const isPostHogConfigured =
   Boolean(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN) &&
   Boolean(process.env.NEXT_PUBLIC_POSTHOG_HOST);
 
-export default function GlobalError({
-  error,
-}: Readonly<{
+interface GlobalErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
-}>) {
+}
+
+export default function GlobalError({ error }: Readonly<GlobalErrorProps>) {
   useEffect(() => {
     if (isPostHogConfigured) {
       posthog.captureException(error);

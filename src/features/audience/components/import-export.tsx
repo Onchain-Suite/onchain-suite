@@ -40,6 +40,7 @@ import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 import { cn } from "@/lib/utils";
 
+import type { EstimateImportInput } from "../contracts";
 import { isChainRequired } from "../imports/chain-requirement";
 import { uploadImportFile } from "../imports/upload-import-file";
 import {
@@ -209,6 +210,10 @@ const readFileSnippetText = async (file: File, bytes: number) => {
     reader.readAsText(blob);
   });
 };
+
+type EstimateImportVars = Required<
+  Pick<EstimateImportInput, "file" | "format">
+>;
 
 interface PreviewTable {
   headers: string[];
@@ -1236,7 +1241,7 @@ export default function ImportExportPage() {
   };
 
   const estimateMutation = useMutation({
-    mutationFn: (input: { file: File; format: AudienceImportExportFormat }) =>
+    mutationFn: (input: EstimateImportVars) =>
       audienceService.estimateImport({
         file: input.file,
         format: input.format,

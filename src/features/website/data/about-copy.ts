@@ -10,17 +10,24 @@ export const ABOUT_HERO = {
 } as const;
 
 /** The contrast from /hypothesis: what the dashboard sees against what the user did. */
-export const ABOUT_DASHBOARD: ReadonlyArray<{ k: string; v: string }> = [
+export interface DashboardStat {
+  k: string;
+  v: string;
+}
+
+export const ABOUT_DASHBOARD: ReadonlyArray<DashboardStat> = [
   { k: "Email open rate", v: "42%" },
   { k: "Impressions", v: "18,000" },
   { k: "Signups this week", v: "320" },
 ];
 
-export const ABOUT_USER: ReadonlyArray<{
+export interface UserAction {
   t: string;
   where: string;
   tone?: "bad";
-}> = [
+}
+
+export const ABOUT_USER: ReadonlyArray<UserAction> = [
   { t: "Completed setup", where: "Your app" },
   { t: "Deposited 12,400 USDC", where: "The chain" },
   { t: "Opened your last three emails", where: "Your email tool" },
@@ -30,11 +37,13 @@ export const ABOUT_USER: ReadonlyArray<{
 export const JOURNEY_HEADING =
   "From one question to the platform blockchain companies run retention on.";
 
-export const JOURNEY: ReadonlyArray<{
+export interface JourneyStep {
   year: string;
   title: string;
   body: string;
-}> = [
+}
+
+export const JOURNEY: ReadonlyArray<JourneyStep> = [
   {
     year: "2022",
     title: "The problem, up close",
@@ -78,7 +87,12 @@ export const ABOUT_MISSION = {
 export const PLATFORM_HEADING =
   "See everyone. Understand everything. Reach the right customer at the right moment. Everywhere.";
 
-export const PLATFORM: ReadonlyArray<{ title: string; body: string }> = [
+export interface PlatformPoint {
+  title: string;
+  body: string;
+}
+
+export const PLATFORM: ReadonlyArray<PlatformPoint> = [
   {
     title: "One customer, one record.",
     body: "Wallets, emails and product accounts in a single, always-current view.",

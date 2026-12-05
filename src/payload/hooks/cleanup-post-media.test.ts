@@ -61,13 +61,16 @@ function mockPayload({
   return { deleted, payload };
 }
 
+interface CleanupHookArgs {
+  doc: unknown;
+  req: { payload: unknown };
+}
+
 const run = (doc: unknown, payload: unknown, req: object = {}) =>
-  (
-    cleanupPostMedia as unknown as (args: {
-      doc: unknown;
-      req: { payload: unknown };
-    }) => Promise<unknown>
-  )({ doc, req: { payload, ...req } });
+  (cleanupPostMedia as unknown as (args: CleanupHookArgs) => Promise<unknown>)({
+    doc,
+    req: { payload, ...req },
+  });
 
 describe("cleanupPostMedia", () => {
   it("deletes media no surviving post references", async () => {

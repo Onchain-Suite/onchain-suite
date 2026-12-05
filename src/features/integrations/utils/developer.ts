@@ -112,10 +112,14 @@ export function searchEndpoints(q: string): ApiEndpoint[] {
   );
 }
 
+/** One group heading with its endpoints. */
+export interface ApiEndpointGroup {
+  group: string;
+  items: ApiEndpoint[];
+}
+
 /** Endpoints under their group heading, in catalog order. */
-export function groupEndpoints(
-  endpoints: ApiEndpoint[]
-): { group: string; items: ApiEndpoint[] }[] {
+export function groupEndpoints(endpoints: ApiEndpoint[]): ApiEndpointGroup[] {
   const groups = new Map<string, ApiEndpoint[]>();
   for (const e of endpoints) {
     groups.set(e.group, [...(groups.get(e.group) ?? []), e]);

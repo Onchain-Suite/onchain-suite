@@ -7,9 +7,11 @@ import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { ConnectionsError } from "../connections.service";
 import { connectorRunsService } from "../connector-runs.service";
-import type { ConnectorRunStatus } from "../contracts";
+import type {
+  ConnectorRunStartOptions,
+  ConnectorRunStatus,
+} from "../contracts";
 import { isRunLive } from "../utils/runs";
-import type { ImportConsentDeclaration } from "@/audience";
 
 /** While a run is live. One cheap read; the server does not throttle it. */
 const POLL_MS = 3_000;
@@ -70,9 +72,7 @@ export function useConnectorRun(connector: string) {
   );
 
   const start = useMutation({
-    mutationFn: (
-      opts: { restart?: boolean; consent?: ImportConsentDeclaration } = {}
-    ) =>
+    mutationFn: (opts: ConnectorRunStartOptions = {}) =>
       connectorRunsService.start(connector, opts, organizationId ?? undefined),
     onMutate: settle,
     onSuccess: write,

@@ -26,6 +26,12 @@ export interface PaletteRow {
   serverMatched?: boolean;
 }
 
+/** A row with its match score, for ranking within a group. */
+interface ScoredRow {
+  row: PaletteRow;
+  s: number;
+}
+
 /** Best rows shown per group. */
 export const PER_GROUP = 5;
 
@@ -98,7 +104,7 @@ export function buildRows(
     ];
   }
 
-  const hits: { row: PaletteRow; s: number }[] = [];
+  const hits: ScoredRow[] = [];
   for (const row of sources.records) {
     const s = bestOf(query, [row.title, row.sub]);
     if (s > 0) hits.push({ row, s });
@@ -113,7 +119,7 @@ export function buildRows(
     if (s > 0) hits.push({ row: destinationRow(d), s });
   }
 
-  const byGroup = new Map<PaletteGroup, { row: PaletteRow; s: number }[]>();
+  const byGroup = new Map<PaletteGroup, ScoredRow[]>();
   for (const hit of hits) {
     const list = byGroup.get(hit.row.group) ?? [];
     // One row per key: a record found by two sources shows once.
@@ -158,10 +164,15 @@ export function itemsOf(res: unknown): unknown[] {
   return [];
 }
 
+/** A list item reduced to what the palette shows. */
+export interface NamedItem {
+  id: string;
+  name: string;
+  status?: string;
+}
+
 /** `{ id, name, status }` from any list item that has an id and a name. */
-export function namedItems(
-  res: unknown
-): { id: string; name: string; status?: string }[] {
+export function namedItems(res: unknown): NamedItem[] {
   return itemsOf(res).flatMap((item) => {
     if (!isObject(item)) return [];
     const id = str(item.id);

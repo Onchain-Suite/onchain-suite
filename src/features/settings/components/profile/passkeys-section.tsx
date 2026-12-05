@@ -37,6 +37,11 @@ const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 const PASSKEYS_QUERY_KEY = ["settings", "passkeys"] as const;
 
+interface RenamePasskeyVars {
+  id: string;
+  name: string;
+}
+
 const formatPasskeyDate = (value: string | null) => {
   if (!value) return null;
   const parsed = new Date(value);
@@ -222,8 +227,7 @@ const PasskeysSection = () => {
   });
 
   const renameMutation = useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) =>
-      renamePasskey(id, name),
+    mutationFn: ({ id, name }: RenamePasskeyVars) => renamePasskey(id, name),
     onSuccess: () => {
       toast.success("Passkey renamed");
       invalidate();

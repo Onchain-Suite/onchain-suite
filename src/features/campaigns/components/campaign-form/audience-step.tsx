@@ -52,7 +52,7 @@ import {
   seedAudienceSyncCache,
   syncAudienceSettings,
 } from "@/campaigns/lib/audience-sync";
-import type { List, Segment } from "@/campaigns/types";
+import type { List, ReachableCounts, Segment } from "@/campaigns/types";
 import { buildTrackingPayload } from "@/campaigns/utils/tracking-payload";
 import type {
   CampaignChannel,
@@ -320,7 +320,7 @@ export function AudienceStep({
       // Per-tag channel-reachable counts. /audience/tags returns no count, so the
       // campaign picker otherwise showed every tag as 0; here we count how many
       // sampled contacts carry each tag AND are reachable on the channel.
-      const tagReach: Record<string, { email: number; push: number }> = {};
+      const tagReach: Record<string, ReachableCounts> = {};
       for (const p of items) {
         const r = profileReach(p);
         if (r.email) email += 1;

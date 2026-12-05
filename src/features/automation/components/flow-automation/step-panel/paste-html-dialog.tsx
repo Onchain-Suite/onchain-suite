@@ -77,16 +77,18 @@ export function PasteHtmlDialog({
   );
 }
 
+interface PastedPreviewProps {
+  open: boolean;
+  html: string;
+  onClose: () => void;
+}
+
 /** The pasted email at full size. Sandboxed: nothing in it runs. */
 PasteHtmlDialog.Preview = function PastedPreview({
   open,
   html,
   onClose,
-}: {
-  open: boolean;
-  html: string;
-  onClose: () => void;
-}) {
+}: PastedPreviewProps) {
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-3xl">

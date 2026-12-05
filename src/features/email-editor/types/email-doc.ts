@@ -25,6 +25,12 @@ export interface DocNode {
 export const EMAIL_DOC_FORMAT = "os-email-doc@1";
 
 /** What the editor persists as a design's `json`. */
+/** One link of the social atom (`attrs.links`). */
+export interface SocialLink {
+  label: string;
+  url: string;
+}
+
 export interface SavedEmailDesign {
   format: typeof EMAIL_DOC_FORMAT;
   doc: DocNode;

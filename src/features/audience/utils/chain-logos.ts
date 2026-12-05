@@ -11,12 +11,17 @@
 const CLOUDINARY = "https://res.cloudinary.com/dwnkqkx8q/image/upload";
 const LLAMA = "https://icons.llamao.fi/icons/chains";
 
+interface ChainLogoSource {
+  local?: string;
+  llama?: string;
+}
+
 /**
  * Per display label (resolveChainLabel's output): the bundled file and the
  * DefiLlama slug. Bundled logos are 48px WebP copies of DefiLlama's icons,
  * except ADI and Sovren, which DefiLlama does not carry.
  */
-const CHAIN_LOGOS: Record<string, { local?: string; llama?: string }> = {
+const CHAIN_LOGOS: Record<string, ChainLogoSource> = {
   Ethereum: { local: "ethereum.webp", llama: "ethereum" },
   // The EVM family borrows the Ethereum mark (the universal EVM symbol).
   EVM: { local: "ethereum.webp", llama: "ethereum" },

@@ -116,6 +116,11 @@ export function useTemplateRender(input: UseTemplateRenderParams) {
   });
 }
 
+interface SaveTemplateInput {
+  key: string;
+  body: UpdateTemplateInput;
+}
+
 /** Create, save the draft, publish and archive, each refreshing what it changed. */
 export function useTemplateActions() {
   const { organizationId } = useAccountOrg();
@@ -140,7 +145,7 @@ export function useTemplateActions() {
 
   /** The editor saves quietly; it shows its own "Saved" state and errors. */
   const save = useMutation({
-    mutationFn: (input: { key: string; body: UpdateTemplateInput }) =>
+    mutationFn: (input: SaveTemplateInput) =>
       templatesService.update(input.key, input.body, orgId),
     onSuccess: (t, input) => {
       store(t, input.key);

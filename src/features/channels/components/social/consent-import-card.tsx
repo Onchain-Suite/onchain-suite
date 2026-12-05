@@ -54,13 +54,18 @@ interface Parsed {
   missing: ConsentColumn[];
 }
 
+interface ImportRowError {
+  line: number;
+  reason: string;
+}
+
 interface Totals {
   imported: number;
   alreadyConsented: number;
   suppressed: number;
   duplicate: number;
   invalid: number;
-  errors: Array<{ line: number; reason: string }>;
+  errors: ImportRowError[];
 }
 
 const EMPTY: Totals = {

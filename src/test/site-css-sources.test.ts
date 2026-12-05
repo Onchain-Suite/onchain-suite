@@ -51,8 +51,10 @@ const EXTENSIONS = [
 ];
 
 const CODE = /\.(tsx?|jsx?)$/;
+// `import type` / `export type` are erased at compile time and render nothing,
+// so they are not followed.
 const IMPORT =
-  /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)|import\s+['"]([^'"]+)['"]/g;
+  /(?:import|export)\s(?!type\s)[^'"]*?from\s*['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)|import\s+['"]([^'"]+)['"]/g;
 
 function readAliases(): Array<[string, string]> {
   const raw = fs.readFileSync(path.join(ROOT, "tsconfig.json"), "utf8");

@@ -25,20 +25,22 @@ import {
 import { SubjectLineInput } from "./subject-line-input";
 import type { CampaignFormData } from "@/campaigns/validations";
 import { channelSetupHref } from "@/channels";
+import type { SenderIdentity } from "@/settings";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,
   "ExclamationTriangleIcon"
 );
 
+/** The slice of a verified sender identity the message step reads. */
+export type VerifiedSenderOption = Pick<
+  SenderIdentity,
+  "id" | "email" | "name" | "isDefault"
+>;
+
 export interface EmailMessageFormProps {
   form: UseFormReturn<CampaignFormData>;
-  verifiedSenderIdentities: Array<{
-    id: string;
-    email: string;
-    name: string;
-    isDefault: boolean;
-  }>;
+  verifiedSenderIdentities: VerifiedSenderOption[];
   senderIdentitiesLoading: boolean;
 }
 

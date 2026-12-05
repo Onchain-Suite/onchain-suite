@@ -10,6 +10,20 @@ import type { BuiltInDashboardId } from "../contracts";
  * and holder series the analytics API does not return yet.
  */
 
+/** The overview measures a default dashboard's gallery card reads. */
+export interface GalleryOverview {
+  messagesSent: { value: number };
+  openRate: { value: number };
+  activeWallets: { value: number };
+  convertedOnchain: { value: number };
+}
+
+/** One headline figure on a gallery card, already formatted. */
+export interface GalleryStat {
+  value: string;
+  label: string;
+}
+
 export type DefaultDashboardId = "growth" | "retention";
 
 export interface DefaultDashboard {
@@ -53,15 +67,8 @@ const pct = (n: number) => `${Math.round(n * 10) / 10}%`;
  */
 export function headlineFor(
   id: DefaultDashboardId,
-  o:
-    | {
-        messagesSent: { value: number };
-        openRate: { value: number };
-        activeWallets: { value: number };
-        convertedOnchain: { value: number };
-      }
-    | undefined
-): { value: string; label: string }[] {
+  o: GalleryOverview | undefined
+): GalleryStat[] {
   if (!o) return [];
   if (id === "growth") {
     if (!o.messagesSent.value) return [];
@@ -78,7 +85,7 @@ export function headlineFor(
       ? { value: count(o.convertedOnchain.value), label: "converted on chain" }
       : null,
   ];
-  return parts.filter((p): p is { value: string; label: string } => !!p);
+  return parts.filter((p): p is GalleryStat => !!p);
 }
 
 /** "3 charts", "No charts yet". */

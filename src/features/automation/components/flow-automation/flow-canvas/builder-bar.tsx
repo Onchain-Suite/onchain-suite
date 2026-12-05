@@ -59,7 +59,12 @@ interface BuilderBarProps {
   saveBlockedReason?: string | null;
 }
 
-const BADGE: Record<string, { cls: string; text: string }> = {
+interface BadgeStyle {
+  cls: string;
+  text: string;
+}
+
+const BADGE: Record<string, BadgeStyle> = {
   active: { cls: "ab-badge--live", text: "Live" },
   paused: { cls: "ab-badge--paused", text: "Paused" },
 };

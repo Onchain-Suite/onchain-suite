@@ -30,8 +30,18 @@ import {
   useConnection,
 } from "@/integrations";
 
+interface CountryOption {
+  code: string;
+  name: string;
+}
+
+interface NumberTypeOption {
+  value: SmsNumberType;
+  label: string;
+}
+
 /** Countries offered first. Twilio sells in more; the server checks each one. */
-const COUNTRIES: ReadonlyArray<{ code: string; name: string }> = [
+const COUNTRIES: ReadonlyArray<CountryOption> = [
   { code: "US", name: "United States" },
   { code: "CA", name: "Canada" },
   { code: "GB", name: "United Kingdom" },
@@ -50,7 +60,7 @@ const COUNTRIES: ReadonlyArray<{ code: string; name: string }> = [
   { code: "HK", name: "Hong Kong" },
 ];
 
-const TYPES: ReadonlyArray<{ value: SmsNumberType; label: string }> = [
+const TYPES: ReadonlyArray<NumberTypeOption> = [
   { value: "local", label: "Local" },
   { value: "mobile", label: "Mobile" },
   { value: "tollfree", label: "Toll-free" },

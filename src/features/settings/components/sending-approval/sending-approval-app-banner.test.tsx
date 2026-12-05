@@ -4,15 +4,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SendingApprovalAppBanner } from "./sending-approval-app-banner";
 import { toSendingApproval } from "@/settings/sending-approval.service";
+import type { NextLinkMockProps } from "@/test/mocks/next-link";
 
 vi.mock("next/link", () => ({
-  default: ({
-    href,
-    children,
-  }: {
-    href: string;
-    children: React.ReactNode;
-  }) => <a href={href}>{children}</a>,
+  default: ({ href, children }: NextLinkMockProps) => (
+    <a href={href}>{children}</a>
+  ),
 }));
 const get = vi.fn();
 vi.mock("@/settings/sending-approval.service", async (orig) => ({

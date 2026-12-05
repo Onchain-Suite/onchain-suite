@@ -1,4 +1,4 @@
-import type { ChartData, MetricId } from "../contracts";
+import type { ChartData, MetricId, RetentionCohort } from "../contracts";
 import type { SourceData } from "../hooks/use-analytics-source";
 
 /**
@@ -377,7 +377,7 @@ export function resolveMetric(
  * contact old enough to have reached week k, the share still active then.
  */
 export function retentionCurve(
-  cohorts: Array<{ size: number; retained: number[] }>
+  cohorts: Array<Pick<RetentionCohort, "size" | "retained">>
 ): number[] {
   const longest = Math.max(0, ...cohorts.map((c) => c.retained.length));
   const out: number[] = [];

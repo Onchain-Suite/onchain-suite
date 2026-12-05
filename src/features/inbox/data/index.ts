@@ -12,6 +12,14 @@ const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
 const InboxIcon = hugeicon(InboxGlyph, "InboxIcon");
 const StarIcon = hugeicon(StarGlyph, "StarIcon");
 
+type EmailThreadMessage = {
+  id: number;
+  from: string;
+  to: string;
+  time: string;
+  content: string;
+};
+
 type Email = {
   id: number;
   from: string;
@@ -26,13 +34,7 @@ type Email = {
   starred: boolean;
   hasAttachment: boolean;
   campaign: string;
-  thread: Array<{
-    id: number;
-    from: string;
-    to: string;
-    time: string;
-    content: string;
-  }>;
+  thread: EmailThreadMessage[];
 };
 
 export const emails: Email[] = [

@@ -131,6 +131,11 @@ const toTemplate = (input: unknown): Template | null => {
   };
 };
 
+interface DeleteModalState {
+  show: boolean;
+  automation: Automation | null;
+}
+
 export const AutomationList = () => {
   const [activeTab, setActiveTab] = useState("active");
   const [searchQuery, setSearchQuery] = useState("");
@@ -139,10 +144,10 @@ export const AutomationList = () => {
 
   const queryClient = useQueryClient();
   const presendGate = usePresendGate();
-  const [deleteModal, setDeleteModal] = useState<{
-    show: boolean;
-    automation: Automation | null;
-  }>({ show: false, automation: null });
+  const [deleteModal, setDeleteModal] = useState<DeleteModalState>({
+    show: false,
+    automation: null,
+  });
   const [toast, setToast] = useState<{
     show: boolean;
     message: string;

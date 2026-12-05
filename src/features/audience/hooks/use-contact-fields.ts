@@ -16,6 +16,11 @@ import type {
   UpdateContactFieldInput,
 } from "../contracts";
 
+interface UpdateContactFieldVars {
+  id: string;
+  input: UpdateContactFieldInput;
+}
+
 /** One stable empty list, so `fields` is a safe memo/effect dependency. */
 const NO_FIELDS: ContactFieldDefinition[] = [];
 
@@ -72,13 +77,8 @@ export function useContactFieldMutations() {
   });
 
   const update = useMutation({
-    mutationFn: ({
-      id,
-      input,
-    }: {
-      id: string;
-      input: UpdateContactFieldInput;
-    }) => contactFieldsService.update(id, input),
+    mutationFn: ({ id, input }: UpdateContactFieldVars) =>
+      contactFieldsService.update(id, input),
     onSuccess: () => invalidateAll(qc),
   });
 

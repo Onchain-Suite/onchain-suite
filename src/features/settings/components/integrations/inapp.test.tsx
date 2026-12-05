@@ -20,6 +20,22 @@ vi.mock("sonner", () => ({
   },
 }));
 
+interface DialogStubProps {
+  children?: ReactNode;
+  open?: boolean;
+}
+
+interface SelectStubProps {
+  children?: ReactNode;
+  value?: string;
+  onValueChange?: (value: string) => void;
+}
+
+interface SelectItemStubProps {
+  children?: ReactNode;
+  value: string;
+}
+
 vi.mock("framer-motion", () => ({
   motion: {
     div: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
@@ -27,7 +43,7 @@ vi.mock("framer-motion", () => ({
 }));
 
 vi.mock("@/components/ui/dialog", () => ({
-  Dialog: ({ children, open }: { children?: ReactNode; open?: boolean }) =>
+  Dialog: ({ children, open }: DialogStubProps) =>
     open ? <div>{children}</div> : null,
   DialogContent: ({ children }: { children?: ReactNode }) => (
     <div>{children}</div>
@@ -47,15 +63,7 @@ vi.mock("@/components/ui/dialog", () => ({
 }));
 
 vi.mock("@/components/ui/select", () => ({
-  Select: ({
-    children,
-    value,
-    onValueChange,
-  }: {
-    children?: ReactNode;
-    value?: string;
-    onValueChange?: (value: string) => void;
-  }) => (
+  Select: ({ children, value, onValueChange }: SelectStubProps) => (
     <div data-select data-value={value} data-onchange={Boolean(onValueChange)}>
       {children}
     </div>
@@ -67,13 +75,7 @@ vi.mock("@/components/ui/select", () => ({
   SelectContent: ({ children }: { children?: ReactNode }) => (
     <div>{children}</div>
   ),
-  SelectItem: ({
-    children,
-    value,
-  }: {
-    children?: ReactNode;
-    value: string;
-  }) => (
+  SelectItem: ({ children, value }: SelectItemStubProps) => (
     <button type="button" data-value={value}>
       {children}
     </button>

@@ -35,9 +35,14 @@ function safeRedirect(raw: string): string | null {
   }
 }
 
+interface Eip1193RequestArgs {
+  method: string;
+  params?: unknown[];
+}
+
 /** Minimal EIP-1193 provider surface we rely on (no wallet SDK). */
 interface Eip1193Provider {
-  request(args: { method: string; params?: unknown[] }): Promise<unknown>;
+  request(args: Eip1193RequestArgs): Promise<unknown>;
 }
 function getInjectedProvider(): Eip1193Provider | null {
   if (typeof window === "undefined") return null;

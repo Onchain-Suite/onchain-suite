@@ -129,9 +129,14 @@ const isRateLimitedError = (error: unknown) => {
   return msg.includes("429") || msg.toLowerCase().includes("rate limit");
 };
 
+interface TagPageProgress {
+  tag: string;
+  page: number;
+}
+
 interface ListTagProfileIdsParams {
   signal?: AbortSignal;
-  onProgress?: (value: { tag: string; page: number }) => void;
+  onProgress?: (value: TagPageProgress) => void;
 }
 
 const listTagProfileIds = async (
@@ -171,14 +176,14 @@ const listTagProfileIds = async (
   return ids;
 };
 
+interface ResolveTagsProgress extends TagPageProgress {
+  current: number;
+  total: number;
+}
+
 export interface ResolveTagsToProfileIdsParams {
   signal?: AbortSignal;
-  onProgress?: (value: {
-    current: number;
-    total: number;
-    tag: string;
-    page: number;
-  }) => void;
+  onProgress?: (value: ResolveTagsProgress) => void;
 }
 
 /**

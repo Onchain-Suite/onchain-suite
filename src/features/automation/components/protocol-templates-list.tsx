@@ -28,10 +28,13 @@ interface ProtocolTemplatesListProps {
 
 // Per-family accent - thin accents only (dot, active chip), never a fill
 // behind icons. Literal classes keep Tailwind's purge happy.
-const ACCENT: Record<
-  ProtocolTemplateFamily,
-  { dot: string; chip: string; ring: string }
-> = {
+interface FamilyAccent {
+  dot: string;
+  chip: string;
+  ring: string;
+}
+
+const ACCENT: Record<ProtocolTemplateFamily, FamilyAccent> = {
   "welcome-onboard": {
     dot: "bg-success",
     chip: "border-success/40 bg-success-bg text-success",

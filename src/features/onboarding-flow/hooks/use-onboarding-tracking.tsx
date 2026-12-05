@@ -49,21 +49,8 @@ interface UseOnboardingTracking {
   progress: OnboardingProgress | null;
   resume: OnboardingResume | null;
   isLoading: boolean;
-  trackStep: (payload: {
-    stepName: OnboardingStep;
-    action: "started" | "completed" | "skipped" | "abandoned";
-    timeSpentSeconds?: number;
-    currentStep?: OnboardingStep;
-    stepData?: Record<string, unknown>;
-    flowVersion?: string;
-    metadata?: Record<string, unknown>;
-  }) => Promise<void>;
-  completeOnboarding: (payload: {
-    totalTimeSeconds?: number;
-    currentStep?: OnboardingStep;
-    stepData?: Record<string, unknown>;
-    flowVersion?: string;
-  }) => Promise<void>;
+  trackStep: (payload: TrackStepParams) => Promise<void>;
+  completeOnboarding: (payload: CompleteOnboardingParams) => Promise<void>;
 }
 
 const isRateLimited = (error: unknown) =>

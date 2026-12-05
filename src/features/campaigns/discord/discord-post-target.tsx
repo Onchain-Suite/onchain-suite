@@ -19,11 +19,23 @@ import { isJsonObject } from "@/lib/utils";
 import { request } from "../dm-send/dm-send.service";
 import type { CampaignFormData } from "../validations";
 
+export interface DiscordChannel {
+  id: string;
+  name: string;
+  announcement: boolean;
+}
+
+export interface DiscordRole {
+  id: string;
+  name: string;
+  mentionable: boolean;
+}
+
 export interface DiscordServer {
   id: string;
   name: string;
-  channels: Array<{ id: string; name: string; announcement: boolean }>;
-  roles: Array<{ id: string; name: string; mentionable: boolean }>;
+  channels: DiscordChannel[];
+  roles: DiscordRole[];
 }
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");

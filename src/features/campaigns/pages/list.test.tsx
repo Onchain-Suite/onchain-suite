@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { campaignsService } from "../campaigns.service";
 import { CampaignsListsView } from "./list";
+import type { NextLinkMockProps } from "@/test/mocks/next-link";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 
@@ -48,13 +49,9 @@ vi.mock("@/components/ui/dropdown-menu", async () => {
 
 vi.mock("next/link", () => {
   return {
-    default: ({
-      href,
-      children,
-    }: {
-      href: unknown;
-      children: React.ReactNode;
-    }) => <a href={String(href)}>{children}</a>,
+    default: ({ href, children }: NextLinkMockProps) => (
+      <a href={String(href)}>{children}</a>
+    ),
   };
 });
 

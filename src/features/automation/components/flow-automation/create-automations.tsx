@@ -55,7 +55,7 @@ import {
   type AutomationWatchTrigger,
   type OnchainCatalogDefinition,
 } from "@/automation/automation.service";
-import type { WaitMode } from "@/automation/contracts";
+import type { FlowAnalyticsNode, WaitMode } from "@/automation/contracts";
 import {
   emailTemplates as fallbackEmailTemplates,
   eventTypes,
@@ -63,6 +63,7 @@ import {
 } from "@/automation/data";
 import { useAutomationStats } from "@/automation/hooks/use-automation-stats";
 import { useBuilderTab } from "@/automation/hooks/use-builder-tab";
+import type { EmailTemplateOption } from "@/automation/types";
 import {
   getAutomationData,
   getInitialEdges,
@@ -642,17 +643,7 @@ const CreateAutomationContent = () => {
     ].filter((g) => g.items.length > 0);
   }, [actionCatalog]);
 
-  const emailTemplateOptions = useMemo<
-    Array<{
-      id: string;
-      name: string;
-      subject: string;
-      category: string;
-      previewText: string;
-      body: string;
-      source?: string;
-    }>
-  >(() => {
+  const emailTemplateOptions = useMemo<EmailTemplateOption[]>(() => {
     const fetched = emailTemplatesQuery.data ?? [];
     if (fetched.length === 0) {
       return fallbackEmailTemplates.map((template) => ({
@@ -683,18 +674,8 @@ const CreateAutomationContent = () => {
           source: pickText(record.source, record.provider),
         };
       })
-      .filter(
-        (
-          template
-        ): template is {
-          id: string;
-          name: string;
-          subject: string;
-          category: string;
-          previewText: string;
-          body: string;
-          source: string;
-        } => Boolean(template)
+      .filter((template): template is Required<EmailTemplateOption> =>
+        Boolean(template)
       );
 
     return normalized.length > 0
@@ -1980,7 +1961,7 @@ const CreateAutomationContent = () => {
   const nodeStatsById = useMemo(() => {
     const map = new Map<
       string,
-      { reached: number; dropped: number; completed: number }
+      Pick<FlowAnalyticsNode, "reached" | "dropped" | "completed">
     >();
     for (const n of flowAnalyticsQuery.data?.nodes ?? []) {
       map.set(n.nodeId, {

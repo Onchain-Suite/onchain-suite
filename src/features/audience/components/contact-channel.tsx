@@ -53,6 +53,13 @@ export function ContactChannel({
   );
 }
 
+interface SocialChannelConfig {
+  channelKey: "x" | "telegram" | "discord" | "farcaster";
+  label: string;
+  icon: React.ReactNode;
+  handleKey?: "twitter" | "telegram" | "discord";
+}
+
 /**
  * Social channels shown as sibling rows under Email + In-app push (CLAUDE.md
  * 0.5.4). `channelKey` is the reachability flag on `AudienceChannels`;
@@ -60,12 +67,7 @@ export function ContactChannel({
  * handle is `twitter`), if any. A row renders only when the channel is actually
  * reachable, so an empty contact shows just the channels it has.
  */
-export const SOCIAL_CHANNELS: Array<{
-  channelKey: "x" | "telegram" | "discord" | "farcaster";
-  label: string;
-  icon: React.ReactNode;
-  handleKey?: "twitter" | "telegram" | "discord";
-}> = [
+export const SOCIAL_CHANNELS: SocialChannelConfig[] = [
   {
     channelKey: "x",
     label: "X",

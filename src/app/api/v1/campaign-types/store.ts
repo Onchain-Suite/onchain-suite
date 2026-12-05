@@ -118,10 +118,7 @@ export const campaignTypeStore = {
     return next;
   },
 
-  delete(
-    orgId: string,
-    id: string
-  ): { deleted: boolean; reason?: "SYSTEM" | "NOT_FOUND" } {
+  delete(orgId: string, id: string): DeleteCampaignTypeResult {
     const globalStore = getGlobalStore();
     const orgStore =
       globalStore.get(orgId) ?? new Map<string, CampaignTypeRecord>();
@@ -136,5 +133,10 @@ export const campaignTypeStore = {
     return { deleted: true };
   },
 };
+
+export interface DeleteCampaignTypeResult {
+  deleted: boolean;
+  reason?: "SYSTEM" | "NOT_FOUND";
+}
 
 export type { CampaignTypeRecord };

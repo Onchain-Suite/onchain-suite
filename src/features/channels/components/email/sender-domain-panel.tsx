@@ -24,6 +24,7 @@ import {
   senderDomainsKey,
 } from "@/channels/hooks/use-sender-domains";
 import { useZoneOf } from "@/channels/hooks/use-zone-of";
+import type { StatusBadgeStyle } from "@/channels/types/status-badge";
 import {
   ago,
   dnsProgress,
@@ -41,7 +42,7 @@ import {
 } from "@/channels/utils/recheck-error";
 import { senderIdentitiesService } from "@/settings";
 
-const STATUS: Record<SenderDomain["status"], { label: string; cls: string }> = {
+const STATUS: Record<SenderDomain["status"], StatusBadgeStyle> = {
   verified: {
     label: "Verified",
     cls: "border-success/30 text-success",

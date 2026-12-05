@@ -19,15 +19,14 @@ vi.mock("sonner", () => ({ toast }));
 vi.mock("@/layout/components/org-switcher-context", () => ({
   useOrgSwitcherContextOptional: () => ({ activeOrg: { name: "Acme" } }),
 }));
+interface ChannelDetailStubProps {
+  channel: ChannelReadiness;
+  onBack: () => void;
+}
+
 // The channel's own page is not under test here; only that the right one opens.
 vi.mock("./channel-detail", () => ({
-  ChannelDetail: ({
-    channel,
-    onBack,
-  }: {
-    channel: ChannelReadiness;
-    onBack: () => void;
-  }) => (
+  ChannelDetail: ({ channel, onBack }: ChannelDetailStubProps) => (
     <div>
       <p>Detail for {channel.id}</p>
       <button type="button" onClick={onBack}>

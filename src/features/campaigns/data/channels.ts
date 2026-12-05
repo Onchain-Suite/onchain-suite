@@ -57,11 +57,13 @@ export function normalizeChannelKey(channel: string): ChannelKey | null {
   return null;
 }
 
+export interface ChannelDisplay {
+  label: string;
+  Icon: ComponentType<SVGProps<SVGSVGElement>>;
+}
+
 /** Display label + glyph per channel, for list rows and detail indicators. */
-export const CHANNEL_DISPLAY: Record<
-  ChannelKey,
-  { label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }
-> = {
+export const CHANNEL_DISPLAY: Record<ChannelKey, ChannelDisplay> = {
   email: { label: "Email", Icon: EnvelopeIcon },
   inapp: { label: "In-app push", Icon: DevicePhoneMobileIcon },
   telegram: { label: "Telegram", Icon: PaperAirplaneIcon },

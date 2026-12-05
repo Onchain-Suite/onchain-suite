@@ -18,6 +18,13 @@ interface OAuthButtonsProps {
   delay?: number;
 }
 
+interface OAuthProvider {
+  name: string;
+  icon: IconType;
+  color: string;
+  bg: string;
+}
+
 const oauthProviders = [
   {
     name: "Google",
@@ -25,12 +32,7 @@ const oauthProviders = [
     color: "",
     bg: "hover:bg-brand-subtle",
   },
-] satisfies Array<{
-  name: string;
-  icon: IconType;
-  color: string;
-  bg: string;
-}>;
+] satisfies OAuthProvider[];
 
 export function OAuthButtons({
   onOAuthSignIn,

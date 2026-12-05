@@ -45,6 +45,13 @@ const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 /** Keep the contracts list scannable as it grows (10-15+ contracts). */
 const CONTRACTS_PER_PAGE = 5;
 
+interface FeeUpdate extends Pick<
+  ProjectSettingsAddressRow,
+  "chain" | "address"
+> {
+  feeBps: number | undefined;
+}
+
 export function ContractsCard() {
   const { organizationId } = useAccountOrg();
   const queryClient = useQueryClient();
@@ -190,11 +197,7 @@ export function ContractsCard() {
   // Fee rates feed Estimated LTV. The whole list is re-sent (the API replaces
   // it), and saveProjectSettings carries every other field of every row.
   const feeMutation = useMutation({
-    mutationFn: (target: {
-      chain?: string;
-      address: string;
-      feeBps: number | undefined;
-    }) =>
+    mutationFn: (target: FeeUpdate) =>
       saveContracts(
         (settings?.contractAddresses ?? []).map((c) => {
           if (c.address !== target.address || c.chain !== target.chain) {

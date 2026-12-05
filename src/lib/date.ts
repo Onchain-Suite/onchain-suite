@@ -49,10 +49,12 @@ export function formatDate(value: unknown): string {
   }
 }
 
-const RELATIVE_UNITS: Array<{
+interface RelativeUnit {
   unit: Intl.RelativeTimeFormatUnit;
   seconds: number;
-}> = [
+}
+
+const RELATIVE_UNITS: RelativeUnit[] = [
   { unit: "year", seconds: 31_536_000 },
   { unit: "month", seconds: 2_592_000 },
   { unit: "week", seconds: 604_800 },

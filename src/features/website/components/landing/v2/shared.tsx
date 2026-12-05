@@ -22,15 +22,11 @@ import {
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  type ComponentType,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { hugeicon } from "@/components/common";
+
+import type { GlyphComponent } from "@/types/ui";
 
 import "./landing-v2.css";
 import { Reveal } from "./primitives";
@@ -127,10 +123,8 @@ export function PartnerLogos() {
   );
 }
 
-type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
-
 interface MenuItemProps {
-  icon: IconType;
+  icon: GlyphComponent;
   title: string;
   desc: string;
   href: string;
@@ -162,7 +156,7 @@ function MenuItem({ icon: Icon, title, desc, href, onClick }: MenuItemProps) {
 }
 
 const PLATFORM_ITEMS: {
-  icon: IconType;
+  icon: GlyphComponent;
   title: string;
   desc: string;
   href: string;
@@ -286,7 +280,7 @@ const DEV_GUIDES = [
   },
 ];
 const DEV_INTEGRATIONS: {
-  icon: IconType;
+  icon: GlyphComponent;
   title: string;
   desc: string;
   href: string;

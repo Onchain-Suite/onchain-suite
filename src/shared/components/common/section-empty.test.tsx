@@ -1,22 +1,18 @@
 import { UserMultipleIcon } from "@hugeicons/core-free-icons";
 import { render, screen } from "@testing-library/react";
-import type React from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { hugeicon } from "@/components/common/hugeicon";
 
 import { SectionEmpty } from "./section-empty";
+import type { NextLinkMockProps } from "@/test/mocks/next-link";
 
 const UsersIcon = hugeicon(UserMultipleIcon, "UsersIcon");
 
 vi.mock("next/link", () => ({
-  default: ({
-    href,
-    children,
-  }: {
-    href: string;
-    children: React.ReactNode;
-  }) => <a href={href}>{children}</a>,
+  default: ({ href, children }: NextLinkMockProps) => (
+    <a href={href}>{children}</a>
+  ),
 }));
 
 describe("SectionEmpty", () => {

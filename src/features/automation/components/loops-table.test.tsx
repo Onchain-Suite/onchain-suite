@@ -3,18 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { LoopRow } from "../utils/loop-rows";
 import { LoopsTable } from "./loops-table";
+import type { NextLinkMockProps } from "@/test/mocks/next-link";
 
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("next/link", () => ({
-  default: ({
-    href,
-    children,
-    ...rest
-  }: {
-    href: unknown;
-    children: React.ReactNode;
-  }) => (
+  default: ({ href, children, ...rest }: NextLinkMockProps) => (
     <a href={String(href)} {...rest}>
       {children}
     </a>

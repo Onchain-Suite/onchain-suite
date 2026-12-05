@@ -133,6 +133,11 @@ export const campaignRateWeight = (
   );
 };
 
+export interface WeightedRateEntry {
+  rate: number | undefined;
+  weight: number | undefined;
+}
+
 /**
  * Recipient-weighted mean of per-campaign rates: Σ(rate·weight) / Σweight. Since
  * rate = opens/delivered, weighting by delivered recovers the true pooled rate
@@ -141,7 +146,7 @@ export const campaignRateWeight = (
  * [0, 100]; undefined when no campaign has a rate.
  */
 export const weightedAverageRate = (
-  entries: Array<{ rate: number | undefined; weight: number | undefined }>
+  entries: WeightedRateEntry[]
 ): number | undefined => {
   let weightedSum = 0;
   let totalWeight = 0;

@@ -63,20 +63,29 @@ const LINKEDIN_URL = "https://www.linkedin.com/company/onchainsuite";
 /** Social profiles for the Organization JSON-LD sameAs. */
 export const SAME_AS: ReadonlyArray<string> = [X_URL, LINKEDIN_URL];
 
-export const OFFICIAL_ACCOUNTS: ReadonlyArray<{ label: string; url: string }> =
-  [
-    { label: "Website", url: SITE_URL },
-    { label: "Documentation", url: DOCS_URL },
-    { label: "X (@0nchainSuite)", url: X_URL },
-    { label: "LinkedIn", url: LINKEDIN_URL },
-  ];
+export interface OfficialAccount {
+  label: string;
+  url: string;
+}
+
+export const OFFICIAL_ACCOUNTS: ReadonlyArray<OfficialAccount> = [
+  { label: "Website", url: SITE_URL },
+  { label: "Documentation", url: DOCS_URL },
+  { label: "X (@0nchainSuite)", url: X_URL },
+  { label: "LinkedIn", url: LINKEDIN_URL },
+];
 
 /** F8. Developer surface. The SDK is the public package; the GitHub org is intentionally not listed. Confirmed by Olusegun, 25 Nov 2026. */
 export const DEVELOPERS =
   "An in-app SDK (@onchainsuite/sdk), a REST API and signed webhooks, documented at docs.onchainsuite.com.";
 
 /** F9. Founders, as /team lists them. Confirmed by Olusegun, 25 Nov 2026. */
-export const FOUNDERS: ReadonlyArray<{ name: string; role: string }> = [
+export interface Founder {
+  name: string;
+  role: string;
+}
+
+export const FOUNDERS: ReadonlyArray<Founder> = [
   { name: "Olusegun Isaac Aborode", role: "Founder and CEO" },
   { name: "Joshua Obafemi", role: "Cofounder and CTO" },
   { name: "Joel Obafemi", role: "Cofounder and analytics lead" },

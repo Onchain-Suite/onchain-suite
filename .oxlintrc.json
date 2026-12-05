@@ -380,7 +380,7 @@
         "src/**/*.{ts,tsx}"
       ],
       "rules": {
-        "onchain/no-inline-object-types": "warn"
+        "onchain/no-inline-object-types": "error"
       }
     },
     {

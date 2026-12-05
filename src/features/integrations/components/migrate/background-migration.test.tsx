@@ -9,6 +9,7 @@ import type { ConnectorRunStatus } from "@/integrations/contracts";
 import { connectorRunKey } from "@/integrations/hooks/use-connector-run";
 import type { ConnectorDef } from "@/integrations/types/connectors";
 import { toRunStatus } from "@/integrations/utils/runs";
+import type { NextLinkMockProps } from "@/test/mocks/next-link";
 
 vi.mock("@/integrations/connector-runs.service", () => ({
   connectorRunsService: { status: vi.fn(), start: vi.fn(), stop: vi.fn() },
@@ -17,13 +18,9 @@ vi.mock("@/hooks/client/use-account-org", () => ({
   useAccountOrg: () => ({ organizationId: "org_1" }),
 }));
 vi.mock("next/link", () => ({
-  default: ({
-    href,
-    children,
-  }: {
-    href: string;
-    children: React.ReactNode;
-  }) => <a href={href}>{children}</a>,
+  default: ({ href, children }: NextLinkMockProps) => (
+    <a href={href}>{children}</a>
+  ),
 }));
 
 const status = vi.mocked(connectorRunsService.status);

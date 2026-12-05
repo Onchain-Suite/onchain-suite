@@ -13,6 +13,23 @@ import {
   type LibraryEmailTemplate,
 } from "./library-templates";
 
+/** Body of `POST /templates`. */
+export interface TemplateCreateBody {
+  name: string;
+  folder?: string;
+  content?: unknown;
+}
+
+/** Body of `PUT /templates/:id`: any subset of the create body. */
+export type TemplateUpdateBody = Partial<TemplateCreateBody>;
+
+/** Options of `seedLibraryTemplates`. */
+export interface SeedTemplatesOptions {
+  templates?: LibraryEmailTemplate[];
+  orgId?: string;
+  onProgress?: (done: number, total: number, name: string) => void;
+}
+
 export interface SeedTemplatesResult {
   created: string[];
   skipped: string[];
@@ -172,10 +189,7 @@ export const templatesService = {
       });
   },
 
-  create(
-    body: { name: string; folder?: string; content?: unknown },
-    orgId?: string
-  ) {
+  create(body: TemplateCreateBody, orgId?: string) {
     return request<unknown>(
       { method: "POST", url: "/templates", data: body },
       orgId
@@ -210,11 +224,7 @@ export const templatesService = {
       });
   },
 
-  update(
-    id: string,
-    body: { name?: string; folder?: string; content?: unknown },
-    orgId?: string
-  ) {
+  update(id: string, body: TemplateUpdateBody, orgId?: string) {
     return request<unknown>(
       { method: "PUT", url: `/templates/${id}`, data: body },
       orgId
@@ -272,11 +282,7 @@ export const templatesService = {
    * outcomes via `onProgress` for live UI feedback.
    */
   async seedLibraryTemplates(
-    options: {
-      templates?: LibraryEmailTemplate[];
-      orgId?: string;
-      onProgress?: (done: number, total: number, name: string) => void;
-    } = {}
+    options: SeedTemplatesOptions = {}
   ): Promise<SeedTemplatesResult> {
     const templates = options.templates ?? LIBRARY_EMAIL_TEMPLATES;
     const result: SeedTemplatesResult = {

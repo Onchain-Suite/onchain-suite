@@ -2,6 +2,7 @@
 
 import { integration, request } from "./connections.service";
 import type {
+  ConnectorRunStartOptions,
   ConnectorRunStatus,
   ExportJob,
   IterableJobStatus,
@@ -24,7 +25,7 @@ export const connectorRunsService = {
   /** Start a run, or continue one that stopped or failed part-way. */
   async start(
     connector: string,
-    opts: { restart?: boolean; consent?: ImportConsentDeclaration } = {},
+    opts: ConnectorRunStartOptions = {},
     orgId?: string
   ): Promise<ConnectorRunStatus> {
     const data = await request(

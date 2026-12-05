@@ -3,7 +3,16 @@ import type { AxiosError, AxiosRequestConfig } from "axios";
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
-import type { EmailKindCounts, EntryListQuery } from "./contracts";
+import type {
+  EmailKindCounts,
+  EmailOpenedTriggerBody,
+  EntryListQuery,
+  FlowAnalytics,
+  FormSubmittedTriggerBody,
+  HealthThresholdTriggerBody,
+  OnchainEventTriggerBody,
+  SegmentTriggerBody,
+} from "./contracts";
 import type { TemplateStep } from "./data/protocol-templates";
 import { withApiErrorFields } from "./utils/builder-issues";
 import type { AutomationPresendGraph, PresendResult } from "@/presend";
@@ -407,6 +416,53 @@ export interface PresetEventMatch {
   message: string;
 }
 
+/** One event an uploaded ABI (EVM) or IDL (Solana) declares. */
+export interface ContractInterfaceEvent {
+  name: string;
+  signature?: string;
+  topic0?: string;
+  discriminator?: string;
+}
+
+/** Input to `submitContractInterface`. */
+export interface SubmitContractInterfaceParams {
+  chain: string;
+  address: string;
+  artifact: unknown;
+  family: "evm" | "solana";
+}
+
+/** Response of `POST .../contracts/interface`. `shared: true` is surprising, so the UI repeats it. */
+export interface SubmitContractInterfaceResult {
+  chain: string;
+  address: string;
+  family: "evm" | "solana";
+  contractName: string | null;
+  events: ContractInterfaceEvent[];
+  instructions: string[];
+  shared: boolean;
+}
+
+/** Response of `GET .../onchain/contract-events`. */
+export interface ContractEventsResponse {
+  events: ContractEventOption[];
+  // A chosen contract resolves to its own events; `empty`/`unavailable`/
+  // `unsupported` describe why there are none. `catalog` is only the
+  // no-contract browse list.
+  source: "live" | "empty" | "unavailable" | "unsupported" | "catalog";
+  presetMatch?: PresetEventMatch;
+  suggestions?: ContractSuggestion[];
+  discovered?: DiscoveredContract[];
+}
+
+/** Query of `GET /automations/:id/stats/time-series`. */
+export interface StatsTimeSeriesParams {
+  period?: "7days" | "30days" | "90days" | string;
+  emailKind?: string;
+  event?: string;
+  eventScope?: string;
+}
+
 /** What `GET .../contracts/interface` returns. */
 export type SubmittedInterface =
   | { submitted: false }
@@ -414,12 +470,7 @@ export type SubmittedInterface =
       submitted: true;
       family: "evm" | "solana";
       contractName: string | null;
-      events: {
-        name: string;
-        signature?: string;
-        topic0?: string;
-        discriminator?: string;
-      }[];
+      events: ContractInterfaceEvent[];
       instructions: string[];
       eventCount: number;
     };
@@ -792,28 +843,10 @@ export const automationService = {
    * and the UI should repeat that, because it is surprising.
    */
   submitContractInterface(
-    params: {
-      chain: string;
-      address: string;
-      artifact: unknown;
-      family: "evm" | "solana";
-    },
+    params: SubmitContractInterfaceParams,
     orgId?: string
   ) {
-    return request<{
-      chain: string;
-      address: string;
-      family: "evm" | "solana";
-      contractName: string | null;
-      events: {
-        name: string;
-        signature?: string;
-        topic0?: string;
-        discriminator?: string;
-      }[];
-      instructions: string[];
-      shared: boolean;
-    }>(
+    return request<SubmitContractInterfaceResult>(
       {
         method: "POST",
         url: "/automations/builder/contracts/interface",
@@ -845,16 +878,7 @@ export const automationService = {
     // silent forever. This is the last point at which that is visible.
     triggerType?: string
   ) {
-    return request<{
-      events: ContractEventOption[];
-      // A chosen contract resolves to its own events; `empty`/`unavailable`/
-      // `unsupported` describe why there are none. `catalog` is only the
-      // no-contract browse list.
-      source: "live" | "empty" | "unavailable" | "unsupported" | "catalog";
-      presetMatch?: PresetEventMatch;
-      suggestions?: ContractSuggestion[];
-      discovered?: DiscoveredContract[];
-    }>(
+    return request<ContractEventsResponse>(
       {
         method: "GET",
         url: "/automations/builder/onchain/contract-events",
@@ -961,17 +985,7 @@ export const automationService = {
     );
   },
 
-  triggerSegmentEntered(
-    body: {
-      segmentId: string;
-      contactId?: string;
-      email?: string;
-      walletAddress?: string;
-      sourceEventId?: string;
-      payload?: Record<string, unknown>;
-    },
-    orgId?: string
-  ) {
+  triggerSegmentEntered(body: SegmentTriggerBody, orgId?: string) {
     return request<AutomationRuntimeTriggerResponse>(
       {
         method: "POST",
@@ -982,17 +996,7 @@ export const automationService = {
     );
   },
 
-  triggerListJoined(
-    body: {
-      segmentId: string;
-      contactId?: string;
-      email?: string;
-      walletAddress?: string;
-      sourceEventId?: string;
-      payload?: Record<string, unknown>;
-    },
-    orgId?: string
-  ) {
+  triggerListJoined(body: SegmentTriggerBody, orgId?: string) {
     return request<AutomationRuntimeTriggerResponse>(
       {
         method: "POST",
@@ -1003,17 +1007,7 @@ export const automationService = {
     );
   },
 
-  triggerFormSubmitted(
-    body: {
-      formId: string;
-      contactId?: string;
-      email?: string;
-      walletAddress?: string;
-      sourceEventId?: string;
-      payload?: Record<string, unknown>;
-    },
-    orgId?: string
-  ) {
+  triggerFormSubmitted(body: FormSubmittedTriggerBody, orgId?: string) {
     return request<AutomationRuntimeTriggerResponse>(
       {
         method: "POST",
@@ -1024,18 +1018,7 @@ export const automationService = {
     );
   },
 
-  triggerOnchainEvent(
-    body: {
-      chain: string;
-      event: string;
-      walletAddress?: string;
-      contractAddress?: string;
-      txHash?: string;
-      sourceEventId?: string;
-      payload?: Record<string, unknown>;
-    },
-    orgId?: string
-  ) {
+  triggerOnchainEvent(body: OnchainEventTriggerBody, orgId?: string) {
     return request<AutomationRuntimeTriggerResponse>(
       {
         method: "POST",
@@ -1046,18 +1029,7 @@ export const automationService = {
     );
   },
 
-  triggerEmailOpened(
-    body: {
-      campaignId?: string;
-      deliveryId?: string;
-      contactId?: string;
-      email?: string;
-      walletAddress?: string;
-      sourceEventId?: string;
-      payload?: Record<string, unknown>;
-    },
-    orgId?: string
-  ) {
+  triggerEmailOpened(body: EmailOpenedTriggerBody, orgId?: string) {
     return request<AutomationRuntimeTriggerResponse>(
       {
         method: "POST",
@@ -1068,17 +1040,7 @@ export const automationService = {
     );
   },
 
-  triggerHealthThreshold(
-    body: {
-      score: number;
-      contactId?: string;
-      email?: string;
-      walletAddress?: string;
-      sourceEventId?: string;
-      payload?: Record<string, unknown>;
-    },
-    orgId?: string
-  ) {
+  triggerHealthThreshold(body: HealthThresholdTriggerBody, orgId?: string) {
     return request<AutomationRuntimeTriggerResponse>(
       {
         method: "POST",
@@ -1098,19 +1060,7 @@ export const automationService = {
 
   /** Per-node funnel (reached / completed / dropped) + overall enrolled → completed. */
   getFlowAnalytics(automationId: string, orgId?: string) {
-    return request<{
-      automationId: string;
-      overall: { enrolled: number; completed: number; completionRate: number };
-      nodes: {
-        nodeId: string;
-        type: string | null;
-        reached: number;
-        completed: number;
-        skipped: number;
-        failed: number;
-        dropped: number;
-      }[];
-    }>(
+    return request<FlowAnalytics>(
       { method: "GET", url: `/automations/${automationId}/flow-analytics` },
       orgId
     );
@@ -1172,12 +1122,7 @@ export const automationService = {
    */
   getStatsTimeSeries(
     automationId: string,
-    params?: {
-      period?: "7days" | "30days" | "90days" | string;
-      emailKind?: string;
-      event?: string;
-      eventScope?: string;
-    },
+    params?: StatsTimeSeriesParams,
     orgId?: string
   ) {
     return request<Record<string, unknown>>(
@@ -1216,7 +1161,7 @@ export const automationService = {
   /** Filter counts for the entries table. Read with `readEntryFacets`. */
   getStatsEntryFacets(
     automationId: string,
-    params?: { from?: string; to?: string },
+    params?: Pick<EntryListQuery, "from" | "to">,
     orgId?: string
   ) {
     return request<unknown>(

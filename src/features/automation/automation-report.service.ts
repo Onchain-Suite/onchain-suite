@@ -226,10 +226,13 @@ async function fetchAllAutomations(signal?: AbortSignal) {
   return { items, truncated };
 }
 
-interface FetchMessageTotalsResult {
+interface MessageTotals {
   delivered: number;
   opened: number;
   clicked: number;
+}
+
+interface FetchMessageTotalsResult extends MessageTotals {
   available: boolean;
 }
 
@@ -245,11 +248,7 @@ async function fetchMessageTotals(
     );
     // Bare array, `{ messages }` or `{ messages, engagementAvailable }`.
     const { messages, engagementAvailable } = readMessageStatsPayload(response);
-    const totals = messages.reduce<{
-      delivered: number;
-      opened: number;
-      clicked: number;
-    }>(
+    const totals = messages.reduce<MessageTotals>(
       (acc, message) => {
         // Untracked engagement reports zeroes that mean "unknown"; leave those
         // steps out of the totals rather than counting them as no opens.
@@ -277,9 +276,14 @@ async function fetchMessageTotals(
   }
 }
 
+export interface ReportProgress {
+  current: number;
+  total: number;
+}
+
 export interface BuildAutomationReportParams {
   signal?: AbortSignal;
-  onProgress?: (progress: { current: number; total: number }) => void;
+  onProgress?: (progress: ReportProgress) => void;
 }
 
 /**

@@ -96,6 +96,12 @@ export interface UseSqlRunResult {
   ) => Promise<void>;
 }
 
+/** When the current run's status poll began, and for which query. */
+interface SqlPollState {
+  queryId: string | null;
+  startedAt: number;
+}
+
 /** The SQL surface: editor text, validate/run, bounded status polling, paged results. */
 export function useSqlRun({
   initialSql,
@@ -110,7 +116,7 @@ export function useSqlRun({
   // area - a run must never end with nothing visible.
   // The timed-out state is derived (see isSqlPollTimedOut), not stored. The ref
   // only remembers when the current run's poll began.
-  const sqlPollRef = useRef<{ queryId: string | null; startedAt: number }>({
+  const sqlPollRef = useRef<SqlPollState>({
     queryId: null,
     startedAt: 0,
   });

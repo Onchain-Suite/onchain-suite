@@ -50,10 +50,12 @@ function ConfigRow({ label, value }: ConfigRowProps) {
  * Row state follows `status`, never `revokedAt` being set: a rolled key has a
  * future `revokedAt` and still serves traffic while it is "expiring".
  */
-const STATUS: Record<
-  Exclude<KeyStatus, "revoked">,
-  { tone: "success" | "warning"; label: string }
-> = {
+interface KeyStatusDisplay {
+  tone: "success" | "warning";
+  label: string;
+}
+
+const STATUS: Record<Exclude<KeyStatus, "revoked">, KeyStatusDisplay> = {
   active: { tone: "success", label: "Active" },
   expiring: { tone: "warning", label: "Expiring" },
 };

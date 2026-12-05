@@ -20,6 +20,7 @@ export { pushCredentialsService } from "./push-credentials.service";
 export type {
   DomainAuthMap,
   SenderDomainRecord,
+  SenderIdentity,
 } from "./sender-identities.service";
 export { senderIdentitiesService } from "./sender-identities.service";
 export { smartSendingService } from "./smart-sending.service";

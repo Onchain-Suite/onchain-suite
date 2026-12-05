@@ -28,7 +28,24 @@ export type {
   ExportRequestStatus,
   PendingExportStart,
 } from "./export-requests";
-export type { AudienceImportEstimate, ImportUpgradeCheckout } from "./imports";
+export type {
+  AudienceImportEstimate,
+  AudienceImportExportFormat,
+  AudienceImportPlatform,
+  CreateExportJobBody,
+  CreateImportJobInput,
+  EstimateImportInput,
+  ImportUpgradeCheckout,
+  ImportUpgradeCheckoutInput,
+  ImportUploadInput,
+} from "./imports";
+export type {
+  EnrichProfileBody,
+  ProfileActivityParams,
+  ProfileContractActivityParams,
+  ProfileEmailParams,
+  ProfileTransactionParams,
+} from "./profiles";
 export type {
   CreateRuleSegmentRequest,
   PutSegmentRulesRequest,
@@ -41,3 +58,12 @@ export type {
   SegmentRulesCriteria,
   SegmentRulesErrorCode,
 } from "./segment-rules";
+export type {
+  AudiencePageParams,
+  AudienceSearchParams,
+  AudienceSuppressionsParams,
+  CreateSegmentBody,
+  DeleteSegmentOptions,
+  SegmentMemberRemoveResult,
+  SegmentMembersAddResult,
+} from "./segments";

@@ -7,6 +7,7 @@ import {
 } from "@tiptap/react";
 import type { ReactNode } from "react";
 
+import type { SocialLink } from "../types/email-doc";
 import { sanitizeEmailHtml } from "../utils/email-safety";
 import { EditorIcon } from "./editor-icon";
 
@@ -92,8 +93,7 @@ export function SpacerView({ node, selected }: NodeViewProps) {
 }
 
 export function SocialView({ node, selected }: NodeViewProps) {
-  const links =
-    (node.attrs.links as { label: string; url: string }[] | null) ?? [];
+  const links = (node.attrs.links as SocialLink[] | null) ?? [];
   return (
     <Frame selected={selected} label="Social links">
       <p className="eed-social">

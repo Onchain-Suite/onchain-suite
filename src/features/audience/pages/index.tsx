@@ -92,7 +92,9 @@ import { ListsTable } from "../components/lists/lists-table";
 import { NewListForm } from "../components/lists/new-list-form";
 import { SuppressedTab } from "../components/suppressed-tab";
 import { TablePager } from "../components/table-pager";
+import type { DeleteSegmentOptions } from "../contracts";
 import { useContactFields } from "../hooks/use-contact-fields";
+import type { RenameVars } from "../types/mutations";
 import { type ContactRow, toContactRow } from "../utils/contact-row";
 import { isRuleSegment } from "../utils/segment-rules";
 import { intelligenceService } from "@/intelligence";
@@ -126,6 +128,20 @@ const isSuppressionSegment = (seg: AudienceSegment): boolean => {
   }
   return seg.name.trim().toLowerCase() === "suppressed emails";
 };
+
+interface DeleteSegmentVars extends DeleteSegmentOptions {
+  id: string;
+}
+
+interface SlideTagVars {
+  profileId: string;
+  tags: string[];
+}
+
+interface AddToSegmentVars {
+  segmentId: string;
+  profileId: string;
+}
 
 export function AudiencePages() {
   const queryClient = useQueryClient();
@@ -556,7 +572,7 @@ export function AudiencePages() {
   });
 
   const renameListMutation = useMutation({
-    mutationFn: (input: { id: string; name: string }) =>
+    mutationFn: (input: RenameVars) =>
       audienceService.renameSegment(input.id, input.name),
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: ["audience", "segments"] });
@@ -573,11 +589,7 @@ export function AudiencePages() {
   });
 
   const deleteListMutation = useMutation({
-    mutationFn: (vars: {
-      id: string;
-      deleteContacts?: boolean;
-      confirmCount?: number;
-    }) =>
+    mutationFn: (vars: DeleteSegmentVars) =>
       audienceService.deleteSegment(
         vars.id,
         vars.deleteContacts
@@ -664,7 +676,7 @@ export function AudiencePages() {
 
   // Apply tags to a single profile (from the slide-in panel).
   const slideTagMutation = useMutation({
-    mutationFn: async (input: { profileId: string; tags: string[] }) => {
+    mutationFn: async (input: SlideTagVars) => {
       const existing = new Set(availableTags);
       await Promise.all(
         input.tags
@@ -704,7 +716,7 @@ export function AudiencePages() {
 
   // Add a single contact to a list/segment from the slide-in panel.
   const addToSegmentMutation = useMutation({
-    mutationFn: (input: { segmentId: string; profileId: string }) =>
+    mutationFn: (input: AddToSegmentVars) =>
       audienceService.addSegmentMembers(input.segmentId, [input.profileId]),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["audience", "segments"] });

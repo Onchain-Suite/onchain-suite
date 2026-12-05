@@ -8,9 +8,21 @@ export interface FunnelStep {
   value: number;
 }
 
+export interface SankeyNode {
+  name: string;
+  value: number;
+  lost?: boolean;
+}
+
+export interface SankeyLink {
+  source: number;
+  target: number;
+  value: number;
+}
+
 export interface SankeyData {
-  nodes: Array<{ name: string; value: number; lost?: boolean }>;
-  links: Array<{ source: number; target: number; value: number }>;
+  nodes: SankeyNode[];
+  links: SankeyLink[];
 }
 
 /** Each step flows into the next; whoever does not continue flows into "Lost after …". */

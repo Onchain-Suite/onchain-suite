@@ -12,10 +12,13 @@ import { SourceMark } from "../sources/source-visuals";
 import type { Migration } from "@/integrations/types/sources";
 import type { MigrationCoverage } from "@/integrations/utils/sources";
 
-const COVERAGE: Record<
-  MigrationCoverage,
-  { label: string; icon: typeof File01Icon; tone: string }
-> = {
+interface CoverageDisplay {
+  label: string;
+  icon: typeof File01Icon;
+  tone: string;
+}
+
+const COVERAGE: Record<MigrationCoverage, CoverageDisplay> = {
   full: {
     label: "Everything comes across",
     icon: CheckmarkCircle02Icon,

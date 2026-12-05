@@ -296,8 +296,8 @@ export const humanizeNodeType = (type: string) =>
  */
 export const buildCatalog = (
   live: CatalogEntry[],
-  curated: Map<string, { type: string; label: string; description: string }>,
-  fallback: { type: string; label: string; description: string }[],
+  curated: Map<string, CatalogEntry>,
+  fallback: CatalogEntry[],
   supportedTypes: Set<string>
 ): CatalogEntry[] => {
   // First non-empty string: curated copy wins, then the backend's own, then a

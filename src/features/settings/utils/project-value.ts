@@ -89,7 +89,7 @@ export function normalizeRevenueEvents(value: unknown): RevenueEventSetting[] {
  * in). An empty `amountField` is omitted so the backend default applies.
  */
 export function sanitizeRevenueEvents(
-  rows: Array<{ eventName?: string; amountField?: string }>
+  rows: Array<Partial<RevenueEventSetting>>
 ): RevenueEventSetting[] {
   const out: RevenueEventSetting[] = [];
   for (const row of rows) {
@@ -114,7 +114,7 @@ export interface RevenueEventIssue {
  * matches event names lowercased: "Trade" and "trade" would double-count.
  */
 export function validateRevenueEvents(
-  rows: Array<{ eventName?: string; amountField?: string }>
+  rows: Array<Partial<RevenueEventSetting>>
 ): RevenueEventIssue[] {
   const issues: RevenueEventIssue[] = [];
   const seen = new Map<string, number>();

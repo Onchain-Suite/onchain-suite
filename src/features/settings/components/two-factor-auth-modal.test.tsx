@@ -35,8 +35,13 @@ vi.mock("react-qr-code", () => ({
   ),
 }));
 
+interface DialogStubProps {
+  children?: ReactNode;
+  open?: boolean;
+}
+
 vi.mock("@/components/ui/dialog", () => ({
-  Dialog: ({ children, open }: { children?: ReactNode; open?: boolean }) =>
+  Dialog: ({ children, open }: DialogStubProps) =>
     open ? <div>{children}</div> : null,
   DialogContent: ({ children }: { children?: ReactNode }) => (
     <div>{children}</div>

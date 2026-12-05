@@ -167,6 +167,12 @@ export interface SmsManagedSetup {
   verified: boolean;
 }
 
+/** A row the consent import rejected; `row` is the index within the chunk. */
+export interface ConsentImportRowError {
+  row: number;
+  reason: string;
+}
+
 /** One chunk's answer from `POST /organization/consents/:channel/import`.
  *  `errors[].row` is the index within that chunk. */
 export interface ConsentImportResult {
@@ -176,7 +182,7 @@ export interface ConsentImportResult {
   suppressed: number;
   duplicate: number;
   invalid: number;
-  errors: Array<{ row: number; reason: string }>;
+  errors: ConsentImportRowError[];
 }
 
 /** `GET /organization/connections/sms/a2p` - US 10DLC registration of a
@@ -250,6 +256,20 @@ export interface WhatsAppEmbeddedResult {
   warning: string | null;
 }
 
+/** One billed line in the current texting period. */
+export interface SmsUsageItem {
+  description: string;
+  count: string;
+}
+
+/** One past billing period of managed texting. */
+export interface SmsUsageHistoryEntry {
+  period: string;
+  amountUsd: number;
+  status: string;
+  dueInvoiceId: string | null;
+}
+
 /** `GET /organization/connections/sms/managed/usage` - texting usage on a
  *  number OnChain Suite set up, billed monthly. Counts only, no unit prices. */
 export interface SmsManagedUsage {
@@ -258,14 +278,37 @@ export interface SmsManagedUsage {
     period: string;
     /** Null when it can't be priced yet (e.g. a non-USD account without a rate). */
     estimatedUsd: number | null;
-    items: Array<{ description: string; count: string }>;
+    items: SmsUsageItem[];
   } | null;
-  history: Array<{
-    period: string;
-    amountUsd: number;
-    status: string;
-    dueInvoiceId: string | null;
-  }>;
+  history: SmsUsageHistoryEntry[];
+}
+
+/** Body of `POST /organization/connections/whatsapp/embedded`. */
+export interface WhatsAppEmbeddedCompleteBody {
+  code: string;
+  wabaId: string;
+  phoneNumberId: string;
+}
+
+/** Query of `GET /organization/connections/sms/managed/numbers`. */
+export interface SmsNumberSearchQuery {
+  country: string;
+  type: SmsNumberType;
+  areaCode?: string;
+}
+
+/** Body of `POST /organization/consents/:channel/import` (one chunk). */
+export interface ConsentImportBody {
+  consentText: string;
+  source: string;
+  defaultCountry?: string;
+  rows: Array<Record<string, string>>;
+}
+
+/** Body of `POST /organization/integrations/discord/import-members`. */
+export interface DiscordImportBody {
+  guildId?: string;
+  cursor?: string;
 }
 
 /** `POST /organization/integrations/discord/import-members`. */
@@ -280,9 +323,15 @@ export interface DiscordImportResult {
   nextCursor: string | null;
 }
 
+/** One product event in the catalog, with how often it was seen. */
+export interface EventsCatalogEntry {
+  event: string;
+  count: number;
+}
+
 /** `GET /events/catalog`: non-test product events seen in the last 30 days,
  *  by count, at most 200. */
 export interface EventsCatalog {
-  events: Array<{ event: string; count: number }>;
+  events: EventsCatalogEntry[];
   windowDays: number;
 }

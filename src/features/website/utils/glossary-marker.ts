@@ -1,4 +1,4 @@
-import type { GlossaryKey } from "@/website/types/retention-playbook";
+import type { GlossaryKey, Loop } from "@/website/types/retention-playbook";
 
 /**
  * One run of text: plain, bold, hand-underlined, a glossary term, or a mix
@@ -134,11 +134,14 @@ export function createGlossaryTracker(
 
 export type GlossaryTracker = ReturnType<typeof createGlossaryTracker>;
 
+/** A bold-label point: the label, then its line. */
+export interface LabeledPoint {
+  label: string;
+  text: string;
+}
+
 /** Marks a list of bold-label points in order: each label, then its line. */
-export function markPoints(
-  g: GlossaryTracker,
-  points: { label: string; text: string }[]
-) {
+export function markPoints(g: GlossaryTracker, points: LabeledPoint[]) {
   return points.map((p) => ({
     key: p.label,
     label: g.mark(p.label),
@@ -147,15 +150,7 @@ export function markPoints(
 }
 
 /** Marks Loop rows in reading order: starts when, what it sends, stops when. */
-export function markLoops(
-  g: GlossaryTracker,
-  loops: {
-    name: string;
-    startsWhen: string;
-    sends: string;
-    stopsWhen: string;
-  }[]
-) {
+export function markLoops(g: GlossaryTracker, loops: Loop[]) {
   return loops.map((l) => ({
     name: l.name,
     startsWhen: g.mark(l.startsWhen),

@@ -121,10 +121,16 @@ export function dnsGroupOf(
   return "other";
 }
 
+/** One non-empty DNS group with its records. */
+export interface DnsRecordGroup<T> {
+  group: DnsGroup;
+  records: T[];
+}
+
 /** The records in display order, grouped, with empty groups left out. */
 export function groupDnsRecords<
   T extends Pick<DnsRecordRow, "fqdn" | "host" | "type" | "value">,
->(records: readonly T[]): Array<{ group: DnsGroup; records: T[] }> {
+>(records: readonly T[]): DnsRecordGroup<T>[] {
   return DNS_GROUPS.map((group) => ({
     group,
     records: records.filter((r) => dnsGroupOf(r) === group.id),
@@ -254,19 +260,21 @@ export const isDomain = (value: string) =>
 /** Providers whose records are not shown: customers publish one set, SES's. */
 const HIDDEN_PROVIDERS = new Set(["sendgrid", "acs"]);
 
+interface ProvisionedProvider {
+  provider: string;
+  records: ReadonlyArray<Pick<DnsRecordRow, "host" | "type" | "value">>;
+}
+
+interface ProvisionedDns {
+  providers: ReadonlyArray<ProvisionedProvider>;
+}
+
 /**
  * The records to show before a domain has a DNS report: what provisioning
  * returned. They carry no live-DNS context, so nothing reads as checked.
  */
 export function provisionedRecords(
-  provision:
-    | {
-        providers: ReadonlyArray<{
-          provider: string;
-          records: ReadonlyArray<{ host: string; type: string; value: string }>;
-        }>;
-      }
-    | undefined
+  provision: ProvisionedDns | undefined
 ): DnsRecordRow[] {
   return (provision?.providers ?? [])
     .filter((p) => !HIDDEN_PROVIDERS.has(p.provider.toLowerCase()))

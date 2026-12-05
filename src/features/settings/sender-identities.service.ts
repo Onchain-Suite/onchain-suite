@@ -49,16 +49,19 @@ export interface SenderDomainRecord {
   [key: string]: unknown;
 }
 
+/** One DNS record a provider asks the user to publish. */
+export interface DomainProvisionRecord {
+  host: string;
+  type: string;
+  value: string;
+  valid?: boolean;
+}
+
 /** One provider's records from `POST /domain/{id}/provision`. */
 export interface DomainProvisionProvider {
   provider: "sendgrid" | "ses" | "acs" | string;
   status: "authenticating" | "skipped" | "error" | string;
-  records: Array<{
-    host: string;
-    type: string;
-    value: string;
-    valid?: boolean;
-  }>;
+  records: DomainProvisionRecord[];
   reason?: string;
 }
 

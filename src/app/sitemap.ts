@@ -61,50 +61,55 @@ type Freq = NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>;
  * in robots.ts. Per-item detail pages (blog posts, compare, tools) are appended
  * dynamically in the default export below.
  */
-const PAGES: Array<{ path: string; priority: number; changeFrequency: Freq }> =
-  [
-    { path: "/", priority: 1, changeFrequency: "weekly" },
-    { path: "/pricing", priority: 0.9, changeFrequency: "weekly" },
-    { path: "/platform/audience", priority: 0.8, changeFrequency: "weekly" },
-    { path: "/platform/segments", priority: 0.8, changeFrequency: "weekly" },
-    { path: "/platform/loops", priority: 0.8, changeFrequency: "weekly" },
-    { path: "/platform/data", priority: 0.8, changeFrequency: "weekly" },
-    {
-      path: "/platform/intelligence-mcp",
-      priority: 0.8,
-      changeFrequency: "weekly",
-    },
-    { path: "/compare", priority: 0.7, changeFrequency: "weekly" },
-    { path: "/blog", priority: 0.7, changeFrequency: "daily" },
-    {
-      path: "/for/blockchain-companies",
-      priority: 0.7,
-      changeFrequency: "weekly",
-    },
-    {
-      path: "/for/mainstream-companies",
-      priority: 0.7,
-      changeFrequency: "weekly",
-    },
-    { path: "/tools", priority: 0.6, changeFrequency: "weekly" },
-    {
-      path: "/tools/cost-per-acquisition",
-      priority: 0.6,
-      changeFrequency: "monthly",
-    },
-    { path: "/security", priority: 0.6, changeFrequency: "monthly" },
-    { path: "/team", priority: 0.5, changeFrequency: "monthly" },
-    { path: "/about", priority: 0.5, changeFrequency: "monthly" },
-    { path: "/hypothesis", priority: 0.5, changeFrequency: "monthly" },
-    { path: "/refer", priority: 0.4, changeFrequency: "monthly" },
-    { path: "/legal", priority: 0.2, changeFrequency: "yearly" },
-    { path: "/privacy", priority: 0.2, changeFrequency: "yearly" },
-    { path: "/terms", priority: 0.2, changeFrequency: "yearly" },
-    { path: "/cookies", priority: 0.2, changeFrequency: "yearly" },
-    { path: "/dpa", priority: 0.2, changeFrequency: "yearly" },
-    { path: "/data-transfers", priority: 0.2, changeFrequency: "yearly" },
-    { path: "/subprocessors", priority: 0.2, changeFrequency: "yearly" },
-  ];
+interface SitemapPage {
+  path: string;
+  priority: number;
+  changeFrequency: Freq;
+}
+
+const PAGES: SitemapPage[] = [
+  { path: "/", priority: 1, changeFrequency: "weekly" },
+  { path: "/pricing", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/platform/audience", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/platform/segments", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/platform/loops", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/platform/data", priority: 0.8, changeFrequency: "weekly" },
+  {
+    path: "/platform/intelligence-mcp",
+    priority: 0.8,
+    changeFrequency: "weekly",
+  },
+  { path: "/compare", priority: 0.7, changeFrequency: "weekly" },
+  { path: "/blog", priority: 0.7, changeFrequency: "daily" },
+  {
+    path: "/for/blockchain-companies",
+    priority: 0.7,
+    changeFrequency: "weekly",
+  },
+  {
+    path: "/for/mainstream-companies",
+    priority: 0.7,
+    changeFrequency: "weekly",
+  },
+  { path: "/tools", priority: 0.6, changeFrequency: "weekly" },
+  {
+    path: "/tools/cost-per-acquisition",
+    priority: 0.6,
+    changeFrequency: "monthly",
+  },
+  { path: "/security", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/team", priority: 0.5, changeFrequency: "monthly" },
+  { path: "/about", priority: 0.5, changeFrequency: "monthly" },
+  { path: "/hypothesis", priority: 0.5, changeFrequency: "monthly" },
+  { path: "/refer", priority: 0.4, changeFrequency: "monthly" },
+  { path: "/legal", priority: 0.2, changeFrequency: "yearly" },
+  { path: "/privacy", priority: 0.2, changeFrequency: "yearly" },
+  { path: "/terms", priority: 0.2, changeFrequency: "yearly" },
+  { path: "/cookies", priority: 0.2, changeFrequency: "yearly" },
+  { path: "/dpa", priority: 0.2, changeFrequency: "yearly" },
+  { path: "/data-transfers", priority: 0.2, changeFrequency: "yearly" },
+  { path: "/subprocessors", priority: 0.2, changeFrequency: "yearly" },
+];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();

@@ -8,6 +8,16 @@ import type { ChartSpec, Dashboard, UpdateDashboardBody } from "../contracts";
 import { dashboardsApi } from "../dashboards.service";
 import { composeCharts } from "../utils/compose-charts";
 
+interface UpdateDashboardVars {
+  id: string;
+  body: UpdateDashboardBody;
+}
+
+interface PublishDashboardVars {
+  dashboard: Dashboard;
+  title: string;
+}
+
 const root = () =>
   ["analytics", "dashboards", getSelectedOrganizationId() ?? ""] as const;
 
@@ -43,7 +53,7 @@ export function useDashboardActions() {
     onSuccess: refresh,
   });
   const update = useMutation({
-    mutationFn: ({ id, body }: { id: string; body: UpdateDashboardBody }) =>
+    mutationFn: ({ id, body }: UpdateDashboardVars) =>
       dashboardsApi.update(id, body),
     // The open dashboard updates at once, so a chart appears as it is saved.
     onMutate: async ({ id, body }) => {
@@ -75,13 +85,7 @@ export function useDashboardActions() {
     // In server mode, publish the specs + period; the backend computes each
     // chart live for anyone who opens the link (no org access needed). Local
     // links just draw live in this browser.
-    mutationFn: ({
-      dashboard,
-      title,
-    }: {
-      dashboard: Dashboard;
-      title: string;
-    }) =>
+    mutationFn: ({ dashboard, title }: PublishDashboardVars) =>
       dashboardsApi.publish(
         dashboard.id,
         title,

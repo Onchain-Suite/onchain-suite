@@ -6,6 +6,7 @@ import type { DocNode } from "../types/email-doc";
 import { CampaignEmailEditor } from "./campaign-email-editor";
 import { campaignsService } from "@/campaigns";
 import { findEmailSaveBlock, resetEmailSaveBlocks } from "@/presend";
+import type { NextLinkMockProps } from "@/test/mocks/next-link";
 
 const block = (code: string) => ({
   code,
@@ -61,13 +62,9 @@ vi.mock("next/dynamic", () => ({
 }));
 
 vi.mock("next/link", () => ({
-  default: ({
-    href,
-    children,
-  }: {
-    href: string;
-    children: React.ReactNode;
-  }) => <a href={href}>{children}</a>,
+  default: ({ href, children }: NextLinkMockProps) => (
+    <a href={href}>{children}</a>
+  ),
 }));
 
 const toastError = vi.fn();

@@ -79,9 +79,14 @@ const unwrapProfilePayload = (payload: unknown) => {
   return isJsonObject(root) ? (root as Record<string, unknown>) : {};
 };
 
+interface PreferenceContainer {
+  type: "root" | "nested";
+  value: Record<string, unknown>;
+}
+
 const preferenceContainers = (
   profile: Record<string, unknown>
-): Array<{ type: "root" | "nested"; value: Record<string, unknown> }> => {
+): PreferenceContainer[] => {
   const nestedCandidates = [
     profile.preferences,
     profile.settings,

@@ -49,6 +49,11 @@ export interface NewListFormProps {
   onRuleListCreated: () => void;
 }
 
+interface CreateRuleListVars {
+  name: string;
+  rules: SegmentRules;
+}
+
 /** The inline "New list" form on the Lists tab (no modal, per convention). */
 export function NewListForm({
   name,
@@ -65,7 +70,7 @@ export function NewListForm({
   const [saveIssues, setSaveIssues] = useState<ConditionIssue[]>(NO_ISSUES);
 
   const createRules = useMutation({
-    mutationFn: (input: { name: string; rules: SegmentRules }) =>
+    mutationFn: (input: CreateRuleListVars) =>
       segmentRulesService.createRuleSegment(input.name, input.rules),
     onSuccess: (_seg, input) => {
       queryClient.invalidateQueries({ queryKey: ["audience", "segments"] });

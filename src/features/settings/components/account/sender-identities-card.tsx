@@ -26,6 +26,11 @@ const sendersKey = (orgId: string | null) =>
 
 const SENDERS_PER_PAGE = 5;
 
+interface RenameIdentityVars {
+  id: string;
+  name: string;
+}
+
 export function SenderIdentitiesCard() {
   const { organizationId } = useAccountOrg();
   const queryClient = useQueryClient();
@@ -84,7 +89,7 @@ export function SenderIdentitiesCard() {
   });
 
   const renameMutation = useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) =>
+    mutationFn: ({ id, name }: RenameIdentityVars) =>
       senderIdentitiesService.renameSenderIdentity(
         id,
         name,

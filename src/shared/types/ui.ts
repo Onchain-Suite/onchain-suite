@@ -1,4 +1,12 @@
-import type { ElementType } from "react";
+import type { ComponentType, ElementType } from "react";
+
+/** Props of a decorative icon: a `className`, optionally hidden from assistive tech. */
+export interface GlyphProps {
+  className?: string;
+  "aria-hidden"?: boolean;
+}
+
+export type GlyphComponent = ComponentType<GlyphProps>;
 
 export interface NavItem {
   href: string;

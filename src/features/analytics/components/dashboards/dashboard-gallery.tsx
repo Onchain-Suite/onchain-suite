@@ -27,6 +27,7 @@ import {
   chartsLabel,
   DEFAULT_DASHBOARDS,
   type DefaultDashboard,
+  type GalleryStat,
   headlineFor,
 } from "@/analytics/utils/gallery";
 
@@ -116,7 +117,7 @@ export function DashboardGallery({
 
 interface DefaultCardProps {
   dashboard: DefaultDashboard;
-  headline: { value: string; label: string }[];
+  headline: GalleryStat[];
   trend: number[];
 }
 

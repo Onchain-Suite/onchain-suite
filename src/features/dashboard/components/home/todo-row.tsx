@@ -25,7 +25,12 @@ const GLYPH: Record<TodayIcon, IconSvgElement> = {
   mail: Mail01Icon,
 };
 
-const WHEN: Record<Urgency, { label: string; className: string }> = {
+interface UrgencyBadge {
+  label: string;
+  className: string;
+}
+
+const WHEN: Record<Urgency, UrgencyBadge> = {
   now: { label: "Now", className: "bg-primary/10 text-link" },
   today: {
     label: "Today",

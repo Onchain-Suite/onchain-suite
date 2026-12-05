@@ -14,7 +14,12 @@ import { metricDef } from "../data/metric-catalog";
  * in-browser store and its tests. The HTTP store does the same on the server.
  */
 
-export const BUILT_IN: Array<{ id: BuiltInDashboardId; name: string }> = [
+export interface BuiltInDashboardTab {
+  id: BuiltInDashboardId;
+  name: string;
+}
+
+export const BUILT_IN: BuiltInDashboardTab[] = [
   { id: "overview", name: "Overview" },
   { id: "conversions", name: "Conversions" },
   { id: "engagement", name: "Engagement" },

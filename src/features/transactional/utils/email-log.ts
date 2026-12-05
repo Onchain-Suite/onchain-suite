@@ -118,7 +118,12 @@ export function buildEmailListQuery(
   return params;
 }
 
-const EMAIL_STATUS: Record<EmailStatus, { tone: Tone; label: string }> = {
+export interface EmailStatusBadgeResult {
+  tone: Tone;
+  label: string;
+}
+
+const EMAIL_STATUS: Record<EmailStatus, EmailStatusBadgeResult> = {
   scheduled: { tone: "info", label: "Scheduled" },
   queued: { tone: "neutral", label: "Queued" },
   sending: { tone: "info", label: "Sending" },
@@ -129,7 +134,7 @@ const EMAIL_STATUS: Record<EmailStatus, { tone: Tone; label: string }> = {
   canceled: { tone: "neutral", label: "Canceled" },
 };
 
-const RECIPIENT_STATUS: Record<string, { tone: Tone; label: string }> = {
+const RECIPIENT_STATUS: Record<string, EmailStatusBadgeResult> = {
   queued: { tone: "neutral", label: "Queued" },
   sent: { tone: "info", label: "Sent" },
   delivered: { tone: "success", label: "Delivered" },
@@ -145,11 +150,6 @@ const humanize = (s: string): string => {
   const t = s.replace(/_/g, " ").trim();
   return t ? t[0].toUpperCase() + t.slice(1) : "Unknown";
 };
-
-export interface EmailStatusBadgeResult {
-  tone: Tone;
-  label: string;
-}
 
 /** An email's status as a coloured word. Unknown statuses render neutral, as sent. */
 export function emailStatusBadge(status: string): EmailStatusBadgeResult {

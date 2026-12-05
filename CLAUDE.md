@@ -600,10 +600,20 @@ description of the UI, not a program.
 - **No inline object types** for props, hook params or return values. Declare
   a named `interface` (`interface CampaignRowProps { ... }`) so it can be
   reused, extended and read at a glance. Inline is fine only for a trivial
-  one-field callback parameter.
+  one-field callback parameter. The same goes for generic arguments
+  (`useState<{ ... }>`, `Promise<{ ... }>`, `Array<{ ... }>`). Lint enforces
+  it: `onchain/no-inline-object-types` flags any 2+ member literal in those
+  positions.
 - Types used by one component sit above it in the same file; types shared by
   2+ files go in `<feature>/types/` (UI/domain) or `<feature>/contracts/`
-  (wire). Never redeclare a type that already exists - import it.
+  (wire).
+- **No duplicate declarations.** Never redeclare a type that already exists:
+  import it, or derive it (`extends`, `Pick<>`, `Omit<>`,
+  `Contract["items"][number]`). Two components with the same props shape share
+  one interface. A prop that mirrors a backend field uses the contract type.
+- Use `type X = { ... }` instead of an interface only where the value must be
+  assignable to `Record<string, unknown>` (interfaces have no implicit index
+  signature), with a comment saying so.
 
 ### 16.3 Avoid `useEffect`
 

@@ -20,6 +20,7 @@ import { isPresendStopped } from "../utils/presend-errors";
 import { type PresendRunOptions, usePresendGate } from "./use-presend-gate";
 import { automationService } from "@/automation";
 import { campaignsService } from "@/campaigns";
+import type { NextLinkMockProps } from "@/test/mocks/next-link";
 
 const requestMock = vi.hoisted(() => vi.fn());
 
@@ -28,13 +29,9 @@ vi.mock("@/lib/api-client", () => ({
 }));
 
 vi.mock("next/link", () => ({
-  default: ({
-    href,
-    children,
-  }: {
-    href: string;
-    children: React.ReactNode;
-  }) => <a href={href}>{children}</a>,
+  default: ({ href, children }: NextLinkMockProps) => (
+    <a href={href}>{children}</a>
+  ),
 }));
 
 type Outcome = { value?: unknown; error?: unknown };

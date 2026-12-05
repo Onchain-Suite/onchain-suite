@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { EditorIcon } from "../editor-icon";
 import { altFromName, isImageFile } from "@/email-editor/editor/image-file";
 import { uploadImage } from "@/email-editor/hooks/use-email-tiptap";
+import type { SocialLink } from "@/email-editor/types/email-doc";
 import {
   isSafeUrl,
   sanitizeEmailHtml,
@@ -171,8 +172,8 @@ function ImageFields({ editor, pos, attrs, set, orgId }: ImageFieldsProps) {
 }
 
 function SocialFields({ attrs, set }: ButtonFieldsProps) {
-  const all = (attrs.links as { label: string; url: string }[] | null) ?? [];
-  const put = (i: number, patch: Partial<{ label: string; url: string }>) =>
+  const all = (attrs.links as SocialLink[] | null) ?? [];
+  const put = (i: number, patch: Partial<SocialLink>) =>
     set({ links: all.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
   return (
     <>

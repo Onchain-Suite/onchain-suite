@@ -1,15 +1,11 @@
 "use client";
 
 import { Tick02Icon } from "@hugeicons/core-free-icons";
-import {
-  type ComponentType,
-  createContext,
-  Fragment,
-  type ReactNode,
-  useContext,
-} from "react";
+import { createContext, Fragment, type ReactNode, useContext } from "react";
 
 import { hugeicon } from "@/components/common";
+
+import type { GlyphComponent } from "@/types/ui";
 
 import { STEP_LABEL, type StepId } from "@/onboarding-flow/constants/guided";
 
@@ -155,7 +151,7 @@ export function IllustrationShell({
 
 export interface FloatingChipProps {
   className?: string;
-  icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  icon: GlyphComponent;
   title: string;
   subtitle?: string;
 }

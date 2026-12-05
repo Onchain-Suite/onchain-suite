@@ -152,12 +152,17 @@ export const describeWinnerMetric = (report: SplitReport): string => {
 
 const GENERIC_SPLIT_LABELS = new Set(["", "split", "a/b split", "ab split"]);
 
+interface SplitNodeRef {
+  id: string;
+  data?: unknown;
+}
+
 /**
  * A heading per reported split: "A/B split: Subject line test" when the step
  * has a label of its own, or "A/B split" (numbered when there are several).
  */
 export const splitTitles = (
-  nodes: readonly { id: string; data?: unknown }[],
+  nodes: readonly SplitNodeRef[],
   reports: readonly SplitReport[]
 ): Map<string, string> => {
   const labels = new Map(
@@ -180,10 +185,13 @@ export const splitTitles = (
   return out;
 };
 
+export interface WinnerMetricOption {
+  value: "" | SplitWinnerMetric;
+  label: string;
+}
+
 /** The "Pick the winner by" choices. Opens are never offered. */
-export const winnerMetricOptions = (
-  hasGoal: boolean
-): { value: "" | SplitWinnerMetric; label: string }[] => [
+export const winnerMetricOptions = (hasGoal: boolean): WinnerMetricOption[] => [
   {
     value: "",
     label: hasGoal

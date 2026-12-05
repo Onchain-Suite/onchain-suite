@@ -175,11 +175,17 @@ export const listRelatedPosts = unstable_cache(
   { tags: [POSTS_CACHE_TAG] }
 );
 
+/** One published post's slug and timestamps. */
+export interface PublishedPostRef extends Pick<
+  BlogPostSummary,
+  "slug" | "publishedAt"
+> {
+  updatedAt: string;
+}
+
 /** Slugs + timestamps for generateStaticParams, the sitemap and the RSS feed. */
 export const listPublishedPostRefs = unstable_cache(
-  async (): Promise<
-    Array<{ slug: string; updatedAt: string; publishedAt: string | null }>
-  > => {
+  async (): Promise<PublishedPostRef[]> => {
     const payload = await getClient();
 
     const result = await payload.find({

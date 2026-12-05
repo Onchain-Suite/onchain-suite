@@ -447,7 +447,7 @@ export type ChainVisual = IconVisual;
 
 // Brand colors + tickers for the chains enrichment covers. Keyed the same way
 // resolveChainLabel matches (bare slug with the network suffix stripped).
-const CHAIN_VISUALS: Record<string, { abbr: string; color: string }> = {
+const CHAIN_VISUALS: Record<string, Pick<IconVisual, "abbr" | "color">> = {
   eth: { abbr: "ETH", color: "#627EEA" },
   ethereum: { abbr: "ETH", color: "#627EEA" },
   mainnet: { abbr: "ETH", color: "#627EEA" },
@@ -519,7 +519,7 @@ export function chainVisual(input: unknown): IconVisual | null {
 // `aave_v3` and `aave_v2` share one Aave chip.
 const PROTOCOL_VISUALS: Record<
   string,
-  { label: string; abbr: string; color: string }
+  Pick<IconVisual, "label" | "abbr" | "color">
 > = {
   aave: { label: "Aave", abbr: "AAVE", color: "#B6509E" },
   uniswap: { label: "Uniswap", abbr: "UNI", color: "#FF007A" },

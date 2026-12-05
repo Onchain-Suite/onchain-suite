@@ -36,6 +36,16 @@ export type {
   WaitNodeData,
 } from "./data-steps";
 export type {
+  EmailOpenedTriggerBody,
+  FlowAnalytics,
+  FlowAnalyticsNode,
+  FormSubmittedTriggerBody,
+  HealthThresholdTriggerBody,
+  OnchainEventTriggerBody,
+  RuntimeTriggerBase,
+  SegmentTriggerBody,
+} from "./runtime";
+export type {
   AutomationGoalReport,
   AutomationStatsOverview,
   EmailKind,

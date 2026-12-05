@@ -3,11 +3,11 @@ import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
 import type {
   AnalyticsPeriod,
-  ChartData,
   ChartSpec,
   CreateDashboardBody,
   Dashboard,
   DashboardSummary,
+  PublicDashboard,
   PublicDashboardView,
   PublishedLink,
   UpdateDashboardBody,
@@ -27,6 +27,15 @@ import {
   withBuiltIns,
 } from "./utils/dashboards";
 import { viewSessionId } from "./utils/view-session";
+
+/** The public read as it arrives: `workspaceName` and `computedAt` may be absent. */
+interface PublicDashboardWire extends Omit<
+  PublicDashboard,
+  "workspaceName" | "computedAt"
+> {
+  workspaceName?: string;
+  computedAt?: string;
+}
 
 /** What a link publishes: the period and the chart specs. The backend computes
  *  each chart's data live at read time; no numbers are sent or stored. */
@@ -261,13 +270,7 @@ export const httpDashboardsApi: DashboardsApi = {
     const r = await apiClient.get(
       `/public/dashboards/${encodeURIComponent(token)}`
     );
-    const body = unwrap<{
-      title: string;
-      workspaceName?: string;
-      period: AnalyticsPeriod;
-      computedAt?: string;
-      charts: Array<{ spec: ChartSpec; data: ChartData }>;
-    }>(r.data);
+    const body = unwrap<PublicDashboardWire>(r.data);
     return {
       title: body.title,
       workspaceName: body.workspaceName ?? null,

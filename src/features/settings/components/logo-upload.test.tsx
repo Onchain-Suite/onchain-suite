@@ -18,6 +18,31 @@ vi.mock("@/lib/auth-client", () => ({
   },
 }));
 
+interface MotionDivStubProps {
+  children?: ReactNode;
+  className?: string;
+  onClick?: MouseEventHandler<HTMLDivElement>;
+  whileHover?: unknown;
+  [key: string]: unknown;
+}
+
+interface DialogStubProps {
+  children?: ReactNode;
+  open?: boolean;
+}
+
+interface ButtonStubProps {
+  children?: ReactNode;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
+  disabled?: boolean;
+  className?: string;
+}
+
+interface ProgressStubProps {
+  value?: number;
+  className?: string;
+}
+
 // Mock framer-motion to avoid animation issues
 vi.mock("framer-motion", () => ({
   motion: {
@@ -27,13 +52,7 @@ vi.mock("framer-motion", () => ({
       onClick,
       whileHover: _whileHover,
       ...props
-    }: {
-      children?: ReactNode;
-      className?: string;
-      onClick?: MouseEventHandler<HTMLDivElement>;
-      whileHover?: unknown;
-      [key: string]: unknown;
-    }) => (
+    }: MotionDivStubProps) => (
       <div
         className={className}
         role={onClick ? "button" : undefined}
@@ -71,7 +90,7 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
 
 // Mock Dialog components from shadcn/ui
 vi.mock("@/components/ui/dialog", () => ({
-  Dialog: ({ children, open }: { children?: ReactNode; open?: boolean }) =>
+  Dialog: ({ children, open }: DialogStubProps) =>
     open ? <div>{children}</div> : null,
   DialogContent: ({ children }: { children?: ReactNode }) => (
     <div>{children}</div>
@@ -92,17 +111,7 @@ vi.mock("@/components/ui/dialog", () => ({
 
 // Mock Button
 vi.mock("@/components/ui/button", () => ({
-  Button: ({
-    children,
-    onClick,
-    disabled,
-    className,
-  }: {
-    children?: ReactNode;
-    onClick?: MouseEventHandler<HTMLButtonElement>;
-    disabled?: boolean;
-    className?: string;
-  }) => (
+  Button: ({ children, onClick, disabled, className }: ButtonStubProps) => (
     <button onClick={onClick} disabled={disabled} className={className}>
       {children}
     </button>
@@ -111,7 +120,7 @@ vi.mock("@/components/ui/button", () => ({
 
 // Mock Progress
 vi.mock("@/components/ui/progress", () => ({
-  Progress: ({ value, className }: { value?: number; className?: string }) => (
+  Progress: ({ value, className }: ProgressStubProps) => (
     <div className={className} data-testid="progress" data-value={value} />
   ),
 }));

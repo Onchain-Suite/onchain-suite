@@ -25,6 +25,7 @@ import { LiftRow } from "../components/campaign-detail/lift-row";
 import { CHANNEL_DISPLAY, channelKeysFor } from "../data/channels";
 import { ChannelReportSection } from "../report/channel-report-section";
 import type { Campaign, CampaignStatus } from "../types/campaign";
+import type { CampaignStatusMeta } from "../types/status-meta";
 import {
   formatOpenRange,
   formatRate,
@@ -50,10 +51,7 @@ const TYPE_LABEL: Record<string, string> = {
   automation: "Automation",
 };
 
-const STATUS_META: Record<
-  string,
-  { label: string; dot: string; text: string; bg: string }
-> = {
+const STATUS_META: Record<string, CampaignStatusMeta> = {
   sent: {
     label: "Sent",
     dot: "bg-success",

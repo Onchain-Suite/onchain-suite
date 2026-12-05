@@ -36,6 +36,13 @@ export interface StreamActivityEntry {
   kind?: ThinkingKind;
 }
 
+/** One tool call shown in the assistant's thinking timeline. */
+export interface ChatToolStep {
+  toolName?: string;
+  title?: string;
+  description?: string;
+}
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -46,11 +53,7 @@ export interface ChatMessage {
   errorReport?: AgentFailureReport;
   confidence?: number;
   queryReady?: boolean;
-  toolSteps?: Array<{
-    toolName?: string;
-    title?: string;
-    description?: string;
-  }>;
+  toolSteps?: ChatToolStep[];
   mode?: string;
   conversationId?: string;
   queryId?: string;

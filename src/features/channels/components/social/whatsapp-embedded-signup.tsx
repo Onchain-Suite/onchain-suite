@@ -36,18 +36,21 @@ export const whatsappEmbeddedKey = (orgId: string | null) =>
  * - The workspace is captured when signup starts. Switching workspace mid-way
  *   abandons the flow, so a connection can never land in the wrong org.
  */
+/** Embedded Signup's pieces as they arrive, tagged with the org they began in. */
+interface PendingSignup {
+  orgId?: string | null;
+  code?: string;
+  wabaId?: string;
+  phoneNumberId?: string;
+}
+
 export function WhatsAppEmbeddedSignup() {
   const { organizationId, canManage, connection } = useConnection("whatsapp");
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [sdk, setSdk] = useState<FacebookSdk | null>(null);
   const [sdkError, setSdkError] = useState<string | null>(null);
-  const pending = useRef<{
-    orgId?: string | null;
-    code?: string;
-    wabaId?: string;
-    phoneNumberId?: string;
-  }>({});
+  const pending = useRef<PendingSignup>({});
 
   const settings = useQuery({
     queryKey: whatsappEmbeddedKey(organizationId),

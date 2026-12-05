@@ -18,7 +18,12 @@ const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 const Squares2X2Icon = hugeicon(GridViewIcon, "Squares2X2Icon");
 const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
 
-const PERIODS: Array<{ id: AnalyticsPeriod; label: string }> = [
+interface PeriodOption {
+  id: AnalyticsPeriod;
+  label: string;
+}
+
+const PERIODS: PeriodOption[] = [
   { id: "7d", label: "Last 7 days" },
   { id: "30d", label: "Last 30 days" },
   { id: "90d", label: "Last 90 days" },

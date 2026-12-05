@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { campaignsService } from "../campaigns.service";
 import { CHANNEL_DISPLAY, channelKeysFor } from "../data/channels";
 import type { Campaign, CampaignStatus } from "../types/campaign";
+import type { CampaignStatusMeta } from "../types/status-meta";
 import {
   displayStatus,
   sendProgressLabel,
@@ -38,10 +39,7 @@ const PARTLY_SENT_META = {
   bg: "bg-warning/10",
 };
 
-const STATUS_META: Record<
-  CampaignStatus,
-  { label: string; dot: string; text: string; bg: string }
-> = {
+const STATUS_META: Record<CampaignStatus, CampaignStatusMeta> = {
   sent: {
     label: "Sent",
     dot: "bg-success",

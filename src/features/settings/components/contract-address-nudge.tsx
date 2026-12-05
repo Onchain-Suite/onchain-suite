@@ -22,7 +22,12 @@ export const SETTINGS_CONTRACTS_HREF =
 
 export type ContractNudgeContext = "intelligence" | "automation";
 
-const COPY: Record<ContractNudgeContext, { title: string; body: string }> = {
+interface NudgeCopy {
+  title: string;
+  body: string;
+}
+
+const COPY: Record<ContractNudgeContext, NudgeCopy> = {
   intelligence: {
     title: "Add a contract address to enrich your data",
     body: "The AI agent and SQL queries return real onchain metrics once we've indexed your protocol's contracts and enriched the holder wallets.",

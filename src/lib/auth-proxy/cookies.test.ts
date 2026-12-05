@@ -10,7 +10,6 @@ import {
   appendOnchainUserCookie,
   clearOnchainMirrorCookies,
   extractOnchainToken,
-  extractOnchainUser,
   getSetCookieHeaders,
   rewriteSetCookieForLocalDev,
 } from "./cookies";
@@ -87,41 +86,82 @@ describe("rewriteSetCookieForLocalDev", () => {
 });
 
 describe("onchain mirror cookies", () => {
-  it("parses onchain.token and onchain.user from the Cookie header", () => {
-    const user = { id: "u1" };
-    const header = `x=1; onchain.token=${encodeURIComponent("t o")}; onchain.user=${encodeUser(user)}`;
+  const HTTPS = new URL("https://app.onchainsuite.com/api/v1/auth/x");
+  const HTTP_LOCAL = new URL("http://localhost:3000/api/v1/auth/x");
+
+  /** The attribute list of one Set-Cookie, name=value excluded. */
+  const attributesOf = (cookie: string) => cookie.split("; ").slice(1);
+
+  it("parses onchain.token from the Cookie header", () => {
+    const header = `x=1; onchain.token=${encodeURIComponent("t o")}`;
     expect(extractOnchainToken(header)).toBe("t o");
-    expect(extractOnchainUser(header)).toEqual(user);
   });
 
-  it("returns null for a missing or malformed onchain.user", () => {
-    expect(extractOnchainUser("")).toBeNull();
-    expect(extractOnchainUser("onchain.user=%%%")).toBeNull();
+  it("reads no token from a missing, empty or unrelated cookie", () => {
+    expect(extractOnchainToken("")).toBeNull();
     expect(extractOnchainToken("other=1")).toBeNull();
+    expect(extractOnchainToken("onchain.token=")).toBeNull();
+    expect(extractOnchainToken("onchain.tokenx=abc")).toBeNull();
   });
 
-  it("issues HttpOnly SameSite=Lax Path=/ mirror cookies", () => {
+  it("issues Secure HttpOnly SameSite=Lax Path=/ mirror cookies over https", () => {
     const res = NextResponse.json({});
-    appendOnchainUserCookie(res, { id: "u1" }, "tok");
-    const cookies = getSetCookieHeaders(res.headers);
-    expect(cookies).toEqual([
-      "onchain.token=tok; Path=/; HttpOnly; SameSite=Lax",
-      `onchain.user=${encodeUser({ id: "u1" })}; Path=/; HttpOnly; SameSite=Lax`,
+    appendOnchainUserCookie(res, HTTPS, { id: "u1" }, "tok");
+    expect(getSetCookieHeaders(res.headers)).toEqual([
+      "onchain.token=tok; Path=/; HttpOnly; SameSite=Lax; Secure",
+      `onchain.user=${encodeUser({ id: "u1" })}; Path=/; HttpOnly; SameSite=Lax; Secure`,
     ]);
   });
 
-  it("skips the token cookie when there is no token", () => {
+  it("omits Secure on plain-http localhost, which could not store it", () => {
     const res = NextResponse.json({});
-    appendOnchainUserCookie(res, null, null);
-    expect(getSetCookieHeaders(res.headers)).toEqual([]);
+    appendOnchainUserCookie(res, HTTP_LOCAL, { id: "u1" }, "tok");
+    for (const cookie of getSetCookieHeaders(res.headers)) {
+      expect(attributesOf(cookie)).toEqual([
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax",
+      ]);
+    }
   });
 
-  it("clears both mirror cookies with Max-Age=0", () => {
+  it("skips each cookie when its value is missing or empty", () => {
+    const none = NextResponse.json({});
+    appendOnchainUserCookie(none, HTTPS, null, null);
+    expect(getSetCookieHeaders(none.headers)).toEqual([]);
+
+    const emptyToken = NextResponse.json({});
+    appendOnchainUserCookie(emptyToken, HTTPS, null, "");
+    expect(getSetCookieHeaders(emptyToken.headers)).toEqual([]);
+  });
+
+  it("cannot be steered by a hostile token or user into extra attributes", () => {
     const res = NextResponse.json({});
-    clearOnchainMirrorCookies(res);
+    appendOnchainUserCookie(
+      res,
+      HTTPS,
+      { id: "u1", name: "x; Domain=evil.example; Max-Age=999999" },
+      "tok; Domain=evil.example; SameSite=None"
+    );
+    const cookies = getSetCookieHeaders(res.headers);
+    expect(cookies).toHaveLength(2);
+    for (const cookie of cookies) {
+      expect(attributesOf(cookie)).toEqual([
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax",
+        "Secure",
+      ]);
+      expect(cookie).not.toMatch(/Domain=|SameSite=None|Max-Age/i);
+    }
+  });
+
+  it("clears both mirror cookies with Max-Age=0, Secure over https", () => {
+    const res = NextResponse.json({});
+    clearOnchainMirrorCookies(res, HTTPS);
     expect(getSetCookieHeaders(res.headers)).toEqual([
-      "onchain.token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0",
-      "onchain.user=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0",
+      "onchain.token=; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=0",
+      "onchain.user=; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=0",
     ]);
   });
 });

@@ -8,6 +8,7 @@ import { SESSION_COOKIE_NAME } from "@/lib/auth-cookie";
 import {
   buildTargetUrl,
   buildUpstreamRequestHeaders,
+  isBackendOrigin,
   stripUpstreamResponseHeaders,
   withAuthHeaders,
 } from "./headers";
@@ -95,21 +96,64 @@ describe("withAuthHeaders", () => {
     expect(withSession.has("authorization")).toBe(false);
   });
 
-  it("never overrides an existing Authorization or x-api-key", () => {
+  it("keeps the client's Authorization but never its x-api-key", () => {
     const out = withAuthHeaders(
       new Headers({ authorization: "Bearer mine", "x-api-key": "client" }),
       "tok",
       ""
     );
     expect(out.get("authorization")).toBe("Bearer mine");
-    expect(out.get("x-api-key")).toBe("client");
+    expect(out.get("x-api-key")).toBe("test-key");
     expect(out.has("cookie")).toBe(false);
+  });
+
+  it("drops a client x-api-key even when the server has no key configured", () => {
+    vi.stubEnv("BACKEND_API_KEY", "");
+    vi.stubEnv("NEXT_PUBLIC_BACKEND_API_KEY", "");
+    vi.stubEnv("NEXT_PUBLIC_API_KEY", "");
+    const out = withAuthHeaders(
+      new Headers({ "X-Api-Key": "attacker" }),
+      null,
+      ""
+    );
+    expect(out.has("x-api-key")).toBe(false);
   });
 
   it("adds the server API key when absent", () => {
     expect(withAuthHeaders(new Headers(), null, "").get("x-api-key")).toBe(
       "test-key"
     );
+  });
+});
+
+describe("isBackendOrigin", () => {
+  it("accepts only the backend's exact origin", () => {
+    expect(isBackendOrigin(`${BACKEND}/auth/callback?x=1`, BACKEND)).toBe(true);
+    expect(isBackendOrigin("https://backend.test/other", BACKEND)).toBe(true);
+  });
+
+  it.each([
+    ["another host", "https://evil.example/x"],
+    ["a look-alike suffix", "https://backend.test.evil.example/x"],
+    ["a look-alike prefix", "https://evilbackend.test/x"],
+    ["userinfo pointing elsewhere", "https://backend.test@evil.example/x"],
+    ["a different port", "https://backend.test:8443/x"],
+    ["a scheme downgrade", "http://backend.test/x"],
+    ["cloud metadata", "http://169.254.169.254/latest/meta-data"],
+    ["localhost", "http://127.0.0.1:3333/x"],
+    // Assembled so lint does not flag a literal script URL in the test.
+    ["a script url", `${"java"}script:alert(1)`],
+    ["file:", "file:///etc/passwd"],
+    ["data:", "data:text/html,hi"],
+    ["a relative path (must be absolutized first)", "/auth/callback"],
+    ["garbage", "not a url"],
+    ["empty", ""],
+  ])("rejects %s", (_label, candidate) => {
+    expect(isBackendOrigin(candidate, BACKEND)).toBe(false);
+  });
+
+  it("rejects everything when the backend URL itself is malformed", () => {
+    expect(isBackendOrigin("https://backend.test/x", "::nope::")).toBe(false);
   });
 });
 

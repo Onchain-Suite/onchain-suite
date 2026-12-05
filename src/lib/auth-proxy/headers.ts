@@ -46,8 +46,8 @@ export const buildUpstreamRequestHeaders = (
 
 /**
  * Sets the Cookie header, a Bearer token from onchain.token only when there is
- * no better-auth session cookie and no Authorization already, and the server
- * API key when not already present.
+ * no better-auth session cookie and no Authorization already, and always the
+ * server API key (replacing any the client sent).
  */
 export const withAuthHeaders = (
   base: Headers,
@@ -60,10 +60,11 @@ export const withAuthHeaders = (
   if (token && !hasBetterAuthSession && !headers.has("authorization")) {
     headers.set("Authorization", `Bearer ${token}`);
   }
+  // The API key is the server's credential, never the browser's: drop any
+  // x-api-key the client sent so it can't present its own key upstream.
+  headers.delete("x-api-key");
   const apiKey = getBackendApiKey();
-  if (apiKey && !headers.has("x-api-key")) {
-    headers.set("x-api-key", apiKey);
-  }
+  if (apiKey) headers.set("x-api-key", apiKey);
   return headers;
 };
 
@@ -76,4 +77,21 @@ export const stripUpstreamResponseHeaders = (upstreamHeaders: Headers) => {
   responseHeaders.delete("content-encoding");
   responseHeaders.delete("set-cookie");
   return responseHeaders;
+};
+
+/**
+ * Whether `candidate` is on the backend's own origin (scheme + host + port).
+ * The post-sign-in redirect is fetched FROM THE SERVER, so following any URL a
+ * response names would let it reach internal hosts (SSRF).
+ */
+export const isBackendOrigin = (candidate: string, backendUrl: string) => {
+  try {
+    const target = new URL(candidate);
+    if (target.protocol !== "https:" && target.protocol !== "http:") {
+      return false;
+    }
+    return target.origin === new URL(backendUrl).origin;
+  } catch {
+    return false;
+  }
 };

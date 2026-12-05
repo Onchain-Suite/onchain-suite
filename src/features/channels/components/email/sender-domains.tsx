@@ -15,12 +15,9 @@ import { usePagination } from "@/hooks/client/use-pagination";
 import { useOrgSwitcherContextOptional } from "@/layout/components/org-switcher-context";
 
 import { SenderDomainPanel } from "./sender-domain-panel";
-import {
-  senderDomainsKey,
-  useSenderDomains,
-} from "@/channels/hooks/use-sender-domains";
+import { useSenderDomains } from "@/channels/hooks/use-sender-domains";
 import { cleanDomain, isDomain } from "@/channels/utils/dns-view";
-import { senderIdentitiesService } from "@/settings";
+import { senderIdentitiesKeys, senderIdentitiesService } from "@/settings";
 
 const DOMAINS_PER_PAGE = 5;
 
@@ -46,7 +43,7 @@ function AddDomainForm({
       senderIdentitiesService.createDomain(domain, organizationId ?? undefined),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: senderDomainsKey(organizationId),
+        queryKey: senderIdentitiesKeys.all,
       });
       setDraft("");
       toast.success("Records generated. Add them at your DNS provider.");

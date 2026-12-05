@@ -49,7 +49,7 @@ import { ActionBox, PickField } from "./step-panel/pick-field";
 import { SchemaFields } from "./step-panel/schema-fields";
 import { SplitStepFields } from "./step-panel/split-step-fields";
 import { WaitStepFields } from "./step-panel/wait-step-fields";
-import { audienceService } from "@/audience";
+import { audienceKeys, audienceQueries, audienceService } from "@/audience";
 import {
   automationService,
   type AutomationWatchTrigger,
@@ -157,7 +157,11 @@ import {
 } from "@/presend";
 import { type PresendSteps, usePresendGate } from "@/presend";
 import { EmailSaveBlockedBanner, PresendDialog } from "@/presend/client";
-import { projectSettingsQueries, senderIdentitiesService } from "@/settings";
+import {
+  projectSettingsQueries,
+  senderIdentitiesQueries,
+  senderIdentitiesSelectors,
+} from "@/settings";
 import { ContractAddressNudge } from "@/settings/client";
 
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
@@ -696,18 +700,12 @@ const CreateAutomationContent = () => {
   // The backend resolves node `senderEmail` → org default identity →
   // most-recently-verified identity → platform fallback (docs/backend.md).
   const senderIdentitiesQuery = useQuery({
-    queryKey: ["automations", "builder", "sender-identities"],
-    queryFn: () => senderIdentitiesService.listSenderIdentities(),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
+    ...senderIdentitiesQueries.list(),
+    select: senderIdentitiesSelectors.verified,
   });
 
   const verifiedSenderIdentities = useMemo(
-    () =>
-      (senderIdentitiesQuery.data ?? []).filter(
-        (identity) => identity.status === "verified"
-      ),
+    () => senderIdentitiesQuery.data ?? [],
     [senderIdentitiesQuery.data]
   );
 
@@ -731,13 +729,7 @@ const CreateAutomationContent = () => {
     [campaignsQuery.data]
   );
 
-  const segmentsQuery = useQuery({
-    queryKey: ["automations", "builder", "segments"],
-    queryFn: () => audienceService.listSegments({ limit: 100 }),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
-  });
+  const segmentsQuery = useQuery(audienceQueries.segments({ limit: 100 }));
   const segmentOptions = useMemo<PropertySelectOption[]>(
     () =>
       (segmentsQuery.data ?? []).map((s) => ({
@@ -763,18 +755,9 @@ const CreateAutomationContent = () => {
     [formsQuery.data]
   );
 
-  const tagsQuery = useQuery({
-    queryKey: ["automations", "builder", "tags"],
-    queryFn: () => audienceService.listTags(),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
-  });
+  const tagsQuery = useQuery(audienceQueries.tags());
   const tagOptions = useMemo<PropertySelectOption[]>(() => {
-    const res = tagsQuery.data;
-    // listTags returns its response un-unwrapped: an array, or { items }/{ data }.
-    const list = Array.isArray(res) ? res : (res?.items ?? res?.data ?? []);
-    return list
+    return (tagsQuery.data ?? [])
       .map((t) => asString(t?.name))
       .filter(Boolean)
       .map((name) => ({ value: name, label: name }));
@@ -1230,7 +1213,7 @@ const CreateAutomationContent = () => {
     mutationFn: (name: string) => audienceService.createTag({ name }),
     onSuccess: async (created, name) => {
       await queryClient.invalidateQueries({
-        queryKey: ["automations", "builder", "tags"],
+        queryKey: audienceQueries.tags().queryKey,
       });
       const label =
         asString((created as { name?: unknown } | null)?.name) || name;
@@ -1246,7 +1229,7 @@ const CreateAutomationContent = () => {
     mutationFn: (name: string) => audienceService.createSegment({ name }),
     onSuccess: async (created, name) => {
       await queryClient.invalidateQueries({
-        queryKey: ["automations", "builder", "segments"],
+        queryKey: [...audienceKeys.all, "segments"],
       });
       const id = asString((created as { id?: unknown } | null)?.id);
       const label =

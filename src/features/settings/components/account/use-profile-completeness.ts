@@ -6,7 +6,10 @@ import { useMemo } from "react";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { projectSettingsQueries } from "@/settings/project-settings.service";
-import { senderIdentitiesService } from "@/settings/sender-identities.service";
+import {
+  senderIdentitiesQueries,
+  senderIdentitiesSelectors,
+} from "@/settings/sender-identities.service";
 import { SETTINGS_ACCOUNT_HREF, SETTINGS_SENDER_HREF } from "@/templates";
 
 export interface CompletenessItem {
@@ -22,9 +25,6 @@ export interface CompletenessItem {
 
 const looksLikeEmail = (value?: string) =>
   typeof value === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
-
-const sendersKey = (orgId: string | null) =>
-  ["account", "senders", orgId] as const;
 
 /**
  * Org-profile completeness for the Settings ring: how many of the key fields a
@@ -45,17 +45,13 @@ export function useProfileCompleteness() {
   });
 
   const sendersQuery = useQuery({
-    queryKey: sendersKey(organizationId),
+    ...senderIdentitiesQueries.list(organizationId),
     enabled,
-    retry: false,
-    queryFn: () =>
-      senderIdentitiesService.listSenderIdentities(organizationId ?? undefined),
+    select: senderIdentitiesSelectors.hasVerified,
   });
 
   const settings = settingsQuery.data;
-  const hasVerifiedSender = (sendersQuery.data ?? []).some(
-    (identity) => identity.status === "verified"
-  );
+  const hasVerifiedSender = sendersQuery.data === true;
 
   const items = useMemo<CompletenessItem[]>(
     () => [

@@ -27,7 +27,6 @@ export const QUERY_DOMAINS = [
   "emails-api",
   "events",
   "forms",
-  "get-started",
   "home",
   "inbox",
   "integrations",

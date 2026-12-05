@@ -62,6 +62,7 @@ import {
   type AudienceImportIssue,
   type AudienceImportJobStatus,
   type AudienceImportPreset,
+  audienceQueries,
   audienceService,
 } from "@/audience/audience.service";
 import { projectSettingsQueries } from "@/settings";
@@ -537,9 +538,7 @@ export default function ImportExportPage() {
   );
 
   const listsQuery = useQuery({
-    queryKey: ["audience", "segments", "for-import"],
-    queryFn: () => audienceService.listSegments({ limit: 100 }),
-    staleTime: 60_000,
+    ...audienceQueries.segments({ limit: 100 }),
   });
   const importLists = useMemo(
     () =>
@@ -1000,11 +999,7 @@ export default function ImportExportPage() {
   });
 
   const importStatusQuery = useQuery({
-    queryKey: ["audience", "imports", importJobId],
-    queryFn: async () => {
-      if (!importJobId) return null;
-      return audienceService.getImportJob(importJobId);
-    },
+    ...audienceQueries.importJob(importJobId ?? ""),
     enabled: Boolean(importJobId),
     refetchInterval: (q) => {
       const data = q.state.data as AudienceImportJobStatus | null | undefined;
@@ -1150,11 +1145,7 @@ export default function ImportExportPage() {
   });
 
   const exportStatusQuery = useQuery({
-    queryKey: ["audience", "exports", exportJobId],
-    queryFn: async () => {
-      if (!exportJobId) return null;
-      return audienceService.getExportJob(exportJobId);
-    },
+    ...audienceQueries.exportJob(exportJobId ?? ""),
     enabled: Boolean(exportJobId),
     refetchInterval: (q) => {
       const data = q.state.data as AudienceExportJobStatus | null | undefined;

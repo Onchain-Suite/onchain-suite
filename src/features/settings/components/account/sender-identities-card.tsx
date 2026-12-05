@@ -17,12 +17,12 @@ import { usePagination } from "@/hooks/client/use-pagination";
 
 import { SettingsCard, StatusPill } from "../settings-card";
 import { channelSetupHref } from "@/channels";
-import { senderIdentitiesService } from "@/settings/sender-identities.service";
+import {
+  senderIdentitiesQueries,
+  senderIdentitiesService,
+} from "@/settings/sender-identities.service";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
-
-const sendersKey = (orgId: string | null) =>
-  ["account", "senders", orgId] as const;
 
 const SENDERS_PER_PAGE = 5;
 
@@ -43,15 +43,14 @@ export function SenderIdentitiesCard() {
   );
 
   const sendersQuery = useQuery({
-    queryKey: sendersKey(organizationId),
+    ...senderIdentitiesQueries.list(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    queryFn: () =>
-      senderIdentitiesService.listSenderIdentities(organizationId ?? undefined),
   });
 
   const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: sendersKey(organizationId) });
+    queryClient.invalidateQueries({
+      queryKey: senderIdentitiesQueries.list(organizationId).queryKey,
+    });
 
   const addMutation = useMutation({
     mutationFn: async () => {

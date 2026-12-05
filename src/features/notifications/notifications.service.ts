@@ -1,3 +1,4 @@
+import { queryOptions } from "@tanstack/react-query";
 import type { AxiosError, AxiosRequestConfig } from "axios";
 
 import { apiClient } from "@/lib/api-client";
@@ -117,5 +118,30 @@ export const notificationsService = {
       { method: "PUT", url: "/notifications/read-all" },
       orgId
     );
+  },
+};
+
+/** The one page the bell and Home read: the 50 most recent notifications. */
+const RECENT_PARAMS: ListNotificationsParams = { page: 1, limit: 50 };
+
+export const notificationsKeys = {
+  all: ["notifications"] as const,
+  list: (orgId: string | null) =>
+    [...notificationsKeys.all, "list", orgId] as const,
+};
+
+/**
+ * One endpoint, one key: the bell and Home's "today" view share this entry.
+ * Write with `setQueryData(notificationsQueries.list().queryKey, ...)`.
+ */
+export const notificationsQueries = {
+  list: (organizationId?: string | null) => {
+    const orgId = pickOrgId(organizationId ?? undefined);
+    return queryOptions({
+      queryKey: notificationsKeys.list(orgId),
+      retry: false,
+      queryFn: () =>
+        notificationsService.list(RECENT_PARAMS, orgId ?? undefined),
+    });
   },
 };

@@ -46,7 +46,7 @@ import {
   isJsonObject,
 } from "@/lib/utils";
 
-import { audienceService, type AudienceTag } from "@/audience";
+import { audienceQueries, type AudienceTag } from "@/audience";
 import {
   type CampaignPushContent,
   campaignsService,
@@ -113,7 +113,7 @@ import {
 } from "@/campaigns/validations";
 import { xContent } from "@/campaigns/x/x-content";
 import { channelSetupHref } from "@/channels";
-import { type IntelligenceSegment, intelligenceService } from "@/intelligence";
+import { intelligenceQueries, type IntelligenceSegment } from "@/intelligence";
 import {
   EMAIL_SAVE_BLOCKED_REASON,
   isPresendStopped,
@@ -128,7 +128,7 @@ import {
   PresendDialog,
   SaveBlockedReason,
 } from "@/presend/client";
-import { senderIdentitiesService } from "@/settings";
+import { senderIdentitiesQueries, senderIdentitiesSelectors } from "@/settings";
 import { LIBRARY_EMAIL_TEMPLATES, templatesService } from "@/templates";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
@@ -1453,11 +1453,9 @@ export function CreateCampaignPage() {
   );
 
   const senderIdentitiesQuery = useQuery({
-    queryKey: ["campaigns", "sender-identities", organizationId],
+    ...senderIdentitiesQueries.list(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    queryFn: () =>
-      senderIdentitiesService.listSenderIdentities(organizationId ?? undefined),
+    select: senderIdentitiesSelectors.verified,
   });
 
   // Saved templates, so the summary can show a template's NAME instead of its
@@ -1494,10 +1492,9 @@ export function CreateCampaignPage() {
   });
 
   const audienceSegmentsQuery = useQuery({
-    queryKey: ["intelligence", "segments", "campaign-form", organizationId],
+    ...intelligenceQueries.segmentList({ limit: 100 }, organizationId),
     enabled: Boolean(organizationId),
-    queryFn: async () => {
-      const response = await intelligenceService.listSegments({ limit: 100 });
+    select: (response) => {
       const items = normalizeIntelligenceSegments(response);
       return items
         .map(toCampaignSegment)
@@ -1512,13 +1509,9 @@ export function CreateCampaignPage() {
   // expanded to profileIds at save time (the backend audience contract only
   // knows profiles + segments).
   const audienceTagsQuery = useQuery({
-    queryKey: ["audience", "tags", "campaign-form", organizationId],
+    ...audienceQueries.tags(organizationId),
     enabled: Boolean(organizationId),
-    queryFn: async () => {
-      const res = await audienceService.listTags();
-      const rows: unknown[] = Array.isArray(res)
-        ? res
-        : (res.items ?? res.data ?? []);
+    select: (rows) => {
       return rows
         .filter(
           (t): t is AudienceTag =>
@@ -1548,10 +1541,9 @@ export function CreateCampaignPage() {
   // segments above. Powers the campaign audience "Lists" tab. The system
   // suppression segment is excluded (it lives in the Suppressed tab only).
   const audienceListsQuery = useQuery({
-    queryKey: ["audience", "lists", "campaign-form", organizationId],
+    ...audienceQueries.segments({ limit: 100 }, organizationId),
     enabled: Boolean(organizationId),
-    queryFn: async () => {
-      const rows = await audienceService.listSegments({ limit: 100 });
+    select: (rows) => {
       return rows
         .filter((s) => {
           const criteria = isJsonObject(s.criteria) ? s.criteria : null;
@@ -1582,10 +1574,7 @@ export function CreateCampaignPage() {
   });
 
   const verifiedSenderIdentities = useMemo(
-    () =>
-      (senderIdentitiesQuery.data ?? []).filter(
-        (identity) => identity.status === "verified"
-      ),
+    () => senderIdentitiesQuery.data ?? [],
     [senderIdentitiesQuery.data]
   );
 

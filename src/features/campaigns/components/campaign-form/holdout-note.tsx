@@ -11,7 +11,7 @@ import {
   holdoutActive,
   isMeasurable,
 } from "@/campaigns/utils/holdout";
-import { holdoutService } from "@/settings";
+import { holdoutQueries } from "@/settings";
 
 const BeakerIcon = hugeicon(BeakerGlyph, "BeakerIcon");
 
@@ -28,11 +28,7 @@ interface HoldoutNoteProps {
  */
 export function HoldoutNote({ eligible }: HoldoutNoteProps) {
   const policyQuery = useQuery({
-    queryKey: ["organization", "settings", "holdout"],
-    queryFn: () => holdoutService.getSettings(),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
+    ...holdoutQueries.settings(),
   });
 
   const policy = policyQuery.data;

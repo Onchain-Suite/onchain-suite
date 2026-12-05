@@ -5,18 +5,15 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 
 import { EditorIcon } from "../editor-icon";
-import { audienceService } from "@/audience";
+import { audienceQueries } from "@/audience";
 import type { SectionRule } from "@/email-editor/utils/doc-text";
 
 /** Tag names from GET /audience/tags; the backend tests sections against contact tag names. */
 function useTagNames(orgId?: string) {
   return useQuery({
-    queryKey: ["audience", "tags", "email-editor", orgId],
-    queryFn: async () => {
-      const res = await audienceService.listTags(orgId);
-      const rows = Array.isArray(res) ? res : (res.items ?? res.data ?? []);
-      return rows.map((r) => String(r.name ?? "").trim()).filter(Boolean);
-    },
+    ...audienceQueries.tags(orgId),
+    select: (rows) =>
+      rows.map((r) => String(r.name ?? "").trim()).filter(Boolean),
   });
 }
 

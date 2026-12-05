@@ -1,3 +1,4 @@
+import { queryOptions } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
 
 import { apiClient } from "@/lib/api-client";
@@ -103,5 +104,26 @@ export const sendingApprovalService = {
         { cause: e }
       );
     }
+  },
+};
+
+export const sendingApprovalKeys = {
+  detail: (orgId: string | null) =>
+    ["organization", orgId, "sending-approval"] as const,
+};
+
+/**
+ * One endpoint, one key: the settings section, the settings page and the
+ * app-wide banner share this entry. A failed read (an older backend without
+ * the route) is treated as "nothing to show", so no retry.
+ */
+export const sendingApprovalQueries = {
+  detail: (organizationId?: string | null) => {
+    const orgId = organizationId ?? getSelectedOrganizationId() ?? null;
+    return queryOptions({
+      queryKey: sendingApprovalKeys.detail(orgId),
+      retry: false,
+      queryFn: () => sendingApprovalService.get(),
+    });
   },
 };

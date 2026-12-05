@@ -4,31 +4,24 @@ import { useQuery } from "@tanstack/react-query";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import { type SenderDomain, toSenderDomains } from "../utils/domain-status";
-import { senderIdentitiesService } from "@/settings";
-
-/**
- * One cache entry for the org's sending domains, shared by the Channels list
- * (is email live?) and the email panel (the domains themselves), so verifying
- * a domain in the panel turns the channel's badge green without a second read.
- */
-export const senderDomainsKey = (organizationId: string | null) =>
-  ["channels", "sender-domains", organizationId] as const;
+import { toSenderDomains } from "../utils/domain-status";
+import { senderIdentitiesQueries } from "@/settings";
 
 /** A domain's DNS report. Keyed by domain so each panel owns its own. */
 export const senderDomainDnsKey = (domainId: string) =>
   ["channels", "sender-domain-dns", domainId] as const;
 
+/**
+ * The org's sending domains: one cache entry (`senderIdentitiesQueries.domains`)
+ * shared by the Channels list (is email live?), the email panel and the setup
+ * checklist, so verifying a domain turns the badge green without a second read.
+ */
 export function useSenderDomains() {
   const { organizationId } = useAccountOrg();
   const query = useQuery({
-    queryKey: senderDomainsKey(organizationId),
+    ...senderIdentitiesQueries.domains(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    queryFn: async (): Promise<SenderDomain[]> =>
-      toSenderDomains(
-        await senderIdentitiesService.listDomains(organizationId ?? undefined)
-      ),
+    select: toSenderDomains,
   });
   return { organizationId, query, domains: query.data };
 }

@@ -15,12 +15,11 @@ import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 import { SettingsCard } from "@/settings/components/settings-card";
 import {
   type HoldoutPolicy,
+  holdoutQueries,
   holdoutService,
   SUGGESTED_CAMPAIGN_PCT,
   SUGGESTED_GLOBAL_PCT,
 } from "@/settings/holdout.service";
-
-const HOLDOUT_QUERY_KEY = ["organization", "settings", "holdout"] as const;
 
 const pctIsValid = (raw: string) => {
   const n = Number(raw);
@@ -51,10 +50,7 @@ export function HoldoutCard() {
   const canEdit = role === "OWNER" || role === "ADMIN";
 
   const policyQuery = useQuery({
-    queryKey: HOLDOUT_QUERY_KEY,
-    queryFn: () => holdoutService.getSettings(),
-    retry: false,
-    refetchOnWindowFocus: false,
+    ...holdoutQueries.settings(),
   });
 
   const policy = policyQuery.data;
@@ -80,7 +76,7 @@ export function HoldoutCard() {
       globalEnabled !== policy.globalEnabled);
 
   const onSaved = async (next: HoldoutPolicy, message: string) => {
-    queryClient.setQueryData(HOLDOUT_QUERY_KEY, next);
+    queryClient.setQueryData(holdoutQueries.settings().queryKey, next);
     // The launch estimate subtracts the holdout, so refresh campaign data.
     await queryClient.invalidateQueries({ queryKey: ["campaigns"] });
     toast.success(message);

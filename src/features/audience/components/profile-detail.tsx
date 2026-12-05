@@ -34,6 +34,7 @@ import {
   type AudienceProfileContractActivity,
   type AudienceProfileEmailEvent,
   type AudienceProfileTransaction,
+  audienceQueries,
   audienceService,
 } from "@/audience/audience.service";
 import { ApplyTagsPopover } from "@/audience/components/apply-tags-popover";
@@ -187,11 +188,8 @@ export function ProfileDetailPage() {
   });
 
   const activityQuery = useQuery({
-    queryKey: ["audience", "profile", id, "activity", { limit: 50 }],
-    queryFn: () => audienceService.getProfileActivity(id, { limit: 50 }),
+    ...audienceQueries.profileActivity(id, { limit: 50 }),
     enabled: hasId && activeTab === "activity",
-    retry: false,
-    refetchOnWindowFocus: false,
   });
 
   const profile = profileQuery.data;
@@ -202,23 +200,11 @@ export function ProfileDetailPage() {
   );
 
   const tagsQuery = useQuery({
-    queryKey: ["audience", "tags"],
-    queryFn: async () => {
-      const res = await audienceService.listTags();
-      const rows: unknown[] = Array.isArray(res)
-        ? res
-        : ((res as { items?: unknown[]; data?: unknown[] }).items ??
-          (res as { data?: unknown[] }).data ??
-          []);
-      return rows
-        .map((row) =>
-          isJsonObject(row) && typeof row.name === "string" ? row.name : ""
-        )
-        .filter((n) => n.length > 0);
-    },
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
+    ...audienceQueries.tags(),
+    select: (rows) =>
+      rows
+        .map((row) => (typeof row.name === "string" ? row.name : ""))
+        .filter((n) => n.length > 0),
   });
   const availableTags = tagsQuery.data ?? [];
 

@@ -12,7 +12,7 @@ import {
 } from "../utils/readiness";
 import { useSenderDomains } from "./use-sender-domains";
 import { connectionState, useConnections } from "@/integrations";
-import { inAppService, pushCredentialsService } from "@/settings";
+import { inAppQueries, pushCredentialsQueries } from "@/settings";
 
 export interface UseChannelReadinessResult {
   readiness: ChannelReadiness[];
@@ -29,25 +29,20 @@ export interface UseChannelReadinessResult {
 export function useChannelReadiness(): UseChannelReadinessResult {
   const { organizationId } = useAccountOrg();
   const enabled = Boolean(organizationId);
-  const orgId = organizationId ?? undefined;
 
   // Shared with the email panel, so a domain verified there shows here at once.
   const { query: domainsQuery } = useSenderDomains();
 
   // Shares the cache with the Settings in-app card (same key + read).
   const inappQuery = useQuery({
-    queryKey: ["integrations", "inapp", "status", organizationId],
+    ...inAppQueries.status(organizationId),
     enabled,
-    retry: false,
-    queryFn: () => inAppService.getStatus(orgId),
   });
 
   const pushQuery = useQuery({
-    // Same key as the credentials card, so saving one there shows here at once.
-    queryKey: ["organization", "push-credentials", organizationId],
+    // Same entry as the credentials card, so saving one there shows here at once.
+    ...pushCredentialsQueries.list(organizationId),
     enabled,
-    retry: false,
-    queryFn: () => pushCredentialsService.list(orgId),
   });
 
   // The social channels' saved connections, shared with the connect panels.

@@ -10,6 +10,7 @@ export {
   audienceService,
 } from "./audience.service";
 export type { ImportConsentDeclaration } from "./contracts/consent";
+export type { ContactFieldDefinition as AudienceContactFieldDefinition } from "./contracts/contact-fields";
 export { useContactFields } from "./hooks/use-contact-fields";
 export {
   deriveDisplayName,

@@ -1,5 +1,6 @@
 "use client";
 
+import { queryOptions } from "@tanstack/react-query";
 import type { AxiosError, AxiosRequestConfig } from "axios";
 
 import { apiClient } from "@/lib/api-client";
@@ -120,5 +121,26 @@ export const holdoutService = {
       orgId
     );
     return normalizeHoldoutPolicy(payload);
+  },
+};
+
+export const holdoutKeys = {
+  settings: (orgId: string | null) =>
+    ["organization", "settings", "holdout", orgId] as const,
+};
+
+/**
+ * One endpoint, one key: the Settings card and the campaign form's holdout
+ * note share this entry (the key now includes the org id). Write the saved
+ * policy with `setQueryData(holdoutQueries.settings(orgId).queryKey, next)`.
+ */
+export const holdoutQueries = {
+  settings: (organizationId?: string | null) => {
+    const orgId = pickOrgId(organizationId ?? undefined);
+    return queryOptions({
+      queryKey: holdoutKeys.settings(orgId),
+      retry: false,
+      queryFn: () => holdoutService.getSettings(orgId ?? undefined),
+    });
   },
 };

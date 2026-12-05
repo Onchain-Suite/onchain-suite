@@ -71,7 +71,6 @@ import {
 import { ListsEmpty } from "../components/audience-empty-states";
 import { AudienceListDetail } from "../components/audience-list-detail";
 import {
-  AUDIENCE_SEGMENTS_QUERY_KEY,
   AudienceSegmentsTab,
   segmentItems,
 } from "../components/audience-segments-tab";
@@ -97,7 +96,7 @@ import { useContactFields } from "../hooks/use-contact-fields";
 import type { RenameVars } from "../types/mutations";
 import { type ContactRow, toContactRow } from "../utils/contact-row";
 import { isRuleSegment } from "../utils/segment-rules";
-import { intelligenceService } from "@/intelligence";
+import { intelligenceQueries } from "@/intelligence";
 import { EnrichmentControl } from "@/intelligence/client";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
@@ -261,37 +260,23 @@ export function AudiencePages() {
   });
 
   const tagsQuery = useQuery({
-    queryKey: ["audience", "tags"],
-    queryFn: async () => {
-      const res = await audienceService.listTags();
-      const items = Array.isArray(res) ? res : (res.items ?? res.data ?? []);
-      // Keep the id too: a list is a tag-backed segment, and we exclude those
-      // backing tags from the Tags tab by id (see `availableTags`).
-      return items
+    ...audienceQueries.tags(),
+    // Keep the id too: a list is a tag-backed segment, and we exclude those
+    // backing tags from the Tags tab by id (see `availableTags`).
+    select: (items) =>
+      items
         .map((t) => ({ id: String(t.id ?? ""), name: String(t.name ?? "") }))
-        .filter((t) => t.name.length > 0);
-    },
-    retry: false,
-    refetchOnWindowFocus: false,
+        .filter((t) => t.name.length > 0),
   });
 
-  const segmentsQuery = useQuery({
-    queryKey: ["audience", "segments"],
-    queryFn: () => audienceService.listSegments({ limit: 50 }),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  // This page does not paginate lists by the limit, so it shares the single
+  // 100-row read with the forms, automations and import screens.
+  const segmentsQuery = useQuery(audienceQueries.segments({ limit: 100 }));
 
   // Dynamic (rule-based) segments live in Intelligence; the Segments tab lists
   // them. Fetched here too so the tab bar can show a count (React Query dedupes
   // the shared key with the tab body).
-  const intelSegmentsQuery = useQuery({
-    queryKey: AUDIENCE_SEGMENTS_QUERY_KEY,
-    queryFn: () => intelligenceService.listSegments(),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
-  });
+  const intelSegmentsQuery = useQuery(intelligenceQueries.segmentList());
   const dynamicSegmentCount = intelSegmentsQuery.data
     ? segmentItems(intelSegmentsQuery.data).length
     : undefined;
@@ -341,8 +326,7 @@ export function AudiencePages() {
   // Live progress for an import that redirected here. Polls while the job is
   // queued/processing, then stops; refreshes the audience on completion.
   const importStatusQuery = useQuery({
-    queryKey: ["audience", "import-status", importJobId],
-    queryFn: () => audienceService.getImportJob(importJobId as string),
+    ...audienceQueries.importJob(importJobId ?? ""),
     // Poll until the job finishes, independent of the banner. Dismissing the
     // banner only hides the progress UI; it must NOT stop us from detecting
     // completion and refreshing the tiles (that gap left the counts stale until
@@ -377,8 +361,7 @@ export function AudiencePages() {
   // Live progress for an export that redirected here; polls until the file is
   // ready, then the banner offers a download.
   const exportStatusQuery = useQuery({
-    queryKey: ["audience", "export-status", exportJobId],
-    queryFn: () => audienceService.getExportJob(exportJobId as string),
+    ...audienceQueries.exportJob(exportJobId ?? ""),
     enabled: Boolean(exportJobId) && !exportBannerDismissed,
     refetchInterval: (query) => {
       const s = query.state.data?.state;

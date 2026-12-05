@@ -86,7 +86,7 @@ import { EmbedSnippet } from "./embed-snippet";
 import { FormPreviewStage } from "./form-preview-stage";
 import { FormStepTabs } from "./form-step-tabs";
 import { SubmissionsTab } from "./submissions-tab";
-import { audienceService } from "@/audience";
+import { audienceQueries } from "@/audience";
 import { automationService } from "@/automation";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
@@ -275,12 +275,7 @@ export function FormBuilder({ id }: { id: string }) {
   }, [form]);
 
   // Lists + automations for the Settings dropdowns.
-  const listsQuery = useQuery({
-    queryKey: ["forms", "lists"],
-    queryFn: () => audienceService.listSegments({ limit: 100 }),
-    staleTime: 60_000,
-    retry: false,
-  });
+  const listsQuery = useQuery(audienceQueries.segments({ limit: 100 }));
   const lists = useMemo(
     () => (listsQuery.data ?? []).map((s) => ({ id: s.id, name: s.name })),
     [listsQuery.data]

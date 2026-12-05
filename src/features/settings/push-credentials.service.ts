@@ -1,5 +1,6 @@
 "use client";
 
+import { queryOptions } from "@tanstack/react-query";
 import type { AxiosError, AxiosRequestConfig } from "axios";
 
 import { apiClient } from "@/lib/api-client";
@@ -234,3 +235,24 @@ export function explainPushError(lastError: string | null): string | null {
   }
   return null;
 }
+
+export const pushCredentialsKeys = {
+  list: (orgId: string | null) =>
+    ["organization", "push-credentials", orgId] as const,
+};
+
+/**
+ * One endpoint, one key: the credentials card, the setup checklist and the
+ * readiness hooks share this entry, so saving a credential in Settings shows
+ * everywhere at once. Pass `enabled` where the caller lacks OWNER/ADMIN.
+ */
+export const pushCredentialsQueries = {
+  list: (organizationId?: string | null) => {
+    const orgId = pickOrgId(organizationId ?? undefined);
+    return queryOptions({
+      queryKey: pushCredentialsKeys.list(orgId),
+      retry: false,
+      queryFn: () => pushCredentialsService.list(orgId ?? undefined),
+    });
+  },
+};

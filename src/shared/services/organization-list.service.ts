@@ -1,4 +1,7 @@
+import { queryOptions } from "@tanstack/react-query";
+
 import { apiClient } from "@/lib/api-client";
+import { getQueryClient } from "@/lib/query";
 import { isJsonObject } from "@/lib/utils";
 
 export interface Organization {
@@ -7,6 +10,8 @@ export interface Organization {
   slug: string;
   logo?: string;
   logoUrl?: string; // Handle both cases just in case
+  /** The caller's role in this workspace (`OWNER`, `ADMIN`, ...), as sent. */
+  role?: string;
 }
 
 /**
@@ -88,6 +93,7 @@ function toOrganization(raw: unknown): Organization | null {
     slug: typeof raw.slug === "string" ? raw.slug : "",
     logo: typeof raw.logo === "string" ? raw.logo : undefined,
     logoUrl: typeof raw.logoUrl === "string" ? raw.logoUrl : undefined,
+    role: typeof raw.role === "string" ? raw.role : undefined,
   };
 }
 
@@ -148,6 +154,11 @@ export async function loadOrganizations(
       serverReadAt = Date.now();
       rateLimitedUntil = 0;
       persist(orgs, cacheExpiresAt);
+      // Keep the shared query entry in step with every fresh read, including
+      // the switcher's forced refresh, so all readers see the same list.
+      if (typeof window !== "undefined") {
+        getQueryClient().setQueryData(organizationListKeys.all, orgs);
+      }
       return orgs;
     })
     .catch((error: unknown) => {
@@ -181,3 +192,35 @@ export function resetOrganizationListCache() {
     }
   }
 }
+
+export const organizationListKeys = {
+  all: ["organization", "list"] as const,
+};
+
+export type MyOrgRole = "OWNER" | "ADMIN" | "EDITOR" | "VIEWER";
+
+/** Derived views of the list: use as `select`, never as a second key. */
+export const organizationListSelectors = {
+  /** The caller's role in `orgId`; `null` when unknown or not a member. */
+  roleIn:
+    (orgId: string | null) =>
+    (orgs: Organization[]): MyOrgRole | null => {
+      const r = (orgs.find((o) => o.id === orgId)?.role ?? "").toUpperCase();
+      return r === "OWNER" || r === "ADMIN" || r === "EDITOR" || r === "VIEWER"
+        ? r
+        : null;
+    },
+};
+
+/**
+ * One endpoint, one key: every query reader of `GET /organization/list` uses
+ * this. The read goes through {@link loadOrganizations}, so the switcher's
+ * imperative reads share its cache, in-flight request and 429 back-off.
+ */
+export const organizationListQueries = {
+  list: () =>
+    queryOptions({
+      queryKey: organizationListKeys.all,
+      queryFn: () => loadOrganizations(),
+    }),
+};

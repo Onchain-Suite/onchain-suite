@@ -6,7 +6,7 @@ import {
   computeInAppReadiness,
   type InAppReadiness,
 } from "../utils/inapp-readiness";
-import { inAppService, pushCredentialsService } from "@/settings";
+import { inAppQueries, pushCredentialsQueries } from "@/settings";
 
 export interface UseInAppReadinessResult {
   readiness: InAppReadiness;
@@ -29,30 +29,18 @@ export function useInAppReadiness(
   const on = Boolean(organizationId) && enabled;
 
   const statusQuery = useQuery({
-    queryKey: ["integrations", "inapp", "status", organizationId],
+    ...inAppQueries.status(organizationId),
     enabled: on,
-    queryFn: () => inAppService.getStatus(organizationId ?? undefined),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
   });
 
   const originsQuery = useQuery({
-    queryKey: ["integrations", "inapp", "origins", organizationId],
+    ...inAppQueries.origins(organizationId),
     enabled: on,
-    queryFn: () => inAppService.listOrigins(organizationId ?? undefined),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
   });
 
   const credentialsQuery = useQuery({
-    queryKey: ["organization", "push-credentials", organizationId],
+    ...pushCredentialsQueries.list(organizationId),
     enabled: on,
-    queryFn: () => pushCredentialsService.list(organizationId ?? undefined),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
   });
 
   const readiness = computeInAppReadiness({

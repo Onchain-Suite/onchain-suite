@@ -43,8 +43,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 
-import type { AudienceProfile, AudienceTag } from "../audience.service";
-import { audienceService, TagBacksListsError } from "../audience.service";
+import type { AudienceProfile } from "../audience.service";
+import {
+  audienceQueries,
+  audienceService,
+  TagBacksListsError,
+} from "../audience.service";
 import type { RenameVars } from "../types/mutations";
 import { TagsEmpty } from "./audience-empty-states";
 import { MemberTable, toDetailMemberFromProfile } from "./member-table";
@@ -205,18 +209,7 @@ export function AudienceTagsTab({
   // Rename/delete target a tag by its stable id (renaming by name would break
   // the list criteria that point at the id), so resolve name → id from the tag
   // objects the API returns.
-  const tagObjectsQuery = useQuery({
-    queryKey: ["audience", "tag-objects"],
-    retry: false,
-    refetchOnWindowFocus: false,
-    queryFn: async () => {
-      const res = await audienceService.listTags();
-      const items: AudienceTag[] = Array.isArray(res)
-        ? res
-        : (res.items ?? res.data ?? []);
-      return items;
-    },
-  });
+  const tagObjectsQuery = useQuery(audienceQueries.tags());
   const tagIdByName = useMemo(() => {
     const map = new Map<string, string>();
     for (const t of tagObjectsQuery.data ?? []) {
@@ -259,9 +252,6 @@ export function AudienceTagsTab({
   const invalidateTags = () => {
     queryClient
       .invalidateQueries({ queryKey: ["audience", "tags"] })
-      .catch(() => undefined);
-    queryClient
-      .invalidateQueries({ queryKey: ["audience", "tag-objects"] })
       .catch(() => undefined);
     queryClient
       .invalidateQueries({ queryKey: ["audience", "tag-counts"] })

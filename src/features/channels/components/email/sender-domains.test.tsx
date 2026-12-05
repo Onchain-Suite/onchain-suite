@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SenderDomains } from "./sender-domains";
+import type { senderIdentitiesKeys, senderIdentitiesQueries } from "@/settings";
 
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn(), message: vi.fn() },
@@ -13,6 +14,10 @@ vi.mock("@/hooks/client/use-account-org", () => ({
 vi.mock("@/layout/components/org-switcher-context", () => ({
   useOrgSwitcherContextOptional: () => ({ activeOrg: { name: "Acme" } }),
 }));
+interface SenderIdentitiesExports {
+  senderIdentitiesKeys: typeof senderIdentitiesKeys;
+  senderIdentitiesQueries: typeof senderIdentitiesQueries;
+}
 const service = vi.hoisted(() => ({
   listDomains: vi.fn(),
   createDomain: vi.fn(),
@@ -21,9 +26,24 @@ const service = vi.hoisted(() => ({
   provisionDomain: vi.fn(),
   recheckDomain: vi.fn(),
 }));
-vi.mock("@/settings/sender-identities.service", () => ({
-  senderIdentitiesService: service,
-}));
+vi.mock("@/settings/sender-identities.service", async (importOriginal) => {
+  const actual = await importOriginal<SenderIdentitiesExports>();
+  const { queryOptions } = await import("@tanstack/react-query");
+  return {
+    ...actual,
+    senderIdentitiesService: service,
+    // The real queries close over the real service; rebuild with the mock.
+    senderIdentitiesQueries: {
+      ...actual.senderIdentitiesQueries,
+      domains: (orgId?: string | null) =>
+        queryOptions({
+          queryKey: actual.senderIdentitiesKeys.domains(orgId ?? null),
+          retry: false,
+          queryFn: () => service.listDomains(orgId ?? undefined),
+        }),
+    },
+  };
+});
 
 function renderPanel(defaultDomain?: string) {
   const client = new QueryClient({

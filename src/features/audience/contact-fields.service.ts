@@ -74,10 +74,15 @@ export const contactFieldsService = {
    * backend has no `/contact-fields`, and the UI hides the feature rather
    * than reporting an error.
    */
-  async list(): Promise<ContactFieldDefinition[] | null> {
+  async list(signal?: AbortSignal): Promise<ContactFieldDefinition[] | null> {
     try {
       return await call(
-        () => apiClient.get("/contact-fields", { headers: headers() }),
+        () =>
+          apiClient.get("/contact-fields", {
+            headers: headers(),
+            signal,
+            timeout: 15_000,
+          }),
         readFields
       );
     } catch (e) {

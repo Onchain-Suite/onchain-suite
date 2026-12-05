@@ -19,10 +19,7 @@ import { cn } from "@/lib/utils";
 import { DeleteDomainButton } from "./delete-domain-button";
 import { DnsRecordsTable } from "./dns-records-table";
 import { DomainFileActions } from "./domain-file-actions";
-import {
-  senderDomainDnsKey,
-  senderDomainsKey,
-} from "@/channels/hooks/use-sender-domains";
+import { senderDomainDnsKey } from "@/channels/hooks/use-sender-domains";
 import { useZoneOf } from "@/channels/hooks/use-zone-of";
 import type { StatusBadgeStyle } from "@/channels/types/status-badge";
 import {
@@ -40,7 +37,7 @@ import {
   isTimeoutError,
   RECHECK_TIMEOUT_MESSAGE,
 } from "@/channels/utils/recheck-error";
-import { senderIdentitiesService } from "@/settings";
+import { senderIdentitiesKeys, senderIdentitiesService } from "@/settings";
 
 const STATUS: Record<SenderDomain["status"], StatusBadgeStyle> = {
   verified: {
@@ -129,7 +126,7 @@ export function SenderDomainPanel({
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({
-        queryKey: senderDomainsKey(organizationId),
+        queryKey: senderIdentitiesKeys.all,
       }),
       queryClient.invalidateQueries({
         queryKey: senderDomainDnsKey(domain.id),
@@ -163,7 +160,7 @@ export function SenderDomainPanel({
     mutationFn: () => senderIdentitiesService.deleteDomain(domain.id, orgId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: senderDomainsKey(organizationId),
+        queryKey: senderIdentitiesKeys.all,
       });
       toast.success(
         verified

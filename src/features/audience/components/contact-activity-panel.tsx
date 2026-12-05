@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { audienceService } from "../audience.service";
+import { audienceQueries } from "../audience.service";
 import { formatRelativeTime } from "../utils";
 
 export interface ContactActivityPanelProps {
@@ -20,12 +20,8 @@ export function ContactActivityPanel({
   open,
 }: ContactActivityPanelProps) {
   const query = useQuery({
-    queryKey: ["audience", "profile-activity", profileId],
-    queryFn: () => audienceService.getProfileActivity(profileId, { limit: 8 }),
+    ...audienceQueries.profileActivity(profileId, { limit: 8 }),
     enabled: open && profileId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
   });
 
   const items = query.data?.items ?? [];

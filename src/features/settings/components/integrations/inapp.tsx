@@ -31,6 +31,7 @@ import {
   ORG_SELECTION_COOKIE,
 } from "@/lib/utils";
 
+import { inAppQueries } from "@/settings/inapp.service";
 import {
   type InAppEnvironment,
   normalizeInAppOrigins,
@@ -133,39 +134,37 @@ const InAppIntegration = () => {
   const [testCtaUrl, setTestCtaUrl] = useState("");
 
   const statusQuery = useQuery({
-    queryKey: ["integrations", "inapp", "status", orgId],
+    ...inAppQueries.status(orgId),
     enabled: Boolean(orgId),
-    queryFn: async () => {
-      if (!orgId) return null;
-      return jsonRequest({
-        url: "/api/v1/integrations/inapp/status",
-        method: "GET",
-        orgId,
-      });
-    },
-    retry: false,
-    refetchOnWindowFocus: false,
+    // Same key and normalized shape as every other reader; this card reads
+    // through the Next proxy (which also carries the secret-key listing).
+    queryFn: async () =>
+      normalizeInAppStatus(
+        await jsonRequest({
+          url: "/api/v1/integrations/inapp/status",
+          method: "GET",
+          orgId: orgId ?? "",
+        })
+      ),
     // Poll so the connected indicator reflects live sessions (fix 2).
     refetchInterval: 15_000,
   });
 
   const originsQuery = useQuery({
-    queryKey: ["integrations", "inapp", "origins", orgId],
+    ...inAppQueries.origins(orgId),
     enabled: Boolean(orgId),
-    queryFn: async () => {
-      if (!orgId) return [];
-      return jsonRequest({
-        url: "/api/v1/integrations/inapp/origins",
-        method: "GET",
-        orgId,
-      });
-    },
-    retry: false,
-    refetchOnWindowFocus: false,
+    queryFn: async () =>
+      normalizeInAppOrigins(
+        await jsonRequest({
+          url: "/api/v1/integrations/inapp/origins",
+          method: "GET",
+          orgId: orgId ?? "",
+        })
+      ),
   });
 
   const status = useMemo(
-    () => normalizeInAppStatus(statusQuery.data),
+    () => statusQuery.data ?? normalizeInAppStatus(null),
     [statusQuery.data]
   );
 
@@ -185,10 +184,7 @@ const InAppIntegration = () => {
     status.publishableKeys.test,
     statusQuery,
   ]);
-  const origins = useMemo(
-    () => normalizeInAppOrigins(originsQuery.data),
-    [originsQuery.data]
-  );
+  const origins = useMemo(() => originsQuery.data ?? [], [originsQuery.data]);
 
   const addOriginMutation = useMutation({
     mutationFn: async () => {
@@ -211,7 +207,7 @@ const InAppIntegration = () => {
       toast.success("Origin added");
       setOriginInput("");
       await queryClient.invalidateQueries({
-        queryKey: ["integrations", "inapp", "origins", orgId],
+        queryKey: inAppQueries.origins(orgId).queryKey,
       });
     },
     onError: (err) => {
@@ -231,7 +227,7 @@ const InAppIntegration = () => {
     onSuccess: async () => {
       toast.success("Origin removed");
       await queryClient.invalidateQueries({
-        queryKey: ["integrations", "inapp", "origins", orgId],
+        queryKey: inAppQueries.origins(orgId).queryKey,
       });
     },
     onError: (err) => {

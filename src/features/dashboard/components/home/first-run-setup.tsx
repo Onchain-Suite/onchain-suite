@@ -94,7 +94,7 @@ export function FirstRunSetup({
             <button
               type="button"
               onClick={onChangeStart}
-              className="font-medium text-primary hover:underline"
+              className="font-medium text-link hover:underline"
             >
               Change
             </button>
@@ -108,7 +108,7 @@ export function FirstRunSetup({
           className="mb-7 grid items-center gap-8 rounded-xl border border-(--border-subtle) bg-card px-[30px] py-7 shadow-(--elevation-1) md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
         >
           <div>
-            <span className="text-[11.5px] font-semibold tracking-wide text-primary uppercase">
+            <span className="text-[11.5px] font-semibold tracking-wide text-link uppercase">
               Next step
             </span>
             <h2
@@ -165,7 +165,7 @@ export function FirstRunSetup({
                       s.done
                         ? "border-(--status-success-border) bg-(--status-success-border) text-white"
                         : isNext
-                          ? "border-primary text-primary"
+                          ? "border-primary text-link"
                           : "border-(--border-default) text-(--text-secondary)"
                     )}
                   >

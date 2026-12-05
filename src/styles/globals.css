@@ -23,6 +23,7 @@
   --neutral-300: #c4c7cc;
   --neutral-400: #9da1a8;
   --neutral-500: #767b83;
+  --neutral-550: #686d75;
   --neutral-600: #585d65;
   --neutral-700: #42464d;
   --neutral-800: #2c3035;
@@ -110,7 +111,7 @@
   /* ── Semantic - text (light) ─────────────────────────────────────────── */
   --text-primary: var(--navy-950);
   --text-secondary: var(--neutral-600);
-  --text-tertiary: var(--neutral-500);
+  --text-tertiary: var(--neutral-550);
   --text-disabled: var(--neutral-400);
   --text-inverse: #ffffff;
   --text-on-brand: #ffffff;
@@ -128,7 +129,7 @@
   --action-primary: var(--blue-600);
   --action-primary-hover: var(--blue-700);
   --action-primary-active: var(--blue-800);
-  --action-destructive: var(--red-500);
+  --action-destructive: var(--red-600);
   --action-destructive-hover: var(--red-600);
 
   --focus-ring: rgba(255, 104, 40, 0.28);

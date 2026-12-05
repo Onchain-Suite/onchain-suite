@@ -2406,7 +2406,7 @@ const CreateAutomationContent = () => {
         )
       ) {
         toast.error(
-          "An automation can have only one trigger — remove the current one first."
+          "An automation can have only one trigger. Remove the current one first."
         );
         return;
       }
@@ -2522,7 +2522,7 @@ const CreateAutomationContent = () => {
       )
     ) {
       toast.error(
-        "An automation can have only one trigger — remove the current one first."
+        "An automation can have only one trigger. Remove the current one first."
       );
       return;
     }
@@ -3101,7 +3101,7 @@ const CreateAutomationContent = () => {
             className="flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-xs font-medium text-primary-foreground shadow-[0_10px_28px_-14px_rgba(86,112,255,0.9)] transition-colors hover:bg-primary/90 disabled:opacity-80"
             onClick={handlePublish}
             disabled={isSaving || publishMutation.isPending}
-            title="Save and make these changes live. The running automation only matches the published version — re-publish after every edit."
+            title="Save and make these changes live. The running automation only matches the published version, so re-publish after every edit."
           >
             {isSaving || publishMutation.isPending ? (
               <ArrowPathIcon
@@ -3751,7 +3751,7 @@ const CreateAutomationContent = () => {
                               placeholder="What lands in the inbox subject line"
                             />
                             <p className={PROPERTY_HINT_CLASS}>
-                              Required — Gmail and Outlook reject mail with no
+                              Required: Gmail and Outlook reject mail with no
                               subject. Choosing a template fills this in; edit
                               to override.
                             </p>
@@ -3772,7 +3772,7 @@ const CreateAutomationContent = () => {
                               placeholder="Preheader shown after the subject"
                             />
                             <p className={PROPERTY_HINT_CLASS}>
-                              Optional — the snippet inbox clients show next to
+                              Optional: the snippet inbox clients show next to
                               the subject line.
                             </p>
                           </div>

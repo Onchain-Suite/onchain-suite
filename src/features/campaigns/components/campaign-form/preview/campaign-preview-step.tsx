@@ -14,10 +14,10 @@ import { SendPreflightNote } from "@/campaigns/components/campaign-form/send-pre
 import { useCampaignPreview } from "@/campaigns/hooks/use-campaign-preview";
 import {
   getChannelFlags,
-  immediateChannelName,
   recipientLabel as toRecipientLabel,
 } from "@/campaigns/utils/channel-flags";
 import { formatScheduleLabel } from "@/campaigns/utils/schedule";
+import { channelLabel } from "@/campaigns/utils/wizard-summary";
 import type { CampaignFormData } from "@/campaigns/validations";
 
 interface CampaignPreviewStepProps {
@@ -124,7 +124,7 @@ export const CampaignPreviewStep = memo(function CampaignPreviewStep({
             isScheduled={isScheduled}
             isWallet={flags.isWallet}
             scheduleLabel={scheduleLabel}
-            immediateChannel={immediateChannelName(flags)}
+            immediateChannel={channelLabel(flags)}
           />
 
           {!flags.isWallet && preview.missingFields.length > 0 ? (

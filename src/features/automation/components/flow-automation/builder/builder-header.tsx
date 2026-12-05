@@ -1,7 +1,15 @@
 "use client";
 
+import { memo } from "react";
+
+import { useStableCallback } from "@/hooks/client/use-stable-callback";
+
 import { BuilderBar } from "../flow-canvas/builder-bar";
 import type { AutomationBuilder } from "@/automation/hooks/use-automation-builder";
+
+// Memoized with stable handlers below, so typing in a step (which changes the
+// builder state but none of the bar's values) doesn't re-render the bar.
+const MemoBuilderBar = memo(BuilderBar);
 
 export interface BuilderHeaderProps {
   builder: AutomationBuilder;
@@ -24,8 +32,28 @@ export function BuilderHeader({ builder }: BuilderHeaderProps) {
   const toggling =
     publish.statusToggleMutation.isPending || publish.publishMutation.isPending;
 
+  const { setAutomationData } = graph;
+  const { setIssuesOpen } = issuesState;
+  const onName = useStableCallback((name: string) =>
+    setAutomationData((prev) => ({ ...prev, name }))
+  );
+  const onNameCommit = useStableCallback(save.persistName);
+  const onToggleIssues = useStableCallback(() => setIssuesOpen((v) => !v));
+  const onCheck = useStableCallback(() => {
+    setIssuesOpen(true);
+    publish.handleCheckFlow();
+  });
+  const onSave = useStableCallback(save.handleSave);
+  const onPublish = useStableCallback(publish.handlePublish);
+  const onPause = useStableCallback(() =>
+    publish.statusToggleMutation.mutate("paused")
+  );
+  const onTurnOn = useStableCallback(() =>
+    publish.setShowActivateConfirm(true)
+  );
+
   return (
-    <BuilderBar
+    <MemoBuilderBar
       name={graph.automationData.name}
       status={graph.automationData.status}
       isNew={builder.isNew}
@@ -38,20 +66,15 @@ export function BuilderHeader({ builder }: BuilderHeaderProps) {
       saving={save.isSaving}
       publishing={publish.publishMutation.isPending}
       toggling={toggling}
-      onName={(name) =>
-        graph.setAutomationData({ ...graph.automationData, name })
-      }
-      onNameCommit={save.persistName}
+      onName={onName}
+      onNameCommit={onNameCommit}
       onTab={builder.setActiveTab}
-      onToggleIssues={() => issuesState.setIssuesOpen((v) => !v)}
-      onCheck={() => {
-        issuesState.setIssuesOpen(true);
-        publish.handleCheckFlow();
-      }}
-      onSave={save.handleSave}
-      onPublish={publish.handlePublish}
-      onPause={() => publish.statusToggleMutation.mutate("paused")}
-      onTurnOn={() => publish.setShowActivateConfirm(true)}
+      onToggleIssues={onToggleIssues}
+      onCheck={onCheck}
+      onSave={onSave}
+      onPublish={onPublish}
+      onPause={onPause}
+      onTurnOn={onTurnOn}
       saveBlockedReason={builder.saveBlockedReason}
     />
   );

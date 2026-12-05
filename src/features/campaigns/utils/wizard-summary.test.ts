@@ -102,11 +102,11 @@ describe("push identity", () => {
 });
 
 describe("channelLabel", () => {
-  it("names every channel, defaulting to Email", () => {
+  it("names every channel, Email only for email", () => {
     expect(channelLabel(getChannelFlags("whatsapp"))).toBe("WhatsApp");
     expect(channelLabel(getChannelFlags("in-app-push"))).toBe("In-app push");
     expect(channelLabel(getChannelFlags("email"))).toBe("Email");
-    // X and Farcaster have no dedicated summary label yet.
-    expect(channelLabel(getChannelFlags("x"))).toBe("Email");
+    expect(channelLabel(getChannelFlags("x"))).toBe("X");
+    expect(channelLabel(getChannelFlags("farcaster"))).toBe("Farcaster");
   });
 });

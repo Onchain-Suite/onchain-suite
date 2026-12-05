@@ -16,6 +16,7 @@ import type {
 import {
   buildResultTiles,
   importHasIssues,
+  sumKnown,
 } from "@/audience/utils/import-export/import-result";
 
 const TONE_CLASS: Record<ResultTone, string> = {
@@ -53,7 +54,7 @@ export const ImportSuccessCard = memo(function ImportSuccessCard({
   suppressedPending,
   errorsPending,
 }: ImportSuccessCardProps) {
-  const imported = r.created + r.updated;
+  const imported = sumKnown(r.created, r.updated);
   const undeliverable = r.undeliverable ?? 0;
   const alreadySuppressed = r.alreadySuppressed ?? 0;
   const warningCount = r.warnings.length;
@@ -157,7 +158,7 @@ export const ImportSuccessCard = memo(function ImportSuccessCard({
               Download already-suppressed
             </button>
           ) : null}
-          {hasJob && r.failed > 0 ? (
+          {hasJob && (r.failed ?? 0) > 0 ? (
             <button
               onClick={onDownloadErrors}
               disabled={errorsPending}

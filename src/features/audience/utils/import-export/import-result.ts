@@ -10,15 +10,20 @@ import type {
   ResultTile,
 } from "@/audience/types/import-export";
 
-/** Summary of a completed job. Missing counts read as 0 here, as before. */
+/** `a + b + ...`, or null when any part is unknown. */
+export const sumKnown = (...parts: (number | null)[]): number | null =>
+  parts.every((p) => p !== null)
+    ? parts.reduce<number>((total, p) => total + (p ?? 0), 0)
+    : null;
+
+/** Summary of a completed job. A count the job did not report stays null. */
 export function buildImportResult(
   status: AudienceImportJobStatus
 ): ImportResultSummary {
-  const created = status.createdCount ?? 0;
-  const updated = status.updatedCount ?? 0;
-  const skipped = status.skippedCount ?? 0;
-  const success = created + updated;
-  const failed = status.errorCount ?? 0;
+  const created = status.createdCount ?? null;
+  const updated = status.updatedCount ?? null;
+  const skipped = status.skippedCount ?? null;
+  const failed = status.errorCount ?? null;
   const { verification } = status;
   // `warnings` is new; some deployments nest it inside `result`.
   const nestedWarnings = Array.isArray(status.result?.warnings)
@@ -31,7 +36,9 @@ export function buildImportResult(
       ? status.quarantinedCount
       : null;
   const processed =
-    status.processedRows ?? status.totalRows ?? success + failed;
+    status.processedRows ??
+    status.totalRows ??
+    sumKnown(created, updated, failed);
   return {
     processed,
     created,
@@ -57,8 +64,8 @@ export function importSummaryParts(r: ImportResultSummary): string[] {
     `${formatCount(r.created)} created`,
     `${formatCount(r.updated)} updated`,
   ];
-  if (r.skipped > 0) parts.push(`${formatCount(r.skipped)} skipped`);
-  if (r.failed > 0) parts.push(`${formatCount(r.failed)} errors`);
+  if ((r.skipped ?? 0) > 0) parts.push(`${formatCount(r.skipped)} skipped`);
+  if ((r.failed ?? 0) > 0) parts.push(`${formatCount(r.failed)} errors`);
   if (r.warnings.length > 0)
     parts.push(`${formatCount(r.warnings.length)} imported without a wallet`);
   if (r.quarantined && r.quarantined > 0)
@@ -84,7 +91,7 @@ export function importFailureFromStatus(
 /** True when the finished import needs the customer's attention. */
 export function importHasIssues(r: ImportResultSummary): boolean {
   return (
-    r.failed > 0 ||
+    (r.failed ?? 0) > 0 ||
     (r.undeliverable ?? 0) > 0 ||
     r.capReached ||
     r.warnings.length > 0 ||
@@ -101,11 +108,11 @@ export function buildResultTiles(r: ImportResultSummary): ResultTile[] {
   const tiles: ResultTile[] = [
     { label: "Imported", value: r.created, tone: "default" },
   ];
-  if (r.updated > 0)
+  if ((r.updated ?? 0) > 0)
     tiles.push({ label: "Updated", value: r.updated, tone: "muted" });
-  if (r.skipped > 0)
+  if ((r.skipped ?? 0) > 0)
     tiles.push({ label: "Skipped", value: r.skipped, tone: "muted" });
-  if (r.failed > 0)
+  if ((r.failed ?? 0) > 0)
     tiles.push({ label: "Errors", value: r.failed, tone: "danger" });
   // The two lines that stop this screen from lying: rows that landed
   // without a wallet (warnings) and rows held over the plan cap.

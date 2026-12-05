@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   formatRecipientCount,
   getChannelFlags,
-  immediateChannelName,
   previewHeading,
   recipientLabel,
 } from "./channel-flags";
@@ -55,10 +54,5 @@ describe("preview copy", () => {
       "Notification preview"
     );
     expect(previewHeading(getChannelFlags("email"))).toBe("Inbox preview");
-  });
-
-  it("names the immediate-send channel, defaulting to In-app push", () => {
-    expect(immediateChannelName(getChannelFlags("telegram"))).toBe("Telegram");
-    expect(immediateChannelName(getChannelFlags("x"))).toBe("In-app push");
   });
 });

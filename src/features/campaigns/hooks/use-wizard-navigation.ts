@@ -21,6 +21,7 @@ import {
 import type { Segment } from "@/campaigns/types";
 import { persistCampaignContent } from "@/campaigns/utils/persist-campaign-content";
 import { buildTrackingPayload } from "@/campaigns/utils/tracking-payload";
+import { fieldsForStep } from "@/campaigns/utils/wizard-steps";
 import type { CampaignFormData } from "@/campaigns/validations";
 
 export interface WizardNavigationParams {
@@ -36,22 +37,8 @@ export interface WizardNavigationParams {
 export interface WizardNavigation {
   handleNext: () => Promise<void>;
   handleBack: () => void;
-}
-
-/** The fields each step must validate before Continue. */
-function fieldsForStep(
-  step: number,
-  channel: CampaignFormData["channel"]
-): (keyof CampaignFormData)[] {
-  if (step === 1) return ["selectedAudiences"];
-  if (step !== 2) return [];
-  // Step 2 validates the message fields rendered on the template step (push
-  // has no sender identity, so only the subject/title applies).
-  if (channel === "in-app-push") return ["emailSubject"];
-  if (channel === "telegram") return ["telegramText"];
-  if (channel === "sms") return ["smsBody"];
-  if (channel === "whatsapp") return ["whatsappTemplateName"];
-  return ["emailSubject", "senderName", "senderEmail"];
+  /** Jump to a step (rail click, review "Edit"), keeping the URL in step. */
+  goToStep: (step: number) => void;
 }
 
 /**
@@ -129,7 +116,7 @@ export function useWizardNavigation({
   const handleNext = useCallback(async () => {
     const fieldsToValidate = fieldsForStep(
       currentStep,
-      form.getValues("channel")
+      form.getValues("channel") ?? "email"
     );
 
     const isValid = await form.trigger(fieldsToValidate);
@@ -200,5 +187,13 @@ export function useWizardNavigation({
     }
   }, [currentStep, setCurrentStep, syncUrlStep]);
 
-  return { handleNext, handleBack };
+  const goToStep = useCallback(
+    (step: number) => {
+      setCurrentStep(step);
+      syncUrlStep(step);
+    },
+    [setCurrentStep, syncUrlStep]
+  );
+
+  return { handleNext, handleBack, goToStep };
 }

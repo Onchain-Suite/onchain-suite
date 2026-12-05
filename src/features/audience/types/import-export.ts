@@ -71,11 +71,13 @@ export interface SnippetPreview {
 }
 
 export interface ImportResultSummary {
-  processed: number;
-  created: number;
-  updated: number;
-  skipped: number;
-  failed: number;
+  // Row counts are `null` when the job did not report them: unknown renders
+  // as "-", never as 0 (CLAUDE.md directive 6).
+  processed: number | null;
+  created: number | null;
+  updated: number | null;
+  skipped: number | null;
+  failed: number | null;
   // Rows kept but held over the plan cap. `null` = job predates quarantine
   // (hide the line); `0` = none held (still show it, so the customer knows).
   quarantined: number | null;
@@ -111,7 +113,7 @@ export type ResultTone = "default" | "good" | "warn" | "muted" | "danger";
 
 export interface ResultTile {
   label: string;
-  value: number;
+  value: number | null;
   tone: ResultTone;
 }
 

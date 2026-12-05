@@ -123,6 +123,13 @@ export function useImportProgress({ setImportHistory }: UseImportProgressArgs) {
     failureMessage: "Failed to download already-suppressed emails",
   });
 
+  // `mutate` is stable; the mutation objects are not (they change with each
+  // download's state). Depending on the objects re-ran this effect when a
+  // download was clicked, re-toasting "Import finished" and resetting the
+  // result.
+  const { mutate: downloadErrors } = downloadImportErrorsMutation;
+  const { mutate: downloadRejected } = downloadImportRejectedMutation;
+
   useEffect(() => {
     if (!importStatus) return;
     const state = String(importStatus.state ?? "");
@@ -138,12 +145,12 @@ export function useImportProgress({ setImportHistory }: UseImportProgressArgs) {
       const action = result.rejectedListAvailable
         ? {
             label: "Download bad emails",
-            onClick: () => downloadImportRejectedMutation.mutate(),
+            onClick: () => downloadRejected(),
           }
-        : result.failed > 0
+        : (result.failed ?? 0) > 0
           ? {
               label: "Download errors",
-              onClick: () => downloadImportErrorsMutation.mutate(),
+              onClick: () => downloadErrors(),
             }
           : undefined;
 
@@ -160,13 +167,7 @@ export function useImportProgress({ setImportHistory }: UseImportProgressArgs) {
       setImportStep("complete");
       toast.error(failure.message);
     }
-    // The download mutations are stable useMutation refs; they're listed to
-    // satisfy exhaustive-deps (the toast actions inside close over them).
-  }, [
-    importStatus,
-    downloadImportErrorsMutation,
-    downloadImportRejectedMutation,
-  ]);
+  }, [importStatus, downloadErrors, downloadRejected]);
 
   const resetProgress = useCallback(() => {
     setImportStep("upload");

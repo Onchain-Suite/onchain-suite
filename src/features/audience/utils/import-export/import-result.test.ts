@@ -92,3 +92,27 @@ describe("tiles and issues", () => {
     );
   });
 });
+
+describe("unknown counts (CLAUDE.md directive 6)", () => {
+  it("keeps counts the job did not report as null, never 0", () => {
+    const r = buildImportResult(status());
+    expect(r.created).toBeNull();
+    expect(r.updated).toBeNull();
+    expect(r.failed).toBeNull();
+    expect(r.processed).toBeNull();
+  });
+
+  it("renders unknown counts as a dash in the summary", () => {
+    const parts = importSummaryParts(buildImportResult(status()));
+    expect(parts[0]).toMatch(/^- processed$/);
+    expect(parts.join(" ")).not.toMatch(/\b0 created\b/);
+  });
+
+  it("still sums processed when every part is known", () => {
+    expect(
+      buildImportResult(
+        status({ createdCount: 0, updatedCount: 0, errorCount: 0 })
+      ).processed
+    ).toBe(0);
+  });
+});

@@ -69,17 +69,3 @@ export function previewHeading(flags: ChannelFlags): string {
             ? "Notification preview"
             : "Inbox preview";
 }
-
-/** Channel named in "<channel> always sends immediately." (non-email channels
- *  without their own name read as in-app push). */
-export function immediateChannelName(flags: ChannelFlags): string {
-  return flags.isTelegram
-    ? "Telegram"
-    : flags.isDiscord
-      ? "Discord"
-      : flags.isWhatsapp
-        ? "WhatsApp"
-        : flags.isSms
-          ? "SMS"
-          : "In-app push";
-}

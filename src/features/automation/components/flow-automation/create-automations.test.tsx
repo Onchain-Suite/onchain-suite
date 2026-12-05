@@ -207,6 +207,9 @@ describe("CreateAutomation render counts", () => {
 
     expect((title as HTMLInputElement).value).toBe("x".repeat(TYPED_CHARS));
     expect(typing.canvas).toBeLessThanOrEqual(TYPED_CHARS);
-    expect(typing.bar).toBeLessThanOrEqual(TYPED_CHARS);
+    // The bar is memoized with stable handlers: typing changes none of its
+    // values, except the issue count once (the empty title stops being an
+    // issue on the first keystroke). It was 10 before memoization.
+    expect(typing.bar).toBeLessThanOrEqual(1);
   });
 });

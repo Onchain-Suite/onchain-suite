@@ -52,8 +52,7 @@ export function useImportFile({ onAccepted, onReady }: UseImportFileOptions) {
 
   const handleFileSelect = useCallback(
     (file: File) => {
-      const lower = file.name.toLowerCase();
-      if (!lower.endsWith(".csv") && !lower.endsWith(".json")) {
+      if (!detectImportFormat(file.name)) {
         toast.error("Only CSV and JSON files are supported");
         return;
       }
@@ -110,10 +109,10 @@ export function useImportFile({ onAccepted, onReady }: UseImportFileOptions) {
     (e: React.DragEvent) => {
       e.preventDefault();
       setDragActive(false);
+      // Same checks as the file picker (case-insensitive extension, size),
+      // so a dropped "contacts.CSV" works and an unsupported file says why.
       const [file] = Array.from(e.dataTransfer.files);
-      if (file && (file.name.endsWith(".csv") || file.name.endsWith(".json"))) {
-        handleFileSelect(file);
-      }
+      if (file) handleFileSelect(file);
     },
     [handleFileSelect]
   );

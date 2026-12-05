@@ -137,7 +137,7 @@ export function CreateCampaignPage() {
     [activeOrg?.name]
   );
 
-  const { handleNext, handleBack } = useWizardNavigation({
+  const { handleNext, handleBack, goToStep } = useWizardNavigation({
     form,
     campaignId,
     bootstrapError,
@@ -194,7 +194,7 @@ export function CreateCampaignPage() {
               <div className="grid gap-6 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)_minmax(0,320px)] lg:items-start lg:gap-8">
                 <WizardStepRail
                   currentStep={currentStep}
-                  onStepClick={setCurrentStep}
+                  onStepClick={goToStep}
                 />
                 <div className="min-w-0">
                   <div className="rounded-2xl border border-border bg-card shadow-sm transition-all duration-300">
@@ -257,7 +257,7 @@ export function CreateCampaignPage() {
                           !isHydratingCampaign &&
                           contentHydrationOk
                         }
-                        onEditStep={setCurrentStep}
+                        onEditStep={goToStep}
                         estimatedRecipients={wizEstimate}
                         appDomain={pushAppDomain}
                         brandMark={pushBrandMark}

@@ -30,19 +30,24 @@ export function resolveTemplateName(
 }
 
 /** The channel's display name in the summary and the send confirmation. */
+/** Channel flag -> [label, fixed sender]. Email is the fallback (no flag set). */
+const NON_EMAIL_CHANNELS: ReadonlyArray<
+  readonly [keyof ChannelFlags, string, string]
+> = [
+  ["isTelegram", "Telegram", "Telegram bot"],
+  ["isDiscord", "Discord", "Discord bot"],
+  ["isWhatsapp", "WhatsApp", "Your WhatsApp number"],
+  ["isSms", "SMS", "Your SMS number"],
+  ["isX", "X", "Your X account"],
+  ["isFarcaster", "Farcaster", "Your Farcaster account"],
+  ["isPush", "In-app push", "In-app push"],
+];
+
+const nonEmailChannel = (flags: ChannelFlags) =>
+  NON_EMAIL_CHANNELS.find(([flag]) => flags[flag]);
+
 export function channelLabel(flags: ChannelFlags): string {
-  const { isTelegram, isDiscord, isWhatsapp, isSms, isPush } = flags;
-  return isTelegram
-    ? "Telegram"
-    : isDiscord
-      ? "Discord"
-      : isWhatsapp
-        ? "WhatsApp"
-        : isSms
-          ? "SMS"
-          : isPush
-            ? "In-app push"
-            : "Email";
+  return nonEmailChannel(flags)?.[1] ?? "Email";
 }
 
 export interface WizardSummaryInput {
@@ -63,24 +68,17 @@ export function buildWizardSummary({
   templateName,
   sendOption,
 }: WizardSummaryInput): WizardSummaryValues {
-  const { isTelegram, isDiscord, isWhatsapp, isSms, isPush } = flags;
+  const fixedSender = nonEmailChannel(flags)?.[2];
   return {
     campaignName,
     channel: channelLabel(flags),
-    sender: isTelegram
-      ? "Telegram bot"
-      : isDiscord
-        ? "Discord bot"
-        : isWhatsapp
-          ? "Your WhatsApp number"
-          : isSms
-            ? "Your SMS number"
-            : isPush
-              ? "In-app push"
-              : [senderName, senderEmail]
-                  .map((value) => (value ?? "").trim())
-                  .filter(Boolean)
-                  .join(" · ") || "-",
+    sender:
+      fixedSender ??
+      ([senderName, senderEmail]
+        .map((value) => (value ?? "").trim())
+        .filter(Boolean)
+        .join(" · ") ||
+        "-"),
     template: templateName.length > 0 ? templateName : "-",
     delivery: sendOption === "schedule" ? "Scheduled" : "Send immediately",
   };

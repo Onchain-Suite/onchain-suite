@@ -18,9 +18,9 @@ export interface SendConfirmDetails {
 }
 
 /**
- * The minimal "what's about to happen" summary for the pre-send guard. The
- * schedule is read from the form when the summary is (re)built, i.e. when the
- * estimate, channel, name or send option changes.
+ * The minimal "what's about to happen" summary for the pre-send guard. It
+ * subscribes to every field it shows, the schedule included, so the dialog
+ * never confirms a stale send time. Used by the SendConfirm leaf only.
  */
 export function useSendConfirmDetails(
   form: UseFormReturn<CampaignFormData>,
@@ -28,9 +28,9 @@ export function useSendConfirmDetails(
   estimate: number | null,
   activeTimezone: string
 ): SendConfirmDetails {
-  const [campaignNameRaw, sendOption] = useWatch({
+  const [campaignNameRaw, sendOption, scheduleDate, scheduleTime] = useWatch({
     control: form.control,
-    name: ["campaignName", "sendOption"],
+    name: ["campaignName", "sendOption", "scheduleDate", "scheduleTime"],
   });
   const campaignName = campaignNameRaw ?? "";
   const channel = channelLabel(flags);
@@ -41,8 +41,8 @@ export function useSendConfirmDetails(
       isWallet,
       isScheduled: sendOption === "schedule",
       timezone: activeTimezone,
-      scheduleDate: form.getValues("scheduleDate"),
-      scheduleTime: form.getValues("scheduleTime"),
+      scheduleDate,
+      scheduleTime,
     });
 
     return [
@@ -60,7 +60,8 @@ export function useSendConfirmDetails(
     campaignName,
     channel,
     sendOption,
-    form,
+    scheduleDate,
+    scheduleTime,
     activeTimezone,
   ]);
 

@@ -24,7 +24,7 @@ interface IconChipProps {
 }
 
 function IconChip({ visual, z, overlap }: IconChipProps) {
-  // Ordered logo sources — e.g. a token's own logo, then its chain icon, then
+  // Ordered logo sources - e.g. a token's own logo, then its chain icon, then
   // nothing. Each failed <img> advances to the next; once they're exhausted the
   // chip falls back to the colored abbr, which is fully inline (no network).
   const urls = visual.logoUrls ?? [];
@@ -59,7 +59,7 @@ function IconChip({ visual, z, overlap }: IconChipProps) {
       className="inline-flex size-5 items-center justify-center overflow-hidden rounded-full text-[8px] font-bold tracking-tight text-white ring-2 ring-background"
     >
       {showLogo ? (
-        // A 20px avatar from an external logo CDN — next/image can't optimize
+        // A 20px avatar from an external logo CDN - next/image can't optimize
         // cross-origin URLs without per-host remotePatterns, and the onError
         // cascade (next source, then the colored abbr) is the whole point here.
         // `key={src}` remounts on advance so onError re-fires for the new src.
@@ -90,7 +90,7 @@ interface IconClusterProps {
 }
 
 /**
- * An overlapping cluster of on-chain icon chips for one wallet — the shared cell
+ * An overlapping cluster of on-chain icon chips for one wallet - the shared cell
  * body for the Chains, Apps, and Tokens columns. Renders up to `max` chips, then
  * a "+N" overflow chip; nothing to show → an em dash, matching the other empty
  * cells.
@@ -203,7 +203,7 @@ function protocolChipVisual(chip: WalletProtocolChip): IconVisual | null {
       logoUrls: chip.logoUrls.length > 0 ? chip.logoUrls : undefined,
     };
   }
-  // Not in the catalogue — fall back to the local resolver by slug.
+  // Not in the catalogue - fall back to the local resolver by slug.
   return protocolVisual(chip.slug);
 }
 
@@ -240,7 +240,7 @@ export function AppIconCluster({
 }
 
 /** Map a persisted token holding to a chip. Logo sources cascade: the token's
- *  own logo first, then its chain's icon — so WETH, a synthetic, or any token we
+ *  own logo first, then its chain's icon - so WETH, a synthetic, or any token we
  *  have no distinct logo for shows the chain it lives on rather than a generic
  *  circle. Falls back to the ticker initials once both miss. Label prefers the
  *  symbol, then the name. */

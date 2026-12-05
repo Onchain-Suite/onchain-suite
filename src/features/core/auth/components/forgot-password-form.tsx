@@ -44,7 +44,7 @@ export function ForgotPasswordForm({
   const email = form.watch("email");
 
   // Uses our own /auth/forgot-password (better-auth's native reset is not
-  // enabled server-side — calling it returns "reset password isn't enabled").
+  // enabled server-side - calling it returns "reset password isn't enabled").
   // The endpoint is enumeration-safe: it responds 200 for unknown emails too,
   // so a fulfilled request always moves to the "check your email" view.
   const requestReset = async (targetEmail: string): Promise<boolean> => {

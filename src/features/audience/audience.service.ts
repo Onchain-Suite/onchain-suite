@@ -708,7 +708,7 @@ export const audienceService = {
   },
 
   /**
-   * What each wallet interacts with on-chain, for one audience page — the chains
+   * What each wallet interacts with on-chain, for one audience page - the chains
    * it has activity on (Chains column) and the DeFi protocols it holds positions
    * in (Apps column). Backs both columns from one request. POST (not GET)
    * because a page of wallet addresses overflows a query string; the backend
@@ -1270,7 +1270,7 @@ export const audienceService = {
     return res.data;
   },
 
-  /** `GET /audience/imports/:jobId/report` — the per-import outcome breakdown. */
+  /** `GET /audience/imports/:jobId/report` - the per-import outcome breakdown. */
   getImportReport(jobId: string, orgId?: string) {
     return request<AudienceImportReport>(
       {
@@ -1281,7 +1281,7 @@ export const audienceService = {
     );
   },
 
-  /** `GET /audience/imports/:jobId/report.pdf` — the same report as a PDF blob. */
+  /** `GET /audience/imports/:jobId/report.pdf` - the same report as a PDF blob. */
   async downloadImportReportPdf(jobId: string, orgId?: string) {
     const resolvedOrgId = pickOrgId(orgId);
     const headers = {

@@ -872,7 +872,7 @@ const answerTargetsAudience = (
   );
 };
 
-// Columns that hold an actual wallet ADDRESS (not, say, contact_id) — used to
+// Columns that hold an actual wallet ADDRESS (not, say, contact_id) - used to
 // seed a segment from a chat answer that has no stored query behind it.
 const WALLET_COLUMN_HINTS = ["wallet", "address", "owner", "holder", "account"];
 
@@ -1387,7 +1387,7 @@ export function QueryTab({
   const sqlCopiedTimeoutRef = useRef<number | null>(null);
   const [queryId, setQueryId] = useState<string | null>(initialQueryId ?? null);
   // Wallets to seed a segment from when the targeted answer has no stored query
-  // (agentic/onchain answers) — set alongside/instead of queryId by an action.
+  // (agentic/onchain answers) - set alongside/instead of queryId by an action.
   const [segmentWallets, setSegmentWallets] = useState<string[]>([]);
   const [hasRunQuery, setHasRunQuery] = useState(Boolean(initialQueryId));
   // Bounded status polling: once the poll exceeds SQL_STATUS_POLL_TIMEOUT_MS
@@ -1751,8 +1751,8 @@ export function QueryTab({
         });
 
       // The SSE stream is the single source of truth. It drives the live
-      // progress UI and emits the final answer — with plan, structuredResult and
-      // steps — on its `final` event, so awaiting it is ONE agent run per
+      // progress UI and emits the final answer - with plan, structuredResult and
+      // steps - on its `final` event, so awaiting it is ONE agent run per
       // message. The parallel blocking queryAgent + deterministic planAgent that
       // used to run alongside it were a second and third execution of the SAME
       // turn; the stream already carries everything they returned.
@@ -1765,7 +1765,7 @@ export function QueryTab({
         return streamFinalResponse;
       }
 
-      // The stream failed or ended without a final answer — fall back to a
+      // The stream failed or ended without a final answer - fall back to a
       // SINGLE blocking run rather than leave the user empty-handed.
       setStreamFallbackUsed(true);
       const fallback = await intelligenceService.queryAgent(

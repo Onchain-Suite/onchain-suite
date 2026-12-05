@@ -49,7 +49,7 @@ const count = (n: number) => n.toLocaleString();
 const pct = (n: number | null) => (n === null ? null : `${n.toFixed(1)}%`);
 
 function Unknown({ note }: { note?: string }) {
-  if (!note) return <span className="text-muted-foreground">—</span>;
+  if (!note) return <span className="text-muted-foreground"> - </span>;
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -58,7 +58,7 @@ function Unknown({ note }: { note?: string }) {
           className="cursor-help text-muted-foreground underline decoration-dotted underline-offset-4"
           aria-label={`Not available: ${note}`}
         >
-          —
+          -
         </span>
       </TooltipTrigger>
       <TooltipContent className="max-w-xs">{note}</TooltipContent>
@@ -98,7 +98,7 @@ function DeliveredCell({ r }: { r: ChannelReportRow }) {
 
 function RealCell({ real }: { real: RealAccounts | undefined }) {
   if (!real || real.scored === 0)
-    return <span className="text-muted-foreground">—</span>;
+    return <span className="text-muted-foreground"> - </span>;
   const reasons = real.fakeReasons
     .map((x) => `${x.reason} (${x.count.toLocaleString()})`)
     .join(" · ");

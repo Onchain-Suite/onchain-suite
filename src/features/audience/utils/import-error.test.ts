@@ -112,7 +112,7 @@ describe("importErrorMessage", () => {
       apiError({
         status: 400,
         code: "FIAT_CHECKOUT_UNAVAILABLE",
-        message: "Card checkout is not configured — use the crypto checkout",
+        message: "Card checkout is not configured - use the crypto checkout",
       }),
       { context: "upgrade" }
     );

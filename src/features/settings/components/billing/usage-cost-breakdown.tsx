@@ -20,7 +20,7 @@ const formatNum = (value: number) =>
  * Itemised usage→cost breakdown for the current org: each meter's usage priced
  * at the rate card, a wallet-enrichment line (a subset of on-chain, shown for
  * visibility, not added to the total), and the period total. This is the piece
- * the billing page was missing — usage and cost finally in one place.
+ * the billing page was missing - usage and cost finally in one place.
  */
 export function UsageCostBreakdown() {
   const orgId = getSelectedOrganizationId();
@@ -35,7 +35,7 @@ export function UsageCostBreakdown() {
   });
 
   // Only treat the response as usable when it actually carries the shape we
-  // render — a partial/empty payload (or an error) falls back rather than
+  // render - a partial/empty payload (or an error) falls back rather than
   // throwing on data.plan.label / data.lines.map.
   const data =
     query.data?.plan && Array.isArray(query.data.lines)
@@ -78,9 +78,7 @@ export function UsageCostBreakdown() {
             <tbody>
               <tr className="border-b border-border/60">
                 <td className="py-2 text-foreground">{data.plan.label} plan</td>
-                <td className="py-2 text-right text-muted-foreground">
-                  &mdash;
-                </td>
+                <td className="py-2 text-right text-muted-foreground">-</td>
                 <td className="py-2 text-right text-muted-foreground">base</td>
                 <td className="py-2 text-right tabular-nums text-foreground">
                   {formatUsd(data.planPriceUsd)}

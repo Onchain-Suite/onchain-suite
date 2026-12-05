@@ -1368,7 +1368,7 @@ export const intelligenceService = {
   },
 
   // NFT enrichment (ERC-1155/721 holdings) is per-org because it's ~half the
-  // per-wallet cost — on only where a vault/LP contract makes it pay off.
+  // per-wallet cost - on only where a vault/LP contract makes it pay off.
   // includeNfts: true|false = explicit; null = follows the fleet default.
   getNftEnrichment(orgId?: string) {
     return request<{ includeNfts: boolean | null }>(
@@ -1480,7 +1480,7 @@ export const intelligenceService = {
   },
 
   /**
-   * Create a segment from a wallet list — used when a chat answer has no stored
+   * Create a segment from a wallet list - used when a chat answer has no stored
    * queryId (agentic/onchain answers), so the segment is seeded from the answer's
    * own wallet rows. Same response shape as createSegmentFromQuery.
    */

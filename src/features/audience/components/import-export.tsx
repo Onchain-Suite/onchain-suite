@@ -1691,7 +1691,7 @@ export default function ImportExportPage() {
                         <span className="text-destructive">*</span>
                       ) : (
                         <span className="font-normal text-muted-foreground">
-                          (optional — no wallet column in this file)
+                          (optional - no wallet column in this file)
                         </span>
                       )}
                     </label>

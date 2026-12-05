@@ -11,7 +11,7 @@ vi.mock("sonner", () => ({
 vi.mock("framer-motion", () => import("@/test/mocks/framer-motion"));
 
 // The form posts to our own /auth/reset-password (better-auth's native reset is
-// disabled server-side). Mock fetch and restore it after — the suite runs
+// disabled server-side). Mock fetch and restore it after - the suite runs
 // single-worker, so a mutated global would bleed into later files.
 const originalFetch = global.fetch;
 const mockedFetch = vi.fn<typeof fetch>();

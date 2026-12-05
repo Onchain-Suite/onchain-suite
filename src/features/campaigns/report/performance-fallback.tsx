@@ -48,7 +48,7 @@ export function PerformanceByChannel({
       label: "Email",
       icon: EnvelopeIcon,
       sent: email?.sent,
-      // Same rule as the headline and the list — see engagement-rates.ts.
+      // Same rule as the headline and the list - see engagement-rates.ts.
       // Reading the deprecated `openRate` here showed the of-sent number in
       // this table beside an of-delivered headline on the SAME page.
       engagedRate:

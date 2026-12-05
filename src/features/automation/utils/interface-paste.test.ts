@@ -46,7 +46,7 @@ describe("parseJsonish", () => {
       inputs: { indexed?: boolean }[];
     }[];
     // Quoting a bare identifier that ISN'T a key would turn `false` into
-    // "false", which is truthy — an indexed/non-indexed mix-up that would
+    // "false", which is truthy - an indexed/non-indexed mix-up that would
     // silently produce the wrong topic layout.
     expect(abi[1].anonymous).toBe(false);
     expect(abi[1].inputs[0].indexed).toBe(false);
@@ -113,10 +113,10 @@ describe("parseJsonish", () => {
 /**
  * Solana. An Anchor IDL reaches people as `anchor idl fetch` output (real JSON)
  * or as the generated `src/idl/my_program.ts`, which is a TS literal with a
- * TYPE ANNOTATION on the declaration — `export const IDL: MyProgram = {...}`.
+ * TYPE ANNOTATION on the declaration - `export const IDL: MyProgram = {...}`.
  * That annotation is the part an EVM-shaped stripper would miss.
  */
-describe("parseJsonish — Anchor IDLs", () => {
+describe("parseJsonish - Anchor IDLs", () => {
   it("reads a generated IDL module, type annotation and all", () => {
     const result = parseJsonish(`export const IDL: GoldgardVault = {
       version: "0.1.0",

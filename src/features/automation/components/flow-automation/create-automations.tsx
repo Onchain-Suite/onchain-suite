@@ -579,7 +579,7 @@ const CreateAutomationContent = () => {
   /**
    * The chain this flow is already on, read off its trigger node.
    *
-   * The palette has no chain of its own — chain is per-node — so the only
+   * The palette has no chain of its own - chain is per-node - so the only
    * honest signal is what the flow already targets. Undefined on an empty
    * canvas, which correctly disables nothing.
    */
@@ -820,7 +820,7 @@ const CreateAutomationContent = () => {
     staleTime: 300_000,
   });
 
-  // Chain picker options — dynamic from the backend catalog (every supported
+  // Chain picker options - dynamic from the backend catalog (every supported
   // network), falling back to the static list while the catalog loads. Mainnets
   // list first; testnets follow, tagged so a test deployment on Sepolia/Amoy is
   // reachable (teams trigger off testnets before going to mainnet).
@@ -1836,7 +1836,7 @@ const CreateAutomationContent = () => {
       if (isNew) return;
       // Include flow-level settings (conversion goal, re-entry, frequency cap).
       // Omitting them let the 1s autosave overwrite draftGraph.settings with {},
-      // silently wiping a goal the user had just set — it survived only a full
+      // silently wiping a goal the user had just set - it survived only a full
       // save/publish, so it "saved for some automations" and not others.
       await automationService.saveBuilderDraft(automationId, {
         ...toWireGraph({ nodes, edges }),
@@ -1848,7 +1848,7 @@ const CreateAutomationContent = () => {
   useEffect(() => {
     if (isNew) return;
     // flowSettings is a dependency so setting a goal (which changes no node or
-    // edge) still triggers the autosave — without it the goal was never saved.
+    // edge) still triggers the autosave - without it the goal was never saved.
     const t = window.setTimeout(() => {
       draftSaveMutation.mutate();
     }, 1000);
@@ -1898,7 +1898,7 @@ const CreateAutomationContent = () => {
   // Explicit publish: validate, persist the current draft, then promote it to
   // the live (published) version the runtime actually matches against. Needed
   // because an ACTIVE automation's later draft edits don't go live until it's
-  // re-published — flipping the Active toggle doesn't re-publish an already-on
+  // re-published - flipping the Active toggle doesn't re-publish an already-on
   // flow, which silently leaves the live trigger stale.
   const handlePublish = async () => {
     setIsSaving(true);
@@ -1922,7 +1922,7 @@ const CreateAutomationContent = () => {
       return;
     }
     try {
-      // Save the latest canvas first — publish promotes the server's draft.
+      // Save the latest canvas first - publish promotes the server's draft.
       await saveMutation.mutateAsync();
       await publishMutation.mutateAsync();
       toast.success("Published. The live automation now runs these changes.");
@@ -2259,7 +2259,7 @@ const CreateAutomationContent = () => {
 
   const builderNodeCount = nodes.length;
 
-  // Exactly one trigger per automation — a flow has a single entry point.
+  // Exactly one trigger per automation - a flow has a single entry point.
   const triggerCount = useMemo(
     () =>
       nodes.filter((n) =>
@@ -2272,7 +2272,7 @@ const CreateAutomationContent = () => {
   );
   // A send-email step needs a verified sending domain, or it can't deliver to
   // Gmail/Outlook (they reject/spam unauthenticated senders). The runtime falls
-  // back to the platform sender, but that's poor deliverability — so block
+  // back to the platform sender, but that's poor deliverability - so block
   // go-live until the org has verified at least one domain.
   const hasEmailNode = useMemo(
     () =>
@@ -2310,7 +2310,7 @@ const CreateAutomationContent = () => {
 
   // Client-side pre-flight, recomputed on every graph change: the same checks
   // the backend runs, but attached to the step that failed them and available
-  // before anything is sent. The backend stays the authority — its verdict is
+  // before anything is sent. The backend stays the authority - its verdict is
   // merged over this one below.
   const localIssues = useMemo(
     () =>
@@ -2449,7 +2449,7 @@ const CreateAutomationContent = () => {
   })();
 
   // A flow may go live only with a trigger, at least one step, NOTHING
-  // half-configured, and a verified sender when it sends email — i.e. no
+  // half-configured, and a verified sender when it sends email - i.e. no
   // blocking issue left in the list above.
   const canActivate =
     builderNodeCount > 0 && triggerCount >= 1 && errorIssues.length === 0;
@@ -2546,7 +2546,7 @@ const CreateAutomationContent = () => {
         />
       ) : null}
 
-      {/* What's wrong and where — the builder's answer to a backend graph
+      {/* What's wrong and where - the builder's answer to a backend graph
           rejection, which otherwise arrives as one opaque line. */}
       {activeTab === "builder" && issuesOpen && issues.length > 0 ? (
         <BuilderIssuesPanel

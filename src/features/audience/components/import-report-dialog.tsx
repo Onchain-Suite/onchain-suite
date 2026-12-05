@@ -79,7 +79,7 @@ export function ImportReportDialog({
         <DialogHeader>
           <DialogTitle>Import report</DialogTitle>
           <DialogDescription>
-            {fileName ? `${fileName} — ` : ""}what happened to every address in
+            {fileName ? `${fileName} - ` : ""}what happened to every address in
             this import.
           </DialogDescription>
         </DialogHeader>

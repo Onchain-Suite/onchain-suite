@@ -44,8 +44,8 @@ export function NftEnrichmentCard() {
       await invalidate();
       toast.success(
         res.includeNfts
-          ? "NFT enrichment on — vault/NFT holdings will be captured."
-          : "NFT enrichment off — halves the on-chain cost per wallet."
+          ? "NFT enrichment on - vault/NFT holdings will be captured."
+          : "NFT enrichment off - halves the on-chain cost per wallet."
       );
     },
     onError: (e) =>
@@ -61,7 +61,7 @@ export function NftEnrichmentCard() {
       await invalidate();
       if (res.changed) {
         toast.success(
-          `Found a ${res.nftStandardFound?.toUpperCase()} contract — NFT enrichment enabled.`
+          `Found a ${res.nftStandardFound?.toUpperCase()} contract - NFT enrichment enabled.`
         );
       } else if (res.nftStandardFound) {
         toast.success(
@@ -71,7 +71,7 @@ export function NftEnrichmentCard() {
         toast.info(
           `Scanned ${res.contractsScanned} contract${
             res.contractsScanned === 1 ? "" : "s"
-          } — no ERC-1155/721 (vault) token found.`
+          } - no ERC-1155/721 (vault) token found.`
         );
       }
     },
@@ -84,7 +84,7 @@ export function NftEnrichmentCard() {
   return (
     <SettingsCard
       title="NFT & vault enrichment"
-      description="Capture ERC-1155 (vault shares) and ERC-721 holdings during wallet enrichment. Off by default because it roughly doubles the on-chain cost per wallet — turn it on for projects whose vaults or positions are NFTs."
+      description="Capture ERC-1155 (vault shares) and ERC-721 holdings during wallet enrichment. Off by default because it roughly doubles the on-chain cost per wallet - turn it on for projects whose vaults or positions are NFTs."
       action={
         <div className="flex items-center gap-3">
           <Button
@@ -110,8 +110,8 @@ export function NftEnrichmentCard() {
         {query.data?.includeNfts === null
           ? "Following the platform default."
           : enabled
-            ? "On for this organization — NFT/vault holdings are included."
-            : "Off for this organization — NFT/vault holdings are skipped."}{" "}
+            ? "On for this organization - NFT/vault holdings are included."
+            : "Off for this organization - NFT/vault holdings are skipped."}{" "}
         Auto-detect scans your tracked contracts and enables this when it finds
         an ERC-1155 or ERC-721 token.
       </p>

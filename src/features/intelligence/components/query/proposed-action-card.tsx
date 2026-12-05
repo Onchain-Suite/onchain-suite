@@ -83,7 +83,7 @@ const formatArgValue = (key: string, value: unknown): string => {
   }
 };
 
-/** Human label for an argument key — friendlier than raw camelCase for the
+/** Human label for an argument key - friendlier than raw camelCase for the
  * ones users actually read. */
 const ARG_LABELS: Record<string, string> = {
   emailTemplateId: "Template",

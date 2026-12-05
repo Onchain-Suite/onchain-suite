@@ -1,7 +1,7 @@
 /**
  * Backend contracts for the audience imports API family.
  *
- * Mirrors `docs/backend.md` imports section. Types only — no runtime code.
+ * Mirrors `docs/backend.md` imports section. Types only - no runtime code.
  */
 
 /**

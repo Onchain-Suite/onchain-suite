@@ -3,7 +3,7 @@
  *
  * The chain picker answers "which chain should we enrich these wallets on".
  * For a list of email-only contacts that question has no meaning, and requiring
- * an answer left those users on a permanently disabled Import button — the
+ * an answer left those users on a permanently disabled Import button - the
  * commonest import we have, blocked by a field about a column their file does
  * not contain.
  *
@@ -29,13 +29,13 @@ export function isChainRequired({
 }: ChainRequirementInput): boolean {
   // JSON has no column mapping to inspect, so we cannot tell whether wallets
   // are present. Keep asking: silently defaulting the chain on a wallet import
-  // is the worse error — it enriches on the wrong chain, which is how every
+  // is the worse error - it enriches on the wrong chain, which is how every
   // wallet ended up showing an ETH logo.
   if (format === "json") return true;
 
   const hasWalletColumn = mappings.includes("wallet");
   // A per-row Chain column answers the question for every row and wins over
-  // the global picker, so demanding a default on top is redundant — and the
+  // the global picker, so demanding a default on top is redundant - and the
   // redundant one is the blocking one.
   const hasPerRowChainColumn = mappings.includes("chain");
   return hasWalletColumn && !hasPerRowChainColumn;

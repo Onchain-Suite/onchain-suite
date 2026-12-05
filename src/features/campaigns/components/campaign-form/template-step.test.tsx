@@ -97,7 +97,7 @@ describe("TemplateStep openEditor", () => {
   it("flushes the sender-identity link so it survives the editor round-trip", async () => {
     // Regression: the flush dropped senderIdentityId, so a returning draft had
     // the address but no link. The schema then treats the blank sender name as
-    // required and Continue fails validation silently — the "dead button" bug.
+    // required and Continue fails validation silently - the "dead button" bug.
     render(<Harness />);
     fireEvent.click(screen.getByText("create-editor"));
 

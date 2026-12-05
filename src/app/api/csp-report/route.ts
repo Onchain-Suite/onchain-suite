@@ -4,7 +4,7 @@ import { type NextRequest, NextResponse } from "next/server";
  * CSP violation sink for the hosted-form route's report-only policy
  * (`report-uri /api/csp-report`). Phase 1 of hardening runs the policy in
  * report-only mode, so this endpoint is how we learn what a would-be enforced
- * CSP would break BEFORE flipping it on — a botched enforced policy blanks the
+ * CSP would break BEFORE flipping it on - a botched enforced policy blanks the
  * page for every visitor.
  *
  * It only logs. It never trusts or reflects the body, caps how much it reads,
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
       });
     }
   } catch {
-    // Malformed body — ignore. A report endpoint must never error.
+    // Malformed body - ignore. A report endpoint must never error.
   }
   return new NextResponse(null, { status: 204 });
 }

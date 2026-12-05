@@ -10,7 +10,7 @@ import { SITE_CONFIG } from "@/onchain-suite-website/config/site";
 
 // Same canonical host the pages' <link rel="canonical"> uses, so the sitemap, the
 // canonical and the served page all agree on ONE host. The old base pointed at
-// the Vercel domain (onchain-suite.vercel.app), which 308-redirects to www — that
+// the Vercel domain (onchain-suite.vercel.app), which 308-redirects to www - that
 // is what produced Search Console's "Page with redirect" and "Alternate page with
 // proper canonical" on every entry, plus a 404 for a /products page that no longer
 // exists.
@@ -118,7 +118,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // Compare + tools detail pages come from static data (COMPARE_META / TOOL_SLUGS),
-  // so they are always available — no DB, no try/catch needed.
+  // so they are always available - no DB, no try/catch needed.
   const compareEntries: MetadataRoute.Sitemap = COMPARE_META.map((c) => ({
     url: `${baseUrl}/compare/${c.slug}`,
     lastModified: new Date(c.updated),

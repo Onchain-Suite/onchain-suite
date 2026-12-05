@@ -26,7 +26,7 @@ interface RawPublicForm {
   zkEnabled?: boolean;
   // Form-level GDPR consent gate. The backend enforces `requireConsent` on
   // submit regardless of the field list, so the page must render a checkbox for
-  // it — otherwise a require-consent form silently rejects every submission.
+  // it - otherwise a require-consent form silently rejects every submission.
   requireConsent?: boolean;
   consentText?: string | null;
 }

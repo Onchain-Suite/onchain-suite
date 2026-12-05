@@ -9,7 +9,7 @@ import { isChainRequired as chainRequired } from "../imports/chain-requirement";
  *
  * The picker answers "which chain should we enrich these wallets on". For a
  * list of email-only contacts that question has no meaning, and requiring an
- * answer left those users on a permanently disabled Import button — the
+ * answer left those users on a permanently disabled Import button - the
  * commonest import we have, blocked by a field about a column their file does
  * not contain.
  *
@@ -33,7 +33,7 @@ describe("import chain requirement", () => {
 
   it("does not ask when a per-row Chain column already answers it", () => {
     // Per-row chain wins over the global picker, so demanding both is
-    // redundant — and the redundant one is the blocking one.
+    // redundant - and the redundant one is the blocking one.
     expect(
       chainRequired({ format: "csv", mappings: ["wallet", "chain"] })
     ).toBe(false);
@@ -47,7 +47,7 @@ describe("import chain requirement", () => {
   });
 
   it("does not ask before a format is known", () => {
-    // Nothing uploaded yet — the button is already disabled on `!uploadedFile`,
+    // Nothing uploaded yet - the button is already disabled on `!uploadedFile`,
     // so this must not add a second reason that outlives it.
     expect(chainRequired({ format: undefined, mappings: [] })).toBe(false);
   });
@@ -62,8 +62,8 @@ describe("import chain requirement", () => {
 
 /**
  * The pure rule above is necessary but not sufficient: the wizard enforced the
- * chain in TWO places — the button's `disabled` prop and a separate throw
- * inside the submit handler — and fixing only the first left the second
+ * chain in TWO places - the button's `disabled` prop and a separate throw
+ * inside the submit handler - and fixing only the first left the second
  * rejecting every email-only import with IMPORT_CHAIN_REQUIRED at the last
  * step. A user who got past the button hit a wall one click later.
  *

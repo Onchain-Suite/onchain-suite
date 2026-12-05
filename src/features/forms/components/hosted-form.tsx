@@ -70,7 +70,7 @@ export interface HostedFormConfig {
   /**
    * Form-level GDPR consent gate (backend `requireConsent`). Enforced on submit
    * server-side regardless of the field list, so when it's on the page must show
-   * a consent checkbox — see `effectiveFields` below.
+   * a consent checkbox - see `effectiveFields` below.
    */
   requireConsent?: boolean;
   /** The exact consent copy to show (and record as the proof snapshot). */
@@ -290,7 +290,7 @@ export function HostedForm({ config }: { config: HostedFormConfig }) {
                 }
               : null,
             channels: linkedHandles,
-            // Bot gate — verified server-side on the public submit route.
+            // Bot gate - verified server-side on the public submit route.
             turnstileToken: captchaToken,
           }),
         }

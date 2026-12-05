@@ -181,14 +181,14 @@ export function SignInForm({
         email: formData.email,
         password: formData.password,
         callbackURL: postSignInPath(),
-        // Bot gate — the custom /auth/sign-in/email handler verifies this
+        // Bot gate - the custom /auth/sign-in/email handler verifies this
         // server-side before the credential check. Sent in the body; better-auth
         // forwards it verbatim.
         turnstileToken: captchaToken,
       } as Parameters<typeof authClient.signIn.email>[0]);
 
       if (error) {
-        // A single-use token is spent on any attempt — re-issue before a retry.
+        // A single-use token is spent on any attempt - re-issue before a retry.
         turnstileRef.current?.reset();
         if (isUserNotFoundError(error)) {
           toast.info("No account found for this email - create one");

@@ -38,7 +38,7 @@ interface SendConfirmDialogProps {
   /** Disables the buttons and shows a spinner on the confirm action. */
   confirming?: boolean;
   /** Blocks the confirm action (e.g. the automation still has incomplete steps).
-   *  Unlike `confirming` it shows no spinner — the action simply isn't allowed. */
+   *  Unlike `confirming` it shows no spinner - the action simply isn't allowed. */
   confirmDisabled?: boolean;
   onConfirm: () => void;
   icon?: ComponentType<SVGProps<SVGSVGElement>>;

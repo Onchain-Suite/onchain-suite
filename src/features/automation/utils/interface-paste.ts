@@ -5,13 +5,13 @@
  *
  * An ABI lives in three places and only two of them are JSON. Etherscan gives
  * you JSON; Foundry's `out/*.json` gives you JSON; but the copy most developers
- * reach for first is the one already in their frontend —
+ * reach for first is the one already in their frontend -
  *
  *     export const goldgardHookAbi = [
  *       { type: "function", name: "premiumBps", inputs: [], ... },
  *     ] as const;
  *
- * — which is a TypeScript object literal: unquoted keys, trailing commas, often
+ * - which is a TypeScript object literal: unquoted keys, trailing commas, often
  * single quotes and comments. `JSON.parse` rejects it at the first key with
  * "Expected property name or '}' at position 10", which is accurate and tells
  * the user nothing about what to do. They then have to hand-edit a
@@ -21,14 +21,14 @@
  * WHY THIS IS A SCANNER AND NOT `eval` OR `new Function`
  *
  * The obvious way to read a JS literal is to execute it. This text is pasted
- * from an explorer, a chat message, or a repo nobody here has read — executing
+ * from an explorer, a chat message, or a repo nobody here has read - executing
  * it would be arbitrary code execution triggered by a paste. So this walks the
  * characters and rewrites them instead. It cannot run anything.
  *
  * WHY IT IS ALSO NOT A REGEX
  *
  * Every transform here is conditional on NOT being inside a string, and a
- * string in an ABI can contain `:`, `,`, `//` and braces — a `name` can be any
+ * string in an ABI can contain `:`, `,`, `//` and braces - a `name` can be any
  * identifier the author chose. A regex has no notion of that context, so it
  * would corrupt exactly the fields we most need intact. The scanner tracks
  * string state, which is the whole reason it exists.
@@ -43,13 +43,13 @@ const IDENT_BODY = /[A-Za-z0-9_$]/;
 
 /**
  * Rewrite a JS-style object literal into JSON. Returns the text unchanged in
- * every case it does not recognise — this only ever removes syntax JSON cannot
+ * every case it does not recognise - this only ever removes syntax JSON cannot
  * express, never reinterprets a value.
  */
 function toJson(source: string): string {
   let text = source.trim();
 
-  // `export const fooAbi = [...] as const;` — strip the declaration wrapper so
+  // `export const fooAbi = [...] as const;` - strip the declaration wrapper so
   // a straight copy of the whole line works. Anchored, so a stray "const" in a
   // string is untouched.
   text = text.replace(
@@ -142,7 +142,7 @@ function toJson(source: string): string {
       continue;
     }
 
-    // Bare identifier. Quoted only when it is a KEY — i.e. followed by `:` —
+    // Bare identifier. Quoted only when it is a KEY - i.e. followed by `:` -
     // so `true`, `false` and `null` stay literals rather than turning into
     // strings, which would change what the value means.
     if (IDENT_START.test(c)) {
@@ -174,7 +174,7 @@ function toJson(source: string): string {
 /**
  * Try strict JSON first, then the tolerant path. `usedFallback` lets the UI say
  * that the paste was read as a JS literal, so a normalised save is never
- * silent — the user should know the stored artifact is not byte-identical to
+ * silent - the user should know the stored artifact is not byte-identical to
  * what they pasted.
  */
 export function parseJsonish(text: string): JsonishResult {

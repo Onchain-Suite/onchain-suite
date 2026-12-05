@@ -140,7 +140,7 @@ export function shortenWallet(input: unknown): string {
   if (typeof input !== "string") return "";
   const s = input.trim();
   if (s.length === 0) return "";
-  // Middle-truncate real wallet addresses — EVM (0x…) AND Solana (base58, 32–44
+  // Middle-truncate real wallet addresses - EVM (0x…) AND Solana (base58, 32–44
   // chars). Solana ids are not 0x-prefixed, so the old 0x-only guard left them
   // displayed in full. Short or non-address strings are returned unchanged.
   const isEvm = s.startsWith("0x") && s.length >= 10;
@@ -242,7 +242,7 @@ const CHAIN_LABELS: Record<string, string> = {
   hyperliquid: "Hyperliquid",
   monad: "Monad",
   robinhood: "Robinhood",
-  // Sovren (sovr-1) — a Cosmos/CometBFT chain. Its slug keeps the `-1` suffix,
+  // Sovren (sovr-1) - a Cosmos/CometBFT chain. Its slug keeps the `-1` suffix,
   // which resolveChainLabel does NOT strip (not a network suffix), so the key
   // must be the full `sovr-1`; `sovren` covers the alias the backend also sends.
   "sovr-1": "Sovren",
@@ -275,7 +275,7 @@ function walletFamilyLabel(wallet: string): string | null {
  * The chain to badge on a contact row. Prefers an explicit chain from the
  * profile's `wallets[].chain` or `attributes.chain` (what a CSV import writes),
  * and falls back to the family inferred from the wallet address. Returns null
- * when there is no wallet or nothing can be determined — callers only render a
+ * when there is no wallet or nothing can be determined - callers only render a
  * chain for wallet-bearing contacts.
  */
 export function extractChain(
@@ -463,7 +463,7 @@ const CHAIN_VISUALS: Record<string, { abbr: string; color: string }> = {
   // eth-mainnet borrowed the ETH chip entirely. Its logo ships with the app
   // (see ./chain-logos).
   adi: { abbr: "ADI", color: "#FF7A18" },
-  // Sovren (sovr-1), a Cosmos chain. Full slug as the key — the `-1` is not a
+  // Sovren (sovr-1), a Cosmos chain. Full slug as the key - the `-1` is not a
   // network suffix so it is not stripped. Brand indigo is the fallback chip
   // color behind its bundled logo (see ./chain-logos).
   "sovr-1": { abbr: "SOVR", color: "#5B4BC4" },
@@ -483,7 +483,7 @@ export { chainLogoUrls } from "./chain-logos";
 /**
  * Resolve a raw chain value (slug/name/ticker) to its {@link IconVisual}.
  * Returns null only for a blank/non-string input; every present chain gets a
- * chip — curated brand color when known, a deterministic hue otherwise, with
+ * chip - curated brand color when known, a deterministic hue otherwise, with
  * real logos layered on (see ./chain-logos).
  */
 export function chainVisual(input: unknown): IconVisual | null {
@@ -503,7 +503,7 @@ export function chainVisual(input: unknown): IconVisual | null {
 }
 
 // Curated brand color + label for the DeFi protocols enrichment records. Keyed
-// by the protocol *family* — the slug with any trailing version stripped, so
+// by the protocol *family* - the slug with any trailing version stripped, so
 // `aave_v3` and `aave_v2` share one Aave chip.
 const PROTOCOL_VISUALS: Record<
   string,

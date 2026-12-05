@@ -14,7 +14,7 @@ export const CHAIN_LOGO_URLS = {
     "https://res.cloudinary.com/dwnkqkx8q/image/upload/v1783871505/polygon-icon-primary-purple_omxayc.svg",
   arbitrum:
     "https://res.cloudinary.com/dwnkqkx8q/image/upload/v1783871593/1225_Arbitrum_Logomark_FullColor_ClearSpace_qyvmbk.png",
-  // Sovren (sovr-1), a Cosmos chain. No Cloudinary asset — its brand mark
+  // Sovren (sovr-1), a Cosmos chain. No Cloudinary asset - its brand mark
   // (sovrentech.io favicon) is bundled locally under public/onchain/chains/.
   sovren: "/onchain/chains/sovren.png",
 } as const;

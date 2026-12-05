@@ -21,7 +21,7 @@ const count = (value: unknown): number | null =>
  * The `emailKinds` object off `/automations/:id/stats` or
  * `/automations/metrics`. Null when the backend sent null (the count query
  * failed), sent nothing (an older backend), or sent something malformed: all
- * three mean "we do not know", and the UI must say "—" rather than show a 0
+ * three mean "we do not know", and the UI must say " - " rather than show a 0
  * that reads as "no company emails".
  */
 export const readEmailKinds = (raw: unknown): EmailKindCounts | null => {

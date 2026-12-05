@@ -7,7 +7,7 @@ import { CopyButton } from "./copy-button";
 /**
  * A tiny, dependency-free renderer for the light markdown our AI answers emit:
  * **bold**, `inline code`, numbered and bulleted lists, [1] citation markers,
- * fenced ```code``` blocks (with a copy button — e.g. campaign HTML), and
+ * fenced ```code``` blocks (with a copy button - e.g. campaign HTML), and
  * blank-line spacing. It is NOT a full markdown parser - just enough to make an
  * answer scannable instead of showing raw asterisks/backticks. With `copyable`
  * it also offers a one-click copy of the whole answer (for long-form articles).
@@ -234,7 +234,7 @@ export function MarkdownLite({
   text: string;
   className?: string;
   citations?: MarkdownCitation[];
-  /** Adds a one-click "copy the whole answer" affordance — for long-form
+  /** Adds a one-click "copy the whole answer" affordance - for long-form
    * article answers the user wants to lift wholesale. Off by default. */
   copyable?: boolean;
 }) {

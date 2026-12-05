@@ -6,6 +6,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -185,7 +186,9 @@ const createQueryClient = () =>
   });
 
 const renderQueryTab = (
-  props?: Partial<React.ComponentProps<typeof QueryTab>>
+  props?: Partial<React.ComponentProps<typeof QueryTab>> & {
+    activeSurface?: "chat" | "sql";
+  }
 ) => {
   const queryClient = createQueryClient();
   const openEmailComposer = vi.fn();
@@ -193,11 +196,14 @@ const renderQueryTab = (
 
   render(
     <QueryClientProvider client={queryClient}>
-      <QueryTab
-        activeSurface={props?.activeSurface ?? "sql"}
-        openEmailComposer={props?.openEmailComposer ?? openEmailComposer}
-        setActiveTab={props?.setActiveTab ?? setActiveTab}
-      />
+      <NuqsTestingAdapter
+        searchParams={`?tab=${props?.activeSurface ?? "sql"}`}
+      >
+        <QueryTab
+          openEmailComposer={props?.openEmailComposer ?? openEmailComposer}
+          setActiveTab={props?.setActiveTab ?? setActiveTab}
+        />
+      </NuqsTestingAdapter>
     </QueryClientProvider>
   );
 

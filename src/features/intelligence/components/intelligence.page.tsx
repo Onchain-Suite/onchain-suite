@@ -298,7 +298,6 @@ export default function IntelligencePage() {
         >
           <QueryTab
             autoAsk={askedQuestion}
-            activeSurface={activeTab === "sql" ? "sql" : "chat"}
             openEmailComposer={openEmailComposer}
             setActiveTab={handleTabChange}
             historyOpen={historyOpen}

@@ -1,3 +1,5 @@
+import { parseAsStringLiteral } from "nuqs/server";
+
 import type { AgentFailureGuidanceRule } from "../types/query";
 
 export const DEFAULT_SQL_QUERY = "";
@@ -212,3 +214,15 @@ export const DEFAULT_MCP_CHAINS = [
 // the extracted text since context is bounded.
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 export const ALLOWED_UPLOAD_RE = /\.(csv|tsv|txt|md|json|pdf)$/i;
+
+/** The two surfaces QueryTab can show. */
+export const QUERY_SURFACES = ["chat", "sql"] as const;
+
+/**
+ * `?tab=` selects the surface. Anything that is not a surface (`segments`, a
+ * typo) falls back to chat, and a change replaces the history entry so the back
+ * button does not step through surface flips.
+ */
+export const querySurfaceParser = parseAsStringLiteral(QUERY_SURFACES)
+  .withDefault("chat")
+  .withOptions({ history: "replace" });

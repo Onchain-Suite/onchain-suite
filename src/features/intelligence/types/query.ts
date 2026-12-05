@@ -1,3 +1,5 @@
+import type { IconSvgElement } from "@hugeicons/react";
+
 import type { ThinkingKind } from "../components/query/thinking-timeline";
 import type { IntelligenceAgentStructuredResult } from "../intelligence.service";
 
@@ -95,4 +97,48 @@ export interface SegmentResult {
   segmentId: string;
   profileCount?: number;
   contactsCreated?: number;
+}
+
+/** One starter prompt on an empty chat. */
+export interface StarterChip {
+  title: string;
+  kind: "on-chain" | "off-chain";
+  icon: IconSvgElement;
+  prompt: string;
+}
+
+/**
+ * What a chat answer's "Use this result" actions need. Memoized where it is
+ * built so memoized messages keep a stable reference between renders.
+ */
+export interface ConversionBindings {
+  /** Points the shared mutations at this answer's result, then opens the naming dialog. */
+  onConvert: (
+    kind: ConversionKind,
+    queryId: string | null,
+    wallets: string[]
+  ) => void;
+  reportPending: boolean;
+  segmentPending: boolean;
+  campaignPending: boolean;
+}
+
+/** Column names picked from a structured answer's rows; null when absent. */
+export interface StructuredColumns {
+  holder: string | null;
+  amount: string | null;
+  share: string | null;
+  asset: string | null;
+  usdValue: string | null;
+  chain: string | null;
+  hash: string | null;
+  from: string | null;
+  to: string | null;
+  time: string | null;
+  transactionValue: string | null;
+  transactionType: string | null;
+  baseFee: string | null;
+  standardFee: string | null;
+  fastFee: string | null;
+  slowFee: string | null;
 }

@@ -5,19 +5,19 @@ import {
   type RefObject,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { toast } from "sonner";
 
-import { useVoiceInput } from "@/hooks/use-voice-input";
-
 import {
   ALLOWED_UPLOAD_RE,
   MAX_UPLOAD_BYTES,
 } from "@/features/intelligence/constants/query";
 import { intelligenceService } from "@/features/intelligence/intelligence.service";
+import { useChatPromptStore } from "@/features/intelligence/stores/chat-prompt.store";
 import type {
   ChatAttachment,
   ChatMessage,
@@ -25,10 +25,8 @@ import type {
 } from "@/features/intelligence/types/query";
 import { buildNextSteps } from "@/features/intelligence/utils/query/next-steps";
 
-type VoiceInput = ReturnType<typeof useVoiceInput>;
-
 export interface UseChatSessionParams {
-  activeSurface: "chat" | "sql";
+  /** Seeds the composer draft on mount (Reports tab "Open"). */
   initialChatPrompt?: string;
   /** Controlled history-panel disclosure; internal state is used when omitted. */
   controlledHistoryOpen?: boolean;
@@ -40,9 +38,6 @@ export interface UseChatSessionParams {
 }
 
 export interface UseChatSessionResult {
-  chatPrompt: string;
-  setChatPrompt: (value: string) => void;
-  voice: VoiceInput;
   attachment: ChatAttachment | null;
   attachmentUploading: boolean;
   clearAttachment: () => void;
@@ -73,9 +68,12 @@ function useHistoryQuery() {
   });
 }
 
-/** The chat composer: prompt text, dictation, file attachment, history panel and follow-up hint. */
+/**
+ * The chat session around the composer: file attachment, history panel,
+ * scroll-to-latest and follow-up hint. The draft text is not here: it lives in
+ * `useChatPromptStore` so typing re-renders only the composer.
+ */
 export function useChatSession({
-  activeSurface,
   initialChatPrompt,
   controlledHistoryOpen,
   onHistoryOpenChange,
@@ -83,12 +81,15 @@ export function useChatSession({
   agentPending,
   submitAgent,
 }: UseChatSessionParams): UseChatSessionResult {
-  const [chatPrompt, setChatPrompt] = useState(initialChatPrompt ?? "");
-  const voice = useVoiceInput(
-    (text) =>
-      setChatPrompt((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text)),
-    (message) => toast.error(message)
-  );
+  // Seeds the draft before paint and clears it with the chat, so a remount
+  // starts from the initial prompt rather than a stale draft.
+  useLayoutEffect(() => {
+    const { setPrompt } = useChatPromptStore.getState();
+    setPrompt(initialChatPrompt ?? "");
+    return () => setPrompt("");
+    // Read once on mount, like the prop's contract says.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [attachment, setAttachment] = useState<ChatAttachment | null>(null);
   // Mirrors `attachment` so submitChatPrompt can stay stable.
   const attachmentRef = useRef<ChatAttachment | null>(null);
@@ -143,18 +144,17 @@ export function useChatSession({
   const submitChatPrompt = useCallback(
     (prompt: string) => {
       if (!submitAgent(prompt, attachmentRef.current)) return;
-      setChatPrompt("");
+      useChatPromptStore.getState().clearPrompt();
       updateAttachment(null);
     },
     [submitAgent, updateAttachment]
   );
 
   useEffect(() => {
-    if (activeSurface !== "chat") return;
     const node = chatThreadEndRef.current;
     if (!node || typeof node.scrollIntoView !== "function") return;
     node.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [activeSurface, chatMessages.length, agentPending]);
+  }, [chatMessages.length, agentPending]);
 
   // The recommended follow-up attaches only to the most recent answer, so the
   // thread does not accumulate stale suggestions on every past turn.
@@ -172,9 +172,6 @@ export function useChatSession({
   }, [lastAssistantMessage, agentPending]);
 
   return {
-    chatPrompt,
-    setChatPrompt,
-    voice,
     attachment,
     attachmentUploading,
     clearAttachment,

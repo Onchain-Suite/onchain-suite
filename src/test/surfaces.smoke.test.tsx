@@ -26,6 +26,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import type React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -153,7 +154,9 @@ function renderWithClient(ui: React.ReactElement) {
     defaultOptions: { queries: { retry: false } },
   });
   return render(
-    <QueryClientProvider client={client}>{ui}</QueryClientProvider>
+    <QueryClientProvider client={client}>
+      <NuqsTestingAdapter>{ui}</NuqsTestingAdapter>
+    </QueryClientProvider>
   );
 }
 

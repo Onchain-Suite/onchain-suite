@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useChatSession } from "./use-chat-session";
+import { useChatPromptStore } from "@/features/intelligence/stores/chat-prompt.store";
 import type { ChatAttachment } from "@/features/intelligence/types/query";
 
 const mocks = vi.hoisted(() => ({
@@ -28,11 +29,14 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 const file = (name: string, size = 10) =>
   new File([new Uint8Array(size)], name, { type: "text/csv" });
 
-const setup = (submitAgent = vi.fn().mockReturnValue(true)) => {
+const setup = (
+  submitAgent = vi.fn().mockReturnValue(true),
+  initialChatPrompt?: string
+) => {
   const hook = renderHook(
     (props: { agentPending: boolean }) =>
       useChatSession({
-        activeSurface: "chat",
+        initialChatPrompt,
         chatMessages: [],
         agentPending: props.agentPending,
         submitAgent,
@@ -77,21 +81,29 @@ describe("useChatSession", () => {
     rerender({ agentPending: true });
     expect(result.current.submitChatPrompt).toBe(submit);
 
-    act(() => result.current.setChatPrompt("analyse this"));
+    act(() => useChatPromptStore.getState().setPrompt("analyse this"));
     act(() => result.current.submitChatPrompt("analyse this"));
 
     expect(submitAgent).toHaveBeenCalledWith("analyse this", uploaded);
     await waitFor(() => expect(result.current.attachment).toBeNull());
-    expect(result.current.chatPrompt).toBe("");
+    expect(useChatPromptStore.getState().prompt).toBe("");
   });
 
   it("leaves the composer untouched when the agent declines the prompt", () => {
     const { result } = setup(vi.fn().mockReturnValue(false));
 
-    act(() => result.current.setChatPrompt("   "));
+    act(() => useChatPromptStore.getState().setPrompt("   "));
     act(() => result.current.submitChatPrompt("   "));
 
-    expect(result.current.chatPrompt).toBe("   ");
+    expect(useChatPromptStore.getState().prompt).toBe("   ");
+  });
+
+  it("seeds the draft from initialChatPrompt and clears it on unmount", () => {
+    useChatPromptStore.getState().setPrompt("stale draft");
+    const { unmount } = setup(undefined, "from reports");
+    expect(useChatPromptStore.getState().prompt).toBe("from reports");
+    unmount();
+    expect(useChatPromptStore.getState().prompt).toBe("");
   });
 
   it("owns the history disclosure and notifies a controlling parent", () => {

@@ -3,11 +3,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import { SettingsCard } from "../settings-card";
-import { useAccountOrg } from "./use-account-org";
-import { intelligenceService } from "@/features/intelligence/intelligence.service";
-import { Button } from "@/shared/components/ui/button";
-import { Switch } from "@/shared/components/ui/switch";
+import { intelligenceService } from "@/features/intelligence";
 
 const nftEnrichmentKey = (orgId: string | null) =>
   ["intelligence", "enrichment", "nft", orgId] as const;

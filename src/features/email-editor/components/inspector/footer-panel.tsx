@@ -2,13 +2,13 @@
 
 import { useRef } from "react";
 
+import { EditorIcon } from "../editor-icon";
 import {
   DEFAULT_FOOTER,
   MERGE_TAGS,
   REQUIRED_TAGS,
   tagToken,
-} from "../../data/merge-tags";
-import { EditorIcon } from "../editor-icon";
+} from "@/features/email-editor/data/merge-tags";
 
 const REQUIRED = new Set<string>(REQUIRED_TAGS);
 

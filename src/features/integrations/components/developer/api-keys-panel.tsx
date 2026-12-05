@@ -4,22 +4,31 @@ import { PlusSignIcon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { Icon } from "@/components/common";
 import { CopyButton } from "@/components/common/copy-button";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { formatRelativeTime } from "@/lib/date";
 
-import type { DeveloperKey, KeyStatus } from "../../contracts/developer";
-import { API_BASE_URL, AUTH_HEADER } from "../../data/api-reference";
-import { DeveloperApiError, developerService } from "../../developer.service";
-import { developerKeys } from "../../utils/developer";
 import { CreateKeyDialog } from "./create-key-dialog";
 import { RevokeKeyDialog } from "./revoke-key-dialog";
 import { RollKeyDialog } from "./roll-key-dialog";
 import { ToneBadge } from "./tone-badge";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+import type {
+  DeveloperKey,
+  KeyStatus,
+} from "@/features/integrations/contracts/developer";
+import {
+  API_BASE_URL,
+  AUTH_HEADER,
+} from "@/features/integrations/data/api-reference";
+import {
+  DeveloperApiError,
+  developerService,
+} from "@/features/integrations/developer.service";
+import { developerKeys } from "@/features/integrations/utils/developer";
 
 const ROW = "rounded-lg border border-line-subtle bg-card px-3 py-2.5 text-sm";
 

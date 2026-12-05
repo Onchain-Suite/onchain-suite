@@ -5,19 +5,19 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
 
+import { Icon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
-import { useConnectorRun } from "../../hooks/use-connector-run";
-import type { ConnectorDef } from "../../types/connectors";
+import { RunProgress } from "../connect/run-progress";
+import { RunStatusError } from "../connect/run-status-error";
+import { useConnectorRun } from "@/features/integrations/hooks/use-connector-run";
+import type { ConnectorDef } from "@/features/integrations/types/connectors";
 import {
   isRunLive,
   runPanelStatus,
   runStartLabel,
   syncTotals,
-} from "../../utils/runs";
-import { RunProgress } from "../connect/run-progress";
-import { RunStatusError } from "../connect/run-status-error";
-import { Icon } from "@/shared/components/common/hugeicon";
+} from "@/features/integrations/utils/runs";
 
 const VERBS = { start: "Sync now", again: "Sync again" };
 

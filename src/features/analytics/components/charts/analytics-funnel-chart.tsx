@@ -10,8 +10,8 @@ import {
 
 import { cn } from "@/lib/utils";
 
-import type { FunnelStep } from "../../utils/funnel";
-import { funnelSankey } from "../../utils/funnel";
+import type { FunnelStep } from "@/features/analytics/utils/funnel";
+import { funnelSankey } from "@/features/analytics/utils/funnel";
 
 interface NodeProps {
   x: number;

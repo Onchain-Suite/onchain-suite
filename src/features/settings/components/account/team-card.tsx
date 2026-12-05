@@ -6,35 +6,36 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { apiClient } from "@/lib/api-client";
-
-import { usePagination } from "../../hooks/use-pagination";
-import { ListPager } from "../list-pager";
-import { SettingsCard } from "../settings-card";
-import { BILLING_HREF, TeamSeats } from "./team-seats";
-import { useAccountOrg } from "./use-account-org";
-import { billingService } from "@/features/billing/billing.service";
-import {
-  includedSeatsForPlan,
-  seatUsage,
-} from "@/features/billing/seat-pricing";
-import {
-  type AssignableRole,
-  isSeatLimitError,
-  organizationMembersService,
-  SEATS_FULL_MESSAGE,
-} from "@/features/settings/organization-members.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
+import { hugeicon } from "@/components/common";
+import { ListPager } from "@/components/common/list-pager";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/shared/components/ui/select";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+import { usePagination } from "@/hooks/client/use-pagination";
+import { apiClient } from "@/lib/api-client";
+
+import { SettingsCard } from "../settings-card";
+import { BILLING_HREF, TeamSeats } from "./team-seats";
+import {
+  billingService,
+  includedSeatsForPlan,
+  seatUsage,
+} from "@/features/billing";
+import {
+  type AssignableRole,
+  isSeatLimitError,
+  organizationMembersService,
+  SEATS_FULL_MESSAGE,
+} from "@/features/settings/organization-members.service";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 

@@ -10,10 +10,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 
+import { hugeicon } from "@/components/common/hugeicon";
 import { Button } from "@/components/ui/button";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { publicRoutes } from "@/shared/config/app-routes";
+import { publicRoutes } from "@/config/app-routes";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const HomeIcon = hugeicon(Home01Icon, "HomeIcon");

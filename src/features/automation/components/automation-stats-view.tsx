@@ -18,8 +18,11 @@ import {
   useState,
 } from "react";
 
-import { Button } from "@/ui/button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 
+import { PRIVATE_ROUTES } from "@/config/app-routes";
+import { useOrgSwitcherContextOptional } from "@/layout/components/org-switcher-context";
 import { cn } from "@/lib/utils";
 
 import {
@@ -39,9 +42,6 @@ import { AutomationStatsSkeleton } from "./automation-stats-skeleton";
 import { EmailKindsPanel } from "./email-kinds-panel";
 import { NoValue } from "@/features/automation/components/no-value";
 import { domainSummaryExclusions } from "@/features/automation/utils/email-kinds";
-import { useOrgSwitcherContextOptional } from "@/features/common/layout/components/org-switcher-context";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ArrowTopRightOnSquareIcon = hugeicon(

@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from "react";
 
-import type { AudienceOverview } from "../../audience.service";
+import type { AudienceOverview } from "@/features/audience/audience.service";
 
 const whole = new Intl.NumberFormat("en-US");
 const compact = new Intl.NumberFormat("en-US", {

@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { readHumanStats } from "../../utils/human-engagement";
 import { HumanEngagementStats } from "./human-engagement-stats";
+import { readHumanStats } from "@/features/campaigns/utils/human-engagement";
 
 const stats = readHumanStats({
   humanClicks: 41,

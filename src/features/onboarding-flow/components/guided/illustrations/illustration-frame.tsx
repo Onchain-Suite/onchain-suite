@@ -9,8 +9,12 @@ import {
   useContext,
 } from "react";
 
-import { STEP_LABEL, type StepId } from "../../../constants/guided";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
+
+import {
+  STEP_LABEL,
+  type StepId,
+} from "@/features/onboarding-flow/constants/guided";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 

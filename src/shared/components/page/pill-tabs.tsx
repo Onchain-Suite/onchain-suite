@@ -1,8 +1,8 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import { Icon, type IconSvgElement } from "@/components/common/hugeicon";
 
-import { Icon, type IconSvgElement } from "@/shared/components/common/hugeicon";
+import { cn } from "@/lib/utils";
 
 export interface PillTab<K extends string> {
   key: K;

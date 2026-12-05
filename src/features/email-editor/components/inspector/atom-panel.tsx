@@ -3,11 +3,18 @@
 import type { Node as PMNode } from "@tiptap/pm/model";
 import type { Editor } from "@tiptap/react";
 
-import { altFromName, isImageFile } from "../../editor/image-file";
-import { uploadImage } from "../../hooks/use-email-tiptap";
-import { isSafeUrl, sanitizeEmailHtml } from "../../utils/email-safety";
+import { Button } from "@/components/ui/button";
+
 import { EditorIcon } from "../editor-icon";
-import { Button } from "@/shared/components/ui/button";
+import {
+  altFromName,
+  isImageFile,
+} from "@/features/email-editor/editor/image-file";
+import { uploadImage } from "@/features/email-editor/hooks/use-email-tiptap";
+import {
+  isSafeUrl,
+  sanitizeEmailHtml,
+} from "@/features/email-editor/utils/email-safety";
 
 export const ATOM_LABEL: Record<string, string> = {
   emailButton: "Button",

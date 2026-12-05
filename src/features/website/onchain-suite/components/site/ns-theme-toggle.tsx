@@ -3,6 +3,8 @@
 import { Moon02Icon, Sun03Icon } from "@hugeicons/core-free-icons";
 import { useEffect } from "react";
 
+import { Icon } from "@/components/common";
+
 import {
   isNsScheme,
   nextThemeSetting,
@@ -11,7 +13,6 @@ import {
   NS_THEME_STORAGE_KEY,
   NS_THEME_SYSTEM,
 } from "./ns-theme";
-import { Icon } from "@/shared/components/common/hugeicon";
 
 const themeRoot = () => document.querySelector(`[${NS_THEME_ATTR}]`);
 

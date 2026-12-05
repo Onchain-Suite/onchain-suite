@@ -11,11 +11,10 @@ import {
   getDefaultClassNames,
 } from "react-day-picker";
 
+import { hugeicon } from "@/components/common/hugeicon";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 import { cn } from "@/lib/utils";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
 const ChevronLeftIcon = hugeicon(ArrowLeft01Icon, "ChevronLeftIcon");

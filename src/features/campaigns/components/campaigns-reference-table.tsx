@@ -8,12 +8,13 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 
+import { Icon } from "@/components/common";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/ui/dropdown-menu";
+} from "@/components/ui/dropdown-menu";
 
 import { cn } from "@/lib/utils";
 
@@ -25,7 +26,6 @@ import {
   sendProgressLabel,
   settlingTitle,
 } from "../utils/rates";
-import { Icon } from "@/shared/components/common/hugeicon";
 
 /**
  * A sent campaign whose emails are still incomplete past the stale limit:

@@ -5,11 +5,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SendingApprovalSection } from "./sending-approval-section";
 
 const get = vi.fn();
-vi.mock("../../sending-approval.service", async (orig) => ({
+vi.mock("@/features/settings/sending-approval.service", async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
   sendingApprovalService: { get: () => get(), update: vi.fn() },
 }));
-vi.mock("@/shared/hooks/client/use-my-org-role", () => ({
+vi.mock("@/hooks/client/use-my-org-role", () => ({
   useMyOrgRole: () => ({ role: "OWNER", loading: false }),
 }));
 vi.mock("@/lib/utils", async (orig) => ({
@@ -41,7 +41,7 @@ describe("SendingApprovalSection", () => {
 
   it("shows the pending limit, what is missing and the form", async () => {
     const { toSendingApproval } =
-      await import("../../sending-approval.service");
+      await import("@/features/settings/sending-approval.service");
     get.mockResolvedValue(toSendingApproval(body({})));
     renderIt();
     expect(
@@ -56,7 +56,7 @@ describe("SendingApprovalSection", () => {
 
   it("is hidden for a grandfathered workspace", async () => {
     const { toSendingApproval } =
-      await import("../../sending-approval.service");
+      await import("@/features/settings/sending-approval.service");
     get.mockResolvedValue(toSendingApproval(body({ grandfathered: true })));
     const { container } = renderIt();
     await waitFor(() => expect(get).toHaveBeenCalled());

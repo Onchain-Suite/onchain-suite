@@ -3,6 +3,8 @@
 import { SlidersHorizontalIcon } from "@hugeicons/core-free-icons";
 import { useMemo } from "react";
 
+import { hugeicon } from "@/components/common";
+
 import { isJsonObject } from "@/lib/utils";
 
 import type { PropertySelectOption } from "./property-select";
@@ -21,7 +23,6 @@ import {
   reentryConfigToUi,
   reentryUiToConfig,
 } from "@/features/automation/utils/reentry";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const AdjustmentsHorizontalIcon = hugeicon(
   SlidersHorizontalIcon,

@@ -11,12 +11,10 @@ import {
   SparklesIcon as SparklesGlyph,
 } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
+import { type ChainKey, ChainLogo } from "@/components/common/chain-logos";
+
 import { FloatingChip, IllustrationShell } from "./illustration-frame";
-import {
-  type ChainKey,
-  ChainLogo,
-} from "@/onchain-suite-website/components/landing/v2/chain-logos";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const AtSymbolIcon = hugeicon(AtIcon, "AtSymbolIcon");
 const ChatBubbleLeftRightIcon = hugeicon(

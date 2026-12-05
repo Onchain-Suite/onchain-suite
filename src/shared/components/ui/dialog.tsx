@@ -4,9 +4,9 @@ import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import type * as React from "react";
 
-import { cn } from "@/lib/utils";
+import { hugeicon } from "@/components/common/hugeicon";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { cn } from "@/lib/utils";
 
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
@@ -42,7 +42,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/40 backdrop-blur-sm duration-300",
+        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-overlay backdrop-blur-sm duration-300",
         className
       )}
       {...props}

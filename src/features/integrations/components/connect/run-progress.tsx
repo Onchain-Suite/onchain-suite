@@ -2,10 +2,10 @@
 
 import { RefreshIcon, StopIcon as StopGlyph } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
-import type { RunStatus } from "../../hooks/use-paged-run";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import type { RunStatus } from "@/features/integrations/hooks/use-paged-run";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const StopIcon = hugeicon(StopGlyph, "StopIcon");

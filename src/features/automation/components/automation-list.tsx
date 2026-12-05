@@ -5,6 +5,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
+import { hugeicon } from "@/components/common";
+import { PageHeader } from "@/components/page/page-header";
+import {
+  StatCardsSkeleton,
+  TableSkeleton,
+} from "@/components/page/page-skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 
 import { isJsonObject } from "@/lib/utils";
@@ -33,18 +39,12 @@ import {
   type Template,
 } from "@/features/automation/types";
 import { asNullableNumber } from "@/features/automation/utils/coerce";
-import { PresendDialog } from "@/features/presend/components/presend-dialog";
-import { usePresendGate } from "@/features/presend/hooks/use-presend-gate";
 import {
   isPresendStopped,
   requestErrorMessage,
-} from "@/features/presend/utils/presend-errors";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { PageHeader } from "@/shared/components/page/page-header";
-import {
-  StatCardsSkeleton,
-  TableSkeleton,
-} from "@/shared/components/page/page-skeleton";
+  usePresendGate,
+} from "@/features/presend";
+import { PresendDialog } from "@/features/presend/client";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
@@ -448,7 +448,7 @@ export const AutomationList = () => {
         actions={
           <Link
             href="/automations/new-id"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-[0_14px_34px_-16px_rgba(86,112,255,0.9)] transition-all hover:bg-primary/90 hover:shadow-[0_18px_40px_-14px_rgba(86,112,255,1)]"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-glow-brand-lg transition-all hover:bg-primary/90 hover:shadow-glow-brand-xl"
           >
             <PlusIcon className="h-4 w-4" aria-hidden="true" />
             Create automation

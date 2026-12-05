@@ -16,6 +16,7 @@ import {
 import type * as React from "react";
 
 import { useCommandPalette } from "@/components/common/command-palette";
+import { hugeicon } from "@/components/common/hugeicon";
 import {
   Sidebar,
   SidebarContent,
@@ -31,7 +32,6 @@ import { SidebarBrand } from "./sidebar-brand";
 import { SidebarEdgeToggle } from "./sidebar-edge-toggle";
 import { SidebarSearch } from "./sidebar-search";
 import { TeamSwitcher } from "./team-switcher";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
 const BookOpenIcon = hugeicon(BookOpen01Icon, "BookOpenIcon");

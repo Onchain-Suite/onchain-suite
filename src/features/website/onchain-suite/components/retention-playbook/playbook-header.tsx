@@ -1,5 +1,5 @@
-import { WalkthroughButton } from "@/onchain-suite-website/components/retention-playbook/walkthrough-button";
-import { SENDER } from "@/onchain-suite-website/data/retention-playbook";
+import { WalkthroughButton } from "@/features/website/onchain-suite/components/retention-playbook/walkthrough-button";
+import { SENDER } from "@/features/website/onchain-suite/data/retention-playbook";
 
 /**
  * The strategy pages' own top bar: the OnchainSuite mark and name, with the

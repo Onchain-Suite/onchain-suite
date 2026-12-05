@@ -14,7 +14,7 @@ import { ProjectCard } from "../components/account/project-card";
 import { RevenueEventsCard } from "../components/account/revenue-events-card";
 import { SenderIdentitiesCard } from "../components/account/sender-identities-card";
 import { SmartSendingCard } from "../components/account/smart-sending-card";
-import { channelSetupHref } from "@/features/channels/data/channels";
+import { channelSetupHref } from "@/features/channels";
 
 /** Deep-link section ids scrolled to via ?section=<id> (e.g. from CTAs). */
 const SENDER_ADDRESSES_SECTION_ID = "sender-addresses";

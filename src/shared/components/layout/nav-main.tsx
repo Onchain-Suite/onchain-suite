@@ -4,6 +4,7 @@ import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
+import { Icon } from "@/components/common/hugeicon";
 import {
   Collapsible,
   CollapsibleContent,
@@ -32,7 +33,6 @@ import {
   navTooltip,
   resolveActiveNavUrl,
 } from "./nav-utils";
-import { Icon } from "@/shared/components/common/hugeicon";
 
 /*
  * Row anatomy from the 2.7 reference shell: 32px rows, 18px glyphs, secondary

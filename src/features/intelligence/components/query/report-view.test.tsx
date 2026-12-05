@@ -3,8 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { IntelligenceQueryReportDataResponse } from "../../intelligence.service";
 import { ReportView } from "./report-view";
+import type { IntelligenceQueryReportDataResponse } from "@/features/intelligence/intelligence.service";
 
 const mocks = vi.hoisted(() => ({
   intelligenceService: {
@@ -22,7 +22,7 @@ vi.mock("sonner", () => ({
   toast: mocks.toast,
 }));
 
-vi.mock("../../intelligence.service", () => ({
+vi.mock("@/features/intelligence/intelligence.service", () => ({
   intelligenceService: mocks.intelligenceService,
 }));
 
@@ -47,7 +47,7 @@ vi.mock("recharts", () => {
   };
 });
 
-vi.mock("@/ui/chart", () => ({
+vi.mock("@/components/ui/chart", () => ({
   ChartContainer: ({ children }: { children?: ReactNode }) => (
     <div data-testid="chart-container">{children}</div>
   ),

@@ -5,12 +5,11 @@ import { useMemo } from "react";
 
 import { type TodayInput, todayItems } from "../utils/today";
 import { useSetupSteps } from "./use-setup-steps";
-import { analyticsService } from "@/features/analytics/analytics.service";
-import { automationService } from "@/features/automation/automation.service";
-import { pickLoops, toLoopRow } from "@/features/automation/utils/loop-rows";
-import { campaignsService } from "@/features/campaigns/campaigns.service";
-import { inboxService } from "@/features/inbox/inbox.service";
-import { notificationsService } from "@/features/notifications/notifications.service";
+import { analyticsService } from "@/features/analytics";
+import { automationService, pickLoops, toLoopRow } from "@/features/automation";
+import { campaignsService } from "@/features/campaigns";
+import { inboxService } from "@/features/inbox";
+import { notificationsService } from "@/features/notifications";
 
 /** Loops shown in "Running on its own", and paused Loops turned into to-dos. */
 const LOOP_LIMIT = 5;

@@ -6,12 +6,13 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { EmptyState } from "@/components/common";
+
 import { inboxService } from "../inbox.service";
 import { type InboxThreadDetail, type InboxThreadListItem } from "../types";
 import ConversationHeader from "./conversation-header";
 import ReplyComposer from "./reply-composer";
 import Thread from "./thread";
-import { EmptyState } from "@/shared/components/common/empty-state";
 
 interface ConversationProps {
   selectedThreadId: string | null;

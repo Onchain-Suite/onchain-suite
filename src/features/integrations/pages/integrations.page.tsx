@@ -12,6 +12,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { PageHeader } from "@/components/page/page-header";
+import { type PillTab, pillTabId, PillTabs } from "@/components/page/pill-tabs";
+
 import { cn } from "@/lib/utils";
 
 import { ApiTab } from "../components/developer/api-tab";
@@ -22,13 +25,7 @@ import { MigrateList } from "../components/migrate/migrate-list";
 import { SourceDirectory } from "../components/sources/source-directory";
 import { CONNECTORS } from "../data/connectors";
 import { oauthReturnMessage } from "../utils/connections";
-import { ChannelsTab } from "@/features/channels/components/channels-tab";
-import { PageHeader } from "@/shared/components/page/page-header";
-import {
-  type PillTab,
-  pillTabId,
-  PillTabs,
-} from "@/shared/components/page/pill-tabs";
+import { ChannelsTab } from "@/features/channels/client";
 
 /**
  * Integrations (2.7): every connection to something outside, sources in and

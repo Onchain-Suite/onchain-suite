@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { YAUGA } from "@/onchain-suite-website/data/clients/yauga";
-import type { Block } from "@/onchain-suite-website/types/retention-playbook";
+import { YAUGA } from "@/features/website/onchain-suite/data/clients/yauga";
+import type { Block } from "@/features/website/onchain-suite/types/retention-playbook";
 import {
   bookParts,
   partTitle,
   sectionItems,
   TABLE_ROWS_PER_ITEM,
-} from "@/onchain-suite-website/utils/book-pages";
+} from "@/features/website/onchain-suite/utils/book-pages";
 
 describe("book parts", () => {
   it("keeps a margin note with the block before it", () => {

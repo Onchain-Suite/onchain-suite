@@ -3,8 +3,10 @@ import type { AxiosError, AxiosRequestConfig } from "axios";
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
+import { AGENT_STREAM_IDLE_TIMEOUT_MS } from "./constants/query";
 import type { IntelligenceQueryReportDataResponse } from "./contracts/query-report";
 import { normalizeSegmentProfiles } from "./utils/segment-profiles";
+import { runWithStreamIdleTimeout } from "./utils/stream-idle-timeout";
 
 export type IntelligenceQueryStatus =
   "running" | "completed" | "failed" | string;
@@ -1165,6 +1167,8 @@ export const intelligenceService = {
       onEvent?: (event: IntelligenceAgentStreamEvent) => void;
       transport?: "auto" | IntelligenceAgentStreamTransport;
       preferNativeEventSource?: boolean;
+      /** Abort when no event arrives for this long. Defaults to 60s. */
+      idleTimeoutMs?: number;
     }
   ) {
     const transport =
@@ -1172,14 +1176,28 @@ export const intelligenceService = {
         ? options.transport
         : this.selectAgentStreamTransport(body);
 
-    if (transport === "get" && options?.preferNativeEventSource) {
-      return this.streamAgentQueryViaEventSource(body, options);
-    }
-
-    return this.streamAgentQueryViaFetch(body, {
-      ...options,
-      transport,
-    });
+    return runWithStreamIdleTimeout(
+      {
+        signal: options?.signal,
+        timeoutMs: options?.idleTimeoutMs ?? AGENT_STREAM_IDLE_TIMEOUT_MS,
+      },
+      ({ signal, touch }) => {
+        const streamOptions = {
+          ...options,
+          signal,
+          onEvent: (event: IntelligenceAgentStreamEvent) => {
+            touch();
+            options?.onEvent?.(event);
+          },
+        };
+        return transport === "get" && options?.preferNativeEventSource
+          ? this.streamAgentQueryViaEventSource(body, streamOptions)
+          : this.streamAgentQueryViaFetch(body, {
+              ...streamOptions,
+              transport,
+            });
+      }
+    );
   },
 
   validateQuery(body: { query: string }, orgId?: string) {

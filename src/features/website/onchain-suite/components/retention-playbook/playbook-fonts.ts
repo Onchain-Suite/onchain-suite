@@ -1,4 +1,4 @@
-import { caveat } from "@/shared/fonts/fonts";
+import { caveat } from "@/fonts/fonts";
 
 /**
  * Pen font for the hand-drawn layer: diagram labels, margin notes and the

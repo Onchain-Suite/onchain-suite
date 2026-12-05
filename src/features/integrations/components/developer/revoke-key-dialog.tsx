@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -12,9 +13,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import type { DeveloperKey } from "../../contracts/developer";
-import { developerService } from "../../developer.service";
-import { Button } from "@/shared/components/ui/button";
+import type { DeveloperKey } from "@/features/integrations/contracts/developer";
+import { developerService } from "@/features/integrations/developer.service";
 
 const DEVELOPER_KEYS = ["developer", "keys"] as const;
 

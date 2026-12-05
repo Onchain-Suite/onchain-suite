@@ -14,19 +14,23 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useEffect, useRef, useState } from "react";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+
+import { AUTH_ROUTES } from "@/config/app-routes";
 
 import {
   HANDOFF_MODE,
   type Role,
   type RoleIcon,
   ROLES,
-} from "../../constants/guided";
-import { type HandoffIcon, SETUP_TASKS } from "../../data/setup-tasks";
-import { useSendHandoff } from "../../hooks/use-send-handoff";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { AUTH_ROUTES } from "@/shared/config/app-routes";
+} from "@/features/onboarding-flow/constants/guided";
+import {
+  type HandoffIcon,
+  SETUP_TASKS,
+} from "@/features/onboarding-flow/data/setup-tasks";
+import { useSendHandoff } from "@/features/onboarding-flow/hooks/use-send-handoff";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");

@@ -7,7 +7,7 @@ import {
   spreadOf,
   spreadPages,
   step,
-} from "@/onchain-suite-website/utils/book-spread";
+} from "@/features/website/onchain-suite/utils/book-spread";
 
 describe("book spreads", () => {
   it("opens the cover alone on the right, then pairs the pages", () => {

@@ -3,12 +3,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import { ConnectionsError } from "../connections.service";
 import { connectorRunsService } from "../connector-runs.service";
 import type { ConnectorRunStatus } from "../contracts/runs";
 import { isRunLive } from "../utils/runs";
-import type { ImportConsentDeclaration } from "@/features/audience/contracts/consent";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
+import type { ImportConsentDeclaration } from "@/features/audience";
 
 /** While a run is live. One cheap read; the server does not throttle it. */
 const POLL_MS = 3_000;

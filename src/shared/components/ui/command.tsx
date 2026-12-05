@@ -4,6 +4,7 @@ import { Search01Icon } from "@hugeicons/core-free-icons";
 import { Command as CommandPrimitive } from "cmdk";
 import type * as React from "react";
 
+import { hugeicon } from "@/components/common/hugeicon";
 import {
   Dialog,
   DialogContent,
@@ -13,8 +14,6 @@ import {
 } from "@/components/ui/dialog";
 
 import { cn } from "@/lib/utils";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const MagnifyingGlassIcon = hugeicon(Search01Icon, "MagnifyingGlassIcon");
 

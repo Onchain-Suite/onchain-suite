@@ -5,7 +5,7 @@ import {
   levelFor,
   onrampFor,
   suitePrice,
-} from "@/onchain-suite-website/utils/suite-pricing";
+} from "@/features/website/onchain-suite/utils/suite-pricing";
 
 // The prices the live /pricing page shows. If one of these fails, the curve
 // here has drifted from components/site/site-bundle.jsx.

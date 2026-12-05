@@ -3,11 +3,12 @@
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
+import { hugeicon } from "@/components/common";
+
 import { TocList } from "./toc-list";
 import { useRailCurrent } from "./use-rail-current";
-import { UI } from "@/onchain-suite-website/data/retention-playbook";
-import type { MapEntry } from "@/onchain-suite-website/utils/playbook-toc";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { UI } from "@/features/website/onchain-suite/data/retention-playbook";
+import type { MapEntry } from "@/features/website/onchain-suite/utils/playbook-toc";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 

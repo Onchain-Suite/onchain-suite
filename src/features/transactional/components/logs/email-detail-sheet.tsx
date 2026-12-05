@@ -3,31 +3,37 @@
 import { useMemo, useState } from "react";
 
 import { CopyButton } from "@/components/common/copy-button";
-import { Skeleton } from "@/components/ui/skeleton";
-
-import { formatDateTime } from "@/lib/date";
-
-import type { EmailDetail, EmailRecipient } from "../../contracts/emails";
-import { toEmailFailure } from "../../emails.service";
-import { useEmailActions, useEmailDetail } from "../../hooks/use-email-log";
-import {
-  emailErrorCopy,
-  emailStatusBadge,
-  eventLabel,
-  isActionable,
-  recipientStatusBadge,
-} from "../../utils/email-log";
-import { CancelEmailDialog } from "./cancel-email-dialog";
-import { RescheduleEmailDialog } from "./reschedule-email-dialog";
-import { ToneBadge } from "@/features/integrations/components/developer/tone-badge";
-import { Button } from "@/shared/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@/shared/components/ui/sheet";
+} from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
+
+import { formatDateTime } from "@/lib/date";
+
+import { CancelEmailDialog } from "./cancel-email-dialog";
+import { RescheduleEmailDialog } from "./reschedule-email-dialog";
+import { ToneBadge } from "@/features/integrations/client";
+import type {
+  EmailDetail,
+  EmailRecipient,
+} from "@/features/transactional/contracts/emails";
+import { toEmailFailure } from "@/features/transactional/emails.service";
+import {
+  useEmailActions,
+  useEmailDetail,
+} from "@/features/transactional/hooks/use-email-log";
+import {
+  emailErrorCopy,
+  emailStatusBadge,
+  eventLabel,
+  isActionable,
+  recipientStatusBadge,
+} from "@/features/transactional/utils/email-log";
 
 const SECTION =
   "text-[11px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase";

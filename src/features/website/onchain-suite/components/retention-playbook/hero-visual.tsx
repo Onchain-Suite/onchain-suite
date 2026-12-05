@@ -1,12 +1,13 @@
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
+
 import {
   HERO,
   HERO_LOOP as LOOP,
   STAGES,
   UI,
-} from "@/onchain-suite-website/data/retention-playbook";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+} from "@/features/website/onchain-suite/data/retention-playbook";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 

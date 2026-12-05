@@ -1,6 +1,6 @@
-import { DiagramSketch } from "@/onchain-suite-website/components/retention-playbook/sketch/diagrams";
-import type { Diagram } from "@/onchain-suite-website/types/retention-playbook";
-import { seedFrom } from "@/onchain-suite-website/utils/sketch";
+import { DiagramSketch } from "@/features/website/onchain-suite/components/retention-playbook/sketch/diagrams";
+import type { Diagram } from "@/features/website/onchain-suite/types/retention-playbook";
+import { seedFrom } from "@/features/website/onchain-suite/utils/sketch";
 
 const centreLine = (c: { label: string; note?: string }) =>
   c.note ? `${c.label}: ${c.note}` : c.label;

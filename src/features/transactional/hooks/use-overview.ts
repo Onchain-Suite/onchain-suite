@@ -3,6 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import { emailsService } from "../emails.service";
 import {
   OVERVIEW_SAMPLE,
@@ -10,8 +12,7 @@ import {
   startOfLocalDay,
   summarizeToday,
 } from "../utils/overview";
-import { DeveloperApiError } from "@/features/integrations/developer.service";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
+import { DeveloperApiError } from "@/features/integrations";
 
 /**
  * Today's sends, from one page of the log created since the viewer's

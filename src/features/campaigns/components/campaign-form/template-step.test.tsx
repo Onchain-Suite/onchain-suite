@@ -2,8 +2,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useForm } from "react-hook-form";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { CampaignFormData } from "../../validations";
 import { TemplateStep } from "./template-step";
+import type { CampaignFormData } from "@/features/campaigns/validations";
 
 const pushMock = vi.fn();
 vi.mock("next/navigation", () => ({
@@ -28,7 +28,7 @@ vi.mock("./template-selector", () => ({
 }));
 
 const updateContentMock = vi.fn().mockResolvedValue({});
-vi.mock("../../campaigns.service", () => ({
+vi.mock("@/features/campaigns/campaigns.service", () => ({
   campaignsService: {
     updateContent: (...args: unknown[]) => updateContentMock(...args),
     setTemplate: vi.fn().mockResolvedValue({}),

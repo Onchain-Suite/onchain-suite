@@ -26,7 +26,7 @@ import type {
   ValidateTemplateInput,
 } from "./contracts/templates";
 import { TEMPLATE_PAGE_SIZE } from "./utils/templates";
-import { developerRequest } from "@/features/integrations/developer.service";
+import { developerRequest } from "@/features/integrations";
 
 export type {
   CreateTemplateInput,

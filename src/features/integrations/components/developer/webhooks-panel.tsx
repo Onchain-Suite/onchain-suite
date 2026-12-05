@@ -3,20 +3,26 @@
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 
+import { Icon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { cn } from "@/lib/utils";
 
-import type { WebhookEndpoint } from "../../contracts/developer";
-import { DeveloperApiError } from "../../developer.service";
-import { useWebhookActions, useWebhooks } from "../../hooks/use-webhooks";
-import { webhookHealth, webhookSummary } from "../../utils/developer";
 import { EndpointDialog } from "./endpoint-dialog";
 import { RemoveEndpointDialog } from "./remove-endpoint-dialog";
 import { ToneBadge } from "./tone-badge";
 import { WebhookDetail } from "./webhook-detail";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+import type { WebhookEndpoint } from "@/features/integrations/contracts/developer";
+import { DeveloperApiError } from "@/features/integrations/developer.service";
+import {
+  useWebhookActions,
+  useWebhooks,
+} from "@/features/integrations/hooks/use-webhooks";
+import {
+  webhookHealth,
+  webhookSummary,
+} from "@/features/integrations/utils/developer";
 
 const EMPTY = "text-[13px] leading-relaxed text-ink-tertiary";
 

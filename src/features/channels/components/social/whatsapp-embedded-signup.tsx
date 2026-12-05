@@ -10,12 +10,12 @@ import {
   type FacebookSdk,
   loadFacebookSdk,
   readSignupMessage,
-} from "../../utils/facebook-sdk";
-import { connectionsService } from "@/features/integrations/connections.service";
+} from "@/features/channels/utils/facebook-sdk";
 import {
   CONNECTIONS_PREFIX,
+  connectionsService,
   useConnection,
-} from "@/features/integrations/hooks/use-connections";
+} from "@/features/integrations";
 
 export const whatsappEmbeddedKey = (orgId: string | null) =>
   [...CONNECTIONS_PREFIX, "whatsapp", "embedded", orgId] as const;

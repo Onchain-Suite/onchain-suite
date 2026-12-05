@@ -13,6 +13,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
+import { Icon } from "@/components/common";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,15 +21,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import { analyticsService } from "../../analytics.service";
-import type { DashboardSummary } from "../../contracts/dashboards";
+import { analyticsService } from "@/features/analytics/analytics.service";
+import type { DashboardSummary } from "@/features/analytics/contracts/dashboards";
 import {
   chartsLabel,
   DEFAULT_DASHBOARDS,
   type DefaultDashboard,
   headlineFor,
-} from "../../utils/gallery";
-import { Icon } from "@/shared/components/common/hugeicon";
+} from "@/features/analytics/utils/gallery";
 
 /*
  * All dashboards, as a gallery (2.7, 7 Nov 2026). Analytics opens here, so it

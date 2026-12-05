@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import type { BookMode } from "@/onchain-suite-website/utils/book-spread";
+import type { BookMode } from "@/features/website/onchain-suite/utils/book-spread";
 
 /** Wide enough for two readable pages side by side. */
 const SPREAD_QUERY = "(min-width: 1200px) and (min-height: 640px)";

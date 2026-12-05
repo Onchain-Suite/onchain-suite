@@ -6,10 +6,7 @@ import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 import type { EmailKindCounts, EntryListQuery } from "./contracts/stats";
 import type { TemplateStep } from "./data/protocol-templates";
 import { withApiErrorFields } from "./utils/builder-issues";
-import type {
-  AutomationPresendGraph,
-  PresendResult,
-} from "@/features/presend/contracts/presend";
+import type { AutomationPresendGraph, PresendResult } from "@/features/presend";
 
 const pickOrgId = (orgId?: string) =>
   orgId ?? getSelectedOrganizationId() ?? null;

@@ -3,13 +3,13 @@
 import { Cancel01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import type { UseFormReturn } from "react-hook-form";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 import type { CampaignFormData } from "../validations";
 import { X_THREAD_MAX, xPosts, xPostsCost } from "./x-content";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");

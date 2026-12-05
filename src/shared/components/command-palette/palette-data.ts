@@ -19,8 +19,9 @@ import {
   UserIcon,
 } from "@hugeicons/core-free-icons";
 
-import type { IconSvgElement } from "@/shared/components/common/hugeicon";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+import type { IconSvgElement } from "@/components/common/hugeicon";
+
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 
 /* What ⌘K and Quick create offer. Kept together so the two can never drift:
  * Quick create lists CREATE_ITEMS, ⌘K lists them too, and the keyboard

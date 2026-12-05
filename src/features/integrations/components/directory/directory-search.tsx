@@ -2,7 +2,7 @@
 
 import { Cancel01Icon, Search01Icon } from "@hugeicons/core-free-icons";
 
-import { Icon } from "@/shared/components/common/hugeicon";
+import { Icon } from "@/components/common";
 
 /** The search box over a directory: one field that spans every category. */
 export function DirectorySearch({

@@ -9,7 +9,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { ComponentType, SVGProps } from "react";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 
 const AtSymbolIcon = hugeicon(AtIcon, "AtSymbolIcon");
 const ChatBubbleLeftEllipsisIcon = hugeicon(

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { Chapter } from "@/onchain-suite-website/types/retention-playbook";
+import type { Chapter } from "@/features/website/onchain-suite/types/retention-playbook";
 
 /** A sector page's opening: the title, one line of standfirst, and one action. */
 export function ChapterHead({

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { AboutBody } from "@/onchain-suite-website/components/about/about-body";
-import { NsShell } from "@/onchain-suite-website/components/site/ns-shell";
-import { pageMeta } from "@/onchain-suite-website/config/page-meta";
+import { AboutBody } from "@/features/website/onchain-suite/components/about/about-body";
+import { NsShell } from "@/features/website/onchain-suite/components/site/ns-shell";
+import { pageMeta } from "@/features/website/onchain-suite/config/page-meta";
 
 export const metadata: Metadata = pageMeta("/about", {
   title: "About",

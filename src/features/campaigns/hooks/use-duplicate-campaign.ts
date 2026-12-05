@@ -4,11 +4,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { getSelectedOrganizationId } from "@/lib/utils";
 
 import { campaignsService } from "../campaigns.service";
 import type { Campaign } from "../types/campaign";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 /** Where a duplicated campaign opens: the wizard, on its first step. */
 export const duplicateHref = (campaignId: string): string =>

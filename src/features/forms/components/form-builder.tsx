@@ -24,20 +24,27 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
 
-import { Button } from "@/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/ui/dialog";
-import { Input } from "@/ui/input";
-import { Label } from "@/ui/label";
+import { hugeicon } from "@/components/common";
+import { SendConfirmDialog } from "@/components/common/send-confirm-dialog";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/ui/select";
-import { Switch } from "@/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/tabs";
-import { Textarea } from "@/ui/textarea";
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 
 import { cn, isJsonObject } from "@/lib/utils";
 
@@ -79,10 +86,8 @@ import { EmbedSnippet } from "./embed-snippet";
 import { FormPreviewStage } from "./form-preview-stage";
 import { FormStepTabs } from "./form-step-tabs";
 import { SubmissionsTab } from "./submissions-tab";
-import { audienceService } from "@/features/audience/audience.service";
-import { automationService } from "@/features/automation/automation.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { SendConfirmDialog } from "@/shared/components/common/send-confirm-dialog";
+import { audienceService } from "@/features/audience";
+import { automationService } from "@/features/automation";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");

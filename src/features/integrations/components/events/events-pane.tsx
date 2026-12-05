@@ -1,4 +1,4 @@
-import { Icon, type IconSvgElement } from "@/shared/components/common/hugeicon";
+import { Icon, type IconSvgElement } from "@/components/common";
 
 /**
  * One view of the Events tab: a heading with what it is for, an action, then a

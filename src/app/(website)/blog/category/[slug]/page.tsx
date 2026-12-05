@@ -6,9 +6,9 @@ import {
   listCategories,
   listPosts,
   POSTS_PER_PAGE,
-} from "@/onchain-suite-website/blog/blog.service";
-import { BlogIndexView } from "@/onchain-suite-website/blog/components/blog-index-view";
-import { pageMeta } from "@/onchain-suite-website/config/page-meta";
+} from "@/features/website/onchain-suite/blog/blog.service";
+import { BlogIndexView } from "@/features/website/onchain-suite/blog/components/blog-index-view";
+import { pageMeta } from "@/features/website/onchain-suite/config/page-meta";
 
 type Props = {
   params: Promise<{ slug: string }>;

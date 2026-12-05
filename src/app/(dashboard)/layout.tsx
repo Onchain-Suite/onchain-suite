@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 
+import { AUTH_ROUTES, PRIVATE_ROUTES } from "@/config/app-routes";
+import { DashboardLayout } from "@/layout/components/dashboard-layout";
 import { ProtectedLayout } from "@/lib/guard";
 
 // Full Tailwind build; the root layout only loads the lean marketing one (TE-07).
 import "@/styles/app.css";
-import { DashboardLayout } from "@/features/common/layout/components/dashboard-layout";
-import { AUTH_ROUTES, PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 // The authenticated app must never be indexed - belt-and-suspenders behind the
 // robots.txt disallow. (A 401 to Googlebot can't surface a noindex, but a page

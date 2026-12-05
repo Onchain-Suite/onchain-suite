@@ -3,6 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { Button } from "@/components/ui/button";
+
+import { AUTH_ROUTES, PRIVATE_ROUTES } from "@/config/app-routes";
 import { useSession } from "@/lib/auth-client";
 
 import {
@@ -10,8 +13,6 @@ import {
   OrganizationMembersError,
   organizationMembersService,
 } from "@/features/settings/organization-members.service";
-import { Button } from "@/shared/components/ui/button";
-import { AUTH_ROUTES, PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 type AcceptState =
   | { phase: "checking" }

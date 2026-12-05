@@ -2,6 +2,7 @@
 
 import { InformationCircleIcon } from "@hugeicons/core-free-icons";
 
+import { Icon } from "@/components/common";
 import {
   Tooltip,
   TooltipContent,
@@ -13,8 +14,7 @@ import {
   formatRate,
   type HumanStats,
   OPEN_RANGE_EXPLANATION,
-} from "../../utils/human-engagement";
-import { Icon } from "@/shared/components/common/hugeicon";
+} from "@/features/campaigns/utils/human-engagement";
 
 const count = (v: number | null) => (v === null ? "-" : v.toLocaleString());
 

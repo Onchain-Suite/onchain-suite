@@ -4,14 +4,15 @@ import type { Editor } from "@tiptap/react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
+
+import { EditorIcon } from "../editor-icon";
+import { HtmlScreen, SizeMeter } from "./html-screen";
 import {
   cleanGoogleDocsHtml,
   sanitizeEmailHtml,
-} from "../../utils/email-safety";
-import { emailBytes } from "../../utils/render-email";
-import { EditorIcon } from "../editor-icon";
-import { HtmlScreen, SizeMeter } from "./html-screen";
-import { Button } from "@/shared/components/ui/button";
+} from "@/features/email-editor/utils/email-safety";
+import { emailBytes } from "@/features/email-editor/utils/render-email";
 
 /**
  * Replace the body with pasted HTML: headings, text, lists, links and images

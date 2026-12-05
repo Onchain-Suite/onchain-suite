@@ -8,22 +8,21 @@ import {
 import Link from "next/link";
 import { memo, useEffect, useMemo, useState } from "react";
 
+import { Icon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { formatDateTime, formatRelativeTime } from "@/lib/date";
 
-import type { TemplateSummary } from "../../contracts/templates";
-import { toEmailFailure } from "../../emails.service";
-import { useTemplateList } from "../../hooks/use-templates";
-import { TRANSACTIONAL_ROUTES } from "../../utils/routes";
-import { templateErrorCopy } from "../../utils/templates";
 import { Notice } from "../shell/notice";
 import { CreateTemplateDialog } from "./create-template-dialog";
-import { ToneBadge } from "@/features/integrations/components/developer/tone-badge";
-import { EventsPane } from "@/features/integrations/components/events/events-pane";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
+import { EventsPane, ToneBadge } from "@/features/integrations/client";
+import type { TemplateSummary } from "@/features/transactional/contracts/templates";
+import { toEmailFailure } from "@/features/transactional/emails.service";
+import { useTemplateList } from "@/features/transactional/hooks/use-templates";
+import { TRANSACTIONAL_ROUTES } from "@/features/transactional/utils/routes";
+import { templateErrorCopy } from "@/features/transactional/utils/templates";
 
 /* Name and alias, subject, published version, last edit. */
 const COLUMNS =

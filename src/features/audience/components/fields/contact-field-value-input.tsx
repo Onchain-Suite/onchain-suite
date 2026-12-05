@@ -1,22 +1,22 @@
 "use client";
 
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
-
-import type { ContactFieldDefinition } from "../../contracts/contact-fields";
-import {
-  type FieldDraft,
-  parseFieldDate,
-  toFieldDate,
-} from "../../utils/contact-fields";
-import { DatePicker } from "@/shared/components/ui/date-picker";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/shared/components/ui/select";
-import { Switch } from "@/shared/components/ui/switch";
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+
+import type { ContactFieldDefinition } from "@/features/audience/contracts/contact-fields";
+import {
+  type FieldDraft,
+  parseFieldDate,
+  toFieldDate,
+} from "@/features/audience/utils/contact-fields";
 
 /** Radix Select reserves "" for "no selection", so "no value" needs a token. */
 const NONE = "__none__";

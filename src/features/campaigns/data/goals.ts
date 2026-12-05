@@ -8,8 +8,9 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { ComponentType, SVGProps } from "react";
 
+import { hugeicon } from "@/components/common";
+
 import type { CreateGoalPayload, OnchainAction } from "../contracts/goals";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ArrowsRightLeftIcon = hugeicon(

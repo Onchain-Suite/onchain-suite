@@ -2,12 +2,12 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConsentImportCard } from "./consent-import-card";
-import { connectionsService } from "@/features/integrations/connections.service";
+import { connectionsService } from "@/features/integrations";
 
 vi.mock("@/features/integrations/connections.service", () => ({
   connectionsService: { consentImport: vi.fn() },
 }));
-vi.mock("@/features/settings/components/account/use-account-org", () => ({
+vi.mock("@/hooks/client/use-account-org", () => ({
   useAccountOrg: () => ({ organizationId: "org_1" }),
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));

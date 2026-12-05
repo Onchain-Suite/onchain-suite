@@ -4,9 +4,9 @@ import { Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { cn } from "@/lib/utils";
+import { Icon } from "@/components/common";
 
-import { Icon } from "@/shared/components/common/hugeicon";
+import { cn } from "@/lib/utils";
 
 /**
  * A value that copies itself on click, and says so in place. The whole value is

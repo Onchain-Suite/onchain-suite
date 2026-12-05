@@ -4,12 +4,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Toggle } from "./step-panel/panel-ui";
-import { automationSunsetService } from "@/features/automation/automation-sunset.service";
 import {
   UNENGAGED_EXPLANATION,
   UnengagedConfirmDialog,
-} from "@/shared/components/common/unengaged-contacts";
+} from "@/components/common/unengaged-contacts";
+
+import { Toggle } from "./step-panel/panel-ui";
+import { automationSunsetService } from "@/features/automation/automation-sunset.service";
 
 /**
  * "Include unengaged contacts" for an automation's email steps.

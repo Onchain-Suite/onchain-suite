@@ -11,7 +11,7 @@ import {
   UserMultipleIcon,
 } from "@hugeicons/core-free-icons";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 
 const BuildingOffice2Icon = hugeicon(Building03Icon, "BuildingOffice2Icon");
 const CreditCardIcon = hugeicon(CreditCardGlyph, "CreditCardIcon");

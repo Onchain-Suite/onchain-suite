@@ -2,13 +2,13 @@
 
 import { memo } from "react";
 
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { formatDateTime, formatRelativeTime } from "@/lib/date";
 import { cn } from "@/lib/utils";
 
-import type { TemplateVersion } from "../../contracts/templates";
-import { Button } from "@/shared/components/ui/button";
+import type { TemplateVersion } from "@/features/transactional/contracts/templates";
 
 /**
  * Version history, newest first. A version is frozen: "Preview" renders it,

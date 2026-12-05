@@ -6,9 +6,10 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { hugeicon } from "@/components/common";
+
 import { inboxService } from "../inbox.service";
 import { type InboxThreadDetail, type InboxThreadListItem } from "../types";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArchiveBoxIcon = hugeicon(Archive02Icon, "ArchiveBoxIcon");
 const EllipsisHorizontalIcon = hugeicon(

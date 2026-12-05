@@ -8,6 +8,8 @@ import {
 import { type Row, Subscribe } from "@tanstack/react-table";
 import { createContext, memo, useContext } from "react";
 
+import { Icon } from "@/components/common";
+import type { DataGridFeatures } from "@/components/reui/data-grid/data-grid";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -17,9 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import type { ContactRow } from "../../utils/contact-row";
-import { Icon } from "@/shared/components/common/hugeicon";
-import type { DataGridFeatures } from "@/shared/components/reui/data-grid/data-grid";
+import type { ContactRow } from "@/features/audience/utils/contact-row";
 
 /**
  * What a row can do, supplied once by the grid through context so the column

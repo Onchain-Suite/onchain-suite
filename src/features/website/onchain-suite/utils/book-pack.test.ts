@@ -4,7 +4,7 @@ import {
   MIN_LINES,
   packFlow,
   type PackItem,
-} from "@/onchain-suite-website/utils/book-pack";
+} from "@/features/website/onchain-suite/utils/book-pack";
 
 const block = (height: number): PackItem => ({ height });
 const para = (lines: number, lineHeight = 20, gap = 16): PackItem => ({

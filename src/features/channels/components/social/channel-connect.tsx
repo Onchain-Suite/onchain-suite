@@ -2,8 +2,6 @@
 
 import type { ReactNode } from "react";
 
-import { CHANNEL_META } from "../../data/channels";
-import type { SocialChannelId } from "../../types/channel";
 import { SetupGuide } from "../setup/setup-guide";
 import { ConsentImportCard } from "./consent-import-card";
 import { DiscordImport } from "./discord-import";
@@ -16,8 +14,10 @@ import { TelegramActivate } from "./telegram-activate";
 import { WhatsAppEmbeddedSignup } from "./whatsapp-embedded-signup";
 import { WhatsAppOptInCard } from "./whatsapp-optin-card";
 import { WhatsAppWebhook } from "./whatsapp-webhook";
-import { ConnectorPanel } from "@/features/integrations/components/connect/connector-panel";
-import { CONNECTORS } from "@/features/integrations/data/connectors";
+import { CHANNEL_META } from "@/features/channels/data/channels";
+import type { SocialChannelId } from "@/features/channels/types/channel";
+import { CONNECTORS } from "@/features/integrations";
+import { ConnectorPanel } from "@/features/integrations/client";
 
 const KIND_NOTE: Record<"dm" | "post", string> = {
   dm: "A per-recipient direct message: it needs the recipient's handle or number and their opt-in, and its own template rules.",

@@ -1,4 +1,4 @@
-import type { OrgSubscriptionResponse } from "@/features/billing/contracts/subscription";
+import type { OrgSubscriptionResponse } from "@/features/billing";
 
 export const toTitle = (s: string): string =>
   s ? s.charAt(0).toUpperCase() + s.slice(1) : s;

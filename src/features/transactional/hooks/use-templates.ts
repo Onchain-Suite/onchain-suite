@@ -9,6 +9,8 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import type {
   CreateTemplateInput,
   EmailTemplate,
@@ -17,8 +19,7 @@ import type {
 import { toEmailFailure } from "../emails.service";
 import { templatesService } from "../templates.service";
 import { templateErrorCopy, templateKeys } from "../utils/templates";
-import { DeveloperApiError } from "@/features/integrations/developer.service";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
+import { DeveloperApiError } from "@/features/integrations";
 
 /** 401, 403 and 404 will not change on a retry. */
 const retryUnlessRefused = (count: number, err: unknown) =>

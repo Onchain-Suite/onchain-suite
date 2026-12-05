@@ -2,24 +2,26 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 
-import "@/styles/site.css";
-import { StructuredData } from "@/onchain-suite-website/components";
-import { generateMetadata } from "@/onchain-suite-website/config";
-import { ClarityAnalytics } from "@/shared/components/clarity-analytics";
-import { ConsentBanner } from "@/shared/components/cookie-consent";
-import { DatabuddyAnalytics } from "@/shared/components/databuddy-analytics";
+import { ClarityAnalytics } from "@/components/clarity-analytics";
+import { ConsentBanner } from "@/components/cookie-consent";
+import { DatabuddyAnalytics } from "@/components/databuddy-analytics";
 import {
   GoogleAnalytics,
   GoogleConsentDefaults,
-} from "@/shared/components/google-analytics";
+} from "@/components/google-analytics";
+
+import { RootProviders } from "@/providers";
+
+import "@/styles/site.css";
+import { StructuredData } from "@/features/website/onchain-suite/components";
+import { generateMetadata } from "@/features/website/onchain-suite/config";
 import {
   geistMono,
   instrumentSans,
   inter,
   jetbrainsMono,
   outfit,
-} from "@/shared/fonts/fonts";
-import { RootProviders } from "@/shared/providers";
+} from "@/fonts/fonts";
 
 export const metadata: Metadata = generateMetadata();
 

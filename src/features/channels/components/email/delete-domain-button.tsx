@@ -2,8 +2,7 @@
 
 import { Alert02Icon, Delete02Icon } from "@hugeicons/core-free-icons";
 
-import type { DomainStatus } from "../../utils/domain-status";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,7 +13,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/shared/components/ui/alert-dialog";
+} from "@/components/ui/alert-dialog";
+
+import type { DomainStatus } from "@/features/channels/utils/domain-status";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

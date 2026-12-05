@@ -5,19 +5,19 @@ import { useEffect, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { useContractLookup } from "../../hooks/use-contract-lookup";
-import { useSupportedChains } from "../../hooks/use-supported-chains";
-import { classify } from "../../utils/contract-input";
+import { ChainRequestForm } from "./chain-request-form";
+import { ContractLookupNote } from "./contract-lookup-note";
+import { ObSelect } from "./ob-select";
+import { useContractLookup } from "@/features/onboarding-flow/hooks/use-contract-lookup";
+import { useSupportedChains } from "@/features/onboarding-flow/hooks/use-supported-chains";
+import { classify } from "@/features/onboarding-flow/utils/contract-input";
 import {
   ANY_CHAIN,
   isElsewhere,
   markElsewhere,
   OTHER_CHAIN,
   toAddress,
-} from "../../utils/contract-lookup";
-import { ChainRequestForm } from "./chain-request-form";
-import { ContractLookupNote } from "./contract-lookup-note";
-import { ObSelect } from "./ob-select";
+} from "@/features/onboarding-flow/utils/contract-lookup";
 
 /**
  * The contract on the project step: an address, and the chain it is on.

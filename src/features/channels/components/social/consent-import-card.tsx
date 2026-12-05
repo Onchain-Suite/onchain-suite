@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import {
   chunk,
   type ConsentColumn,
@@ -17,9 +19,8 @@ import {
   parseCsv,
   REQUIRED_COLUMNS,
   toRows,
-} from "../../utils/consent-csv";
-import { connectionsService } from "@/features/integrations/connections.service";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
+} from "@/features/channels/utils/consent-csv";
+import { connectionsService } from "@/features/integrations";
 
 /** The API takes 500 rows per request. */
 const CHUNK = 500;

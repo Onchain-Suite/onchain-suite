@@ -1,4 +1,4 @@
-import type { GlossaryKey } from "@/onchain-suite-website/types/retention-playbook";
+import type { GlossaryKey } from "@/features/website/onchain-suite/types/retention-playbook";
 
 /**
  * One run of text: plain, bold, hand-underlined, a glossary term, or a mix

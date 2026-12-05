@@ -2,8 +2,11 @@
 
 import { useRef } from "react";
 
-import { measureBody, useScrollFrame } from "../../hooks/use-scroll-frame";
-import { readingProgress } from "../../utils/reading";
+import {
+  measureBody,
+  useScrollFrame,
+} from "@/features/website/onchain-suite/blog/hooks/use-scroll-frame";
+import { readingProgress } from "@/features/website/onchain-suite/blog/utils/reading";
 
 /**
  * The thin bar under the navbar that fills as you read. It writes `transform`

@@ -4,6 +4,9 @@ import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
@@ -16,9 +19,7 @@ import {
   useTour,
 } from "../hooks/use-tour";
 import { useWorkspaceMode } from "../hooks/use-workspace-mode";
-import { CerebraMark } from "@/features/onboarding-flow/components/guided/cerebra-mark";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+import { CerebraMark } from "@/features/onboarding-flow/client";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 

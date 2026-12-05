@@ -2,16 +2,23 @@
 
 import { ArrowLeft01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
 import { CopyButton } from "@/components/common/copy-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-import { connectorFor } from "../../data/connectors";
-import { FRESHNESS, LANE_LABEL, SOURCE_KINDS } from "../../data/sources";
-import type { DataSource, SourceStatus } from "../../types/sources";
-import { setupDocUrl } from "../../utils/sources";
 import { SourceMark } from "./source-visuals";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { connectorFor } from "@/features/integrations/data/connectors";
+import {
+  FRESHNESS,
+  LANE_LABEL,
+  SOURCE_KINDS,
+} from "@/features/integrations/data/sources";
+import type {
+  DataSource,
+  SourceStatus,
+} from "@/features/integrations/types/sources";
+import { setupDocUrl } from "@/features/integrations/utils/sources";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");

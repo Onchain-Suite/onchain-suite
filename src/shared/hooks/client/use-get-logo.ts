@@ -1,8 +1,8 @@
-import useSWR from "swr";
-
 import { authClient } from "@/lib/auth-client";
 import { resolveBrandAssetUrl } from "@/lib/brand-assets";
 import { isOrganizationConfirmed } from "@/lib/utils";
+
+import { useOrganizationBranding } from "./use-organization-branding";
 
 export interface LogoSet {
   lightIcon: string;
@@ -52,16 +52,6 @@ export const readBrandingData = (branding: unknown) => {
   };
 };
 
-const fetcher = async (url: string) => {
-  const res = await fetch(url);
-  if (!res.ok) return { success: false, status: res.status };
-  try {
-    return await res.json();
-  } catch {
-    return { success: false };
-  }
-};
-
 export const defaultLogos = {
   lightIcon:
     "https://res.cloudinary.com/dwnkqkx8q/image/upload/v1761093444/onchain_suite_bf926w.png",
@@ -79,11 +69,7 @@ export const useGetLogo = (): LogoSet => {
   const { data: session } = authClient.useSession();
   const activeOrganizationId = session?.session?.activeOrganizationId ?? null;
   const confirmed = isOrganizationConfirmed(activeOrganizationId);
-  const { data: branding } = useSWR(
-    confirmed ? "/api/v1/organization/branding" : null,
-    fetcher,
-    { revalidateOnFocus: false, shouldRetryOnError: false }
-  );
+  const { data: branding } = useOrganizationBranding(confirmed);
 
   if (!branding?.success || !branding?.data) {
     return { ...defaultLogos, isCustom: false };

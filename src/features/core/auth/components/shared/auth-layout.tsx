@@ -4,8 +4,8 @@ import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import Image from "next/image";
 import { type ReactNode } from "react";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { ThemeModeToggle } from "@/shared/components/common/theme-mode-toggle";
+import { hugeicon } from "@/components/common";
+import { ThemeModeToggle } from "@/components/common/theme-mode-toggle";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 

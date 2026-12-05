@@ -8,19 +8,19 @@ import {
 } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { developerService } from "../../developer.service";
 import { EndpointDialog } from "./endpoint-dialog";
+import { developerService } from "@/features/integrations/developer.service";
 
-vi.mock("../../developer.service", () => ({
+vi.mock("@/features/integrations/developer.service", () => ({
   developerService: { createWebhook: vi.fn(), updateWebhook: vi.fn() },
 }));
-vi.mock("../../hooks/use-webhooks", () => ({
+vi.mock("@/features/integrations/hooks/use-webhooks", () => ({
   useWebhookTopics: () => ({
     data: ["contact.created", "message.delivered"],
     isPending: false,
   }),
 }));
-vi.mock("@/features/settings/components/account/use-account-org", () => ({
+vi.mock("@/hooks/client/use-account-org", () => ({
   useAccountOrg: () => ({ organizationId: "org_1" }),
 }));
 

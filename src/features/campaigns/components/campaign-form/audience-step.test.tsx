@@ -8,10 +8,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import { Form } from "@/components/ui/form";
 
-import type { List, Segment } from "../../../campaigns/types";
-import type { CampaignFormData } from "../../validations";
+import { PRIVATE_ROUTES } from "@/config/app-routes";
+
 import { AudienceStep } from "./audience-step";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+import type { List, Segment } from "@/features/campaigns/types";
+import type { CampaignFormData } from "@/features/campaigns/validations";
 
 vi.mock("next/link", () => ({
   default: ({

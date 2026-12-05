@@ -2,12 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { segmentRulesService } from "../../segment-rules.service";
+import { formatCount } from "@/utils/number-format";
+
 import {
   SegmentRuleExplanation,
   SegmentRulesProblem,
 } from "./segment-rule-explanation";
-import { formatCount } from "@/shared/utils/number-format";
+import { segmentRulesService } from "@/features/intelligence/segment-rules.service";
 
 /**
  * "Why these members": the saved segment's rules, each with how many

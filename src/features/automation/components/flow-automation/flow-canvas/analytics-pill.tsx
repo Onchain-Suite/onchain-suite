@@ -1,7 +1,7 @@
 "use client";
 import { ChartLineData01Icon } from "@hugeicons/core-free-icons";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 
 const ChartBarIcon = hugeicon(ChartLineData01Icon, "ChartBarIcon");
 

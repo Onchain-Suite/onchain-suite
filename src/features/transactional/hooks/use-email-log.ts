@@ -8,11 +8,12 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import type { EmailListFilters } from "../contracts/emails";
 import { emailsService, toEmailFailure } from "../emails.service";
 import { emailErrorCopy, emailLogKeys } from "../utils/email-log";
-import { DeveloperApiError } from "@/features/integrations/developer.service";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
+import { DeveloperApiError } from "@/features/integrations";
 
 /** The workspace's Email API log, newest first, one cursor page at a time. */
 export function useEmailLog(filters: EmailListFilters) {

@@ -8,17 +8,17 @@ import {
 } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { ResolvedContract } from "../../contracts/resolve-contract";
-import { onboardingService } from "../../onboarding.service";
 import { StepContract } from "./step-contract";
+import type { ResolvedContract } from "@/features/onboarding-flow/contracts/resolve-contract";
+import { onboardingService } from "@/features/onboarding-flow/onboarding.service";
 
-vi.mock("../../onboarding.service", () => ({
+vi.mock("@/features/onboarding-flow/onboarding.service", () => ({
   onboardingService: {
     resolveContract: vi.fn(),
     requestChain: vi.fn(),
   },
 }));
-vi.mock("../../hooks/use-supported-chains", () => ({
+vi.mock("@/features/onboarding-flow/hooks/use-supported-chains", () => ({
   useSupportedChains: () => [
     { key: "eth-mainnet", label: "Ethereum" },
     { key: "base-mainnet", label: "Base" },

@@ -4,12 +4,13 @@ import { Cancel01Icon, Clock01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { useSendingApproval } from "../../hooks/use-sending-approval";
+import { Icon } from "@/components/common";
+
+import { useSendingApproval } from "@/features/settings/hooks/use-sending-approval";
 import {
   approvalApplies,
   SENDING_APPROVAL_HREF,
-} from "../../utils/sending-approval";
-import { Icon } from "@/shared/components/common/hugeicon";
+} from "@/features/settings/utils/sending-approval";
 
 const DISMISS_KEY = "onchain.sending-approval-banner.dismissed";
 

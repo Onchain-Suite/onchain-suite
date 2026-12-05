@@ -2,6 +2,8 @@
 
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 
+import { Icon } from "@/components/common";
+
 import {
   PropertySelect,
   type PropertySelectOption,
@@ -16,7 +18,6 @@ import {
   WHERE_OP_LABELS,
   WHERE_OPS,
 } from "@/features/automation/utils/conditions/field-operators";
-import { Icon } from "@/shared/components/common/hugeicon";
 
 /** The backend's cap on payload filters per event rule. */
 const MAX_WHERE_FILTERS = 10;

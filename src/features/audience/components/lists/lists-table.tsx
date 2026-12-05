@@ -10,6 +10,7 @@ import {
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,11 +20,10 @@ import {
 
 import { isJsonObject } from "@/lib/utils";
 
-import type { AudienceSegment } from "../../audience.service";
-import { formatRelativeTime } from "../../utils";
-import { isRuleSegment } from "../../utils/segment-rules";
 import { ListKindBadge } from "./list-kind-badge";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import type { AudienceSegment } from "@/features/audience/audience.service";
+import { formatRelativeTime } from "@/features/audience/utils";
+import { isRuleSegment } from "@/features/audience/utils/segment-rules";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");

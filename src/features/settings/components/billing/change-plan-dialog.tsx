@@ -4,6 +4,7 @@ import { SparklesIcon as SparklesGlyph } from "@hugeicons/core-free-icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,9 +15,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-import { PlanPicker } from "@/features/billing/components/plan-picker";
-import { useCurrentPlanSize } from "@/features/billing/hooks/use-current-plan-size";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { useCurrentPlanSize } from "@/features/billing";
+import { PlanPicker } from "@/features/billing/client";
 
 const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 

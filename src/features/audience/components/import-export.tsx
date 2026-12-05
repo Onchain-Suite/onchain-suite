@@ -21,6 +21,8 @@ import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
+import { PageHeader } from "@/components/page/page-header";
 import {
   Popover,
   PopoverContent,
@@ -34,6 +36,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 import { cn } from "@/lib/utils";
 
 import { isChainRequired } from "../imports/chain-requirement";
@@ -59,10 +62,7 @@ import {
   type AudienceImportPreset,
   audienceService,
 } from "@/features/audience/audience.service";
-import { projectSettingsService } from "@/features/settings/project-settings.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { PageHeader } from "@/shared/components/page/page-header";
-import { useMyOrgRole } from "@/shared/hooks/client/use-my-org-role";
+import { projectSettingsService } from "@/features/settings";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");

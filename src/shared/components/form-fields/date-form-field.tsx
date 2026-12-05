@@ -1,6 +1,6 @@
 import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
 
-import { DatePicker } from "@/ui/date-picker";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   FormControl,
   FormDescription,
@@ -8,7 +8,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/ui/form";
+} from "@/components/ui/form";
 
 import { cn } from "@/lib/utils";
 

@@ -2,8 +2,8 @@
 
 import { useMemo } from "react";
 
-import { useActiveSection } from "@/onchain-suite-website/hooks/use-active-section";
-import type { MapEntry } from "@/onchain-suite-website/utils/playbook-toc";
+import { useActiveSection } from "@/features/website/onchain-suite/hooks/use-active-section";
+import type { MapEntry } from "@/features/website/onchain-suite/utils/playbook-toc";
 
 /**
  * Which rail entry is current. A fixed id when the rail lists pages (the

@@ -3,19 +3,21 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
+import { Segmented } from "@/components/page/segmented";
+
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import { connectionsService } from "../connections.service";
 import { contractsTile, productEventsTile } from "../utils/events";
 import { ContractsView } from "./events/contracts-view";
 import { EventsHealth } from "./events/events-health";
 import { ProductEvents } from "./events/product-events";
-import { ImportContractsDialog } from "@/features/audience/components/import-contracts-dialog";
+import { ImportContractsDialog } from "@/features/audience/client";
+import { projectSettingsService } from "@/features/settings";
 import {
   projectSettingsKey,
   supportedChainsKey,
-} from "@/features/settings/components/account/project-card";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
-import { projectSettingsService } from "@/features/settings/project-settings.service";
-import { Segmented } from "@/shared/components/page/segmented";
+} from "@/features/settings/client";
 
 type View = "contracts" | "product";
 

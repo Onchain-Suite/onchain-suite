@@ -9,13 +9,16 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
 import ChangePlanDialog from "./change-plan-dialog";
 import { PaygWalletCard } from "./payg-wallet-card";
 import { UsageCostBreakdown } from "./usage-cost-breakdown";
 import { UsageRows } from "./usage-rows";
-import { billingService } from "@/features/billing/billing.service";
+import { billingService } from "@/features/billing";
 import {
   SettingsCard,
   StatTile,
@@ -29,8 +32,6 @@ import {
   usageBlockState,
   usageRows,
 } from "@/features/settings/utils/usage-rows";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
 
 const ArrowUpRightIcon = hugeicon(ArrowUpRight01Icon, "ArrowUpRightIcon");
 const CreditCardIcon = hugeicon(CreditCardGlyph, "CreditCardIcon");

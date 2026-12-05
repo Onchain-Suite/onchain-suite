@@ -4,7 +4,7 @@
    points are worked examples: Yauga sets their values, because the balance
    lives in the Yauga App. */
 
-import type { ChapterSection } from "@/onchain-suite-website/types/retention-playbook";
+import type { ChapterSection } from "@/features/website/onchain-suite/types/retention-playbook";
 
 export const FRONT_DOOR: ChapterSection = {
   id: "front-door",

@@ -1,4 +1,4 @@
-import { Skeleton } from "@/ui/skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const TILE_KEYS = ["captured", "delivered", "domains", "completion"] as const;
 const CHART_KEYS = ["domains", "funnel", "captured", "rates"] as const;

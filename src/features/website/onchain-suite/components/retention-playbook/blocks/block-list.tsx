@@ -1,22 +1,22 @@
 import type { ReactNode } from "react";
 
-import { CalloutBox } from "@/onchain-suite-website/components/retention-playbook/blocks/callout-box";
-import { DataTable } from "@/onchain-suite-website/components/retention-playbook/blocks/data-table";
-import { PathSteps } from "@/onchain-suite-website/components/retention-playbook/blocks/path-steps";
-import { PullQuote } from "@/onchain-suite-website/components/retention-playbook/blocks/pull-quote";
-import { SaysPanel } from "@/onchain-suite-website/components/retention-playbook/blocks/says-panel";
-import { LoopCards } from "@/onchain-suite-website/components/retention-playbook/loop-cards";
-import { MessagePreview } from "@/onchain-suite-website/components/retention-playbook/message-preview";
-import { RichText } from "@/onchain-suite-website/components/retention-playbook/rich-text";
-import { Artifact } from "@/onchain-suite-website/components/retention-playbook/sketch/artifact";
-import { MarginNote } from "@/onchain-suite-website/components/retention-playbook/sketch/margin-note";
-import { StatCards } from "@/onchain-suite-website/components/retention-playbook/stat-cards";
-import { UI } from "@/onchain-suite-website/data/retention-playbook";
-import type { Block } from "@/onchain-suite-website/types/retention-playbook";
+import { CalloutBox } from "@/features/website/onchain-suite/components/retention-playbook/blocks/callout-box";
+import { DataTable } from "@/features/website/onchain-suite/components/retention-playbook/blocks/data-table";
+import { PathSteps } from "@/features/website/onchain-suite/components/retention-playbook/blocks/path-steps";
+import { PullQuote } from "@/features/website/onchain-suite/components/retention-playbook/blocks/pull-quote";
+import { SaysPanel } from "@/features/website/onchain-suite/components/retention-playbook/blocks/says-panel";
+import { LoopCards } from "@/features/website/onchain-suite/components/retention-playbook/loop-cards";
+import { MessagePreview } from "@/features/website/onchain-suite/components/retention-playbook/message-preview";
+import { RichText } from "@/features/website/onchain-suite/components/retention-playbook/rich-text";
+import { Artifact } from "@/features/website/onchain-suite/components/retention-playbook/sketch/artifact";
+import { MarginNote } from "@/features/website/onchain-suite/components/retention-playbook/sketch/margin-note";
+import { StatCards } from "@/features/website/onchain-suite/components/retention-playbook/stat-cards";
+import { UI } from "@/features/website/onchain-suite/data/retention-playbook";
+import type { Block } from "@/features/website/onchain-suite/types/retention-playbook";
 import {
   type GlossaryTracker,
   markLoops,
-} from "@/onchain-suite-website/utils/glossary-marker";
+} from "@/features/website/onchain-suite/utils/glossary-marker";
 
 /**
  * Renders one block. A plain function, not a component, so it runs in reading

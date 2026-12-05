@@ -8,6 +8,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { useMemo, useState } from "react";
 
+import { hugeicon } from "@/components/common/hugeicon";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -22,7 +23,6 @@ import {
   resolveNotificationMeta,
 } from "@/features/notifications/notification-meta";
 import { notificationsService } from "@/features/notifications/notifications.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const BellIcon = hugeicon(Notification03Icon, "BellIcon");
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");

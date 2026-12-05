@@ -8,7 +8,7 @@ import {
   INVITE_RATE_LIMIT_MESSAGE,
   isSeatLimitError,
   OrganizationMembersError,
-} from "@/features/settings/organization-members.service";
+} from "@/features/settings";
 
 vi.mock("@/lib/api-client", () => ({ apiClient: { request: vi.fn() } }));
 vi.mock("@/lib/auth-client", () => ({

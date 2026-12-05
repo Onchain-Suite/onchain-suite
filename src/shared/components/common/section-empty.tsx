@@ -6,12 +6,12 @@ import {
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 
-import { cn } from "@/lib/utils";
+import { hugeicon } from "@/components/common/hugeicon";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent } from "@/shared/components/ui/card";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+import { PRIVATE_ROUTES } from "@/config/app-routes";
+import { cn } from "@/lib/utils";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 const Square3Stack3DIcon = hugeicon(Layers01Icon, "Square3Stack3DIcon");

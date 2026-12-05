@@ -32,7 +32,7 @@ vi.mock("../components/email-list-panel", () => ({
 }));
 vi.mock("../components/conversation", () => ({ default: () => null }));
 vi.mock("../components/floating-bulk", () => ({ default: () => null }));
-vi.mock("@/shared/components/page/page-header", () => ({
+vi.mock("@/components/page/page-header", () => ({
   PageHeader: () => null,
 }));
 

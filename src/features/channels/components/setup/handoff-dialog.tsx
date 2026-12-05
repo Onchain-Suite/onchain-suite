@@ -9,16 +9,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { cn } from "@/lib/utils";
-
-import { SETUP_GUIDES } from "../../data/setup-guides";
-import type { ChannelId } from "../../types/channel";
-import { handoffMinutes, handoffText } from "../../utils/handoff";
-import { CHANNEL_ICON } from "../channel-icons";
-import { useOrgSwitcherContextOptional } from "@/features/common/layout/components/org-switcher-context";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
-import { Checkbox } from "@/shared/components/ui/checkbox";
+import { Icon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -26,7 +19,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
+} from "@/components/ui/dialog";
+
+import { useOrgSwitcherContextOptional } from "@/layout/components/org-switcher-context";
+import { cn } from "@/lib/utils";
+
+import { CHANNEL_ICON } from "../channel-icons";
+import { SETUP_GUIDES } from "@/features/channels/data/setup-guides";
+import type { ChannelId } from "@/features/channels/types/channel";
+import { handoffMinutes, handoffText } from "@/features/channels/utils/handoff";
 
 const TEAM_HREF = "/settings?tab=team";
 

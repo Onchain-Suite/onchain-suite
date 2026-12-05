@@ -1,9 +1,10 @@
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 
+import { Icon } from "@/components/common";
+
 import { cn } from "@/lib/utils";
 
-import { type FlowStep, nextStep } from "../../utils/setup-flow";
-import { Icon } from "@/shared/components/common/hugeicon";
+import { type FlowStep, nextStep } from "@/features/channels/utils/setup-flow";
 
 /**
  * The three-node progress line every channel's setup opens with: what is done,

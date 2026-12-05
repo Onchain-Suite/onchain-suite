@@ -14,10 +14,11 @@ import {
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 
+import { hugeicon } from "@/components/common";
+
 import { cn } from "@/lib/utils";
 
-import type { CampaignChannel } from "../../validations";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import type { CampaignChannel } from "@/features/campaigns/validations";
 
 const ArrowTopRightOnSquareIcon = hugeicon(
   ArrowUpRight03Icon,

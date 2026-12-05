@@ -8,10 +8,11 @@ import {
 } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
+import { hugeicon } from "@/components/common";
+
 import type { Dashboard } from "../contracts/dashboards";
 import type { AnalyticsPeriod } from "../contracts/org-analytics";
 import { defaultFor } from "../utils/gallery";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");

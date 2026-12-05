@@ -2,18 +2,18 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ConnectionsError } from "../../connections.service";
-import { connectorRunsService } from "../../connector-runs.service";
-import type { ConnectorRunStatus } from "../../contracts/runs";
-import { connectorRunKey } from "../../hooks/use-connector-run";
-import type { ConnectorDef } from "../../types/connectors";
-import { toRunStatus } from "../../utils/runs";
 import { BackgroundMigration } from "./background-migration";
+import { ConnectionsError } from "@/features/integrations/connections.service";
+import { connectorRunsService } from "@/features/integrations/connector-runs.service";
+import type { ConnectorRunStatus } from "@/features/integrations/contracts/runs";
+import { connectorRunKey } from "@/features/integrations/hooks/use-connector-run";
+import type { ConnectorDef } from "@/features/integrations/types/connectors";
+import { toRunStatus } from "@/features/integrations/utils/runs";
 
-vi.mock("../../connector-runs.service", () => ({
+vi.mock("@/features/integrations/connector-runs.service", () => ({
   connectorRunsService: { status: vi.fn(), start: vi.fn(), stop: vi.fn() },
 }));
-vi.mock("@/features/settings/components/account/use-account-org", () => ({
+vi.mock("@/hooks/client/use-account-org", () => ({
   useAccountOrg: () => ({ organizationId: "org_1" }),
 }));
 vi.mock("next/link", () => ({

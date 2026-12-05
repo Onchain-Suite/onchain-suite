@@ -9,36 +9,37 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { Icon } from "@/components/common";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+
 import { cn } from "@/lib/utils";
 
+import { DeleteDomainButton } from "./delete-domain-button";
+import { DnsRecordsTable } from "./dns-records-table";
+import { DomainFileActions } from "./domain-file-actions";
 import {
   senderDomainDnsKey,
   senderDomainsKey,
-} from "../../hooks/use-sender-domains";
-import { useZoneOf } from "../../hooks/use-zone-of";
+} from "@/features/channels/hooks/use-sender-domains";
+import { useZoneOf } from "@/features/channels/hooks/use-zone-of";
 import {
   ago,
   dnsProgress,
   progressPercent,
   provisionedRecords,
-} from "../../utils/dns-view";
-import { parseDomainDns } from "../../utils/domain-dns";
+} from "@/features/channels/utils/dns-view";
+import { parseDomainDns } from "@/features/channels/utils/domain-dns";
 import {
   normalizeDomainStatus,
   type SenderDomain,
-} from "../../utils/domain-status";
+} from "@/features/channels/utils/domain-status";
 import {
   isTimeoutError,
   RECHECK_TIMEOUT_MESSAGE,
-} from "../../utils/recheck-error";
-import { DeleteDomainButton } from "./delete-domain-button";
-import { DnsRecordsTable } from "./dns-records-table";
-import { DomainFileActions } from "./domain-file-actions";
-import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { Badge } from "@/shared/components/ui/badge";
-import { Button } from "@/shared/components/ui/button";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+} from "@/features/channels/utils/recheck-error";
+import { senderIdentitiesService } from "@/features/settings";
 
 const STATUS: Record<SenderDomain["status"], { label: string; cls: string }> = {
   verified: {

@@ -1,5 +1,7 @@
 "use client";
 
+import type { ChainKey } from "@/components/common/chain-logos";
+import { ChainLogo } from "@/components/common/chain-logos";
 import {
   Select,
   SelectContent,
@@ -9,9 +11,6 @@ import {
 } from "@/components/ui/select";
 
 import { cn } from "@/lib/utils";
-
-import type { ChainKey } from "@/onchain-suite-website/components/landing/v2/chain-logos";
-import { ChainLogo } from "@/onchain-suite-website/components/landing/v2/chain-logos";
 
 export interface ObSelectOption {
   value: string;

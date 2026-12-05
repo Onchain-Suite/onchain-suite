@@ -3,6 +3,7 @@
 import { Alert02Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,12 +13,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import { connectorFor } from "../../data/connectors";
-import { MIGRATION_CONSENT } from "../../data/migrations";
-import type { Migration } from "../../types/sources";
 import { ConnectorPanel } from "../connect/connector-panel";
 import { MigrationRun } from "./migration-run";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { connectorFor } from "@/features/integrations/data/connectors";
+import { MIGRATION_CONSENT } from "@/features/integrations/data/migrations";
+import type { Migration } from "@/features/integrations/types/sources";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

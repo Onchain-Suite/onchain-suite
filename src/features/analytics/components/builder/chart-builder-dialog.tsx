@@ -2,15 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import type {
-  ChartKind,
-  ChartSpec,
-  MetricId,
-} from "../../contracts/dashboards";
-import type { AnalyticsPeriod } from "../../contracts/org-analytics";
-import { CHART_LABEL, metricDef, METRICS } from "../../data/metric-catalog";
-import { MetricBody } from "../metric-card";
-import { Button } from "@/shared/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -18,7 +10,20 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
+} from "@/components/ui/dialog";
+
+import { MetricBody } from "../metric-card";
+import type {
+  ChartKind,
+  ChartSpec,
+  MetricId,
+} from "@/features/analytics/contracts/dashboards";
+import type { AnalyticsPeriod } from "@/features/analytics/contracts/org-analytics";
+import {
+  CHART_LABEL,
+  metricDef,
+  METRICS,
+} from "@/features/analytics/data/metric-catalog";
 
 const GROUPS = Array.from(new Set(METRICS.map((m) => m.group)));
 

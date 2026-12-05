@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,15 +19,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import type { ConnectionSummary } from "../../contracts/connections";
+import { ConnectionForm } from "./connection-form";
+import type { ConnectionSummary } from "@/features/integrations/contracts/connections";
 import {
   useConnection,
   useConnectionMutations,
-} from "../../hooks/use-connections";
-import type { ConnectorDef } from "../../types/connectors";
-import { connectionLabel, connectionState } from "../../utils/connections";
-import { ConnectionForm } from "./connection-form";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+} from "@/features/integrations/hooks/use-connections";
+import type { ConnectorDef } from "@/features/integrations/types/connectors";
+import {
+  connectionLabel,
+  connectionState,
+} from "@/features/integrations/utils/connections";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const ExclamationTriangleIcon = hugeicon(

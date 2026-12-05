@@ -3,12 +3,13 @@
 import { RefreshIcon } from "@hugeicons/core-free-icons";
 import { useId, useState } from "react";
 
-import type { BuilderSchemaField } from "../../../utils/builder-schema";
-import { asBoolean, pickText } from "../../../utils/coerce";
+import { hugeicon } from "@/components/common";
+
 import { AutoGrowTextarea } from "../auto-grow-textarea";
 import { PropertySelect } from "../property-select";
 import { Field, Toggle } from "./panel-ui";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import type { BuilderSchemaField } from "@/features/automation/utils/builder-schema";
+import { asBoolean, pickText } from "@/features/automation/utils/coerce";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 

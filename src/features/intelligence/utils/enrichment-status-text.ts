@@ -1,5 +1,6 @@
+import { formatCount } from "@/utils/number-format";
+
 import type { IntelligenceEnrichmentStatus } from "../intelligence.service";
-import { formatCount } from "@/shared/utils/number-format";
 
 /** "12m ago" style age of an ISO time, or null when there is no valid time. */
 export const timeAgo = (

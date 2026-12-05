@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildLlmsTxt } from "@/onchain-suite-website/utils/llms-txt";
+import { buildLlmsTxt } from "@/features/website/onchain-suite/utils/llms-txt";
 
 describe("llms.txt", () => {
   const txt = buildLlmsTxt();

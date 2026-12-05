@@ -20,10 +20,18 @@ import type { FieldErrors, UseFormReturn } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { Button } from "@/ui/button";
-import { Form } from "@/ui/form";
-import { Input } from "@/ui/input";
+import { hugeicon } from "@/components/common";
+import {
+  type SendConfirmDetail,
+  SendConfirmDialog,
+} from "@/components/common/send-confirm-dialog";
+import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 
+import { PRIVATE_ROUTES } from "@/config/app-routes";
+import { useActiveTimezone } from "@/hooks/client/use-timezones";
+import { useOrgSwitcherContext } from "@/layout/components/org-switcher-context";
 import { apiClient } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -38,14 +46,7 @@ import {
   isJsonObject,
 } from "@/lib/utils";
 
-import {
-  type CampaignFormData,
-  campaignFormSchema,
-} from "../../campaigns/validations";
-import {
-  audienceService,
-  type AudienceTag,
-} from "@/features/audience/audience.service";
+import { audienceService, type AudienceTag } from "@/features/audience";
 import {
   type CampaignPushContent,
   campaignsService,
@@ -112,35 +113,35 @@ import {
   buildTrackingPayload,
   trackingToFormValues,
 } from "@/features/campaigns/utils/tracking-payload";
+import {
+  type CampaignFormData,
+  campaignFormSchema,
+} from "@/features/campaigns/validations";
 import { xContent } from "@/features/campaigns/x/x-content";
-import { channelSetupHref } from "@/features/channels/data/channels";
-import { useOrgSwitcherContext } from "@/features/common/layout/components/org-switcher-context";
+import { channelSetupHref } from "@/features/channels";
 import {
   type IntelligenceSegment,
   intelligenceService,
-} from "@/features/intelligence/intelligence.service";
-import { EmailSaveBlockedBanner } from "@/features/presend/components/email-save-blocked-banner";
-import { PresendDialog } from "@/features/presend/components/presend-dialog";
-import { SaveBlockedReason } from "@/features/presend/components/save-blocked-reason";
-import { useEmailSaveBlock } from "@/features/presend/hooks/use-email-save-block";
-import { usePresendGate } from "@/features/presend/hooks/use-presend-gate";
-import { EMAIL_SAVE_BLOCKED_REASON } from "@/features/presend/utils/email-save-block";
+} from "@/features/intelligence";
 import {
+  EMAIL_SAVE_BLOCKED_REASON,
   isPresendStopped,
   otherValidationErrors,
   requestErrorMessage,
   toPresendResult,
-} from "@/features/presend/utils/presend-errors";
-import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
-import { LIBRARY_EMAIL_TEMPLATES } from "@/features/templates/library-templates";
-import { templatesService } from "@/features/templates/templates.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+  useEmailSaveBlock,
+  usePresendGate,
+} from "@/features/presend";
 import {
-  type SendConfirmDetail,
-  SendConfirmDialog,
-} from "@/shared/components/common/send-confirm-dialog";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
-import { useActiveTimezone } from "@/shared/hooks/client/use-timezones";
+  EmailSaveBlockedBanner,
+  PresendDialog,
+  SaveBlockedReason,
+} from "@/features/presend/client";
+import { senderIdentitiesService } from "@/features/settings";
+import {
+  LIBRARY_EMAIL_TEMPLATES,
+  templatesService,
+} from "@/features/templates";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");

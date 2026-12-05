@@ -11,8 +11,84 @@ import reactPlugin from "eslint-plugin-react";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
 import simpleImportSortPlugin from "eslint-plugin-simple-import-sort";
 import unusedImportsPlugin from "eslint-plugin-unused-imports";
+import { readdirSync } from "fs";
 import { dirname } from "path";
 import { fileURLToPath } from "url";
+
+// Shared by the main rule set and the src/shared/components override below.
+const BASE_IMPORT_PATTERNS = [
+  {
+    group: ["@heroicons/*", "@phosphor-icons/*", "lucide-react"],
+    message:
+      "Use Hugeicons (@hugeicons/core-free-icons) via the Icon wrapper or hugeicon() - CLAUDE.md Section 5.",
+  },
+  {
+    group: ["../../*"],
+    message:
+      "Go up at most one level (./ or ../); use an @/ alias beyond that - CLAUDE.md Section 15.8.",
+  },
+  {
+    group: [
+      "@/shared/*",
+      "@/ui/*",
+      "@/auth/*",
+      "@/onchain-suite-website/*",
+    ],
+    message:
+      "Use the canonical alias: @/components, @/hooks, @/layout, @/types, @/config, @/utils, @/services, @/providers or @/features/... - CLAUDE.md Section 15.8.",
+  },
+];
+
+// The light primitives of src/shared/components/common come through its
+// barrel. Files inside src/shared/components use paths (no barrel cycles).
+const COMMON_BARREL_PATTERN = {
+  regex:
+    "^@/components/common/(hugeicon|chain-logo|empty-state|section-empty|markdown-lite)$",
+  message: 'Import from "@/components/common" - CLAUDE.md Section 15.8.',
+};
+
+
+// Feature boundaries (CLAUDE.md Section 15.9): a feature reaches another feature
+// only through its public entry (@/features/<name>, or @/features/core/<x> and
+// @/features/website/<x> for the two-level groups). One block per feature.
+const FEATURES_DIR = "src/features";
+const NESTED_FEATURE_GROUPS = new Set(["core", "website"]);
+const featureNames = readdirSync(FEATURES_DIR, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .flatMap((entry) =>
+    NESTED_FEATURE_GROUPS.has(entry.name)
+      ? readdirSync(`${FEATURES_DIR}/${entry.name}`, { withFileTypes: true })
+          .filter((child) => child.isDirectory())
+          .map((child) => `${entry.name}/${child.name}`)
+      : [entry.name]
+  );
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const GROUPS_PATTERN = [...NESTED_FEATURE_GROUPS].join("|");
+const featureBoundaryBlocks = featureNames.map((name) => {
+  // Bans a deep path (@/features/<other>/<file>, or @/features/core/<x>/<file>)
+  // into any feature but this one; the bare entry and the `client` second
+  // entry (client components, Section 15.9) stay allowed.
+  const otherFeatureDeepImport = `^@/features/(?!${escapeRegex(name)}(/|$))(?:(?:${GROUPS_PATTERN})/[^/]+|(?!(?:${GROUPS_PATTERN})/)[^/]+)/(?!client$).+`;
+  return {
+    files: [`${FEATURES_DIR}/${name}/**/*.{ts,tsx}`],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            ...BASE_IMPORT_PATTERNS,
+            COMMON_BARREL_PATTERN,
+            {
+              regex: otherFeatureDeepImport,
+              message:
+                "Import another feature through its public entry @/features/<name> - CLAUDE.md Section 15.9.",
+            },
+          ],
+        },
+      ],
+    },
+  };
+});
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -190,12 +266,15 @@ const eslintConfig = [
             // External packages (ascending order) including types - @ packages come first
             ["^@[a-zA-Z]", "^[a-zA-Z]"],
             // Internal (react-components in ascending order)
-            ["^@/components", "^@/ui"],
+            ["^@/components"],
             // Internal (config, constants, hooks, lib/, server-actions, utils/, validation)
             [
               "^@/config",
               "^@/constants",
+              "^@/providers",
+              "^@/services",
               "^@/hooks",
+              "^@/layout",
               "^@/lib",
               "^@/server",
               "^@/utils",
@@ -297,19 +376,10 @@ const eslintConfig = [
 
       // General JavaScript/TypeScript rules
       "no-console": ["warn", { allow: ["warn", "error"] }],
-      // Hugeicons is the icon set (CLAUDE.md Section 5): render through the
-      // Icon wrapper or hugeicon() from @/shared/components/common/hugeicon.
+      // Icons (CLAUDE.md Section 5) and import paths (Section 15.8).
       "no-restricted-imports": [
         "error",
-        {
-          patterns: [
-            {
-              group: ["@heroicons/*", "@phosphor-icons/*", "lucide-react"],
-              message:
-                "Use Hugeicons (@hugeicons/core-free-icons) via the Icon wrapper or hugeicon() - CLAUDE.md Section 5.",
-            },
-          ],
-        },
+        { patterns: [...BASE_IMPORT_PATTERNS, COMMON_BARREL_PATTERN] },
       ],
       "no-debugger": "error",
       "no-alert": "warn",
@@ -368,12 +438,8 @@ const eslintConfig = [
       "src/features/campaigns/components/campaign-form/template-selector.tsx", // email previews
       "src/features/campaigns/components/campaign-form/in-app-message-step.tsx", // user accent colors
       "src/features/campaigns/pages/form.tsx", // Telegram/Discord chat mockups
-      "src/features/common/branding/published-footer.tsx", // tone="dark" variant
       "src/features/audience/components/icon-cluster.tsx", // initials on computed colors
       "src/features/onboarding-flow/components/guided/illustrations/**",
-      "src/shared/components/ui/dialog.tsx", // shadcn overlays
-      "src/shared/components/ui/sheet.tsx",
-      "src/shared/components/ui/alert-dialog.tsx",
     ],
     rules: {
       "no-restricted-syntax": [
@@ -390,7 +456,9 @@ const eslintConfig = [
               "text-white / bg-black and friends don't follow the theme. Use primary-foreground, on-status, card, foreground, ... - CLAUDE.md directive 7.",
           },
           {
-            selector: `${node}=/(bg|text|border|ring|fill|stroke|from|to|via|outline|shadow)-\\[(#|rgb|hsl|oklch)/]`,
+            // A color literal anywhere inside an arbitrary value: bg-[#fff],
+            // shadow-[0_8px_24px_rgba(...)], bg-[linear-gradient(...#fff...)].
+            selector: `${node}=/-\\[[^\\]]*(#[0-9a-fA-F]{3,8}(?![\\w-])|(rgba?|hsla?|oklch|oklab)\\()/]`,
             message:
               "Arbitrary color value. Add a token in globals.css instead - CLAUDE.md directive 7.",
           },
@@ -399,7 +467,19 @@ const eslintConfig = [
     },
   },
 
+  // Feature boundaries: one block per feature (generated above).
+  ...featureBoundaryBlocks,
+
   // Prettier config (should be last to override conflicting rules)
+  {
+    files: ["src/shared/components/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: BASE_IMPORT_PATTERNS },
+      ],
+    },
+  },
   prettierConfig,
 ];
 

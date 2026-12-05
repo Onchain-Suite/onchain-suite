@@ -3,8 +3,8 @@ import { memo } from "react";
 import type {
   ContactFieldType,
   ContactFieldValue,
-} from "../../contracts/contact-fields";
-import { displayFieldValue } from "../../utils/contact-fields";
+} from "@/features/audience/contracts/contact-fields";
+import { displayFieldValue } from "@/features/audience/utils/contact-fields";
 
 /**
  * A read-only field value: numbers locale-formatted in tabular figures,

@@ -2,11 +2,12 @@
 
 import { memo, useState } from "react";
 
-import type { DraftFields } from "../../utils/templates";
-import { Segmented } from "@/shared/components/page/segmented";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
-import { Textarea } from "@/shared/components/ui/textarea";
+import { Segmented } from "@/components/page/segmented";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+
+import type { DraftFields } from "@/features/transactional/utils/templates";
 
 type Body = "html" | "text";
 

@@ -2,7 +2,20 @@
 
 import { useEffect, useState } from "react";
 
-import type { EmailEnvironment, EmailStatus } from "../../contracts/emails";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+import type {
+  EmailEnvironment,
+  EmailStatus,
+} from "@/features/transactional/contracts/emails";
 import {
   EMAIL_ENVIRONMENTS,
   EMAIL_STATUSES,
@@ -10,16 +23,7 @@ import {
   emailStatusBadge,
   EMPTY_FILTERS,
   hasFilters,
-} from "../../utils/email-log";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/components/ui/select";
+} from "@/features/transactional/utils/email-log";
 
 /** Radix Select cannot hold an empty value, so "any" is its own item. */
 const ANY = "any";

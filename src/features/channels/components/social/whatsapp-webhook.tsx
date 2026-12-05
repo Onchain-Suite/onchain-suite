@@ -5,8 +5,9 @@ import { useQuery } from "@tanstack/react-query";
 import { CopyButton } from "@/components/common/copy-button";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import { connectionsService } from "@/features/integrations/connections.service";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
+import { connectionsService } from "@/features/integrations";
 
 /**
  * The callback URL and verify token to paste into Meta, so replies and

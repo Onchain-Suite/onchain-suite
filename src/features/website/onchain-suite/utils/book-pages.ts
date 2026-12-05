@@ -12,7 +12,7 @@ import type {
   Block,
   Chapter,
   ChapterSection,
-} from "@/onchain-suite-website/types/retention-playbook";
+} from "@/features/website/onchain-suite/types/retention-playbook";
 
 export type BookPart =
   | { kind: "cover" }

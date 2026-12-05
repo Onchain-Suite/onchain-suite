@@ -3,6 +3,9 @@
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { useCallback, useMemo, useState } from "react";
 
+import { Icon } from "@/components/common";
+
+import "../flow-automation/step-panel/step-panel.css";
 import "./condition-editor.css";
 import { ConditionIssueList } from "./condition-issue-list";
 import { ConditionLeafRow, type LeafRowOptions } from "./condition-leaf-row";
@@ -27,7 +30,6 @@ import {
   assignIssuesToRows,
   type ConditionIssue,
 } from "@/features/automation/utils/conditions/condition-issues";
-import { Icon } from "@/shared/components/common/hugeicon";
 
 export interface ConditionEditorProps {
   /** The condition in its wire shape; null when there is none yet. */

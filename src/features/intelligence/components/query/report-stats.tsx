@@ -1,11 +1,12 @@
-import type { IntelligenceQueryReportStat } from "../../intelligence.service";
 import {
   formatByKind,
   formatCount,
   formatNumber,
   formatUsd,
   numberKindForColumn,
-} from "@/shared/utils/number-format";
+} from "@/utils/number-format";
+
+import type { IntelligenceQueryReportStat } from "@/features/intelligence/intelligence.service";
 
 const prettifyLabel = (value: string) =>
   value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());

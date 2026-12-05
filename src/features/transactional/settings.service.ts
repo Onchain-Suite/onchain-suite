@@ -13,7 +13,7 @@ import type {
   UpdateEmailSettingsInput,
 } from "./contracts/settings";
 import { clampRetention } from "./utils/settings";
-import { developerRequest } from "@/features/integrations/developer.service";
+import { developerRequest } from "@/features/integrations";
 
 export type {
   EmailSettings,

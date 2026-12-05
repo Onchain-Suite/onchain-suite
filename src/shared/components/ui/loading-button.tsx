@@ -4,9 +4,8 @@ import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import type React from "react";
 
-import { Button, type ButtonProps } from "@/ui/button";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common/hugeicon";
+import { Button, type ButtonProps } from "@/components/ui/button";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 

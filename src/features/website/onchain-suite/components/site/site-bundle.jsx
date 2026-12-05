@@ -31,13 +31,13 @@ import {
 } from "react";
 
 import { track } from "@vercel/analytics";
-import { openConsentPreferences } from "@/shared/components/cookie-consent/consent";
+import { openConsentPreferences } from "@/components/cookie-consent/consent";
 import { COMPARE_BY_SLUG } from "./compare-meta";
-import { useHydrated } from "../../hooks/use-hydrated";
+import { useHydrated } from "@/features/website/onchain-suite/hooks/use-hydrated";
 import NextLink from "next/link";
 import { usePathname as __useNextPathname } from "next/navigation";
 import { BookOpen01Icon, Calculator01Icon, ArrowDown01Icon, NewspaperIcon as NewspaperGlyph, JusticeScale01Icon } from "@hugeicons/core-free-icons";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 
 const BookOpenIcon = hugeicon(BookOpen01Icon, "BookOpenIcon");
 const CalculatorIcon = hugeicon(Calculator01Icon, "CalculatorIcon");

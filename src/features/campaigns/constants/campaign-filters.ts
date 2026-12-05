@@ -1,4 +1,4 @@
-import type { FacetedFilterOption } from "../../campaigns/types";
+import type { FacetedFilterOption } from "@/features/campaigns/types";
 
 export const CAMPAIGN_STATUS_FILTERS: FacetedFilterOption[] = [
   { label: "Draft", value: "draft" },

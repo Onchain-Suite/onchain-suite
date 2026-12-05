@@ -7,7 +7,22 @@ import {
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import type { OtpPurpose } from "../../contracts/otp";
+import { Icon } from "@/components/common";
+import { Segmented } from "@/components/page/segmented";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+import { CodeBlock } from "../shell/code-block";
+import { OtpPreviewCard } from "./otp-preview-card";
+import { EventsPane } from "@/features/integrations/client";
+import type { OtpPurpose } from "@/features/transactional/contracts/otp";
 import {
   GMAIL_RULES,
   isValidOtpCode,
@@ -18,22 +33,11 @@ import {
   otpSnippet,
   SNIPPET_TABS,
   type SnippetKind,
-} from "../../utils/otp";
-import { API_KEYS_HREF, TRANSACTIONAL_ROUTES } from "../../utils/routes";
-import { CodeBlock } from "../shell/code-block";
-import { OtpPreviewCard } from "./otp-preview-card";
-import { EventsPane } from "@/features/integrations/components/events/events-pane";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { Segmented } from "@/shared/components/page/segmented";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
+} from "@/features/transactional/utils/otp";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/components/ui/select";
+  API_KEYS_HREF,
+  TRANSACTIONAL_ROUTES,
+} from "@/features/transactional/utils/routes";
 
 const CARD = "rounded-xl border border-line-subtle bg-card p-4 sm:p-5";
 const LINK = "text-link hover:text-link-hover";

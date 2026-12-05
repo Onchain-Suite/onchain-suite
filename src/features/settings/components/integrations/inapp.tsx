@@ -10,6 +10,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { authClient } from "@/lib/auth-client";
 import {
@@ -33,9 +35,7 @@ import {
   type InAppEnvironment,
   normalizeInAppOrigins,
   normalizeInAppStatus,
-} from "../../utils/inapp-status";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+} from "@/features/settings/utils/inapp-status";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");

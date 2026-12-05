@@ -6,9 +6,9 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 
-import { cn } from "@/lib/utils";
+import { hugeicon } from "@/components/common";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { cn } from "@/lib/utils";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardIcon = hugeicon(ClipboardGlyph, "ClipboardIcon");

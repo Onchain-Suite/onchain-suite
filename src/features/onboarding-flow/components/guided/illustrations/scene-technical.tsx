@@ -8,8 +8,9 @@ import {
   SmartPhone01Icon,
 } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
+
 import { FloatingChip, IllustrationShell } from "./illustration-frame";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const AtSymbolIcon = hugeicon(AtIcon, "AtSymbolIcon");

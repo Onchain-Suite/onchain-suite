@@ -32,7 +32,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { ComponentType, SVGProps } from "react";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");

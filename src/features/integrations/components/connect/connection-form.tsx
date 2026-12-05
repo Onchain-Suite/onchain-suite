@@ -4,16 +4,19 @@ import { ArrowUpRight03Icon } from "@hugeicons/core-free-icons";
 import type { FormEvent } from "react";
 import { useId, useState } from "react";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { connectionsService } from "../../connections.service";
-import type { ConnectionSummary } from "../../contracts/connections";
-import { useConnectionMutations } from "../../hooks/use-connections";
-import type { ConnectorDef } from "../../types/connectors";
-import { missingFields, toCredentials } from "../../utils/connections";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { connectionsService } from "@/features/integrations/connections.service";
+import type { ConnectionSummary } from "@/features/integrations/contracts/connections";
+import { useConnectionMutations } from "@/features/integrations/hooks/use-connections";
+import type { ConnectorDef } from "@/features/integrations/types/connectors";
+import {
+  missingFields,
+  toCredentials,
+} from "@/features/integrations/utils/connections";
 
 const ArrowTopRightOnSquareIcon = hugeicon(
   ArrowUpRight03Icon,

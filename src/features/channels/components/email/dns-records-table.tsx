@@ -2,19 +2,23 @@
 
 import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 
+import { Icon } from "@/components/common";
+
 import { cn } from "@/lib/utils";
 
+import { CopyCell } from "./copy-cell";
+import { ConflictBox } from "./dns-record-parts";
 import {
   groupDnsRecords,
   needsFix,
   recordName,
   recordValue,
   relativeHost,
-} from "../../utils/dns-view";
-import { type DnsRecordRow, dnsRecordStage } from "../../utils/domain-dns";
-import { CopyCell } from "./copy-cell";
-import { ConflictBox } from "./dns-record-parts";
-import { Icon } from "@/shared/components/common/hugeicon";
+} from "@/features/channels/utils/dns-view";
+import {
+  type DnsRecordRow,
+  dnsRecordStage,
+} from "@/features/channels/utils/domain-dns";
 
 const COLUMNS = "@2xl:grid-cols-[56px_minmax(0,1fr)_minmax(0,1.3fr)_112px]";
 const ROW = cn(

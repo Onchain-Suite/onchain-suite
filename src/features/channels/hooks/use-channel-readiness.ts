@@ -3,17 +3,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import type { ChannelReadiness, SocialChannelId } from "../types/channel";
 import {
   deriveChannelReadiness,
   type ReadinessInputs,
 } from "../utils/readiness";
 import { useSenderDomains } from "./use-sender-domains";
-import { useConnections } from "@/features/integrations/hooks/use-connections";
-import { connectionState } from "@/features/integrations/utils/connections";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
-import { inAppService } from "@/features/settings/inapp.service";
-import { pushCredentialsService } from "@/features/settings/push-credentials.service";
+import { connectionState, useConnections } from "@/features/integrations";
+import { inAppService, pushCredentialsService } from "@/features/settings";
 
 /**
  * Derives the readiness of every sending channel from the real email / in-app /

@@ -3,12 +3,13 @@
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { useMemo, useRef } from "react";
 
+import { hugeicon } from "@/components/common";
+
 import {
   scrollToHeading,
   useActiveHeading,
-} from "../../hooks/use-active-heading";
-import type { OutlineItem } from "../../utils/outline";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+} from "@/features/website/onchain-suite/blog/hooks/use-active-heading";
+import type { OutlineItem } from "@/features/website/onchain-suite/blog/utils/outline";
 
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
 

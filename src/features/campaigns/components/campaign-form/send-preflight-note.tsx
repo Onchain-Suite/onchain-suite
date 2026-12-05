@@ -3,9 +3,10 @@
 import { UserRemove01Icon } from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 
-import { campaignsService } from "../../campaigns.service";
-import { preflightLines } from "../../utils/send-preflight";
-import { Icon } from "@/shared/components/common/hugeicon";
+import { Icon } from "@/components/common";
+
+import { campaignsService } from "@/features/campaigns/campaigns.service";
+import { preflightLines } from "@/features/campaigns/utils/send-preflight";
 
 /**
  * The review step's "who actually gets this" line, from

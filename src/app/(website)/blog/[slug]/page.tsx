@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { toIsoDate } from "@/onchain-suite-website/blog/blog.format";
+import { toIsoDate } from "@/features/website/onchain-suite/blog/blog.format";
 import {
   buildBlogPostingJsonLd,
   getPostUrl,
-} from "@/onchain-suite-website/blog/blog.seo";
+} from "@/features/website/onchain-suite/blog/blog.seo";
 import {
   getPostBySlug,
   listPublishedPostRefs,
   listRelatedPosts,
-} from "@/onchain-suite-website/blog/blog.service";
-import { BlogPostView } from "@/onchain-suite-website/blog/components/blog-post-view";
-import { SITE_CONFIG } from "@/onchain-suite-website/config/site";
+} from "@/features/website/onchain-suite/blog/blog.service";
+import { BlogPostView } from "@/features/website/onchain-suite/blog/components/blog-post-view";
+import { SITE_CONFIG } from "@/features/website/onchain-suite/config/site";
 
 type Props = {
   params: Promise<{ slug: string }>;

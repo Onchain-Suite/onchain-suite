@@ -2,7 +2,7 @@
 
 import type { AriaAttributes, MouseEvent, ReactNode } from "react";
 
-import { scrollToAnchor } from "@/onchain-suite-website/utils/playbook-scroll";
+import { scrollToAnchor } from "@/features/website/onchain-suite/utils/playbook-scroll";
 
 /**
  * An in-page link that scrolls with the page's jump behaviour (reduced motion,

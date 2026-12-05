@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
+import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
+
 import AuditLog from "../components/audit/audit-log";
 import BillingSettings from "../components/billing/billing";
 import PrivacyIdentitySettings from "../components/privacy/privacy";
@@ -16,10 +18,11 @@ import { useSendingApproval } from "../hooks/use-sending-approval";
 import { tabs } from "../utils";
 import { approvalApplies } from "../utils/sending-approval";
 import CompanySettingsView from "./company-settings-view";
-import { ExportRequestsPanel } from "@/features/audience/components/exports/export-requests-panel";
-import { ContactFieldsManager } from "@/features/audience/components/fields/contact-fields-manager";
-import { useContactFields } from "@/features/audience/hooks/use-contact-fields";
-import { useMyOrgRole } from "@/shared/hooks/client/use-my-org-role";
+import { useContactFields } from "@/features/audience";
+import {
+  ContactFieldsManager,
+  ExportRequestsPanel,
+} from "@/features/audience/client";
 
 export default function SettingsPage() {
   const router = useRouter();

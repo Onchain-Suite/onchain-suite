@@ -7,11 +7,14 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useMemo, useState } from "react";
 
-import { Button } from "@/ui/button";
-import { Input } from "@/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");

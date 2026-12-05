@@ -7,7 +7,7 @@ import { useEffect } from "react";
 import {
   CONSENT_DEFAULTS_SCRIPT,
   useConsent,
-} from "@/shared/components/cookie-consent";
+} from "@/components/cookie-consent";
 
 /**
  * Consent Mode v2 defaults, inline in <head> so they run before gtag.js.

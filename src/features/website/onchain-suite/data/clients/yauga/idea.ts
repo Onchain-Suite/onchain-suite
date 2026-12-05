@@ -2,7 +2,7 @@
    case study, then the strategy across Yauga's product lines and the four
    layers it runs on. */
 
-import type { ChapterSection } from "@/onchain-suite-website/types/retention-playbook";
+import type { ChapterSection } from "@/features/website/onchain-suite/types/retention-playbook";
 
 export const OVERVIEW: ChapterSection = {
   id: "overview",

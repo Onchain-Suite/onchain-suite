@@ -1,12 +1,12 @@
 import {
   CATEGORIES,
   OVERVIEW,
-} from "@/onchain-suite-website/data/retention-playbook";
-import type { Chapter } from "@/onchain-suite-website/types/retention-playbook";
+} from "@/features/website/onchain-suite/data/retention-playbook";
+import type { Chapter } from "@/features/website/onchain-suite/types/retention-playbook";
 import {
   PLAYBOOK_BASE,
   playbookPath,
-} from "@/onchain-suite-website/utils/retention-playbook-params";
+} from "@/features/website/onchain-suite/utils/retention-playbook-params";
 
 /** DOM id of a section inside a chapter: "defi-retention-triggers". */
 export const sectionAnchor = (chapterId: string, sectionId: string) =>

@@ -10,10 +10,10 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useEffect, useState } from "react";
 
-import { AnimatedTabs } from "@/ui/animated-tabs";
+import { hugeicon } from "@/components/common";
+import { AnimatedTabs } from "@/components/ui/animated-tabs";
 
 import { ProductTabContent } from "./product-tab-content";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowTrendingUpIcon = hugeicon(ChartIncreaseIcon, "ArrowTrendingUpIcon");
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");

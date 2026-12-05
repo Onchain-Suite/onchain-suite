@@ -6,6 +6,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 
+import { hugeicon } from "@/components/common";
 import { CopyButton } from "@/components/common/copy-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,16 +17,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import { connectorFor } from "../../data/connectors";
-import { FRESHNESS } from "../../data/sources";
-import { requestSource } from "../../hooks/use-requested-sources";
-import type { DataSource } from "../../types/sources";
-import { setupDocUrl } from "../../utils/sources";
 import { ConnectorPanel } from "../connect/connector-panel";
 import { EventsApiPanel } from "./events-api-panel";
 import { SourceActions } from "./source-actions";
 import { FreshChip } from "./source-visuals";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { connectorFor } from "@/features/integrations/data/connectors";
+import { FRESHNESS } from "@/features/integrations/data/sources";
+import { requestSource } from "@/features/integrations/hooks/use-requested-sources";
+import type { DataSource } from "@/features/integrations/types/sources";
+import { setupDocUrl } from "@/features/integrations/utils/sources";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");

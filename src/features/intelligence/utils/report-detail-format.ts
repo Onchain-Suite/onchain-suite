@@ -4,7 +4,7 @@ import {
   formatRatioAsPercent,
   formatUsd,
   MISSING,
-} from "@/shared/utils/number-format";
+} from "@/utils/number-format";
 
 /**
  * Display helpers for the saved-report header tiles. A field the record does

@@ -7,14 +7,14 @@ import { toast } from "sonner";
 
 import { extractEmailContent } from "@/lib/utils";
 
-import { campaignsService } from "../../campaigns.service";
-import type { CampaignFormData } from "../../validations";
 import { EmailMessageForm } from "./email-message-form";
 import { TemplateSelector } from "./template-selector";
+import { campaignsService } from "@/features/campaigns/campaigns.service";
+import type { CampaignFormData } from "@/features/campaigns/validations";
 import {
   extractTemplatePushContent,
   templatesService,
-} from "@/features/templates/templates.service";
+} from "@/features/templates";
 
 export interface TemplateStepProps {
   form: UseFormReturn<CampaignFormData>;

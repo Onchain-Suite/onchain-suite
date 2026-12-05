@@ -3,17 +3,18 @@
 import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 
+import { Icon } from "@/components/common";
+
 import { getSelectedOrganizationId } from "@/lib/utils";
 
-import { useToday } from "../../hooks/use-today";
+import { LatelyPanel, ReportLine, RunningPanel } from "./home-side";
+import { TodoRow } from "./todo-row";
+import { useToday } from "@/features/dashboard/hooks/use-today";
 import {
   dismissForToday,
   readDismissed,
   todaySummary,
-} from "../../utils/today";
-import { LatelyPanel, ReportLine, RunningPanel } from "./home-side";
-import { TodoRow } from "./todo-row";
-import { Icon } from "@/shared/components/common/hugeicon";
+} from "@/features/dashboard/utils/today";
 
 /*
  * Home for a workspace in use (2.7, 7 Nov 2026): what needs you today, most

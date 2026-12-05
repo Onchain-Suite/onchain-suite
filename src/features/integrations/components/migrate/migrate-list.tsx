@@ -13,32 +13,35 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { Icon, type IconSvgElement } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
-import { connectorFor } from "../../data/connectors";
-import {
-  MIGRATION_CATEGORIES,
-  MIGRATION_CONSENT,
-  MIGRATIONS,
-} from "../../data/migrations";
-import { useConnections } from "../../hooks/use-connections";
-import {
-  requestSource,
-  useRequestedSources,
-} from "../../hooks/use-requested-sources";
-import type { Migration, MigrationCategory } from "../../types/sources";
-import { findConnection } from "../../utils/connections";
-import {
-  migrationCoverage,
-  migrationsOfCategory,
-  searchMigrations,
-} from "../../utils/sources";
 import { DirectoryFrame, DirectoryGroup } from "../directory/directory-frame";
 import { DirectoryRail, type RailItem } from "../directory/directory-rail";
 import { DirectorySearch } from "../directory/directory-search";
 import { MigrateDialog } from "./migrate-dialog";
 import { MigrationCard } from "./migration-card";
-import { Icon, type IconSvgElement } from "@/shared/components/common/hugeicon";
+import { connectorFor } from "@/features/integrations/data/connectors";
+import {
+  MIGRATION_CATEGORIES,
+  MIGRATION_CONSENT,
+  MIGRATIONS,
+} from "@/features/integrations/data/migrations";
+import { useConnections } from "@/features/integrations/hooks/use-connections";
+import {
+  requestSource,
+  useRequestedSources,
+} from "@/features/integrations/hooks/use-requested-sources";
+import type {
+  Migration,
+  MigrationCategory,
+} from "@/features/integrations/types/sources";
+import { findConnection } from "@/features/integrations/utils/connections";
+import {
+  migrationCoverage,
+  migrationsOfCategory,
+  searchMigrations,
+} from "@/features/integrations/utils/sources";
 
 const CATEGORY_ICON: Record<MigrationCategory, IconSvgElement> = {
   email: Mail01Icon,

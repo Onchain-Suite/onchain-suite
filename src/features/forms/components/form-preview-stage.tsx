@@ -6,6 +6,8 @@ import {
   SmartPhone01Icon,
 } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
+
 import { cn } from "@/lib/utils";
 
 import { type FormStyleId, type FormSurface, getStyle } from "../forms.catalog";
@@ -15,7 +17,6 @@ import type {
   FormDisplaySettings,
 } from "../forms.service";
 import { FormRenderer, type FormRendererEditing } from "./form-renderer";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ComputerDesktopIcon = hugeicon(ComputerIcon, "ComputerDesktopIcon");
 const DevicePhoneMobileIcon = hugeicon(

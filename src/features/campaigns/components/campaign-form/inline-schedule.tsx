@@ -3,8 +3,8 @@
 import { useMemo } from "react";
 import type { UseFormReturn } from "react-hook-form";
 
-import { Calendar } from "@/ui/calendar";
-import { Input } from "@/ui/input";
+import { Calendar } from "@/components/ui/calendar";
+import { Input } from "@/components/ui/input";
 
 import {
   getZonedDateTimeParts,
@@ -12,7 +12,7 @@ import {
   zonedWallTimeToUtcDate,
 } from "@/lib/timezone";
 
-import type { CampaignFormData } from "../../validations";
+import type { CampaignFormData } from "@/features/campaigns/validations";
 
 /**
  * Inline date/time picker for the "Schedule" delivery option - a calendar +

@@ -1,10 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { ContactFieldDefinition } from "../../contracts/contact-fields";
-import type { ContactRow } from "../../utils/contact-row";
-import { CONTACTS_GRID_STORAGE_KEY } from "../../utils/contacts-grid-layout";
 import { ContactsTable } from "./contacts-table";
+import type { ContactFieldDefinition } from "@/features/audience/contracts/contact-fields";
+import type { ContactRow } from "@/features/audience/utils/contact-row";
+import { CONTACTS_GRID_STORAGE_KEY } from "@/features/audience/utils/contacts-grid-layout";
 
 const row = (over: Partial<ContactRow>): ContactRow =>
   ({

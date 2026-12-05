@@ -3,11 +3,12 @@
 import { BeakerIcon as BeakerGlyph } from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 
+import { hugeicon } from "@/components/common";
+
 import { cn } from "@/lib/utils";
 
-import { campaignsService } from "../../campaigns.service";
-import { fmtPts, liftTone } from "../../utils/holdout";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { campaignsService } from "@/features/campaigns/campaigns.service";
+import { fmtPts, liftTone } from "@/features/campaigns/utils/holdout";
 
 const BeakerIcon = hugeicon(BeakerGlyph, "BeakerIcon");
 

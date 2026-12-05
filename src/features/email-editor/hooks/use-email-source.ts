@@ -5,8 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { extractEmailContent } from "@/lib/utils";
 
 import { loadDesign, type LoadedDesign } from "../utils/load-design";
-import { campaignsService } from "@/features/campaigns/campaigns.service";
-import { templatesService } from "@/features/templates/templates.service";
+import { campaignsService } from "@/features/campaigns";
+import { templatesService } from "@/features/templates";
 
 export interface EmailSource {
   design: LoadedDesign;

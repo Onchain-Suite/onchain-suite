@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -29,12 +30,11 @@ import {
 
 import { cn } from "@/lib/utils";
 
-import type { List as CampaignList, Segment } from "../../../campaigns/types";
 import {
   ALL_CONTACTS_SELECTION_ID,
   isAllContactsSelected,
-} from "../../lib/audience";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+} from "@/features/campaigns/lib/audience";
+import type { List as CampaignList, Segment } from "@/features/campaigns/types";
 
 const ArrowsUpDownIcon = hugeicon(UnfoldMoreIcon, "ArrowsUpDownIcon");
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");

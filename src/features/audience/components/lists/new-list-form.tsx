@@ -7,19 +7,19 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-import type { SegmentRules } from "../../contracts/segment-rules";
-import { useSegmentRulesSupported } from "../../hooks/use-segment-preview";
+import { SegmentRulesEditor } from "./segment-rules-editor";
+import type { SegmentRules } from "@/features/audience/contracts/segment-rules";
+import { useSegmentRulesSupported } from "@/features/audience/hooks/use-segment-preview";
 import {
   SegmentRulesError,
   segmentRulesService,
-} from "../../segment-rules.service";
+} from "@/features/audience/segment-rules.service";
 import {
   isRulesComplete,
   ruleIssuesOf,
   segmentRulesErrorMessage,
-} from "../../utils/segment-rules";
-import { SegmentRulesEditor } from "./segment-rules-editor";
-import type { ConditionIssue } from "@/features/automation/utils/conditions/condition-issues";
+} from "@/features/audience/utils/segment-rules";
+import type { ConditionIssue } from "@/features/automation";
 
 type ListKind = "picked" | "rules";
 

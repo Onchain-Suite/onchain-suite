@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 
-import { Separator } from "@/ui/separator";
+import { Separator } from "@/components/ui/separator";
 
 interface FormDividerProps {
   text?: string;

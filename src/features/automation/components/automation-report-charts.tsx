@@ -18,7 +18,7 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@/ui/chart";
+} from "@/components/ui/chart";
 
 import { cn } from "@/lib/utils";
 

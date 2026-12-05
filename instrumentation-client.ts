@@ -3,7 +3,7 @@ import posthog from "posthog-js";
 import {
   getConsent,
   subscribeConsent,
-} from "@/shared/components/cookie-consent/consent";
+} from "@/components/cookie-consent/consent";
 
 const projectToken = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 const host = process.env.NEXT_PUBLIC_POSTHOG_HOST;

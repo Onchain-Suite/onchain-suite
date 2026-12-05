@@ -3,23 +3,23 @@
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { useMemo, useState } from "react";
 
+import { Icon } from "@/components/common";
 import { CopyButton } from "@/components/common/copy-button";
 
 import { cn } from "@/lib/utils";
 
+import { ToneBadge } from "./tone-badge";
 import {
   API_BASE_URL,
   API_ENDPOINTS,
   type ApiEndpoint,
   type ApiMethod,
-} from "../../data/api-reference";
+} from "@/features/integrations/data/api-reference";
 import {
   curlFor,
   groupEndpoints,
   searchEndpoints,
-} from "../../utils/developer";
-import { ToneBadge } from "./tone-badge";
-import { Icon } from "@/shared/components/common/hugeicon";
+} from "@/features/integrations/utils/developer";
 
 const LABEL =
   "text-[11.5px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase";

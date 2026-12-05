@@ -12,13 +12,27 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 
+import { hugeicon } from "@/components/common";
+import { UnengagedContactsToggle } from "@/components/common/unengaged-contacts";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { cn } from "@/lib/utils";
 
-import { type CampaignAudienceEstimate } from "../../campaigns.service";
-import { useChannelConnections } from "../../hooks/use-channel-connections";
+import { type ContactOption } from "./audience-selector";
+import { HoldoutNote } from "./holdout-note";
+import { SendAsSelector } from "./send-as-selector";
+import { type AudienceProfile, audienceService } from "@/features/audience";
+import {
+  deriveDisplayName,
+  extractWalletFields,
+  isSyntheticWalletEmail,
+  normalizeTags,
+  profileReach,
+} from "@/features/audience";
+import { type CampaignAudienceEstimate } from "@/features/campaigns/campaigns.service";
+import { useChannelConnections } from "@/features/campaigns/hooks/use-channel-connections";
 import {
   ALL_CONTACTS_SELECTION_ID,
   getEstimatedRecipientsFromSelection,
@@ -27,33 +41,19 @@ import {
   reachabilityGate,
   reachChannelCount,
   resolveTagsToProfileIds,
-} from "../../lib/audience";
+} from "@/features/campaigns/lib/audience";
 import {
   isRateLimitError,
   seedAudienceSyncCache,
   syncAudienceSettings,
-} from "../../lib/audience-sync";
-import type { List, Segment } from "../../types";
-import { buildTrackingPayload } from "../../utils/tracking-payload";
-import type { CampaignChannel, CampaignFormData } from "../../validations";
-import { type ContactOption } from "./audience-selector";
-import { HoldoutNote } from "./holdout-note";
-import { SendAsSelector } from "./send-as-selector";
-import {
-  type AudienceProfile,
-  audienceService,
-} from "@/features/audience/audience.service";
-import {
-  deriveDisplayName,
-  extractWalletFields,
-  isSyntheticWalletEmail,
-  normalizeTags,
-  profileReach,
-} from "@/features/audience/utils";
-import { smartSendingService } from "@/features/settings/smart-sending.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { UnengagedContactsToggle } from "@/shared/components/common/unengaged-contacts";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+} from "@/features/campaigns/lib/audience-sync";
+import type { List, Segment } from "@/features/campaigns/types";
+import { buildTrackingPayload } from "@/features/campaigns/utils/tracking-payload";
+import type {
+  CampaignChannel,
+  CampaignFormData,
+} from "@/features/campaigns/validations";
+import { smartSendingService } from "@/features/settings";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");

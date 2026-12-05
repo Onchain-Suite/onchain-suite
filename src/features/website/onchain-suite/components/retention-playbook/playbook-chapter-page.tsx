@@ -1,26 +1,26 @@
 import "./playbook-styles";
-import { Annotator } from "@/onchain-suite-website/components/retention-playbook/annotator";
-import { BackToBook } from "@/onchain-suite-website/components/retention-playbook/book/book-viewer";
-import { StrategyBook } from "@/onchain-suite-website/components/retention-playbook/book/strategy-book";
-import { ChapterShell } from "@/onchain-suite-website/components/retention-playbook/chapter-shell";
-import { InitialHashScroll } from "@/onchain-suite-website/components/retention-playbook/initial-hash-scroll";
-import { NextPageLink } from "@/onchain-suite-website/components/retention-playbook/next-page-link";
-import { PdfButton } from "@/onchain-suite-website/components/retention-playbook/pdf-button";
-import { handFont } from "@/onchain-suite-website/components/retention-playbook/playbook-fonts";
-import { PlaybookHeader } from "@/onchain-suite-website/components/retention-playbook/playbook-header";
-import { PlaybookMobileBar } from "@/onchain-suite-website/components/retention-playbook/playbook-mobile-bar";
-import { PlaybookRail } from "@/onchain-suite-website/components/retention-playbook/playbook-rail";
-import { ReadingProgress } from "@/onchain-suite-website/components/retention-playbook/reading-progress";
-import { NsShell } from "@/onchain-suite-website/components/site/ns-shell";
-import { clientStrategy } from "@/onchain-suite-website/data/clients";
-import type { Chapter } from "@/onchain-suite-website/types/retention-playbook";
-import { strategyContents } from "@/onchain-suite-website/utils/playbook-toc";
+import { Annotator } from "@/features/website/onchain-suite/components/retention-playbook/annotator";
+import { BackToBook } from "@/features/website/onchain-suite/components/retention-playbook/book/book-viewer";
+import { StrategyBook } from "@/features/website/onchain-suite/components/retention-playbook/book/strategy-book";
+import { ChapterShell } from "@/features/website/onchain-suite/components/retention-playbook/chapter-shell";
+import { InitialHashScroll } from "@/features/website/onchain-suite/components/retention-playbook/initial-hash-scroll";
+import { NextPageLink } from "@/features/website/onchain-suite/components/retention-playbook/next-page-link";
+import { PdfButton } from "@/features/website/onchain-suite/components/retention-playbook/pdf-button";
+import { handFont } from "@/features/website/onchain-suite/components/retention-playbook/playbook-fonts";
+import { PlaybookHeader } from "@/features/website/onchain-suite/components/retention-playbook/playbook-header";
+import { PlaybookMobileBar } from "@/features/website/onchain-suite/components/retention-playbook/playbook-mobile-bar";
+import { PlaybookRail } from "@/features/website/onchain-suite/components/retention-playbook/playbook-rail";
+import { ReadingProgress } from "@/features/website/onchain-suite/components/retention-playbook/reading-progress";
+import { NsShell } from "@/features/website/onchain-suite/components/site/ns-shell";
+import { clientStrategy } from "@/features/website/onchain-suite/data/clients";
+import type { Chapter } from "@/features/website/onchain-suite/types/retention-playbook";
+import { strategyContents } from "@/features/website/onchain-suite/utils/playbook-toc";
 import {
   categoryOfSlug,
   pdfPathForSlug,
   PLAYBOOK_BASE,
   strategyPathForSlug,
-} from "@/onchain-suite-website/utils/retention-playbook-params";
+} from "@/features/website/onchain-suite/utils/retention-playbook-params";
 
 /**
  * /retention-playbook/<slug>: one growth and retention strategy, a sector's or a client's,

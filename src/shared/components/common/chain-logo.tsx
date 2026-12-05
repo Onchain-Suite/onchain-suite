@@ -4,7 +4,7 @@ import {
   getChainLogoUrl,
   WALLET_LOGO_URLS,
   type WalletLogoKey,
-} from "@/shared/config/brand-logos";
+} from "@/config/brand-logos";
 
 /**
  * Official chain logo for an API chain identifier (`eth-mainnet`, `Base`,

@@ -73,7 +73,7 @@ import type { Cell, Header, Row } from "@tanstack/react-table"
 
 import { Button } from "@/components/ui/button"
 import { DragDropVerticalIcon } from "@hugeicons/core-free-icons"
-import { Icon } from "@/shared/components/common/hugeicon"
+import { Icon } from "@/components/common/hugeicon"
 
 function DataGridTableDndHeader<TData extends object>({
   header,

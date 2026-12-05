@@ -5,10 +5,8 @@ import {
   Tag01Icon,
 } from "@hugeicons/core-free-icons";
 
+import { EmptyState, Icon } from "@/components/common";
 import { Button } from "@/components/ui/button";
-
-import { EmptyState } from "@/shared/components/common/empty-state";
-import { Icon } from "@/shared/components/common/hugeicon";
 
 /* The Audience tabs' empty states, in the 2.7 reference's words. Each says
  * what the tab holds, so an empty one still teaches what it is for. */

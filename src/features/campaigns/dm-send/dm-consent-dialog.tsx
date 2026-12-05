@@ -4,6 +4,7 @@ import { Alert02Icon } from "@hugeicons/core-free-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -16,7 +17,6 @@ import {
 } from "@/components/ui/dialog";
 
 import { type DmChannel, dmSendService } from "./dm-send.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

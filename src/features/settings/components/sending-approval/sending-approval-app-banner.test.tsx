@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { toSendingApproval } from "../../sending-approval.service";
 import { SendingApprovalAppBanner } from "./sending-approval-app-banner";
+import { toSendingApproval } from "@/features/settings/sending-approval.service";
 
 vi.mock("next/link", () => ({
   default: ({
@@ -15,7 +15,7 @@ vi.mock("next/link", () => ({
   }) => <a href={href}>{children}</a>,
 }));
 const get = vi.fn();
-vi.mock("../../sending-approval.service", async (orig) => ({
+vi.mock("@/features/settings/sending-approval.service", async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
   sendingApprovalService: { get: () => get(), update: vi.fn() },
 }));

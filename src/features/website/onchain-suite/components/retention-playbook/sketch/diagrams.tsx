@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type {
   Diagram,
   StageTone,
-} from "@/onchain-suite-website/types/retention-playbook";
+} from "@/features/website/onchain-suite/types/retention-playbook";
 import {
   type Rand,
   roughArrow,
@@ -11,7 +11,7 @@ import {
   roughRect,
   seededRandom,
   wrapLines,
-} from "@/onchain-suite-website/utils/sketch";
+} from "@/features/website/onchain-suite/utils/sketch";
 
 /* Hand-drawn diagrams, server rendered. Each diagram draws twice: a wide
    layout for desktop and a narrow one for phones (CSS shows one), so labels

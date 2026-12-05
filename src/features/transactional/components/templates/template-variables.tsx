@@ -3,17 +3,18 @@
 import { Add01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
 import { memo, useMemo } from "react";
 
-import type { TemplateVariable } from "../../contracts/templates";
+import { Icon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+
+import type { TemplateVariable } from "@/features/transactional/contracts/templates";
 import {
   type DraftFields,
   syncVariables,
   undeclaredVariables,
   usedVariables,
-} from "../../utils/templates";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Switch } from "@/shared/components/ui/switch";
+} from "@/features/transactional/utils/templates";
 
 /**
  * The variables a send passes. Required ones refuse a send without them

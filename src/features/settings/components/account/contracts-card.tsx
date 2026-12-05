@@ -10,33 +10,35 @@ import {
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { usePagination } from "../../hooks/use-pagination";
-import { ListPager } from "../list-pager";
-import { SettingsCard } from "../settings-card";
-import { ContractFeeRate, FeeRateInput } from "./contract-fee-rate";
-import { projectSettingsKey, supportedChainsKey } from "./project-card";
-import { useAccountOrg } from "./use-account-org";
-import { automationService } from "@/features/automation/automation.service";
-import {
-  ContractInterfaceDialog,
-  InterfaceSubmittedBadge,
-} from "@/features/automation/components/contract-interface-dialog";
-import {
-  type ProjectSettingsAddressRow,
-  type ProjectSettingsFormData,
-  projectSettingsService,
-} from "@/features/settings/project-settings.service";
-import { percentToBps } from "@/features/settings/utils/project-value";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
+import { hugeicon } from "@/components/common";
+import { ListPager } from "@/components/common/list-pager";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/shared/components/ui/select";
+} from "@/components/ui/select";
+
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+import { usePagination } from "@/hooks/client/use-pagination";
+
+import { SettingsCard } from "../settings-card";
+import { ContractFeeRate, FeeRateInput } from "./contract-fee-rate";
+import { projectSettingsKey, supportedChainsKey } from "./project-card";
+import { automationService } from "@/features/automation";
+import {
+  ContractInterfaceDialog,
+  InterfaceSubmittedBadge,
+} from "@/features/automation/client";
+import {
+  type ProjectSettingsAddressRow,
+  type ProjectSettingsFormData,
+  projectSettingsService,
+} from "@/features/settings/project-settings.service";
+import { percentToBps } from "@/features/settings/utils/project-value";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 

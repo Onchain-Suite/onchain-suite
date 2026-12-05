@@ -3,15 +3,15 @@
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useMemo } from "react";
 
+import { Icon } from "@/components/common";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { type ManualContractDraft } from "../../constants/guided";
-import { DEFAULT_CHAIN } from "../../data/chains";
-import { useSupportedChains } from "../../hooks/use-supported-chains";
-import { EVM_ADDRESS_RE } from "../../utils/contract-lookup";
 import { ObSelect } from "./ob-select";
-import { Icon } from "@/shared/components/common/hugeicon";
+import { type ManualContractDraft } from "@/features/onboarding-flow/constants/guided";
+import { DEFAULT_CHAIN } from "@/features/onboarding-flow/data/chains";
+import { useSupportedChains } from "@/features/onboarding-flow/hooks/use-supported-chains";
+import { EVM_ADDRESS_RE } from "@/features/onboarding-flow/utils/contract-lookup";
 
 /** Contract types offered in the by-hand form (maps loosely to the resolver's standards). */
 const CONTRACT_TYPES: { value: string; label: string }[] = [

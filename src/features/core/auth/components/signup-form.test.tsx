@@ -17,7 +17,7 @@ vi.mock("@/lib/auth-client", () => ({
   signInWithGoogle: vi.fn(),
 }));
 
-vi.mock("@/auth/actions", () => ({
+vi.mock("@/features/core/auth/actions", () => ({
   syncUserDataWithGuard: vi.fn(async () => ({ success: true })),
 }));
 

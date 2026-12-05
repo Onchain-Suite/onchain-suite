@@ -3,11 +3,12 @@
 import { GiftIcon as GiftGlyph } from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 
-import { fadeInUp } from "../../utils";
+import { hugeicon } from "@/components/common";
+
 import FloatingSparkles from "./floating-sparkles";
 import RewardsContent from "./rewards-content";
 import SettingsSectionCard from "@/features/settings/components/settings-section-card";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { fadeInUp } from "@/features/settings/utils";
 
 const GiftIcon = hugeicon(GiftGlyph, "GiftIcon");
 

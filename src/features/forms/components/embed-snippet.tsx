@@ -8,10 +8,9 @@ import {
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/ui/button";
-import { Label } from "@/ui/label";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardIcon = hugeicon(ClipboardGlyph, "ClipboardIcon");

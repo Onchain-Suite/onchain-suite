@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { WebhookEndpoint } from "../../contracts/developer";
-import { DeveloperApiError } from "../../developer.service";
 import { WebhooksPanel } from "./webhooks-panel";
+import type { WebhookEndpoint } from "@/features/integrations/contracts/developer";
+import { DeveloperApiError } from "@/features/integrations/developer.service";
 
 const state = vi.hoisted(() => ({
   query: {} as Record<string, unknown>,
@@ -13,7 +13,7 @@ const state = vi.hoisted(() => ({
   remove: vi.fn(),
 }));
 
-vi.mock("../../hooks/use-webhooks", () => ({
+vi.mock("@/features/integrations/hooks/use-webhooks", () => ({
   useWebhooks: () => state.query,
   useWebhookTopics: () => ({ data: [], isPending: false }),
   useWebhookActions: () => ({

@@ -3,11 +3,12 @@
 import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { hugeicon } from "@/components/common";
 import {
   isTurnstileConfigured,
   type TurnstileHandle,
   TurnstileWidget,
-} from "@/ui/turnstile-widget";
+} from "@/components/ui/turnstile-widget";
 
 import {
   type CaptureFieldSpec,
@@ -16,7 +17,6 @@ import {
 } from "../forms.service";
 import { useFormFunnel } from "../hooks/use-form-funnel";
 import { FormRenderer } from "./form-renderer";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 

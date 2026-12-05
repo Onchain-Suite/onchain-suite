@@ -29,7 +29,7 @@ import {
   UserGroupIcon as UserGroupGlyph,
 } from "@hugeicons/core-free-icons";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 
 const ArrowsRightLeftIcon = hugeicon(
   ArrowDataTransferHorizontalIcon,

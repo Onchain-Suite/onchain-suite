@@ -1,9 +1,9 @@
 import { Fragment, type ReactNode } from "react";
 
 import { GlossaryTerm } from "./glossary-term";
-import { GLOSSARY } from "@/onchain-suite-website/data/retention-playbook";
-import type { GlossaryKey } from "@/onchain-suite-website/types/retention-playbook";
-import type { RichSegment } from "@/onchain-suite-website/utils/glossary-marker";
+import { GLOSSARY } from "@/features/website/onchain-suite/data/retention-playbook";
+import type { GlossaryKey } from "@/features/website/onchain-suite/types/retention-playbook";
+import type { RichSegment } from "@/features/website/onchain-suite/utils/glossary-marker";
 
 const DEFINITIONS = Object.fromEntries(
   GLOSSARY.entries.map((e) => [e.key, e.definition])

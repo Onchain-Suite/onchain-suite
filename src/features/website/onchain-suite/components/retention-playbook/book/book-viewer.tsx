@@ -15,22 +15,23 @@ import {
   useState,
 } from "react";
 
-import { BookLeaves } from "@/onchain-suite-website/components/retention-playbook/book/book-leaves";
+import { hugeicon } from "@/components/common";
+
+import { BookLeaves } from "@/features/website/onchain-suite/components/retention-playbook/book/book-leaves";
 import {
   buildSheets,
   type Segment,
   toSegments,
-} from "@/onchain-suite-website/components/retention-playbook/book/book-sheets";
-import type { ViewerPart } from "@/onchain-suite-website/components/retention-playbook/book/book-types";
-import { useBookLayout } from "@/onchain-suite-website/components/retention-playbook/book/use-book-layout";
-import { useBookMode } from "@/onchain-suite-website/components/retention-playbook/book/use-book-mode";
+} from "@/features/website/onchain-suite/components/retention-playbook/book/book-sheets";
+import type { ViewerPart } from "@/features/website/onchain-suite/components/retention-playbook/book/book-types";
+import { useBookLayout } from "@/features/website/onchain-suite/components/retention-playbook/book/use-book-layout";
+import { useBookMode } from "@/features/website/onchain-suite/components/retention-playbook/book/use-book-mode";
 import {
   spreadCount,
   spreadOf,
   spreadPages,
   step,
-} from "@/onchain-suite-website/utils/book-spread";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+} from "@/features/website/onchain-suite/utils/book-spread";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");

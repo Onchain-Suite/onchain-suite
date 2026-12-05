@@ -1,0 +1,22 @@
+export type {
+  AudienceOverview,
+  AudienceProfile,
+  AudienceTag,
+  EmailDomainSummary,
+} from "./audience.service";
+export { audienceService } from "./audience.service";
+export type { ImportConsentDeclaration } from "./contracts/consent";
+export { useContactFields } from "./hooks/use-contact-fields";
+export {
+  deriveDisplayName,
+  extractWalletFields,
+  isSyntheticWalletEmail,
+  normalizeTags,
+  profileReach,
+} from "./utils";
+export type { ConsentDraft } from "./utils/consent";
+export {
+  consentDraftError,
+  EMPTY_CONSENT_DRAFT,
+  toConsentDeclaration,
+} from "./utils/consent";

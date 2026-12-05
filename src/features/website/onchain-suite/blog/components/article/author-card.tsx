@@ -1,6 +1,9 @@
-import type { BlogAuthor } from "../../blog.types";
-import { farcasterProfileUrl, xProfileUrl } from "../../utils/share";
 import { AuthorAvatar } from "./author-avatar";
+import type { BlogAuthor } from "@/features/website/onchain-suite/blog/blog.types";
+import {
+  farcasterProfileUrl,
+  xProfileUrl,
+} from "@/features/website/onchain-suite/blog/utils/share";
 
 /**
  * "Written by" card at the end of the article: photo, bio and the author's

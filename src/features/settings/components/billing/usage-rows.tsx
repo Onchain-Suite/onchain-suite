@@ -1,9 +1,10 @@
+import { Skeleton } from "@/components/ui/skeleton";
+
 import { UsageMeter } from "../settings-card";
 import type {
   UsageBlockState,
   UsageRow,
 } from "@/features/settings/utils/usage-rows";
-import { Skeleton } from "@/shared/components/ui/skeleton";
 
 const NOTICE: Partial<Record<UsageBlockState, string>> = {
   free: "You're on the Free plan. Upgrade to unlock usage tracking.",

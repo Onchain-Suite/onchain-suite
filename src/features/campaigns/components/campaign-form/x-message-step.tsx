@@ -3,13 +3,13 @@
 import { SentIcon } from "@hugeicons/core-free-icons";
 import type { UseFormReturn } from "react-hook-form";
 
+import { hugeicon } from "@/components/common";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-import { DeliveryChoice } from "../../dm-send/delivery-choice";
-import type { CampaignFormData } from "../../validations";
-import { XThreadEditor } from "../../x/x-thread-editor";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { DeliveryChoice } from "@/features/campaigns/dm-send/delivery-choice";
+import type { CampaignFormData } from "@/features/campaigns/validations";
+import { XThreadEditor } from "@/features/campaigns/x/x-thread-editor";
 
 const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 

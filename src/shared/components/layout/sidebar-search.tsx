@@ -3,6 +3,7 @@
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useState } from "react";
 
+import { hugeicon } from "@/components/common/hugeicon";
 import { useSidebar } from "@/components/ui/sidebar";
 import {
   Tooltip,
@@ -11,8 +12,6 @@ import {
 } from "@/components/ui/tooltip";
 
 import { cn } from "@/lib/utils";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const MagnifyingGlassIcon = hugeicon(Search01Icon, "MagnifyingGlassIcon");
 

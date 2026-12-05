@@ -10,7 +10,7 @@ import type {
   GlossaryEntry,
   Loop,
   StageTone,
-} from "@/onchain-suite-website/types/retention-playbook";
+} from "@/features/website/onchain-suite/types/retention-playbook";
 
 export const META = {
   // The root layout's title template appends " · OnchainSuite".

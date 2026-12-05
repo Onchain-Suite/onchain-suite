@@ -5,7 +5,7 @@ import type { IterableJobStatus } from "./contracts/connections";
 import type { ConnectorRunStatus, ExportJob } from "./contracts/runs";
 import { toIterableJob, toIterableStatus } from "./utils/normalize-connections";
 import { toRunStatus } from "./utils/runs";
-import type { ImportConsentDeclaration } from "@/features/audience/contracts/consent";
+import type { ImportConsentDeclaration } from "@/features/audience";
 
 export type { ConnectorRunStatus, ExportJob } from "./contracts/runs";
 

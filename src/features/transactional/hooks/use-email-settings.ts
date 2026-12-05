@@ -3,13 +3,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import type { UpdateEmailSettingsInput } from "../contracts/settings";
 import { toEmailFailure } from "../emails.service";
 import { emailSettingsService } from "../settings.service";
 import { emailErrorCopy } from "../utils/email-log";
 import { settingsKeys } from "../utils/settings";
-import { DeveloperApiError } from "@/features/integrations/developer.service";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
+import { DeveloperApiError } from "@/features/integrations";
 
 export function useEmailSettings() {
   const { organizationId } = useAccountOrg();

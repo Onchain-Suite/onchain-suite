@@ -10,8 +10,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
+import { EmptyState, hugeicon, SectionEmpty } from "@/components/common";
+import {
+  type FilterChip,
+  FilterChips,
+  validChip,
+} from "@/components/page/filter-chips";
+import { PageHeader } from "@/components/page/page-header";
+import { TableSkeleton } from "@/components/page/page-skeleton";
 import { Button } from "@/components/ui/button";
 
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { useLocalStorage } from "@/hooks/client/use-local-storage";
 
 import { campaignsService } from "../campaigns.service";
@@ -20,17 +29,6 @@ import { CampaignsAnswerLine } from "../components/campaigns-answer-line";
 import { CampaignsReferenceTable } from "../components/campaigns-reference-table";
 import { useDuplicateCampaign } from "../hooks/use-duplicate-campaign";
 import type { Campaign, CampaignStatus } from "../types/campaign";
-import { EmptyState } from "@/shared/components/common/empty-state";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { SectionEmpty } from "@/shared/components/common/section-empty";
-import {
-  type FilterChip,
-  FilterChips,
-  validChip,
-} from "@/shared/components/page/filter-chips";
-import { PageHeader } from "@/shared/components/page/page-header";
-import { TableSkeleton } from "@/shared/components/page/page-skeleton";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const PER_PAGE = 10;
 

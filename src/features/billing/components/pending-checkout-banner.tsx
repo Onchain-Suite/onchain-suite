@@ -9,7 +9,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/ui/button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 
 import { billingService } from "../billing.service";
 import {
@@ -20,7 +21,6 @@ import {
   type PendingCheckout,
   readPendingCheckout,
 } from "../checkout";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");

@@ -1,7 +1,5 @@
 "use client";
 
-import { useDeleteAutomation } from "../hooks/use-automations";
-import type { LoopRow } from "../utils/loop-rows";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,7 +9,10 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/shared/components/ui/alert-dialog";
+} from "@/components/ui/alert-dialog";
+
+import { useDeleteAutomation } from "../hooks/use-automations";
+import type { LoopRow } from "../utils/loop-rows";
 
 /** Confirms deleting a Loop from the list; it stops all of its triggers. */
 export function DeleteLoopDialog({

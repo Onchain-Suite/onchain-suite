@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 
+import { useLocalStorage } from "@/hooks/client/use-local-storage";
 import { apiClient } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
 import { getUserTimezone } from "@/lib/timezone";
@@ -10,8 +11,6 @@ import {
   type TimezoneEntry,
 } from "@/lib/timezone-api";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
-
-import { useLocalStorage } from "@/shared/hooks/client/use-local-storage";
 
 type CacheShape = {
   version: string | null;

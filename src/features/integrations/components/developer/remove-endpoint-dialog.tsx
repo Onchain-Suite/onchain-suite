@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -9,8 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import type { WebhookEndpoint } from "../../contracts/developer";
-import { Button } from "@/shared/components/ui/button";
+import type { WebhookEndpoint } from "@/features/integrations/contracts/developer";
 
 /**
  * Removing an endpoint cannot be undone and its signing secret goes with it,

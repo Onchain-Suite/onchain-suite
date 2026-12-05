@@ -1,4 +1,4 @@
-import type { StartPath } from "@/features/onboarding/utils/start-path";
+import type { StartPath } from "@/features/onboarding";
 
 /**
  * The three answers to "What do you have today?" on the first-run Home (2.7

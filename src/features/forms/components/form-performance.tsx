@@ -13,7 +13,8 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 
-import { Button } from "@/ui/button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 
 import {
   FORM_ANALYTICS_RANGES,
@@ -21,7 +22,6 @@ import {
 } from "../contracts/analytics";
 import { useFormAnalytics } from "../hooks/use-forms";
 import { computeFunnel } from "../utils/funnel";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 const ArrowTrendingDownIcon = hugeicon(

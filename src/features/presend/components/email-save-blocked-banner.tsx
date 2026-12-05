@@ -2,12 +2,13 @@
 
 import { Alert02Icon } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
+
 import {
   type EmailSaveBlock,
   saveBlockReason,
 } from "../utils/email-save-block";
 import { presendCopy } from "../utils/presend-copy";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

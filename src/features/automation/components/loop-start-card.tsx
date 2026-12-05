@@ -1,6 +1,6 @@
-import { cn } from "@/lib/utils";
+import { Icon, type IconSvgElement } from "@/components/common";
 
-import { Icon, type IconSvgElement } from "@/shared/components/common/hugeicon";
+import { cn } from "@/lib/utils";
 
 /**
  * One way to start a Loop on the New Loop page (2.7): an icon, a name and one

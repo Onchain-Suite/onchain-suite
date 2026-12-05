@@ -4,12 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DocNode } from "../types/email-doc";
 import { CampaignEmailEditor } from "./campaign-email-editor";
-import { campaignsService } from "@/features/campaigns/campaigns.service";
-import { block } from "@/features/presend/test/fixtures";
-import {
-  findEmailSaveBlock,
-  resetEmailSaveBlocks,
-} from "@/features/presend/utils/email-save-block";
+import { campaignsService } from "@/features/campaigns";
+import { findEmailSaveBlock, resetEmailSaveBlocks } from "@/features/presend";
+
+const block = (code: string) => ({
+  code,
+  outcome: "block" as const,
+  message: `${code} message`,
+  fix: `${code} fix`,
+});
 
 interface StubProps {
   saveLabel: string;

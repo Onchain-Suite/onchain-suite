@@ -2,10 +2,8 @@
 
 import { Alert02Icon } from "@hugeicons/core-free-icons";
 
-import type { AnalyticsPeriod } from "../../contracts/org-analytics";
-import { useAnalyticsSources } from "../../hooks/use-analytics-source";
-import { formatCount } from "../../utils/format";
-import { campaignFunnelSteps, worstDrop } from "../../utils/funnel";
+import { hugeicon } from "@/components/common";
+
 import {
   AnalyticsCard,
   CardEmpty,
@@ -13,7 +11,13 @@ import {
   CardLoading,
 } from "../analytics-card";
 import { AnalyticsFunnelChart } from "../charts";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import type { AnalyticsPeriod } from "@/features/analytics/contracts/org-analytics";
+import { useAnalyticsSources } from "@/features/analytics/hooks/use-analytics-source";
+import { formatCount } from "@/features/analytics/utils/format";
+import {
+  campaignFunnelSteps,
+  worstDrop,
+} from "@/features/analytics/utils/funnel";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

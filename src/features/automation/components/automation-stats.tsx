@@ -8,7 +8,7 @@ import {
 import { motion } from "framer-motion";
 import { type ComponentType, type SVGProps } from "react";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
 const ChartBarIcon = hugeicon(ChartLineData01Icon, "ChartBarIcon");

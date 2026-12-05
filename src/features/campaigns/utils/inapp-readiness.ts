@@ -1,8 +1,8 @@
-import type { PushCredential } from "@/features/settings/push-credentials.service";
 import {
   inAppHasPublishableKey,
   type InAppStatus,
-} from "@/features/settings/utils/inapp-status";
+  type PushCredential,
+} from "@/features/settings";
 
 /**
  * "unknown" means we couldn't read the setup (e.g. a non-admin sender gets a 403

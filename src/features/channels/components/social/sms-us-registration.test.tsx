@@ -3,8 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { problems, SmsUsRegistration } from "./sms-us-registration";
-import type { SmsA2pSubmission } from "@/features/integrations/connections.service";
-import { connectionsService } from "@/features/integrations/connections.service";
+import type { SmsA2pSubmission } from "@/features/integrations";
+import { connectionsService } from "@/features/integrations";
 
 vi.mock("@/features/integrations/connections.service", () => ({
   connectionsService: {
@@ -13,7 +13,7 @@ vi.mock("@/features/integrations/connections.service", () => ({
     smsA2pRefresh: vi.fn(),
   },
 }));
-vi.mock("@/features/settings/components/account/use-account-org", () => ({
+vi.mock("@/hooks/client/use-account-org", () => ({
   useAccountOrg: () => ({ organizationId: "org_1" }),
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));

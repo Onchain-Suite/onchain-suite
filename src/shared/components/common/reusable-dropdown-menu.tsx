@@ -1,15 +1,14 @@
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { v4 as uuidv4 } from "uuid";
 
-import { Button } from "@/ui/button";
+import { hugeicon } from "@/components/common/hugeicon";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/ui/dropdown-menu";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
+} from "@/components/ui/dropdown-menu";
 
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
 

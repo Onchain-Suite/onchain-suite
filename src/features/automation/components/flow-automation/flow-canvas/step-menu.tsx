@@ -7,7 +7,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 
 const ChevronLeftIcon = hugeicon(ArrowLeft01Icon, "ChevronLeftIcon");
 const ChevronRightIcon = hugeicon(ArrowRight01Icon, "ChevronRightIcon");

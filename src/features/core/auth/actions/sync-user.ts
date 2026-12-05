@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getAuthSession } from "@/lib/guard";
 import { getFullName } from "@/lib/utils";
 
-import { type SignUpFormData } from "@/auth/validation";
+import { type SignUpFormData } from "@/features/core/auth/validation";
 
 interface UserSyncResult {
   success: boolean;

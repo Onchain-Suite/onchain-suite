@@ -3,7 +3,7 @@
 import { Databuddy } from "@databuddy/sdk/react";
 import { usePathname } from "next/navigation";
 
-import { useConsent } from "@/shared/components/cookie-consent";
+import { useConsent } from "@/components/cookie-consent";
 
 /**
  * Databuddy analytics + session replay. Loads only when

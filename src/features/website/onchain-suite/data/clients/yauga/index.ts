@@ -22,7 +22,7 @@ import {
 import { MEASURE, NEED, PLATFORM } from "./delivery";
 import { CULTURE, FRONT_DOOR, REWARDS } from "./experience";
 import { OVERVIEW, STRATEGY } from "./idea";
-import type { Chapter } from "@/onchain-suite-website/types/retention-playbook";
+import type { Chapter } from "@/features/website/onchain-suite/types/retention-playbook";
 
 export const YAUGA: Chapter = {
   id: "yauga",

@@ -7,11 +7,13 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 
-import type { IntelligenceSegmentPreview } from "../../segment-rules.service";
-import { truncateMiddle } from "../../utils/segment-builder";
+import { hugeicon } from "@/components/common";
+
+import { formatCount } from "@/utils/number-format";
+
 import { SegmentRuleExplanation } from "./segment-rule-explanation";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { formatCount } from "@/shared/utils/number-format";
+import type { IntelligenceSegmentPreview } from "@/features/intelligence/segment-rules.service";
+import { truncateMiddle } from "@/features/intelligence/utils/segment-builder";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");

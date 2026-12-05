@@ -11,10 +11,13 @@ import type {
   ColumnPinningState,
 } from "@tanstack/react-table";
 
+import { Icon } from "@/components/common";
+import type { DataGridFeatures } from "@/components/reui/data-grid/data-grid";
+import { DataGridColumnHeader } from "@/components/reui/data-grid/data-grid-column-header";
+import { DataGridTableRowSelectAll } from "@/components/reui/data-grid/data-grid-table";
+
 import { cn } from "@/lib/utils";
 
-import type { ContactFieldDefinition } from "../../contracts/contact-fields";
-import type { ContactRow } from "../../utils/contact-row";
 import { ContactFieldValueText } from "../fields/contact-field-value";
 import { StageBadge } from "../stage-badge";
 import { ContactCell } from "./contact-cell";
@@ -26,10 +29,8 @@ import {
   ValueCell,
 } from "./contact-cells";
 import { ActionsCell, RowSelectCell } from "./row-actions";
-import { Icon } from "@/shared/components/common/hugeicon";
-import type { DataGridFeatures } from "@/shared/components/reui/data-grid/data-grid";
-import { DataGridColumnHeader } from "@/shared/components/reui/data-grid/data-grid-column-header";
-import { DataGridTableRowSelectAll } from "@/shared/components/reui/data-grid/data-grid-table";
+import type { ContactFieldDefinition } from "@/features/audience/contracts/contact-fields";
+import type { ContactRow } from "@/features/audience/utils/contact-row";
 
 export type ContactColumn = ColumnDef<DataGridFeatures, ContactRow>;
 type HeaderColumn = Column<DataGridFeatures, ContactRow, unknown>;

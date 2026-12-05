@@ -2,9 +2,8 @@
 import { ArrowUp01Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useState } from "react";
 
-import { Button } from "@/ui/button";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common/hugeicon";
+import { Button } from "@/components/ui/button";
 
 const ChevronUpIcon = hugeicon(ArrowUp01Icon, "ChevronUpIcon");
 

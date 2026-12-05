@@ -4,13 +4,13 @@ import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import { useMutation } from "@tanstack/react-query";
 import { useId, useState } from "react";
 
+import { Icon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import type { ChainRef } from "../../contracts/resolve-contract";
-import { onboardingService } from "../../onboarding.service";
-import { Icon } from "@/shared/components/common/hugeicon";
+import type { ChainRef } from "@/features/onboarding-flow/contracts/resolve-contract";
+import { onboardingService } from "@/features/onboarding-flow/onboarding.service";
 
 /**
  * "My contract is on a chain that is not in your list." The person says which,

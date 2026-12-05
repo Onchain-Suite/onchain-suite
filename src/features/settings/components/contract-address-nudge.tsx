@@ -4,11 +4,12 @@ import { CubeIcon } from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
+import { hugeicon } from "@/components/common";
+
+import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { cn } from "@/lib/utils";
 
 import { projectSettingsService } from "../project-settings.service";
-import { useAccountOrg } from "./account/use-account-org";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const CubeTransparentIcon = hugeicon(CubeIcon, "CubeTransparentIcon");
 

@@ -4,9 +4,9 @@ import { Tick02Icon } from "@hugeicons/core-free-icons";
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
 import type * as React from "react";
 
-import { cn } from "@/lib/utils";
+import { hugeicon } from "@/components/common/hugeicon";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { cn } from "@/lib/utils";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 

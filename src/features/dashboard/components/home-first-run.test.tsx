@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setupStepsFor } from "../data/setup-steps";
 import { HomeFirstRun } from "./home-first-run";
-import type { StartPath } from "@/features/onboarding/utils/start-path";
+import type { StartPath } from "@/features/onboarding";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -31,7 +31,7 @@ vi.mock("../hooks/use-setup-steps", () => ({
 }));
 
 let orgName: string | undefined = "Datum Labs";
-vi.mock("@/features/common/layout/components/org-switcher-context", () => ({
+vi.mock("@/layout/components/org-switcher-context", () => ({
   useOrgSwitcherContextOptional: () => ({
     activeOrg: orgName ? { id: "org_1", name: orgName } : undefined,
   }),

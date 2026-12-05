@@ -10,12 +10,19 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 
 import {
   type AudienceProfile,
@@ -50,13 +57,6 @@ import {
   TokenIconCluster,
 } from "./icon-cluster";
 import { StageBadge } from "./stage-badge";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/shared/components/ui/sheet";
 
 const DevicePhoneMobileIcon = hugeicon(
   SmartPhone01Icon,

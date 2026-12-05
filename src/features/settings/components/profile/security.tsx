@@ -8,20 +8,20 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { authClient } from "@/lib/auth-client";
 import { getSecurityStatus } from "@/lib/passkey";
 
-import { fadeInUp } from "../../utils";
 import { DefinitionGrid, SettingsCard, StatusPill } from "../settings-card";
 import TwoFactorAuthModal from "../two-factor-auth-modal";
 import PasskeysSection from "./passkeys-section";
 import { useUserProfile } from "./use-user-profile";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+import { fadeInUp } from "@/features/settings/utils";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const PencilIcon = hugeicon(Edit02Icon, "PencilIcon");

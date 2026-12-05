@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
-import { checkoutReturnNotice } from "../../utils/checkout-return";
+import { checkoutReturnNotice } from "@/features/settings/utils/checkout-return";
 
 const BILLING_TAB_HREF = "/settings?tab=billing";
 

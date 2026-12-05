@@ -1,6 +1,6 @@
-import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 
-import { Skeleton } from "@/shared/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 /** Header block: title + subtitle, matching PageHeader. */
 export function PageHeaderSkeleton({ className }: { className?: string }) {

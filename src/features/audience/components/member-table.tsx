@@ -7,6 +7,8 @@ import {
   SmartPhone01Icon,
 } from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/components/common";
+
 import type {
   AudienceProfile,
   AudienceSegmentMember,
@@ -19,7 +21,6 @@ import {
   portfolioUsd,
   readChannels,
 } from "../utils";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const DevicePhoneMobileIcon = hugeicon(
   SmartPhone01Icon,

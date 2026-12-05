@@ -8,9 +8,9 @@ import {
 } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type * as FacebookSdkModule from "../../utils/facebook-sdk";
 import { WhatsAppEmbeddedSignup } from "./whatsapp-embedded-signup";
-import { connectionsService } from "@/features/integrations/connections.service";
+import type * as FacebookSdkModule from "@/features/channels/utils/facebook-sdk";
+import { connectionsService } from "@/features/integrations";
 
 vi.mock("@/features/integrations/connections.service", () => ({
   connectionsService: {
@@ -29,7 +29,7 @@ vi.mock("@/features/integrations/hooks/use-connections", () => ({
   }),
 }));
 const login = vi.hoisted(() => vi.fn());
-vi.mock("../../utils/facebook-sdk", async (orig) => ({
+vi.mock("@/features/channels/utils/facebook-sdk", async (orig) => ({
   ...(await orig<typeof FacebookSdkModule>()),
   loadFacebookSdk: vi.fn(async () => ({ init: vi.fn(), login })),
 }));

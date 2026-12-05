@@ -3,18 +3,15 @@ import {
   RefreshIcon,
   Upload04Icon,
 } from "@hugeicons/core-free-icons";
+import { useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { motion } from "framer-motion";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { useSWRConfig } from "swr";
 
-import { authClient } from "@/lib/auth-client";
-import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -22,8 +19,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { Progress } from "@/shared/components/ui/progress";
+} from "@/components/ui/dialog";
+import { Progress } from "@/components/ui/progress";
+
+import { organizationQueries } from "@/services/organization.service";
+import { authClient } from "@/lib/auth-client";
+import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ArrowUpTrayIcon = hugeicon(Upload04Icon, "ArrowUpTrayIcon");
@@ -49,7 +50,7 @@ const LogoUpload = ({
   const [success, setSuccess] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { data: session } = authClient.useSession();
-  const { mutate } = useSWRConfig();
+  const queryClient = useQueryClient();
 
   const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
 
@@ -125,25 +126,15 @@ const LogoUpload = ({
     }
     if (Object.keys(next).length === 0) return;
 
-    // The SWR cache for this key holds the `{ success, data }` envelope -
-    // merge into `data` (a root-level merge is invisible to readBrandingData).
-    mutate(
-      "/api/v1/organization/branding",
-      (current: unknown) => {
-        const currentRoot = isJsonObject(current) ? current : {};
-        const currentData = isJsonObject(currentRoot.data)
-          ? currentRoot.data
-          : {};
-        return {
-          ...currentRoot,
-          success: true,
-          data: {
-            ...currentData,
-            ...next,
-          },
-        };
-      },
-      false
+    // The cache for this key holds the `{ success, data }` envelope - merge
+    // into `data` (a root-level merge is invisible to readBrandingData).
+    queryClient.setQueryData(
+      organizationQueries.branding().queryKey,
+      (current) => ({
+        ...current,
+        success: true,
+        data: { ...(isJsonObject(current?.data) ? current.data : {}), ...next },
+      })
     );
   };
 
@@ -219,7 +210,10 @@ const LogoUpload = ({
 
       // Update the logo across the app without reload
       mergeBrandingPreview(response.data);
-      mutate("/api/v1/organization/branding");
+      // Not awaited: the dialog shouldn't wait on the refetch.
+      queryClient.invalidateQueries({
+        queryKey: organizationQueries.branding().queryKey,
+      });
       await onUploaded?.(response.data);
 
       // Close modal and reset state

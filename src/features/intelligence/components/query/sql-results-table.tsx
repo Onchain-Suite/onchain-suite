@@ -11,17 +11,21 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { motion } from "framer-motion";
 import { memo, useMemo, useRef } from "react";
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/tooltip";
+import { hugeicon } from "@/components/common";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 import { isJsonObject } from "@/lib/utils";
+import { formatCount } from "@/utils/number-format";
 
 import {
   dropFormattedSiblingColumns,
   preferFormattedCell,
 } from "@/features/intelligence/utils";
 import { formatNumericCell } from "@/features/intelligence/utils/result-format";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { formatCount } from "@/shared/utils/number-format";
 
 const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");
 const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
@@ -203,7 +207,7 @@ function SqlResultsTableImpl({
                 type="button"
                 onClick={onCreateSegment}
                 disabled={segmentPending}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:shadow-[0_0_16px_rgba(var(--primary),0.4)] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:shadow-[0_0_16px_color-mix(in_srgb,var(--primary)_40%,transparent)] disabled:opacity-50"
               >
                 <PlusIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 Create segment

@@ -14,6 +14,7 @@ import {
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
 import type {
@@ -35,7 +36,6 @@ import {
   MemberTable,
   toDetailMemberFromSegment,
 } from "./member-table";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");

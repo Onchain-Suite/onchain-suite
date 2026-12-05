@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -12,19 +13,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 import { formatRelativeTime } from "@/lib/date";
 import { cn } from "@/lib/utils";
 
+import { SecretReveal } from "./secret-reveal";
 import type {
   DeveloperKey,
   DeveloperKeyWithToken,
-} from "../../contracts/developer";
-import { developerService } from "../../developer.service";
-import { SecretReveal } from "./secret-reveal";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
+} from "@/features/integrations/contracts/developer";
+import { developerService } from "@/features/integrations/developer.service";
 
 const DEVELOPER_KEYS = ["developer", "keys"] as const;
 

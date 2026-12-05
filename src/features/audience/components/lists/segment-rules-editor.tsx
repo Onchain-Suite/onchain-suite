@@ -1,17 +1,14 @@
 "use client";
 
-// The condition editor builds on the journey step panel's `.abp-*` styles,
-// which only load with the builder; the Lists tab has to bring them itself.
 import { useMemo } from "react";
 
-import "@/features/automation/components/flow-automation/step-panel/step-panel.css";
-import type { SegmentRules } from "../../contracts/segment-rules";
-import { useSegmentPreview } from "../../hooks/use-segment-preview";
-import { pointsNotInDiscordExample } from "../../utils/segment-rules";
 import { SegmentPreviewSummary } from "./segment-preview-summary";
-import { ConditionEditor } from "@/features/automation/components/conditions/condition-editor";
-import { useConditionCatalog } from "@/features/automation/hooks/use-condition-catalog";
-import type { ConditionIssue } from "@/features/automation/utils/conditions/condition-issues";
+import type { SegmentRules } from "@/features/audience/contracts/segment-rules";
+import { useSegmentPreview } from "@/features/audience/hooks/use-segment-preview";
+import { pointsNotInDiscordExample } from "@/features/audience/utils/segment-rules";
+import type { ConditionIssue } from "@/features/automation";
+import { useConditionCatalog } from "@/features/automation";
+import { ConditionEditor } from "@/features/automation/client";
 
 const KINDS = ["field", "event"] as const;
 

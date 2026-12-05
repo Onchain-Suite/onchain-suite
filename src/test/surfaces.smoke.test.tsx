@@ -26,9 +26,17 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import type React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+// --- Real feature components under test ------------------------------------
+import { CommandPaletteProvider } from "@/components/common/command-palette";
+
+// --- Settings tabs ---------------------------------------------------------
+// Settings hides owner-only tabs (Billing) when the role hook says the caller
+// is not an OWNER. Force OWNER so every tab is reachable and clickable.
+import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 import type * as LibUtils from "@/lib/utils";
 
 import { AnalyticsDashboard } from "@/features/analytics/analytics-dashboard";
@@ -40,12 +48,6 @@ import { FormsPage } from "@/features/forms/pages";
 import { InboxPages } from "@/features/inbox/pages";
 import IntelligencePage from "@/features/intelligence/components/intelligence.page";
 import SettingsPage from "@/features/settings/pages/page";
-// --- Real feature components under test ------------------------------------
-import { CommandPaletteProvider } from "@/shared/components/common/command-palette";
-// --- Settings tabs ---------------------------------------------------------
-// Settings hides owner-only tabs (Billing) when the role hook says the caller
-// is not an OWNER. Force OWNER so every tab is reachable and clickable.
-import { useMyOrgRole } from "@/shared/hooks/client/use-my-org-role";
 
 // --- next/navigation: inert router, empty params ---------------------------
 vi.mock("next/navigation", () => ({
@@ -152,7 +154,9 @@ function renderWithClient(ui: React.ReactElement) {
     defaultOptions: { queries: { retry: false } },
   });
   return render(
-    <QueryClientProvider client={client}>{ui}</QueryClientProvider>
+    <QueryClientProvider client={client}>
+      <NuqsTestingAdapter>{ui}</NuqsTestingAdapter>
+    </QueryClientProvider>
   );
 }
 
@@ -218,13 +222,15 @@ describe("dashboard surfaces smoke", () => {
 
   it("IntelligencePage mounts", async () => {
     renderWithClient(<IntelligencePage />);
-    expect(
-      await screen.findByRole(
-        "heading",
-        { name: /intelligence/i },
-        HEADING_TIMEOUT
-      )
-    ).toBeInTheDocument();
+    // The page swaps its heading when the workspace mode resolves (live to
+    // empty), so assert on the live DOM rather than on the first match.
+    await waitFor(
+      () =>
+        expect(
+          screen.getByRole("heading", { name: /intelligence/i })
+        ).toBeInTheDocument(),
+      HEADING_TIMEOUT
+    );
   });
 
   it("AnalyticsDashboard mounts", async () => {
@@ -253,7 +259,7 @@ describe("dashboard surfaces smoke", () => {
   });
 });
 
-vi.mock("@/shared/hooks/client/use-my-org-role", () => ({
+vi.mock("@/hooks/client/use-my-org-role", () => ({
   useMyOrgRole: vi.fn(() => ({ role: "OWNER", loading: false })),
 }));
 

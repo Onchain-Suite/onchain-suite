@@ -12,11 +12,15 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 
+import { Icon, type IconSvgElement } from "@/components/common";
+
 import { cn } from "@/lib/utils";
 
-import { FRESHNESS } from "../../data/sources";
-import type { Freshness, SourceKindIcon } from "../../types/sources";
-import { Icon, type IconSvgElement } from "@/shared/components/common/hugeicon";
+import { FRESHNESS } from "@/features/integrations/data/sources";
+import type {
+  Freshness,
+  SourceKindIcon,
+} from "@/features/integrations/types/sources";
 
 /** SourceKindIcon (data-layer key) -> icon, so the data stays React-free. */
 export const KIND_ICON: Record<SourceKindIcon, IconSvgElement> = {

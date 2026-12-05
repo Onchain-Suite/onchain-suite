@@ -1,4 +1,4 @@
-import type { ChannelReadinessStatus } from "@/features/channels/types/channel";
+import type { ChannelReadinessStatus } from "@/features/channels";
 
 export interface IntegrationsAnswer {
   /** "3 contracts indexed", or "No contracts indexed yet". */

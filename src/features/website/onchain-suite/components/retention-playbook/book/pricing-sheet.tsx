@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import type { StrategyPricing } from "@/onchain-suite-website/data/clients";
+import type { StrategyPricing } from "@/features/website/onchain-suite/data/clients";
 import {
   allowances,
   EXTRA_SEAT_USD,
@@ -12,7 +12,7 @@ import {
   onrampFor,
   suitePrice,
   usd,
-} from "@/onchain-suite-website/utils/suite-pricing";
+} from "@/features/website/onchain-suite/utils/suite-pricing";
 
 /** What every Suite level includes, in the words of the /pricing page. */
 const INCLUDED = [

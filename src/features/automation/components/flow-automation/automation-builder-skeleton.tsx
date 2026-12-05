@@ -1,4 +1,4 @@
-import { Skeleton } from "@/shared/components/ui/skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 /**
  * Layout-matching skeleton for the automation builder. Mirrors the real shell:

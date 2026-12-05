@@ -2,13 +2,14 @@
 
 import { memo } from "react";
 
+import { Button } from "@/components/ui/button";
+
+import { EditorIcon } from "../editor-icon";
 import {
   CLIP_WARN_BYTES,
   GMAIL_CLIP_BYTES,
   kb,
-} from "../../utils/render-email";
-import { EditorIcon } from "../editor-icon";
-import { Button } from "@/shared/components/ui/button";
+} from "@/features/email-editor/utils/render-email";
 
 export type EditorMode = "edit" | "preview";
 export type EditorDevice = "desktop" | "mobile";

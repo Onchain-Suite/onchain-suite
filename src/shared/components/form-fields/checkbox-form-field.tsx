@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
 
-import { Checkbox } from "@/ui/checkbox";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   FormControl,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/ui/form";
+} from "@/components/ui/form";
 
 interface CheckboxFormFieldProps<T extends FieldValues> {
   form: UseFormReturn<T>;

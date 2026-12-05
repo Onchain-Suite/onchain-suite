@@ -6,6 +6,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -102,7 +103,7 @@ vi.mock("framer-motion", () => ({
   },
 }));
 
-vi.mock("@/ui/button", () => ({
+vi.mock("@/components/ui/button", () => ({
   Button: ({
     children,
     ...props
@@ -113,13 +114,13 @@ vi.mock("@/ui/button", () => ({
   ),
 }));
 
-vi.mock("@/ui/input", () => ({
+vi.mock("@/components/ui/input", () => ({
   Input: (props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <input {...props} />
   ),
 }));
 
-vi.mock("@/ui/popover", () => ({
+vi.mock("@/components/ui/popover", () => ({
   Popover: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   PopoverTrigger: ({
     children,
@@ -132,7 +133,7 @@ vi.mock("@/ui/popover", () => ({
   ),
 }));
 
-vi.mock("@/ui/tooltip", () => ({
+vi.mock("@/components/ui/tooltip", () => ({
   Tooltip: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   TooltipTrigger: ({
     children,
@@ -148,7 +149,7 @@ vi.mock("@/ui/tooltip", () => ({
   }) => <div>{children}</div>,
 }));
 
-vi.mock("@/ui/dialog", () => ({
+vi.mock("@/components/ui/dialog", () => ({
   Dialog: ({
     open,
     children,
@@ -168,7 +169,7 @@ vi.mock("@/ui/dialog", () => ({
   ),
 }));
 
-vi.mock("../../intelligence.service", () => ({
+vi.mock("@/features/intelligence/intelligence.service", () => ({
   intelligenceService: mocks.intelligenceService,
 }));
 
@@ -185,7 +186,9 @@ const createQueryClient = () =>
   });
 
 const renderQueryTab = (
-  props?: Partial<React.ComponentProps<typeof QueryTab>>
+  props?: Partial<React.ComponentProps<typeof QueryTab>> & {
+    activeSurface?: "chat" | "sql";
+  }
 ) => {
   const queryClient = createQueryClient();
   const openEmailComposer = vi.fn();
@@ -193,11 +196,14 @@ const renderQueryTab = (
 
   render(
     <QueryClientProvider client={queryClient}>
-      <QueryTab
-        activeSurface={props?.activeSurface ?? "sql"}
-        openEmailComposer={props?.openEmailComposer ?? openEmailComposer}
-        setActiveTab={props?.setActiveTab ?? setActiveTab}
-      />
+      <NuqsTestingAdapter
+        searchParams={`?tab=${props?.activeSurface ?? "sql"}`}
+      >
+        <QueryTab
+          openEmailComposer={props?.openEmailComposer ?? openEmailComposer}
+          setActiveTab={props?.setActiveTab ?? setActiveTab}
+        />
+      </NuqsTestingAdapter>
     </QueryClientProvider>
   );
 

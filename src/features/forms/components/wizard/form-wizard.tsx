@@ -9,13 +9,16 @@ import { useRouter } from "next/navigation";
 import posthog from "posthog-js";
 import { useState } from "react";
 
-import { Button } from "@/ui/button";
-import { Input } from "@/ui/input";
-import { Label } from "@/ui/label";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 import { cn } from "@/lib/utils";
 
-import { FORMS_FARCASTER_ENABLED } from "../../config";
+import { FormSummary } from "./form-summary";
+import { StyleThumb, TemplateThumb } from "./style-thumb";
+import { FORMS_FARCASTER_ENABLED } from "@/features/forms/config";
 import {
   defaultFieldsForTemplate,
   FORM_STYLES,
@@ -23,7 +26,7 @@ import {
   type FormStyleId,
   type FormTemplateDef,
   surfaceForStyle,
-} from "../../forms.catalog";
+} from "@/features/forms/forms.catalog";
 import {
   type CaptureFieldSpec,
   type CaptureFieldType,
@@ -31,11 +34,8 @@ import {
   formsService,
   readFormMeta,
   writeFormMeta,
-} from "../../forms.service";
-import { useCreateForm } from "../../hooks/use-forms";
-import { FormSummary } from "./form-summary";
-import { StyleThumb, TemplateThumb } from "./style-thumb";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+} from "@/features/forms/forms.service";
+import { useCreateForm } from "@/features/forms/hooks/use-forms";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");

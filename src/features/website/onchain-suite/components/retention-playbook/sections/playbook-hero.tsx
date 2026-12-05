@@ -1,6 +1,6 @@
-import { HeroActions } from "@/onchain-suite-website/components/retention-playbook/hero-actions";
-import { HeroVisual } from "@/onchain-suite-website/components/retention-playbook/hero-visual";
-import { HERO } from "@/onchain-suite-website/data/retention-playbook";
+import { HeroActions } from "@/features/website/onchain-suite/components/retention-playbook/hero-actions";
+import { HeroVisual } from "@/features/website/onchain-suite/components/retention-playbook/hero-visual";
+import { HERO } from "@/features/website/onchain-suite/data/retention-playbook";
 
 /** Headline, subheadline, the booking button and the Slipping window. */
 export function PlaybookHero() {

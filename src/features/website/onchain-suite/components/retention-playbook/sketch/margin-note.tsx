@@ -4,7 +4,7 @@ import {
   roughLine,
   seededRandom,
   seedFrom,
-} from "@/onchain-suite-website/utils/sketch";
+} from "@/features/website/onchain-suite/utils/sketch";
 
 /**
  * A handwritten note beside the block it annotates, with a pen bracket. On

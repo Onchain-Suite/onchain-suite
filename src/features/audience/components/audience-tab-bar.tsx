@@ -1,7 +1,8 @@
 "use client";
 
+import { PillTabs } from "@/components/page/pill-tabs";
+
 import type { AudienceTab } from "./audience-answer-line";
-import { PillTabs } from "@/shared/components/page/pill-tabs";
 
 const TABS: { key: AudienceTab; label: string }[] = [
   { key: "contacts", label: "Contacts" },

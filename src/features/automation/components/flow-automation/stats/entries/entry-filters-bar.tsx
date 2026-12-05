@@ -2,14 +2,14 @@
 
 import { useId } from "react";
 
-import { DatePicker } from "@/ui/date-picker";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/ui/select";
+} from "@/components/ui/select";
 
 import { cn } from "@/lib/utils";
 

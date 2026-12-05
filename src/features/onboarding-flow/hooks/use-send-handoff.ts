@@ -11,7 +11,7 @@ import {
   isRateLimitError,
   isSeatLimitError,
   organizationMembersService,
-} from "@/features/settings/organization-members.service";
+} from "@/features/settings";
 
 /**
  * A new workspace's seats are enough for the owner and the developer they hand

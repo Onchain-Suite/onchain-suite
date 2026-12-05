@@ -9,7 +9,7 @@ const { markSegmentUsed } = vi.hoisted(() => ({
   markSegmentUsed: vi.fn(() => Promise.resolve({})),
 }));
 vi.mock("next/navigation", () => ({ useParams: () => ({ id: "seg1" }) }));
-vi.mock("../../intelligence.service", () => ({
+vi.mock("@/features/intelligence/intelligence.service", () => ({
   intelligenceService: {
     markSegmentUsed,
     getSegment: vi.fn(() => Promise.resolve(null)),

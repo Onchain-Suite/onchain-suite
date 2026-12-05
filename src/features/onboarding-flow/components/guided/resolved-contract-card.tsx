@@ -1,10 +1,11 @@
 import { CheckmarkBadge01Icon } from "@hugeicons/core-free-icons";
 
+import { Icon } from "@/components/common";
+
 import type {
   ChainRef,
   ResolvedContractFound,
-} from "../../contracts/resolve-contract";
-import { Icon } from "@/shared/components/common/hugeicon";
+} from "@/features/onboarding-flow/contracts/resolve-contract";
 
 const STANDARD_LABEL: Record<string, string> = {
   erc20: "ERC-20 token",

@@ -1,7 +1,7 @@
+import type * as ReactQuery from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import axios from "axios";
 import type { MouseEvent, MouseEventHandler, ReactNode } from "react";
-import { mutate } from "swr";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { authClient } from "@/lib/auth-client";
@@ -62,15 +62,15 @@ vi.mock("sonner", () => ({
   },
 }));
 
-vi.mock("swr", () => ({
-  useSWRConfig: () => ({
-    mutate,
-  }),
-  mutate: vi.fn(),
+const setQueryData = vi.fn();
+const invalidateQueries = vi.fn();
+vi.mock("@tanstack/react-query", async (importOriginal) => ({
+  ...(await importOriginal<typeof ReactQuery>()),
+  useQueryClient: () => ({ setQueryData, invalidateQueries }),
 }));
 
 // Mock Dialog components from shadcn/ui
-vi.mock("@/shared/components/ui/dialog", () => ({
+vi.mock("@/components/ui/dialog", () => ({
   Dialog: ({ children, open }: { children?: ReactNode; open?: boolean }) =>
     open ? <div>{children}</div> : null,
   DialogContent: ({ children }: { children?: ReactNode }) => (
@@ -91,7 +91,7 @@ vi.mock("@/shared/components/ui/dialog", () => ({
 }));
 
 // Mock Button
-vi.mock("@/shared/components/ui/button", () => ({
+vi.mock("@/components/ui/button", () => ({
   Button: ({
     children,
     onClick,
@@ -110,7 +110,7 @@ vi.mock("@/shared/components/ui/button", () => ({
 }));
 
 // Mock Progress
-vi.mock("@/shared/components/ui/progress", () => ({
+vi.mock("@/components/ui/progress", () => ({
   Progress: ({ value, className }: { value?: number; className?: string }) => (
     <div className={className} data-testid="progress" data-value={value} />
   ),
@@ -120,7 +120,6 @@ describe("LogoUpload Component", () => {
   const setShowLogoUploadModal = vi.fn();
   const mockedUseSession = vi.mocked(authClient.useSession);
   const mockedAxiosPost = vi.mocked(axios.post);
-  const mockedMutate = vi.mocked(mutate);
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -233,17 +232,16 @@ describe("LogoUpload Component", () => {
     fireEvent.click(screen.getByText("Upload logo"));
 
     await waitFor(() => {
-      expect(mockedMutate).toHaveBeenCalledWith(
-        "/api/v1/organization/branding",
-        expect.any(Function),
-        false
+      expect(setQueryData).toHaveBeenCalledWith(
+        ["organization", "branding"],
+        expect.any(Function)
       );
     });
 
     // The optimistic updater must merge into the `{ success, data }` envelope
     // (readBrandingData only looks at `data`).
-    const updaterCall = mockedMutate.mock.calls.find(
-      (call) => call[0] === "/api/v1/organization/branding" && call[2] === false
+    const updaterCall = setQueryData.mock.calls.find(
+      (call) => typeof call[1] === "function"
     );
     const updater = updaterCall?.[1] as (current: unknown) => unknown;
     expect(
@@ -262,6 +260,10 @@ describe("LogoUpload Component", () => {
         },
         primaryLogoUrl: "/uploads/primary-logo.png",
       },
+    });
+    // Then refetch so the server's saved branding wins.
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["organization", "branding"],
     });
   });
 });

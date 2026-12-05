@@ -3,16 +3,16 @@ import type { ReactNode } from "react";
 import {
   BlockList,
   renderBlocks,
-} from "@/onchain-suite-website/components/retention-playbook/blocks/block-list";
-import { ChapterHead } from "@/onchain-suite-website/components/retention-playbook/chapter-head";
-import { RichText } from "@/onchain-suite-website/components/retention-playbook/rich-text";
-import { UI } from "@/onchain-suite-website/data/retention-playbook";
+} from "@/features/website/onchain-suite/components/retention-playbook/blocks/block-list";
+import { ChapterHead } from "@/features/website/onchain-suite/components/retention-playbook/chapter-head";
+import { RichText } from "@/features/website/onchain-suite/components/retention-playbook/rich-text";
+import { UI } from "@/features/website/onchain-suite/data/retention-playbook";
 import type {
   Chapter,
   ChapterSection,
-} from "@/onchain-suite-website/types/retention-playbook";
-import { createGlossaryTracker } from "@/onchain-suite-website/utils/glossary-marker";
-import { sectionAnchor } from "@/onchain-suite-website/utils/playbook-toc";
+} from "@/features/website/onchain-suite/types/retention-playbook";
+import { createGlossaryTracker } from "@/features/website/onchain-suite/utils/glossary-marker";
+import { sectionAnchor } from "@/features/website/onchain-suite/utils/playbook-toc";
 
 function SectionBody({ section }: { section: ChapterSection }) {
   // One tracker per section: a term is underlined on its first use here.

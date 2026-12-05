@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { NsStandalone } from "@/onchain-suite-website/components/site/ns-standalone";
-import { McpPage } from "@/onchain-suite-website/components/site/site-bundle";
-import { pageMeta } from "@/onchain-suite-website/config/page-meta";
+import { NsStandalone } from "@/features/website/onchain-suite/components/site/ns-standalone";
+import { McpPage } from "@/features/website/onchain-suite/components/site/site-bundle";
+import { pageMeta } from "@/features/website/onchain-suite/config/page-meta";
 
 export const metadata: Metadata = pageMeta("/platform/intelligence-mcp", {
   title: "Intelligence MCP: ask your on-chain data in plain English",

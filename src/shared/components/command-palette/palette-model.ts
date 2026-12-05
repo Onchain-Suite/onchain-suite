@@ -1,3 +1,5 @@
+import type { IconSvgElement } from "@/components/common/hugeicon";
+
 import {
   askHref,
   type CreateItem,
@@ -6,7 +8,6 @@ import {
   GROUP_ORDER,
   type PaletteGroup,
 } from "./palette-data";
-import type { IconSvgElement } from "@/shared/components/common/hugeicon";
 
 /* The palette's logic, kept free of React and the network so it can be
  * tested on its own: what rows to show for a query, and in what order. */

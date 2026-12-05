@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 
-import { scrollToAnchor } from "@/onchain-suite-website/utils/playbook-scroll";
+import { scrollToAnchor } from "@/features/website/onchain-suite/utils/playbook-scroll";
 
 /**
  * Lands a deep link on its section.

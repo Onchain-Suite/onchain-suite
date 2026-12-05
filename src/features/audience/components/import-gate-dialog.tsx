@@ -3,6 +3,7 @@
 import { Alert02Icon, Money01Icon } from "@hugeicons/core-free-icons";
 import { useRouter } from "next/navigation";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,7 +15,6 @@ import {
 } from "@/components/ui/dialog";
 
 import type { AudienceImportEstimate } from "../contracts/imports";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const BanknotesIcon = hugeicon(Money01Icon, "BanknotesIcon");
 const ExclamationTriangleIcon = hugeicon(

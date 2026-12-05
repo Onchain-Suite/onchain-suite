@@ -5,10 +5,10 @@ import { motion } from "framer-motion";
 import type { IconType } from "react-icons";
 import { FcGoogle } from "react-icons/fc";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { LEGAL_ROUTES } from "@/shared/config/app-routes";
+import { LEGAL_ROUTES } from "@/config/app-routes";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 

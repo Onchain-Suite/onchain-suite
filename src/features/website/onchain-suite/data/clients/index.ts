@@ -1,5 +1,5 @@
 import { YAUGA } from "./yauga";
-import type { Chapter } from "@/onchain-suite-website/types/retention-playbook";
+import type { Chapter } from "@/features/website/onchain-suite/types/retention-playbook";
 
 /**
  * A strategy written for one client, on the same structure as the sector

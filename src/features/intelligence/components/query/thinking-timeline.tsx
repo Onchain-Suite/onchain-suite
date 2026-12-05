@@ -10,10 +10,11 @@ import {
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
+import { hugeicon } from "@/components/common";
+
 import { cn } from "@/lib/utils";
 
 import { ThinkingOrb } from "./thinking-orb";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");

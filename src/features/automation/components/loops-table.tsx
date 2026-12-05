@@ -8,6 +8,8 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { Icon } from "@/components/common";
+
 import { cn } from "@/lib/utils";
 
 import {
@@ -17,7 +19,6 @@ import {
   relativeTime,
 } from "../utils/loop-rows";
 import { NoValue } from "@/features/automation/components/no-value";
-import { Icon } from "@/shared/components/common/hugeicon";
 
 const BADGE: Record<LoopStatus, string> = {
   active: "border-success-border bg-success-bg text-success",

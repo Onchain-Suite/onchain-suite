@@ -4,7 +4,7 @@ import {
   NAME,
   ONE_LINER,
   SAME_AS,
-} from "@/onchain-suite-website/data/brand-facts";
+} from "@/features/website/onchain-suite/data/brand-facts";
 
 /**
  * Site-wide JSON-LD, rendered in the root layout, so every fact here goes out

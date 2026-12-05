@@ -3,10 +3,11 @@
 import { Alert02Icon, CancelCircleIcon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
+import { hugeicon } from "@/components/common";
+
 import type { PresendCheck } from "../contracts/presend";
 import { presendCopy } from "../utils/presend-copy";
 import { stepsOf } from "../utils/presend-errors";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

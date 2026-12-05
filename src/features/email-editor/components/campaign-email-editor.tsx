@@ -6,6 +6,9 @@ import dynamic from "next/dynamic";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+
 import { getSelectedOrganizationId } from "@/lib/utils";
 
 import { useEmailAutosave } from "../hooks/use-email-autosave";
@@ -13,14 +16,13 @@ import { useEmailSource } from "../hooks/use-email-source";
 import type { DocNode } from "../types/email-doc";
 import { buildEmailPayload } from "../utils/email-payload";
 import { linkHighlightCss } from "../utils/link-highlight";
-import { campaignsService } from "@/features/campaigns/campaigns.service";
-import { EmailSaveBlockedBanner } from "@/features/presend/components/email-save-blocked-banner";
-import { SaveBlockedDialog } from "@/features/presend/components/save-blocked-dialog";
-import { requestErrorMessage } from "@/features/presend/utils/presend-errors";
-import { saveBlockLinks } from "@/features/presend/utils/save-refusal";
-import { templatesService } from "@/features/templates/templates.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+import { campaignsService } from "@/features/campaigns";
+import { requestErrorMessage, saveBlockLinks } from "@/features/presend";
+import {
+  EmailSaveBlockedBanner,
+  SaveBlockedDialog,
+} from "@/features/presend/client";
+import { templatesService } from "@/features/templates";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 

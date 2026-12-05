@@ -1,7 +1,7 @@
 "use client";
 
-import { ForgotPasswordForm } from "@/auth/components";
-import { AuthLayout } from "@/auth/components/shared";
+import { ForgotPasswordForm } from "@/features/core/auth/components";
+import { AuthLayout } from "@/features/core/auth/components/shared";
 
 interface ForgotPasswordPageProps {
   onSwitchToSignIn: () => void;

@@ -3,6 +3,8 @@
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 
+import { Icon } from "@/components/common";
+
 import { ConditionEditor } from "@/features/automation/components/conditions/condition-editor";
 import { ConditionIssueList } from "@/features/automation/components/conditions/condition-issue-list";
 import { Field } from "@/features/automation/components/flow-automation/step-panel/panel-ui";
@@ -15,7 +17,6 @@ import {
   readExitRules,
   writeExitRules,
 } from "@/features/automation/utils/conditions/goal-settings";
-import { Icon } from "@/shared/components/common/hugeicon";
 
 const freshRule = (catalog: ConditionCatalog): ConditionNode =>
   catalog.fields !== null && catalog.fields.length > 0

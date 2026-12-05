@@ -9,22 +9,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { Icon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
-import { SOURCE_KINDS, SOURCES } from "../../data/sources";
-import { useConnections } from "../../hooks/use-connections";
-import {
-  requestSource,
-  useRequestedSources,
-} from "../../hooks/use-requested-sources";
-import type { DataSource, SourceKind, SourceStatus } from "../../types/sources";
-import {
-  fallbackSources,
-  searchSources,
-  sourceCount,
-  sourcesOfKind,
-  sourceStatus,
-} from "../../utils/sources";
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import { DirectoryFrame, DirectoryGroup } from "../directory/directory-frame";
 import { DirectoryRail, type RailItem } from "../directory/directory-rail";
 import { DirectorySearch } from "../directory/directory-search";
@@ -32,11 +21,27 @@ import { ConnectSourceDialog } from "./connect-source-dialog";
 import { SourceCard } from "./source-card";
 import { SourceDetail } from "./source-detail";
 import { KIND_ICON } from "./source-visuals";
-import { ImportContractsDialog } from "@/features/audience/components/import-contracts-dialog";
-import { projectSettingsKey } from "@/features/settings/components/account/project-card";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
-import { projectSettingsService } from "@/features/settings/project-settings.service";
-import { Icon } from "@/shared/components/common/hugeicon";
+import { ImportContractsDialog } from "@/features/audience/client";
+import { SOURCE_KINDS, SOURCES } from "@/features/integrations/data/sources";
+import { useConnections } from "@/features/integrations/hooks/use-connections";
+import {
+  requestSource,
+  useRequestedSources,
+} from "@/features/integrations/hooks/use-requested-sources";
+import type {
+  DataSource,
+  SourceKind,
+  SourceStatus,
+} from "@/features/integrations/types/sources";
+import {
+  fallbackSources,
+  searchSources,
+  sourceCount,
+  sourcesOfKind,
+  sourceStatus,
+} from "@/features/integrations/utils/sources";
+import { projectSettingsService } from "@/features/settings";
+import { projectSettingsKey } from "@/features/settings/client";
 
 const RAIL_ICON = "size-[15px] shrink-0";
 

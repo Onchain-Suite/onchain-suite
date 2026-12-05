@@ -3,6 +3,7 @@
 import { PlusSignIcon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
 import * as React from "react";
 
+import { hugeicon } from "@/components/common/hugeicon";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,8 +19,6 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ChevronUpDownIcon = hugeicon(UnfoldMoreIcon, "ChevronUpDownIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");

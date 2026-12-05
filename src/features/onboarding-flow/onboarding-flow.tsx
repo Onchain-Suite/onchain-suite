@@ -5,8 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import React from "react";
 import { toast } from "sonner";
 
+import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
+import { AUTH_ROUTES, PRIVATE_ROUTES } from "@/config/app-routes";
 import { useSession } from "@/lib/auth-client";
 
 import {
@@ -46,17 +48,13 @@ import { INDEXING_START_WAIT_MS, settleWithin } from "./utils/indexing-start";
 import { sectorGroupOf } from "./utils/sector";
 import {
   answersService,
-  type SetWorkspaceAnswersBody,
-} from "@/features/onboarding/answers.service";
-import { useOnboardingAbandonment } from "@/features/onboarding/hooks/use-onboarding-abandonment";
-import {
   FIRST_MILE_SECTOR_KEY,
   FIRST_MILE_STARTED_KEY,
+  type SetWorkspaceAnswersBody,
+  stampPendingStartPath,
+  useOnboardingAbandonment,
   WIZARD_STARTED_KEY,
-} from "@/features/onboarding/utils/onboarding-timing";
-import { stampPendingStartPath } from "@/features/onboarding/utils/start-path";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { AUTH_ROUTES, PRIVATE_ROUTES } from "@/shared/config/app-routes";
+} from "@/features/onboarding";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 

@@ -2,6 +2,7 @@
 
 import { InformationCircleIcon } from "@hugeicons/core-free-icons";
 
+import { Icon } from "@/components/common";
 import {
   Tooltip,
   TooltipContent,
@@ -17,8 +18,7 @@ import {
   formatOpenRange,
   formatRate,
   OPEN_RANGE_EXPLANATION,
-} from "@/features/campaigns/utils/human-engagement";
-import { Icon } from "@/shared/components/common/hugeicon";
+} from "@/features/campaigns";
 
 function ClickedCell({ row }: { row: MessageRow }) {
   const c = row.counts;

@@ -6,7 +6,7 @@ import {
   passcodeMatches,
   STRATEGY_GATE_MAX_AGE,
   strategyGateCookie,
-} from "@/onchain-suite-website/utils/strategy-gate";
+} from "@/features/website/onchain-suite/utils/strategy-gate";
 
 /**
  * The passcode form on a gated strategy posts here. The right passcode is kept

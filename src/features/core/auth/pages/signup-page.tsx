@@ -1,7 +1,7 @@
 "use client";
 
-import { SignUpForm } from "@/auth/components";
-import { AuthLayout } from "@/auth/components/shared";
+import { SignUpForm } from "@/features/core/auth/components";
+import { AuthLayout } from "@/features/core/auth/components/shared";
 
 interface SignUpPageProps {
   onSwitchToSignIn: () => void;

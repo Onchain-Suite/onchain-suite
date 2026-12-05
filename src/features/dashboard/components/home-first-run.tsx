@@ -5,6 +5,10 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { Skeleton } from "@/components/ui/skeleton";
+
+import { useOrgSwitcherContextOptional } from "@/layout/components/org-switcher-context";
+
 import {
   SETUP_DEADLINE_MS,
   setupContractKey,
@@ -15,17 +19,13 @@ import {
 import { nonEmpty } from "../utils/text";
 import { FirstRunQuestion } from "./home/first-run-question";
 import { FirstRunSetup } from "./home/first-run-setup";
-import { useOrgSwitcherContextOptional } from "@/features/common/layout/components/org-switcher-context";
-import type { StartPath } from "@/features/onboarding/utils/start-path";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+import type { StartPath } from "@/features/onboarding";
 
 // Indexing is a dialog, so it opens in place rather than on another screen; it
 // stays out of the home bundle until someone reaches for it.
 const ImportContractsDialog = dynamic(
   () =>
-    import("@/features/audience/components/import-contracts-dialog").then(
-      (m) => m.ImportContractsDialog
-    ),
+    import("@/features/audience/client").then((m) => m.ImportContractsDialog),
   { ssr: false }
 );
 

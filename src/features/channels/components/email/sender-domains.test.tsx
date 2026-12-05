@@ -7,10 +7,10 @@ import { SenderDomains } from "./sender-domains";
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn(), message: vi.fn() },
 }));
-vi.mock("@/features/settings/components/account/use-account-org", () => ({
+vi.mock("@/hooks/client/use-account-org", () => ({
   useAccountOrg: () => ({ organizationId: "org1" }),
 }));
-vi.mock("@/features/common/layout/components/org-switcher-context", () => ({
+vi.mock("@/layout/components/org-switcher-context", () => ({
   useOrgSwitcherContextOptional: () => ({ activeOrg: { name: "Acme" } }),
 }));
 const service = vi.hoisted(() => ({

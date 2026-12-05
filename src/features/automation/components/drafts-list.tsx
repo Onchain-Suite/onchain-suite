@@ -7,6 +7,7 @@ import {
 import { motion } from "framer-motion";
 import Link from "next/link";
 
+import { hugeicon } from "@/components/common";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,7 +18,6 @@ import {
 import { formatDateTime, formatRelativeTime } from "@/lib/date";
 
 import { type Draft } from "@/features/automation/types";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");

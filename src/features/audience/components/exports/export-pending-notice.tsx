@@ -1,7 +1,7 @@
 import { Clock01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
-import { Icon } from "@/shared/components/common/hugeicon";
+import { Icon } from "@/components/common";
 
 export const EXPORT_REQUESTS_HREF = "/settings?tab=exports";
 

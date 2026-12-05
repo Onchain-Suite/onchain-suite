@@ -1,29 +1,19 @@
 "use client";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import posthog from "posthog-js";
-import { useEffect, useRef, useState } from "react";
-import { mutate as swrMutate, SWRConfig } from "swr";
+import { useEffect, useRef } from "react";
 
 import { CommandPaletteProvider } from "@/components/common/command-palette";
-import { BackToTop } from "@/ui/back-to-top";
-import { Toaster } from "@/ui/sonner";
+import { BackToTop } from "@/components/ui/back-to-top";
+import { Toaster } from "@/components/ui/sonner";
 
 import { useSession } from "@/lib/auth-client";
+import { getQueryClient } from "@/lib/query/get-query-client";
 
 import { ThemeProvider } from "./theme-provider";
-
-// Shared query/revalidation defaults - fetch once and cache, instead of
-// re-firing every request on window focus / network reconnect (which was
-// hammering the API and triggering 429s, e.g. on the org switcher + settings).
-export const queryClientDefaults = {
-  queries: {
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    retry: 1,
-    staleTime: 5 * 60 * 1000,
-  },
-} as const;
 
 function PostHogIdentity() {
   const { data: session, isPending } = useSession();
@@ -48,14 +38,11 @@ function PostHogIdentity() {
 }
 
 export const RootProviders = ({ children }: { children: React.ReactNode }) => {
-  const [queryClient] = useState(
-    () => new QueryClient({ defaultOptions: queryClientDefaults })
-  );
+  const queryClient = getQueryClient();
 
   useEffect(() => {
     const handler = (_event: Event) => {
       queryClient.clear();
-      swrMutate(() => true, undefined, { revalidate: false });
     };
 
     window.addEventListener("onchain:org-changed", handler);
@@ -63,16 +50,8 @@ export const RootProviders = ({ children }: { children: React.ReactNode }) => {
   }, [queryClient]);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <SWRConfig
-        value={{
-          revalidateOnFocus: false,
-          revalidateOnReconnect: false,
-          revalidateIfStale: false,
-          dedupingInterval: 60_000,
-          shouldRetryOnError: false,
-        }}
-      >
+    <NuqsAdapter>
+      <QueryClientProvider client={queryClient}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -88,7 +67,8 @@ export const RootProviders = ({ children }: { children: React.ReactNode }) => {
           toastOptions={{ duration: 3000 }}
           richColors
         />
-      </SWRConfig>
-    </QueryClientProvider>
+        <ReactQueryDevtools buttonPosition="bottom-left" />
+      </QueryClientProvider>
+    </NuqsAdapter>
   );
 };

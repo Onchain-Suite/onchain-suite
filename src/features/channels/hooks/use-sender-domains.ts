@@ -2,9 +2,10 @@
 
 import { useQuery } from "@tanstack/react-query";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import { type SenderDomain, toSenderDomains } from "../utils/domain-status";
-import { useAccountOrg } from "@/features/settings/components/account/use-account-org";
-import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
+import { senderIdentitiesService } from "@/features/settings";
 
 /**
  * One cache entry for the org's sending domains, shared by the Channels list

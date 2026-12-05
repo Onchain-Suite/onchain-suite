@@ -4,21 +4,21 @@ import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import { type ReactNode, useState } from "react";
 
-import { cn } from "@/lib/utils";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/shared/components/ui/card";
+} from "@/components/ui/card";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/shared/components/ui/collapsible";
+} from "@/components/ui/collapsible";
+
+import { cn } from "@/lib/utils";
 
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
 

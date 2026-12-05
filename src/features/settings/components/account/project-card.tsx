@@ -10,16 +10,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { cn } from "@/lib/utils";
-
-import { DefinitionGrid, SettingsCard } from "../settings-card";
-import { useAccountOrg } from "./use-account-org";
-import {
-  type ProjectSettingsFormData,
-  projectSettingsService,
-} from "@/features/settings/project-settings.service";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -27,15 +19,24 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/shared/components/ui/command";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
+} from "@/components/ui/command";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/shared/components/ui/popover";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+} from "@/components/ui/popover";
+import { Skeleton } from "@/components/ui/skeleton";
+
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+import { cn } from "@/lib/utils";
+
+import { DefinitionGrid, SettingsCard } from "../settings-card";
+import {
+  type ProjectSettingsFormData,
+  projectSettingsService,
+} from "@/features/settings/project-settings.service";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ChevronUpDownIcon = hugeicon(UnfoldMoreIcon, "ChevronUpDownIcon");

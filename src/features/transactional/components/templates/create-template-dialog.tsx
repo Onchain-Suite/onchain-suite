@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -11,13 +12,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
-import { useTemplateActions } from "../../hooks/use-templates";
-import { TRANSACTIONAL_ROUTES } from "../../utils/routes";
-import { isValidAlias, suggestAlias } from "../../utils/templates";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
+import { useTemplateActions } from "@/features/transactional/hooks/use-templates";
+import { TRANSACTIONAL_ROUTES } from "@/features/transactional/utils/routes";
+import {
+  isValidAlias,
+  suggestAlias,
+} from "@/features/transactional/utils/templates";
 
 /** What a new template starts with, so the editor opens on something that renders. */
 const STARTER_HTML = `<p>Hi {{ name }},</p>\n<p>Thanks for signing up.</p>`;

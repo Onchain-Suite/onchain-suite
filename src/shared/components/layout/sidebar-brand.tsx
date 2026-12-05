@@ -4,6 +4,7 @@ import { SidebarLeft01Icon, SidebarLeftIcon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import type * as React from "react";
 
+import { hugeicon } from "@/components/common/hugeicon";
 import { useSidebar } from "@/components/ui/sidebar";
 import {
   Tooltip,
@@ -12,8 +13,6 @@ import {
 } from "@/components/ui/tooltip";
 
 import { cn } from "@/lib/utils";
-
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const SidebarSimple = hugeicon(SidebarLeft01Icon, "SidebarSimple");
 const Sidebar = hugeicon(SidebarLeftIcon, "Sidebar");

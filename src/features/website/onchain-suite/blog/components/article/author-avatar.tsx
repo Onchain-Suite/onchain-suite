@@ -1,7 +1,7 @@
 import Image from "next/image";
 
-import type { BlogAuthor } from "../../blog.types";
-import { initials } from "../../utils/share";
+import type { BlogAuthor } from "@/features/website/onchain-suite/blog/blog.types";
+import { initials } from "@/features/website/onchain-suite/blog/utils/share";
 
 /** An author's photo, or their initials when they haven't uploaded one. */
 export function AuthorAvatar({

@@ -17,7 +17,7 @@ const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 // The reference table's row menu uses @/ui/dropdown-menu. This lightweight mock
 // renders the menu items inline (no portal/open state) so the row actions are
 // directly assertable.
-vi.mock("@/ui/dropdown-menu", async () => {
+vi.mock("@/components/ui/dropdown-menu", async () => {
   const DropdownMenu = ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   );

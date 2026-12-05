@@ -1,8 +1,9 @@
 import { SourceCodeIcon } from "@hugeicons/core-free-icons";
 
+import { Icon } from "@/components/common";
+
 import { ApiKeysPanel } from "./api-keys-panel";
 import { ApiReference } from "./api-reference";
-import { Icon } from "@/shared/components/common/hugeicon";
 
 /**
  * The API tab (2.7): keys on the left, the reference beside them. The two are

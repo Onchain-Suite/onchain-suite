@@ -1,5 +1,5 @@
-import { UI } from "@/onchain-suite-website/data/retention-playbook";
-import type { Stat } from "@/onchain-suite-website/types/retention-playbook";
+import { UI } from "@/features/website/onchain-suite/data/retention-playbook";
+import type { Stat } from "@/features/website/onchain-suite/types/retention-playbook";
 
 /** Headline figures, each with its source (linked when we have the URL). */
 export function StatCards({ stats }: { stats: Stat[] }) {

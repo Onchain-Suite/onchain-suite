@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,14 +11,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 import {
   MAX_SCHEDULE_AHEAD_MS,
   toLocalInputValue,
   validateReschedule,
-} from "../../utils/email-log";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
+} from "@/features/transactional/utils/email-log";
 
 /** The current send time if it can still be picked, else an hour from now. */
 function initialValue(scheduledAt: string | null, now: Date): string {

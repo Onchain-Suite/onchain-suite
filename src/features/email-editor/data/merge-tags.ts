@@ -1,4 +1,4 @@
-import { ONCHAIN_VARIABLE_SAMPLES } from "@/features/templates/onchain-variables";
+import { ONCHAIN_VARIABLE_SAMPLES } from "@/features/templates";
 
 /**
  * The merge tags the email editor offers, and how each one is written into the

@@ -6,7 +6,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { AnimatePresence, motion } from "framer-motion";
 
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import { hugeicon } from "@/components/common";
 
 const ArchiveBoxIcon = hugeicon(Archive02Icon, "ArchiveBoxIcon");
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");

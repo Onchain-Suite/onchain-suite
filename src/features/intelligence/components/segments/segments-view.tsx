@@ -11,20 +11,21 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import type { SegmentRules } from "../../contracts/segment-rules";
-import { intelligenceService } from "../../intelligence.service";
-import { segmentRulesService } from "../../segment-rules.service";
+import { hugeicon } from "@/components/common";
+
+import { SavedSegmentsList } from "./saved-segments-list";
+import { SegmentPreviewCard } from "./segment-preview-card";
+import { SegmentRuleRow } from "./segment-rule-row";
+import type { SegmentRules } from "@/features/intelligence/contracts/segment-rules";
+import { intelligenceService } from "@/features/intelligence/intelligence.service";
+import { segmentRulesService } from "@/features/intelligence/segment-rules.service";
 import {
   fromCanonicalRules,
   newRule,
   operatorsForField,
   type Rule,
   toCanonicalRules,
-} from "../../utils/segment-builder";
-import { SavedSegmentsList } from "./saved-segments-list";
-import { SegmentPreviewCard } from "./segment-preview-card";
-import { SegmentRuleRow } from "./segment-rule-row";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+} from "@/features/intelligence/utils/segment-builder";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");

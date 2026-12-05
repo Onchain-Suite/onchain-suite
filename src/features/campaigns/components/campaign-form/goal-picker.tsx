@@ -2,7 +2,11 @@
 
 import { cn } from "@/lib/utils";
 
-import { type CampaignGoalId, goalById, GOALS } from "../../data/goals";
+import {
+  type CampaignGoalId,
+  goalById,
+  GOALS,
+} from "@/features/campaigns/data/goals";
 
 /**
  * Conversion-goal picker for the campaign wizard's Review step (2.7). A

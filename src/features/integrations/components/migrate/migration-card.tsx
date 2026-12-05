@@ -6,10 +6,11 @@ import {
   InformationCircleIcon,
 } from "@hugeicons/core-free-icons";
 
-import type { Migration } from "../../types/sources";
-import type { MigrationCoverage } from "../../utils/sources";
+import { Icon } from "@/components/common";
+
 import { SourceMark } from "../sources/source-visuals";
-import { Icon } from "@/shared/components/common/hugeicon";
+import type { Migration } from "@/features/integrations/types/sources";
+import type { MigrationCoverage } from "@/features/integrations/utils/sources";
 
 const COVERAGE: Record<
   MigrationCoverage,

@@ -10,7 +10,10 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
-import { Button } from "@/ui/button";
+import { hugeicon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+
+import { PRIVATE_ROUTES } from "@/config/app-routes";
 
 import { billingService } from "../billing.service";
 import {
@@ -18,8 +21,6 @@ import {
   normalizeUpgradeStatus,
   readPendingCheckout,
 } from "../checkout";
-import { hugeicon } from "@/shared/components/common/hugeicon";
-import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");

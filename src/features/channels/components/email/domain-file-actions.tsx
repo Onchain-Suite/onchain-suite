@@ -3,11 +3,19 @@
 import { Copy01Icon, Download01Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 
-import { buildDnsCsv, dnsCsvFilename } from "../../utils/dns-records-csv";
-import { recordName, recordValue, zoneFile } from "../../utils/dns-view";
-import type { DnsRecordRow } from "../../utils/domain-dns";
-import { Icon } from "@/shared/components/common/hugeicon";
-import { Button } from "@/shared/components/ui/button";
+import { Icon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+
+import {
+  buildDnsCsv,
+  dnsCsvFilename,
+} from "@/features/channels/utils/dns-records-csv";
+import {
+  recordName,
+  recordValue,
+  zoneFile,
+} from "@/features/channels/utils/dns-view";
+import type { DnsRecordRow } from "@/features/channels/utils/domain-dns";
 
 function saveText(filename: string, text: string, mime: string) {
   const url = URL.createObjectURL(new Blob([text], { type: mime }));

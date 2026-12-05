@@ -8,24 +8,22 @@ import { getSelectedOrganizationId } from "@/lib/utils";
 
 import { type SetupStepDef, setupStepsFor } from "../data/setup-steps";
 import { hasSynced, hasVerifiedDomain } from "../utils/setup";
-import { dashboardsApi } from "@/features/analytics/dashboards.service";
-import { audienceService } from "@/features/audience/audience.service";
+import { dashboardsApi } from "@/features/analytics";
+import { audienceService } from "@/features/audience";
+import { mobilePushStatus, webPushStatus } from "@/features/channels";
+import { FORMS_KEY, formsService } from "@/features/forms";
+import type { StartPath } from "@/features/onboarding";
+import { useStartPath } from "@/features/onboarding";
 import {
-  mobilePushStatus,
-  webPushStatus,
-} from "@/features/channels/utils/readiness";
-import { formsService } from "@/features/forms/forms.service";
-import { FORMS_KEY } from "@/features/forms/hooks/use-forms";
-import { useStartPath } from "@/features/onboarding/hooks/use-start-path";
-import type { StartPath } from "@/features/onboarding/utils/start-path";
-import { inAppService } from "@/features/settings/inapp.service";
-import { projectSettingsService } from "@/features/settings/project-settings.service";
-import { pushCredentialsService } from "@/features/settings/push-credentials.service";
+  inAppService,
+  projectSettingsService,
+  pushCredentialsService,
+} from "@/features/settings";
 import {
   type DomainAuthMap,
   type SenderDomainRecord,
   senderIdentitiesService,
-} from "@/features/settings/sender-identities.service";
+} from "@/features/settings";
 
 /**
  * Resolves the active organization the same way the settings views do:

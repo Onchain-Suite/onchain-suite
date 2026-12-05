@@ -13,10 +13,10 @@ import { motion } from "framer-motion";
 import type React from "react";
 import { type RefObject } from "react";
 
+import { EmptyState, hugeicon } from "@/components/common";
+
 import { inboxService } from "../inbox.service";
 import { type InboxThreadListItem } from "../types";
-import { EmptyState } from "@/shared/components/common/empty-state";
-import { hugeicon } from "@/shared/components/common/hugeicon";
 
 const ArchiveBoxIcon = hugeicon(Archive02Icon, "ArchiveBoxIcon");
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");

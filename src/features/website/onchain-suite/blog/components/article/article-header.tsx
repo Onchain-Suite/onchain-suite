@@ -2,10 +2,14 @@ import { Clock01Icon } from "@hugeicons/core-free-icons";
 import Image from "next/image";
 import Link from "next/link";
 
-import { formatPostDate, toIsoDate } from "../../blog.format";
-import type { BlogPost } from "../../blog.types";
+import { hugeicon } from "@/components/common";
+
 import { AuthorAvatar } from "./author-avatar";
-import { hugeicon } from "@/shared/components/common/hugeicon";
+import {
+  formatPostDate,
+  toIsoDate,
+} from "@/features/website/onchain-suite/blog/blog.format";
+import type { BlogPost } from "@/features/website/onchain-suite/blog/blog.types";
 
 const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");
 

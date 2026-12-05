@@ -63,7 +63,7 @@ function CompletionRow({ item }: { item: CompletenessItem }) {
       <li className="flex items-center gap-2.5 py-3">
         <CheckCircleIcon
           aria-hidden="true"
-          className="size-5 shrink-0 text-emerald-500"
+          className="size-5 shrink-0 text-success"
         />
         <span className="text-sm text-muted-foreground line-through">
           {item.label}
@@ -82,14 +82,14 @@ function CompletionRow({ item }: { item: CompletenessItem }) {
           aria-hidden="true"
           className={cn(
             "mt-0.5 size-5 shrink-0 rounded-full border-2",
-            item.emphasis ? "border-amber-500" : "border-muted-foreground/40"
+            item.emphasis ? "border-warning" : "border-muted-foreground/40"
           )}
         />
         <span className="min-w-0">
           <span className="flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-primary">
             {item.label}
             {item.emphasis ? (
-              <span className="rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-500">
+              <span className="rounded-full bg-warning-bg px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warning">
                 Needed
               </span>
             ) : null}

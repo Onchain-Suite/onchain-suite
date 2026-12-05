@@ -63,7 +63,7 @@ export function CopyCell({
         className={cn(
           "size-3.5 shrink-0 transition-opacity",
           done
-            ? "text-emerald-600 opacity-100 dark:text-emerald-400"
+            ? "text-success opacity-100"
             : "text-muted-foreground opacity-100 @2xl:opacity-0 @2xl:group-hover/cell:opacity-100 @2xl:group-focus-visible/cell:opacity-100"
         )}
       />

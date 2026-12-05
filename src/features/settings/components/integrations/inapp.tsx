@@ -288,7 +288,7 @@ const InAppIntegration = () => {
           className={cn(
             "inline-flex h-2 w-2 shrink-0 rounded-full",
             (status.sessionCount ?? 0) > 0
-              ? "bg-emerald-500"
+              ? "bg-success"
               : "bg-muted-foreground/40"
           )}
           aria-hidden="true"

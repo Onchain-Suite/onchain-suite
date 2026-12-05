@@ -1053,12 +1053,12 @@ export function AudienceStep({
         </p>
 
         {segmentsError ? (
-          <p className="text-xs text-amber-500">
+          <p className="text-xs text-warning">
             Failed to load saved segments: {segmentsError}
           </p>
         ) : null}
         {syncError ? (
-          <p className="text-xs text-amber-500">
+          <p className="text-xs text-warning">
             Failed to sync audience settings: {syncError}
           </p>
         ) : null}
@@ -1067,7 +1067,7 @@ export function AudienceStep({
         missingEmailCount !== null &&
         missingEmailCount > 0 &&
         totalRecipientCount !== null ? (
-          <div className="flex gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-600 dark:text-amber-400">
+          <div className="flex gap-2 rounded-xl border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
             <ExclamationTriangleIcon
               className="size-5 shrink-0"
               aria-hidden="true"
@@ -1222,14 +1222,14 @@ export function AudienceStep({
               className={cn(
                 "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium",
                 trackingParameters
-                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  ? "bg-success/10 text-success"
                   : "bg-muted text-muted-foreground"
               )}
             >
               <span
                 className={cn(
                   "size-1.5 rounded-full",
-                  trackingParameters ? "bg-emerald-500" : "bg-muted-foreground"
+                  trackingParameters ? "bg-success" : "bg-muted-foreground"
                 )}
               />
               {trackingParameters ? "On · auto" : "Off"}

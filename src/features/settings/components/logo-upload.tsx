@@ -266,7 +266,7 @@ const LogoUpload = ({
     <Dialog open={showLogoUploadModal} onOpenChange={setShowLogoUploadModal}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-xl font-light tracking-tight text-(--brand-oxford-blue) dark:text-(--brand-alice-blue)">
+          <DialogTitle className="text-xl font-light tracking-tight text-foreground">
             Upload{" "}
             {logoUploadType === "primary"
               ? "primary"
@@ -275,7 +275,7 @@ const LogoUpload = ({
                 : "favicon"}{" "}
             logo
           </DialogTitle>
-          <DialogDescription className="text-(--brand-oxford-blue)/70 dark:text-(--brand-alice-blue)/70">
+          <DialogDescription className="text-foreground/70">
             {logoUploadType === "favicon"
               ? "Upload a 32×32px icon"
               : "Upload a 400×100px image"}
@@ -313,7 +313,7 @@ const LogoUpload = ({
                 backgroundColor: "rgba(23, 39, 224, 0.05)",
               }}
               onClick={() => !saving && fileInputRef.current?.click()}
-              className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-(--brand-oxford-blue)/20 bg-(--brand-alice-blue)/50 p-10 transition-all ${!saving ? "cursor-pointer" : "cursor-default"} dark:border-(--brand-alice-blue)/20 dark:bg-(--brand-alice-blue)/5 lg:p-12`}
+              className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-foreground/20 bg-muted/50 p-10 transition-all ${!saving ? "cursor-pointer" : "cursor-default"} lg:p-12`}
             >
               {file ? (
                 <div className="text-center w-full">
@@ -333,10 +333,8 @@ const LogoUpload = ({
                       />
                     </div>
                   ) : null}
-                  <p className="font-medium text-(--brand-oxford-blue) dark:text-(--brand-alice-blue)">
-                    {file.name}
-                  </p>
-                  <p className="text-sm text-(--brand-oxford-blue)/70 dark:text-(--brand-alice-blue)/70 mb-4">
+                  <p className="font-medium text-foreground">{file.name}</p>
+                  <p className="text-sm text-foreground/70 mb-4">
                     {(file.size / 1024).toFixed(2)} KB
                   </p>
                   {saving && (
@@ -354,10 +352,10 @@ const LogoUpload = ({
                     className="h-10 w-10 text-muted-foreground"
                     aria-hidden="true"
                   />
-                  <p className="mt-4 text-sm font-medium text-(--brand-oxford-blue) dark:text-(--brand-alice-blue)">
+                  <p className="mt-4 text-sm font-medium text-foreground">
                     Drop your file here, or browse
                   </p>
-                  <p className="mt-1 text-xs text-(--brand-oxford-blue)/70 dark:text-(--brand-alice-blue)/70">
+                  <p className="mt-1 text-xs text-foreground/70">
                     {logoUploadType === "favicon"
                       ? "ICO or PNG up to 100MB"
                       : "SVG, PNG, or JPG up to 100MB"}
@@ -367,7 +365,7 @@ const LogoUpload = ({
               {!file && (
                 <Button
                   variant="outline"
-                  className="mt-6 border-(--brand-oxford-blue)/20 bg-transparent text-(--brand-oxford-blue) dark:border-(--brand-alice-blue)/20 dark:text-(--brand-alice-blue)"
+                  className="mt-6 border-foreground/20 bg-transparent text-foreground"
                   onClick={(e) => {
                     e.stopPropagation();
                     fileInputRef.current?.click();
@@ -379,7 +377,7 @@ const LogoUpload = ({
               {file && !saving && (
                 <Button
                   variant="outline"
-                  className="mt-6 border-(--brand-oxford-blue)/20 bg-transparent text-(--brand-oxford-blue) dark:border-(--brand-alice-blue)/20 dark:text-(--brand-alice-blue)"
+                  className="mt-6 border-foreground/20 bg-transparent text-foreground"
                   onClick={(e) => {
                     e.stopPropagation();
                     fileInputRef.current?.click();
@@ -396,7 +394,7 @@ const LogoUpload = ({
             variant="outline"
             onClick={() => setShowLogoUploadModal(false)}
             disabled={saving}
-            className="border-(--brand-oxford-blue)/20 text-(--brand-oxford-blue) dark:border-(--brand-alice-blue)/20 dark:text-(--brand-alice-blue)"
+            className="border-foreground/20 text-foreground"
           >
             Cancel
           </Button>

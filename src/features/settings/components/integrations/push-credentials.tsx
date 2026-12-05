@@ -94,7 +94,7 @@ export function PushCredentialsCard() {
       {/* Web push - always active, no credentials needed */}
       <div className="flex items-start gap-3 rounded-xl border border-border/60 bg-muted/30 p-4">
         <CheckCircleIcon
-          className="mt-0.5 size-5 shrink-0 text-emerald-500"
+          className="mt-0.5 size-5 shrink-0 text-success"
           aria-hidden="true"
         />
         <div className="min-w-0">
@@ -236,7 +236,7 @@ function ProviderRow({
               : ""}
           </p>
           {!cred.verified && cred.lastError ? (
-            <div className="flex gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-2.5 text-amber-700 dark:text-amber-300">
+            <div className="flex gap-2 rounded-lg border border-warning/30 bg-warning-bg p-2.5 text-warning">
               <ExclamationTriangleIcon
                 className="mt-0.5 size-3.5 shrink-0"
                 aria-hidden="true"
@@ -260,14 +260,14 @@ function SaveResult({ cred }: { cred: PushCredential }) {
   const friendly = explainPushError(cred.lastError);
   if (cred.verified) {
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm text-emerald-700 dark:text-emerald-400">
+      <div className="flex items-center gap-2 rounded-lg border border-success/30 bg-success-bg p-3 text-sm text-success">
         <CheckCircleIcon className="size-4 shrink-0" aria-hidden="true" />
         Connected - the credential verified with the provider.
       </div>
     );
   }
   return (
-    <div className="space-y-1.5 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-amber-700 dark:text-amber-300">
+    <div className="space-y-1.5 rounded-lg border border-warning/30 bg-warning-bg p-3 text-sm text-warning">
       <p className="font-medium">Saved, but not working yet.</p>
       {friendly ? <p>{friendly}</p> : null}
       {cred.lastError ? (

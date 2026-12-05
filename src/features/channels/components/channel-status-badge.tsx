@@ -4,11 +4,11 @@ import { Badge } from "@/shared/components/ui/badge";
 const STATUS: Record<ChannelReadinessStatus, { label: string; cls: string }> = {
   connected: {
     label: "Connected",
-    cls: "border-emerald-500/30 text-emerald-600 dark:text-emerald-400",
+    cls: "border-success/30 text-success",
   },
   pending: {
     label: "Waiting",
-    cls: "border-amber-500/40 text-amber-600 dark:text-amber-400",
+    cls: "border-warning/40 text-warning",
   },
   none: { label: "Not set up", cls: "text-muted-foreground" },
 };

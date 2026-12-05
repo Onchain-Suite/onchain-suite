@@ -80,7 +80,7 @@ export function AiSettingsCard() {
           <Skeleton className="h-10 w-48 rounded-lg" />
         </div>
       ) : settingsQuery.isError || !settings ? (
-        <p className="text-sm text-amber-500">
+        <p className="text-sm text-warning">
           Couldn&apos;t load the AI settings.{" "}
           <button
             type="button"

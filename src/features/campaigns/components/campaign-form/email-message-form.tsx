@@ -166,12 +166,12 @@ export function EmailMessageForm({
       ) : (
         <>
           {!senderIdentitiesLoading ? (
-            <div className="flex gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3">
+            <div className="flex gap-3 rounded-xl border border-warning/40 bg-warning/10 p-3">
               <ExclamationTriangleIcon
-                className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400"
+                className="mt-0.5 h-5 w-5 shrink-0 text-warning"
                 aria-hidden="true"
               />
-              <div className="text-sm leading-relaxed text-amber-700 dark:text-amber-400">
+              <div className="text-sm leading-relaxed text-warning">
                 <p className="font-medium">
                   No verified sending domain. Branded email can&apos;t send
                   until you verify one in{" "}

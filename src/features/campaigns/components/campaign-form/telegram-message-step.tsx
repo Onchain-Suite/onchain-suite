@@ -33,10 +33,10 @@ export function TelegramMessageStep({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-3 rounded-xl border border-sky-500/20 bg-sky-500/5 p-4">
+      <div className="flex items-start gap-3 rounded-xl border border-info/20 bg-info/5 p-4">
         <PaperAirplaneIcon
           aria-hidden="true"
-          className="mt-0.5 h-5 w-5 shrink-0 text-sky-600 dark:text-sky-400"
+          className="mt-0.5 h-5 w-5 shrink-0 text-info"
         />
         <div className="text-sm text-muted-foreground">
           Sent through your connected Telegram bot. Connect a bot in{" "}
@@ -96,7 +96,7 @@ export function TelegramMessageStep({
               className={
                 check.data.canPost
                   ? "text-xs text-muted-foreground"
-                  : "text-xs text-red-600 dark:text-red-400"
+                  : "text-xs text-error"
               }
             >
               {check.data.title ?? check.data.channel}
@@ -108,7 +108,7 @@ export function TelegramMessageStep({
                 : " · your bot can't post here. Make it an admin with “Post messages” on."}
             </p>
           ) : check.isError ? (
-            <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+            <p role="alert" className="text-xs text-error">
               {check.error instanceof Error
                 ? check.error.message
                 : "Couldn't check that channel."}

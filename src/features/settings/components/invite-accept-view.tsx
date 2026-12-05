@@ -124,7 +124,7 @@ export function InviteAcceptView({ token }: { token: string }) {
           <>
             <div
               aria-hidden="true"
-              className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-success-bg text-success"
             >
               ✓
             </div>
@@ -147,7 +147,7 @@ export function InviteAcceptView({ token }: { token: string }) {
           <>
             <div
               aria-hidden="true"
-              className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400"
+              className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-error-bg text-error"
             >
               !
             </div>

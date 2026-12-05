@@ -42,7 +42,7 @@ export function TeamSeats({
         <div
           className={cn(
             "h-full rounded-full transition-[width] duration-300",
-            usage.isFull ? "bg-amber-500" : "bg-primary"
+            usage.isFull ? "bg-warning" : "bg-primary"
           )}
           style={{ width: `${usage.percent}%` }}
         />

@@ -298,7 +298,7 @@ export function PaygWalletCard({ planName }: { planName: string }) {
                   <span
                     className={
                       Number.isFinite(amountValue) && amountValue > 0
-                        ? "text-emerald-600 dark:text-emerald-400"
+                        ? "text-success"
                         : "text-foreground"
                     }
                   >

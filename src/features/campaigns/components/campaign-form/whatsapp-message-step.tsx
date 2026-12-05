@@ -42,10 +42,10 @@ export function WhatsAppMessageStep({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-3 rounded-xl border border-green-500/20 bg-green-500/5 p-4">
+      <div className="flex items-start gap-3 rounded-xl border border-success/20 bg-success/5 p-4">
         <ChatBubbleLeftRightIcon
           aria-hidden="true"
-          className="mt-0.5 h-5 w-5 shrink-0 text-green-600 dark:text-green-400"
+          className="mt-0.5 h-5 w-5 shrink-0 text-success"
         />
         <div className="text-sm text-muted-foreground">
           WhatsApp only sends pre-approved message templates. Create and approve

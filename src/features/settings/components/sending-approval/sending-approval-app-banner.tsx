@@ -41,7 +41,7 @@ export function SendingApprovalAppBanner() {
   return (
     <div
       role="status"
-      className="flex items-center gap-3 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-800 dark:text-amber-300"
+      className="flex items-center gap-3 border-b border-warning/30 bg-warning-bg px-4 py-2 text-sm text-warning"
     >
       <Icon icon={Clock01Icon} className="size-4 shrink-0" />
       <p className="min-w-0 flex-1">
@@ -54,7 +54,7 @@ export function SendingApprovalAppBanner() {
       <button
         type="button"
         aria-label="Dismiss"
-        className="shrink-0 rounded p-1 hover:bg-amber-500/20"
+        className="shrink-0 rounded p-1 hover:bg-warning/20"
         onClick={() => {
           try {
             window.sessionStorage.setItem(DISMISS_KEY, "1");

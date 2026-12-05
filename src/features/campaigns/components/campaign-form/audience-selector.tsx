@@ -339,7 +339,7 @@ export function AudienceSelector({
                     {list.starred ? (
                       <StarIcon
                         aria-hidden="true"
-                        className="h-4 w-4 fill-amber-500 text-amber-500"
+                        className="h-4 w-4 fill-warning text-warning"
                       />
                     ) : null}
                   </CommandItem>
@@ -420,7 +420,7 @@ export function AudienceSelector({
                       {segment.starred ? (
                         <StarIcon
                           aria-hidden="true"
-                          className="h-4 w-4 fill-amber-500 text-amber-500"
+                          className="h-4 w-4 fill-warning text-warning"
                         />
                       ) : null}
                     </CommandItem>

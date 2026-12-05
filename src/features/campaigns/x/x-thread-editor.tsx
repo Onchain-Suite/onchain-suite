@@ -92,9 +92,7 @@ export function XThreadEditor({
             />
             <p
               className={
-                over
-                  ? "text-xs text-red-600 dark:text-red-400"
-                  : "text-xs text-muted-foreground"
+                over ? "text-xs text-error" : "text-xs text-muted-foreground"
               }
             >
               {value.length} / {POST_LIMIT} characters

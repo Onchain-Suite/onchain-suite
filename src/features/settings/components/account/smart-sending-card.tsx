@@ -109,7 +109,7 @@ export function SmartSendingCard() {
           <Skeleton className="h-6 w-64 rounded-lg" />
         </div>
       ) : settingsQuery.isError ? (
-        <p className="text-sm text-amber-500">
+        <p className="text-sm text-warning">
           Couldn&apos;t load Smart Sending settings.{" "}
           <button
             type="button"

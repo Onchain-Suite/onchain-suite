@@ -52,6 +52,14 @@ axios · react-hook-form + zod.
    alpha tint use `color-mix(in srgb, var(--token) N%, transparent)` or the
    utility's `/N` modifier. Text must pass WCAG AA contrast (4.5:1 body,
    3:1 large) in **both** themes.
+8. **Every interactive element shows a pointer cursor.** Buttons, links,
+   dropdown and menu items, tabs, options, toggles, chips and clickable
+   cards/rows. `globals.css` handles semantic elements and ARIA roles
+   (`button`, `a[href]`, `[role=menuitem|option|tab|switch|...]`), and
+   disabled controls get `not-allowed`. If you put `onClick` on a `div`,
+   `span` or `tr`, prefer a `<button>` or a role; otherwise add
+   `cursor-pointer` yourself. Never write `cursor-default` on something
+   clickable.
 
 ---
 
@@ -318,6 +326,7 @@ Where things run (so links, env and DNS land in the right place):
 - [ ] Heavy dep (chart/flow/editor/motion) dynamically imported?
 - [ ] Colors use semantic tokens only - no hex, `rgb()`, `bg-[#…]` or raw
       palette classes (Section 0, directive 7); light + dark both pass AA contrast?
+- [ ] Every clickable element shows a pointer cursor (Section 0, directive 8)?
 - [ ] Every new file in the right folder (Section 15) - no loose files at a
       feature root?
 - [ ] New/changed backend types in `<feature>/contracts/`, not inline in the

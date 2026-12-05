@@ -651,6 +651,49 @@ body {
   body {
     @apply bg-background text-foreground;
   }
+
+  /* Every interactive control shows a pointer. Tailwind v4 dropped the
+     preflight `cursor: pointer` on buttons, and Radix menus/options/tabs are
+     plain elements with roles, so this is opted into here once. A utility
+     class (`cursor-*`) on a component still wins over this base layer. */
+  :where(
+      button,
+      a[href],
+      summary,
+      select,
+      label[for],
+      input:is(
+          [type="checkbox"],
+          [type="radio"],
+          [type="submit"],
+          [type="button"],
+          [type="reset"],
+          [type="file"],
+          [type="color"],
+          [type="range"]
+        ),
+      [role="button"],
+      [role="link"],
+      [role="tab"],
+      [role="menuitem"],
+      [role="menuitemcheckbox"],
+      [role="menuitemradio"],
+      [role="option"],
+      [role="switch"],
+      [role="checkbox"],
+      [role="radio"],
+      [role="combobox"],
+      [role="slider"]
+    ) {
+    cursor: pointer;
+  }
+  :where(
+      :disabled,
+      [aria-disabled="true"],
+      [data-disabled]:not([data-disabled="false"])
+    ) {
+    cursor: not-allowed;
+  }
 }
 
 /*

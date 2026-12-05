@@ -34,14 +34,63 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
 import { cn, isJsonObject } from "@/lib/utils";
 
 import {
+  ALLOWED_UPLOAD_RE,
+  DEFAULT_MCP_CHAINS,
+  DEFAULT_SQL_QUERY,
+  MAX_UPLOAD_BYTES,
+  ROWS_PER_PAGE,
+  SQL_STATUS_POLL_INTERVAL_MS,
+  SQL_STATUS_POLL_TIMEOUT_MS,
+  THINKING_NOISE_EVENTS,
+} from "../../constants/query";
+import {
   type IntelligenceAgentQueryResponse,
   type IntelligenceAgentStep,
-  type IntelligenceAgentStreamEvent,
   type IntelligenceAgentStructuredResult,
-  type IntelligenceAgentStructuredResultKind,
   type IntelligenceProposedAction,
   intelligenceService,
 } from "../../intelligence.service";
+import type {
+  ChatMessage,
+  NextStep,
+  StreamActivityEntry,
+  StructuredResultRow,
+  SuggestionSector,
+} from "../../types/query";
+import {
+  formatAgentFailureReport,
+  toAgentFailureReport,
+} from "../../utils/query/agent-failure";
+import {
+  extractAnswerToken,
+  extractConversationId,
+  getFallbackReasoningActivity,
+  isAbortError,
+  toStreamActivityEntry,
+  toStreamFinalResponse,
+  toStreamStep,
+} from "../../utils/query/agent-stream";
+import {
+  buildNextSteps,
+  extractWalletsFromMessage,
+} from "../../utils/query/next-steps";
+import {
+  deriveChatChartSeries,
+  describeStructuredAnswer,
+  emptyResultMessage,
+  findPreferredColumn,
+  isStructuredResult,
+  meaningfulStructuredRows,
+  normalizeStructuredRows,
+} from "../../utils/query/result-shaping";
+import {
+  createStructuredRowKey,
+  prettifyColumnLabel,
+  selectVisibleColumns,
+  toRunColumnKeys,
+  toRunColumnLabels,
+  toRunRows,
+} from "../../utils/query/row-cells";
 import {
   asDisplayText,
   asIdentifierText,
@@ -53,17 +102,14 @@ import {
   shareAsPercent,
   shareScaleOf,
 } from "../../utils/result-format";
-import { type ChartSeriesPoint, ChatResultCard } from "./chat-result-card";
+import { ChatResultCard } from "./chat-result-card";
 import { HistoryView } from "./history-view";
 import { ProposedActionCard } from "./proposed-action-card";
 import { SqlBlockchainLoader } from "./sql-blockchain-loader";
 import { SqlResultsTable } from "./sql-results-table";
-import { type ThinkingKind, ThinkingTimeline } from "./thinking-timeline";
+import { ThinkingTimeline } from "./thinking-timeline";
 import { useAutoAsk } from "@/features/intelligence/hooks/use-auto-ask";
-import {
-  dropFormattedSiblingColumns,
-  preferFormattedCell,
-} from "@/features/intelligence/utils";
+import { preferFormattedCell } from "@/features/intelligence/utils";
 import { toExecutableSql } from "@/features/intelligence/utils/executable-sql";
 import { toQueryHistoryItems } from "@/features/intelligence/utils/query-history";
 import { hugeicon } from "@/shared/components/common/hugeicon";
@@ -89,171 +135,23 @@ const Square3Stack3DIcon = hugeicon(Layers01Icon, "Square3Stack3DIcon");
 const StopIcon = hugeicon(StopGlyph, "StopIcon");
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
-const DEFAULT_SQL_QUERY = "";
-
-/**
- * Ceiling for SQL status polling. Every async op must be bounded - if the
- * backend never reports `completed`/`failed` within this window we stop
- * polling and render an explicit timeout state in the results area instead of
- * spinning forever.
- */
-const SQL_STATUS_POLL_TIMEOUT_MS = 90_000;
-const SQL_STATUS_POLL_INTERVAL_MS = 1_000;
-
-const asRecord = (row: unknown): Record<string, unknown> =>
-  isJsonObject(row) ? (row as Record<string, unknown>) : { value: row };
-
-/** True when a cell holds nothing worth a column: null/undefined/""/[]/{}. */
-const isEmptyCell = (value: unknown): boolean => {
-  if (value === null || value === undefined || value === "") return true;
-  if (Array.isArray(value)) return value.length === 0;
-  if (typeof value === "object") return Object.keys(value).length === 0;
-  return false;
-};
-
-const prettifyColumnLabel = (value: string) =>
-  value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
-
-const columnsFromRows = (rows: Array<Record<string, unknown>>) => {
-  const keys = new Set<string>();
-  for (const r of rows) {
-    Object.keys(r).forEach((k) => keys.add(k));
-  }
-  return dropFormattedSiblingColumns(Array.from(keys));
-};
-
-const pickUnknownArray = (value: unknown): unknown[] => {
-  if (Array.isArray(value)) return value;
-  if (isJsonObject(value) && Array.isArray(value.items)) return value.items;
-  if (isJsonObject(value) && Array.isArray(value.data)) return value.data;
-  return [];
-};
-
-const pickFirstText = (...values: unknown[]) => {
-  for (const value of values) {
-    if (typeof value === "string" && value.trim().length > 0) {
-      return value.trim();
-    }
-  }
-  return undefined;
-};
-
-const hashString = (value: string) => {
-  let hash = 5381;
-  for (let i = 0; i < value.length; i += 1) {
-    hash = (hash * 33) ^ value.charCodeAt(i);
-  }
-  return (hash >>> 0).toString(36);
-};
-
-const asKeyText = (value: unknown) => {
-  if (typeof value === "string") {
-    const trimmed = value.trim();
-    return trimmed.length > 0 ? trimmed : undefined;
-  }
-  if (typeof value === "number") {
-    return Number.isFinite(value) ? String(value) : undefined;
-  }
-  if (typeof value === "boolean") {
-    return value ? "true" : "false";
-  }
-  return undefined;
-};
-
-const createStructuredRowKey = (
-  row: StructuredResultRow,
-  preferredColumns: Array<string | null | undefined>,
-  scope: string
-) => {
-  const preferred = preferredColumns
-    .filter((column): column is string => typeof column === "string")
-    .map((column) => column.trim())
-    .filter((column) => column.length > 0);
-  const preferredValue = preferred
-    .map((column) => asKeyText(row[column]))
-    .find(Boolean);
-  const idValue = pickFirstText(
-    row.id,
-    row.uuid,
-    row.request_id,
-    row.requestId,
-    row.tx_hash,
-    row.transaction_hash,
-    row.hash,
-    row.address,
-    row.wallet_address,
-    row.wallet,
-    row.owner,
-    row.from_address,
-    row.to_address,
-    row.contract_address,
-    row.symbol,
-    row.name
-  );
-  const seed = [scope, idValue, preferredValue].filter(Boolean).join("|");
-  const fallbackSeed =
-    seed.length > 0
-      ? seed
-      : [scope, JSON.stringify(row)].filter(Boolean).join("|");
-  return `${scope}-${hashString(fallbackSeed)}`;
-};
-
-const ROWS_PER_PAGE = 8;
-
 /**
  * Structured result table with client-side pagination, so a large SQL result
  * (thousands of rows) does not dump into the thread at once. First five columns,
  * eight rows a page, with prev/next and a running count once there is more than
  * one page.
  */
-// Internal bookkeeping columns that are noise in a chat answer: opaque record
-// ids, raw rule JSON, internal flags. A marketer asking "how many subscribers"
-// does not want an "id"/"criteria"/"starred" column. Hidden by default and shown
-// only when a caller explicitly lists them in preferredColumns (i.e. the user
-// asked for that field by name).
-const NOISE_COLUMNS = new Set([
-  "id",
-  "criteria",
-  "starred",
-  "organizationid",
-  "organization_id",
-  "orgid",
-  "org_id",
-  "tenantid",
-  "tenant_id",
-]);
+interface StructuredRowsTableProps {
+  rows: StructuredResultRow[];
+  preferredColumns?: string[];
+}
 
 function StructuredRowsTable({
   rows,
   preferredColumns,
-}: {
-  rows: StructuredResultRow[];
-  preferredColumns?: string[];
-}) {
+}: StructuredRowsTableProps) {
   const [page, setPage] = useState(0);
-  // Drop columns that are empty in every row (e.g. an always-{} `sentAt`), so the
-  // table shows signal, not "{}"/"-" filler.
-  const nonEmptyColumns = columnsFromRows(rows).filter(
-    (column) => !rows.every((row) => isEmptyCell(row[column]))
-  );
-  // Then drop internal-noise columns unless the caller explicitly asked for them.
-  const explicit = new Set(
-    (preferredColumns ?? []).map((c) => c.toLowerCase())
-  );
-  const denoisedColumns = nonEmptyColumns.filter(
-    (column) =>
-      !NOISE_COLUMNS.has(column.toLowerCase()) ||
-      explicit.has(column.toLowerCase())
-  );
-  // Never blank the table: if denoising removed everything, fall back to the
-  // non-empty set so there is always something to render.
-  const allColumns =
-    denoisedColumns.length > 0 ? denoisedColumns : nonEmptyColumns;
-  const selectedColumns =
-    preferredColumns && preferredColumns.length > 0
-      ? preferredColumns.filter((column) => allColumns.includes(column))
-      : allColumns;
-  const visibleColumns = selectedColumns.slice(0, 5);
+  const visibleColumns = selectVisibleColumns(rows, preferredColumns);
 
   const pageCount = Math.max(1, Math.ceil(rows.length / ROWS_PER_PAGE));
   const current = Math.min(page, pageCount - 1);
@@ -335,1026 +233,6 @@ function StructuredRowsTable({
   );
 }
 
-const collectObjectCandidates = (
-  payload: unknown
-): Array<Record<string, unknown>> => {
-  if (!isJsonObject(payload)) return [];
-  const queue: Array<Record<string, unknown>> = [
-    payload as Record<string, unknown>,
-  ];
-  const seen = new Set<Record<string, unknown>>();
-  const candidates: Array<Record<string, unknown>> = [];
-
-  while (queue.length > 0) {
-    const current = queue.shift();
-    if (!current || seen.has(current)) continue;
-    seen.add(current);
-    candidates.push(current);
-    [
-      "data",
-      "parsedText",
-      "textContent",
-      "raw",
-      "result",
-      "response",
-      "final",
-      "payload",
-    ].forEach((key) => {
-      const nested = current[key];
-      if (isJsonObject(nested)) {
-        queue.push(nested as Record<string, unknown>);
-      }
-    });
-  }
-
-  return candidates;
-};
-
-/**
- * Strip the underlying data provider's branding from any agent step text before
- * it reaches the UI, so the activity timeline reads as a clean, generic thinking
- * process (like Claude's). Covers the current provider (Alchemy) and the legacy
- * names still present in older runs (GoldRush / the "MCP" wire word). The backend
- * endpoint keys keep their names; this only touches human-facing copy.
- */
-const sanitizeAgentText = (text: string): string =>
-  text
-    .replace(/(?:GoldRush\s+)?(?:Alchemy\s+)?MCP\s+agent/gi, "on-chain agent")
-    .replace(/\bAlchemy\s+agent\b/gi, "on-chain agent")
-    .replace(/GoldRush[\s_-]+MCP/gi, "")
-    .replace(/GoldRush/gi, "")
-    .replace(/\bAlchemy\b/gi, "")
-    .replace(/\bMCP\b/gi, "")
-    .replace(/\s{2,}/g, " ")
-    .replace(/^[\s_-]+/, "")
-    .trim();
-
-/**
- * Maps a tool name to the human-facing data source(s) it draws on, so the
- * thinking timeline can show a small "On-chain" / "CRM" pill under a step (like
- * the reference design) without leaking internal tool names. Unknown tools get
- * no chip rather than a wrong one.
- */
-const TOOL_SOURCE_RULES: Array<[RegExp, string]> = [
-  [/^(wallet_|contract_|token_|chain_)/, "On-chain"],
-  [/^run_intelligence_sql/, "Product data"],
-  [/^(contact_|campaign_|audience_|create_audience|recommend_)/, "CRM"],
-  [/^(apply_play|create_campaign)/, "Automation"],
-];
-const toolSources = (name?: string): string[] | undefined => {
-  const n = (name ?? "").trim().toLowerCase();
-  if (!n) return undefined;
-  for (const [re, label] of TOOL_SOURCE_RULES) if (re.test(n)) return [label];
-  return undefined;
-};
-
-/**
- * Agent lifecycle events that are identical on every run (startup, loading the
- * resource/tool catalogs, a generic "next step") and so carry no per-question
- * signal. Hidden from the live thinking timeline so it reads as real reasoning,
- * not boilerplate.
- */
-const THINKING_NOISE_EVENTS = new Set([
-  "started",
-  "planner_ready",
-  "resource_context",
-  "tools_discovered",
-  "step_started",
-]);
-
-const toStreamActivityEntry = (event: IntelligenceAgentStreamEvent) => {
-  const eventType = event.type ?? "update";
-  const candidates = collectObjectCandidates(event.data);
-  const [first] = candidates;
-  const rawToolName = candidates
-    .map((candidate) =>
-      pickFirstText(candidate.toolName, candidate.name, candidate.title)
-    )
-    .find(Boolean);
-  const toolName = rawToolName ? sanitizeAgentText(rawToolName) : undefined;
-  const rawDetail = candidates
-    .map((candidate) =>
-      pickFirstText(
-        candidate.message,
-        candidate.description,
-        candidate.summary,
-        candidate.rationale,
-        candidate.question,
-        candidate.answer
-      )
-    )
-    .find(Boolean);
-  const detail = rawDetail ? sanitizeAgentText(rawDetail) : undefined;
-
-  switch (eventType) {
-    case "started":
-      return {
-        label: "Thought process",
-        detail:
-          detail ??
-          "Working through the request and connecting to the on-chain agent.",
-        tone: "default" as const,
-        kind: "plan" as const,
-      };
-    case "planner_ready":
-      return {
-        label: "Execution plan ready",
-        detail:
-          detail ??
-          "Pressure-testing the best route before running any live calls.",
-        tone: "default" as const,
-        kind: "plan" as const,
-      };
-    case "resource_context":
-      return {
-        label: "Context loaded",
-        detail:
-          detail ??
-          `${pickUnknownArray(first?.resources).length || "Relevant"} resources were loaded.`,
-        tone: "default" as const,
-        kind: "context" as const,
-        sources: ["Memory"],
-      };
-    case "tools_discovered":
-      return {
-        label: "Tool path selected",
-        detail:
-          detail ??
-          `${pickUnknownArray(first?.tools).length || "Relevant"} tools are in play for this request.`,
-        tone: "default" as const,
-        kind: "tools" as const,
-      };
-    case "step_started":
-      return {
-        label: "Next step",
-        detail:
-          detail ??
-          toolName ??
-          "Preparing the next reasoning step for the request.",
-        tone: "default" as const,
-        kind: "plan" as const,
-      };
-    case "decision":
-      return {
-        label: "Decision made",
-        detail: detail ?? toolName ?? "The agent selected the next action.",
-        tone: "default" as const,
-        kind: "decision" as const,
-        sources: toolSources(toolName),
-      };
-    case "validation_issue":
-      return {
-        label: "Input adjusted",
-        detail:
-          detail ?? "The request arguments needed a small normalization step.",
-        tone: "warning" as const,
-        kind: "adjust" as const,
-      };
-    case "tool_call_started":
-      return {
-        label: "Tool running",
-        detail:
-          toolName ?? detail ?? "Executing a live tool against the provider.",
-        tone: "default" as const,
-        kind: "tool" as const,
-        sources: toolSources(toolName),
-      };
-    case "tool_call_result":
-      return {
-        label: "Tool returned",
-        detail:
-          toolName ??
-          detail ??
-          "Received provider output and folded it into the answer.",
-        tone: "success" as const,
-        kind: "tool" as const,
-        sources: toolSources(toolName),
-      };
-    case "clarification":
-      return {
-        label: "Clarification needed",
-        detail: detail ?? "The agent needs one more detail",
-        tone: "warning" as const,
-        kind: "clarify" as const,
-      };
-    case "summarizing":
-      return {
-        label: "Composing answer",
-        detail: detail ?? "Turning the output into a product-ready response.",
-        tone: "default" as const,
-        kind: "writing" as const,
-      };
-    case "final":
-      return {
-        label: "Answer ready",
-        detail: detail ?? "The on-chain agent finished successfully.",
-        tone: "success" as const,
-        kind: "done" as const,
-      };
-    case "error":
-      return {
-        label: "Error",
-        detail:
-          detail ?? "The stream failed and could not finish this request.",
-        tone: "error" as const,
-        kind: "error" as const,
-      };
-    default:
-      return {
-        label: prettifyColumnLabel(eventType),
-        detail: detail ?? toolName ?? "The agent returned another update.",
-        tone: "default" as const,
-        kind: "update" as const,
-      };
-  }
-};
-
-/**
- * Pull the incremental answer text out of an `answer_token` SSE event so the
- * answer can type out live (like Claude Code) while the durable query is still
- * in flight. The backend may carry the piece under a few keys, or as the raw
- * data string. Whitespace is preserved deliberately - a token is often a single
- * space or a partial word - so this does NOT go through the trimming
- * `pickFirstText`. Returns null for any non-answer_token event.
- */
-const extractAnswerToken = (
-  event: IntelligenceAgentStreamEvent
-): string | null => {
-  if (event.type !== "answer_token") return null;
-  const fromKey = collectObjectCandidates(event.data)
-    .map((candidate) =>
-      [
-        candidate.token,
-        candidate.delta,
-        candidate.text,
-        candidate.content,
-        candidate.chunk,
-      ].find((value) => typeof value === "string")
-    )
-    .find((value): value is string => typeof value === "string");
-  if (typeof fromKey === "string") return fromKey;
-  if (typeof event.data === "string") return event.data;
-  return null;
-};
-
-const extractConversationId = (payload: unknown) =>
-  collectObjectCandidates(payload)
-    .map((candidate) => pickFirstText(candidate.conversationId))
-    .find(Boolean);
-
-const isAbortError = (error: unknown) =>
-  error instanceof Error && error.name === "AbortError";
-
-const toStreamStep = (
-  event: IntelligenceAgentStreamEvent
-): IntelligenceAgentStep | null => {
-  const eventType = event.type ?? "";
-  if (
-    eventType !== "tool_call_started" &&
-    eventType !== "tool_call_result" &&
-    eventType !== "decision"
-  ) {
-    return null;
-  }
-
-  const candidates = collectObjectCandidates(event.data);
-  const toolName = candidates
-    .map((candidate) =>
-      pickFirstText(candidate.toolName, candidate.name, candidate.title)
-    )
-    .find(Boolean);
-  const description = candidates
-    .map((candidate) =>
-      pickFirstText(
-        candidate.description,
-        candidate.summary,
-        candidate.message,
-        candidate.rationale
-      )
-    )
-    .find(Boolean);
-
-  if (!toolName && !description) return null;
-
-  return {
-    toolName,
-    title: toolName,
-    description,
-  };
-};
-
-const toStreamFinalResponse = (
-  event: IntelligenceAgentStreamEvent,
-  collectedSteps: IntelligenceAgentStep[]
-): IntelligenceAgentQueryResponse | null => {
-  const candidates = collectObjectCandidates(event.data);
-  const responseCandidate =
-    candidates.find(
-      (candidate) =>
-        "answer" in candidate ||
-        "question" in candidate ||
-        "status" in candidate ||
-        "mode" in candidate
-    ) ?? null;
-
-  if (!responseCandidate) return null;
-
-  const response = {
-    ...responseCandidate,
-  } as IntelligenceAgentQueryResponse;
-
-  if (
-    (!Array.isArray(response.steps) || response.steps.length === 0) &&
-    collectedSteps.length > 0
-  ) {
-    response.steps = collectedSteps;
-  }
-
-  return response;
-};
-
-interface AgentFailureReport {
-  message: string;
-  /** Actionable explanation for known failure modes (config, quota, …). */
-  guidance?: string;
-  statusCode?: number;
-  requestId?: string;
-  conversationId?: string;
-  prompt?: string;
-  at: string;
-}
-
-/**
- * Translate known backend failure messages into guidance the user can act
- * on - a bare "503 … not configured" tells them nothing.
- */
-const MCP_FAILURE_GUIDANCE: Array<{ match: RegExp; guidance: string }> = [
-  {
-    // Any "not configured / not enabled" flavor from the agent backend. Covers
-    // "mcp routing is not configured" and the legacy "GoldRush MCP is not
-    // configured" string this environment still returns when the agent's
-    // on-chain data provider isn't wired up.
-    match:
-      /\bis not configured\b|not configured|isn'?t configured|not enabled|isn'?t enabled/i,
-    guidance:
-      "The on-chain agent isn't enabled on this backend environment yet - an operator needs to configure its data provider on the server. Until then, SQL queries over your own audience and campaign data still work.",
-  },
-  {
-    match: /unknown variant `?developer`?/i,
-    guidance:
-      'The backend\'s AI agent sent a message role ("developer") that its configured LLM provider doesn\'t accept. This is a backend configuration bug - the agent needs to use the "system" role (or an LLM endpoint that supports "developer") for this environment\'s model. Nothing on your side; flag it to the backend team.',
-  },
-  // Two different meters run out separately, so say which one. The backend's
-  // own messages name them ("AI credit allowance…", "Onchain credit
-  // allowance…") and carry codes; AI_CREDITS_EXCEEDED must be matched before
-  // the onchain codes because CREDITS_EXCEEDED is a substring of it.
-  {
-    match: /AI_CREDITS_EXCEEDED|\bAI credit/i,
-    guidance:
-      "Your organization has used its AI credit allowance and the usage wallet can't cover the overage. Top up the wallet or upgrade in Settings → Billing.",
-  },
-  {
-    match:
-      /ONCHAIN_CREDITS_EXHAUSTED|REFRESH_EXCEEDS_CREDITS|\bCREDITS_EXCEEDED|onchain credit/i,
-    guidance:
-      "Your organization has used its Onchain credits for this month and the usage wallet can't cover more. Questions about your own audience and campaigns still work; onchain lookups resume after a top-up or upgrade in Settings → Billing.",
-  },
-  {
-    match: /plan_limit_exceeded|credit/i,
-    guidance:
-      "Your organization has reached a plan limit and the usage wallet can't cover the overage. Top up the wallet or upgrade in Settings → Billing.",
-  },
-  {
-    match: /rate limit|too many requests/i,
-    guidance:
-      "You're sending requests faster than the API allows. Wait a few seconds and try again.",
-  },
-];
-
-export const guidanceForAgentFailure = (
-  message: string,
-  statusCode?: number
-): string | undefined => {
-  const matched = MCP_FAILURE_GUIDANCE.find((entry) =>
-    entry.match.test(message)
-  );
-  if (matched) return matched.guidance;
-  if (statusCode === 503) {
-    return "The on-chain agent is temporarily unavailable. Try again shortly - if this persists, the backend service may need attention.";
-  }
-  return undefined;
-};
-
-const toAgentFailureReport = (
-  error: unknown,
-  context: {
-    prompt?: string;
-    conversationId?: string | null;
-  }
-): AgentFailureReport => {
-  const candidates = [
-    ...collectObjectCandidates(error),
-    ...(error instanceof Error ? collectObjectCandidates(error.cause) : []),
-  ];
-  const message =
-    (error instanceof Error && error.message.trim().length > 0
-      ? error.message
-      : undefined) ??
-    candidates
-      .map((candidate) =>
-        pickFirstText(
-          candidate.message,
-          isJsonObject(candidate.response)
-            ? candidate.response.message
-            : undefined,
-          isJsonObject(candidate.response) &&
-            isJsonObject(candidate.response.data)
-            ? candidate.response.data.message
-            : undefined,
-          isJsonObject(candidate.error) ? candidate.error.message : undefined
-        )
-      )
-      .find(Boolean) ??
-    "Failed to run the on-chain agent";
-  const statusCode = candidates
-    .map((candidate) => {
-      const directStatus = candidate.status;
-      const nestedResponse = isJsonObject(candidate.response)
-        ? candidate.response
-        : undefined;
-      const nestedStatus = nestedResponse?.status;
-      return typeof directStatus === "number"
-        ? directStatus
-        : typeof nestedStatus === "number"
-          ? nestedStatus
-          : undefined;
-    })
-    .find((value): value is number => typeof value === "number");
-  const requestId = candidates
-    .map((candidate) =>
-      pickFirstText(
-        candidate.requestId,
-        candidate.traceId,
-        candidate.correlationId,
-        isJsonObject(candidate.error) ? candidate.error.requestId : undefined
-      )
-    )
-    .find(Boolean);
-  const conversationId =
-    candidates
-      .map((candidate) => pickFirstText(candidate.conversationId))
-      .find(Boolean) ??
-    context.conversationId ??
-    undefined;
-
-  return {
-    message,
-    guidance: guidanceForAgentFailure(message, statusCode),
-    statusCode,
-    requestId,
-    conversationId,
-    prompt: context.prompt,
-    at: new Date().toISOString(),
-  };
-};
-
-const formatAgentFailureReport = (report: AgentFailureReport) =>
-  [
-    report.guidance ?? null,
-    report.guidance ? "" : null,
-    `Time: ${report.at}`,
-    typeof report.statusCode === "number"
-      ? `Status: ${report.statusCode}`
-      : null,
-    report.requestId ? `Request ID: ${report.requestId}` : null,
-    report.conversationId ? `Conversation ID: ${report.conversationId}` : null,
-    report.prompt ? `Prompt: ${report.prompt}` : null,
-    `Message: ${report.message}`,
-  ]
-    .filter((line): line is string => typeof line === "string")
-    .join("\n");
-
-type StructuredResultRow = Record<string, unknown>;
-
-type StreamActivityEntry = {
-  id: string;
-  label: string;
-  detail?: string;
-  tone: "default" | "success" | "warning" | "error";
-  kind?: ThinkingKind;
-};
-
-interface ChatMessage {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  attachmentName?: string;
-  kind?: "answer" | "question" | "error";
-  rationale?: string;
-  errorReport?: AgentFailureReport;
-  confidence?: number;
-  queryReady?: boolean;
-  toolSteps?: Array<{
-    toolName?: string;
-    title?: string;
-    description?: string;
-  }>;
-  mode?: string;
-  conversationId?: string;
-  queryId?: string;
-  structuredResult?: IntelligenceAgentStructuredResult | null;
-}
-
-/** One suggested follow-up shown under an answer; clicking sends `prompt` as a new turn. */
-type NextStep = { label: string; prompt: string };
-
-// Columns that mean the answer names people/wallets, so it can be acted on
-// (email them, message them, save them) rather than only read.
-const AUDIENCE_COLUMN_HINTS = [
-  "wallet",
-  "address",
-  "contact_id",
-  "contactid",
-  "holder",
-  "owner",
-  "recipient",
-];
-
-const answerTargetsAudience = (
-  structured?: IntelligenceAgentStructuredResult | null
-): boolean => {
-  if (!structured) return false;
-  const columns = columnsFromRows(normalizeStructuredRows(structured.rows)).map(
-    (c) => c.toLowerCase()
-  );
-  return columns.some((c) =>
-    AUDIENCE_COLUMN_HINTS.some((hint) => c.includes(hint))
-  );
-};
-
-// Columns that hold an actual wallet ADDRESS (not, say, contact_id) - used to
-// seed a segment from a chat answer that has no stored query behind it.
-const WALLET_COLUMN_HINTS = ["wallet", "address", "owner", "holder", "account"];
-
-const isWalletAddress = (value: unknown): value is string =>
-  typeof value === "string" &&
-  (/^0x[0-9a-fA-F]{40}$/.test(value.trim()) ||
-    /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value.trim()));
-
-/** The distinct wallet addresses in an answer's rows, so an audience answer can
- *  become a segment even when it has no queryId (agentic/onchain answers). Only
- *  values that actually look like an address are taken, so a contact_id or a
- *  label column never leaks in as a fake wallet. */
-const extractWalletsFromMessage = (message: ChatMessage): string[] => {
-  const structured = message.structuredResult;
-  if (!structured) return [];
-  const rows = normalizeStructuredRows(structured.rows);
-  const walletColumns = columnsFromRows(rows).filter((column) => {
-    const lc = column.toLowerCase();
-    return WALLET_COLUMN_HINTS.some((hint) => lc.includes(hint));
-  });
-  const out = new Set<string>();
-  for (const row of rows) {
-    for (const column of walletColumns) {
-      const value = row[column];
-      if (isWalletAddress(value)) out.add(value.trim());
-    }
-  }
-  return [...out];
-};
-
-/**
- * Recommended next steps under an answer, in the spirit of Claude Code's
- * follow-ups: turn every result into an obvious next action. When the answer
- * names an audience (wallets / contacts) the actions are the ones that move the
- * needle - a follow-up email, an in-app message, saving the list; the write ones
- * flow back through the agent's confirm gate, so nothing sends without approval.
- * Otherwise they are analytical follow-ups that deepen the same thread.
- */
-const buildNextSteps = (message: ChatMessage): NextStep[] => {
-  const structured = message.structuredResult;
-  const kind = structured?.kind;
-  // The approve/decline card already IS the next step.
-  if (kind === "proposed_action") return [];
-
-  // Track the conversation: when the agent ends by OFFERING an action (a
-  // question mentioning a campaign or a Play), suggest taking it rather than
-  // repeating the last question. This is what makes the ghost text feel live.
-  const content = (message.content ?? "").toLowerCase();
-  const asksQuestion = content.includes("?");
-  if (asksQuestion && content.includes("in-app")) {
-    return [
-      {
-        label: "Yes, draft the in-app message",
-        prompt:
-          "Yes - draft that in-app message for the cohort and propose it.",
-      },
-      {
-        label: "Do an email instead",
-        prompt:
-          "Instead, draft an email campaign for that cohort and propose it.",
-      },
-    ];
-  }
-  if (asksQuestion && content.includes("campaign")) {
-    return [
-      {
-        label: "Yes, propose that campaign",
-        prompt:
-          "Yes - save the cohort as a segment and propose that campaign for my approval.",
-      },
-      {
-        label: "Draft an in-app message instead",
-        prompt:
-          "Instead, draft an in-app message for that cohort and propose it.",
-      },
-    ];
-  }
-  if (
-    asksQuestion &&
-    (content.includes("segment") ||
-      content.includes("audience") ||
-      content.includes("build the"))
-  ) {
-    return [
-      {
-        label: "Yes, build the segment",
-        prompt: "Yes - save that cohort as an audience segment.",
-      },
-      {
-        label: "Then propose a campaign",
-        prompt: "Then propose a campaign to that segment for my approval.",
-      },
-    ];
-  }
-  if (
-    asksQuestion &&
-    (content.includes("automation") || content.includes(" play"))
-  ) {
-    return [
-      {
-        label: "Yes, fork that Play",
-        prompt:
-          "Yes - fork a suitable automation Play into a draft for that cohort.",
-      },
-      {
-        label: "Run it as a campaign instead",
-        prompt:
-          "Instead, propose an email campaign for that cohort for my approval.",
-      },
-    ];
-  }
-  // Any other closing question: a plain affirmative always follows the thread.
-  if (asksQuestion) {
-    return [
-      { label: "Yes, go ahead", prompt: "Yes, go ahead with that." },
-      {
-        label: "What else stands out?",
-        prompt: "Not right now - what else stands out in this data?",
-      },
-    ];
-  }
-
-  if (kind === "retention_recommendations") {
-    // Only offer "apply the top play" when the top recommendation actually
-    // carries a Play id; otherwise it maps to a campaign, and suggesting a Play
-    // leads to the "no Play id was returned" dead-end.
-    const top =
-      structured && Array.isArray(structured.rows)
-        ? (structured.rows[0] as Record<string, unknown> | undefined)
-        : undefined;
-    const hasPlay =
-      typeof top?.recommendedPlayId === "string" &&
-      top.recommendedPlayId.length > 0;
-    return hasPlay
-      ? [
-          {
-            label: "Apply the top play",
-            prompt:
-              "Apply the top recommended retention play as a draft automation.",
-          },
-          {
-            label: "Or propose the campaign",
-            prompt:
-              "Propose the top recommended retention campaign for my approval.",
-          },
-        ]
-      : [
-          {
-            label: "Propose the top campaign",
-            prompt:
-              "Save the top cohort as a segment and propose its recommended campaign for my approval.",
-          },
-          {
-            label: "Draft an in-app message",
-            prompt:
-              "Draft an in-app message for the top cohort and propose it.",
-          },
-        ];
-  }
-  if (answerTargetsAudience(structured)) {
-    return [
-      {
-        label: "Draft a follow-up email",
-        prompt:
-          "Draft a follow-up email campaign for the contacts in that result and propose it.",
-      },
-      {
-        label: "Send an in-app message",
-        prompt: "Draft an in-app message for those wallets and propose it.",
-      },
-      {
-        label: "Save as a segment",
-        prompt: "Save those contacts as a new audience segment.",
-      },
-    ];
-  }
-  return [
-    {
-      label: "How do I retain these customers?",
-      prompt:
-        "Based on that, how can I retain these customers? Recommend concrete next steps.",
-    },
-    {
-      label: "How can I boost deliverability?",
-      prompt:
-        "Given this data, how can I improve my email deliverability? Give specific fixes.",
-    },
-    {
-      label: "Break it down further",
-      prompt: "Break that result down by chain and by engagement level.",
-    },
-  ];
-};
-
-const getFallbackReasoningActivity = (
-  recovering: boolean,
-  prompt?: string
-): StreamActivityEntry[] => {
-  const trimmed = (prompt ?? "").replace(/\s+/g, " ").trim();
-  const questionRef =
-    trimmed.length > 0
-      ? `“${trimmed.length > 72 ? `${trimmed.slice(0, 72)}…` : trimmed}”`
-      : "your question";
-  return [
-    {
-      id: "session",
-      label: "Reading your question",
-      detail: `Working out what ${questionRef} needs from live onchain data.`,
-      tone: "default",
-      kind: "plan",
-    },
-    {
-      id: "coverage",
-      label: "Fetching onchain data",
-      detail:
-        "Pulling the wallets, tokens, and activity your answer depends on across the covered chains.",
-      tone: "default",
-      kind: "tool",
-    },
-    {
-      id: "result-path",
-      label: recovering ? "Almost there" : "Writing your answer",
-      detail: recovering
-        ? "The connection recovered - finishing your answer now."
-        : "Turning the data into a clear answer.",
-      tone: recovering ? "warning" : "success",
-      kind: recovering ? "adjust" : "writing",
-    },
-  ];
-};
-
-const isStructuredResult = (
-  value: unknown
-): value is IntelligenceAgentStructuredResult =>
-  isJsonObject(value) &&
-  typeof value.kind === "string" &&
-  Array.isArray(value.rows);
-
-/**
- * Backend answers occasionally dump the raw tool envelope
- * ("Rendered multichain_transactions result: { ... }") instead of prose -
- * never show those to users.
- */
-const isRawToolDump = (text: string) => {
-  const trimmed = text.trim();
-  return (
-    // "Rendered <tool> result:" AND the plural "...results:" the list renderer
-    // emits for multi-row payloads (e.g. run_intelligence_sql). Either way it is
-    // a raw JSON dump, never the prose answer, so it must not render as one.
-    /^rendered\s+\S+\s+results?\s*:/i.test(trimmed) ||
-    trimmed.startsWith("{") ||
-    trimmed.startsWith("[") ||
-    /^\d+\.\s*\{/.test(trimmed)
-  );
-};
-
-/**
- * The AI agent returns Markdown, but the chat surface renders plain text, so the
- * raw syntax (**bold**, ## headings, `code`, [links](…), - bullets) leaked
- * through. Strip it to clean prose - keep the words, drop the markup, and
- * normalise list markers to a real bullet.
- */
-
-/**
- * API envelope/pagination fields that sometimes leak through as "rows"
- * (e.g. a single row of { updated_at, cursor_after, quote_currency, items }
- * when a lookup returns no items). Rows with only these columns carry no
- * information a user can read.
- */
-const ENVELOPE_COLUMNS = new Set([
-  "updated_at",
-  "cursor_after",
-  "cursor_before",
-  "quote_currency",
-  "items",
-  "links",
-  "pagination",
-  "next_update_at",
-]);
-
-const meaningfulStructuredRows = (
-  rows: StructuredResultRow[]
-): StructuredResultRow[] => {
-  const informativeColumns = columnsFromRows(rows).filter(
-    (column) => !ENVELOPE_COLUMNS.has(column.toLowerCase())
-  );
-  return informativeColumns.length === 0 ? [] : rows;
-};
-
-/** Plain-language "nothing found" line, phrased for the result kind. */
-const emptyResultMessage = (kind: IntelligenceAgentStructuredResultKind) => {
-  const normalized = String(kind).toLowerCase();
-  if (normalized.includes("transaction") || normalized.includes("transfer")) {
-    return "No transactions were found for this wallet on the covered chains.";
-  }
-  if (normalized.includes("holder")) {
-    return "No holders were found for this token.";
-  }
-  if (normalized.includes("balance") || normalized.includes("portfolio")) {
-    return "No balances were found for this wallet on the covered chains.";
-  }
-  if (normalized.includes("nft")) {
-    return "No NFTs were found for this wallet.";
-  }
-  return "Nothing was found for this lookup - there's no matching onchain activity.";
-};
-
-// When a row carries both a raw amount ("balance") and its decimal-adjusted
-// twin ("balance_formatted", injected by the backend), collapse the pair: the
-// readable value takes the base key and the "_formatted" twin is dropped. This
-// is why the holders chart and table both show token amounts (131,404) rather
-// than raw base units, and never a redundant second column of the same number.
-const foldFormattedTwins = (
-  row: Record<string, unknown>
-): Record<string, unknown> => {
-  const twins = Object.keys(row).filter((key) => key.endsWith("_formatted"));
-  if (twins.length === 0) return row;
-  const out: Record<string, unknown> = { ...row };
-  for (const key of twins) {
-    const base = key.slice(0, -"_formatted".length);
-    const value = row[key];
-    if (
-      base.length > 0 &&
-      value !== null &&
-      value !== undefined &&
-      value !== ""
-    ) {
-      out[base] = value;
-    }
-    delete out[key];
-  }
-  return out;
-};
-
-const normalizeStructuredRows = (
-  rows: IntelligenceAgentStructuredResult["rows"]
-) => rows.map(asRecord).map(foldFormattedTwins);
-
-// Column names we treat as the category (x/legend) and the numeric measure when
-// deriving a chart series from an arbitrary structured result.
-// Wallet/holder/address columns come first: in holder-style results every row
-// carries a constant token `name` ("Aerodrome"), so preferring `name` made every
-// slice share one label. The distinguishing per-row value is the address, so the
-// chart labels each slice by the (truncated) wallet. Segment/campaign/name still
-// win for results that have no address column.
-const CHART_LABEL_COLUMNS = [
-  "wallet",
-  "holder",
-  "address",
-  "owner",
-  "account",
-  "label",
-  "segment",
-  "campaign",
-  "name",
-  "token",
-  "symbol",
-  "chain",
-];
-const CHART_VALUE_COLUMNS = [
-  "amount",
-  "count",
-  "value_usd",
-  "usd_value",
-  "value",
-  "total",
-  "balance",
-  "holders",
-  "share",
-  "volume",
-  "transactions",
-];
-
-/**
- * Best-effort chart series from a structured result: pick a label column and a
- * numeric value column, coerce values, and cap at the top 8 rows. Returns [] when
- * no numeric measure is present so the Chart tab is simply hidden (never faked).
- */
-const deriveChatChartSeries = (
-  structured: IntelligenceAgentStructuredResult
-): ChartSeriesPoint[] => {
-  const rows = meaningfulStructuredRows(
-    normalizeStructuredRows(structured.rows)
-  );
-  if (rows.length === 0) return [];
-  const labelColumn =
-    findPreferredColumn(rows, CHART_LABEL_COLUMNS) ?? columnsFromRows(rows)[0];
-  const valueColumn = findPreferredColumn(rows, CHART_VALUE_COLUMNS);
-  if (!labelColumn || !valueColumn) return [];
-  const points: ChartSeriesPoint[] = [];
-  for (const row of rows) {
-    const rawValue = row[valueColumn];
-    const value =
-      typeof rawValue === "number"
-        ? rawValue
-        : Number(String(rawValue ?? "").replace(/[^0-9.-]/g, ""));
-    if (!Number.isFinite(value)) continue;
-    const rawLabel = row[labelColumn];
-    const label =
-      rawLabel === null || rawLabel === undefined
-        ? ""
-        : String(rawLabel).trim();
-    if (label.length === 0) continue;
-    points.push({ label, value });
-  }
-  // A chart earns its place only when there is something to COMPARE: at least
-  // two points, a positive total, and more than one distinct value. A pie of
-  // all-zeros or identical values (e.g. a wallet list with no conversions) says
-  // nothing the table doesn't - so return [] and the Chart tab hides itself,
-  // leaving just the table. We don't always need both.
-  const trimmed = points.slice(0, 8);
-  if (trimmed.length < 2) return [];
-  const total = trimmed.reduce(
-    (sum, p) => sum + (Number.isFinite(p.value) ? p.value : 0),
-    0
-  );
-  const distinctValues = new Set(trimmed.map((p) => p.value)).size;
-  if (total <= 0 || distinctValues < 2) return [];
-  return trimmed;
-};
-
-const findPreferredColumn = (
-  rows: StructuredResultRow[],
-  preferred: string[]
-): string | null => {
-  const columns = columnsFromRows(rows).map((column) => ({
-    raw: column,
-    normalized: column.toLowerCase(),
-  }));
-
-  for (const key of preferred) {
-    const exact = columns.find((column) => column.normalized === key);
-    if (exact) return exact.raw;
-  }
-
-  for (const key of preferred) {
-    const partial = columns.find((column) => column.normalized.includes(key));
-    if (partial) return partial.raw;
-  }
-
-  return null;
-};
-
-type SuggestionSector =
-  | "general"
-  | "defi"
-  | "nft"
-  | "gaming"
-  | "meme"
-  | "dao"
-  | "payments"
-  | "infrastructure";
-
-const DEFAULT_MCP_CHAINS = [
-  "eth-mainnet",
-  "base-mainnet",
-  "arbitrum-mainnet",
-  "optimism-mainnet",
-  "polygon-mainnet",
-  "solana-mainnet",
-] as const;
-
 interface QueryTabProps {
   activeSurface: "chat" | "sql";
   openEmailComposer: (recipient: unknown) => void;
@@ -1377,14 +255,6 @@ interface QueryTabProps {
    *  page. */
   className?: string;
 }
-
-// Upload policy for chat attachments. The file goes to Azure via the shared
-// storage endpoint; the server (ownership-checked) extracts its text and folds it
-// into the prompt as data, so the content never rides the client request. Docs
-// and data files only - no executables. 5 MB caps abuse; the server truncates
-// the extracted text since context is bounded.
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
-const ALLOWED_UPLOAD_RE = /\.(csv|tsv|txt|md|json|pdf)$/i;
 
 export function QueryTab({
   activeSurface,
@@ -2270,50 +1140,21 @@ export function QueryTab({
           : "") || "Query needs a tweak before it can run."
       : null;
 
-  const rows = useMemo(() => {
-    const raw = resultsQuery.data?.rows ?? latestRunData?.rows ?? [];
-    const arr = Array.isArray(raw) ? raw : [];
-    return arr.map(asRecord);
-  }, [latestRunData?.rows, resultsQuery.data?.rows]);
+  const rows = useMemo(
+    () => toRunRows(resultsQuery.data?.rows, latestRunData?.rows),
+    [latestRunData?.rows, resultsQuery.data?.rows]
+  );
 
-  const columns = useMemo(() => {
-    const cols = latestRunData?.columns;
-    if (Array.isArray(cols) && cols.length > 0) {
-      // Backend contract: { key, label?, type? } (older responses used `name`).
-      const keys = cols
-        .map((c) => {
-          if (!isJsonObject(c)) return "";
-          if (typeof c.key === "string" && c.key.length > 0) return c.key;
-          if (typeof c.name === "string" && c.name.length > 0) return c.name;
-          return "";
-        })
-        .filter((c) => c.length > 0);
-      if (keys.length > 0) return keys;
-    }
-    return columnsFromRows(rows);
-  }, [latestRunData?.columns, rows]);
+  const columns = useMemo(
+    () => toRunColumnKeys(latestRunData?.columns, rows),
+    [latestRunData?.columns, rows]
+  );
 
   // Map column key → friendly header label from the backend column metadata.
-  const columnLabels = useMemo(() => {
-    const map = new Map<string, string>();
-    const cols = latestRunData?.columns;
-    if (Array.isArray(cols)) {
-      for (const c of cols) {
-        if (!isJsonObject(c)) continue;
-        const key =
-          typeof c.key === "string" && c.key.length > 0
-            ? c.key
-            : typeof c.name === "string"
-              ? c.name
-              : "";
-        if (!key) continue;
-        if (typeof c.label === "string" && c.label.length > 0) {
-          map.set(key, c.label);
-        }
-      }
-    }
-    return map;
-  }, [latestRunData?.columns]);
+  const columnLabels = useMemo(
+    () => toRunColumnLabels(latestRunData?.columns),
+    [latestRunData?.columns]
+  );
 
   const totalRows =
     typeof resultsQuery.data?.total === "number"
@@ -3277,41 +2118,16 @@ export function QueryTab({
                               {message.structuredResult ? (
                                 (() => {
                                   const structured = message.structuredResult;
-                                  // Generic/SQL kinds have no meaningful title
-                                  // ("Generic Rows"); let the prose speak. Named
-                                  // renderers keep their title.
-                                  const genericKind = [
-                                    "generic_rows",
-                                    "generic_object",
-                                    "sql_result",
-                                  ].includes(structured.kind);
-                                  const title =
-                                    structured.title &&
-                                    !structured.title.includes("_")
-                                      ? structured.title
-                                      : prettifyColumnLabel(structured.kind);
-                                  // The real answer is the prose. Never fall back
-                                  // to the envelope summary ("Single result
-                                  // object" / "N rows") - it is not an answer.
-                                  const prose = isRawToolDump(message.content)
-                                    ? ""
-                                    : message.content.trim();
-                                  const rows = meaningfulStructuredRows(
-                                    normalizeStructuredRows(structured.rows)
+                                  const {
+                                    genericKind,
+                                    title,
+                                    prose,
+                                    showTable,
+                                    showFallback,
+                                  } = describeStructuredAnswer(
+                                    structured,
+                                    message.content
                                   );
-                                  // A table earns its place only when it is worth
-                                  // scanning: several rows to compare. A single row
-                                  // (a count, one record) is always covered by the
-                                  // prose - "17 subscribers" needs no "17" table - so
-                                  // with prose present we tabulate only 2+ rows. When
-                                  // there is no prose we still show whatever rows we
-                                  // have, so a message is never blank.
-                                  const showTable =
-                                    prose.length === 0
-                                      ? rows.length > 0
-                                      : rows.length >= 2;
-                                  const showFallback =
-                                    prose.length === 0 && !showTable;
                                   return (
                                     <div className="space-y-4">
                                       {!genericKind ? (

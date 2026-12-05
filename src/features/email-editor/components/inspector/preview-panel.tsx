@@ -5,6 +5,14 @@ import { Button } from "@/components/ui/button";
 import { EditorIcon } from "../editor-icon";
 import { findMergeTag } from "@/email-editor/data/merge-tags";
 
+export interface PreviewPanelProps {
+  who: string;
+  dark: boolean;
+  fallbacks: { key: string; fallback: string }[];
+  onFallback: (key: string, fallback: string) => void;
+  onEdit: () => void;
+}
+
 /** Beside the preview: what it shows, and the fallback for each recipient tag. */
 export function PreviewPanel({
   who,
@@ -12,13 +20,7 @@ export function PreviewPanel({
   fallbacks,
   onFallback,
   onEdit,
-}: {
-  who: string;
-  dark: boolean;
-  fallbacks: { key: string; fallback: string }[];
-  onFallback: (key: string, fallback: string) => void;
-  onEdit: () => void;
-}) {
+}: PreviewPanelProps) {
   return (
     <>
       <span className="eed-lbl">Preview</span>

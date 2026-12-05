@@ -57,11 +57,13 @@ const findRedirectUrl = (payload: unknown): string | null => {
   return url ?? null;
 };
 
-export const signInWithGoogle = async (opts?: {
+export interface SignInWithGoogleParams {
   idToken?: string;
   callbackURL?: string;
   newUserCallbackURL?: string;
-}) => {
+}
+
+export const signInWithGoogle = async (opts?: SignInWithGoogleParams) => {
   try {
     const toAbsoluteInBrowser = (url: string): string => {
       if (typeof window === "undefined") return url;

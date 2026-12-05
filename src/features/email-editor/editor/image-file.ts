@@ -12,11 +12,16 @@ export const isImageFile = (f: File | undefined | null): f is File =>
 export const altFromName = (name: string) =>
   name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
 
+export interface ShrinkImageResult {
+  file: File;
+  resized: boolean;
+}
+
 /** The file, or a smaller copy of it. GIFs pass through so they keep moving. */
 export async function shrinkImage(
   file: File,
   max = 1200
-): Promise<{ file: File; resized: boolean }> {
+): Promise<ShrinkImageResult> {
   if (file.type === "image/gif" || typeof createImageBitmap !== "function")
     return { file, resized: false };
   try {

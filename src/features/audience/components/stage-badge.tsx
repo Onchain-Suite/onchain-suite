@@ -19,13 +19,12 @@ const TONE_CLASS: Record<StageTone, string> = {
   bad: "bg-error-bg text-error",
 };
 
-export function StageBadge({
-  stage,
-  className,
-}: {
+export interface StageBadgeProps {
   stage: LifecycleStage;
   className?: string;
-}) {
+}
+
+export function StageBadge({ stage, className }: StageBadgeProps) {
   const meta = stageMeta(stage);
   return (
     <span

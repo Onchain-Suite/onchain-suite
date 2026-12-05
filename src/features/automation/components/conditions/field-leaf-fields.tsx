@@ -15,16 +15,18 @@ import {
   operatorsForFieldType,
 } from "@/automation/utils/conditions/field-operators";
 
+export interface FieldLeafFieldsProps {
+  leaf: FieldLeafDraft;
+  fields: readonly ContactFieldDefinition[];
+  onChange: (next: FieldLeafDraft) => void;
+}
+
 /** Field, operator and value for one "a field matches" row. */
 export function FieldLeafFields({
   leaf,
   fields,
   onChange,
-}: {
-  leaf: FieldLeafDraft;
-  fields: readonly ContactFieldDefinition[];
-  onChange: (next: FieldLeafDraft) => void;
-}) {
+}: FieldLeafFieldsProps) {
   const field = fields.find((f) => f.key === leaf.key);
   const type = field?.type;
 

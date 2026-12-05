@@ -165,13 +165,12 @@ const ICONS = {
 
 export type EditorIconName = keyof typeof ICONS;
 
-export function EditorIcon({
-  name,
-  size = 16,
-}: {
+export interface EditorIconProps {
   name: EditorIconName;
   size?: number;
-}) {
+}
+
+export function EditorIcon({ name, size = 16 }: EditorIconProps) {
   const Icon = ICONS[name];
   return <Icon aria-hidden="true" width={size} height={size} />;
 }

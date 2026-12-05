@@ -40,9 +40,13 @@ const records: DnsRecordRow[] = [
   },
 ];
 
-function renderTable(
-  over: { full?: boolean; checked?: boolean; zone?: string | null } = {}
-) {
+interface RenderTableParams {
+  full?: boolean;
+  checked?: boolean;
+  zone?: string | null;
+}
+
+function renderTable(over: RenderTableParams = {}) {
   const onFullChange = vi.fn();
   render(
     <DnsRecordsTable

@@ -325,17 +325,19 @@ export function AnalyticsDashboard({ dash }: { dash: string }) {
   );
 }
 
+interface DashboardBodyProps {
+  dashboard: Dashboard;
+  period: AnalyticsPeriod;
+  onAdd: () => void;
+  onEdit: (spec: ChartSpec) => void;
+}
+
 function DashboardBody({
   dashboard,
   period,
   onAdd,
   onEdit,
-}: {
-  dashboard: Dashboard;
-  period: AnalyticsPeriod;
-  onAdd: () => void;
-  onEdit: (spec: ChartSpec) => void;
-}) {
+}: DashboardBodyProps) {
   const own = dashboard.charts.map((c) => (
     <MetricCard
       key={c.id}

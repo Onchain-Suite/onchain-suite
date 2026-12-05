@@ -33,6 +33,11 @@ interface ParsedContract {
   chain: string;
 }
 
+export interface ParseContractLinesResult {
+  rows: ParsedContract[];
+  skipped: number;
+}
+
 /**
  * Parse a textarea of contract addresses - one per line, optionally
  * `address,chain` (or `address<TAB>chain`). Lines without a chain take the
@@ -41,7 +46,7 @@ interface ParsedContract {
 export function parseContractLines(
   text: string,
   defaultChain: string
-): { rows: ParsedContract[]; skipped: number } {
+): ParseContractLinesResult {
   const rows: ParsedContract[] = [];
   const seen = new Set<string>();
   let skipped = 0;
@@ -63,6 +68,12 @@ export function parseContractLines(
   return { rows, skipped };
 }
 
+export interface ImportContractsDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onImported?: () => void;
+}
+
 /**
  * Bulk-import tracked contract addresses (+ chain) into the org's project
  * settings - the same store the Settings → Contracts card writes to. Once saved,
@@ -74,11 +85,7 @@ export function ImportContractsDialog({
   open,
   onOpenChange,
   onImported,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onImported?: () => void;
-}) {
+}: ImportContractsDialogProps) {
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
   const [defaultChain, setDefaultChain] = useState("");

@@ -4,18 +4,17 @@ import Link from "next/link";
 import { formatPostDate, toIsoDate } from "../blog.format";
 import type { BlogPostSummary } from "../blog.types";
 
+export interface PostCardProps {
+  post: BlogPostSummary;
+  /** Set on the first card only, so the above-the-fold image is not lazy-loaded. */
+  priority?: boolean;
+}
+
 /**
  * One post on the index / category listing. Server Component - a card is pure
  * presentation, so there is no reason to ship it to the browser.
  */
-export function PostCard({
-  post,
-  priority = false,
-}: {
-  post: BlogPostSummary;
-  /** Set on the first card only, so the above-the-fold image is not lazy-loaded. */
-  priority?: boolean;
-}) {
+export function PostCard({ post, priority = false }: PostCardProps) {
   const published = formatPostDate(post.publishedAt);
 
   return (

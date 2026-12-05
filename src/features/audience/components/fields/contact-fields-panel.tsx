@@ -29,12 +29,17 @@ import {
 type Drafts = Record<string, FieldDraft>;
 type Errors = Record<string, string>;
 
+interface CollectPatchResult {
+  patch: ContactFieldValues;
+  errors: Errors;
+}
+
 /** The keys whose draft differs from the saved value, coerced, or the errors. */
 function collectPatch(
   fields: ContactFieldDefinition[],
   drafts: Drafts,
   saved: ContactFieldValues
-): { patch: ContactFieldValues; errors: Errors } {
+): CollectPatchResult {
   const patch: ContactFieldValues = {};
   const errors: Errors = {};
   for (const f of fields) {
@@ -44,6 +49,11 @@ function collectPatch(
     else if (!sameFieldValue(r.value, saved[f.key])) patch[f.key] = r.value;
   }
   return { patch, errors };
+}
+
+export interface ContactFieldsPanelProps {
+  profileId: string;
+  initialValues: ContactFieldValues | undefined;
 }
 
 /**
@@ -57,10 +67,7 @@ function collectPatch(
 export function ContactFieldsPanel({
   profileId,
   initialValues,
-}: {
-  profileId: string;
-  initialValues: ContactFieldValues | undefined;
-}) {
+}: ContactFieldsPanelProps) {
   const { fields, supported } = useContactFields();
   const canEdit = useCanEditContactFields();
   const save = useSaveProfileFields(profileId);

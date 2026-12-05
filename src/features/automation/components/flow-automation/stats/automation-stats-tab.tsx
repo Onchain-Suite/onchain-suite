@@ -14,6 +14,11 @@ import { useEntryStats } from "@/automation/hooks/use-entry-stats";
 import type { DayWindow } from "@/automation/utils/chart-window";
 import { windowEmailKinds } from "@/automation/utils/entry-rows";
 
+export interface AutomationStatsTabProps {
+  stats: AutomationStats;
+  lastTriggered?: string | null;
+}
+
 /**
  * The automation builder's Stats tab: headline cards, trend, entries,
  * messages. The entries filters and the chart's date window live in the URL
@@ -22,10 +27,7 @@ import { windowEmailKinds } from "@/automation/utils/entry-rows";
 export function AutomationStatsTab({
   stats,
   lastTriggered,
-}: {
-  stats: AutomationStats;
-  lastTriggered?: string | null;
-}) {
+}: AutomationStatsTabProps) {
   const {
     statsOverview: overview,
     hasGoal,

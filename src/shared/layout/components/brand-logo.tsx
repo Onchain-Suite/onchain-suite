@@ -3,6 +3,15 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
+export interface BrandLogoProps {
+  src: string;
+  fallbackSrc: string;
+  alt: string;
+  className?: string;
+  size: number;
+  unoptimized?: boolean;
+}
+
 /**
  * Sidebar/nav logo with a two-step failure chain: a broken custom branding
  * URL falls back to the platform logo, and any optimizer-level rejection
@@ -16,14 +25,7 @@ export function BrandLogo({
   className,
   size,
   unoptimized = false,
-}: {
-  src: string;
-  fallbackSrc: string;
-  alt: string;
-  className?: string;
-  size: number;
-  unoptimized?: boolean;
-}) {
+}: BrandLogoProps) {
   const [step, setStep] = useState<0 | 1 | 2>(0);
 
   useEffect(() => {

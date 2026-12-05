@@ -37,17 +37,15 @@ const WHEN: Record<Urgency, { label: string; className: string }> = {
   },
 };
 
-/** One thing to do: what it is, why it matters now, and the button that does it. */
-export function TodoRow({
-  item,
-  done,
-  onDone,
-}: {
+export interface TodoRowProps {
   item: TodayItem;
   /** Shown faded when "done for today" items are revealed. */
   done: boolean;
   onDone: () => void;
-}) {
+}
+
+/** One thing to do: what it is, why it matters now, and the button that does it. */
+export function TodoRow({ item, done, onDone }: TodoRowProps) {
   const urgent = item.urgency === "now";
   return (
     <li

@@ -72,11 +72,13 @@ export async function GuestLayout({
   );
 }
 
-// 4. Utility function to check if user should be redirected
-export async function shouldRedirectAuthenticated(): Promise<{
+export interface ShouldRedirectAuthenticatedResult {
   shouldRedirect: boolean;
   session: Session | null;
-}> {
+}
+
+// 4. Utility function to check if user should be redirected
+export async function shouldRedirectAuthenticated(): Promise<ShouldRedirectAuthenticatedResult> {
   try {
     const session = await getSession();
 

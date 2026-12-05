@@ -22,6 +22,15 @@ import {
 
 const VERBS = { start: "Start migration", again: "Run again" };
 
+export interface BackgroundMigrationProps {
+  def: ConnectorDef;
+  consent: ReactNode;
+  agreed: boolean;
+  /** The opt-in declaration sent with the run, once the form is valid. */
+  declaration?: ImportConsentDeclaration;
+  fallback: ReactNode;
+}
+
 /**
  * A migration that runs on the server. Starting it answers at once; the
  * numbers below are the server's own, read every few seconds while it runs.
@@ -36,14 +45,7 @@ export function BackgroundMigration({
   agreed,
   declaration,
   fallback,
-}: {
-  def: ConnectorDef;
-  consent: ReactNode;
-  agreed: boolean;
-  /** The opt-in declaration sent with the run, once the form is valid. */
-  declaration?: ImportConsentDeclaration;
-  fallback: ReactNode;
-}) {
+}: BackgroundMigrationProps) {
   const qc = useQueryClient();
   const r = useConnectorRun(def.id);
   const state = r.run?.state;

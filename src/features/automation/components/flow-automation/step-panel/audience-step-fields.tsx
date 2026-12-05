@@ -10,16 +10,14 @@ import { Field } from "./panel-ui";
 
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
-/** "Type a name, Create": a new tag or list without leaving the builder. */
-function CreateRow({
-  placeholder,
-  pending,
-  onCreate,
-}: {
+interface CreateRowProps {
   placeholder: string;
   pending: boolean;
   onCreate: (name: string) => void;
-}) {
+}
+
+/** "Type a name, Create": a new tag or list without leaving the builder. */
+function CreateRow({ placeholder, pending, onCreate }: CreateRowProps) {
   const [name, setName] = useState("");
   const trimmed = name.trim();
   const submit = () => {
@@ -54,6 +52,16 @@ function CreateRow({
   );
 }
 
+export interface TagStepFieldsProps {
+  tags: string[];
+  options: PropertySelectOption[];
+  loading: boolean;
+  removing: boolean;
+  creating: boolean;
+  onChange: (tags: string[]) => void;
+  onCreate: (name: string) => void;
+}
+
 /** Add or remove tags: the chosen ones as chips, then a picker for more. */
 export function TagStepFields({
   tags,
@@ -63,15 +71,7 @@ export function TagStepFields({
   creating,
   onChange,
   onCreate,
-}: {
-  tags: string[];
-  options: PropertySelectOption[];
-  loading: boolean;
-  removing: boolean;
-  creating: boolean;
-  onChange: (tags: string[]) => void;
-  onCreate: (name: string) => void;
-}) {
+}: TagStepFieldsProps) {
   return (
     <Field
       label={removing ? "Tags to remove" : "Tags to add"}
@@ -122,6 +122,16 @@ export function TagStepFields({
   );
 }
 
+export interface ListStepFieldsProps {
+  value: string;
+  options: PropertySelectOption[];
+  loading: boolean;
+  removing: boolean;
+  creating: boolean;
+  onChange: (value: string) => void;
+  onCreate: (name: string) => void;
+}
+
 /** Add to or remove from a list. */
 export function ListStepFields({
   value,
@@ -131,15 +141,7 @@ export function ListStepFields({
   creating,
   onChange,
   onCreate,
-}: {
-  value: string;
-  options: PropertySelectOption[];
-  loading: boolean;
-  removing: boolean;
-  creating: boolean;
-  onChange: (value: string) => void;
-  onCreate: (name: string) => void;
-}) {
+}: ListStepFieldsProps) {
   return (
     <Field
       label="List"

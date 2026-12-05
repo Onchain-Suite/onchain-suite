@@ -30,10 +30,13 @@ export const pickNonEmptyString = (
   return undefined;
 };
 
+export interface ExtractAxiosErrorResult {
+  status?: number;
+  message: string;
+}
+
 /** Pull `{ status, message }` out of an axios-shaped error, unwrapping the backend envelope. */
-export const extractAxiosError = (
-  error: unknown
-): { status?: number; message: string } => {
+export const extractAxiosError = (error: unknown): ExtractAxiosErrorResult => {
   const err = error as {
     message?: unknown;
     response?: { status?: unknown; data?: unknown };

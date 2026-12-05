@@ -5,6 +5,12 @@ import {
   hasCloudinaryCredentials,
 } from "@/payload/storage/cloudinary-client";
 
+export interface RenameCloudinaryAssetParams {
+  from: string;
+  resourceType?: unknown;
+  to: string;
+}
+
 /**
  * Moves an asset to a new public id (Cloudinary's "rename" is a move - the
  * folder is part of the id).
@@ -20,11 +26,7 @@ export async function renameCloudinaryAsset({
   from,
   resourceType,
   to,
-}: {
-  from: string;
-  resourceType?: unknown;
-  to: string;
-}): Promise<string | null> {
+}: RenameCloudinaryAssetParams): Promise<string | null> {
   // Without credentials every call would fail with an auth error. Local
   // development frequently runs without them, and filing is optional, so skip
   // quietly instead of logging noise on every save.

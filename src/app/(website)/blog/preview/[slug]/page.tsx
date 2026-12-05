@@ -17,13 +17,15 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
+export interface BlogPreviewPageProps {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ secret?: string }>;
+}
+
 export default async function BlogPreviewPage({
   params,
   searchParams,
-}: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ secret?: string }>;
-}) {
+}: BlogPreviewPageProps) {
   const [{ slug }, { secret }] = await Promise.all([params, searchParams]);
 
   const expected = process.env.PAYLOAD_PREVIEW_SECRET;

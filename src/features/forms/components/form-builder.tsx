@@ -761,6 +761,15 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
+interface FieldsPanelProps {
+  captureType: FormCaptureType;
+  fields: CaptureFieldSpec[];
+  selectedField: CaptureFieldSpec | null;
+  onAdd: (type: CaptureFieldType, defaultLabel: string) => void;
+  onPatch: (key: string, patch: Partial<CaptureFieldSpec>) => void;
+  onRemove: (key: string) => void;
+}
+
 // ---------------------------------------------------------------- Fields tab
 
 function FieldsPanel({
@@ -770,14 +779,7 @@ function FieldsPanel({
   onAdd,
   onPatch,
   onRemove,
-}: {
-  captureType: FormCaptureType;
-  fields: CaptureFieldSpec[];
-  selectedField: CaptureFieldSpec | null;
-  onAdd: (type: CaptureFieldType, defaultLabel: string) => void;
-  onPatch: (key: string, patch: Partial<CaptureFieldSpec>) => void;
-  onRemove: (key: string) => void;
-}) {
+}: FieldsPanelProps) {
   const isLead = captureType === "lead";
   return (
     <div className="space-y-5">
@@ -839,15 +841,13 @@ function FieldsPanel({
   );
 }
 
-function FieldInspector({
-  field,
-  onPatch,
-  onRemove,
-}: {
+interface FieldInspectorProps {
   field: CaptureFieldSpec;
   onPatch: (key: string, patch: Partial<CaptureFieldSpec>) => void;
   onRemove: (key: string) => void;
-}) {
+}
+
+function FieldInspector({ field, onPatch, onRemove }: FieldInspectorProps) {
   const type = field.type ?? "text";
   const entry = FIELD_CATALOG[type];
   const isConsent = type === "consent";
@@ -902,15 +902,14 @@ function FieldInspector({
   );
 }
 
-// --------------------------------------------------------------- Display tab
-
-function TimingPanel({
-  meta,
-  onTiming,
-}: {
+interface TimingPanelProps {
   meta: FormMeta;
   onTiming: (t: FormTiming) => void;
-}) {
+}
+
+// --------------------------------------------------------------- Display tab
+
+function TimingPanel({ meta, onTiming }: TimingPanelProps) {
   const t = meta.timing;
   const set = (patch: Partial<FormTiming>) => onTiming({ ...t, ...patch });
   const applies = timingApplies(meta.style, meta.surface);
@@ -1014,6 +1013,24 @@ function TimingPanel({
   );
 }
 
+interface SettingsPanelProps {
+  name: string;
+  tag: string;
+  origins: string;
+  listId: string;
+  lists: Named[];
+  automations: Named[];
+  display: Required<FormDisplaySettings>;
+  meta: FormMeta;
+  fields: CaptureFieldSpec[];
+  onName: (v: string) => void;
+  onTag: (v: string) => void;
+  onOrigins: (v: string) => void;
+  onListId: (v: string) => void;
+  onDisplay: (d: Required<FormDisplaySettings>) => void;
+  onMeta: (updater: (m: FormMeta) => FormMeta) => void;
+}
+
 // -------------------------------------------------------------- Settings tab
 
 function SettingsPanel({
@@ -1032,23 +1049,7 @@ function SettingsPanel({
   onListId,
   onDisplay,
   onMeta,
-}: {
-  name: string;
-  tag: string;
-  origins: string;
-  listId: string;
-  lists: Named[];
-  automations: Named[];
-  display: Required<FormDisplaySettings>;
-  meta: FormMeta;
-  fields: CaptureFieldSpec[];
-  onName: (v: string) => void;
-  onTag: (v: string) => void;
-  onOrigins: (v: string) => void;
-  onListId: (v: string) => void;
-  onDisplay: (d: Required<FormDisplaySettings>) => void;
-  onMeta: (updater: (m: FormMeta) => FormMeta) => void;
-}) {
+}: SettingsPanelProps) {
   const emailReachable = fields.some((f) => (f.type ?? "text") === "email");
   const pushReachable = fields.some((f) => (f.type ?? "text") === "wallet");
   const widgetStyles = FORM_STYLES.filter((s) => s.surface === "widget");
@@ -1397,6 +1398,15 @@ function SettingsPanel({
   );
 }
 
+interface ShareTabProps {
+  surface: FormSurface;
+  publicUrl: string;
+  embedCode: string;
+  submitUrl: string;
+  fields: CaptureFieldSpec[];
+  allowedOrigins: string[];
+}
+
 // ------------------------------------------------------------------ Share tab
 
 function ShareTab({
@@ -1406,14 +1416,7 @@ function ShareTab({
   submitUrl,
   fields,
   allowedOrigins,
-}: {
-  surface: FormSurface;
-  publicUrl: string;
-  embedCode: string;
-  submitUrl: string;
-  fields: CaptureFieldSpec[];
-  allowedOrigins: string[];
-}) {
+}: ShareTabProps) {
   const [qrOpen, setQrOpen] = useState(false);
   const qrRef = useRef<HTMLDivElement>(null);
   const copy = () => {
@@ -1534,15 +1537,14 @@ function ShareTab({
   );
 }
 
-// --------------------------------------------------------------------- atoms
-
-function Section({
-  title,
-  children,
-}: {
+interface SectionProps {
   title?: string;
   children: React.ReactNode;
-}) {
+}
+
+// --------------------------------------------------------------------- atoms
+
+function Section({ title, children }: SectionProps) {
   return (
     <div className="space-y-3 rounded-lg border border-border p-3">
       {title ? (
@@ -1555,13 +1557,12 @@ function Section({
   );
 }
 
-function Field({
-  label,
-  children,
-}: {
+interface FieldProps {
   label: string;
   children: React.ReactNode;
-}) {
+}
+
+function Field({ label, children }: FieldProps) {
   return (
     <div className="space-y-1.5">
       <Label className="text-xs text-muted-foreground">{label}</Label>
@@ -1570,17 +1571,14 @@ function Field({
   );
 }
 
-function Seg({
-  label,
-  value,
-  options,
-  onChange,
-}: {
+interface SegProps {
   label: string;
   value: string;
   options: [string, string][];
   onChange: (v: string) => void;
-}) {
+}
+
+function Seg({ label, value, options, onChange }: SegProps) {
   return (
     <div className="space-y-1.5">
       <Label className="text-xs text-muted-foreground">{label}</Label>
@@ -1610,7 +1608,13 @@ function Seg({
   );
 }
 
-function Reach({ on, yes, no }: { on: boolean; yes: string; no: string }) {
+interface ReachProps {
+  on: boolean;
+  yes: string;
+  no: string;
+}
+
+function Reach({ on, yes, no }: ReachProps) {
   return (
     <p
       className={cn(

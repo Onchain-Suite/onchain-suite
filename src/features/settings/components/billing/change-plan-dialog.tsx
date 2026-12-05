@@ -20,6 +20,11 @@ import { PlanPicker } from "@/billing/client";
 
 const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 
+export interface ChangePlanDialogProps {
+  currentPlan?: string;
+  trigger?: React.ReactNode;
+}
+
 /**
  * Settings > Billing "Change plan" - renders the shared {@link PlanPicker}
  * (the same one used in onboarding) so there is a single plan/checkout surface.
@@ -28,10 +33,7 @@ const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 export default function ChangePlanDialog({
   currentPlan,
   trigger,
-}: {
-  currentPlan?: string;
-  trigger?: React.ReactNode;
-}) {
+}: ChangePlanDialogProps) {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
   const current = useCurrentPlanSize();

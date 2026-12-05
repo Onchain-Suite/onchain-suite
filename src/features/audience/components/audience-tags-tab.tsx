@@ -151,6 +151,12 @@ function formatUpdated(iso?: string): string | null {
   return asDate();
 }
 
+export interface AudienceTagsTabProps {
+  tags: string[];
+  creating: boolean;
+  onCancelCreate: () => void;
+}
+
 /**
  * Tags tab: a table of tags with per-tag contact counts and last-updated time.
  * Counts and timestamps come from the tag objects when the API supplies them,
@@ -161,11 +167,7 @@ export function AudienceTagsTab({
   tags,
   creating,
   onCancelCreate,
-}: {
-  tags: string[];
-  creating: boolean;
-  onCancelCreate: () => void;
-}) {
+}: AudienceTagsTabProps) {
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
   // A tag selected from the table opens its in-page member detail.

@@ -377,6 +377,14 @@
     },
     {
       "files": [
+        "src/**/*.{ts,tsx}"
+      ],
+      "rules": {
+        "onchain/no-inline-object-types": "warn"
+      }
+    },
+    {
+      "files": [
         "src/features/website/**",
         "src/features/forms/components/form-renderer.tsx",
         "src/features/forms/components/form-builder.tsx",

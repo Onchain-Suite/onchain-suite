@@ -90,11 +90,16 @@ export function nextSyncBody(
   return prev.hasMore && prev.nextCursor ? { cursor: prev.nextCursor } : null;
 }
 
+export interface MadeProgressParams {
+  scanned: number;
+  pages: number;
+}
+
 /**
  * A slice that read nothing new while still claiming more would loop forever
  * on a re-run migration, so the runner stops on it.
  */
-export const madeProgress = (r: { scanned: number; pages: number }) =>
+export const madeProgress = (r: MadeProgressParams) =>
   r.scanned > 0 || r.pages > 0;
 
 export const EMPTY_MIGRATION: MigrationResult = {
@@ -161,13 +166,17 @@ export function mergeSync(
 export const heldTotal = (h: MigrationResult["held"]) =>
   h.unsubscribed + h.unconfirmed + h.invalid + h.unreachable;
 
-/** What the OAuth callback's redirect params mean, for a toast. */
-export function oauthReturnMessage(params: {
+export interface OauthReturnMessageParams {
   connected?: string | null;
   error?: string | null;
   connector?: string | null;
   label?: (id: string) => string;
-}): { kind: "success" | "error"; message: string } | null {
+}
+
+/** What the OAuth callback's redirect params mean, for a toast. */
+export function oauthReturnMessage(
+  params: OauthReturnMessageParams
+): { kind: "success" | "error"; message: string } | null {
   const name = (id?: string | null) =>
     id ? (params.label?.(id) ?? id) : "the tool";
   if (params.connected) {

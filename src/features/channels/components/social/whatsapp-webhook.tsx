@@ -47,7 +47,12 @@ export function WhatsAppWebhook() {
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+interface RowProps {
+  label: string;
+  value: string;
+}
+
+function Row({ label, value }: RowProps) {
   return (
     <div className="space-y-1">
       <div className="text-xs text-muted-foreground">{label}</div>

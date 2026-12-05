@@ -21,6 +21,18 @@ import {
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
+export interface BranchStepFieldsProps {
+  paths: BranchPath[];
+  /** The flow's other steps, as places a path can jump to. */
+  steps: PropertySelectOption[];
+  fallback: string;
+  catalog: ConditionCatalog;
+  issues: BranchIssues;
+  onChange: (next: BranchPath[]) => void;
+  onAdd: () => void;
+  onFallback: (target: string) => void;
+}
+
 /**
  * If / else: paths checked top to bottom, each one a condition on the
  * contact's fields or events. A contact takes the first path they match;
@@ -36,17 +48,7 @@ export function BranchStepFields({
   onChange,
   onAdd,
   onFallback,
-}: {
-  paths: BranchPath[];
-  /** The flow's other steps, as places a path can jump to. */
-  steps: PropertySelectOption[];
-  fallback: string;
-  catalog: ConditionCatalog;
-  issues: BranchIssues;
-  onChange: (next: BranchPath[]) => void;
-  onAdd: () => void;
-  onFallback: (target: string) => void;
-}) {
+}: BranchStepFieldsProps) {
   const pathTargets: PropertySelectOption[] = [
     { value: "", label: "The Yes path", hint: "The left path on the canvas" },
     ...steps,

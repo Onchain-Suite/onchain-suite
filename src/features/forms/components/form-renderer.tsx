@@ -512,6 +512,17 @@ export function FormRenderer({
   );
 }
 
+interface EditBlockProps {
+  children: ReactNode;
+  selected: boolean;
+  accent: string;
+  fixed: boolean;
+  onSelect: () => void;
+  onUp: () => void;
+  onDown: () => void;
+  onRemove: () => void;
+}
+
 /** Wraps a preview field with a selection ring + reorder/delete tools. */
 function EditBlock({
   children,
@@ -522,16 +533,7 @@ function EditBlock({
   onUp,
   onDown,
   onRemove,
-}: {
-  children: ReactNode;
-  selected: boolean;
-  accent: string;
-  fixed: boolean;
-  onSelect: () => void;
-  onUp: () => void;
-  onDown: () => void;
-  onRemove: () => void;
-}) {
+}: EditBlockProps) {
   const ringStyle: CSSProperties = selected
     ? { boxShadow: `0 0 0 2px ${accent}` }
     : {};

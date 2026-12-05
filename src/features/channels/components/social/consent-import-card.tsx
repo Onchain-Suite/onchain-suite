@@ -304,7 +304,12 @@ export function ConsentImportCard({
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+interface StatProps {
+  label: string;
+  value: number;
+}
+
+function Stat({ label, value }: StatProps) {
   return (
     <div className="flex items-baseline justify-between gap-2">
       <dt className="text-muted-foreground">{label}</dt>

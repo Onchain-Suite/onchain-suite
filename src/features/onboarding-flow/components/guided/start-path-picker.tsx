@@ -21,17 +21,16 @@ const GLYPH: Record<StartPath, IconSvgElement> = {
   chain: ContractsIcon,
 };
 
+export interface StartPathPickerProps {
+  value: StartPath | "";
+  onChange: (start: StartPath) => void;
+}
+
 /**
  * "What do you have today?" as three answers side by side with short lines,
  * so step 1 still fits a laptop screen (2.7). A radio group: one answer.
  */
-export function StartPathPicker({
-  value,
-  onChange,
-}: {
-  value: StartPath | "";
-  onChange: (start: StartPath) => void;
-}) {
+export function StartPathPicker({ value, onChange }: StartPathPickerProps) {
   return (
     <fieldset className="space-y-2">
       <legend className="text-sm leading-none font-medium">

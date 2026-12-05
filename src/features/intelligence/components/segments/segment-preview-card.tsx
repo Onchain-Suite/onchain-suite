@@ -19,6 +19,16 @@ const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");
 const MegaphoneIcon = hugeicon(Megaphone01Icon, "MegaphoneIcon");
 
+export interface SegmentPreviewCardProps {
+  preview: IntelligenceSegmentPreview | null;
+  isFetching: boolean;
+  isError: boolean;
+  /** Why the draft cannot be previewed yet (an incomplete rule), or null. */
+  draftProblem: string | null;
+  onCreateCampaign: () => void;
+  creatingCampaign: boolean;
+}
+
 /**
  * Live preview of the draft segment: members, reachable per channel, the
  * per-rule breakdown and sample wallets. Counted by the same evaluator a
@@ -31,15 +41,7 @@ export function SegmentPreviewCard({
   draftProblem,
   onCreateCampaign,
   creatingCampaign,
-}: {
-  preview: IntelligenceSegmentPreview | null;
-  isFetching: boolean;
-  isError: boolean;
-  /** Why the draft cannot be previewed yet (an incomplete rule), or null. */
-  draftProblem: string | null;
-  onCreateCampaign: () => void;
-  creatingCampaign: boolean;
-}) {
+}: SegmentPreviewCardProps) {
   const previewCount = draftProblem ? null : (preview?.matchCount ?? null);
   const sampleWallets =
     previewCount !== null ? (preview?.sampleWallets ?? []) : [];

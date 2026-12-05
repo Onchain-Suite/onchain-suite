@@ -78,17 +78,14 @@ const safeOrgId = (session: unknown): string | null => {
     : null;
 };
 
-const jsonRequest = async ({
-  url,
-  method,
-  orgId,
-  body,
-}: {
+interface JsonRequestParams {
   url: string;
   method: "GET" | "POST" | "DELETE";
   orgId: string;
   body?: unknown;
-}) => {
+}
+
+const jsonRequest = async ({ url, method, orgId, body }: JsonRequestParams) => {
   const res = await fetch(url, {
     method,
     headers: {

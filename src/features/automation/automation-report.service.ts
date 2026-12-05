@@ -226,16 +226,18 @@ async function fetchAllAutomations(signal?: AbortSignal) {
   return { items, truncated };
 }
 
-/** Delivered/opened/clicked for one automation, summed across its nodes. */
-async function fetchMessageTotals(
-  automationId: string,
-  signal?: AbortSignal
-): Promise<{
+interface FetchMessageTotalsResult {
   delivered: number;
   opened: number;
   clicked: number;
   available: boolean;
-}> {
+}
+
+/** Delivered/opened/clicked for one automation, summed across its nodes. */
+async function fetchMessageTotals(
+  automationId: string,
+  signal?: AbortSignal
+): Promise<FetchMessageTotalsResult> {
   abortIfCancelled(signal);
   try {
     const response = await withRateLimitRetry(() =>
@@ -275,14 +277,18 @@ async function fetchMessageTotals(
   }
 }
 
+export interface BuildAutomationReportParams {
+  signal?: AbortSignal;
+  onProgress?: (progress: { current: number; total: number }) => void;
+}
+
 /**
  * The whole report. `onProgress` reports per-automation fetch progress so the
  * page can show how far along a slow org-wide fan-out is.
  */
-export async function buildAutomationReport(options?: {
-  signal?: AbortSignal;
-  onProgress?: (progress: { current: number; total: number }) => void;
-}): Promise<AutomationReport> {
+export async function buildAutomationReport(
+  options?: BuildAutomationReportParams
+): Promise<AutomationReport> {
   const { signal, onProgress } = options ?? {};
 
   const metrics = await withRateLimitRetry(() =>

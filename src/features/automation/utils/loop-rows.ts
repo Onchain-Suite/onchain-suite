@@ -116,16 +116,25 @@ export const LOOP_STATUS_LABEL: Record<LoopStatus, string> = {
   draft: "Draft",
 };
 
-/**
- * The Loops page's one sentence (2.7), from the org-wide metrics: what is
- * live, how many people went in and reached the goal, and what is stopped.
- */
-export function loopsAnswer(input: {
+export interface LoopsAnswerParams {
   live: number;
   entries: number;
   conversions: number;
   paused: number;
-}): { lead: string; detail: string; conversions: string; stopped: string } {
+}
+
+export interface LoopsAnswerResult {
+  lead: string;
+  detail: string;
+  conversions: string;
+  stopped: string;
+}
+
+/**
+ * The Loops page's one sentence (2.7), from the org-wide metrics: what is
+ * live, how many people went in and reached the goal, and what is stopped.
+ */
+export function loopsAnswer(input: LoopsAnswerParams): LoopsAnswerResult {
   const { live, entries, conversions, paused } = input;
   return {
     lead: `${live} ${live === 1 ? "Loop is" : "Loops are"} live`,

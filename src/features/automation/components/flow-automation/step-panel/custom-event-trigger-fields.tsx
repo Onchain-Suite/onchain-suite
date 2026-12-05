@@ -38,6 +38,12 @@ const writeEvent = (
   return { event: next, eventNames: next.trim() ? [next.trim()] : [] };
 };
 
+export interface CustomEventTriggerFieldsProps {
+  data: Record<string, unknown>;
+  issues: readonly BuilderIssue[];
+  onChange: (patch: Record<string, unknown>) => void;
+}
+
 /**
  * The custom-event trigger: which event your app sends (`POST /events`), and
  * optionally which of its properties it must carry. Blank means any event.
@@ -46,11 +52,7 @@ export function CustomEventTriggerFields({
   data,
   issues,
   onChange,
-}: {
-  data: Record<string, unknown>;
-  issues: readonly BuilderIssue[];
-  onChange: (patch: Record<string, unknown>) => void;
-}) {
+}: CustomEventTriggerFieldsProps) {
   const names = useAppEventNames();
   const options = useMemo(
     () => names.map((name) => ({ value: name, label: name })),

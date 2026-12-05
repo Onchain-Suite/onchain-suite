@@ -2,6 +2,12 @@
 
 import { cn } from "@/lib/utils";
 
+export interface ThinkingOrbProps {
+  size?: number;
+  active?: boolean;
+  className?: string;
+}
+
 /**
  * The agent's "thinking" orb: three overlapping translucent spheres that drift
  * over one another. Their overlaps brighten toward white via `mix-blend-mode:
@@ -16,11 +22,7 @@ export function ThinkingOrb({
   size = 28,
   active = true,
   className,
-}: {
-  size?: number;
-  active?: boolean;
-  className?: string;
-}) {
+}: ThinkingOrbProps) {
   // Each sphere: a radial gradient with a bright, opaque center falling to fully
   // transparent, positioned to overlap the others. Screen-blended so the middle
   // reads near-white while the edges keep their tint.

@@ -26,8 +26,13 @@ import { developerKeys } from "@/integrations/utils/developer";
 
 const ROW = "rounded-lg border border-line-subtle bg-card px-3 py-2.5 text-sm";
 
+interface ConfigRowProps {
+  label: string;
+  value: string;
+}
+
 /** A value someone copies into their server config, shown whole. */
-function ConfigRow({ label, value }: { label: string; value: string }) {
+function ConfigRow({ label, value }: ConfigRowProps) {
   return (
     <div className={`${ROW} flex items-center gap-3`}>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -53,15 +58,13 @@ const STATUS: Record<
   expiring: { tone: "warning", label: "Expiring" },
 };
 
-function KeyRow({
-  keyRow,
-  onRoll,
-  onRevoke,
-}: {
+interface KeyRowProps {
   keyRow: DeveloperKey & { status: Exclude<KeyStatus, "revoked"> };
   onRoll: (key: DeveloperKey) => void;
   onRevoke: (key: DeveloperKey) => void;
-}) {
+}
+
+function KeyRow({ keyRow, onRoll, onRevoke }: KeyRowProps) {
   const status = STATUS[keyRow.status];
   return (
     <li className={`${ROW} flex flex-col gap-2`}>

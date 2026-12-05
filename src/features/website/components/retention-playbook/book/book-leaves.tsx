@@ -14,22 +14,17 @@ export interface BookSheet {
   node: ReactNode;
 }
 
-/** One page face: its content and its folio, hidden from readers unless open. */
-function Face({
-  sheet,
-  page,
-  count,
-  open,
-  className,
-  pageRef,
-}: {
+interface FaceProps {
   sheet?: BookSheet;
   page: number;
   count: number;
   open: boolean;
   className: string;
   pageRef: (page: number, el: HTMLDivElement | null) => void;
-}) {
+}
+
+/** One page face: its content and its folio, hidden from readers unless open. */
+function Face({ sheet, page, count, open, className, pageRef }: FaceProps) {
   return (
     <div
       ref={(el) => pageRef(page, el)}
@@ -49,24 +44,21 @@ function Face({
   );
 }
 
+export interface BookLeavesProps {
+  sheets: BookSheet[];
+  mode: BookMode;
+  /** The page the reader is at, counted from 0. */
+  at: number;
+  pageRef: (page: number, el: HTMLDivElement | null) => void;
+}
+
 /**
  * The pages of the book. In single mode each page is a sheet that turns over
  * to the left on its own. In spread mode the pages are printed on leaves, two
  * to a leaf: the front is the right-hand page, and the back shows on the left
  * once the leaf has turned over the spine.
  */
-export function BookLeaves({
-  sheets,
-  mode,
-  at,
-  pageRef,
-}: {
-  sheets: BookSheet[];
-  mode: BookMode;
-  /** The page the reader is at, counted from 0. */
-  at: number;
-  pageRef: (page: number, el: HTMLDivElement | null) => void;
-}) {
+export function BookLeaves({ sheets, mode, at, pageRef }: BookLeavesProps) {
   const count = sheets.length;
 
   if (mode === "single") {

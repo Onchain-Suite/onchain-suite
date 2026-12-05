@@ -45,12 +45,14 @@ export const toFolder = (raw: string | null): InboxFolder | null => {
   return null;
 };
 
-export const sendEmailViaAcs = async (input: {
+export interface SendEmailViaAcsParams {
   fromEmail: string;
   to: string[];
   subject: string;
   content: string;
-}) => {
+}
+
+export const sendEmailViaAcs = async (input: SendEmailViaAcsParams) => {
   const conn = (process.env.AZURE_COMMUNICATION_CONNECTION_STRING ?? "").trim();
   const from = (
     process.env.AZURE_COMMUNICATION_EMAIL_FROM ?? input.fromEmail

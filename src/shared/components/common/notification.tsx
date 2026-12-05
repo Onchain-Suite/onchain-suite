@@ -70,13 +70,12 @@ const groupNotifications = (views: NotificationView[]): NotificationGroup[] => {
   return groups;
 };
 
-function NotificationTile({
-  eventType,
-  className,
-}: {
+interface NotificationTileProps {
   eventType: string | undefined;
   className?: string;
-}) {
+}
+
+function NotificationTile({ eventType, className }: NotificationTileProps) {
   const meta = resolveNotificationMeta(eventType);
   const Icon = meta.icon;
   return (

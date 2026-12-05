@@ -85,8 +85,13 @@ const CHOICES: {
 const kb = (s: string) =>
   `${Math.max(1, Math.round(new TextEncoder().encode(s).length / 1024))} KB`;
 
+interface EmailThumbProps {
+  html: string;
+  onOpen: () => void;
+}
+
 /** A 600px email drawn at the panel's width: a picture, nothing in it runs. */
-function EmailThumb({ html, onOpen }: { html: string; onOpen: () => void }) {
+function EmailThumb({ html, onOpen }: EmailThumbProps) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.45);
   useLayoutEffect(() => {
@@ -123,6 +128,19 @@ export function emailSourceOf(
   return "";
 }
 
+export interface EmailStepFieldsProps {
+  values: EmailStepValues;
+  templateOptions: PropertySelectOption[];
+  senderOptions: PropertySelectOption[];
+  sendersLoading: boolean;
+  noVerifiedSender: boolean;
+  opening: boolean;
+  onTemplate: (templateId: string) => void;
+  onChange: (patch: EmailStepPatch) => void;
+  onSender: (email: string) => void;
+  onOpenBuilder: () => void;
+}
+
 /**
  * Send an email, after the reference: subject and preview text, then the
  * email itself, made one of three ways, then who it is sent as.
@@ -141,18 +159,7 @@ export function EmailStepFields({
   onChange,
   onSender,
   onOpenBuilder,
-}: {
-  values: EmailStepValues;
-  templateOptions: PropertySelectOption[];
-  senderOptions: PropertySelectOption[];
-  sendersLoading: boolean;
-  noVerifiedSender: boolean;
-  opening: boolean;
-  onTemplate: (templateId: string) => void;
-  onChange: (patch: EmailStepPatch) => void;
-  onSender: (email: string) => void;
-  onOpenBuilder: () => void;
-}) {
+}: EmailStepFieldsProps) {
   const [pasting, setPasting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const source = emailSourceOf(values);

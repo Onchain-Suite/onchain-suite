@@ -10,16 +10,14 @@ const TONE: Record<HealthTone | "info", string> = {
   neutral: "bg-tint-hover text-ink-secondary",
 };
 
-/** A status in a word, coloured by what it means. `dot` adds the state dot. */
-export function ToneBadge({
-  tone,
-  dot = false,
-  children,
-}: {
+export interface ToneBadgeProps {
   tone: HealthTone | "info";
   dot?: boolean;
   children: React.ReactNode;
-}) {
+}
+
+/** A status in a word, coloured by what it means. `dot` adds the state dot. */
+export function ToneBadge({ tone, dot = false, children }: ToneBadgeProps) {
   return (
     <span
       className={cn(

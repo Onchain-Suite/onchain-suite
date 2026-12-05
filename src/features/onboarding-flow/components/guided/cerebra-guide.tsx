@@ -31,14 +31,13 @@ const prefersReduced = () =>
   typeof matchMedia === "function" &&
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function CerebraGuide({
-  line,
-  cheer = false,
-}: {
+export interface CerebraGuideProps {
   line: string;
   /** Someone is about to press the button that moves them on: Cerebra grins. */
   cheer?: boolean;
-}) {
+}
+
+export function CerebraGuide({ line, cheer = false }: CerebraGuideProps) {
   const [said, setSaid] = useState(line);
   const [typed, setTyped] = useState(0);
   const [face, setFace] = useState(true);

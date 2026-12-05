@@ -130,9 +130,14 @@ const isGroup = (
 ): node is { all: ConditionNode[] } | { any: ConditionNode[] } =>
   "all" in node || "any" in node;
 
+interface GroupOfResult {
+  mode: GroupMode;
+  children: ConditionNode[];
+}
+
 const groupOf = (
   node: { all: ConditionNode[] } | { any: ConditionNode[] }
-): { mode: GroupMode; children: ConditionNode[] } =>
+): GroupOfResult =>
   "all" in node
     ? { mode: "all", children: node.all }
     : { mode: "any", children: node.any };

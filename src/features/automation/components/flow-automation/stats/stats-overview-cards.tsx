@@ -27,6 +27,14 @@ interface Card {
 
 const OF_EVERYONE = "of everyone who entered";
 
+export interface StatsOverviewCardsProps {
+  overview: AutomationStatsOverview;
+  hasGoal: boolean;
+  /** A short name for the goal, e.g. "passport completed". */
+  goalLabel?: string | null;
+  lastTriggered?: string | null;
+}
+
 /**
  * The Stats tab's headline numbers: label over a big number, no icon badge
  * or delta chip. "Goal reached" sits next to "Completed" only when the
@@ -39,13 +47,7 @@ export function StatsOverviewCards({
   hasGoal,
   goalLabel,
   lastTriggered,
-}: {
-  overview: AutomationStatsOverview;
-  hasGoal: boolean;
-  /** A short name for the goal, e.g. "passport completed". */
-  goalLabel?: string | null;
-  lastTriggered?: string | null;
-}) {
+}: StatsOverviewCardsProps) {
   const cards: Card[] = [
     {
       // GET /automations/:id/stats counts this flow's enrolments with no date

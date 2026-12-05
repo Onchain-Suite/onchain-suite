@@ -56,8 +56,13 @@ export function toSegments(parts: ViewerPart[]): Segment[] {
   return out;
 }
 
+interface PieceProps {
+  entry: PackEntry;
+  item: RunItem;
+}
+
 /** One piece of an item on a page; a cut paragraph shows only its slice. */
-function Piece({ entry, item }: { entry: PackEntry; item: RunItem }) {
+function Piece({ entry, item }: PieceProps) {
   if (entry.from === 0 && entry.to === undefined) return item.node;
   return (
     <div
@@ -71,7 +76,12 @@ function Piece({ entry, item }: { entry: PackEntry; item: RunItem }) {
   );
 }
 
-function RunPage({ head, children }: { head: string; children: ReactNode }) {
+interface RunPageProps {
+  head: string;
+  children: ReactNode;
+}
+
+function RunPage({ head, children }: RunPageProps) {
   return (
     <div className="rp-bk-page">
       <p className="rp-bk-head" aria-hidden="true">

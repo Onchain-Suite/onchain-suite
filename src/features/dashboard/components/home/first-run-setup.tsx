@@ -30,6 +30,15 @@ const H2 = "mb-3 text-[15px] font-semibold text-foreground";
 const CARD =
   "flex flex-col gap-1.5 rounded-xl border border-line-subtle bg-card p-4 text-left transition-[border-color,box-shadow] hover:border-border hover:shadow-(--elevation-1) focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none";
 
+export interface FirstRunSetupProps {
+  heading: string;
+  workspaceName: string;
+  steps: SetupStep[];
+  startPath: StartPath | null;
+  onChangeStart: () => void;
+  onStep: (step: SetupStep) => void;
+}
+
 /**
  * The first-run Home once the question is answered (2.7, 7 Nov 2026), and the
  * only place the checklist lives: the next step is the hero with its action on
@@ -43,14 +52,7 @@ export function FirstRunSetup({
   startPath,
   onChangeStart,
   onStep,
-}: {
-  heading: string;
-  workspaceName: string;
-  steps: SetupStep[];
-  startPath: StartPath | null;
-  onChangeStart: () => void;
-  onStep: (step: SetupStep) => void;
-}) {
+}: FirstRunSetupProps) {
   const done = steps.filter((s) => s.done).length;
   const next = steps.find((s) => !s.done);
   const from = START_OPTIONS.find((o) => o.id === startPath);

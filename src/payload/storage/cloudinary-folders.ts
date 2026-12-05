@@ -62,11 +62,13 @@ export function sanitizeFolderSegment(value: unknown): string {
   return cleaned || FALLBACK_SEGMENT;
 }
 
-/** The folder segment a given post owns. */
-export function postFolderSegment(post: {
+export interface PostFolderSegmentParams {
   id?: number | string | null;
   slug?: unknown;
-}): string {
+}
+
+/** The folder segment a given post owns. */
+export function postFolderSegment(post: PostFolderSegmentParams): string {
   if (typeof post.slug === "string" && post.slug.trim()) {
     return sanitizeFolderSegment(post.slug);
   }

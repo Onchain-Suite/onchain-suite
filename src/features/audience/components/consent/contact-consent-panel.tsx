@@ -49,6 +49,11 @@ function Current({ v }: { v: ConsentView }) {
   );
 }
 
+export interface ContactConsentPanelProps {
+  profileId: string;
+  open: boolean;
+}
+
 /**
  * How and when this contact opted in, from
  * `GET /audience/profiles/:id/consent`: the strongest current record, then
@@ -58,10 +63,7 @@ function Current({ v }: { v: ConsentView }) {
 export function ContactConsentPanel({
   profileId,
   open,
-}: {
-  profileId: string;
-  open: boolean;
-}) {
+}: ContactConsentPanelProps) {
   const query = useQuery({
     queryKey: ["audience", "profile-consent", profileId],
     queryFn: () => consentService.getProfileConsent(profileId),

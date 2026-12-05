@@ -11,18 +11,17 @@ import type { OutlineItem } from "@/website/blog/utils/outline";
 
 const ArrowUpIcon = hugeicon(ArrowUp02Icon, "ArrowUpIcon");
 
+export interface ArticleOutlineProps {
+  items: OutlineItem[];
+  bodyId: string;
+}
+
 /**
  * "On this page", pinned beside the article on wide screens. The section being
  * read is marked with an accent rule and `aria-current`; sections already
  * passed are a shade darker than those still ahead.
  */
-export function ArticleOutline({
-  items,
-  bodyId,
-}: {
-  items: OutlineItem[];
-  bodyId: string;
-}) {
+export function ArticleOutline({ items, bodyId }: ArticleOutlineProps) {
   const ids = useMemo(() => items.map((item) => item.id), [items]);
   const { active, goTo } = useActiveHeading(ids, bodyId);
 

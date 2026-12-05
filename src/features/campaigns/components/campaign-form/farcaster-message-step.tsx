@@ -143,6 +143,16 @@ export function FarcasterMessageStep({
   );
 }
 
+interface FieldProps {
+  id: string;
+  label: string;
+  value: string;
+  max: number;
+  onChange: (v: string) => void;
+  placeholder: string;
+  multiline?: boolean;
+}
+
 function Field({
   id,
   label,
@@ -151,15 +161,7 @@ function Field({
   onChange,
   placeholder,
   multiline,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  max: number;
-  onChange: (v: string) => void;
-  placeholder: string;
-  multiline?: boolean;
-}) {
+}: FieldProps) {
   const over = value.length > max;
   const change = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     onChange(e.target.value);

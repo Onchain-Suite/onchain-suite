@@ -20,6 +20,14 @@ const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 /** Runs revealed per "Load more" click (and the initial page size). */
 const PAGE_SIZE = 15;
 
+export interface HistoryViewProps {
+  items: QueryHistoryItem[];
+  /** Stretch to fill the chat surface (scroll the list) rather than flow. */
+  chatFill?: boolean;
+  onSelect: (item: QueryHistoryItem) => void;
+  onClose: () => void;
+}
+
 /**
  * Full-surface History view: replaces the chat thread when the tab-row History
  * control is active, so past runs get their own screen instead of a panel under
@@ -31,13 +39,7 @@ export function HistoryView({
   chatFill = false,
   onSelect,
   onClose,
-}: {
-  items: QueryHistoryItem[];
-  /** Stretch to fill the chat surface (scroll the list) rather than flow. */
-  chatFill?: boolean;
-  onSelect: (item: QueryHistoryItem) => void;
-  onClose: () => void;
-}) {
+}: HistoryViewProps) {
   // Page through the runs client-side rather than dumping all of them at once.
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   // Collapse back to the first page whenever the underlying set changes size

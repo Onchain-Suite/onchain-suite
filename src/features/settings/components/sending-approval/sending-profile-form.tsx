@@ -33,6 +33,11 @@ function FieldError({ text }: { text?: string }) {
   return text ? <p className="text-xs text-destructive">{text}</p> : null;
 }
 
+export interface SendingProfileFormProps {
+  approval: SendingApproval;
+  canEdit: boolean;
+}
+
 /**
  * The sending profile we review before lifting the daily limit. Saving
  * submits it: a rejected workspace goes back to pending review. Only owners
@@ -41,10 +46,7 @@ function FieldError({ text }: { text?: string }) {
 export function SendingProfileForm({
   approval,
   canEdit,
-}: {
-  approval: SendingApproval;
-  canEdit: boolean;
-}) {
+}: SendingProfileFormProps) {
   const id = useId();
   const qc = useQueryClient();
   const [draft, setDraft] = useState<SendingProfileDraft>(() =>

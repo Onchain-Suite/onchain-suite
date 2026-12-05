@@ -7,6 +7,11 @@ import { getSelectedOrganizationId } from "@/lib/utils";
 
 export type OrgRole = "OWNER" | "ADMIN" | "EDITOR" | "VIEWER";
 
+export interface UseMyOrgRoleResult {
+  role: OrgRole | null;
+  loading: boolean;
+}
+
 /**
  * The current user's role in the selected organization, from
  * `GET /organization/list` (each org row carries the caller's `role`).
@@ -15,7 +20,7 @@ export type OrgRole = "OWNER" | "ADMIN" | "EDITOR" | "VIEWER";
  * never flash for members. Enforcement lives in the backend
  * (billing is OWNER-guarded); this hook is cosmetic gating only.
  */
-export function useMyOrgRole(): { role: OrgRole | null; loading: boolean } {
+export function useMyOrgRole(): UseMyOrgRoleResult {
   const [role, setRole] = useState<OrgRole | null>(null);
   const [loading, setLoading] = useState(true);
 

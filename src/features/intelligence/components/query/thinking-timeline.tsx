@@ -99,17 +99,15 @@ function SourceChip({ label }: { label: string }) {
   );
 }
 
-/** The marker in a step's left rail: an orb for the active step, a status glyph
- *  for finished ones, a quiet dot otherwise. */
-function StepMarker({
-  tone,
-  active,
-  reduced,
-}: {
+interface StepMarkerProps {
   tone: ThinkingTone;
   active: boolean;
   reduced: boolean;
-}) {
+}
+
+/** The marker in a step's left rail: an orb for the active step, a status glyph
+ *  for finished ones, a quiet dot otherwise. */
+function StepMarker({ tone, active, reduced }: StepMarkerProps) {
   if (active) return <ThinkingOrb size={18} active={!reduced} />;
   switch (tone) {
     case "success":
@@ -137,6 +135,13 @@ function StepMarker({
   }
 }
 
+interface TimelineRowsProps {
+  steps: ThinkingStep[];
+  active?: boolean;
+  animateEntrance?: boolean;
+  reduced?: boolean;
+}
+
 /**
  * Vertical connected timeline of steps. When `active`, the last step carries the
  * live orb and its detail keeps its full presence; earlier, settled steps fade
@@ -149,12 +154,7 @@ function TimelineRows({
   active = false,
   animateEntrance = false,
   reduced = false,
-}: {
-  steps: ThinkingStep[];
-  active?: boolean;
-  animateEntrance?: boolean;
-  reduced?: boolean;
-}) {
+}: TimelineRowsProps) {
   return (
     <ol className="space-y-3">
       {steps.map((step, i) => {
@@ -232,6 +232,17 @@ function TimelineRows({
   );
 }
 
+export interface ThinkingTimelineProps {
+  steps: ThinkingStep[];
+  recovering?: boolean;
+  /**
+   * Answer text streamed so far (SSE `answer_token`). When non-empty the surface
+   * flips from "Thinking" to "Writing answer" and types the text out with a
+   * caret, so the answer visibly forms before the durable query resolves.
+   */
+  answerPreview?: string;
+}
+
 /**
  * In-thread "assistant is thinking" surface showing the live thought process as
  * a gradually revealed timeline: an animated orb leads the header, each reasoning
@@ -243,16 +254,7 @@ export function ThinkingTimeline({
   steps,
   recovering,
   answerPreview,
-}: {
-  steps: ThinkingStep[];
-  recovering?: boolean;
-  /**
-   * Answer text streamed so far (SSE `answer_token`). When non-empty the surface
-   * flips from "Thinking" to "Writing answer" and types the text out with a
-   * caret, so the answer visibly forms before the durable query resolves.
-   */
-  answerPreview?: string;
-}) {
+}: ThinkingTimelineProps) {
   const reduced = usePrefersReducedMotion();
   const elapsedRef = useRef(0);
   const [elapsed, setElapsed] = useState(0);

@@ -9,18 +9,7 @@ import type { MigrationResult } from "@/integrations/contracts";
 import type { RunStatus } from "@/integrations/hooks/use-paged-run";
 import { heldTotal } from "@/integrations/utils/connections";
 
-/** The tally of a migration, paged or async, and where the contacts went. */
-export function MigrationSummary({
-  label,
-  status,
-  totals: t,
-  error,
-  capped = false,
-  incomplete = false,
-  background = false,
-  stopping = false,
-  onStop,
-}: {
+export interface MigrationSummaryProps {
   label: string;
   status: RunStatus;
   totals: Pick<
@@ -36,7 +25,20 @@ export function MigrationSummary({
   /** Stop was pressed; the batch in progress is finishing. */
   stopping?: boolean;
   onStop?: () => void;
-}) {
+}
+
+/** The tally of a migration, paged or async, and where the contacts went. */
+export function MigrationSummary({
+  label,
+  status,
+  totals: t,
+  error,
+  capped = false,
+  incomplete = false,
+  background = false,
+  stopping = false,
+  onStop,
+}: MigrationSummaryProps) {
   const held = heldTotal(t.held);
   const n = (v: number) => v.toLocaleString("en-US");
   const heldNote =

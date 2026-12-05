@@ -22,6 +22,14 @@ const SINCE_OPTIONS: PropertySelectOption[] = [
   { value: "days", label: "in the last…" },
 ];
 
+export interface EventLeafFieldsProps {
+  leaf: EventLeafDraft;
+  events: ConditionCatalog["events"];
+  onChange: (next: EventLeafDraft) => void;
+  eventSince: "entry" | "any" | "days";
+  allowNotHappened: boolean;
+}
+
 /** Event, happened or not, since when, and optional payload filters. */
 export function EventLeafFields({
   leaf,
@@ -29,13 +37,7 @@ export function EventLeafFields({
   onChange,
   eventSince,
   allowNotHappened,
-}: {
-  leaf: EventLeafDraft;
-  events: ConditionCatalog["events"];
-  onChange: (next: EventLeafDraft) => void;
-  eventSince: "entry" | "any" | "days";
-  allowNotHappened: boolean;
-}) {
+}: EventLeafFieldsProps) {
   // `days` always shows the day count; a stored "entry" is moved to it on
   // the first edit so what is shown is what gets saved.
   const showDays =

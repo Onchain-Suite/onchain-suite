@@ -52,6 +52,12 @@ const s = (v: unknown) => (typeof v === "string" ? v : "");
 const nOrNull = (v: unknown) =>
   typeof v === "number" && Number.isFinite(v) ? v : null;
 
+export interface ReadMessageStatsPayloadResult {
+  messages: Record<string, unknown>[];
+  /** The response-level flag; null when the backend did not send one. */
+  engagementAvailable: boolean | null;
+}
+
 /**
  * `GET /automations/:id/stats/messages` in any of the shapes it has had: a bare
  * array (engagement always tracked), `{ messages }` (an older backend that
@@ -59,11 +65,7 @@ const nOrNull = (v: unknown) =>
  */
 export const readMessageStatsPayload = (
   payload: unknown
-): {
-  messages: Record<string, unknown>[];
-  /** The response-level flag; null when the backend did not send one. */
-  engagementAvailable: boolean | null;
-} => {
+): ReadMessageStatsPayloadResult => {
   if (Array.isArray(payload)) {
     return {
       messages: payload.filter(isJsonObject),

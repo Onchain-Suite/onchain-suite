@@ -102,13 +102,15 @@ const preferenceContainers = (
   ];
 };
 
+interface ResolvePreferenceParams {
+  id: UserProfilePreferenceField["id"];
+  label: string;
+  keys: string[];
+}
+
 const resolvePreference = (
   profile: Record<string, unknown>,
-  config: {
-    id: UserProfilePreferenceField["id"];
-    label: string;
-    keys: string[];
-  }
+  config: ResolvePreferenceParams
 ): UserProfilePreferenceField | null => {
   for (const container of preferenceContainers(profile)) {
     for (const key of config.keys) {

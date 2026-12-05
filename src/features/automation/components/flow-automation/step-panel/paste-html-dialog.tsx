@@ -18,18 +18,20 @@ const kb = (s: string) =>
 /** Scripts, frames and inline handlers that inboxes block anyway. */
 const RISKY = /<\s*(script|iframe|object|embed|form)\b|\son[a-z]+\s*=/i;
 
+export interface PasteHtmlDialogProps {
+  open: boolean;
+  initial: string;
+  onClose: () => void;
+  onSave: (html: string) => void;
+}
+
 /** Paste an email's HTML, designed in another tool, for the step to send. */
 export function PasteHtmlDialog({
   open,
   initial,
   onClose,
   onSave,
-}: {
-  open: boolean;
-  initial: string;
-  onClose: () => void;
-  onSave: (html: string) => void;
-}) {
+}: PasteHtmlDialogProps) {
   const [html, setHtml] = useState(initial);
   useEffect(() => {
     if (open) setHtml(initial);

@@ -14,6 +14,11 @@ const PHASES = [
   "Finalizing results",
 ] as const;
 
+export interface SqlBlockchainLoaderProps {
+  query?: string;
+  className?: string;
+}
+
 /**
  * SqlBlockchainLoader
  * Minimal loading state shown while a SQL query executes: a spinner, the
@@ -22,10 +27,7 @@ const PHASES = [
 export function SqlBlockchainLoader({
   query,
   className = "",
-}: {
-  query?: string;
-  className?: string;
-}) {
+}: SqlBlockchainLoaderProps) {
   const [phaseIndex, setPhaseIndex] = useState(0);
 
   useEffect(() => {

@@ -23,13 +23,15 @@ const SIZES = {
   hero: "btn solid lg",
 };
 
+export interface WalkthroughButtonProps {
+  section: WalkthroughSource;
+  size?: keyof typeof SIZES;
+}
+
 export function WalkthroughButton({
   section,
   size = "compact",
-}: {
-  section: WalkthroughSource;
-  size?: keyof typeof SIZES;
-}) {
+}: WalkthroughButtonProps) {
   const href = `${NEXT_STEP.href}?source=retention_playbook_${section.replace(/-/g, "_")}`;
   return (
     <Link

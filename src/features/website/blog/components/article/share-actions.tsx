@@ -27,19 +27,17 @@ function LinkedInGlyph() {
   );
 }
 
+export interface ShareActionsProps {
+  url: string;
+  title: string;
+  layout: "column" | "row";
+}
+
 /**
  * Copy link, share on X, share on LinkedIn. Plain links to each network's own
  * composer: no third-party scripts, nothing loaded until the reader clicks.
  */
-export function ShareActions({
-  url,
-  title,
-  layout,
-}: {
-  url: string;
-  title: string;
-  layout: "column" | "row";
-}) {
+export function ShareActions({ url, title, layout }: ShareActionsProps) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {

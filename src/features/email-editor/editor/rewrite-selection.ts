@@ -21,6 +21,11 @@ function rangeText(doc: PMNode, from: number, to: number): string {
   return out;
 }
 
+export interface RewriteSelectionResult {
+  ok: boolean;
+  message: string;
+}
+
 /**
  * Rewrites the selection, or the paragraph the cursor is in, run by run, so a
  * bold word or a link keeps its formatting: each run of text is rewritten
@@ -30,7 +35,7 @@ function rangeText(doc: PMNode, from: number, to: number): string {
 export function rewriteSelection(
   editor: Editor,
   id: RewriteId
-): { ok: boolean; message: string } {
+): RewriteSelectionResult {
   const { state } = editor;
   const { $from, $to } = state.selection;
   let { from, to } = state.selection;

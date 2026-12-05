@@ -96,15 +96,13 @@ const stepSummary = (template: ProtocolTemplate) => {
   return parts.join(" · ");
 };
 
-function TemplateCard({
-  template,
-  isApplying,
-  onApply,
-}: {
+interface TemplateCardProps {
   template: ProtocolTemplate;
   isApplying: boolean;
   onApply: (template: ProtocolTemplate) => void;
-}) {
+}
+
+function TemplateCard({ template, isApplying, onApply }: TemplateCardProps) {
   const accent = ACCENT[template.family];
   return (
     <motion.div

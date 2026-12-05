@@ -1,5 +1,11 @@
 import Link from "next/link";
 
+export interface PostPaginationProps {
+  basePath: string;
+  page: number;
+  totalPages: number;
+}
+
 /**
  * Prev/next pagination. Uses real links (not buttons) so pages are crawlable
  * and work without JS - which is also why this stays a Server Component.
@@ -8,11 +14,7 @@ export function PostPagination({
   basePath,
   page,
   totalPages,
-}: {
-  basePath: string;
-  page: number;
-  totalPages: number;
-}) {
+}: PostPaginationProps) {
   if (totalPages <= 1) {
     return null;
   }

@@ -27,6 +27,12 @@ const WHERE_OP_OPTIONS: PropertySelectOption[] = WHERE_OPS.map((op) => ({
   label: WHERE_OP_LABELS[op],
 }));
 
+export interface EventWhereRowsProps {
+  rows: WhereDraft[];
+  onChange: (next: WhereDraft[]) => void;
+  addLabel?: string;
+}
+
 /**
  * "where stamp.tier is gold" rows: filters on an event's properties. Shared
  * by event rules in a condition, the custom-event trigger and the
@@ -36,11 +42,7 @@ export function EventWhereRows({
   rows,
   onChange,
   addLabel = "Add a filter on the event",
-}: {
-  rows: WhereDraft[];
-  onChange: (next: WhereDraft[]) => void;
-  addLabel?: string;
-}) {
+}: EventWhereRowsProps) {
   const setWhere = (id: string, patch: Partial<WhereDraft>) =>
     onChange(rows.map((w) => (w.id === id ? { ...w, ...patch } : w)));
 

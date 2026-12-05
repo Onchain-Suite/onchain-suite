@@ -65,6 +65,13 @@ function MatchedEvent({ event }: { event: EntryRow["matchedEvent"] }) {
 const TH = "px-3 py-2 text-left text-xs font-medium text-muted-foreground";
 const TD = "px-3 py-2.5 align-top";
 
+export interface EntriesTableProps {
+  rows: EntryRow[];
+  groupBy: EntryGroupBy;
+  /** Only meaningful while a "did event" filter is on. */
+  showMatchedEvent: boolean;
+}
+
 /**
  * Entries, one row per enrolment or one per person. The person view swaps
  * the single enrolment date for first and last enrolment plus a count, and
@@ -74,12 +81,7 @@ export function EntriesTable({
   rows,
   groupBy,
   showMatchedEvent,
-}: {
-  rows: EntryRow[];
-  groupBy: EntryGroupBy;
-  /** Only meaningful while a "did event" filter is on. */
-  showMatchedEvent: boolean;
-}) {
+}: EntriesTableProps) {
   const byPerson = groupBy === "contact";
   return (
     <div className="overflow-x-auto">

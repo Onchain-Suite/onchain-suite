@@ -17,6 +17,15 @@ import { Switch } from "@/components/ui/switch";
 export const UNENGAGED_EXPLANATION =
   "By default we skip contacts with no opens or clicks in 180 days, or 11 sends in a row without one. Mailing them anyway raises bounces and spam complaints, which can push future emails into spam for everyone.";
 
+export interface UnengagedContactsToggleProps {
+  checked: boolean;
+  onChange: (include: boolean) => void;
+  disabled?: boolean;
+  /** How many contacts the exclusion skips right now, when known. */
+  excludedCount?: number | null;
+  className?: string;
+}
+
 /**
  * "Include unengaged contacts" for one send (a campaign, or an automation's
  * email steps). Off by default. Turning it ON goes through a confirm, because
@@ -32,14 +41,7 @@ export function UnengagedContactsToggle({
   disabled,
   excludedCount,
   className,
-}: {
-  checked: boolean;
-  onChange: (include: boolean) => void;
-  disabled?: boolean;
-  /** How many contacts the exclusion skips right now, when known. */
-  excludedCount?: number | null;
-  className?: string;
-}) {
+}: UnengagedContactsToggleProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const request = (next: boolean) => {
@@ -96,16 +98,18 @@ export function UnengagedContactsToggle({
   );
 }
 
+export interface UnengagedConfirmDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onConfirm: () => void;
+}
+
 /** The deliverability warning shown before a send is opened up to unengaged contacts. */
 export function UnengagedConfirmDialog({
   open,
   onOpenChange,
   onConfirm,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onConfirm: () => void;
-}) {
+}: UnengagedConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>

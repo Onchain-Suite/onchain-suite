@@ -33,6 +33,14 @@ const COVERAGE: Record<
   },
 };
 
+export interface MigrationCardProps {
+  migration: Migration;
+  categoryLabel: string;
+  coverage: MigrationCoverage;
+  connected: boolean;
+  onOpen: (migration: Migration) => void;
+}
+
 /**
  * One tool you can migrate from, laid out like a source card next door. It
  * says what comes across, and whether anything stays behind, before anything
@@ -45,13 +53,7 @@ export function MigrationCard({
   coverage,
   connected,
   onOpen,
-}: {
-  migration: Migration;
-  categoryLabel: string;
-  coverage: MigrationCoverage;
-  connected: boolean;
-  onOpen: (migration: Migration) => void;
-}) {
+}: MigrationCardProps) {
   const c = COVERAGE[coverage];
   return (
     <button

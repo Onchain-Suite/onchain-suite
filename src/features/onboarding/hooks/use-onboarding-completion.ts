@@ -26,6 +26,16 @@ interface DeviceRecord {
   confirmed: boolean;
 }
 
+export interface UseOnboardingCompletionResult {
+  /** Something says they finished: never remind, never redirect. */
+  isDone: boolean;
+  /** Still working out the answer; show nothing rather than guess. */
+  isChecking: boolean;
+  /** Started the wizard, did not finish, and nothing says otherwise. */
+  inProgress: boolean;
+  completionPercentage: number | null;
+}
+
 /**
  * Whether the signed-in person has finished onboarding, and the upkeep that
  * keeps the server's record true.
@@ -45,15 +55,7 @@ interface DeviceRecord {
  * Mounted once in the dashboard shell for the upkeep; the reminder on Home
  * reads the same state (React Query dedupes the request).
  */
-export function useOnboardingCompletion(): {
-  /** Something says they finished: never remind, never redirect. */
-  isDone: boolean;
-  /** Still working out the answer; show nothing rather than guess. */
-  isChecking: boolean;
-  /** Started the wizard, did not finish, and nothing says otherwise. */
-  inProgress: boolean;
-  completionPercentage: number | null;
-} {
+export function useOnboardingCompletion(): UseOnboardingCompletionResult {
   const qc = useQueryClient();
   const { data: session, isPending: sessionPending } = authClient.useSession();
   const userId = session?.user?.id;

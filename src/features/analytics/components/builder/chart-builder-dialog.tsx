@@ -27,6 +27,17 @@ import {
 
 const GROUPS = Array.from(new Set(METRICS.map((m) => m.group)));
 
+export interface ChartBuilderDialogProps {
+  open: boolean;
+  initial: ChartSpec;
+  period: AnalyticsPeriod;
+  editing: boolean;
+  saving: boolean;
+  onClose: () => void;
+  onSave: (spec: ChartSpec) => void;
+  onRemove?: () => void;
+}
+
 /**
  * Add or edit a chart, in one sentence: "Show [measure] as a [chart]". The
  * preview draws the real numbers, so what is saved is what the card shows.
@@ -40,16 +51,7 @@ export function ChartBuilderDialog({
   onClose,
   onSave,
   onRemove,
-}: {
-  open: boolean;
-  initial: ChartSpec;
-  period: AnalyticsPeriod;
-  editing: boolean;
-  saving: boolean;
-  onClose: () => void;
-  onSave: (spec: ChartSpec) => void;
-  onRemove?: () => void;
-}) {
+}: ChartBuilderDialogProps) {
   const [spec, setSpec] = useState(initial);
   const [titleTouched, setTitleTouched] = useState(editing);
   useEffect(() => {

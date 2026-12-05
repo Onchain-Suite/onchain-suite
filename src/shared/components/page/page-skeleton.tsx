@@ -12,6 +12,12 @@ export function PageHeaderSkeleton({ className }: { className?: string }) {
   );
 }
 
+export interface StatCardsSkeletonProps {
+  count?: number;
+  withIcon?: boolean;
+  className?: string;
+}
+
 /**
  * A row of metric/stat cards. `withIcon` (default true) draws the rounded
  * icon tile some cards show; pass `withIcon={false}` for label + value + hint
@@ -21,11 +27,7 @@ export function StatCardsSkeleton({
   count = 4,
   withIcon = true,
   className,
-}: {
-  count?: number;
-  withIcon?: boolean;
-  className?: string;
-}) {
+}: StatCardsSkeletonProps) {
   return (
     <div className={cn("grid gap-3 sm:grid-cols-2 xl:grid-cols-4", className)}>
       {Array.from({ length: count }, (_, i) => i).map((i) => (
@@ -42,14 +44,13 @@ export function StatCardsSkeleton({
   );
 }
 
-/** A tab bar placeholder. */
-export function TabsSkeleton({
-  count = 4,
-  className,
-}: {
+export interface TabsSkeletonProps {
   count?: number;
   className?: string;
-}) {
+}
+
+/** A tab bar placeholder. */
+export function TabsSkeleton({ count = 4, className }: TabsSkeletonProps) {
   return (
     <div
       className={cn(
@@ -64,14 +65,13 @@ export function TabsSkeleton({
   );
 }
 
-/** A table placeholder with header + rows. */
-export function TableSkeleton({
-  rows = 6,
-  className,
-}: {
+export interface TableSkeletonProps {
   rows?: number;
   className?: string;
-}) {
+}
+
+/** A table placeholder with header + rows. */
+export function TableSkeleton({ rows = 6, className }: TableSkeletonProps) {
   return (
     <div
       className={cn(
@@ -102,13 +102,7 @@ export function TableSkeleton({
 }
 
 /** A stack of content cards. */
-export function CardListSkeleton({
-  count = 3,
-  className,
-}: {
-  count?: number;
-  className?: string;
-}) {
+export function CardListSkeleton({ count = 3, className }: TabsSkeletonProps) {
   return (
     <div className={cn("space-y-4", className)}>
       {Array.from({ length: count }, (_, i) => i).map((i) => (
@@ -128,6 +122,13 @@ export function CardListSkeleton({
   );
 }
 
+export interface DashboardSkeletonProps {
+  variant?: "cards" | "table";
+  withTabs?: boolean;
+  withStats?: boolean;
+  className?: string;
+}
+
 /**
  * Full dashboard-page skeleton: header + optional tabs + content.
  * Use as the single loading state for a section so it mirrors the real layout
@@ -138,12 +139,7 @@ export function DashboardSkeleton({
   withTabs = true,
   withStats = false,
   className,
-}: {
-  variant?: "cards" | "table";
-  withTabs?: boolean;
-  withStats?: boolean;
-  className?: string;
-}) {
+}: DashboardSkeletonProps) {
   return (
     <div className={cn("space-y-6", className)}>
       <PageHeaderSkeleton />

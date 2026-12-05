@@ -8,6 +8,11 @@ import {
 } from "../utils/inapp-readiness";
 import { inAppService, pushCredentialsService } from "@/settings";
 
+export interface UseInAppReadinessResult {
+  readiness: InAppReadiness;
+  isLoading: boolean;
+}
+
 /**
  * Whether this workspace can actually deliver in-app push, split by channel:
  * web (SDK publishable key + an allow-listed origin) and mobile (a verified
@@ -20,7 +25,7 @@ import { inAppService, pushCredentialsService } from "@/settings";
 export function useInAppReadiness(
   organizationId: string | null,
   enabled = true
-): { readiness: InAppReadiness; isLoading: boolean } {
+): UseInAppReadinessResult {
   const on = Boolean(organizationId) && enabled;
 
   const statusQuery = useQuery({

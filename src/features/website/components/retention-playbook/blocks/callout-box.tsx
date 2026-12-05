@@ -25,18 +25,15 @@ const ICONS = {
   note: InformationCircleIcon,
 };
 
-/** A boxed aside: the house rules, a warning line, or a note. */
-export function CalloutBox({
-  tone,
-  title,
-  text,
-  items,
-}: {
+export interface CalloutBoxProps {
   tone: keyof typeof ICONS;
   title: string;
   text?: RichSegment[];
   items?: RichSegment[][];
-}) {
+}
+
+/** A boxed aside: the house rules, a warning line, or a note. */
+export function CalloutBox({ tone, title, text, items }: CalloutBoxProps) {
   const Icon = ICONS[tone];
   const List = tone === "rules" ? "ol" : "ul";
   return (

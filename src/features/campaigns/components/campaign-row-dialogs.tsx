@@ -18,6 +18,13 @@ import { getSelectedOrganizationId } from "@/lib/utils";
 import { campaignsService } from "../campaigns.service";
 import type { Campaign } from "../types/campaign";
 
+export interface CampaignRowDialogsProps {
+  deleteTarget: Campaign | null;
+  cancelTarget: Campaign | null;
+  setDeleteTarget: (c: Campaign | null) => void;
+  setCancelTarget: (c: Campaign | null) => void;
+}
+
 /**
  * The confirmations behind a campaign row's Delete and Cancel. Each refetches
  * the list on success, so the row leaves or changes status in place.
@@ -27,12 +34,7 @@ export function CampaignRowDialogs({
   cancelTarget,
   setDeleteTarget,
   setCancelTarget,
-}: {
-  deleteTarget: Campaign | null;
-  cancelTarget: Campaign | null;
-  setDeleteTarget: (c: Campaign | null) => void;
-  setCancelTarget: (c: Campaign | null) => void;
-}) {
+}: CampaignRowDialogsProps) {
   const queryClient = useQueryClient();
 
   const deleteMutation = useMutation({

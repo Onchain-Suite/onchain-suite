@@ -17,18 +17,20 @@ const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const HashtagIcon = hugeicon(HashtagGlyph, "HashtagIcon");
 const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 
+export interface ContactChannelProps {
+  icon: React.ReactNode;
+  label: string;
+  status: string;
+  linked: boolean;
+}
+
 /** One reachable-channel row in the contact slide-over. */
 export function ContactChannel({
   icon,
   label,
   status,
   linked,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  status: string;
-  linked: boolean;
-}) {
+}: ContactChannelProps) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-3">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">

@@ -13,6 +13,11 @@ import type { OutlineItem } from "@/website/blog/utils/outline";
 
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
 
+export interface ArticleOutlineMobileProps {
+  items: OutlineItem[];
+  bodyId: string;
+}
+
 /**
  * Below the wide-screen breakpoint the side columns go away and the outline
  * becomes this bar, pinned under the navbar: the current section, opening to
@@ -22,10 +27,7 @@ const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
 export function ArticleOutlineMobile({
   items,
   bodyId,
-}: {
-  items: OutlineItem[];
-  bodyId: string;
-}) {
+}: ArticleOutlineMobileProps) {
   const ids = useMemo(() => items.map((item) => item.id), [items]);
   const { active } = useActiveHeading(ids, bodyId);
   const panel = useRef<HTMLDetailsElement>(null);

@@ -76,11 +76,17 @@ function chip(label: string) {
   return `<span style="display:inline-block;padding:6px 12px;margin:0 4px 6px 0;font-family:${FONT};font-size:12px;font-weight:600;color:${BRAND.primary};background:${BRAND.soft};border:1px solid ${BRAND.border};border-radius:999px;">${label}</span>`;
 }
 
+interface ShellParams {
+  preheader: string;
+  eyebrow: string;
+  bodyHtml: string;
+}
+
 /**
  * Wrap body content in the shared OnchainSuite chrome (preheader, header
  * wordmark, card, footer with unsubscribe).
  */
-function shell(opts: { preheader: string; eyebrow: string; bodyHtml: string }) {
+function shell(opts: ShellParams) {
   const { preheader, eyebrow, bodyHtml } = opts;
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
@@ -477,16 +483,20 @@ export const LIBRARY_EMAIL_TEMPLATES: LibraryEmailTemplate[] = [
 
 export const LIBRARY_TEMPLATE_VARIABLES: OnchainVariable[] = ONCHAIN_VARIABLES;
 
+export interface BuildTemplateSeedPayloadResult {
+  name: string;
+  folder?: string;
+  content: Record<string, unknown>;
+}
+
 /**
  * Build the POST body used to seed a library template into the backend.
  * The `content` container mirrors the shape `extractEmailContent` reads back,
  * so a seeded template round-trips (html + preview + subject all recoverable).
  */
-export function buildTemplateSeedPayload(template: LibraryEmailTemplate): {
-  name: string;
-  folder?: string;
-  content: Record<string, unknown>;
-} {
+export function buildTemplateSeedPayload(
+  template: LibraryEmailTemplate
+): BuildTemplateSeedPayloadResult {
   return {
     name: template.name,
     content: {

@@ -19,16 +19,14 @@ import {
 import { createGlossaryTracker } from "@/website/utils/glossary-marker";
 import { pdfPathForSlug } from "@/website/utils/retention-playbook-params";
 
-/** One fixed page's frame: the running head, then the page's own content. */
-function Sheet({
-  head,
-  children,
-  className = "",
-}: {
+interface SheetProps {
   head: string;
   children: ReactNode;
   className?: string;
-}) {
+}
+
+/** One fixed page's frame: the running head, then the page's own content. */
+function Sheet({ head, children, className = "" }: SheetProps) {
   return (
     <div className={`rp-bk-page ${className}`}>
       <p className="rp-bk-head" aria-hidden="true">

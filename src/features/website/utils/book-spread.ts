@@ -21,11 +21,13 @@ export function leafCount(pages: number): number {
   return Math.ceil(pages / 2);
 }
 
+export interface SpreadPagesResult {
+  left: number | null;
+  right: number | null;
+}
+
 /** The pages open in spread `s`; either side may be empty. */
-export function spreadPages(
-  s: number,
-  pages: number
-): { left: number | null; right: number | null } {
+export function spreadPages(s: number, pages: number): SpreadPagesResult {
   const left = 2 * s - 1;
   const right = 2 * s;
   return {

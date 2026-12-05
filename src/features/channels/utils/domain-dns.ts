@@ -70,14 +70,16 @@ export interface DnsStageInfo {
   tone: DnsStageTone;
 }
 
+export interface DnsRecordStageParams {
+  verified?: boolean;
+  verificationLabel?: string;
+}
+
 /**
  * Maps a record's live verification state to a pill label + a process hint.
  * Pure, so it is unit-tested without rendering (CLAUDE.md 15.4).
  */
-export function dnsRecordStage(record: {
-  verified?: boolean;
-  verificationLabel?: string;
-}): DnsStageInfo {
+export function dnsRecordStage(record: DnsRecordStageParams): DnsStageInfo {
   if (record.verified === true) {
     return {
       label: "Verified",

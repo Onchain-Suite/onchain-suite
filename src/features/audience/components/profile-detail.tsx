@@ -104,13 +104,12 @@ const activityIconForType = (type: string) => {
   return ArrowsRightLeftIcon;
 };
 
-const RegionHeading = ({
-  title,
-  description,
-}: {
+interface RegionHeadingProps {
   title: string;
   description: string;
-}) => (
+}
+
+const RegionHeading = ({ title, description }: RegionHeadingProps) => (
   <div className="mb-4">
     <h2 className="text-sm font-medium text-foreground">{title}</h2>
     <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>

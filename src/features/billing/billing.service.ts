@@ -808,9 +808,14 @@ const shouldRetry = (error: unknown): boolean => {
   return status === 429 || status >= 500;
 };
 
+interface RequestWithRetryParams {
+  retries?: number;
+  retryBaseDelayMs?: number;
+}
+
 const requestWithRetry = async <T>(
   config: AxiosRequestConfig,
-  opts?: { retries?: number; retryBaseDelayMs?: number }
+  opts?: RequestWithRetryParams
 ): Promise<AxiosResponse<T>> => {
   const retries = opts?.retries ?? 2;
   const retryBaseDelayMs = opts?.retryBaseDelayMs ?? 400;

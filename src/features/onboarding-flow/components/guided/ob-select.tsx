@@ -19,6 +19,16 @@ export interface ObSelectOption {
   logo?: ChainKey;
 }
 
+export interface ObSelectProps {
+  id?: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: ObSelectOption[];
+  placeholder?: string;
+  className?: string;
+  "aria-label"?: string;
+}
+
 /**
  * The onboarding select, styled like the flow's inputs (reference
  * `.ob__input--select`): same border and fill, primary border on focus, its
@@ -34,15 +44,7 @@ export function ObSelect({
   placeholder,
   className,
   "aria-label": ariaLabel,
-}: {
-  id?: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: ObSelectOption[];
-  placeholder?: string;
-  className?: string;
-  "aria-label"?: string;
-}) {
+}: ObSelectProps) {
   const withLogos = options.some((o) => o.logo);
   return (
     <Select value={value} onValueChange={onChange}>

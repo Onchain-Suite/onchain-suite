@@ -67,18 +67,7 @@ const FingerPrintIcon = hugeicon(FingerPrintGlyph, "FingerPrintIcon");
 const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
-export function ContactSlideOver({
-  profile,
-  open,
-  onOpenChange,
-  availableTags,
-  applyingTags,
-  onApplyTags,
-  onCompose,
-  segments,
-  addingToSegment,
-  onAddToSegment,
-}: {
+export interface ContactSlideOverProps {
   profile: AudienceProfile | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -92,7 +81,20 @@ export function ContactSlideOver({
     segmentId: string,
     profileId: string
   ) => Promise<void> | void;
-}) {
+}
+
+export function ContactSlideOver({
+  profile,
+  open,
+  onOpenChange,
+  availableTags,
+  applyingTags,
+  onApplyTags,
+  onCompose,
+  segments,
+  addingToSegment,
+  onAddToSegment,
+}: ContactSlideOverProps) {
   const derived = useMemo(() => {
     if (!profile) return null;
     const { walletFull, wallet } = extractWalletFields(profile);

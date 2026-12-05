@@ -10,19 +10,17 @@ import {
   AnalyticsLineChart,
 } from "./charts";
 
+export interface MetricChartProps {
+  data: ChartData;
+  chart: ChartKind;
+  className?: string;
+}
+
 /**
  * Draws chart data the way a chart kind asks. Every measure resolves to the
  * same `ChartData`, so any measure can be shown any supported way.
  */
-export function MetricChart({
-  data,
-  chart,
-  className,
-}: {
-  data: ChartData;
-  chart: ChartKind;
-  className?: string;
-}) {
+export function MetricChart({ data, chart, className }: MetricChartProps) {
   const { rows, series, categoryKey, unit } = data;
   const [first] = series;
 

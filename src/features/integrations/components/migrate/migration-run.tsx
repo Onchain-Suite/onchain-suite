@@ -86,6 +86,13 @@ export function MigrationRun({ def }: { def: ConnectorDef }) {
   );
 }
 
+interface PagedMigrationProps {
+  def: ConnectorDef;
+  consent: ReactNode;
+  agreed: boolean;
+  declaration?: ImportConsentDeclaration;
+}
+
 /**
  * The migration looped from this tab, one slice per request. Only for a
  * server that has no background runs yet: it stops when the tab closes, and a
@@ -96,12 +103,7 @@ function PagedMigration({
   consent,
   agreed,
   declaration,
-}: {
-  def: ConnectorDef;
-  consent: ReactNode;
-  agreed: boolean;
-  declaration?: ImportConsentDeclaration;
-}) {
+}: PagedMigrationProps) {
   const qc = useQueryClient();
   const run = usePagedRun<MigrationResult>({
     step: (body, signal) =>

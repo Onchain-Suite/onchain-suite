@@ -245,13 +245,7 @@ export const hintForIssue = (...codes: (string | undefined)[]): string => {
   return FALLBACK_HINT_RULES.find((rule) => rule.when(tokens))?.hint ?? "";
 };
 
-/**
- * Client-side pre-flight. Runs on every graph change so the user sees *where*
- * the problem is while editing, instead of finding out on save. Deliberately
- * mirrors the backend's documented checks and reuses its codes; the backend
- * stays the authority.
- */
-export const buildLocalIssues = (input: {
+export interface BuildLocalIssuesParams {
   nodes: IssueGraphNode[];
   edges: IssueGraphEdge[];
   /** The flow sends email but the org has no verified sender identity. */
@@ -260,13 +254,28 @@ export const buildLocalIssues = (input: {
    *  `UNSUPPORTED_NODE_TYPE`, so it is worth saying so on the canvas rather
    *  than at publish. Omit to skip the check. */
   supportedTypes?: ReadonlySet<string>;
-}): BuilderIssue[] => {
+}
+
+export interface LocalParams {
+  nodeId?: string;
+  severity?: BuilderIssueSeverity;
+}
+
+/**
+ * Client-side pre-flight. Runs on every graph change so the user sees *where*
+ * the problem is while editing, instead of finding out on save. Deliberately
+ * mirrors the backend's documented checks and reuses its codes; the backend
+ * stays the authority.
+ */
+export const buildLocalIssues = (
+  input: BuildLocalIssuesParams
+): BuilderIssue[] => {
   const { nodes, edges, emailNeedsSender = false, supportedTypes } = input;
   const issues: BuilderIssue[] = [];
   const local = (
     code: string,
     message: string,
-    extra: { nodeId?: string; severity?: BuilderIssueSeverity } = {}
+    extra: LocalParams = {}
   ): BuilderIssue => ({
     id: `local.${code}.${extra.nodeId ?? "graph"}`,
     severity: extra.severity ?? "error",

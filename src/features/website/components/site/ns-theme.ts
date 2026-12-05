@@ -33,6 +33,11 @@ export function renderedScheme(
   return systemPrefersDark ? "dark" : "light";
 }
 
+export interface NextThemeSettingResult {
+  setting: NsThemeSetting;
+  stored: NsScheme | null;
+}
+
 /**
  * What a press of the switch does: show the opposite of what is on screen,
  * and store it only if it differs from the system preference (null = clear
@@ -41,7 +46,7 @@ export function renderedScheme(
 export function nextThemeSetting(
   current: string | null,
   systemPrefersDark: boolean
-): { setting: NsThemeSetting; stored: NsScheme | null } {
+): NextThemeSettingResult {
   const target: NsScheme =
     renderedScheme(current, systemPrefersDark) === "dark" ? "light" : "dark";
   const system: NsScheme = systemPrefersDark ? "dark" : "light";

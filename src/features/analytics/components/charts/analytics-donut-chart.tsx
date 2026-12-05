@@ -14,18 +14,20 @@ import { cn } from "@/lib/utils";
 
 import { type ChartRow, seriesConfig } from "./chart-series";
 
+export interface AnalyticsDonutChartProps {
+  data: ChartRow[];
+  labelKey: string;
+  valueKey: string;
+  className?: string;
+}
+
 /** Parts of a whole: one slice per row, labelled by `labelKey`. */
 export function AnalyticsDonutChart({
   data,
   labelKey,
   valueKey,
   className,
-}: {
-  data: ChartRow[];
-  labelKey: string;
-  valueKey: string;
-  className?: string;
-}) {
+}: AnalyticsDonutChartProps) {
   const slices = data
     .map((r, i) => ({
       key: `s${i}`,

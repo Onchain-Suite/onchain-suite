@@ -351,6 +351,12 @@ a@x.io,Ada,0xAbC…,vip`}
   );
 }
 
+interface PlatformPresetSelectProps {
+  presets: AudienceImportPreset[];
+  value: string;
+  onChange: (platform: string) => void;
+}
+
 /**
  * "Import from platform" preset picker (`GET /audience/imports/presets`).
  * Defaults to none/custom; when a platform is chosen the import POST carries
@@ -362,11 +368,7 @@ function PlatformPresetSelect({
   presets,
   value,
   onChange,
-}: {
-  presets: AudienceImportPreset[];
-  value: string;
-  onChange: (platform: string) => void;
-}) {
+}: PlatformPresetSelectProps) {
   if (presets.length === 0) return null;
   return (
     <div className="flex items-center gap-2">

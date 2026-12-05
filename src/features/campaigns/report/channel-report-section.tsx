@@ -66,7 +66,12 @@ function Unknown({ note }: { note?: string }) {
   );
 }
 
-function MetricCell({ m, rate }: { m: Measured; rate?: number | null }) {
+interface MetricCellProps {
+  m: Measured;
+  rate?: number | null;
+}
+
+function MetricCell({ m, rate }: MetricCellProps) {
   if (m.value === null) return <Unknown note={m.note} />;
   const shown = pct(rate ?? null);
   return (
@@ -128,6 +133,15 @@ function RealCell({ real }: { real: RealAccounts | undefined }) {
   );
 }
 
+export interface ChannelReportSectionProps {
+  campaignId: string;
+  analytics: CampaignAnalytics | undefined;
+  channels: { email: boolean; inapp: boolean };
+  loading: boolean;
+  error: boolean;
+  onRetry: () => void;
+}
+
 /**
  * Results per channel: sent, delivered, failed, unsubscribed, opened, clicked,
  * and how many recipients look like real people. A metric the platform doesn't
@@ -141,14 +155,7 @@ export function ChannelReportSection({
   loading,
   error,
   onRetry,
-}: {
-  campaignId: string;
-  analytics: CampaignAnalytics | undefined;
-  channels: { email: boolean; inapp: boolean };
-  loading: boolean;
-  error: boolean;
-  onRetry: () => void;
-}) {
+}: ChannelReportSectionProps) {
   const report = useQuery({
     queryKey: ["campaigns", campaignId, "channel-report"],
     retry: false,

@@ -17,6 +17,19 @@ import { cn } from "@/lib/utils";
 const SidebarSimple = hugeicon(SidebarLeft01Icon, "SidebarSimple");
 const Sidebar = hugeicon(SidebarLeftIcon, "Sidebar");
 
+export interface SidebarBrandProps {
+  name: string;
+  href?: string;
+  /** Custom brand mark; defaults to the first letter of `name` in a filled tile. */
+  mark?: React.ReactNode;
+  /** Overrides the tile behind the mark - e.g. a neutral fill for a real logo. */
+  markClassName?: string;
+  /** The 2.7 shell shows the mark alone; the wordmark is for older shells. */
+  showName?: boolean;
+  /** Extra classes for the row (spacing differs per shell). */
+  className?: string;
+}
+
 /**
  * Brand row: mark + wordmark on the left, collapse toggle on the right. When
  * the sidebar collapses to the icon rail the row stacks so the mark keeps the
@@ -29,18 +42,7 @@ export function SidebarBrand({
   markClassName,
   showName = true,
   className,
-}: {
-  name: string;
-  href?: string;
-  /** Custom brand mark; defaults to the first letter of `name` in a filled tile. */
-  mark?: React.ReactNode;
-  /** Overrides the tile behind the mark - e.g. a neutral fill for a real logo. */
-  markClassName?: string;
-  /** The 2.7 shell shows the mark alone; the wordmark is for older shells. */
-  showName?: boolean;
-  /** Extra classes for the row (spacing differs per shell). */
-  className?: string;
-}) {
+}: SidebarBrandProps) {
   return (
     <div
       className={cn(

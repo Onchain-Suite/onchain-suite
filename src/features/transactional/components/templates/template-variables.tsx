@@ -16,6 +16,12 @@ import {
   usedVariables,
 } from "@/transactional/utils/templates";
 
+export interface TemplateVariablesProps {
+  draft: DraftFields;
+  error?: string;
+  onChange: (variables: TemplateVariable[]) => void;
+}
+
 /**
  * The variables a send passes. Required ones refuse a send without them
  * (`422 TEMPLATE_VARIABLE_MISSING`); a default fills a blank. Variables used
@@ -25,11 +31,7 @@ export const TemplateVariables = memo(function TemplateVariables({
   draft,
   error,
   onChange,
-}: {
-  draft: DraftFields;
-  error?: string;
-  onChange: (variables: TemplateVariable[]) => void;
-}) {
+}: TemplateVariablesProps) {
   const used = useMemo(() => usedVariables(draft), [draft]);
   const undeclared = useMemo(
     () => undeclaredVariables(draft.variables, used),

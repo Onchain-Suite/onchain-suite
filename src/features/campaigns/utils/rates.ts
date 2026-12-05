@@ -65,11 +65,16 @@ const pickRate = (
   return undefined;
 };
 
+export interface CampaignRatesResult {
+  open: number | undefined;
+  click: number | undefined;
+}
+
 /** One campaign's open + click rate (percent), or undefined per metric. */
 export const campaignRates = (
   campaign: Campaign,
   analytics: CampaignAnalytics | undefined
-): { open: number | undefined; click: number | undefined } => {
+): CampaignRatesResult => {
   const preferEmail = campaignUsesEmail(campaign, analytics);
   return {
     // Of-delivered first. An open rate measured against people who never

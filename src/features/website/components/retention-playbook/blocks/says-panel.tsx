@@ -11,14 +11,13 @@ const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 const key = (segments: RichSegment[]) => segments.map((s) => s.text).join("");
 
-/** "What email says, and what it never says": two side-by-side lists. */
-export function SaysPanel({
-  always,
-  never,
-}: {
+export interface SaysPanelProps {
   always: RichSegment[][];
   never: RichSegment[][];
-}) {
+}
+
+/** "What email says, and what it never says": two side-by-side lists. */
+export function SaysPanel({ always, never }: SaysPanelProps) {
   return (
     <div className="rp-says">
       <div className="rp-says-col is-always">

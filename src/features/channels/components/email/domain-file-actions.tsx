@@ -21,6 +21,13 @@ function saveText(filename: string, text: string, mime: string) {
   URL.revokeObjectURL(url);
 }
 
+export interface DomainFileActionsProps {
+  domain: string;
+  records: DnsRecordRow[];
+  /** Leads the exported CSV's filename. */
+  orgName?: string;
+}
+
 /**
  * Every record at once. Most DNS providers can import a zone file, which turns
  * six pastes into one upload, so that is offered first; the CSV is for sending
@@ -30,12 +37,7 @@ export function DomainFileActions({
   domain,
   records,
   orgName,
-}: {
-  domain: string;
-  records: DnsRecordRow[];
-  /** Leads the exported CSV's filename. */
-  orgName?: string;
-}) {
+}: DomainFileActionsProps) {
   const copyAll = async () => {
     try {
       await navigator.clipboard.writeText(zoneFile(domain, records));

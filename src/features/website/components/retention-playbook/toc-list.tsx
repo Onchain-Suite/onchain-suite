@@ -25,20 +25,18 @@ function NumberCircle({ seed }: { seed: string }) {
   );
 }
 
+export interface TocListProps {
+  entries: MapEntry[];
+  currentId: string | null;
+  onPick?: () => void;
+}
+
 /**
  * The rail's list, Atlas style: numbered entries, each with an optional
  * one-line focus, and the current one circled. A "#anchor" entry scrolls
  * within the page; anything else is a link to another page.
  */
-export function TocList({
-  entries,
-  currentId,
-  onPick,
-}: {
-  entries: MapEntry[];
-  currentId: string | null;
-  onPick?: () => void;
-}) {
+export function TocList({ entries, currentId, onPick }: TocListProps) {
   return (
     <ol className="rp-chaps">
       {entries.map((entry) => {

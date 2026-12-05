@@ -8,17 +8,15 @@ const HEAD =
 const ROW =
   "grid items-center gap-3.5 border-b border-line-subtle px-4 py-3 text-[13px] text-ink-secondary last:border-0";
 
-/** The table box: scrolls on its own from md up, header held. */
-export function EventsTable({
-  columns,
-  head,
-  children,
-}: {
+export interface EventsTableProps {
   /** A `grid-template-columns` value shared by the head and every row. */
   columns: string;
   head: React.ReactNode;
   children: React.ReactNode;
-}) {
+}
+
+/** The table box: scrolls on its own from md up, header held. */
+export function EventsTable({ columns, head, children }: EventsTableProps) {
   return (
     <div
       className="min-h-0 flex-1 overflow-hidden rounded-xl border border-line-subtle bg-card md:overflow-y-auto"

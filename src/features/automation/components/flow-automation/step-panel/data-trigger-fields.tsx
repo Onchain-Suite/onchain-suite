@@ -13,11 +13,13 @@ const DATA_TRIGGER_TYPES = new Set(["field_changed", "custom_event"]);
 export const hasDataTriggerPanel = (type: string): boolean =>
   DATA_TRIGGER_TYPES.has(type);
 
-function FieldChangedPanel(props: {
+interface FieldChangedPanelProps {
   data: Record<string, unknown>;
   issues: readonly BuilderIssue[];
   onChange: (patch: Record<string, unknown>) => void;
-}) {
+}
+
+function FieldChangedPanel(props: FieldChangedPanelProps) {
   // Same key as `useConditionCatalog`, so the goal panel and this share one
   // read. Loading is told apart from "this backend has no fields" (null).
   const query = useQuery({
@@ -33,6 +35,14 @@ function FieldChangedPanel(props: {
   return <FieldChangedTriggerFields {...props} fields={query.data ?? null} />;
 }
 
+export interface DataTriggerFieldsProps {
+  type: string;
+  data: Record<string, unknown>;
+  /** This trigger's issues. */
+  issues: readonly BuilderIssue[];
+  onChange: (patch: Record<string, unknown>) => void;
+}
+
 /**
  * The settings of a trigger that reads the contact's data: "Contact field
  * changes" and "Custom event". One entry point, so the builder needs one line
@@ -43,13 +53,7 @@ export function DataTriggerFields({
   data,
   issues,
   onChange,
-}: {
-  type: string;
-  data: Record<string, unknown>;
-  /** This trigger's issues. */
-  issues: readonly BuilderIssue[];
-  onChange: (patch: Record<string, unknown>) => void;
-}) {
+}: DataTriggerFieldsProps) {
   if (type === "field_changed") {
     return (
       <FieldChangedPanel data={data} issues={issues} onChange={onChange} />

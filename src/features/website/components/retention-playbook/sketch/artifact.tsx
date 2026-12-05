@@ -2,7 +2,12 @@ import { DiagramSketch } from "@/website/components/retention-playbook/sketch/di
 import type { Diagram } from "@/website/types/retention-playbook";
 import { seedFrom } from "@/website/utils/sketch";
 
-const centreLine = (c: { label: string; note?: string }) =>
+interface CentreLineParams {
+  label: string;
+  note?: string;
+}
+
+const centreLine = (c: CentreLineParams) =>
   c.note ? `${c.label}: ${c.note}` : c.label;
 
 /** Plain-text version of a diagram for screen readers. */
@@ -33,20 +38,18 @@ function describe(diagram: Diagram): string[] {
   }
 }
 
+export interface ArtifactProps {
+  code: string;
+  title: string;
+  diagram: Diagram;
+}
+
 /**
  * A hand-drawn diagram on graph paper, with no visible caption. The drawing
  * is decorative to assistive tech; a hidden caption carries its title and
  * the same content as a list. `code` only seeds the pen wobble.
  */
-export function Artifact({
-  code,
-  title,
-  diagram,
-}: {
-  code: string;
-  title: string;
-  diagram: Diagram;
-}) {
+export function Artifact({ code, title, diagram }: ArtifactProps) {
   return (
     <figure className="rp-artifact" data-draw>
       <div className="rp-art-paper">

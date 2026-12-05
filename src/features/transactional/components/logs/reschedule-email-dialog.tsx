@@ -33,6 +33,15 @@ function initialValue(scheduledAt: string | null, now: Date): string {
   return toLocalInputValue(new Date(now.getTime() + 60 * 60 * 1000));
 }
 
+export interface RescheduleEmailDialogProps {
+  open: boolean;
+  scheduledAt: string | null;
+  pending: boolean;
+  /** Called with the new time as an ISO instant. */
+  onConfirm: (iso: string) => void;
+  onClose: () => void;
+}
+
 /**
  * Pick a new send time, in the viewer's own timezone, from now to 72 hours
  * ahead. Checked here first; the backend checks again against its clock.
@@ -43,14 +52,7 @@ export function RescheduleEmailDialog({
   pending,
   onConfirm,
   onClose,
-}: {
-  open: boolean;
-  scheduledAt: string | null;
-  pending: boolean;
-  /** Called with the new time as an ISO instant. */
-  onConfirm: (iso: string) => void;
-  onClose: () => void;
-}) {
+}: RescheduleEmailDialogProps) {
   return (
     <Dialog
       open={open}
@@ -73,17 +75,19 @@ export function RescheduleEmailDialog({
   );
 }
 
+interface RescheduleFormProps {
+  scheduledAt: string | null;
+  pending: boolean;
+  onConfirm: (iso: string) => void;
+  onClose: () => void;
+}
+
 function RescheduleForm({
   scheduledAt,
   pending,
   onConfirm,
   onClose,
-}: {
-  scheduledAt: string | null;
-  pending: boolean;
-  onConfirm: (iso: string) => void;
-  onClose: () => void;
-}) {
+}: RescheduleFormProps) {
   const [now] = useState(() => new Date());
   const [value, setValue] = useState(() => initialValue(scheduledAt, now));
   const [error, setError] = useState<string | null>(null);

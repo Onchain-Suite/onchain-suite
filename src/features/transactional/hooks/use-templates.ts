@@ -79,18 +79,20 @@ export function useTemplateVersions(idOrAlias: string | null) {
   });
 }
 
+export interface UseTemplateRenderParams {
+  idOrAlias: string | null;
+  revision: string;
+  version: number | null;
+  variables: Record<string, string>;
+}
+
 /**
  * A render of the saved draft (or a version) with the preview's values.
  * `revision` is the draft's `updated_at`, so each save re-renders once and an
  * unchanged draft is never asked twice. The last render stays on screen while
  * the next one loads.
  */
-export function useTemplateRender(input: {
-  idOrAlias: string | null;
-  revision: string;
-  version: number | null;
-  variables: Record<string, string>;
-}) {
+export function useTemplateRender(input: UseTemplateRenderParams) {
   const { organizationId } = useAccountOrg();
   const { idOrAlias, revision, version, variables } = input;
   return useQuery({

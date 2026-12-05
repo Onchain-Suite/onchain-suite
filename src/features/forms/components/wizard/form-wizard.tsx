@@ -268,17 +268,14 @@ export function FormWizard({ onClose }: { onClose: () => void }) {
   );
 }
 
-function StepRail({
-  step,
-  stepIndex,
-  canReachContent,
-  onGo,
-}: {
+interface StepRailProps {
   step: Step;
   stepIndex: number;
   canReachContent: boolean;
   onGo: (s: Step) => void;
-}) {
+}
+
+function StepRail({ step, stepIndex, canReachContent, onGo }: StepRailProps) {
   return (
     <nav className="flex flex-col gap-5" aria-label="Create form steps">
       {STEP_META.map((s, i) => {
@@ -333,19 +330,15 @@ function StepRail({
   );
 }
 
-function PickCard({
-  selected,
-  name,
-  desc,
-  thumb,
-  onClick,
-}: {
+interface PickCardProps {
   selected: boolean;
   name: string;
   desc: string;
   thumb: React.ReactNode;
   onClick: () => void;
-}) {
+}
+
+function PickCard({ selected, name, desc, thumb, onClick }: PickCardProps) {
   return (
     <button
       type="button"

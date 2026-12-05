@@ -47,6 +47,15 @@ const axisLabel = (name: string, max = 22) =>
 
 const CHART_HEIGHT = "h-56";
 
+interface ChartCardProps {
+  title: string;
+  description: string;
+  isEmpty: boolean;
+  emptyLabel: string;
+  children: React.ReactNode;
+  className?: string;
+}
+
 function ChartCard({
   title,
   description,
@@ -54,14 +63,7 @@ function ChartCard({
   emptyLabel,
   children,
   className,
-}: {
-  title: string;
-  description: string;
-  isEmpty: boolean;
-  emptyLabel: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
+}: ChartCardProps) {
   return (
     <section
       className={cn(
@@ -87,13 +89,12 @@ function ChartCard({
   );
 }
 
-function Legend({
-  items,
-  className,
-}: {
+interface LegendProps {
   items: { label: string; color: string; value?: string }[];
   className?: string;
-}) {
+}
+
+function Legend({ items, className }: LegendProps) {
   return (
     <ul
       className={cn("flex flex-wrap items-center gap-x-4 gap-y-1.5", className)}
@@ -252,17 +253,19 @@ const DOMAIN_CONFIG = {
   consumer: { label: SERIES.consumer.label, color: SERIES.consumer.color },
 } satisfies ChartConfig;
 
+export interface CompanyDomainChartProps {
+  companyDomain: number;
+  consumerDomain: number;
+  totalEmails: number;
+  truncated: boolean;
+}
+
 export function CompanyDomainChart({
   companyDomain,
   consumerDomain,
   totalEmails,
   truncated,
-}: {
-  companyDomain: number;
-  consumerDomain: number;
-  totalEmails: number;
-  truncated: boolean;
-}) {
+}: CompanyDomainChartProps) {
   const data = [
     { key: "company", name: SERIES.company.label, value: companyDomain },
     { key: "consumer", name: SERIES.consumer.label, value: consumerDomain },
@@ -343,15 +346,17 @@ const FUNNEL_CONFIG = {
   value: { label: "Emails", color: SERIES.captured.color },
 } satisfies ChartConfig;
 
+export interface DeliveryFunnelChartProps {
+  delivered: number;
+  opened: number;
+  clicked: number;
+}
+
 export function DeliveryFunnelChart({
   delivered,
   opened,
   clicked,
-}: {
-  delivered: number;
-  opened: number;
-  clicked: number;
-}) {
+}: DeliveryFunnelChartProps) {
   const data = [
     { stage: "Delivered", value: delivered },
     { stage: "Opened", value: opened },
@@ -408,13 +413,15 @@ const CAPTURED_CONFIG = {
   captured: { label: SERIES.captured.label, color: SERIES.captured.color },
 } satisfies ChartConfig;
 
+export interface CapturedByAutomationChartProps {
+  rows: AutomationReportRow[];
+  limit?: number;
+}
+
 export function CapturedByAutomationChart({
   rows,
   limit = 8,
-}: {
-  rows: AutomationReportRow[];
-  limit?: number;
-}) {
+}: CapturedByAutomationChartProps) {
   const ranked = [...rows]
     .filter((row) => row.captured > 0)
     .sort((a, b) => b.captured - a.captured);
@@ -495,10 +502,7 @@ const RATE_CONFIG = {
 export function EngagementByAutomationChart({
   rows,
   limit = 8,
-}: {
-  rows: AutomationReportRow[];
-  limit?: number;
-}) {
+}: CapturedByAutomationChartProps) {
   const ranked = [...rows]
     .filter(
       (row) =>

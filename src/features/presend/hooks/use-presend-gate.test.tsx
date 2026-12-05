@@ -39,14 +39,13 @@ vi.mock("next/link", () => ({
 
 type Outcome = { value?: unknown; error?: unknown };
 
-/** Mounts the gate the way a page does: hook + one dialog. */
-function Harness({
-  options,
-  onDone,
-}: {
+interface HarnessProps {
   options: PresendRunOptions<unknown>;
   onDone: (o: Outcome) => void;
-}) {
+}
+
+/** Mounts the gate the way a page does: hook + one dialog. */
+function Harness({ options, onDone }: HarnessProps) {
   const gate = usePresendGate();
   return (
     <>

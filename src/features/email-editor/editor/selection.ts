@@ -15,11 +15,15 @@ export interface SelectedNode {
   pos: number;
 }
 
-/** What the inspector should show for a selection: an atom, the tag section around it, or neither. */
-export function selectedParts(state: EditorState | undefined): {
+export interface SelectedPartsResult {
   atom: SelectedNode | null;
   section: SelectedNode | null;
-} {
+}
+
+/** What the inspector should show for a selection: an atom, the tag section around it, or neither. */
+export function selectedParts(
+  state: EditorState | undefined
+): SelectedPartsResult {
   const sel = state?.selection;
   if (!sel) return { atom: null, section: null };
   const atom =

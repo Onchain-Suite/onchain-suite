@@ -18,6 +18,11 @@ import { developerService } from "@/integrations/developer.service";
 
 const DEVELOPER_KEYS = ["developer", "keys"] as const;
 
+export interface RevokeKeyDialogProps {
+  keyRow: DeveloperKey | null;
+  onOpenChange: (open: boolean) => void;
+}
+
 /**
  * Revoking is destructive and immediate, so it goes through a confirm dialog -
  * a stray click should never kill a live key. For zero-downtime rotation the
@@ -26,10 +31,7 @@ const DEVELOPER_KEYS = ["developer", "keys"] as const;
 export function RevokeKeyDialog({
   keyRow,
   onOpenChange,
-}: {
-  keyRow: DeveloperKey | null;
-  onOpenChange: (open: boolean) => void;
-}) {
+}: RevokeKeyDialogProps) {
   const queryClient = useQueryClient();
 
   const mutation = useMutation({

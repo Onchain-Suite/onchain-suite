@@ -33,6 +33,11 @@ const EXAMPLES = [
   "When a holder goes quiet for a while, send a we-miss-you email, then an incentive five days later.",
 ];
 
+export interface DescribeLoopDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
 /**
  * "Describe it": a natural-language box that calls the AI endpoint
  * (`POST /automations/describe`), turns the returned step DSL into a draft
@@ -43,10 +48,7 @@ const EXAMPLES = [
 export function DescribeLoopDialog({
   open,
   onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+}: DescribeLoopDialogProps) {
   const router = useRouter();
   const [prompt, setPrompt] = useState("");
 

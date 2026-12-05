@@ -12,8 +12,13 @@ import { SuppressedEmpty } from "./audience-empty-states";
 
 const PAGE_SIZE = 50;
 
+interface DescribeReasonResult {
+  label: string;
+  channel: string;
+}
+
 /** Map the normalized suppression reason to a human label + the channel it hit. */
-function describeReason(reason?: string): { label: string; channel: string } {
+function describeReason(reason?: string): DescribeReasonResult {
   switch ((reason ?? "").toLowerCase()) {
     case "unsubscribe":
       return { label: "Unsubscribed", channel: "Email" };

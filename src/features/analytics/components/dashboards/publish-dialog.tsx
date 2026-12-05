@@ -26,16 +26,18 @@ const ExclamationTriangleIcon = hugeicon(
   "ExclamationTriangleIcon"
 );
 
+export interface PublishDialogProps {
+  open: boolean;
+  dashboard: Dashboard;
+  onClose: () => void;
+}
+
 /** Publish a read-only link to a dashboard, and turn existing links off. */
 export function PublishDialog({
   open,
   dashboard,
   onClose,
-}: {
-  open: boolean;
-  dashboard: Dashboard;
-  onClose: () => void;
-}) {
+}: PublishDialogProps) {
   const [title, setTitle] = useState(dashboard.name);
   useEffect(() => {
     if (open) setTitle(dashboard.name);

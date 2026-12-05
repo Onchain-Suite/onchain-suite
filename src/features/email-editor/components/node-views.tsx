@@ -10,6 +10,13 @@ import type { ReactNode } from "react";
 import { sanitizeEmailHtml } from "../utils/email-safety";
 import { EditorIcon } from "./editor-icon";
 
+interface FrameProps {
+  selected: boolean;
+  label: string;
+  children: ReactNode;
+  className?: string;
+}
+
 /*
  * How the email-only nodes look while editing. They are atoms: click one to
  * select it and edit it in the panel on the right, drag the handle to move it.
@@ -17,17 +24,7 @@ import { EditorIcon } from "./editor-icon";
  * look here never changes what is sent.
  */
 
-function Frame({
-  selected,
-  label,
-  children,
-  className,
-}: {
-  selected: boolean;
-  label: string;
-  children: ReactNode;
-  className?: string;
-}) {
+function Frame({ selected, label, children, className }: FrameProps) {
   return (
     <NodeViewWrapper
       className={`eed-atom${selected ? " is-on" : ""}${className ? ` ${className}` : ""}`}

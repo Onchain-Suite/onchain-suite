@@ -23,7 +23,13 @@ interface Item {
   tone?: StageTone;
 }
 
-function Ink({ d, i, tone }: { d: string; i: number; tone?: StageTone }) {
+interface InkProps {
+  d: string;
+  i: number;
+  tone?: StageTone;
+}
+
+function Ink({ d, i, tone }: InkProps) {
   return (
     <path
       d={d}
@@ -34,6 +40,16 @@ function Ink({ d, i, tone }: { d: string; i: number; tone?: StageTone }) {
   );
 }
 
+interface WordsProps {
+  x: number;
+  y: number;
+  lines: string[];
+  size: number;
+  i: number;
+  anchor?: "start" | "middle";
+  soft?: boolean;
+}
+
 function Words({
   x,
   y,
@@ -42,15 +58,7 @@ function Words({
   i,
   anchor = "middle",
   soft = false,
-}: {
-  x: number;
-  y: number;
-  lines: string[];
-  size: number;
-  i: number;
-  anchor?: "start" | "middle";
-  soft?: boolean;
-}) {
+}: WordsProps) {
   return (
     <text
       x={x}
@@ -70,17 +78,14 @@ function Words({
   );
 }
 
-function Svg({
-  w,
-  h,
-  wide,
-  children,
-}: {
+interface SvgProps {
   w: number;
   h: number;
   wide: boolean;
   children: ReactNode;
-}) {
+}
+
+function Svg({ w, h, wide, children }: SvgProps) {
   return (
     <svg
       viewBox={`0 0 ${w} ${Math.ceil(h)}`}
@@ -93,8 +98,13 @@ function Svg({
   );
 }
 
+interface BoxesWideProps {
+  items: Item[];
+  rand: Rand;
+}
+
 /** Boxes left to right with arrows between, notes under each box. */
-function BoxesWide({ items, rand }: { items: Item[]; rand: Rand }) {
+function BoxesWide({ items, rand }: BoxesWideProps) {
   const pad = 12;
   const gap = 26;
   const top = 14;
@@ -153,7 +163,7 @@ function BoxesWide({ items, rand }: { items: Item[]; rand: Rand }) {
 }
 
 /** The same boxes stacked top to bottom, each note beside its box. */
-function BoxesNarrow({ items, rand }: { items: Item[]; rand: Rand }) {
+function BoxesNarrow({ items, rand }: BoxesWideProps) {
   const bx = 6;
   const bw = 126;
   const noteX = bx + bw + 16;
@@ -214,14 +224,13 @@ function BoxesNarrow({ items, rand }: { items: Item[]; rand: Rand }) {
   );
 }
 
-/** A dated line: when above each tick, what happened below. */
-function TimelineWide({
-  points,
-  rand,
-}: {
+interface TimelineWideProps {
   points: { when: string; label: string }[];
   rand: Rand;
-}) {
+}
+
+/** A dated line: when above each tick, what happened below. */
+function TimelineWide({ points, rand }: TimelineWideProps) {
   const x0 = 24;
   const x1 = WIDE - 24;
   const lineY = 44;
@@ -270,13 +279,7 @@ function TimelineWide({
   );
 }
 
-function TimelineNarrow({
-  points,
-  rand,
-}: {
-  points: { when: string; label: string }[];
-  rand: Rand;
-}) {
+function TimelineNarrow({ points, rand }: TimelineWideProps) {
   const lx = 16;
   let y = 14;
   const rows = points.map((p) => {
@@ -318,14 +321,13 @@ function TimelineNarrow({
   );
 }
 
-/** Layers, narrowest on top, on a hatched ground line. */
-function StackWide({
-  layers,
-  rand,
-}: {
+interface StackWideProps {
   layers: { label: string; note: string }[];
   rand: Rand;
-}) {
+}
+
+/** Layers, narrowest on top, on a hatched ground line. */
+function StackWide({ layers, rand }: StackWideProps) {
   const bh = 54;
   const top = 10;
   const n = layers.length;
@@ -365,13 +367,7 @@ function StackWide({
   );
 }
 
-function StackNarrow({
-  layers,
-  rand,
-}: {
-  layers: { label: string; note: string }[];
-  rand: Rand;
-}) {
+function StackNarrow({ layers, rand }: StackWideProps) {
   let y = 8;
   const rows = layers.map((layer) => {
     const notes = wrapLines(layer.note, 34);
@@ -418,20 +414,16 @@ type Spoke = {
   tone?: StageTone;
 };
 
-/** An arrow between two points, pointing in, out, or both ways. */
-function Flow({
-  from,
-  to,
-  dir = "in",
-  rand,
-  i,
-}: {
+interface FlowProps {
   from: [number, number];
   to: [number, number];
   dir?: "in" | "out" | "both";
   rand: Rand;
   i: number;
-}) {
+}
+
+/** An arrow between two points, pointing in, out, or both ways. */
+function Flow({ from, to, dir = "in", rand, i }: FlowProps) {
   if (dir === "both") {
     // Two arrows a few pixels apart, one each way.
     const dx = to[0] - from[0];
@@ -468,16 +460,14 @@ function Flow({
   return <Ink d={roughArrow(a[0], a[1], b[0], b[1], rand)} i={i} />;
 }
 
-/** The centre in the middle, spokes alternating left and right, notes under each. */
-function HubWide({
-  centre,
-  spokes,
-  rand,
-}: {
+interface HubWideProps {
   centre: { label: string; note?: string };
   spokes: Spoke[];
   rand: Rand;
-}) {
+}
+
+/** The centre in the middle, spokes alternating left and right, notes under each. */
+function HubWide({ centre, spokes, rand }: HubWideProps) {
   const colW = 196;
   const bh = 50;
   const top = 14;
@@ -567,15 +557,7 @@ function HubWide({
 
 /** The centre on top, a spine down the middle, spokes in two columns joined
     to the spine sideways, so no arrow crosses a box. */
-function HubNarrow({
-  centre,
-  spokes,
-  rand,
-}: {
-  centre: { label: string; note?: string };
-  spokes: Spoke[];
-  rand: Rand;
-}) {
+function HubNarrow({ centre, spokes, rand }: HubWideProps) {
   const colW = 136;
   const spineX = NARROW / 2;
   const xs = [6, NARROW - 6 - colW];
@@ -661,14 +643,13 @@ function HubNarrow({
   );
 }
 
-/** Bars that narrow from top to bottom, each with its note beside it. */
-function FunnelWide({
-  stages,
-  rand,
-}: {
+interface FunnelWideProps {
   stages: { label: string; note: string; tone?: StageTone }[];
   rand: Rand;
-}) {
+}
+
+/** Bars that narrow from top to bottom, each with its note beside it. */
+function FunnelWide({ stages, rand }: FunnelWideProps) {
   const n = stages.length;
   const bh = 46;
   const gap = 12;
@@ -718,13 +699,7 @@ function FunnelWide({
   );
 }
 
-function FunnelNarrow({
-  stages,
-  rand,
-}: {
-  stages: { label: string; note: string; tone?: StageTone }[];
-  rand: Rand;
-}) {
+function FunnelNarrow({ stages, rand }: FunnelWideProps) {
   const n = stages.length;
   const bh = 40;
   const centre = NARROW / 2;
@@ -768,14 +743,13 @@ function FunnelNarrow({
   );
 }
 
-/** Draws a diagram in both layouts from one seed. */
-export function DiagramSketch({
-  diagram,
-  seed,
-}: {
+export interface DiagramSketchProps {
   diagram: Diagram;
   seed: number;
-}) {
+}
+
+/** Draws a diagram in both layouts from one seed. */
+export function DiagramSketch({ diagram, seed }: DiagramSketchProps) {
   // Separate generators per layout: each layout's wobble is independent of
   // how many strokes the other one drew.
   const wide = seededRandom(seed);

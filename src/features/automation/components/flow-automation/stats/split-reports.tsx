@@ -9,15 +9,13 @@ import {
 } from "@/automation/utils/split-report";
 import { formatRate } from "@/campaigns";
 
-function CountCell({
-  count,
-  rate,
-  decides,
-}: {
+interface CountCellProps {
   count: number;
   rate: number;
   decides: boolean;
-}) {
+}
+
+function CountCell({ count, rate, decides }: CountCellProps) {
   return (
     <td
       className={cn(
@@ -31,15 +29,13 @@ function CountCell({
   );
 }
 
-function VariantRow({
-  v,
-  report,
-  showGoal,
-}: {
+interface VariantRowProps {
   v: SplitVariantReport;
   report: SplitReport;
   showGoal: boolean;
-}) {
+}
+
+function VariantRow({ v, report, showGoal }: VariantRowProps) {
   const isWinner =
     report.recommendation.status === "winner" &&
     report.recommendation.winner === v.variant;
@@ -89,15 +85,13 @@ function VariantRow({
   );
 }
 
-function SplitReportCard({
-  report,
-  title,
-  hasGoal,
-}: {
+interface SplitReportCardProps {
   report: SplitReport;
   title: string;
   hasGoal: boolean;
-}) {
+}
+
+function SplitReportCard({ report, title, hasGoal }: SplitReportCardProps) {
   const { recommendation } = report;
   const showGoal = hasGoal || report.winnerMetric === "goal_conversions";
   return (
@@ -162,20 +156,18 @@ function SplitReportCard({
   );
 }
 
-/**
- * The A/B section of the journey report: one card per split step, with the
- * recommendation in plain words above the numbers it rests on.
- */
-export function SplitReports({
-  reports,
-  titles,
-  hasGoal,
-}: {
+export interface SplitReportsProps {
   reports: SplitReport[];
   /** A name per split node id, e.g. the step's label. */
   titles: ReadonlyMap<string, string>;
   hasGoal: boolean;
-}) {
+}
+
+/**
+ * The A/B section of the journey report: one card per split step, with the
+ * recommendation in plain words above the numbers it rests on.
+ */
+export function SplitReports({ reports, titles, hasGoal }: SplitReportsProps) {
   if (reports.length === 0) return null;
   return (
     <div className="space-y-6">

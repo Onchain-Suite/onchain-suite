@@ -22,15 +22,13 @@ const INCLUDED = [
   "Intelligence MCP, SDK, REST API and webhooks",
 ];
 
-function Option({
-  contacts,
-  label,
-  onrampFree,
-}: {
+interface OptionProps {
   contacts: number;
   label?: string;
   onrampFree?: boolean;
-}) {
+}
+
+function Option({ contacts, label, onrampFree }: OptionProps) {
   const level = levelFor(contacts);
   const a = allowances(contacts);
   const onramp = onrampFree ? "free" : onrampFor(level);

@@ -188,6 +188,15 @@ function fcmSummary(cred: PushCredential | null): string | null {
   return c.projectId ?? c.clientEmail ?? null;
 }
 
+interface ProviderRowProps {
+  title: string;
+  loading: boolean;
+  cred: PushCredential | null;
+  summary: string | null;
+  onSetUp: () => void;
+  onRemove: () => void;
+}
+
 /** One provider's installed state + actions (or a "Set up" prompt). */
 function ProviderRow({
   title,
@@ -196,14 +205,7 @@ function ProviderRow({
   summary,
   onSetUp,
   onRemove,
-}: {
-  title: string;
-  loading: boolean;
-  cred: PushCredential | null;
-  summary: string | null;
-  onSetUp: () => void;
-  onRemove: () => void;
-}) {
+}: ProviderRowProps) {
   const friendly = explainPushError(cred?.lastError ?? null);
   return (
     <div className="rounded-xl border border-border/60 p-4">
@@ -295,19 +297,21 @@ function SaveResult({ cred }: { cred: PushCredential }) {
 
 const TEN_CHARS = /^[A-Za-z0-9]{10}$/;
 
+interface ApnsDialogProps {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  orgId?: string;
+  existing: PushCredential | null;
+  onSaved: () => void;
+}
+
 function ApnsDialog({
   open,
   onOpenChange,
   orgId,
   existing,
   onSaved,
-}: {
-  open: boolean;
-  onOpenChange: (o: boolean) => void;
-  orgId?: string;
-  existing: PushCredential | null;
-  onSaved: () => void;
-}) {
+}: ApnsDialogProps) {
   const cfg = (existing?.config ?? {}) as ApnsConfig;
   const [privateKey, setPrivateKey] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
@@ -465,17 +469,14 @@ function ApnsDialog({
   );
 }
 
-function FcmDialog({
-  open,
-  onOpenChange,
-  orgId,
-  onSaved,
-}: {
+interface FcmDialogProps {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   orgId?: string;
   onSaved: () => void;
-}) {
+}
+
+function FcmDialog({ open, onOpenChange, orgId, onSaved }: FcmDialogProps) {
   const [json, setJson] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
   const [result, setResult] = useState<PushCredential | null>(null);
@@ -588,17 +589,19 @@ function FcmDialog({
   );
 }
 
+interface RemoveDialogProps {
+  provider: PushProvider | null;
+  onOpenChange: (o: boolean) => void;
+  orgId?: string;
+  onDone: () => void;
+}
+
 function RemoveDialog({
   provider,
   onOpenChange,
   orgId,
   onDone,
-}: {
-  provider: PushProvider | null;
-  onOpenChange: (o: boolean) => void;
-  orgId?: string;
-  onDone: () => void;
-}) {
+}: RemoveDialogProps) {
   const mutation = useMutation({
     mutationFn: (p: PushProvider) => pushCredentialsService.remove(p, orgId),
     onSuccess: () => {

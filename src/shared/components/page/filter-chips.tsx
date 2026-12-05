@@ -8,6 +8,14 @@ export interface FilterChip<K extends string> {
   count: number;
 }
 
+export interface FilterChipsProps<K extends string> {
+  /** What the chips filter, for screen readers ("Filter campaigns by status"). */
+  label: string;
+  chips: FilterChip<K>[];
+  value: K;
+  onChange: (key: K) => void;
+}
+
 /**
  * The row of filters under a list page's header (2.7): "All · 7", "Sent · 3".
  * A single-select radio group: arrow keys are the browser's, Tab lands once.
@@ -17,13 +25,7 @@ export function FilterChips<K extends string>({
   chips,
   value,
   onChange,
-}: {
-  /** What the chips filter, for screen readers ("Filter campaigns by status"). */
-  label: string;
-  chips: FilterChip<K>[];
-  value: K;
-  onChange: (key: K) => void;
-}) {
+}: FilterChipsProps<K>) {
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
       {chips.map((chip) => {

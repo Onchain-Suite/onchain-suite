@@ -38,15 +38,7 @@ const KIND_OPTIONS: { value: ListKind; label: string; hint: string }[] = [
 
 const NO_ISSUES: ConditionIssue[] = [];
 
-/** The inline "New list" form on the Lists tab (no modal, per convention). */
-export function NewListForm({
-  name,
-  onNameChange,
-  pending,
-  onCancel,
-  onCreate,
-  onRuleListCreated,
-}: {
+export interface NewListFormProps {
   name: string;
   onNameChange: (name: string) => void;
   pending: boolean;
@@ -55,7 +47,17 @@ export function NewListForm({
   onCreate: (name: string) => void;
   /** A rule-based list was created (this form saved it itself). */
   onRuleListCreated: () => void;
-}) {
+}
+
+/** The inline "New list" form on the Lists tab (no modal, per convention). */
+export function NewListForm({
+  name,
+  onNameChange,
+  pending,
+  onCancel,
+  onCreate,
+  onRuleListCreated,
+}: NewListFormProps) {
   const queryClient = useQueryClient();
   const rulesSupported = useSegmentRulesSupported();
   const [kind, setKind] = useState<ListKind>("picked");

@@ -5,6 +5,16 @@ import { BlogShell } from "./blog-shell";
 import { PostCard } from "./post-card";
 import { PostPagination } from "./post-pagination";
 
+export interface BlogIndexViewProps {
+  result: BlogPostPage;
+  categories: BlogCategory[];
+  activeCategorySlug?: string;
+  eyebrow: string;
+  heading: React.ReactNode;
+  intro: string;
+  basePath: string;
+}
+
 /**
  * Blog index / category archive.
  *
@@ -20,15 +30,7 @@ export function BlogIndexView({
   heading,
   intro,
   basePath,
-}: {
-  result: BlogPostPage;
-  categories: BlogCategory[];
-  activeCategorySlug?: string;
-  eyebrow: string;
-  heading: React.ReactNode;
-  intro: string;
-  basePath: string;
-}) {
+}: BlogIndexViewProps) {
   return (
     <BlogShell>
       <section className="relative overflow-hidden pb-8 pt-16 md:pt-20">

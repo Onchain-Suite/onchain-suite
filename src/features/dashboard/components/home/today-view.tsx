@@ -16,6 +16,11 @@ import {
   todaySummary,
 } from "@/dashboard/utils/today";
 
+export interface TodayViewProps {
+  greeting: string;
+  name: string;
+}
+
 /*
  * Home for a workspace in use (2.7, 7 Nov 2026): what needs you today, most
  * pressing first, each with the button that does it. Beside it, what is
@@ -23,13 +28,7 @@ import {
  * that leads to Analytics, which answers "how are we doing" better than a
  * strip of cards here did.
  */
-export function TodayView({
-  greeting,
-  name,
-}: {
-  greeting: string;
-  name: string;
-}) {
+export function TodayView({ greeting, name }: TodayViewProps) {
   const today = useToday();
   // Dismissals are kept per workspace; switching org remounts the shell.
   const [orgId] = useState(() => getSelectedOrganizationId());

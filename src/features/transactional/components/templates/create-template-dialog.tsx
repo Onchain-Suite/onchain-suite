@@ -23,6 +23,11 @@ import { isValidAlias, suggestAlias } from "@/transactional/utils/templates";
 const STARTER_HTML = `<p>Hi {{ name }},</p>\n<p>Thanks for signing up.</p>`;
 const STARTER_TEXT = `Hi {{ name }},\n\nThanks for signing up.`;
 
+export interface CreateTemplateDialogProps {
+  open: boolean;
+  onClose: () => void;
+}
+
 /**
  * Name, alias and subject, then straight into the editor. The alias follows
  * the name until it is typed in by hand.
@@ -30,10 +35,7 @@ const STARTER_TEXT = `Hi {{ name }},\n\nThanks for signing up.`;
 export function CreateTemplateDialog({
   open,
   onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
+}: CreateTemplateDialogProps) {
   const router = useRouter();
   const { create } = useTemplateActions();
   const [name, setName] = useState("");

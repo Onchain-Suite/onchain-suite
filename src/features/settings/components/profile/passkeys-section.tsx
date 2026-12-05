@@ -53,19 +53,21 @@ const errorMessage = (error: unknown, fallback: string) =>
     ? error.message
     : fallback;
 
+interface PasskeyRowProps {
+  passkey: PasskeyRecord;
+  onRename: (id: string, name: string) => void;
+  onDelete: (id: string) => void;
+  renaming: boolean;
+  deleting: boolean;
+}
+
 const PasskeyRow = ({
   passkey,
   onRename,
   onDelete,
   renaming,
   deleting,
-}: {
-  passkey: PasskeyRecord;
-  onRename: (id: string, name: string) => void;
-  onDelete: (id: string) => void;
-  renaming: boolean;
-  deleting: boolean;
-}) => {
+}: PasskeyRowProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [draftName, setDraftName] = useState(passkey.name ?? "");
   const createdLabel = formatPasskeyDate(passkey.createdAt);

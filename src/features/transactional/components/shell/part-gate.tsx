@@ -12,18 +12,17 @@ const NAMES: Record<TransactionalPart, string> = {
   settings: "Transactional settings",
 };
 
+export interface PartGateProps {
+  part: TransactionalPart;
+  children: React.ReactNode;
+}
+
 /**
  * Renders a part only once its endpoint answers. The tab bar already hides a
  * missing part; this covers a direct link or a bookmark to one, which gets a
  * plain sentence instead of a page of failed reads.
  */
-export function PartGate({
-  part,
-  children,
-}: {
-  part: TransactionalPart;
-  children: React.ReactNode;
-}) {
+export function PartGate({ part, children }: PartGateProps) {
   const capability = useTransactionalCapabilities()[part];
   if (capability === "checking") {
     return (

@@ -62,11 +62,16 @@ export const summarize = (d: Dashboard): DashboardSummary => ({
   updatedAt: d.updatedAt,
 });
 
+export interface CreateDashboardResult {
+  state: DashboardsState;
+  dashboard: Dashboard;
+}
+
 export function createDashboard(
   state: DashboardsState,
   name: string,
   now = new Date().toISOString()
-): { state: DashboardsState; dashboard: Dashboard } {
+): CreateDashboardResult {
   const dashboard: Dashboard = {
     id: makeId("d"),
     name: name.trim() || "Untitled dashboard",
@@ -83,13 +88,24 @@ export function createDashboard(
   };
 }
 
+export interface UpdateDashboardParams {
+  name?: string;
+  period?: Dashboard["period"];
+  charts?: ChartSpec[];
+}
+
+export interface UpdateDashboardResult {
+  state: DashboardsState;
+  dashboard: Dashboard | null;
+}
+
 /** Applies a patch. Built-ins keep their name; they can only change charts and period. */
 export function updateDashboard(
   state: DashboardsState,
   id: string,
-  patch: { name?: string; period?: Dashboard["period"]; charts?: ChartSpec[] },
+  patch: UpdateDashboardParams,
   now = new Date().toISOString()
-): { state: DashboardsState; dashboard: Dashboard | null } {
+): UpdateDashboardResult {
   const current = withBuiltIns(state).find((d) => d.id === id);
   if (!current) return { state, dashboard: null };
   const next: Dashboard = {
@@ -120,7 +136,7 @@ export function duplicateDashboard(
   state: DashboardsState,
   id: string,
   now = new Date().toISOString()
-): { state: DashboardsState; dashboard: Dashboard | null } {
+): UpdateDashboardResult {
   const source = withBuiltIns(state).find((d) => d.id === id);
   if (!source) return { state, dashboard: null };
   const created = createDashboard(state, `${source.name} copy`, now);
@@ -163,13 +179,18 @@ export function describeChart(spec: ChartSpec): string {
     : `${def.label} · latest`;
 }
 
+export interface PublishResult {
+  state: DashboardsState;
+  link: PublishedLink;
+}
+
 export function publish(
   state: DashboardsState,
   dashboardId: string,
   title: string,
   origin: string,
   now = new Date().toISOString()
-): { state: DashboardsState; link: PublishedLink } {
+): PublishResult {
   const token = makeId("p");
   const link: PublishedLink = {
     token,

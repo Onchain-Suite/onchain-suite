@@ -14,17 +14,19 @@ import { useSenderDomains } from "./use-sender-domains";
 import { connectionState, useConnections } from "@/integrations";
 import { inAppService, pushCredentialsService } from "@/settings";
 
+export interface UseChannelReadinessResult {
+  readiness: ChannelReadiness[];
+  /** The facts the list was derived from, for each channel's own progress. */
+  inputs: ReadinessInputs;
+  isLoading: boolean;
+}
+
 /**
  * Derives the readiness of every sending channel from the real email / in-app /
  * push services and the saved social connections. The UI consumes this one
  * list instead of knowing how each channel's setup works.
  */
-export function useChannelReadiness(): {
-  readiness: ChannelReadiness[];
-  /** The facts the list was derived from, for each channel's own progress. */
-  inputs: ReadinessInputs;
-  isLoading: boolean;
-} {
+export function useChannelReadiness(): UseChannelReadinessResult {
   const { organizationId } = useAccountOrg();
   const enabled = Boolean(organizationId);
   const orgId = organizationId ?? undefined;

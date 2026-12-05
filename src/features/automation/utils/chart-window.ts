@@ -56,10 +56,15 @@ export const chartIndex = (value: unknown): number | null => {
   return typeof n === "number" && Number.isInteger(n) && n >= 0 ? n : null;
 };
 
+export interface IsDayInWindowParams {
+  from: string | null;
+  to: string | null;
+}
+
 /** True when the day bucket falls inside [from, to). */
 export const isDayInWindow = (
   day: unknown,
-  window: { from: string | null; to: string | null }
+  window: IsDayInWindowParams
 ): boolean => {
   const start = dayStart(day);
   if (!start) return false;
@@ -75,7 +80,7 @@ export const isDayInWindow = (
  */
 export const windowDayRange = (
   data: readonly { date: string }[],
-  window: { from: string | null; to: string | null }
+  window: IsDayInWindowParams
 ): { first: string; last: string } | null => {
   if (!window.from && !window.to) return null;
   const inside = data.filter((d) => isDayInWindow(d.date, window));
@@ -89,7 +94,7 @@ export const windowDayRange = (
  * reads "From 3 Dec" / "Until 5 Dec".
  */
 export const formatWindowLabel = (
-  window: { from: string | null; to: string | null },
+  window: IsDayInWindowParams,
   locale?: string
 ): string => {
   const from = window.from ? new Date(window.from) : null;

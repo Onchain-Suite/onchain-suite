@@ -1,14 +1,13 @@
 import { RichText } from "@/website/components/retention-playbook/rich-text";
 import type { RichSegment } from "@/website/utils/glossary-marker";
 
-/** One reader's path through the lifecycle, told as dated steps. */
-export function PathSteps({
-  name,
-  steps,
-}: {
+export interface PathStepsProps {
   name: string;
   steps: { when: string; what: RichSegment[] }[];
-}) {
+}
+
+/** One reader's path through the lifecycle, told as dated steps. */
+export function PathSteps({ name, steps }: PathStepsProps) {
   return (
     <div className="rp-path">
       <p className="rp-path-name">{name}</p>

@@ -72,14 +72,13 @@ function renderLine(line: string) {
   return <span className="text-foreground">{line || " "}</span>;
 }
 
-/** Embed snippet + submit URL with copy affordances. */
-export function EmbedSnippet({
-  embedCode,
-  submitUrl,
-}: {
+export interface EmbedSnippetProps {
   embedCode: string;
   submitUrl: string;
-}) {
+}
+
+/** Embed snippet + submit URL with copy affordances. */
+export function EmbedSnippet({ embedCode, submitUrl }: EmbedSnippetProps) {
   const [copied, setCopied] = useState<"embed" | "url" | null>(null);
 
   const copy = useCallback((which: "embed" | "url", value: string) => {

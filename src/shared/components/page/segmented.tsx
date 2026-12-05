@@ -7,6 +7,15 @@ export interface SegmentedOption<K extends string> {
   label: string;
 }
 
+export interface SegmentedProps<K extends string> {
+  /** What the options switch between, for screen readers. */
+  label: string;
+  options: SegmentedOption<K>[];
+  value: K;
+  onChange: (key: K) => void;
+  className?: string;
+}
+
 /**
  * A small either-or switch between views of the same space (2.7): "Indexed
  * contracts · 3 | Product events · 12". A single-select radio group, so the
@@ -18,14 +27,7 @@ export function Segmented<K extends string>({
   value,
   onChange,
   className,
-}: {
-  /** What the options switch between, for screen readers. */
-  label: string;
-  options: SegmentedOption<K>[];
-  value: K;
-  onChange: (key: K) => void;
-  className?: string;
-}) {
+}: SegmentedProps<K>) {
   return (
     <div
       role="radiogroup"

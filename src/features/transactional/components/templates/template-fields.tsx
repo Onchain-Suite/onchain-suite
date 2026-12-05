@@ -25,6 +25,12 @@ function FieldError({ children }: { children?: string }) {
   );
 }
 
+export interface TemplateFieldsProps {
+  draft: DraftFields;
+  errors: Partial<Record<string, string>>;
+  onChange: (patch: Partial<DraftFields>) => void;
+}
+
 /**
  * Name, alias, subject and the two bodies. The bodies are code: a monospace
  * area, not a rich editor, because what is typed is exactly what renders.
@@ -33,11 +39,7 @@ export const TemplateFields = memo(function TemplateFields({
   draft,
   errors,
   onChange,
-}: {
-  draft: DraftFields;
-  errors: Partial<Record<string, string>>;
-  onChange: (patch: Partial<DraftFields>) => void;
-}) {
+}: TemplateFieldsProps) {
   const [body, setBody] = useState<Body>("html");
   return (
     <div className="flex flex-col gap-4">

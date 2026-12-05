@@ -64,6 +64,21 @@ export interface ContactsPage {
   onPageSizeChange: (pageSize: number) => void;
 }
 
+export interface ContactsTableProps {
+  rows: ContactRow[];
+  overview: AudienceOverview | undefined;
+  selectedIds: string[];
+  onSelectionChange: (ids: string[]) => void;
+  selectionActions?: ReactNode;
+  sortDir: "asc" | "desc" | null;
+  onCycleSort: () => void;
+  copiedId: string | null;
+  onOpen: (id: string) => void;
+  onCopy: (row: ContactRow) => void;
+  fieldColumns: ContactFieldDefinition[];
+  paging: ContactsPage;
+}
+
 /**
  * The Contacts tab: workspace KPIs, then one server page of contacts on the
  * ReUI data grid, with drag-and-drop columns (order, hidden columns and
@@ -87,20 +102,7 @@ export function ContactsTable({
   onCopy,
   fieldColumns,
   paging,
-}: {
-  rows: ContactRow[];
-  overview: AudienceOverview | undefined;
-  selectedIds: string[];
-  onSelectionChange: (ids: string[]) => void;
-  selectionActions?: ReactNode;
-  sortDir: "asc" | "desc" | null;
-  onCycleSort: () => void;
-  copiedId: string | null;
-  onOpen: (id: string) => void;
-  onCopy: (row: ContactRow) => void;
-  fieldColumns: ContactFieldDefinition[];
-  paging: ContactsPage;
-}) {
+}: ContactsTableProps) {
   const columns = useMemo(
     () => buildContactColumns({ fieldColumns, sortDir, onCycleSort }),
     [fieldColumns, sortDir, onCycleSort]

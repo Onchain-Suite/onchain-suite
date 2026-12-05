@@ -198,11 +198,7 @@ export interface SetupStep extends SetupStepDef {
   done: boolean;
 }
 
-/**
- * The six setup steps with live `done` flags, ordered for the workspace's
- * start answer so the first open step is that team's quickest win.
- */
-export function useSetupSteps(): {
+export interface UseSetupStepsResult {
   steps: SetupStep[];
   isLoading: boolean;
   organizationId: string | null;
@@ -211,7 +207,13 @@ export function useSetupSteps(): {
   /** False while the server's answer is still unknown; see `useStartPath`. */
   startPathResolved: boolean;
   setStartPath: (path: StartPath) => void;
-} {
+}
+
+/**
+ * The six setup steps with live `done` flags, ordered for the workspace's
+ * start answer so the first open step is that team's quickest win.
+ */
+export function useSetupSteps(): UseSetupStepsResult {
   const { organizationId, isSynced } = useOrganizationId();
   const {
     startPath,

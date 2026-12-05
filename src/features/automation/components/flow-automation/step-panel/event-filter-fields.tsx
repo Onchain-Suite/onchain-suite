@@ -17,6 +17,12 @@ const toWire = (rows: WhereDraft[]): EventWhere[] =>
     .filter((w) => w.path.trim() !== "" || w.value.trim() !== "")
     .map(whereToNode);
 
+export interface EventFilterFieldsProps {
+  value: readonly EventWhere[];
+  onChange: (next: EventWhere[]) => void;
+  addLabel?: string;
+}
+
 /**
  * Filters on an event's properties, controlled by the stored list. Rows keep
  * their own ids and half-typed values here, so the node stores only what the
@@ -26,11 +32,7 @@ export function EventFilterFields({
   value,
   onChange,
   addLabel,
-}: {
-  value: readonly EventWhere[];
-  onChange: (next: EventWhere[]) => void;
-  addLabel?: string;
-}) {
+}: EventFilterFieldsProps) {
   const valueKey = JSON.stringify(value);
   const [state, setState] = useState(() => ({
     rows: value.map(whereToDraft),

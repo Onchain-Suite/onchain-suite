@@ -25,6 +25,17 @@ const SPAN: Record<string, string> = {
   full: "an-bfull",
 };
 
+export interface AnalyticsCardProps {
+  title: string;
+  meta?: ReactNode;
+  span?: CardSpan;
+  foot?: ReactNode;
+  /** A chart someone added, rather than a built-in one. */
+  own?: boolean;
+  onEdit?: () => void;
+  children: ReactNode;
+}
+
 /** One card in the bento: a title, a meta line, the chart, an optional footnote. */
 export function AnalyticsCard({
   title,
@@ -34,16 +45,7 @@ export function AnalyticsCard({
   own = false,
   onEdit,
   children,
-}: {
-  title: string;
-  meta?: ReactNode;
-  span?: CardSpan;
-  foot?: ReactNode;
-  /** A chart someone added, rather than a built-in one. */
-  own?: boolean;
-  onEdit?: () => void;
-  children: ReactNode;
-}) {
+}: AnalyticsCardProps) {
   return (
     <section
       className={`an-card ${SPAN[String(span)]}${own ? " an-card--own" : ""}`}
@@ -69,16 +71,14 @@ export function AnalyticsCard({
   );
 }
 
-/** Nothing to draw yet: why, in a sentence, and optionally what it is waiting on. */
-export function CardEmpty({
-  title,
-  reason,
-  tag,
-}: {
+export interface CardEmptyProps {
   title?: string;
   reason: string;
   tag?: string;
-}) {
+}
+
+/** Nothing to draw yet: why, in a sentence, and optionally what it is waiting on. */
+export function CardEmpty({ title, reason, tag }: CardEmptyProps) {
   return (
     <div className="an-empty">
       <ChartBarIcon aria-hidden="true" />

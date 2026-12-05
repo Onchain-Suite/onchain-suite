@@ -122,10 +122,15 @@ export async function AuthGuard({
 
 export const ProtectedLayout = AuthGuard;
 
+export interface WithAuthParams {
+  redirectTo?: string;
+  requireRole?: string;
+}
+
 // 2. Higher-Order Function for Pages
 export function withAuth<T extends Record<string, unknown>>(
   WrappedComponent: React.ComponentType<T & { session: Session }>,
-  options: { redirectTo?: string; requireRole?: string } = {}
+  options: WithAuthParams = {}
 ) {
   return async function AuthenticatedComponent(props: T) {
     const session = await getSession();

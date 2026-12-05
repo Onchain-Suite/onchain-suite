@@ -40,6 +40,26 @@ function fmtUsd(value: number): string {
 
 const BILLING_TAB_HREF = "/settings?tab=billing";
 
+export interface ImportGateDialogProps {
+  open: boolean;
+  estimate: AudienceImportEstimate | null;
+  /** Current plan tier name, for the cap-warning copy. */
+  planName?: string;
+  /** True once the user confirmed and the import is starting. */
+  busy?: boolean;
+  /** True once the user chose "Upgrade & import" and checkout is being prepared. */
+  upgradeBusy?: boolean;
+  /** Warn path only: run the import despite the cap overflow (quarantine). */
+  onProceed: () => void;
+  /**
+   * Warn path only: upgrade the plan to cover the whole file and resume the
+   * import after payment. When omitted, the cap warning falls back to a plain
+   * "Upgrade plan" link to Billing.
+   */
+  onUpgradeImport?: () => void;
+  onClose: () => void;
+}
+
 /**
  * Pre-import gate. Driven by {@link AudienceImportEstimate}:
  *
@@ -61,25 +81,7 @@ export function ImportGateDialog({
   onProceed,
   onUpgradeImport,
   onClose,
-}: {
-  open: boolean;
-  estimate: AudienceImportEstimate | null;
-  /** Current plan tier name, for the cap-warning copy. */
-  planName?: string;
-  /** True once the user confirmed and the import is starting. */
-  busy?: boolean;
-  /** True once the user chose "Upgrade & import" and checkout is being prepared. */
-  upgradeBusy?: boolean;
-  /** Warn path only: run the import despite the cap overflow (quarantine). */
-  onProceed: () => void;
-  /**
-   * Warn path only: upgrade the plan to cover the whole file and resume the
-   * import after payment. When omitted, the cap warning falls back to a plain
-   * "Upgrade plan" link to Billing.
-   */
-  onUpgradeImport?: () => void;
-  onClose: () => void;
-}) {
+}: ImportGateDialogProps) {
   const router = useRouter();
   if (!estimate) return null;
 
@@ -240,15 +242,13 @@ export function ImportGateDialog({
   );
 }
 
-function Row({
-  label,
-  value,
-  strong,
-}: {
+interface RowProps {
   label: string;
   value: string;
   strong?: boolean;
-}) {
+}
+
+function Row({ label, value, strong }: RowProps) {
   return (
     <div className="flex items-center justify-between gap-4">
       <dt className="text-muted-foreground">{label}</dt>

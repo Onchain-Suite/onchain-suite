@@ -1,17 +1,16 @@
 import { RichText } from "@/website/components/retention-playbook/rich-text";
 import type { RichSegment } from "@/website/utils/glossary-marker";
 
+export interface DataTableProps {
+  head: string[];
+  rows: RichSegment[][][];
+}
+
 /**
  * A plain data table. The first cell of each row is its row header. On phones
  * each row becomes a card and every cell shows its column name (data-label).
  */
-export function DataTable({
-  head,
-  rows,
-}: {
-  head: string[];
-  rows: RichSegment[][][];
-}) {
+export function DataTable({ head, rows }: DataTableProps) {
   return (
     <div className="rp-table-wrap">
       <table className="rp-table">

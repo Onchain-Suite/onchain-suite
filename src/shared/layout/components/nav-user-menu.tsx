@@ -56,6 +56,14 @@ const MENU_ICON = "mr-2 size-4";
 const orgInitials = (name: string) =>
   (name.trim().slice(0, 2) || "?").toUpperCase();
 
+export interface NavUserMenuProps {
+  fullName?: string;
+  userId?: string;
+  imageUrl?: string;
+  /** Hidden while no organization is selected, matching the old shell. */
+  showName?: boolean;
+}
+
 /**
  * Account row pinned to the bottom of the sidebar. The trigger shows the
  * signed-in user; the menu is workspace-centric (matching the reference shell):
@@ -67,13 +75,7 @@ export function NavUserMenu({
   userId,
   imageUrl,
   showName = true,
-}: {
-  fullName?: string;
-  userId?: string;
-  imageUrl?: string;
-  /** Hidden while no organization is selected, matching the old shell. */
-  showName?: boolean;
-}) {
+}: NavUserMenuProps) {
   const router = useRouter();
   const { isMobile } = useSidebar();
   const palette = useCommandPalette();

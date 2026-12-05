@@ -31,13 +31,12 @@ vi.mock("next/link", () => ({
 type Outcome = { value?: unknown; error?: unknown };
 type Config = { method: string; url: string; params?: { graph?: string } };
 
-function Harness({
-  options,
-  onDone,
-}: {
+interface HarnessProps {
   options: PresendRunOptions<unknown>;
   onDone: (o: Outcome) => void;
-}) {
+}
+
+function Harness({ options, onDone }: HarnessProps) {
   const gate = usePresendGate();
   return (
     <>

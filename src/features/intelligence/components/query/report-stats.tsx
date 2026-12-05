@@ -41,13 +41,12 @@ export const statDetail = (stat: IntelligenceQueryReportStat): string =>
     stat.count
   )} row${stat.count === 1 ? "" : "s"}`;
 
-export function ReportStats({
-  stats,
-  compact,
-}: {
+export interface ReportStatsProps {
   stats: IntelligenceQueryReportStat[];
   compact: boolean;
-}) {
+}
+
+export function ReportStats({ stats, compact }: ReportStatsProps) {
   if (stats.length === 0) return null;
   if (compact) {
     return (

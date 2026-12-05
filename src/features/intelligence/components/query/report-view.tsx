@@ -114,13 +114,12 @@ const triggerDownload = (href: string, filename: string) => {
  */
 type ChartDisplayType = "line" | "bar" | "pie";
 
-function ReportChartCard({
-  chart,
-  compact = false,
-}: {
+interface ReportChartCardProps {
   chart: IntelligenceQueryReportChart;
   compact?: boolean;
-}) {
+}
+
+function ReportChartCard({ chart, compact = false }: ReportChartCardProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const [exporting, setExporting] = useState(false);
   // Users can re-render the suggested chart as any type - keys are mapped

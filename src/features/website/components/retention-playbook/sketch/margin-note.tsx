@@ -2,18 +2,17 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { roughLine, seededRandom, seedFrom } from "@/website/utils/sketch";
 
+export interface MarginNoteProps {
+  text: string;
+  children: ReactNode;
+}
+
 /**
  * A handwritten note beside the block it annotates, with a pen bracket. On
  * wide screens it sits in the right margin; on narrow ones it follows the
  * block inline. The note is real text, read in order after its block.
  */
-export function MarginNote({
-  text,
-  children,
-}: {
-  text: string;
-  children: ReactNode;
-}) {
+export function MarginNote({ text, children }: MarginNoteProps) {
   const rand = seededRandom(seedFrom(text));
   // Bracket drawn in a 12 x 100 box and stretched to the note's height.
   const bracket =

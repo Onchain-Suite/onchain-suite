@@ -1,3 +1,15 @@
+export interface WizardSummaryProps {
+  estimatedRecipients?: number | null;
+  estimateLabel?: string;
+  channel?: string;
+  sender?: string;
+  template?: string;
+  delivery?: string;
+  smartSending?: boolean;
+  /** Fully overrides the config rows (e.g. in-app push shows different ones). */
+  rows?: { label: string; value: string }[];
+}
+
 /**
  * Persistent right-column summary for the campaign wizard. Values are derived
  * by the parent from the form so it stays in sync across steps. Leads with the
@@ -12,17 +24,7 @@ export function WizardSummary({
   delivery = "",
   smartSending = false,
   rows: rowsOverride,
-}: {
-  estimatedRecipients?: number | null;
-  estimateLabel?: string;
-  channel?: string;
-  sender?: string;
-  template?: string;
-  delivery?: string;
-  smartSending?: boolean;
-  /** Fully overrides the config rows (e.g. in-app push shows different ones). */
-  rows?: { label: string; value: string }[];
-}) {
+}: WizardSummaryProps) {
   const rows: { label: string; value: string }[] = rowsOverride ?? [
     { label: "Channel", value: channel },
     { label: "Sender", value: sender },

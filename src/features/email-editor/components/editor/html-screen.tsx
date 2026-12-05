@@ -59,6 +59,20 @@ export function SizeMeter({ bytes }: { bytes: number }) {
   );
 }
 
+export interface HtmlScreenProps {
+  title: string;
+  intro: ReactNode;
+  value: string;
+  onChange?: (value: string) => void;
+  readOnly?: boolean;
+  ariaLabel: string;
+  placeholder?: string;
+  status?: ReactNode;
+  actions: ReactNode;
+  open: boolean;
+  onClose: () => void;
+}
+
 export function HtmlScreen({
   title,
   intro,
@@ -71,19 +85,7 @@ export function HtmlScreen({
   actions,
   open,
   onClose,
-}: {
-  title: string;
-  intro: ReactNode;
-  value: string;
-  onChange?: (value: string) => void;
-  readOnly?: boolean;
-  ariaLabel: string;
-  placeholder?: string;
-  status?: ReactNode;
-  actions: ReactNode;
-  open: boolean;
-  onClose: () => void;
-}) {
+}: HtmlScreenProps) {
   const taRef = useRef<HTMLTextAreaElement>(null);
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>

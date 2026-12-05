@@ -15,6 +15,18 @@ export interface PillTab<K extends string> {
 /** The id a tab's panel points back to with `aria-labelledby`. */
 export const pillTabId = (name: string, key: string) => `${name}-tab-${key}`;
 
+export interface PillTabsProps<K extends string> {
+  /** Stable prefix for the tab ids, e.g. "integrations". */
+  name: string;
+  /** What the tabs switch between, for screen readers. */
+  label: string;
+  tabs: PillTab<K>[];
+  value: K;
+  onChange: (key: K) => void;
+  children?: React.ReactNode;
+  className?: string;
+}
+
 /**
  * A page's section tabs as pills (2.7, 7 Nov 2026): the same bar on Audience,
  * Analytics and Integrations. `children` holds the active tab's own controls
@@ -29,17 +41,7 @@ export function PillTabs<K extends string>({
   onChange,
   children,
   className,
-}: {
-  /** Stable prefix for the tab ids, e.g. "integrations". */
-  name: string;
-  /** What the tabs switch between, for screen readers. */
-  label: string;
-  tabs: PillTab<K>[];
-  value: K;
-  onChange: (key: K) => void;
-  children?: React.ReactNode;
-  className?: string;
-}) {
+}: PillTabsProps<K>) {
   return (
     <div
       className={cn(

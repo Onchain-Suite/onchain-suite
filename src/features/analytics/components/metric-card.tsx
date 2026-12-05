@@ -18,16 +18,14 @@ import {
 } from "./analytics-card";
 import { MetricChart } from "./metric-chart";
 
-/** Honest empty, or the chart, from already-resolved data. */
-function Resolved({
-  data,
-  chart,
-  className,
-}: {
+interface ResolvedProps {
   data: ChartData;
   chart: ChartKind;
   className?: string;
-}) {
+}
+
+/** Honest empty, or the chart, from already-resolved data. */
+function Resolved({ data, chart, className }: ResolvedProps) {
   if (data.emptyReason || data.rows.length === 0) {
     return (
       <CardEmpty
@@ -38,18 +36,20 @@ function Resolved({
   return <MetricChart data={data} chart={chart} className={className} />;
 }
 
+interface MetricBodyLiveProps {
+  metric: MetricId;
+  chart: ChartKind;
+  period: AnalyticsPeriod;
+  className?: string;
+}
+
 /** The live body: fetches this measure's sources and resolves them now. */
 function MetricBodyLive({
   metric,
   chart,
   period,
   className,
-}: {
-  metric: MetricId;
-  chart: ChartKind;
-  period: AnalyticsPeriod;
-  className?: string;
-}) {
+}: MetricBodyLiveProps) {
   const def = metricDef(metric);
   const { data, loading, error } = useAnalyticsSources(def.sources, period);
   if (loading) return <CardLoading />;
@@ -63,6 +63,14 @@ function MetricBodyLive({
   );
 }
 
+export interface MetricBodyProps {
+  metric: MetricId;
+  chart: ChartKind;
+  period: AnalyticsPeriod;
+  className?: string;
+  data?: ChartData | null;
+}
+
 /**
  * The body of a measure. With a `data` snapshot (a published link) it draws that
  * frozen data and never fetches, so an anonymous viewer needs no org access;
@@ -74,13 +82,7 @@ export function MetricBody({
   period,
   className,
   data,
-}: {
-  metric: MetricId;
-  chart: ChartKind;
-  period: AnalyticsPeriod;
-  className?: string;
-  data?: ChartData | null;
-}) {
+}: MetricBodyProps) {
   // A snapshot is always a ChartData object; null/undefined means draw live.
   return data ? (
     <Resolved data={data} chart={chart} className={className} />
@@ -92,6 +94,20 @@ export function MetricBody({
       className={className}
     />
   );
+}
+
+export interface MetricCardProps {
+  title: string;
+  meta?: string;
+  metric: MetricId;
+  chart: ChartKind;
+  period: AnalyticsPeriod;
+  span?: CardSpan;
+  foot?: string;
+  own?: boolean;
+  onEdit?: () => void;
+  /** A frozen snapshot (published link); omit for the live app. */
+  data?: ChartData | null;
 }
 
 /** A card that shows one measure from the catalog: built-in or user-made. */
@@ -106,19 +122,7 @@ export function MetricCard({
   own,
   onEdit,
   data,
-}: {
-  title: string;
-  meta?: string;
-  metric: MetricId;
-  chart: ChartKind;
-  period: AnalyticsPeriod;
-  span?: CardSpan;
-  foot?: string;
-  own?: boolean;
-  onEdit?: () => void;
-  /** A frozen snapshot (published link); omit for the live app. */
-  data?: ChartData | null;
-}) {
+}: MetricCardProps) {
   return (
     <AnalyticsCard
       title={title}

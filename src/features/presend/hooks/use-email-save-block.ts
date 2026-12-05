@@ -9,15 +9,19 @@ import {
   subscribeEmailSaveBlocks,
 } from "../utils/email-save-block";
 
+export interface UseEmailSaveBlockParams {
+  campaignIds?: readonly string[];
+  designIds?: readonly string[];
+}
+
 /**
  * The editor's "this design isn't saved" block for any of these campaigns or
  * designs, or null. Re-renders only when a block is set or cleared. Ids are
  * compared by value, so callers may pass fresh arrays each render.
  */
-export function useEmailSaveBlock(ids: {
-  campaignIds?: readonly string[];
-  designIds?: readonly string[];
-}): EmailSaveBlock | null {
+export function useEmailSaveBlock(
+  ids: UseEmailSaveBlockParams
+): EmailSaveBlock | null {
   const version = useSyncExternalStore(
     subscribeEmailSaveBlocks,
     emailSaveBlocksVersion,

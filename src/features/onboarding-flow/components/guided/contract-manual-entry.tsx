@@ -34,18 +34,20 @@ function useChainOptions(chains: string[]) {
   );
 }
 
+export interface ContractManualEntryProps {
+  draft: ManualContractDraft;
+  onChange: (m: ManualContractDraft) => void;
+  chains: string[];
+  onBack: () => void;
+}
+
 /** The by-hand fallback: name, address, chain and type, for full control over the contract. */
 export function ContractManualEntry({
   draft,
   onChange,
   chains,
   onBack,
-}: {
-  draft: ManualContractDraft;
-  onChange: (m: ManualContractDraft) => void;
-  chains: string[];
-  onBack: () => void;
-}) {
+}: ContractManualEntryProps) {
   const chainOptions = useChainOptions(chains);
   const set = (patch: Partial<ManualContractDraft>) =>
     onChange({ ...draft, ...patch });

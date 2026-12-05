@@ -43,6 +43,11 @@ import { type SignInFormData, signInSchema } from "@/auth/validation";
 const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
 const FingerPrintIcon = hugeicon(FingerPrintGlyph, "FingerPrintIcon");
 
+interface IsUserNotFoundErrorParams {
+  code?: string;
+  message?: string;
+}
+
 /**
  * Detects "account does not exist" sign-in failures.
  *
@@ -52,10 +57,7 @@ const FingerPrintIcon = hugeicon(FingerPrintGlyph, "FingerPrintIcon");
  * surfaces a distinct code/message. The generic case is handled by the
  * inline "Don't have an account?" affordance after a failed attempt.
  */
-const isUserNotFoundError = (error: {
-  code?: string;
-  message?: string;
-}): boolean => {
+const isUserNotFoundError = (error: IsUserNotFoundErrorParams): boolean => {
   if (error.code === "USER_NOT_FOUND") return true;
   const message = error.message ?? "";
   return /user\s+not\s+found|no\s+account|not\s+registered|account\s+does\s+not\s+exist/i.test(
@@ -68,13 +70,15 @@ interface SignInFormProps {
   onSwitchToForgotPassword: () => void;
 }
 
+interface GoogleOAuthButtonsProps {
+  isLoading: boolean;
+  setIsLoading: (next: boolean) => void;
+}
+
 function GoogleOAuthButtons({
   isLoading,
   setIsLoading,
-}: {
-  isLoading: boolean;
-  setIsLoading: (next: boolean) => void;
-}) {
+}: GoogleOAuthButtonsProps) {
   const searchParams = useSearchParams();
 
   const handleOAuthSignIn = async () => {

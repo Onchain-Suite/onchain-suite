@@ -50,20 +50,22 @@ function SectionBody({ section }: { section: ChapterSection }) {
   return <BlockList blocks={section.blocks ?? []} g={g} />;
 }
 
-/** One page of the playbook: its opening, its lead paragraphs, then its sections. */
-export function ChapterShell({
-  chapter,
-  footer,
-  action,
-  showHead = true,
-}: {
+export interface ChapterShellProps {
   chapter: Chapter;
   footer?: ReactNode;
   /** Rendered under the standfirst, when the head is shown. */
   action?: ReactNode;
   /** False on the landing page, where the hero is the title. */
   showHead?: boolean;
-}) {
+}
+
+/** One page of the playbook: its opening, its lead paragraphs, then its sections. */
+export function ChapterShell({
+  chapter,
+  footer,
+  action,
+  showHead = true,
+}: ChapterShellProps) {
   const titleId = `${chapter.id}-title`;
   const tldrTracker = createGlossaryTracker();
   const tldr = chapter.tldr?.map((p) => ({

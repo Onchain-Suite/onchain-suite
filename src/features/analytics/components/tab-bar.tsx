@@ -24,6 +24,18 @@ const PERIODS: Array<{ id: AnalyticsPeriod; label: string }> = [
   { id: "90d", label: "Last 90 days" },
 ];
 
+export interface TabBarProps {
+  /** The open dashboard; null on the index. */
+  current: Dashboard | null;
+  period: AnalyticsPeriod;
+  dashboardCount: number;
+  onPeriod: (p: AnalyticsPeriod) => void;
+  onAddChart: (() => void) | null;
+  onNewDashboard: () => void;
+  onRename: () => void;
+  onDelete: () => void;
+}
+
 /** The built-in tabs (or a custom dashboard's name), the period, and the dashboard actions. */
 export function TabBar({
   current,
@@ -34,17 +46,7 @@ export function TabBar({
   onNewDashboard,
   onRename,
   onDelete,
-}: {
-  /** The open dashboard; null on the index. */
-  current: Dashboard | null;
-  period: AnalyticsPeriod;
-  dashboardCount: number;
-  onPeriod: (p: AnalyticsPeriod) => void;
-  onAddChart: (() => void) | null;
-  onNewDashboard: () => void;
-  onRename: () => void;
-  onDelete: () => void;
-}) {
+}: TabBarProps) {
   const custom = current && !current.builtIn;
   return (
     <nav className="an-tabs" aria-label="Analytics views">

@@ -30,6 +30,19 @@ const EMPTY_MANUAL: ManualContractDraft = {
   type: "erc20",
 };
 
+export interface StepContractProps {
+  value: string;
+  onChange: (v: string) => void;
+  /** The chain the address was found on (backend key), or null before it is. */
+  chain: string | null;
+  onChain: (c: string | null) => void;
+  /** The by-hand contract (orchestrator-owned so it survives step navigation). */
+  manual: ManualContractDraft | null;
+  onManual: (m: ManualContractDraft | null) => void;
+  /** The project's chains, preferred when the address is on several. */
+  chains: string[];
+}
+
 /**
  * Step 4 - the contract. The input is just an address: we look for it on every
  * chain we index, read what it is off the chain it is on, and show that. The
@@ -47,18 +60,7 @@ export function StepContract({
   manual,
   onManual,
   chains,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-  /** The chain the address was found on (backend key), or null before it is. */
-  chain: string | null;
-  onChain: (c: string | null) => void;
-  /** The by-hand contract (orchestrator-owned so it survives step navigation). */
-  manual: ManualContractDraft | null;
-  onManual: (m: ManualContractDraft | null) => void;
-  /** The project's chains, preferred when the address is on several. */
-  chains: string[];
-}) {
+}: StepContractProps) {
   const [byHand, setByHand] = useState(manual !== null);
 
   if (byHand) {
@@ -94,6 +96,15 @@ export function StepContract({
   );
 }
 
+interface AddressEntryProps {
+  value: string;
+  onChange: (v: string) => void;
+  chain: string | null;
+  onChain: (c: string | null) => void;
+  chains: string[];
+  onEnterByHand: () => void;
+}
+
 /** The default input: a contract address, found on whichever chain holds it. */
 function AddressEntry({
   value,
@@ -102,14 +113,7 @@ function AddressEntry({
   onChain,
   chains,
   onEnterByHand,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-  chain: string | null;
-  onChain: (c: string | null) => void;
-  chains: string[];
-  onEnterByHand: () => void;
-}) {
+}: AddressEntryProps) {
   const supported = useSupportedChains();
   // The chain to read; null means "look everywhere". It starts as the chain
   // already chosen for this address (found earlier, or picked by hand), so

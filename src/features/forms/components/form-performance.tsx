@@ -41,20 +41,16 @@ function fmt(n?: number): string {
   return typeof n === "number" ? n.toLocaleString() : "-";
 }
 
-/** One funnel metric card: value, and an optional sub-line (rates / status). */
-function MetricCard({
-  icon,
-  label,
-  value,
-  sub,
-  subMuted,
-}: {
+interface MetricCardProps {
   icon: React.ReactNode;
   label: string;
   value: string;
   sub?: string;
   subMuted?: boolean;
-}) {
+}
+
+/** One funnel metric card: value, and an optional sub-line (rates / status). */
+function MetricCard({ icon, label, value, sub, subMuted }: MetricCardProps) {
   return (
     <div className="rounded-xl border border-border bg-card p-5">
       <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -77,6 +73,14 @@ function MetricCard({
   );
 }
 
+export interface FormPerformanceProps {
+  formId: string;
+  completionsFallback: number;
+  onExport: () => void;
+  exporting: boolean;
+  exportDisabled: boolean;
+}
+
 /**
  * The Performance funnel at the top of the Submissions tab: views -> starts ->
  * completions, with a biggest-drop-off insight, a date-range picker and CSV
@@ -90,13 +94,7 @@ export function FormPerformance({
   onExport,
   exporting,
   exportDisabled,
-}: {
-  formId: string;
-  completionsFallback: number;
-  onExport: () => void;
-  exporting: boolean;
-  exportDisabled: boolean;
-}) {
+}: FormPerformanceProps) {
   const [range, setRange] = useState<FormAnalyticsRange>("30d");
   const { data } = useFormAnalytics(formId, range);
 

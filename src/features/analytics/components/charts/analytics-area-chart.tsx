@@ -14,6 +14,14 @@ import { cn } from "@/lib/utils";
 
 import { type ChartRow, type ChartSeries, seriesConfig } from "./chart-series";
 
+export interface AnalyticsAreaChartProps {
+  data: ChartRow[];
+  xKey: string;
+  series: ChartSeries[];
+  stacked?: boolean;
+  className?: string;
+}
+
 /** Filled series over time; `stacked` piles them into one total. */
 export function AnalyticsAreaChart({
   data,
@@ -21,13 +29,7 @@ export function AnalyticsAreaChart({
   series,
   stacked = false,
   className,
-}: {
-  data: ChartRow[];
-  xKey: string;
-  series: ChartSeries[];
-  stacked?: boolean;
-  className?: string;
-}) {
+}: AnalyticsAreaChartProps) {
   const config = seriesConfig(series);
   return (
     <ChartContainer

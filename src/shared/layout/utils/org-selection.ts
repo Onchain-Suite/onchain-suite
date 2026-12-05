@@ -15,14 +15,18 @@ export type SelectionFix =
 const clean = (value: string | null | undefined): string =>
   typeof value === "string" ? value.trim() : "";
 
-export function reconcileSelection(input: {
+export interface ReconcileSelectionParams {
   /** Ids of the workspaces the person belongs to, as the server just said. */
   orgIds: string[];
   /** The selection stored in the browser. */
   cookieOrgId: string | null | undefined;
   /** The session's active workspace, the first fallback. */
   sessionOrgId: string | null | undefined;
-}): SelectionFix {
+}
+
+export function reconcileSelection(
+  input: ReconcileSelectionParams
+): SelectionFix {
   const cookie = clean(input.cookieOrgId);
   if (cookie && input.orgIds.includes(cookie)) return { kind: "keep" };
 

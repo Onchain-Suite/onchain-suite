@@ -6,18 +6,17 @@ import { cn } from "@/lib/utils";
 
 import { type FlowStep, nextStep } from "@/channels/utils/setup-flow";
 
+export interface StepFlowProps {
+  steps: readonly FlowStep[];
+  /** What the line is progress of, for a screen reader: "Email setup". */
+  label: string;
+}
+
 /**
  * The three-node progress line every channel's setup opens with: what is done,
  * what is next, and what "live" looks like. Each channel words its own nodes.
  */
-export function StepFlow({
-  steps,
-  label,
-}: {
-  steps: readonly FlowStep[];
-  /** What the line is progress of, for a screen reader: "Email setup". */
-  label: string;
-}) {
+export function StepFlow({ steps, label }: StepFlowProps) {
   const current = nextStep(steps);
   return (
     <ol

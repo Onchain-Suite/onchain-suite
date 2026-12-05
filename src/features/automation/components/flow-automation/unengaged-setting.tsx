@@ -12,6 +12,13 @@ import {
 import { Toggle } from "./step-panel/panel-ui";
 import { automationSunsetService } from "@/automation/automation-sunset.service";
 
+export interface UnengagedSettingProps {
+  /** Undefined until the automation exists on the server. */
+  automationId?: string;
+  settings: Record<string, unknown>;
+  onSettingsChange: (next: Record<string, unknown>) => void;
+}
+
 /**
  * "Include unengaged contacts" for an automation's email steps.
  *
@@ -26,12 +33,7 @@ export function UnengagedSetting({
   automationId,
   settings,
   onSettingsChange,
-}: {
-  /** Undefined until the automation exists on the server. */
-  automationId?: string;
-  settings: Record<string, unknown>;
-  onSettingsChange: (next: Record<string, unknown>) => void;
-}) {
+}: UnengagedSettingProps) {
   const qc = useQueryClient();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const key = ["automations", automationId, "settings", "sunset"] as const;

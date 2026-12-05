@@ -19,19 +19,21 @@ import { REWRITES } from "@/email-editor/utils/rewrite";
 
 const keepFocus = (e: React.MouseEvent) => e.preventDefault();
 
+interface ToolProps {
+  label: string;
+  icon: EditorIconName;
+  active?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}
+
 function Tool({
   label,
   icon,
   active = false,
   disabled = false,
   onClick,
-}: {
-  label: string;
-  icon: EditorIconName;
-  active?: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-}) {
+}: ToolProps) {
   return (
     <button
       type="button"
@@ -48,14 +50,13 @@ function Tool({
   );
 }
 
-/** Formatting for the selection: history, style, marks, lists, alignment, tags and rewrite. */
-export function FormatToolbar({
-  editor,
-  onOpenLink,
-}: {
+export interface FormatToolbarProps {
   editor: Editor;
   onOpenLink: () => void;
-}) {
+}
+
+/** Formatting for the selection: history, style, marks, lists, alignment, tags and rewrite. */
+export function FormatToolbar({ editor, onOpenLink }: FormatToolbarProps) {
   const chain = () => editor.chain().focus();
   const style = editor.isActive("heading", { level: 1 })
     ? "h1"
@@ -215,18 +216,15 @@ export function FormatToolbar({
   );
 }
 
-/** The link field that opens under the toolbar (Cmd/Ctrl+K or the link button). */
-export function LinkBar({
-  editor,
-  draft,
-  onDraft,
-  onClose,
-}: {
+export interface LinkBarProps {
   editor: Editor;
   draft: string;
   onDraft: (v: string) => void;
   onClose: () => void;
-}) {
+}
+
+/** The link field that opens under the toolbar (Cmd/Ctrl+K or the link button). */
+export function LinkBar({ editor, draft, onDraft, onClose }: LinkBarProps) {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => ref.current?.focus(), []);
   const apply = () => {

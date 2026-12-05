@@ -5,20 +5,19 @@ import {
   secondaryEmailKindFigures,
 } from "@/automation/utils/email-kinds";
 
+export interface EmailKindsPanelProps {
+  kinds: EmailKindCounts | null;
+  /** What was counted, e.g. "Distinct contacts ever enrolled". */
+  scope: string;
+}
+
 /**
  * Company vs personal email, counted in distinct contacts. Company and
  * personal are the question people ask, so they get the large numbers; the
  * other kinds are shown small so the two big ones are not mistaken for the
  * whole population. `kinds` null reads " - " throughout, never 0.
  */
-export function EmailKindsPanel({
-  kinds,
-  scope,
-}: {
-  kinds: EmailKindCounts | null;
-  /** What was counted, e.g. "Distinct contacts ever enrolled". */
-  scope: string;
-}) {
+export function EmailKindsPanel({ kinds, scope }: EmailKindsPanelProps) {
   return (
     <section
       aria-label="Contacts by email type"

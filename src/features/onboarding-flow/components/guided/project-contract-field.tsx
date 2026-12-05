@@ -19,6 +19,20 @@ import {
   toAddress,
 } from "@/onboarding-flow/utils/contract-lookup";
 
+export interface ProjectContractFieldProps {
+  contract: string;
+  /** The chosen chain's backend key, if any. */
+  chain: string | undefined;
+  /**
+   * The address changed. `clearChain` is set when it is a different address:
+   * the chain goes with it in the same update.
+   */
+  onContract: (value: string, opts: { clearChain: boolean }) => void;
+  /** Null clears it: the address turned out to be on no chain we index. */
+  onChain: (chain: string | null) => void;
+  onKeyDown: (e: React.KeyboardEvent) => void;
+}
+
 /**
  * The contract on the project step: an address, and the chain it is on.
  *
@@ -34,19 +48,7 @@ export function ProjectContractField({
   onContract,
   onChain,
   onKeyDown,
-}: {
-  contract: string;
-  /** The chosen chain's backend key, if any. */
-  chain: string | undefined;
-  /**
-   * The address changed. `clearChain` is set when it is a different address:
-   * the chain goes with it in the same update.
-   */
-  onContract: (value: string, opts: { clearChain: boolean }) => void;
-  /** Null clears it: the address turned out to be on no chain we index. */
-  onChain: (chain: string | null) => void;
-  onKeyDown: (e: React.KeyboardEvent) => void;
-}) {
+}: ProjectContractFieldProps) {
   const supported = useSupportedChains();
   // True once the chain is settled for this address (picked by hand, or found
   // earlier); cleared by a new address. It starts true when a chain is already

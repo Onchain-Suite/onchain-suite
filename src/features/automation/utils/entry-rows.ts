@@ -181,6 +181,16 @@ export const formatFacetCount = (count: number | null): string | null =>
 const ALL_TIME_SCOPE =
   "Distinct contacts ever enrolled, each counted once (can be fewer than Entries)";
 
+export interface WindowEmailKindsParams {
+  from: string | null;
+  to: string | null;
+}
+
+export interface WindowEmailKindsResult {
+  kinds: EmailKindCounts | null;
+  scope: string;
+}
+
 /**
  * What the "Contacts by email type" panel shows. With a date window and a
  * full set of facet counts, the contacts enrolled in that window; otherwise
@@ -188,10 +198,10 @@ const ALL_TIME_SCOPE =
  * could not be applied rather than passing all-time figures off as windowed.
  */
 export const windowEmailKinds = (
-  window: { from: string | null; to: string | null },
+  window: WindowEmailKindsParams,
   facets: FacetsView,
   allTime: EmailKindCounts | null
-): { kinds: EmailKindCounts | null; scope: string } => {
+): WindowEmailKindsResult => {
   const label = formatWindowLabel(window);
   if (!label) return { kinds: allTime, scope: ALL_TIME_SCOPE };
   if (!facets.emailKindsComplete) {

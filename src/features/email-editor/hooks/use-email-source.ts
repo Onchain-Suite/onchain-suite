@@ -14,8 +14,19 @@ export interface EmailSource {
   preheader: string;
 }
 
-const hasContent = (c: { html?: string; json?: unknown }) =>
+interface HasContentParams {
+  html?: string;
+  json?: unknown;
+}
+
+const hasContent = (c: HasContentParams) =>
   !!c.html?.trim() || (c.json !== null && c.json !== undefined);
+
+export interface UseEmailSourceParams {
+  campaignId: string;
+  templateId?: string;
+  orgId?: string;
+}
 
 /**
  * What the editor opens with. Editing a template opens that template's
@@ -26,11 +37,7 @@ export function useEmailSource({
   campaignId,
   templateId,
   orgId,
-}: {
-  campaignId: string;
-  templateId?: string;
-  orgId?: string;
-}) {
+}: UseEmailSourceParams) {
   return useQuery<EmailSource>({
     queryKey: [
       "email-editor",

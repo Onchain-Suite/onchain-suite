@@ -1,16 +1,15 @@
 import { formatWindowLabel } from "@/automation/utils/chart-window";
 
+export interface WindowPillProps {
+  window: { from: string | null; to: string | null };
+  onClear: () => void;
+}
+
 /**
  * "Showing 3–5 Dec · Clear": the date window picked on the chart or in the
  * date range, with one control to drop it. Renders nothing without one.
  */
-export function WindowPill({
-  window,
-  onClear,
-}: {
-  window: { from: string | null; to: string | null };
-  onClear: () => void;
-}) {
+export function WindowPill({ window, onClear }: WindowPillProps) {
   const label = formatWindowLabel(window);
   if (!label) return null;
   return (

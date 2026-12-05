@@ -33,6 +33,16 @@ const MODES: { v: WaitMode; label: string }[] = [
   { v: "until_event", label: "Until an event happens" },
 ];
 
+export interface WaitStepFieldsProps {
+  data: Record<string, unknown>;
+  /** This step's issues. */
+  issues: readonly BuilderIssue[];
+  /** Which of the two paths have something on them (until-event only). */
+  outlets: { matched: boolean; timeout: boolean };
+  onChange: (patch: Record<string, unknown>) => void;
+  onMode: (mode: WaitMode) => void;
+}
+
 /**
  * Wait: a fixed time, or until the contact does something. Waiting for an
  * event forks the step into "Did it" and "Didn't happen in time", which is
@@ -45,15 +55,7 @@ export function WaitStepFields({
   outlets,
   onChange,
   onMode,
-}: {
-  data: Record<string, unknown>;
-  /** This step's issues. */
-  issues: readonly BuilderIssue[];
-  /** Which of the two paths have something on them (until-event only). */
-  outlets: { matched: boolean; timeout: boolean };
-  onChange: (patch: Record<string, unknown>) => void;
-  onMode: (mode: WaitMode) => void;
-}) {
+}: WaitStepFieldsProps) {
   const id = useId();
   const mode = readWaitMode(data);
   const untilEvent = mode === "until_event";

@@ -3,14 +3,13 @@ import Image from "next/image";
 import type { BlogAuthor } from "@/website/blog/blog.types";
 import { initials } from "@/website/blog/utils/share";
 
-/** An author's photo, or their initials when they haven't uploaded one. */
-export function AuthorAvatar({
-  author,
-  size,
-}: {
+export interface AuthorAvatarProps {
   author: BlogAuthor;
   size: number;
-}) {
+}
+
+/** An author's photo, or their initials when they haven't uploaded one. */
+export function AuthorAvatar({ author, size }: AuthorAvatarProps) {
   const style = { width: size, height: size };
 
   if (author.avatar?.url) {

@@ -161,14 +161,13 @@ const makeConverters =
     },
   });
 
-export function BlogRichText({
-  content,
-  outline,
-}: {
+export interface BlogRichTextProps {
   content: BlogPost["content"];
   /** Heading ids from `buildOutline(content)`; headings render without ids when omitted. */
   outline?: ArticleOutline;
-}) {
+}
+
+export function BlogRichText({ content, outline }: BlogRichTextProps) {
   const idFor = outline?.idFor ?? (() => undefined);
 
   return (

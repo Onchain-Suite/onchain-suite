@@ -16,6 +16,11 @@ import { BlogRichText } from "./rich-text";
 /** The element the progress bar, minutes-left and outline measure against. */
 const BODY_ID = "article-body";
 
+export interface BlogPostViewProps {
+  post: BlogPost;
+  related?: BlogPostSummary[];
+}
+
 /**
  * A single post, laid out for long-form reading:
  *
@@ -29,13 +34,7 @@ const BODY_ID = "article-body";
  * synchronous on purpose: the live-preview route renders this same view on
  * the client, so data such as `related` is fetched by the route and passed in.
  */
-export function BlogPostView({
-  post,
-  related = [],
-}: {
-  post: BlogPost;
-  related?: BlogPostSummary[];
-}) {
+export function BlogPostView({ post, related = [] }: BlogPostViewProps) {
   const outline = buildOutline(post.content);
   const showOutline = outline.items.length >= MIN_OUTLINE_ITEMS;
   const url = getPostUrl(post.slug);

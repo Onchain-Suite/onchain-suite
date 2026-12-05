@@ -6,20 +6,19 @@ import { SEAT_PRICE_USD, type SeatUsage } from "@/billing";
 
 export const BILLING_HREF = "/settings?tab=billing";
 
+export interface TeamSeatsProps {
+  usage: SeatUsage;
+  /** How many of the taken seats are invites not accepted yet. */
+  pendingInvites: number;
+}
+
 /**
  * How many seats the workspace has and how many are taken. Seats are bought
  * ahead: when they are all taken the next invite is refused, so this says so
  * and points at Billing, where a seat is added, instead of implying that an
  * invite adds one.
  */
-export function TeamSeats({
-  usage,
-  pendingInvites,
-}: {
-  usage: SeatUsage;
-  /** How many of the taken seats are invites not accepted yet. */
-  pendingInvites: number;
-}) {
+export function TeamSeats({ usage, pendingInvites }: TeamSeatsProps) {
   return (
     <div className="mb-4 rounded-xl border border-border/60 bg-background/40 p-4">
       <div className="flex items-center justify-between text-sm">

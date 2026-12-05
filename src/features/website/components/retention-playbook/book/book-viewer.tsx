@@ -53,23 +53,21 @@ function setView(view: "book" | "page") {
   window.history.replaceState(null, "", url);
 }
 
+export interface BookViewerProps {
+  parts: ViewerPart[];
+  /** The strategy's title: the running head and the page announcement. */
+  title: string;
+  /** Inside the front cover: the left of the first spread, under the leaves. */
+  endpaper?: ReactNode;
+}
+
 /**
  * Turns the pages of a strategy book. Fixed pages arrive rendered from the
  * server; a section's items are measured here and laid out across as many
  * pages as they need. Turning forward lifts the open page from its right edge
  * and lays it over to the left, the way a book page turns.
  */
-export function BookViewer({
-  parts,
-  title,
-  endpaper,
-}: {
-  parts: ViewerPart[];
-  /** The strategy's title: the running head and the page announcement. */
-  title: string;
-  /** Inside the front cover: the left of the first spread, under the leaves. */
-  endpaper?: ReactNode;
-}) {
+export function BookViewer({ parts, title, endpaper }: BookViewerProps) {
   const head = `${title} · OnchainSuite`;
   const stage = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);

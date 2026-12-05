@@ -151,13 +151,15 @@ const LIBRARY_ICONS: Record<string, typeof BoltIcon> = {
   dispatch_campaign: MegaphoneIcon,
 };
 
+export interface LibraryIconProps {
+  type: string;
+  className?: string;
+}
+
 export function LibraryIcon({
   type,
   className = "h-3.5 w-3.5",
-}: {
-  type: string;
-  className?: string;
-}) {
+}: LibraryIconProps) {
   const Icon = LIBRARY_ICONS[type] ?? BoltIcon;
   return <Icon aria-hidden="true" className={className} />;
 }

@@ -191,11 +191,15 @@ export function previewVariables(
   return out;
 }
 
-/** What to tell someone when a template call failed. */
-export function templateErrorCopy(err: EmailApiFailure | null | undefined): {
+export interface TemplateErrorCopyResult {
   title: string;
   body: string;
-} {
+}
+
+/** What to tell someone when a template call failed. */
+export function templateErrorCopy(
+  err: EmailApiFailure | null | undefined
+): TemplateErrorCopyResult {
   const code = err?.code;
   if (code === "TEMPLATE_NOT_FOUND" || err?.status === 404) {
     return {

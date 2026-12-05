@@ -31,6 +31,14 @@ import { handoffMinutes, handoffText } from "@/channels/utils/handoff";
 
 const TEAM_HREF = "/settings?tab=team";
 
+export interface HandoffDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Channels still to set up: the only ones worth handing over. */
+  channels: readonly ChannelId[];
+  preselect?: readonly ChannelId[];
+}
+
 /**
  * Hand setup to whoever holds the keys. Pick the channels, read exactly what
  * they will be asked to do, and copy it: the steps, the thing people get wrong
@@ -43,13 +51,7 @@ export function HandoffDialog({
   onOpenChange,
   channels,
   preselect,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** Channels still to set up: the only ones worth handing over. */
-  channels: readonly ChannelId[];
-  preselect?: readonly ChannelId[];
-}) {
+}: HandoffDialogProps) {
   const workspace = useOrgSwitcherContextOptional()?.activeOrg?.name;
   const [picked, setPicked] = useState<ChannelId[]>(() =>
     (preselect?.length ? preselect : channels).filter((id) =>

@@ -38,17 +38,7 @@ import { buildTriggerContractPatch } from "@/automation/utils/contracts";
 
 type ContractCatalogEntry = { address: string; name: string; chain: string };
 
-export function OnchainTriggerFields({
-  nodeData,
-  onChange,
-  schemaType,
-  hasImpliedEvent,
-  contractCatalog,
-  chainOptions,
-  svm,
-  eventOptions,
-  eventDefinitionByValue,
-}: {
+export interface OnchainTriggerFieldsProps {
   nodeData: Record<string, unknown>;
   onChange: (patch: Record<string, unknown>) => void;
   schemaType: string;
@@ -66,7 +56,19 @@ export function OnchainTriggerFields({
   svm?: SvmSupport;
   eventOptions: PropertySelectOption[];
   eventDefinitionByValue: Map<string, OnchainCatalogDefinition>;
-}) {
+}
+
+export function OnchainTriggerFields({
+  nodeData,
+  onChange,
+  schemaType,
+  hasImpliedEvent,
+  contractCatalog,
+  chainOptions,
+  svm,
+  eventOptions,
+  eventDefinitionByValue,
+}: OnchainTriggerFieldsProps) {
   const queryClient = useQueryClient();
   const [interfaceDialogOpen, setInterfaceDialogOpen] = useState(false);
 

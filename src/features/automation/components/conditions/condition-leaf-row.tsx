@@ -29,6 +29,14 @@ export interface LeafRowOptions {
   allowNotHappened: boolean;
 }
 
+export interface ConditionLeafRowProps {
+  leaf: LeafDraft;
+  onChange: (next: LeafDraft) => void;
+  onRemove: () => void;
+  issues: readonly ConditionIssue[] | undefined;
+  options: LeafRowOptions;
+}
+
 /** One rule: what kind it is, its fields, its issues, and a remove button. */
 export function ConditionLeafRow({
   leaf,
@@ -36,13 +44,7 @@ export function ConditionLeafRow({
   onRemove,
   issues,
   options,
-}: {
-  leaf: LeafDraft;
-  onChange: (next: LeafDraft) => void;
-  onRemove: () => void;
-  issues: readonly ConditionIssue[] | undefined;
-  options: LeafRowOptions;
-}) {
+}: ConditionLeafRowProps) {
   const { catalog, kinds } = options;
   const showKinds = kinds.length > 1;
 

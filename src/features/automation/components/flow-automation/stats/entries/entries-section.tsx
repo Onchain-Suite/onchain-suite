@@ -14,15 +14,13 @@ import {
 } from "@/automation/utils/entry-filters";
 import type { EntryPage, FacetsView } from "@/automation/utils/entry-rows";
 
-function EmptyBox({
-  title,
-  body,
-  action,
-}: {
+interface EmptyBoxProps {
   title: string;
   body: string;
   action?: ReactNode;
-}) {
+}
+
+function EmptyBox({ title, body, action }: EmptyBoxProps) {
   return (
     <div className="flex min-h-[200px] items-center justify-center rounded-2xl border border-dashed border-border/70 bg-muted/20 px-6 py-8 text-center">
       <div>
@@ -34,6 +32,20 @@ function EmptyBox({
       </div>
     </div>
   );
+}
+
+export interface EntriesSectionProps {
+  filters: EntryFilters;
+  onFiltersChange: (next: EntryFilters) => void;
+  facets: FacetsView;
+  entries: EntryPage;
+  isLoading: boolean;
+  isFetching: boolean;
+  isError: boolean;
+  /** The backend's reason, e.g. a 400 naming the bad parameter. */
+  errorMessage?: string | null;
+  onRetry: () => void;
+  onPageChange: (page: number) => void;
 }
 
 /** The filterable entries list under the chart. */
@@ -48,19 +60,7 @@ export function EntriesSection({
   errorMessage = null,
   onRetry,
   onPageChange,
-}: {
-  filters: EntryFilters;
-  onFiltersChange: (next: EntryFilters) => void;
-  facets: FacetsView;
-  entries: EntryPage;
-  isLoading: boolean;
-  isFetching: boolean;
-  isError: boolean;
-  /** The backend's reason, e.g. a 400 naming the bad parameter. */
-  errorMessage?: string | null;
-  onRetry: () => void;
-  onPageChange: (page: number) => void;
-}) {
+}: EntriesSectionProps) {
   const filtered = hasActiveEntryFilters(filters);
   const narrowed = filtered || filters.groupBy === "contact";
   const clear = () => onFiltersChange(clearEntryFilters(filters));

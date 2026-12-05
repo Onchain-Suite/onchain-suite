@@ -30,6 +30,14 @@ import {
   headlineFor,
 } from "@/analytics/utils/gallery";
 
+export interface DashboardGalleryProps {
+  dashboards: DashboardSummary[];
+  onNew: () => void;
+  onRename: (d: DashboardSummary) => void;
+  onDuplicate: (d: DashboardSummary) => void;
+  onDelete: (d: DashboardSummary) => void;
+}
+
 /*
  * All dashboards, as a gallery (2.7, 7 Nov 2026). Analytics opens here, so it
  * is the front door to the numbers rather than a table. The defaults lead,
@@ -43,13 +51,7 @@ export function DashboardGallery({
   onRename,
   onDuplicate,
   onDelete,
-}: {
-  dashboards: DashboardSummary[];
-  onNew: () => void;
-  onRename: (d: DashboardSummary) => void;
-  onDuplicate: (d: DashboardSummary) => void;
-  onDelete: (d: DashboardSummary) => void;
-}) {
+}: DashboardGalleryProps) {
   // Same key as Home's report line: one request serves both.
   const overview = useQuery({
     queryKey: ["dashboard", "overview"],
@@ -112,15 +114,13 @@ export function DashboardGallery({
   );
 }
 
-function DefaultCard({
-  dashboard,
-  headline,
-  trend,
-}: {
+interface DefaultCardProps {
   dashboard: DefaultDashboard;
   headline: { value: string; label: string }[];
   trend: number[];
-}) {
+}
+
+function DefaultCard({ dashboard, headline, trend }: DefaultCardProps) {
   const [first] = dashboard.tabs;
   return (
     <article className="flex flex-col overflow-hidden rounded-xl border border-line-subtle bg-card shadow-(--elevation-xs)">
@@ -229,17 +229,14 @@ function Spark({ values }: { values: number[] }) {
   );
 }
 
-function OwnCard({
-  dashboard,
-  onRename,
-  onDuplicate,
-  onDelete,
-}: {
+interface OwnCardProps {
   dashboard: DashboardSummary;
   onRename: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
-}) {
+}
+
+function OwnCard({ dashboard, onRename, onDuplicate, onDelete }: OwnCardProps) {
   const created = dashboard.createdAt
     ? new Date(dashboard.createdAt).toLocaleDateString("en-US", {
         day: "numeric",

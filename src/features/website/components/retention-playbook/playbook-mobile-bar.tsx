@@ -16,6 +16,12 @@ const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
 
 const LIST_ID = "rp-mbar-list";
 
+export interface PlaybookMobileBarProps {
+  entries: MapEntry[];
+  currentId?: string;
+  backHref?: string;
+}
+
 /**
  * Mobile and tablet: a slim sticky bar naming the current entry. Tapping it
  * opens the same list as the rail; picking one or pressing Escape closes it.
@@ -24,11 +30,7 @@ export function PlaybookMobileBar({
   entries,
   currentId,
   backHref,
-}: {
-  entries: MapEntry[];
-  currentId?: string;
-  backHref?: string;
-}) {
+}: PlaybookMobileBarProps) {
   const [open, setOpen] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);

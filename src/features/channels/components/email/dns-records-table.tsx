@@ -58,14 +58,7 @@ function statusOf(record: DnsRecordRow, checked: boolean) {
   };
 }
 
-function RecordRow({
-  record,
-  domain,
-  zone,
-  full,
-  checked,
-  first,
-}: {
+interface RecordRowProps {
   record: DnsRecordRow;
   domain: string;
   zone: string | null;
@@ -73,7 +66,16 @@ function RecordRow({
   checked: boolean;
   /** First of its group: the group's heading sits right above, so no rule. */
   first: boolean;
-}) {
+}
+
+function RecordRow({
+  record,
+  domain,
+  zone,
+  full,
+  checked,
+  first,
+}: RecordRowProps) {
   const name = recordName(record, domain);
   const type = record.type.toUpperCase();
   const status = statusOf(record, checked);
@@ -146,6 +148,21 @@ function RecordRow({
   );
 }
 
+export interface DnsRecordsTableProps {
+  domain: string;
+  records: DnsRecordRow[];
+  /**
+   * The zone the records are added to, when it is known. Without it there is
+   * no short host to offer: whole names only, which are right in any zone.
+   */
+  zone: string | null;
+  /** Show whole record names instead of hosts relative to the zone. */
+  full: boolean;
+  onFullChange: (full: boolean) => void;
+  /** DNS has been looked up at least once for these records. */
+  checked: boolean;
+}
+
 /**
  * A sending domain's DNS records as a table, one row each, because that is how
  * every DNS provider lays them out and the job is copying across row by row.
@@ -159,20 +176,7 @@ export function DnsRecordsTable({
   full,
   onFullChange,
   checked,
-}: {
-  domain: string;
-  records: DnsRecordRow[];
-  /**
-   * The zone the records are added to, when it is known. Without it there is
-   * no short host to offer: whole names only, which are right in any zone.
-   */
-  zone: string | null;
-  /** Show whole record names instead of hosts relative to the zone. */
-  full: boolean;
-  onFullChange: (full: boolean) => void;
-  /** DNS has been looked up at least once for these records. */
-  checked: boolean;
-}) {
+}: DnsRecordsTableProps) {
   const groups = groupDnsRecords(records);
   const hasSpf = records.some((r) =>
     r.value.trim().toLowerCase().replace(/^"/, "").startsWith("v=spf1")

@@ -24,15 +24,17 @@ import { senderIdentitiesService } from "@/settings";
 
 const DOMAINS_PER_PAGE = 5;
 
+interface AddDomainFormProps {
+  organizationId: string | null;
+  defaultDomain: string;
+  onAdded?: () => void;
+}
+
 function AddDomainForm({
   organizationId,
   defaultDomain,
   onAdded,
-}: {
-  organizationId: string | null;
-  defaultDomain: string;
-  onAdded?: () => void;
-}) {
+}: AddDomainFormProps) {
   const inputId = useId();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState(() => cleanDomain(defaultDomain));

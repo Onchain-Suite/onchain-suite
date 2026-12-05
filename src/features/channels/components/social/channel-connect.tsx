@@ -52,6 +52,12 @@ const ALTERNATIVE: Partial<Record<SocialChannelId, ReactNode>> = {
   whatsapp: <WhatsAppEmbeddedSignup />,
 };
 
+export interface ChannelConnectProps {
+  channel: SocialChannelId;
+  /** The platform has accepted the credential: the steps are behind them. */
+  connected?: boolean;
+}
+
 /**
  * Connect a social channel with your own account (bot, business number,
  * signer or token). The server verifies it with the platform before saving;
@@ -60,11 +66,7 @@ const ALTERNATIVE: Partial<Record<SocialChannelId, ReactNode>> = {
 export function ChannelConnect({
   channel,
   connected = false,
-}: {
-  channel: SocialChannelId;
-  /** The platform has accepted the credential: the steps are behind them. */
-  connected?: boolean;
-}) {
+}: ChannelConnectProps) {
   const meta = CHANNEL_META[channel];
   const def = CONNECTORS.get(channel);
   const next = NEXT_STEP[channel];

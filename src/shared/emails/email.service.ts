@@ -84,6 +84,11 @@ export const escapeHtml = (value: string): string =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
+export interface BuildEmailPayloadResult {
+  html: string;
+  text: string;
+}
+
 /**
  * Wrap a plaintext message body into a minimal, email-client-safe HTML
  * document. `/email/send` does not render markup for us, so we build both the
@@ -91,7 +96,7 @@ export const escapeHtml = (value: string): string =>
  */
 export const buildEmailPayload = (
   plainMessage: string
-): { html: string; text: string } => {
+): BuildEmailPayloadResult => {
   const text = plainMessage.replace(/\r\n/g, "\n").trimEnd();
   const paragraphs = text
     .split(/\n{2,}/)

@@ -59,15 +59,17 @@ const URL_ATTRS = [
   "poster",
 ];
 
+export interface SanitizeEmailHtmlResult {
+  html: string;
+  removed: number;
+}
+
 /**
  * Strips what inboxes block or what could break the email: scripts, frames,
  * media, forms, event handlers and javascript: links. Returns the clean HTML
  * and how many things were removed.
  */
-export function sanitizeEmailHtml(html: string): {
-  html: string;
-  removed: number;
-} {
+export function sanitizeEmailHtml(html: string): SanitizeEmailHtmlResult {
   const doc = new DOMParser().parseFromString(
     `<body>${html}</body>`,
     "text/html"

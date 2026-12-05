@@ -24,17 +24,16 @@ const ExclamationTriangleIcon = hugeicon(
   "ExclamationTriangleIcon"
 );
 
+export interface MigrateDialogProps {
+  migration: Migration | null;
+  onOpenChange: (open: boolean) => void;
+}
+
 /**
  * Migrating from one tool: what comes across and what does not, then connect
  * and run. Tools with no importer yet get the CSV route, said plainly.
  */
-export function MigrateDialog({
-  migration,
-  onOpenChange,
-}: {
-  migration: Migration | null;
-  onOpenChange: (open: boolean) => void;
-}) {
+export function MigrateDialog({ migration, onOpenChange }: MigrateDialogProps) {
   const def = migration ? connectorFor(migration.id) : null;
   const isFile = migration?.category === "file";
 

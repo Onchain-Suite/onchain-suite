@@ -40,19 +40,21 @@ const errorText = (e: unknown) =>
     ? contactFieldErrorMessage(e.info)
     : "Something went wrong. Try again.";
 
+interface IconButtonProps {
+  label: string;
+  icon: typeof Add01Icon;
+  onClick: () => void;
+  disabled?: boolean;
+  destructive?: boolean;
+}
+
 function IconButton({
   label,
   icon,
   onClick,
   disabled,
   destructive,
-}: {
-  label: string;
-  icon: typeof Add01Icon;
-  onClick: () => void;
-  disabled?: boolean;
-  destructive?: boolean;
-}) {
+}: IconButtonProps) {
   return (
     <button
       type="button"
@@ -71,6 +73,17 @@ function IconButton({
   );
 }
 
+interface FieldRowProps {
+  field: ContactFieldDefinition;
+  index: number;
+  total: number;
+  canEdit: boolean;
+  busy: boolean;
+  onMove: (from: number, to: number) => void;
+  onEdit: (field: ContactFieldDefinition) => void;
+  onDelete: (field: ContactFieldDefinition) => void;
+}
+
 function FieldRow({
   field,
   index,
@@ -80,16 +93,7 @@ function FieldRow({
   onMove,
   onEdit,
   onDelete,
-}: {
-  field: ContactFieldDefinition;
-  index: number;
-  total: number;
-  canEdit: boolean;
-  busy: boolean;
-  onMove: (from: number, to: number) => void;
-  onEdit: (field: ContactFieldDefinition) => void;
-  onDelete: (field: ContactFieldDefinition) => void;
-}) {
+}: FieldRowProps) {
   return (
     <li className="flex flex-wrap items-start justify-between gap-3 py-3">
       <div className="min-w-0 space-y-1 text-sm">

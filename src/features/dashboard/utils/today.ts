@@ -186,11 +186,13 @@ export function todayItems(input: TodayInput): TodayItem[] {
   return out.sort((a, b) => ORDER[a.urgency] - ORDER[b.urgency]);
 }
 
-/** The header sentence: how many things, and how many of them are urgent. */
-export function todaySummary(items: TodayItem[]): {
+export interface TodaySummaryResult {
   count: number;
   now: number;
-} {
+}
+
+/** The header sentence: how many things, and how many of them are urgent. */
+export function todaySummary(items: TodayItem[]): TodaySummaryResult {
   return {
     count: items.length,
     now: items.filter((i) => i.urgency === "now").length,

@@ -50,13 +50,12 @@ const KEY_CODES = new Set([
   "FIELD_KEY_EXISTS",
 ]);
 
-function FieldForm({
-  field,
-  onDone,
-}: {
+interface FieldFormProps {
   field: ContactFieldDefinition | null;
   onDone: () => void;
-}) {
+}
+
+function FieldForm({ field, onDone }: FieldFormProps) {
   const { create, update } = useContactFieldMutations();
   const editing = field !== null;
   const [label, setLabel] = useState(field?.label ?? "");
@@ -298,16 +297,18 @@ function FieldForm({
   );
 }
 
+export interface ContactFieldDialogProps {
+  open: boolean;
+  field: ContactFieldDefinition | null;
+  onOpenChange: (open: boolean) => void;
+}
+
 /** Create (no `field`) or edit one contact field definition. */
 export function ContactFieldDialog({
   open,
   field,
   onOpenChange,
-}: {
-  open: boolean;
-  field: ContactFieldDefinition | null;
-  onOpenChange: (open: boolean) => void;
-}) {
+}: ContactFieldDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">

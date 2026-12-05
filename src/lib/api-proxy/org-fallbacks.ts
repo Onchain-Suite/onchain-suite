@@ -4,6 +4,14 @@ import { isJsonObject } from "@/lib/utils";
 
 import { getBackendBaseUrl } from "./config";
 
+export interface HandleOrgFallbacksParams {
+  method: string;
+  path: string[];
+  upstream: Response;
+  body: ArrayBuffer | undefined;
+  headers: Headers;
+}
+
 /**
  * Recoveries for organization routes the backend answers awkwardly: a 409 on
  * create (the org exists, so select it), a 409 on list, and a 400 on
@@ -15,13 +23,7 @@ export async function handleOrgFallbacks({
   upstream,
   body,
   headers,
-}: {
-  method: string;
-  path: string[];
-  upstream: Response;
-  body: ArrayBuffer | undefined;
-  headers: Headers;
-}): Promise<NextResponse | null> {
+}: HandleOrgFallbacksParams): Promise<NextResponse | null> {
   const isOrganizationSetActive =
     method === "POST" &&
     path.length === 2 &&

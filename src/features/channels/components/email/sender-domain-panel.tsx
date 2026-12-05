@@ -64,6 +64,13 @@ function useNow(on: boolean) {
   return now;
 }
 
+export interface SenderDomainPanelProps {
+  domain: SenderDomain;
+  organizationId: string | null;
+  /** Leads the exported CSV's filename. */
+  orgName?: string;
+}
+
 /**
  * One sending domain: its name, how many of its records have been found, and
  * the records themselves. Branded email cannot send until every record
@@ -74,12 +81,7 @@ export function SenderDomainPanel({
   domain,
   organizationId,
   orgName,
-}: {
-  domain: SenderDomain;
-  organizationId: string | null;
-  /** Leads the exported CSV's filename. */
-  orgName?: string;
-}) {
+}: SenderDomainPanelProps) {
   const queryClient = useQueryClient();
   const verified = domain.status === "verified";
   const [showRecords, setShowRecords] = useState(false);

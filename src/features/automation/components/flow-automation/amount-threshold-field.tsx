@@ -74,6 +74,15 @@ export function fromBaseUnits(base: string, decimals: number): string {
   return frac ? `${whole}.${frac}` : whole;
 }
 
+export interface AmountThresholdFieldProps {
+  amount: string;
+  decimals: number;
+  onChange: (amount: string, decimals: number) => void;
+  labelClass: string;
+  inputClass: string;
+  hintClass: string;
+}
+
 export function AmountThresholdField({
   amount,
   decimals,
@@ -81,14 +90,7 @@ export function AmountThresholdField({
   labelClass,
   inputClass,
   hintClass,
-}: {
-  amount: string;
-  decimals: number;
-  onChange: (amount: string, decimals: number) => void;
-  labelClass: string;
-  inputClass: string;
-  hintClass: string;
-}) {
+}: AmountThresholdFieldProps) {
   const base = toBaseUnits(amount, decimals);
 
   return (

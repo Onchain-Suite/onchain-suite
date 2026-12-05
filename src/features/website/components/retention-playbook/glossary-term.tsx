@@ -13,6 +13,12 @@ const GAP = 8;
 const EDGE = 12;
 const CLOSE_DELAY_MS = 120;
 
+export interface GlossaryTermProps {
+  text: string;
+  definition: string;
+  bold?: boolean;
+}
+
 /**
  * A glossary term with its definition. The definition is always the term's
  * accessible description (aria-describedby), so a screen reader announces it on
@@ -23,11 +29,7 @@ export function GlossaryTerm({
   text,
   definition,
   bold = false,
-}: {
-  text: string;
-  definition: string;
-  bold?: boolean;
-}) {
+}: GlossaryTermProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [shift, setShift] = useState({ x: 0, above: false });

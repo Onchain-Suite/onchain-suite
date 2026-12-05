@@ -45,8 +45,13 @@ const str = (value: unknown): string | undefined =>
 const num = (value: unknown): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
 
+interface ResponseOfResult {
+  status?: number;
+  data?: unknown;
+}
+
 /** The HTTP status and response body behind a thrown error, if it has one. */
-const responseOf = (error: unknown): { status?: number; data?: unknown } => {
+const responseOf = (error: unknown): ResponseOfResult => {
   const fromCause = isRecord(error) ? error.cause : undefined;
   for (const candidate of [fromCause, error]) {
     if (isRecord(candidate) && isRecord(candidate.response)) {

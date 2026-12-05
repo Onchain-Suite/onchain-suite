@@ -13,19 +13,17 @@ import type { DataSource, SourceStatus } from "@/integrations/types/sources";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 
+export interface SourceCardProps {
+  source: DataSource;
+  status?: SourceStatus;
+  onOpen: (source: DataSource) => void;
+}
+
 /** One connector in the directory grid. Names who maintains it, because a
  *  connector we own and one the vendor owns fail on different timescales.
  *  `status` overrides the catalog value for connectors whose state is live
  *  (e.g. "Your contracts"); it falls back to the catalog status. */
-export function SourceCard({
-  source,
-  status,
-  onOpen,
-}: {
-  source: DataSource;
-  status?: SourceStatus;
-  onOpen: (source: DataSource) => void;
-}) {
+export function SourceCard({ source, status, onOpen }: SourceCardProps) {
   const effective = status ?? source.status;
   const soon = effective === "soon";
   const connected = effective === "connected";

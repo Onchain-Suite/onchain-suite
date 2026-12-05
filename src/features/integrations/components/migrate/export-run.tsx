@@ -20,6 +20,13 @@ const POLL_MS = 5_000;
 /** Stop watching after an hour; the job carries on server-side regardless. */
 const MAX_POLLS = 720;
 
+export interface ExportRunProps {
+  def: ConnectorDef;
+  consent: ReactNode;
+  agreed: boolean;
+  declaration?: ImportConsentDeclaration;
+}
+
 /**
  * Braze, Customer.io and Iterable hand an audience over as one export, so the
  * migration is a background job: start it, then poll its state. Starting
@@ -31,12 +38,7 @@ export function ExportRun({
   consent,
   agreed,
   declaration,
-}: {
-  def: ConnectorDef;
-  consent: ReactNode;
-  agreed: boolean;
-  declaration?: ImportConsentDeclaration;
-}) {
+}: ExportRunProps) {
   const qc = useQueryClient();
   const [status, setStatus] = useState<RunStatus>("idle");
   const [job, setJob] = useState<IterableJobStatus | null>(null);

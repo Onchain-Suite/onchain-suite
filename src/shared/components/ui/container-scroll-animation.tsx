@@ -8,13 +8,15 @@ import {
 } from "framer-motion";
 import React, { type ReactNode, useRef } from "react";
 
+export interface ContainerScrollProps {
+  titleComponent: string | React.ReactNode;
+  children: React.ReactNode;
+}
+
 export const ContainerScroll = ({
   titleComponent,
   children,
-}: {
-  titleComponent: string | React.ReactNode;
-  children: React.ReactNode;
-}) => {
+}: ContainerScrollProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -60,13 +62,12 @@ export const ContainerScroll = ({
   );
 };
 
-export const Header = ({
-  translate,
-  titleComponent,
-}: {
+export interface HeaderProps {
   translate: MotionValue<number>;
   titleComponent: ReactNode;
-}) => {
+}
+
+export const Header = ({ translate, titleComponent }: HeaderProps) => {
   return (
     <motion.div
       style={{
@@ -79,16 +80,14 @@ export const Header = ({
   );
 };
 
-export const Card = ({
-  rotate,
-  scale,
-  children,
-}: {
+export interface CardProps {
   rotate: MotionValue<number>;
   scale: MotionValue<number>;
   translate: MotionValue<number>;
   children: React.ReactNode;
-}) => {
+}
+
+export const Card = ({ rotate, scale, children }: CardProps) => {
   return (
     <motion.div
       style={{

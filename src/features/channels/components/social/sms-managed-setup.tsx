@@ -106,15 +106,17 @@ export function SmsManagedSetup() {
   );
 }
 
+interface SmsNumberDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  organizationId: string | null;
+}
+
 function SmsNumberDialog({
   open,
   onOpenChange,
   organizationId,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  organizationId: string | null;
-}) {
+}: SmsNumberDialogProps) {
   const qc = useQueryClient();
   const [country, setCountry] = useState("US");
   const [type, setType] = useState<SmsNumberType>("local");

@@ -45,7 +45,7 @@ const monthAfter = (from: Date): number => {
   return d.getTime();
 };
 
-export function paidTimeHint(input: {
+export interface PaidTimeHintParams {
   /** The server credits time already paid for (`paidTimeCredited`). */
   credited?: boolean;
   /** The day they are paid up to (`planExpiresAt`). */
@@ -57,7 +57,9 @@ export function paidTimeHint(input: {
   /** Seats added on the stepper, bought with the plan. */
   extraSeats?: number;
   now?: Date;
-}): string | null {
+}
+
+export function paidTimeHint(input: PaidTimeHintParams): string | null {
   if (input.credited !== true) return null;
   const current = positive(input.currentMonthly);
   if (current === null || !input.paidThrough) return null;

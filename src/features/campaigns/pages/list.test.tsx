@@ -14,6 +14,11 @@ import { CampaignsListsView } from "./list";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 
+interface DropdownMenuItemProps {
+  children: React.ReactNode;
+  onClick?: () => void;
+}
+
 // The reference table's row menu uses @/ui/dropdown-menu. This lightweight mock
 // renders the menu items inline (no portal/open state) so the row actions are
 // directly assertable.
@@ -27,13 +32,7 @@ vi.mock("@/components/ui/dropdown-menu", async () => {
   const DropdownMenuContent = ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   );
-  const DropdownMenuItem = ({
-    children,
-    onClick,
-  }: {
-    children: React.ReactNode;
-    onClick?: () => void;
-  }) => (
+  const DropdownMenuItem = ({ children, onClick }: DropdownMenuItemProps) => (
     <button type="button" role="menuitem" onClick={onClick}>
       {children}
     </button>

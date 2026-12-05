@@ -48,6 +48,15 @@ const MOTION_TAGS = {
   section: motion.section,
 } as const;
 
+export interface RevealProps {
+  children: ReactNode;
+  delay?: number;
+  y?: number;
+  className?: string;
+  as?: keyof typeof MOTION_TAGS;
+  once?: boolean;
+}
+
 /** Reveal-on-scroll wrapper with a soft slide-up + fade. */
 export function Reveal({
   children,
@@ -56,14 +65,7 @@ export function Reveal({
   className,
   as = "div",
   once = true,
-}: {
-  children: ReactNode;
-  delay?: number;
-  y?: number;
-  className?: string;
-  as?: keyof typeof MOTION_TAGS;
-  once?: boolean;
-}) {
+}: RevealProps) {
   const reduce = useReducedMotion();
   const MotionTag = MOTION_TAGS[as] ?? motion.div;
   return (
@@ -93,13 +95,12 @@ const staggerChild: Variants = {
   },
 };
 
-export function Stagger({
-  children,
-  className,
-}: {
+export interface StaggerProps {
   children: ReactNode;
   className?: string;
-}) {
+}
+
+export function Stagger({ children, className }: StaggerProps) {
   return (
     <motion.div
       className={className}
@@ -113,13 +114,7 @@ export function Stagger({
   );
 }
 
-export function StaggerItem({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export function StaggerItem({ children, className }: StaggerProps) {
   const reduce = useReducedMotion();
   return (
     <motion.div
@@ -133,6 +128,15 @@ export function StaggerItem({
   );
 }
 
+export interface CounterProps {
+  to: number;
+  duration?: number;
+  format?: (n: number) => string;
+  className?: string;
+  suffix?: string;
+  prefix?: string;
+}
+
 /** Count-up number that animates when scrolled into view. */
 export function Counter({
   to,
@@ -141,14 +145,7 @@ export function Counter({
   className,
   suffix = "",
   prefix = "",
-}: {
-  to: number;
-  duration?: number;
-  format?: (n: number) => string;
-  className?: string;
-  suffix?: string;
-  prefix?: string;
-}) {
+}: CounterProps) {
   const ref = useRef<HTMLSpanElement | null>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
   const reduce = useReducedMotion();
@@ -186,17 +183,19 @@ export function Counter({
   );
 }
 
+export interface MarqueeProps {
+  children: ReactNode;
+  className?: string;
+  durationSec?: number;
+}
+
 /** Infinite marquee - duplicates children so the loop is seamless.
  *  Pauses automatically while scrolled out of view. */
 export function Marquee({
   children,
   className,
   durationSec = 32,
-}: {
-  children: ReactNode;
-  className?: string;
-  durationSec?: number;
-}) {
+}: MarqueeProps) {
   const gate = useAnimGate();
   return (
     <div
@@ -214,16 +213,14 @@ export function Marquee({
   );
 }
 
-/** Subtle pointer-parallax tilt for the hero product window. */
-export function Tilt({
-  children,
-  className,
-  max = 6,
-}: {
+export interface TiltProps {
   children: ReactNode;
   className?: string;
   max?: number;
-}) {
+}
+
+/** Subtle pointer-parallax tilt for the hero product window. */
+export function Tilt({ children, className, max = 6 }: TiltProps) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement | null>(null);
   const x = useMotionValue(0);

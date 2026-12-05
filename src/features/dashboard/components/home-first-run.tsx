@@ -28,6 +28,11 @@ const ImportContractsDialog = dynamic(
   { ssr: false }
 );
 
+export interface HomeFirstRunProps {
+  greeting: string;
+  name: string;
+}
+
 /**
  * Home in a workspace with nothing in it yet (v2.7 reference `HomeFirstRun`,
  * 7 Nov 2026).
@@ -41,13 +46,7 @@ const ImportContractsDialog = dynamic(
  * Every step's `done` is read from real workspace state (`useSetupSteps`),
  * never a "has seen" flag, and the workspace named is the real active one.
  */
-export function HomeFirstRun({
-  greeting,
-  name,
-}: {
-  greeting: string;
-  name: string;
-}) {
+export function HomeFirstRun({ greeting, name }: HomeFirstRunProps) {
   const router = useRouter();
   const qc = useQueryClient();
   const { steps, organizationId, startPath, startPathResolved, setStartPath } =

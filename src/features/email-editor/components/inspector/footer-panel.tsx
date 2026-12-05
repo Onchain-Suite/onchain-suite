@@ -12,16 +12,14 @@ import {
 
 const REQUIRED = new Set<string>(REQUIRED_TAGS);
 
-/** The compliance footer: reword it freely, but the unsubscribe link and postal address must stay. */
-export function FooterPanel({
-  footer,
-  missing,
-  onChange,
-}: {
+export interface FooterPanelProps {
   footer: string;
   missing: string[];
   onChange: (f: string) => void;
-}) {
+}
+
+/** The compliance footer: reword it freely, but the unsubscribe link and postal address must stay. */
+export function FooterPanel({ footer, missing, onChange }: FooterPanelProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const insert = (key: string) => {
     const token = tagToken(key);

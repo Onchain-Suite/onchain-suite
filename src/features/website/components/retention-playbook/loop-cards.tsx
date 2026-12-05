@@ -15,14 +15,13 @@ export interface MarkedLoop {
   stopsWhen: RichSegment[];
 }
 
-/** Each Loop as a card: Starts when, then What it sends, then Stops when. */
-export function LoopCards({
-  loops,
-  headingLevel = 3,
-}: {
+export interface LoopCardsProps {
   loops: MarkedLoop[];
   headingLevel?: 3 | 4;
-}) {
+}
+
+/** Each Loop as a card: Starts when, then What it sends, then Stops when. */
+export function LoopCards({ loops, headingLevel = 3 }: LoopCardsProps) {
   const Heading = headingLevel === 3 ? "h3" : "h4";
   return (
     <ul className="rp-loops">

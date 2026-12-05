@@ -22,6 +22,12 @@ import {
   strategyPathForSlug,
 } from "@/website/utils/retention-playbook-params";
 
+export interface PlaybookChapterPageProps {
+  chapter: Chapter;
+  /** The page's path segment, which also names its PDF. */
+  slug: string;
+}
+
 /**
  * /retention-playbook/<slug>: one growth and retention strategy, a sector's or a client's,
  * Atlas style. The rail is everything in this strategy, with the section being
@@ -32,11 +38,7 @@ import {
 export function PlaybookChapterPage({
   chapter,
   slug,
-}: {
-  chapter: Chapter;
-  /** The page's path segment, which also names its PDF. */
-  slug: string;
-}) {
+}: PlaybookChapterPageProps) {
   const contents = strategyContents(chapter);
   const backHref = categoryOfSlug(slug) ? PLAYBOOK_BASE : undefined;
   // A client's strategy (today only Yauga) opens as a book. The sector pages

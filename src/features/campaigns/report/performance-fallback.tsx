@@ -17,6 +17,14 @@ const isNum = (v: unknown): v is number =>
 const fmtCount = (v?: number) => (isNum(v) ? v.toLocaleString() : "-");
 const fmtPct = (v?: number) => (isNum(v) ? `${v.toFixed(1)}%` : "-");
 
+export interface PerformanceByChannelProps {
+  analytics: CampaignAnalytics | undefined;
+  channels: { email: boolean; inapp: boolean };
+  loading: boolean;
+  error: boolean;
+  onRetry: () => void;
+}
+
 /**
  * The email / in-app table the campaign page showed before the per-channel
  * report. Kept as the fallback for a server without
@@ -28,13 +36,7 @@ export function PerformanceByChannel({
   loading,
   error,
   onRetry,
-}: {
-  analytics: CampaignAnalytics | undefined;
-  channels: { email: boolean; inapp: boolean };
-  loading: boolean;
-  error: boolean;
-  onRetry: () => void;
-}) {
+}: PerformanceByChannelProps) {
   const email = analytics?.email;
   const inapp = analytics?.inapp;
   const rows: {

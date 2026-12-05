@@ -130,13 +130,18 @@ const asOp = (value: unknown): FieldTriggerOp | null =>
 const isTrue = (v: unknown) => v === true || v === "true";
 const isFalse = (v: unknown) => v === false || v === "false";
 
+export interface ReadFieldTriggerChoiceParams {
+  op?: unknown;
+  value?: unknown;
+}
+
 /**
  * The choice a stored config reads as, or null when the field's type does
  * not offer it (the type changed, or the op is unknown). The panel then shows
  * nothing picked rather than a choice the trigger is not.
  */
 export const readFieldTriggerChoice = (
-  data: { op?: unknown; value?: unknown },
+  data: ReadFieldTriggerChoiceParams,
   type: ContactFieldType | undefined
 ): FieldTriggerChoice | null => {
   const op = asOp(data.op);
@@ -170,7 +175,7 @@ const carryValue = (
  * along on a "changes" trigger.
  */
 export const writeFieldTriggerChoice = (
-  current: { op?: unknown; value?: unknown },
+  current: ReadFieldTriggerChoiceParams,
   type: ContactFieldType | undefined,
   choiceId: string
 ): Pick<FieldChangedTriggerData, "op" | "value"> | null => {
@@ -239,12 +244,18 @@ const phrase = (op: FieldTriggerOp, value: unknown): string => {
   }
 };
 
+export interface FieldTriggerSummaryParams {
+  key?: unknown;
+  op?: unknown;
+  value?: unknown;
+}
+
 /**
  * One line for the node: "When points crosses above 1,000". "" when no field
  * is picked yet, so the card shows what is missing instead.
  */
 export const fieldTriggerSummary = (
-  data: { key?: unknown; op?: unknown; value?: unknown },
+  data: FieldTriggerSummaryParams,
   fieldLabel?: string
 ): string => {
   const key = typeof data.key === "string" ? data.key.trim() : "";
@@ -263,11 +274,9 @@ const NEEDS_VALUE: ReadonlySet<FieldTriggerOp> = new Set([
 ]);
 
 /** What the trigger still needs before it can publish, in the backend's codes. */
-export const fieldTriggerSetupIssue = (data: {
-  key?: unknown;
-  op?: unknown;
-  value?: unknown;
-}): { code: string; message: string } | null => {
+export const fieldTriggerSetupIssue = (
+  data: FieldTriggerSummaryParams
+): { code: string; message: string } | null => {
   const key = typeof data.key === "string" ? data.key.trim() : "";
   if (!key) {
     return { code: "FIELD_TRIGGER_KEY_MISSING", message: "Needs a field" };

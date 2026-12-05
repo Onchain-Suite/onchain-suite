@@ -32,6 +32,14 @@ export type PathPerformanceRow = {
 
 export type AutomationStats = ReturnType<typeof useAutomationStats>;
 
+export interface UseAutomationStatsParams {
+  automationId: string;
+  /** The Stats tab is open on a saved automation. */
+  enabled: boolean;
+  nodes: MessageNodeLike[];
+  flowSettings: Record<string, unknown>;
+}
+
 /**
  * Everything the automation Stats tab reads: one query per stats endpoint,
  * fetched only while the tab is open, and the rows each section renders.
@@ -41,13 +49,7 @@ export function useAutomationStats({
   enabled,
   nodes,
   flowSettings,
-}: {
-  automationId: string;
-  /** The Stats tab is open on a saved automation. */
-  enabled: boolean;
-  nodes: MessageNodeLike[];
-  flowSettings: Record<string, unknown>;
-}) {
+}: UseAutomationStatsParams) {
   const on =
     enabled && typeof automationId === "string" && automationId.length > 0;
 

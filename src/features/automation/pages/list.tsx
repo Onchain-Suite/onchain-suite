@@ -351,12 +351,14 @@ export function AutomationsListView() {
   );
 }
 
-function LoopsAnswerLine(props: {
+interface LoopsAnswerLineProps {
   live: number;
   entries: number;
   conversions: number;
   paused: number;
-}) {
+}
+
+function LoopsAnswerLine(props: LoopsAnswerLineProps) {
   const a = loopsAnswer(props);
   return (
     <>

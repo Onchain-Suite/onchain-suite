@@ -36,16 +36,18 @@ const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
 
 const PER_PAGE = 10;
 
+export interface FormsTableProps {
+  forms: CaptureForm[];
+  onOpen: (form: CaptureForm) => void;
+}
+
 /** Forms list table - matched to the Campaigns/Audience convention (plain
  *  overflow-x table, uppercase head, row dividers) with client-side pagination.
  *  Rows open the builder. */
 export const FormsTable = memo(function FormsTable({
   forms,
   onOpen,
-}: {
-  forms: CaptureForm[];
-  onOpen: (form: CaptureForm) => void;
-}) {
+}: FormsTableProps) {
   const [page, setPage] = useState(1);
   const [pendingDelete, setPendingDelete] = useState<CaptureForm | null>(null);
   const deleteForm = useDeleteForm(() => setPendingDelete(null));

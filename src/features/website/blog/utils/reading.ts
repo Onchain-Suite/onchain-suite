@@ -14,6 +14,11 @@ export const NAV_HEIGHT = 60;
  */
 export const ACTIVE_LINE = 140;
 
+export interface ReadingProgressParams {
+  top: number;
+  height: number;
+}
+
 /**
  * How far through the article body the reader is, 0 to 1.
  *
@@ -22,7 +27,7 @@ export const ACTIVE_LINE = 140;
  * footer don't count, so the bar reaches 100% at the final paragraph.
  */
 export function readingProgress(
-  body: { top: number; height: number },
+  body: ReadingProgressParams,
   viewportHeight: number,
   offset: number = NAV_HEIGHT
 ): number {

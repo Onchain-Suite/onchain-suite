@@ -12,19 +12,21 @@ interface AnimatedTab {
   content?: string | React.ReactNode;
 }
 
+export interface AnimatedTabsProps {
+  tabs: AnimatedTab[];
+  containerClassName?: string;
+  activeTabClassName?: string;
+  tabClassName?: string;
+  contentClassName?: string;
+}
+
 export const AnimatedTabs = ({
   tabs: propTabs,
   containerClassName,
   activeTabClassName,
   tabClassName,
   contentClassName,
-}: {
-  tabs: AnimatedTab[];
-  containerClassName?: string;
-  activeTabClassName?: string;
-  tabClassName?: string;
-  contentClassName?: string;
-}) => {
+}: AnimatedTabsProps) => {
   const [active, setActive] = useState<AnimatedTab>(propTabs[0]);
   const [tabs, setTabs] = useState<AnimatedTab[]>(propTabs);
 
@@ -85,17 +87,15 @@ export const AnimatedTabs = ({
   );
 };
 
-export const FadeInDiv = ({
-  className,
-  tabs,
-  hovering,
-}: {
+export interface FadeInDivProps {
   className?: string;
   key?: string;
   tabs: AnimatedTab[];
   active: AnimatedTab;
   hovering?: boolean;
-}) => {
+}
+
+export const FadeInDiv = ({ className, tabs, hovering }: FadeInDivProps) => {
   const isActive = (tab: AnimatedTab) => {
     return tab.value === tabs[0].value;
   };

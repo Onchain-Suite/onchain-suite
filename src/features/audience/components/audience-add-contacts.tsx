@@ -39,6 +39,11 @@ function profileLabel(p: AudienceProfile): string {
   return typeof wallet === "string" && wallet ? wallet : p.id;
 }
 
+export interface AudienceAddContactsProps {
+  segmentId: string;
+  onClose: () => void;
+}
+
 /**
  * Add existing contacts to a (manual) list. A search box over the org's
  * contacts, multi-select, then one call to `POST /audience/segments/{id}/members`.
@@ -47,10 +52,7 @@ function profileLabel(p: AudienceProfile): string {
 export function AudienceAddContacts({
   segmentId,
   onClose,
-}: {
-  segmentId: string;
-  onClose: () => void;
-}) {
+}: AudienceAddContactsProps) {
   const queryClient = useQueryClient();
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");

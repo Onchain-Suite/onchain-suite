@@ -12,6 +12,18 @@ import { Label } from "@/components/ui/label";
 import type { ChainRef } from "@/onboarding-flow/contracts";
 import { onboardingService } from "@/onboarding-flow/onboarding.service";
 
+export interface ChainRequestFormProps {
+  /** The address they were trying to add, sent along when it is a valid one. */
+  address: string | null;
+  onSupported: (chain: ChainRef) => void;
+  /**
+   * The chain is one we do not index. They have just said the contract is
+   * there, so whatever chain was selected for it must be let go: the note
+   * below says setup carries on without a contract, and it has to be true.
+   */
+  onRecorded: () => void;
+}
+
 /**
  * "My contract is on a chain that is not in your list." The person says which,
  * and one of two things is true: we do index it under another name (an alias,
@@ -24,17 +36,7 @@ export function ChainRequestForm({
   address,
   onSupported,
   onRecorded,
-}: {
-  /** The address they were trying to add, sent along when it is a valid one. */
-  address: string | null;
-  onSupported: (chain: ChainRef) => void;
-  /**
-   * The chain is one we do not index. They have just said the contract is
-   * there, so whatever chain was selected for it must be let go: the note
-   * below says setup carries on without a contract, and it has to be true.
-   */
-  onRecorded: () => void;
-}) {
+}: ChainRequestFormProps) {
   const id = useId();
   const [chain, setChain] = useState("");
   const name = chain.trim();

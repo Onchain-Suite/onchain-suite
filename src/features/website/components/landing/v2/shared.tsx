@@ -62,15 +62,14 @@ export const DOCS_URL = "https://docs.onchainsuite.com";
 const LOGO_SRC =
   "https://res.cloudinary.com/dwnkqkx8q/image/upload/v1761095341/full_logo_horizontal_coloured_dark_kpiv6u.png";
 
-export function Logo({
-  height = 28,
-  className,
-}: {
+export interface LogoProps {
   height?: number;
   /** When set, sizing is left to the classes (responsive heights) instead of
    *  the inline `height` style; `height` still provides the intrinsic ratio. */
   className?: string;
-}) {
+}
+
+export function Logo({ height = 28, className }: LogoProps) {
   return (
     <Image
       src={LOGO_SRC}
@@ -130,19 +129,15 @@ export function PartnerLogos() {
 
 type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
-function MenuItem({
-  icon: Icon,
-  title,
-  desc,
-  href,
-  onClick,
-}: {
+interface MenuItemProps {
   icon: IconType;
   title: string;
   desc: string;
   href: string;
   onClick?: () => void;
-}) {
+}
+
+function MenuItem({ icon: Icon, title, desc, href, onClick }: MenuItemProps) {
   return (
     <Link
       href={href}
@@ -787,15 +782,13 @@ export function Nav({ ctaWatchesHero = false }: { ctaWatchesHero?: boolean }) {
   );
 }
 
-export function Heading({
-  eyebrow,
-  title,
-  sub,
-}: {
+export interface HeadingProps {
   eyebrow: string;
   title: ReactNode;
   sub?: string;
-}) {
+}
+
+export function Heading({ eyebrow, title, sub }: HeadingProps) {
   return (
     <div className="mx-auto max-w-2xl text-center">
       <Reveal>
@@ -959,16 +952,14 @@ function AskDocs() {
   );
 }
 
-/** Renders an internal Link or an external anchor depending on the href. */
-function FooterLink({
-  href,
-  className,
-  children,
-}: {
+interface FooterLinkProps {
   href: string;
   className?: string;
   children: ReactNode;
-}) {
+}
+
+/** Renders an internal Link or an external anchor depending on the href. */
+function FooterLink({ href, className, children }: FooterLinkProps) {
   const external = /^(https?:|mailto:)/.test(href);
   if (external) {
     return (
@@ -1114,15 +1105,17 @@ export function Footer() {
   );
 }
 
+export interface PageShellProps {
+  children: ReactNode;
+  /** Hide the nav CTA while the landing hero (with its own CTA) is in view. */
+  navCtaWatchesHero?: boolean;
+}
+
 /** Shared page chrome for every marketing route (scope + nav + footer). */
 export function PageShell({
   children,
   navCtaWatchesHero = false,
-}: {
-  children: ReactNode;
-  /** Hide the nav CTA while the landing hero (with its own CTA) is in view. */
-  navCtaWatchesHero?: boolean;
-}) {
+}: PageShellProps) {
   return (
     <div className="ocs2 flex min-h-screen flex-col">
       <Nav ctaWatchesHero={navCtaWatchesHero} />

@@ -60,6 +60,12 @@ const TASK_ICONS: Record<HandoffIcon, typeof EnvelopeIcon> = {
   x: AtSymbolIcon,
 };
 
+export interface StepTechnicalProps {
+  role: Role;
+  onRole: (r: Role) => void;
+  onHandoffSent: (email: string) => void;
+}
+
 /**
  * Step 2 - who wires up the technical side. The answer branches the flow: a builder goes on to
  * the sending domain and the contract; someone handing it over sends the steps to whoever holds
@@ -70,11 +76,7 @@ export function StepTechnical({
   role,
   onRole,
   onHandoffSent,
-}: {
-  role: Role;
-  onRole: (r: Role) => void;
-  onHandoffSent: (email: string) => void;
-}) {
+}: StepTechnicalProps) {
   return (
     <>
       <h1 className="text-foreground text-3xl font-bold">

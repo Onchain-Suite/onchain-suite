@@ -44,18 +44,20 @@ const chipClass = (on: boolean) =>
       : "border-border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground"
   );
 
+interface SegmentedProps<T extends string> {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+}
+
 /** Two-way toggle drawn as joined chips; `aria-pressed` on each half. */
 function Segmented<T extends string>({
   label,
   value,
   options,
   onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (value: T) => void;
-}) {
+}: SegmentedProps<T>) {
   return (
     <div
       role="group"
@@ -85,6 +87,12 @@ function Segmented<T extends string>({
   );
 }
 
+export interface EntryFiltersBarProps {
+  filters: EntryFilters;
+  facets: FacetsView;
+  onChange: (next: EntryFilters) => void;
+}
+
 /**
  * Filters above the entries table. Counts come from the facets endpoint;
  * where it is missing (the older backend) chips show a dash instead of a count
@@ -94,11 +102,7 @@ export function EntryFiltersBar({
   filters,
   facets,
   onChange,
-}: {
-  filters: EntryFilters;
-  facets: FacetsView;
-  onChange: (next: EntryFilters) => void;
-}) {
+}: EntryFiltersBarProps) {
   const fromDay = isoToPickedDay(filters.from);
   const lastDay = isoToPickedLastDay(filters.to);
   // Keep a previously chosen event selectable even if this window's facets

@@ -16,13 +16,12 @@ import { resolveNotificationMeta } from "@/notifications";
 const PANEL =
   "rounded-xl border border-line-subtle bg-card shadow-(--elevation-xs)";
 
-function PanelHead({
-  title,
-  more,
-}: {
+interface PanelHeadProps {
   title: string;
   more?: { label: string; href: string };
-}) {
+}
+
+function PanelHead({ title, more }: PanelHeadProps) {
   return (
     <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
       <h2 className="text-sm font-semibold text-foreground">{title}</h2>
@@ -39,14 +38,13 @@ function PanelHead({
   );
 }
 
-/** What runs without you: the live Loops. */
-export function RunningPanel({
-  loops,
-  loading,
-}: {
+export interface RunningPanelProps {
   loops: LoopRow[];
   loading: boolean;
-}) {
+}
+
+/** What runs without you: the live Loops. */
+export function RunningPanel({ loops, loading }: RunningPanelProps) {
   return (
     <section className={PANEL} aria-label="Running on its own">
       <PanelHead
@@ -95,14 +93,13 @@ export function RunningPanel({
   );
 }
 
-/** What happened lately: the newest few notifications, the bell's own feed. */
-export function LatelyPanel({
-  items,
-  loading,
-}: {
+export interface LatelyPanelProps {
   items: NotificationItem[];
   loading: boolean;
-}) {
+}
+
+/** What happened lately: the newest few notifications, the bell's own feed. */
+export function LatelyPanel({ items, loading }: LatelyPanelProps) {
   if (!loading && items.length === 0) return null;
   return (
     <section className={PANEL} aria-label="Lately">

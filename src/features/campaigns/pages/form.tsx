@@ -600,17 +600,15 @@ function EmailPreviewFrame({ html }: { html: string }) {
   );
 }
 
-/** One line of the review checklist: a satisfied check, a label/value, and an
- *  optional jump-back-to-edit link. */
-function ReviewRow({
-  label,
-  value,
-  onEdit,
-}: {
+interface ReviewRowProps {
   label: string;
   value: string;
   onEdit?: () => void;
-}) {
+}
+
+/** One line of the review checklist: a satisfied check, a label/value, and an
+ *  optional jump-back-to-edit link. */
+function ReviewRow({ label, value, onEdit }: ReviewRowProps) {
   return (
     <div className="flex items-start justify-between gap-3 px-4 py-2.5">
       <div className="flex min-w-0 items-start gap-2.5">
@@ -638,15 +636,7 @@ function ReviewRow({
   );
 }
 
-function CampaignPreviewStep({
-  form,
-  campaignId,
-  canLaunch,
-  onEditStep,
-  estimatedRecipients,
-  appDomain,
-  brandMark,
-}: {
+interface CampaignPreviewStepProps {
   form: UseFormReturn<CampaignFormData>;
   campaignId?: string;
   canLaunch: boolean;
@@ -658,7 +648,17 @@ function CampaignPreviewStep({
   appDomain?: string;
   /** Org initials for the in-app notification badge. */
   brandMark?: string;
-}) {
+}
+
+function CampaignPreviewStep({
+  form,
+  campaignId,
+  canLaunch,
+  onEditStep,
+  estimatedRecipients,
+  appDomain,
+  brandMark,
+}: CampaignPreviewStepProps) {
   const [testRecipient, setTestRecipient] = useState("");
   const [isSendingTest, setIsSendingTest] = useState(false);
   const [showTestField, setShowTestField] = useState(false);

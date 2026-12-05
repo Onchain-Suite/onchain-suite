@@ -9,6 +9,15 @@ import { cn } from "@/lib/utils";
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
+export interface FormStepTabsProps {
+  count: number;
+  current: number;
+  onSelect: (step: number) => void;
+  onAdd: () => void;
+  onRemove: (step: number) => void;
+  max?: number;
+}
+
 /**
  * The "Step 1 / Step 2 / + Step" row above the form preview. Clickable, not
  * drag: pick a step to edit it, add a step, or remove one (never the last).
@@ -20,14 +29,7 @@ export function FormStepTabs({
   onAdd,
   onRemove,
   max = 6,
-}: {
-  count: number;
-  current: number;
-  onSelect: (step: number) => void;
-  onAdd: () => void;
-  onRemove: (step: number) => void;
-  max?: number;
-}) {
+}: FormStepTabsProps) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {Array.from({ length: count }, (_, i) => i + 1).map((s) => (

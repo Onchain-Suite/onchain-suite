@@ -45,18 +45,17 @@ const when = (iso: string | null) => {
     : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 };
 
+export interface ConnectorPanelProps {
+  def: ConnectorDef;
+  children?: (conn: ConnectionSummary) => ReactNode;
+}
+
 /**
  * The whole connect lifecycle for one connector: role gate, the form, the
  * verified or rejected state, replace and disconnect. What a connected
  * connector can then do (sync, migrate, opt-in) comes in as `children`.
  */
-export function ConnectorPanel({
-  def,
-  children,
-}: {
-  def: ConnectorDef;
-  children?: (conn: ConnectionSummary) => ReactNode;
-}) {
+export function ConnectorPanel({ def, children }: ConnectorPanelProps) {
   const { connection, canManage, isLoading, error, organizationId } =
     useConnection(def.id);
   const { remove } = useConnectionMutations();

@@ -40,7 +40,12 @@ const stats = [
   },
 ];
 
-function AnimatedCounter({ value, suffix }: { value: number; suffix: string }) {
+interface AnimatedCounterProps {
+  value: number;
+  suffix: string;
+}
+
+function AnimatedCounter({ value, suffix }: AnimatedCounterProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { margin: "-100px" }); // Removed 'once: true'
   const motionValue = useMotionValue(0);

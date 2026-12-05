@@ -1,5 +1,13 @@
 import { Icon, type IconSvgElement } from "@/components/common";
 
+export interface EventsPaneProps {
+  icon: IconSvgElement;
+  title: string;
+  blurb: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}
+
 /**
  * One view of the Events tab: a heading with what it is for, an action, then a
  * table that fills the rest of the window and scrolls inside its own box with
@@ -11,13 +19,7 @@ export function EventsPane({
   blurb,
   action,
   children,
-}: {
-  icon: IconSvgElement;
-  title: string;
-  blurb: string;
-  action?: React.ReactNode;
-  children: React.ReactNode;
-}) {
+}: EventsPaneProps) {
   return (
     <section className="flex min-h-0 flex-1 flex-col">
       <div className="mb-2.5 flex shrink-0 items-start gap-3">

@@ -77,18 +77,17 @@ export function getHealthBarColor(score: number): string {
   return "bg-error";
 }
 
+export interface HealthBarProps {
+  score: number | null;
+  className?: string;
+}
+
 /**
  * Contact health indicator: a fixed-height, rounded track (`bg-muted`) with
  * a tier-colored fill. Exposes the score to assistive tech via `role="meter"`
  * and an aria-label.
  */
-export function HealthBar({
-  score,
-  className,
-}: {
-  score: number | null;
-  className?: string;
-}): ReactElement {
+export function HealthBar({ score, className }: HealthBarProps): ReactElement {
   const clamped =
     typeof score === "number" && Number.isFinite(score)
       ? Math.max(0, Math.min(100, Math.round(score)))
@@ -158,10 +157,12 @@ export function shortenWallet(input: unknown): string {
   return `${s.slice(0, 6)}…${s.slice(-4)}`;
 }
 
-export function extractWalletFields(input: unknown): {
+export interface ExtractWalletFieldsResult {
   walletFull: string;
   wallet: string;
-} {
+}
+
+export function extractWalletFields(input: unknown): ExtractWalletFieldsResult {
   if (!input || typeof input !== "object") {
     return { walletFull: "", wallet: "" };
   }
@@ -309,13 +310,15 @@ export function extractChain(
   return walletFamilyLabel(walletFull);
 }
 
-export function deriveDisplayName(input: {
+export interface DeriveDisplayNameParams {
   name?: unknown;
   fullName?: unknown;
   email?: unknown;
   wallet?: unknown;
   walletAddress?: unknown;
-}): string {
+}
+
+export function deriveDisplayName(input: DeriveDisplayNameParams): string {
   const name =
     typeof input.name === "string" && input.name.trim().length > 0
       ? input.name.trim()
@@ -709,6 +712,11 @@ export function readChannels(input: unknown): {
   return channels as Record<string, boolean>;
 }
 
+export interface ProfileReachResult {
+  email: boolean;
+  push: boolean;
+}
+
 /**
  * Per-profile channel reachability, the ONE definition the whole app shares so
  * the Audience overview tiles and the campaign audience picker agree. Prefers the
@@ -718,10 +726,7 @@ export function readChannels(input: unknown): {
  * plain email counts as email-reachable even though `/audience/overview`'s strict
  * aggregate reads it as 0.
  */
-export function profileReach(input: unknown): {
-  email: boolean;
-  push: boolean;
-} {
+export function profileReach(input: unknown): ProfileReachResult {
   const obj =
     input && typeof input === "object"
       ? (input as Record<string, unknown>)
@@ -830,15 +835,13 @@ const normalizeChainKey = (raw: unknown) => {
   return raw.trim().toLowerCase();
 };
 
-const Svg = ({
-  children,
-  viewBox,
-  className,
-}: {
+interface SvgProps {
   children: ReactElement | ReactElement[];
   viewBox: string;
   className?: string;
-}) => {
+}
+
+const Svg = ({ children, viewBox, className }: SvgProps) => {
   return (
     <svg
       viewBox={viewBox}

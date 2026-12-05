@@ -147,13 +147,12 @@ export function renderBlocks(blocks: Block[], g: GlossaryTracker): ReactNode {
   );
 }
 
-/** Component form of renderBlocks, for callers that mark nothing after it. */
-export function BlockList({
-  blocks,
-  g,
-}: {
+export interface BlockListProps {
   blocks: Block[];
   g: GlossaryTracker;
-}) {
+}
+
+/** Component form of renderBlocks, for callers that mark nothing after it. */
+export function BlockList({ blocks, g }: BlockListProps) {
   return renderBlocks(blocks, g);
 }

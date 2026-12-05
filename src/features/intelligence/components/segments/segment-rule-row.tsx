@@ -20,6 +20,14 @@ import {
 
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
+export interface RuleSelectProps {
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+  className?: string;
+  ariaLabel: string;
+}
+
 // Themed dropdown built on the Radix Select primitive so the menu matches the
 // app's dark surfaces (a native <select> renders the OS menu, which looks
 // out of place). Keyboard + a11y come from Radix.
@@ -29,13 +37,7 @@ export function RuleSelect({
   options,
   className,
   ariaLabel,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  options: { value: string; label: string }[];
-  className?: string;
-  ariaLabel: string;
-}) {
+}: RuleSelectProps) {
   return (
     <div className={className}>
       <Select value={value} onValueChange={onChange}>
@@ -57,6 +59,14 @@ export function RuleSelect({
   );
 }
 
+export interface SegmentRuleRowProps {
+  rule: Rule;
+  prefix: string;
+  onFieldChange: (field: string) => void;
+  onChange: (key: keyof Rule, value: string) => void;
+  onRemove: () => void;
+}
+
 /** One editable rule: field, operator, value, remove. */
 export function SegmentRuleRow({
   rule,
@@ -64,13 +74,7 @@ export function SegmentRuleRow({
   onFieldChange,
   onChange,
   onRemove,
-}: {
-  rule: Rule;
-  prefix: string;
-  onFieldChange: (field: string) => void;
-  onChange: (key: keyof Rule, value: string) => void;
-  onRemove: () => void;
-}) {
+}: SegmentRuleRowProps) {
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/60 bg-background/40 p-2">
       <span className="w-10 shrink-0 pl-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">

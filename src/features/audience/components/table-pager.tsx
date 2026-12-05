@@ -2,6 +2,13 @@
 
 import { Button } from "@/components/ui/button";
 
+export interface TablePagerProps {
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  onPageChange: (page: number) => void;
+}
+
 /**
  * Client-side pager for the Audience tables (Lists, Tags). Renders a
  * "Showing X–Y of Z" line + Prev/Next, and nothing at all when everything fits
@@ -13,12 +20,7 @@ export function TablePager({
   pageSize,
   totalItems,
   onPageChange,
-}: {
-  page: number;
-  pageSize: number;
-  totalItems: number;
-  onPageChange: (page: number) => void;
-}) {
+}: TablePagerProps) {
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   if (totalItems <= pageSize) return null;
 

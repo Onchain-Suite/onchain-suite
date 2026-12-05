@@ -53,15 +53,17 @@ const publishedOnly = {
   _status: { equals: "published" },
 } as const;
 
+interface FindPublishedPostsParams {
+  page: number;
+  limit: number;
+  categorySlug?: string;
+}
+
 async function findPublishedPosts({
   page,
   limit,
   categorySlug,
-}: {
-  page: number;
-  limit: number;
-  categorySlug?: string;
-}): Promise<BlogPostPage> {
+}: FindPublishedPostsParams): Promise<BlogPostPage> {
   const payload = await getClient();
 
   const result = await payload.find({

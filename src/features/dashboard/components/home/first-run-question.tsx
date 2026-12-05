@@ -18,6 +18,12 @@ const GLYPH: Record<StartPath, IconSvgElement> = {
   chain: ContractsIcon,
 };
 
+export interface FirstRunQuestionProps {
+  heading: string;
+  workspaceName: string;
+  onAnswer: (path: StartPath) => void;
+}
+
 /**
  * The first-run Home before the question is answered (2.7, 7 Nov 2026): what
  * do you have today? It is the whole screen, because nothing below it means
@@ -28,11 +34,7 @@ export function FirstRunQuestion({
   heading,
   workspaceName,
   onAnswer,
-}: {
-  heading: string;
-  workspaceName: string;
-  onAnswer: (path: StartPath) => void;
-}) {
+}: FirstRunQuestionProps) {
   return (
     <div className="mx-auto w-full max-w-7xl">
       <header className="mb-[22px]">

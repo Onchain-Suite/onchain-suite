@@ -24,10 +24,15 @@ export function handoffMinutes(ids: readonly ChannelId[]): number {
   return ids.reduce((sum, id) => sum + SETUP_GUIDES[id].minutes, 0);
 }
 
+export interface HandoffTextParams {
+  origin: string;
+  workspace?: string;
+}
+
 /** The instructions for the chosen channels, as plain text to paste anywhere. */
 export function handoffText(
   ids: readonly ChannelId[],
-  options: { origin: string; workspace?: string }
+  options: HandoffTextParams
 ): string {
   const origin = options.origin.replace(/\/+$/, "");
   const where = options.workspace ? ` for ${options.workspace}` : "";

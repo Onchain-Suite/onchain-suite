@@ -11,6 +11,12 @@ import type { EventsCatalog } from "@/integrations/contracts";
 
 const fmt = new Intl.NumberFormat("en-US");
 
+export interface ProductEventsProps {
+  catalog: EventsCatalog | undefined;
+  isLoading: boolean;
+  error: string | null;
+}
+
 /**
  * Product events seen in the catalog's window, busiest first (the server caps
  * the list at 200). These are the names a Loop's custom-event trigger offers.
@@ -20,11 +26,7 @@ export function ProductEvents({
   catalog,
   isLoading,
   error,
-}: {
-  catalog: EventsCatalog | undefined;
-  isLoading: boolean;
-  error: string | null;
-}) {
+}: ProductEventsProps) {
   const days = catalog?.windowDays ?? 30;
   const events = catalog?.events ?? [];
   return (

@@ -48,6 +48,14 @@ const TD = "px-4 py-3.5";
 const ROW_ACTION =
   "rounded-md p-1 text-ink-tertiary opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 focus-visible:opacity-100 disabled:cursor-not-allowed [@media(hover:none)]:opacity-100";
 
+export interface LoopsTableProps {
+  rows: LoopRow[];
+  onDuplicate: (row: LoopRow) => void;
+  onDelete: (row: LoopRow) => void;
+  /** The Loop being copied right now, so it cannot be copied twice. */
+  duplicatingId?: string | null;
+}
+
 /**
  * The Loops list (2.7 columns). A row opens its Loop: click, or J/K to reach
  * it and Enter. Duplicate and Delete stay on the row, behind their own buttons.
@@ -57,13 +65,7 @@ export function LoopsTable({
   onDuplicate,
   onDelete,
   duplicatingId = null,
-}: {
-  rows: LoopRow[];
-  onDuplicate: (row: LoopRow) => void;
-  onDelete: (row: LoopRow) => void;
-  /** The Loop being copied right now, so it cannot be copied twice. */
-  duplicatingId?: string | null;
-}) {
+}: LoopsTableProps) {
   const router = useRouter();
   const open = (id: string) => router.push(`/automations/${id}`);
 

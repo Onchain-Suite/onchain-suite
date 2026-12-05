@@ -27,18 +27,17 @@ const ANY = "any";
 
 const LABEL = "text-[11.5px] font-medium text-ink-tertiary";
 
+export interface EmailLogFiltersProps {
+  value: EmailLogFilterInput;
+  onChange: (next: EmailLogFilterInput) => void;
+}
+
 /**
  * Status, environment, a date range and a wallet. The wallet is typed, so it
  * applies after a pause rather than on every keystroke (one request per
  * thought, not per character).
  */
-export function EmailLogFilters({
-  value,
-  onChange,
-}: {
-  value: EmailLogFilterInput;
-  onChange: (next: EmailLogFilterInput) => void;
-}) {
+export function EmailLogFilters({ value, onChange }: EmailLogFiltersProps) {
   const [wallet, setWallet] = useState(value.wallet);
 
   // Follow a reset from outside ("Clear filters").

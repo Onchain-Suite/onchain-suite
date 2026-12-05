@@ -4,13 +4,12 @@ import Link from "next/link";
 import { useGetLogo } from "@/hooks/client";
 import { cn } from "@/lib/utils";
 
-export function Logo({
-  type = "icon",
-  className,
-}: {
+export interface LogoProps {
   type?: "icon" | "full";
   className?: string;
-}) {
+}
+
+export function Logo({ type = "icon", className }: LogoProps) {
   const { lightIcon, darkIcon, lightFull, darkFull, isCustom } = useGetLogo();
   const lightSrc = type === "icon" ? lightIcon : lightFull;
   const darkSrc = type === "icon" ? darkIcon : darkFull;

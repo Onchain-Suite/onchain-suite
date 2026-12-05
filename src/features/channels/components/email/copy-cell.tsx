@@ -8,21 +8,19 @@ import { Icon } from "@/components/common";
 
 import { cn } from "@/lib/utils";
 
+export interface CopyCellProps {
+  value: string;
+  /** What is being copied, for the accessible name: "host for DKIM 1". */
+  what: string;
+  className?: string;
+}
+
 /**
  * A value that copies itself on click, and says so in place. The whole value is
  * the target, not a small icon beside it, and it wraps instead of truncating:
  * something pasted into a DNS provider has to be readable in full first.
  */
-export function CopyCell({
-  value,
-  what,
-  className,
-}: {
-  value: string;
-  /** What is being copied, for the accessible name: "host for DKIM 1". */
-  what: string;
-  className?: string;
-}) {
+export function CopyCell({ value, what, className }: CopyCellProps) {
   const [done, setDone] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(

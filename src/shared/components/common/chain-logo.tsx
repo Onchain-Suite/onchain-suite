@@ -6,20 +6,18 @@ import {
   type WalletLogoKey,
 } from "@/config/brand-logos";
 
+export interface ChainLogoProps {
+  chain: string;
+  size?: number;
+  className?: string;
+}
+
 /**
  * Official chain logo for an API chain identifier (`eth-mainnet`, `Base`,
  * `polygon-mainnet`, …). Renders nothing when the chain has no asset, so it
  * can be dropped next to any chain label without a guard at the call site.
  */
-export function ChainLogo({
-  chain,
-  size = 14,
-  className,
-}: {
-  chain: string;
-  size?: number;
-  className?: string;
-}) {
+export function ChainLogo({ chain, size = 14, className }: ChainLogoProps) {
   const url = getChainLogoUrl(chain);
   if (!url) return null;
   return (
@@ -34,16 +32,14 @@ export function ChainLogo({
   );
 }
 
-/** Official wallet brand mark (MetaMask, Phantom, WalletConnect, Rabby). */
-export function WalletLogo({
-  wallet,
-  size = 16,
-  className,
-}: {
+export interface WalletLogoProps {
   wallet: WalletLogoKey;
   size?: number;
   className?: string;
-}) {
+}
+
+/** Official wallet brand mark (MetaMask, Phantom, WalletConnect, Rabby). */
+export function WalletLogo({ wallet, size = 16, className }: WalletLogoProps) {
   return (
     <Image
       src={WALLET_LOGO_URLS[wallet]}

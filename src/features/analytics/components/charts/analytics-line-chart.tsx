@@ -14,6 +14,13 @@ import { cn } from "@/lib/utils";
 
 import { type ChartRow, type ChartSeries, seriesConfig } from "./chart-series";
 
+export interface AnalyticsLineChartProps {
+  data: ChartRow[];
+  xKey: string;
+  series: ChartSeries[];
+  className?: string;
+}
+
 /**
  * A time-series line chart - one or more series over an x axis (e.g. conversion
  * rate over time, the retention curve: messaged vs never-messaged).
@@ -23,12 +30,7 @@ export function AnalyticsLineChart({
   xKey,
   series,
   className,
-}: {
-  data: ChartRow[];
-  xKey: string;
-  series: ChartSeries[];
-  className?: string;
-}) {
+}: AnalyticsLineChartProps) {
   const config = seriesConfig(series);
   return (
     <ChartContainer

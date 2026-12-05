@@ -20,17 +20,19 @@ import { setupDocUrl } from "@/integrations/utils/sources";
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
+export interface SourceDetailProps {
+  source: DataSource;
+  status?: SourceStatus;
+  onBack: () => void;
+  onConnect: (source: DataSource) => void;
+}
+
 export function SourceDetail({
   source,
   status,
   onBack,
   onConnect,
-}: {
-  source: DataSource;
-  status?: SourceStatus;
-  onBack: () => void;
-  onConnect: (source: DataSource) => void;
-}) {
+}: SourceDetailProps) {
   const kindLabel = SOURCE_KINDS.find((k) => k.id === source.kind)?.label;
   const effective = status ?? source.status;
 
@@ -147,7 +149,12 @@ export function SourceDetail({
   );
 }
 
-function MetaRow({ label, value }: { label: string; value?: string }) {
+interface MetaRowProps {
+  label: string;
+  value?: string;
+}
+
+function MetaRow({ label, value }: MetaRowProps) {
   return (
     <div className="space-y-0.5">
       <div className="text-xs text-muted-foreground">{label}</div>

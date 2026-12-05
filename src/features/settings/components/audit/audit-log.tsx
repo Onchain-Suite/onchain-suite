@@ -167,15 +167,13 @@ export function AuditLog() {
   );
 }
 
-function Chip({
-  active,
-  onClick,
-  children,
-}: {
+interface ChipProps {
   active: boolean;
   onClick: () => void;
   children: React.ReactNode;
-}) {
+}
+
+function Chip({ active, onClick, children }: ChipProps) {
   return (
     <button
       type="button"

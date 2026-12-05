@@ -46,10 +46,15 @@ const run = (over: Partial<ConnectorRunStatus> = {}): ConnectorRunStatus => ({
 const newClient = () =>
   new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
+interface RenderRunParams {
+  source: string;
+  doubleOptIn?: boolean;
+}
+
 function renderRun(
   agreed = true,
   client = newClient(),
-  declaration?: { source: string; doubleOptIn?: boolean }
+  declaration?: RenderRunParams
 ) {
   render(
     <QueryClientProvider client={client}>

@@ -34,13 +34,12 @@ function UnsafeLink({ href }: { href: string }) {
   );
 }
 
-function Field({
-  label,
-  children,
-}: {
+interface FieldProps {
   label: string;
   children: React.ReactNode;
-}) {
+}
+
+function Field({ label, children }: FieldProps) {
   return (
     <label className="eed-field">
       <span>{label}</span>
@@ -49,13 +48,12 @@ function Field({
   );
 }
 
-function ButtonFields({
-  attrs,
-  set,
-}: {
+interface ButtonFieldsProps {
   attrs: Attrs;
   set: (a: Attrs) => void;
-}) {
+}
+
+function ButtonFields({ attrs, set }: ButtonFieldsProps) {
   return (
     <>
       <Field label="Button label">
@@ -103,19 +101,15 @@ function ButtonFields({
   );
 }
 
-function ImageFields({
-  editor,
-  pos,
-  attrs,
-  set,
-  orgId,
-}: {
+interface ImageFieldsProps {
   editor: Editor;
   pos: number;
   attrs: Attrs;
   set: (a: Attrs) => void;
   orgId?: string;
-}) {
+}
+
+function ImageFields({ editor, pos, attrs, set, orgId }: ImageFieldsProps) {
   const onFile = async (file: File | undefined) => {
     if (!isImageFile(file)) return;
     const src = await uploadImage(file, orgId);
@@ -176,13 +170,7 @@ function ImageFields({
   );
 }
 
-function SocialFields({
-  attrs,
-  set,
-}: {
-  attrs: Attrs;
-  set: (a: Attrs) => void;
-}) {
+function SocialFields({ attrs, set }: ButtonFieldsProps) {
   const all = (attrs.links as { label: string; url: string }[] | null) ?? [];
   const put = (i: number, patch: Partial<{ label: string; url: string }>) =>
     set({ links: all.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
@@ -223,7 +211,7 @@ function SocialFields({
   );
 }
 
-function HtmlFields({ attrs, set }: { attrs: Attrs; set: (a: Attrs) => void }) {
+function HtmlFields({ attrs, set }: ButtonFieldsProps) {
   const html = String(attrs.html ?? "");
   const { removed } = sanitizeEmailHtml(html);
   return (
@@ -246,18 +234,15 @@ function HtmlFields({ attrs, set }: { attrs: Attrs; set: (a: Attrs) => void }) {
   );
 }
 
-/** Settings for the selected button, image, spacer, social row or HTML block. */
-export function AtomPanel({
-  editor,
-  node,
-  pos,
-  orgId,
-}: {
+export interface AtomPanelProps {
   editor: Editor;
   node: PMNode;
   pos: number;
   orgId?: string;
-}) {
+}
+
+/** Settings for the selected button, image, spacer, social row or HTML block. */
+export function AtomPanel({ editor, node, pos, orgId }: AtomPanelProps) {
   const type = node.type.name;
   const set = (attrs: Attrs) =>
     editor.chain().updateAttributes(type, attrs).run();

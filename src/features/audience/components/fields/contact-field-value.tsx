@@ -3,6 +3,11 @@ import { memo } from "react";
 import type { ContactFieldType, ContactFieldValue } from "@/audience/contracts";
 import { displayFieldValue } from "@/audience/utils/contact-fields";
 
+export interface ContactFieldValueTextProps {
+  type: ContactFieldType;
+  value: ContactFieldValue | undefined;
+}
+
 /**
  * A read-only field value: numbers locale-formatted in tabular figures,
  * booleans as Yes/No, dates in the viewer's locale, enums as a chip, and an
@@ -11,10 +16,7 @@ import { displayFieldValue } from "@/audience/utils/contact-fields";
 export const ContactFieldValueText = memo(function ContactFieldValueText({
   type,
   value,
-}: {
-  type: ContactFieldType;
-  value: ContactFieldValue | undefined;
-}) {
+}: ContactFieldValueTextProps) {
   const shown = displayFieldValue(type, value);
   switch (shown.kind) {
     case "empty":

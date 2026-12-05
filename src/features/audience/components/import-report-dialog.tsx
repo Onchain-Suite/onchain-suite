@@ -26,6 +26,12 @@ const TONE_DOT: Record<AudienceImportReportBucket["tone"], string> = {
   negative: "bg-destructive",
 };
 
+export interface ImportReportDialogProps {
+  jobId: string | null;
+  fileName?: string;
+  onClose: () => void;
+}
+
 /**
  * The per-import report: a breakdown of what happened to every address in a past
  * import (imported, already-in-org, suppressed, invalid, filtered, held), plus a
@@ -36,11 +42,7 @@ export function ImportReportDialog({
   jobId,
   fileName,
   onClose,
-}: {
-  jobId: string | null;
-  fileName?: string;
-  onClose: () => void;
-}) {
+}: ImportReportDialogProps) {
   const open = jobId !== null;
 
   const reportQuery = useQuery({

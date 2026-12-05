@@ -12,6 +12,15 @@ import type { MapEntry } from "@/website/utils/playbook-toc";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 
+export interface PlaybookRailProps {
+  title: string;
+  entries: MapEntry[];
+  /** Set on the landing page, where the rail lists pages, not sections. */
+  currentId?: string;
+  /** Set on a strategy page: the way back to all three strategies. */
+  backHref?: string;
+}
+
 /**
  * Desktop: the sticky rail. On a strategy page it is everything in that
  * strategy, with the section being read circled; on the landing page it is
@@ -22,14 +31,7 @@ export function PlaybookRail({
   entries,
   currentId,
   backHref,
-}: {
-  title: string;
-  entries: MapEntry[];
-  /** Set on the landing page, where the rail lists pages, not sections. */
-  currentId?: string;
-  /** Set on a strategy page: the way back to all three strategies. */
-  backHref?: string;
-}) {
+}: PlaybookRailProps) {
   const current = useRailCurrent(entries, currentId);
   return (
     <aside className="rp-rail">

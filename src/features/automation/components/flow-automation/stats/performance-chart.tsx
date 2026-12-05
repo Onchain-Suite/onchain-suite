@@ -28,6 +28,12 @@ export interface PerformancePoint {
   completed: number;
 }
 
+export interface PerformanceChartProps {
+  data: PerformancePoint[];
+  selected: { from: string | null; to: string | null };
+  onSelectWindow: (window: DayWindow) => void;
+}
+
 /**
  * "Performance over time", per day. Dragging across it (or clicking one day)
  * picks a window that narrows the entries list below; the date range above
@@ -37,11 +43,7 @@ export function PerformanceChart({
   data,
   selected,
   onSelectWindow,
-}: {
-  data: PerformancePoint[];
-  selected: { from: string | null; to: string | null };
-  onSelectWindow: (window: DayWindow) => void;
-}) {
+}: PerformanceChartProps) {
   const reduceMotion = useReducedMotion() ?? false;
   const hintId = useId();
   const [drag, setDrag] = useState<{ anchor: number; current: number } | null>(

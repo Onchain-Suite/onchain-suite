@@ -131,19 +131,18 @@ const denomLabel = (n: number | undefined, kind: string) =>
     ? `of ${n.toLocaleString()} ${kind}`
     : undefined;
 
+interface RateValueCellProps {
+  value: number | undefined;
+  title?: string;
+}
+
 /**
  * Right-aligned rate cell. `title` states the denominator (the rate is
  * meaningless without it). Rates are already percentages and are not clamped
  * here: the backend counts people, not events, and bounds the denominator, so
  * a rate above 100% would be a backend bug worth seeing.
  */
-function RateValueCell({
-  value,
-  title,
-}: {
-  value: number | undefined;
-  title?: string;
-}) {
+function RateValueCell({ value, title }: RateValueCellProps) {
   return (
     <td
       className="px-4 py-4 text-right tabular-nums text-foreground"
@@ -177,6 +176,11 @@ function RateLoadingCell() {
       />
     </td>
   );
+}
+
+interface ResolveResult {
+  value: number | undefined;
+  title: string | undefined;
 }
 
 /**
@@ -254,7 +258,7 @@ function RateCells({ campaign }: { campaign: Campaign }) {
     ofDelivered: number | undefined,
     ofAudience: number | undefined,
     funnelRate: number | undefined
-  ): { value: number | undefined; title: string | undefined } => {
+  ): ResolveResult => {
     if (isFiniteRate(ofDelivered)) {
       return {
         value: ofDelivered,
@@ -289,6 +293,18 @@ function RateCells({ campaign }: { campaign: Campaign }) {
   );
 }
 
+export interface CampaignsReferenceTableProps {
+  data: Campaign[];
+  /** Row click - opens the campaign detail drawer. */
+  onSelect: (campaign: Campaign) => void;
+  /** Row menu - copies the campaign as a draft and opens the copy. */
+  onDuplicate: (campaign: Campaign) => void;
+  /** Row menu - asks the list to confirm + delete the campaign. */
+  onDelete: (campaign: Campaign) => void;
+  /** Row menu - asks the list to confirm + cancel an in-flight/scheduled send. */
+  onCancel: (campaign: Campaign) => void;
+}
+
 /**
  * Campaigns list table: name + channel glyphs, status pill, recipient count,
  * open/view + click rates, and the send/schedule time, with the whole row
@@ -304,17 +320,7 @@ export function CampaignsReferenceTable({
   onDuplicate,
   onDelete,
   onCancel,
-}: {
-  data: Campaign[];
-  /** Row click - opens the campaign detail drawer. */
-  onSelect: (campaign: Campaign) => void;
-  /** Row menu - copies the campaign as a draft and opens the copy. */
-  onDuplicate: (campaign: Campaign) => void;
-  /** Row menu - asks the list to confirm + delete the campaign. */
-  onDelete: (campaign: Campaign) => void;
-  /** Row menu - asks the list to confirm + cancel an in-flight/scheduled send. */
-  onCancel: (campaign: Campaign) => void;
-}) {
+}: CampaignsReferenceTableProps) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[880px] border-collapse text-sm">

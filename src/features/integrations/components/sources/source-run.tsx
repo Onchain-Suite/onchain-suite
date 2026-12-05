@@ -21,6 +21,13 @@ import {
 
 const VERBS = { start: "Sync now", again: "Sync again" };
 
+export interface SourceRunProps {
+  def: ConnectorDef;
+  /** What this sync does, in a sentence. */
+  intro: string;
+  fallback: ReactNode;
+}
+
 /**
  * A source sync that runs on the server: users from Privy, rows from a Dune
  * query, wallets from a subgraph. Starting it answers at once and the numbers
@@ -29,16 +36,7 @@ const VERBS = { start: "Sync now", again: "Sync again" };
  *
  * `fallback` renders when this server has no background runs yet.
  */
-export function SourceRun({
-  def,
-  intro,
-  fallback,
-}: {
-  def: ConnectorDef;
-  /** What this sync does, in a sentence. */
-  intro: string;
-  fallback: ReactNode;
-}) {
+export function SourceRun({ def, intro, fallback }: SourceRunProps) {
   const qc = useQueryClient();
   const r = useConnectorRun(def.id);
 

@@ -18,15 +18,17 @@ export const isHttpsUrl = (url: string): boolean =>
 
 export type HealthTone = "success" | "error" | "warning" | "neutral";
 
+export interface WebhookHealthResult {
+  tone: HealthTone;
+  text: string;
+}
+
 /**
  * An endpoint's health in a word, from what the backend keeps about it: its
  * status, its run of failures and its last delivery. Paused wins over
  * everything, since nothing is being sent to judge.
  */
-export function webhookHealth(hook: WebhookEndpoint): {
-  tone: HealthTone;
-  text: string;
-} {
+export function webhookHealth(hook: WebhookEndpoint): WebhookHealthResult {
   if (hook.status === "paused") return { tone: "neutral", text: "Paused" };
   if (hook.status === "failing") {
     return {

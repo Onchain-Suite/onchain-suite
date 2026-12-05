@@ -10,6 +10,17 @@ import {
 const LINK =
   "text-link font-medium underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none";
 
+export interface ContractLookupNoteProps {
+  state: LookupState;
+  /** How many chains we index, for "looking on N chains". */
+  chainCount: number;
+  /** Read the address on one of the other chains it is deployed on. */
+  onPickChain: (chain: ChainRef) => void;
+  /** Open "which chain is it on?". */
+  onOtherChain: () => void;
+  onRetry: () => void;
+}
+
 /**
  * What the lookup found, in a line under the address field. It never claims
  * more than it knows: "not found" only counts chains that answered, a chain
@@ -22,16 +33,7 @@ export function ContractLookupNote({
   onPickChain,
   onOtherChain,
   onRetry,
-}: {
-  state: LookupState;
-  /** How many chains we index, for "looking on N chains". */
-  chainCount: number;
-  /** Read the address on one of the other chains it is deployed on. */
-  onPickChain: (chain: ChainRef) => void;
-  /** Open "which chain is it on?". */
-  onOtherChain: () => void;
-  onRetry: () => void;
-}) {
+}: ContractLookupNoteProps) {
   if (state.kind === "idle") return null;
 
   if (state.kind === "invalid") {

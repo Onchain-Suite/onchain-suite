@@ -144,6 +144,23 @@ export function resolveResumeFlowStep(step: OnboardingResume["step"]): 1 | 2 {
   return stepName === "plan_selection" ? 2 : 1;
 }
 
+export interface TrackStepParams {
+  stepName: OnboardingStep;
+  action: "started" | "completed" | "skipped" | "abandoned";
+  timeSpentSeconds?: number;
+  currentStep?: OnboardingStep;
+  stepData?: Record<string, unknown>;
+  flowVersion?: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface CompleteOnboardingParams {
+  totalTimeSeconds?: number;
+  currentStep?: OnboardingStep;
+  stepData?: Record<string, unknown>;
+  flowVersion?: string;
+}
+
 export function useOnboardingTracking(): UseOnboardingTracking {
   const { data: session } = useSession();
   const user = session?.user;
@@ -229,15 +246,7 @@ export function useOnboardingTracking(): UseOnboardingTracking {
   }, [user?.id]);
 
   const trackStep = useCallback(
-    async (payload: {
-      stepName: OnboardingStep;
-      action: "started" | "completed" | "skipped" | "abandoned";
-      timeSpentSeconds?: number;
-      currentStep?: OnboardingStep;
-      stepData?: Record<string, unknown>;
-      flowVersion?: string;
-      metadata?: Record<string, unknown>;
-    }) => {
+    async (payload: TrackStepParams) => {
       if (!user?.id) {
         toast.error("User not authenticated");
         return;
@@ -286,12 +295,7 @@ export function useOnboardingTracking(): UseOnboardingTracking {
   );
 
   const completeOnboarding = useCallback(
-    async (payload: {
-      totalTimeSeconds?: number;
-      currentStep?: OnboardingStep;
-      stepData?: Record<string, unknown>;
-      flowVersion?: string;
-    }) => {
+    async (payload: CompleteOnboardingParams) => {
       if (!user?.id) {
         toast.error("User not authenticated");
         return;
@@ -355,10 +359,14 @@ export function getCompletionPercentage(step: OnboardingStep): number {
   return COMPLETION_PERCENTAGES[step] || 0;
 }
 
-export async function fetchOnboardingAdminSummary(params?: {
+export interface FetchOnboardingAdminSummaryParams {
   from?: string;
   to?: string;
-}) {
+}
+
+export async function fetchOnboardingAdminSummary(
+  params?: FetchOnboardingAdminSummaryParams
+) {
   const res = await apiClient.get("/onboarding/admin/summary", { params });
   const payload: unknown = res.data;
   return isJsonObject(payload) && "data" in payload ? payload.data : payload;

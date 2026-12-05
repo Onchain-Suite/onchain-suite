@@ -35,6 +35,16 @@ function ClearButton({ onClear }: { onClear: () => void }) {
   );
 }
 
+export interface ContactFieldValueInputProps {
+  id: string;
+  field: InputField;
+  draft: FieldDraft;
+  onChange: (next: FieldDraft) => void;
+  disabled?: boolean;
+  invalid?: boolean;
+  describedBy?: string;
+}
+
 /**
  * One typed input for a contact field value: number, switch, date picker,
  * select for `enum`, text otherwise. Used for a contact's value and for a
@@ -48,15 +58,7 @@ export function ContactFieldValueInput({
   disabled,
   invalid,
   describedBy,
-}: {
-  id: string;
-  field: InputField;
-  draft: FieldDraft;
-  onChange: (next: FieldDraft) => void;
-  disabled?: boolean;
-  invalid?: boolean;
-  describedBy?: string;
-}) {
+}: ContactFieldValueInputProps) {
   const aria = {
     "aria-invalid": invalid ? true : undefined,
     "aria-describedby": describedBy,

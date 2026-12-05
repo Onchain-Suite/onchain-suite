@@ -27,6 +27,12 @@ import { projectSettingsQueries } from "@/settings";
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
 
+export interface EnrichSelectedControlProps {
+  walletAddresses: string[];
+  orgId?: string | null;
+  onEnqueued?: () => void;
+}
+
 /**
  * "Enrich N selected on <chain>" - the targeted, per-chain enrichment action for
  * the audience selection bar. The user ticks a subset of wallets and picks the
@@ -39,11 +45,7 @@ export function EnrichSelectedControl({
   walletAddresses,
   orgId,
   onEnqueued,
-}: {
-  walletAddresses: string[];
-  orgId?: string | null;
-  onEnqueued?: () => void;
-}) {
+}: EnrichSelectedControlProps) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
 

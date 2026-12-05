@@ -30,6 +30,14 @@ export interface StepMenuGroup {
   items: StepMenuItem[];
 }
 
+export interface StepMenuProps {
+  title: string;
+  placeholder: string;
+  groups: StepMenuGroup[];
+  onPick: (id: string) => void;
+  paginate?: boolean;
+}
+
 /**
  * The step and trigger pickers: search on top, the catalogue below. Two or
  * more groups with more than a handful of options show as columns, so the
@@ -47,13 +55,7 @@ export function StepMenu({
   groups,
   onPick,
   paginate = false,
-}: {
-  title: string;
-  placeholder: string;
-  groups: StepMenuGroup[];
-  onPick: (id: string) => void;
-  paginate?: boolean;
-}) {
+}: StepMenuProps) {
   const [q, setQ] = useState("");
   const [at, setAt] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);

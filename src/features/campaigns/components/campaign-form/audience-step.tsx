@@ -1314,17 +1314,7 @@ export function AudienceStep({
   );
 }
 
-function SelectList({
-  rows,
-  loading = false,
-  emptyText,
-  searchPlaceholder,
-  isSelected,
-  onToggle,
-  searchValue,
-  onSearchChange,
-  footerNote,
-}: {
+interface SelectListProps {
   rows: {
     id: string;
     title: string;
@@ -1346,7 +1336,19 @@ function SelectList({
   searchValue?: string;
   onSearchChange?: (value: string) => void;
   footerNote?: React.ReactNode;
-}) {
+}
+
+function SelectList({
+  rows,
+  loading = false,
+  emptyText,
+  searchPlaceholder,
+  isSelected,
+  onToggle,
+  searchValue,
+  onSearchChange,
+  footerNote,
+}: SelectListProps) {
   const [internalQuery, setInternalQuery] = useState("");
   const controlled = onSearchChange !== undefined;
   const query = controlled ? (searchValue ?? "") : internalQuery;

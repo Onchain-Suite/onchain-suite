@@ -66,17 +66,16 @@ const SORT_LABEL = {
   none: "Sort by portfolio value",
 } as const;
 
+interface ValueHeaderProps {
+  sortDir: "asc" | "desc" | null;
+  onCycleSort: () => void;
+}
+
 /**
  * Value sorts on the server (the page owns the direction), so its header is
  * its own button rather than the grid's client-side sort.
  */
-function ValueHeader({
-  sortDir,
-  onCycleSort,
-}: {
-  sortDir: "asc" | "desc" | null;
-  onCycleSort: () => void;
-}) {
+function ValueHeader({ sortDir, onCycleSort }: ValueHeaderProps) {
   return (
     <div className="-me-2 flex min-w-0 flex-1 justify-end">
       <button
@@ -105,6 +104,12 @@ function ValueHeader({
   );
 }
 
+export interface BuildContactColumnsParams {
+  fieldColumns: ContactFieldDefinition[];
+  sortDir: "asc" | "desc" | null;
+  onCycleSort: () => void;
+}
+
 /**
  * Every column of the contacts grid. Cells read their handlers from
  * ContactRowActionsProvider, so this only rebuilds when the sort direction or
@@ -116,11 +121,7 @@ export function buildContactColumns({
   fieldColumns,
   sortDir,
   onCycleSort,
-}: {
-  fieldColumns: ContactFieldDefinition[];
-  sortDir: "asc" | "desc" | null;
-  onCycleSort: () => void;
-}): ContactColumn[] {
+}: BuildContactColumnsParams): ContactColumn[] {
   return [
     {
       id: "select",

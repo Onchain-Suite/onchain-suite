@@ -33,6 +33,12 @@ const COPY: Record<ContractNudgeContext, { title: string; body: string }> = {
   },
 };
 
+export interface ContractAddressNudgeProps {
+  context: ContractNudgeContext;
+  hasContracts?: boolean;
+  className?: string;
+}
+
 /**
  * Nudge shown in the enrichment-dependent surfaces (Intelligence agent/SQL and the
  * automation builder) when the org has no saved contract addresses. Enrichment
@@ -46,11 +52,7 @@ export function ContractAddressNudge({
   context,
   hasContracts,
   className,
-}: {
-  context: ContractNudgeContext;
-  hasContracts?: boolean;
-  className?: string;
-}) {
+}: ContractAddressNudgeProps) {
   const provided = typeof hasContracts === "boolean";
   const { organizationId } = useAccountOrg();
 

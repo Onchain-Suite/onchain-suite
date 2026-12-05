@@ -12,6 +12,13 @@ import { ConditionEditor } from "@/automation/client";
 
 const KINDS = ["field", "event"] as const;
 
+export interface SegmentRulesEditorProps {
+  value: SegmentRules | null;
+  onChange: (next: SegmentRules | null) => void;
+  /** From the last create or save (`SEGMENT_RULES_INVALID`). */
+  saveIssues?: readonly ConditionIssue[];
+}
+
 /**
  * The rules of a list, with the live count under them. Controlled by the wire
  * rules; issues from a failed save are passed in and merged with the ones the
@@ -21,12 +28,7 @@ export function SegmentRulesEditor({
   value,
   onChange,
   saveIssues,
-}: {
-  value: SegmentRules | null;
-  onChange: (next: SegmentRules | null) => void;
-  /** From the last create or save (`SEGMENT_RULES_INVALID`). */
-  saveIssues?: readonly ConditionIssue[];
-}) {
+}: SegmentRulesEditorProps) {
   const catalog = useConditionCatalog();
   const preview = useSegmentPreview(value);
   const issues = useMemo(

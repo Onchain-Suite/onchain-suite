@@ -20,6 +20,13 @@ const ArrowTopRightOnSquareIcon = hugeicon(
   "ArrowTopRightOnSquareIcon"
 );
 
+export interface ConnectionFormProps {
+  def: ConnectorDef;
+  orgId: string | null;
+  onSaved?: (conn: ConnectionSummary) => void;
+  onCancel?: () => void;
+}
+
 /**
  * Paste-in credentials for one connector, or the OAuth hand-off for the ones
  * that connect by consent. The server verifies with the provider before it
@@ -31,12 +38,7 @@ export function ConnectionForm({
   orgId,
   onSaved,
   onCancel,
-}: {
-  def: ConnectorDef;
-  orgId: string | null;
-  onSaved?: (conn: ConnectionSummary) => void;
-  onCancel?: () => void;
-}) {
+}: ConnectionFormProps) {
   const formId = useId();
   const { save } = useConnectionMutations();
   const [values, setValues] = useState<Record<string, string>>({});

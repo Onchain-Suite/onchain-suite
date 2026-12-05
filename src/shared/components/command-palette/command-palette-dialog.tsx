@@ -17,6 +17,14 @@ import { buildRows, type PaletteRow } from "./palette-model";
 import { readRecent } from "./recent";
 import { usePaletteRecords } from "./use-palette-records";
 
+export interface CommandPaletteDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Text to start with, e.g. when opened from a search field. */
+  initialQuery: string;
+  onSelect: (row: PaletteRow) => void;
+}
+
 /*
  * ⌘K, the one door (2.7 reference, 7 Nov 2026). It finds any contact,
  * campaign, Loop, form or segment by name, makes anything, goes to any page,
@@ -31,13 +39,7 @@ export function CommandPaletteDialog({
   onOpenChange,
   initialQuery,
   onSelect,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** Text to start with, e.g. when opened from a search field. */
-  initialQuery: string;
-  onSelect: (row: PaletteRow) => void;
-}) {
+}: CommandPaletteDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -55,13 +57,12 @@ export function CommandPaletteDialog({
   );
 }
 
-function PaletteBody({
-  initialQuery,
-  onSelect,
-}: {
+interface PaletteBodyProps {
   initialQuery: string;
   onSelect: (row: PaletteRow) => void;
-}) {
+}
+
+function PaletteBody({ initialQuery, onSelect }: PaletteBodyProps) {
   const [query, setQuery] = useState(initialQuery);
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);

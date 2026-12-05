@@ -17,6 +17,18 @@ export interface RunStat {
 
 const fmt = new Intl.NumberFormat("en-US");
 
+export interface RunProgressProps {
+  status: RunStatus;
+  stats: RunStat[];
+  /** e.g. "Importing from Mailchimp…" */
+  running: string;
+  /** e.g. "Done. Contacts landed in "Imported from Mailchimp"." */
+  done: string;
+  error: string | null;
+  notes?: string[];
+  onStop?: () => void;
+}
+
 /**
  * The running tally of a long operation (migration, sync, member import) with
  * a Stop control while it runs and the outcome once it ends.
@@ -29,17 +41,7 @@ export function RunProgress({
   error,
   notes,
   onStop,
-}: {
-  status: RunStatus;
-  stats: RunStat[];
-  /** e.g. "Importing from Mailchimp…" */
-  running: string;
-  /** e.g. "Done. Contacts landed in "Imported from Mailchimp"." */
-  done: string;
-  error: string | null;
-  notes?: string[];
-  onStop?: () => void;
-}) {
+}: RunProgressProps) {
   if (status === "idle") return null;
   return (
     <div

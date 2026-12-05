@@ -33,6 +33,11 @@ const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 /** Sources that are the events API itself rather than a connector. */
 const EVENTS_API_SOURCES = new Set(["sdk", "webhook-in"]);
 
+export interface ConnectSourceDialogProps {
+  source: DataSource | null;
+  onOpenChange: (open: boolean) => void;
+}
+
 /**
  * Connect a source. Where the backend has a connector, this is the real
  * credential form with live verification, then the source's sync controls.
@@ -42,10 +47,7 @@ const EVENTS_API_SOURCES = new Set(["sdk", "webhook-in"]);
 export function ConnectSourceDialog({
   source,
   onOpenChange,
-}: {
-  source: DataSource | null;
-  onOpenChange: (open: boolean) => void;
-}) {
+}: ConnectSourceDialogProps) {
   const def = source ? connectorFor(source.id) : null;
 
   return (

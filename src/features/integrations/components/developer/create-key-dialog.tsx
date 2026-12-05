@@ -30,14 +30,13 @@ import { developerService } from "@/integrations/developer.service";
 /** Every key list, whichever workspace: a new key belongs in all of them. */
 const DEVELOPER_KEYS = ["developer", "keys"] as const;
 
-/** Create a secret key. The full token is shown once, then never again. */
-export function CreateKeyDialog({
-  open,
-  onOpenChange,
-}: {
+export interface CreateKeyDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}) {
+}
+
+/** Create a secret key. The full token is shown once, then never again. */
+export function CreateKeyDialog({ open, onOpenChange }: CreateKeyDialogProps) {
   const queryClient = useQueryClient();
   const [environment, setEnvironment] =
     useState<CreateKeyInput["environment"]>("test");

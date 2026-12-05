@@ -40,7 +40,7 @@ export interface CurrentPlanSize {
   paidTimeCredited?: boolean;
 }
 
-export function planChange(input: {
+export interface PlanChangeParams {
   /** The plan the picker's selection resolves to. */
   resolvedPlan: string;
   /** The workspace's plan, lower-cased; empty when it has none. */
@@ -48,7 +48,9 @@ export function planChange(input: {
   /** The size on the slider. */
   units: number;
   current?: CurrentPlanSize | null;
-}): PlanChange {
+}
+
+export function planChange(input: PlanChangeParams): PlanChange {
   const { resolvedPlan, currentPlan, units, current } = input;
   const samePlan = resolvedPlan === currentPlan;
   const known = typeof current?.units === "number" && current.units > 0;
@@ -66,8 +68,7 @@ export function planChange(input: {
   return units > (current?.units ?? 0) ? "resize" : "current";
 }
 
-/** The words on the button. */
-export function planSubmitLabel(input: {
+export interface PlanSubmitLabelParams {
   change: PlanChange;
   /** Pay-as-you-go, or a Suite slider at zero (which is pay-as-you-go). */
   isPayg: boolean;
@@ -77,7 +78,10 @@ export function planSubmitLabel(input: {
   planLabel: string;
   units: number;
   unit: "contacts" | "subscribers";
-}): string {
+}
+
+/** The words on the button. */
+export function planSubmitLabel(input: PlanSubmitLabelParams): string {
   const { change, isPayg, submitLabel, planLabel, units, unit } = input;
   if (change === "current") return "Current plan";
   if (change === "blocked") return "Change it in Manage billing";
@@ -90,6 +94,15 @@ export function planSubmitLabel(input: {
 }
 
 const dollars = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
+
+interface InPlaceHintParams {
+  larger: boolean;
+  chargedNow: boolean;
+  /** Seats added on the stepper, which this change will not buy. */
+  extraSeats?: number;
+  currentMonthly?: number | null;
+  newMonthly?: number | null;
+}
 
 /**
  * What a subscriber is told about a change that is applied with no checkout.
@@ -104,14 +117,7 @@ const dollars = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
  * plan's and never passed off as the total; and seats added on the stepper
  * are said plainly not to be part of this.
  */
-function inPlaceHint(input: {
-  larger: boolean;
-  chargedNow: boolean;
-  /** Seats added on the stepper, which this change will not buy. */
-  extraSeats?: number;
-  currentMonthly?: number | null;
-  newMonthly?: number | null;
-}): string {
+function inPlaceHint(input: InPlaceHintParams): string {
   const seats =
     (input.extraSeats ?? 0) > 0
       ? " Seats are not changed here; add or remove them in Manage billing."
@@ -136,8 +142,7 @@ function inPlaceHint(input: {
   return `Your card is charged the difference for this period now, with no checkout. The new price in full starts at your next renewal.${seats}`;
 }
 
-/** The line under the button: what happens next, and to their money. */
-export function planSubmitHint(input: {
+export interface PlanSubmitHintParams {
   change: PlanChange;
   isPayg: boolean;
   /** They subscribe by card, so a change is applied without a checkout. */
@@ -154,7 +159,10 @@ export function planSubmitHint(input: {
   /** The day they are paid up to, and whether the server credits it. */
   paidThrough?: string | null;
   paidTimeCredited?: boolean;
-}): string {
+}
+
+/** The line under the button: what happens next, and to their money. */
+export function planSubmitHint(input: PlanSubmitHintParams): string {
   const { change, isPayg, inPlace, paymentMethod } = input;
   if (change === "blocked") {
     return "Your subscription can't be changed from here right now. Use Manage billing.";
@@ -187,8 +195,7 @@ export function planSubmitHint(input: {
     : "You'll pay in USDC on a hosted crypto checkout page. The price shown is what you're billed.";
 }
 
-/** Everything the picker's button needs, from what the picker knows. */
-export function planSubmit(input: {
+export interface PlanSubmitParams {
   resolvedPlan: string;
   currentPlan?: string;
   units: number;
@@ -210,7 +217,17 @@ export function planSubmit(input: {
   paymentMethod: "card" | "crypto";
   /** Seats added on the stepper. */
   extraSeats?: number;
-}): { change: PlanChange; disabled: boolean; label: string; hint: string } {
+}
+
+export interface PlanSubmitResult {
+  change: PlanChange;
+  disabled: boolean;
+  label: string;
+  hint: string;
+}
+
+/** Everything the picker's button needs, from what the picker knows. */
+export function planSubmit(input: PlanSubmitParams): PlanSubmitResult {
   const isPayg = input.resolvedPlan === "payg";
   // A price is named only when it is the price of what will be bought: this
   // size, on this line. The quote lags the picker by a request; for that

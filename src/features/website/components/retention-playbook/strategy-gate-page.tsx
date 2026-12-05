@@ -6,19 +6,18 @@ import { PlaybookHeader } from "@/website/components/retention-playbook/playbook
 import { NsShell } from "@/website/components/site/ns-shell";
 import type { ClientStrategy } from "@/website/data/clients";
 
+export interface StrategyGatePageProps {
+  strategy: ClientStrategy;
+  /** The last passcode entered did not match. */
+  wrong: boolean;
+}
+
 /**
  * What a gated strategy shows at its own address until the reader enters its
  * passcode: the two logos, the strategy's title and who it is for, and one
  * field. A plain form post, so it works before any script loads.
  */
-export function StrategyGatePage({
-  strategy,
-  wrong,
-}: {
-  strategy: ClientStrategy;
-  /** The last passcode entered did not match. */
-  wrong: boolean;
-}) {
+export function StrategyGatePage({ strategy, wrong }: StrategyGatePageProps) {
   return (
     <NsShell>
       <div className="rp-page">

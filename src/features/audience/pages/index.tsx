@@ -1350,14 +1350,16 @@ export function AudiencePages() {
   );
 }
 
+interface ImportProgressBannerProps {
+  status: AudienceImportJobStatus;
+  onDismiss: () => void;
+}
+
 /** Live progress banner for an import that redirected to the audience page. */
 function ImportProgressBanner({
   status,
   onDismiss,
-}: {
-  status: AudienceImportJobStatus;
-  onDismiss: () => void;
-}) {
+}: ImportProgressBannerProps) {
   const state = String(status.state ?? "queued");
   const done = state === "completed";
   const failed = state === "failed" || state === "cancelled";
@@ -1478,6 +1480,13 @@ function ImportProgressBanner({
   );
 }
 
+interface ExportProgressBannerProps {
+  status: AudienceExportJobStatus;
+  downloading: boolean;
+  onDownload: () => void;
+  onDismiss: () => void;
+}
+
 /** Live progress banner for an export that redirected here; offers the download
  *  once the file is ready. */
 function ExportProgressBanner({
@@ -1485,12 +1494,7 @@ function ExportProgressBanner({
   downloading,
   onDownload,
   onDismiss,
-}: {
-  status: AudienceExportJobStatus;
-  downloading: boolean;
-  onDownload: () => void;
-  onDismiss: () => void;
-}) {
+}: ExportProgressBannerProps) {
   const state = String(status.state ?? "queued");
   const done = state === "completed";
   const failed = state === "failed" || state === "cancelled";

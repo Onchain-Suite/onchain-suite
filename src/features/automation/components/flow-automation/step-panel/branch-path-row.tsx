@@ -17,13 +17,12 @@ import type {
   LegacyPath,
 } from "@/automation/utils/data-steps/branch-rules";
 
-function RemoveButton({
-  index,
-  onRemove,
-}: {
+interface RemoveButtonProps {
   index: number;
   onRemove: () => void;
-}) {
+}
+
+function RemoveButton({ index, onRemove }: RemoveButtonProps) {
   return (
     <button
       type="button"
@@ -36,6 +35,17 @@ function RemoveButton({
   );
 }
 
+export interface ConditionPathRowProps {
+  index: number;
+  path: ConditionPath;
+  catalog: ConditionCatalog;
+  /** "" is the Yes path; the rest are steps of this flow. */
+  targets: PropertySelectOption[];
+  issues: BranchPathIssues | undefined;
+  onChange: (next: ConditionPath) => void;
+  onRemove: () => void;
+}
+
 /** One path of an If / else: its name, who takes it, and where it goes. */
 export function ConditionPathRow({
   index,
@@ -45,16 +55,7 @@ export function ConditionPathRow({
   issues,
   onChange,
   onRemove,
-}: {
-  index: number;
-  path: ConditionPath;
-  catalog: ConditionCatalog;
-  /** "" is the Yes path; the rest are steps of this flow. */
-  targets: PropertySelectOption[];
-  issues: BranchPathIssues | undefined;
-  onChange: (next: ConditionPath) => void;
-  onRemove: () => void;
-}) {
+}: ConditionPathRowProps) {
   return (
     <li>
       <span className="abp-rowtag">{index + 1}</span>
@@ -92,6 +93,14 @@ export function ConditionPathRow({
 const valueText = (value: unknown): string =>
   value === undefined || value === null ? "" : String(value);
 
+export interface LegacyPathRowProps {
+  index: number;
+  path: LegacyPath;
+  targetLabel: string;
+  onConvert: () => void;
+  onRemove: () => void;
+}
+
 /**
  * A rule saved before contact conditions. It reads the entry's own data, not
  * the contact's fields, so it is shown as it is and offered as a conversion
@@ -103,13 +112,7 @@ export function LegacyPathRow({
   targetLabel,
   onConvert,
   onRemove,
-}: {
-  index: number;
-  path: LegacyPath;
-  targetLabel: string;
-  onConvert: () => void;
-  onRemove: () => void;
-}) {
+}: LegacyPathRowProps) {
   const valueless = path.operator === "exists";
   return (
     <li>

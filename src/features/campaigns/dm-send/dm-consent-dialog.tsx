@@ -35,6 +35,14 @@ export function humanDuration(seconds: number): string {
 const usd = (n: number) =>
   `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+export interface DmConsentDialogProps {
+  open: boolean;
+  campaignId: string | null;
+  channel: DmChannel | null;
+  onOpenChange: (open: boolean) => void;
+  onQueued: () => void;
+}
+
 /**
  * The warning a client must accept before a bulk Telegram, X or Discord DM
  * send. Each platform only allows these messages to people who contacted the
@@ -49,13 +57,7 @@ export function DmConsentDialog({
   channel,
   onOpenChange,
   onQueued,
-}: {
-  open: boolean;
-  campaignId: string | null;
-  channel: DmChannel | null;
-  onOpenChange: (open: boolean) => void;
-  onQueued: () => void;
-}) {
+}: DmConsentDialogProps) {
   const [ticked, setTicked] = useState<Set<number>>(new Set());
 
   const preflight = useQuery({
@@ -233,7 +235,12 @@ export function DmConsentDialog({
   );
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+interface FactProps {
+  label: string;
+  value: string;
+}
+
+function Fact({ label, value }: FactProps) {
   return (
     <div className="min-w-0 rounded-lg border border-border bg-muted/30 p-2.5">
       <dt className="text-xs text-muted-foreground">{label}</dt>

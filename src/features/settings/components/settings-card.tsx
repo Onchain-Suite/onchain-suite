@@ -77,14 +77,13 @@ export function SettingsCard({
   );
 }
 
-/** Read-only label/value grid used across the reference cards. */
-export function DefinitionGrid({
-  items,
-  className,
-}: {
+export interface DefinitionGridProps {
   items: { label: string; value: ReactNode }[];
   className?: string;
-}) {
+}
+
+/** Read-only label/value grid used across the reference cards. */
+export function DefinitionGrid({ items, className }: DefinitionGridProps) {
   return (
     <dl className={cn("grid gap-x-8 gap-y-6 sm:grid-cols-2", className)}>
       {items.map((item) => (
@@ -101,6 +100,12 @@ export function DefinitionGrid({
   );
 }
 
+export interface SettingsStepperProps {
+  steps: string[];
+  current: number;
+  className?: string;
+}
+
 /**
  * Three-step progress rail ("Add DNS records → We check → Verified"). `current`
  * is the 0-based index of the active step; earlier steps render as complete.
@@ -109,11 +114,7 @@ export function SettingsStepper({
   steps,
   current,
   className,
-}: {
-  steps: string[];
-  current: number;
-  className?: string;
-}) {
+}: SettingsStepperProps) {
   return (
     <ol className={cn("flex items-center gap-x-2", className)}>
       {steps.map((label, index) => {
@@ -162,14 +163,13 @@ export function SettingsStepper({
   );
 }
 
-/** Compact status pill in the reference's green/amber/neutral tones. */
-export function StatusPill({
-  tone = "neutral",
-  children,
-}: {
+export interface StatusPillProps {
   tone?: "success" | "pending" | "danger" | "neutral";
   children: ReactNode;
-}) {
+}
+
+/** Compact status pill in the reference's green/amber/neutral tones. */
+export function StatusPill({ tone = "neutral", children }: StatusPillProps) {
   const toneClass =
     tone === "success"
       ? "bg-success-bg text-success ring-success/20"
@@ -196,16 +196,14 @@ export function StatusPill({
   );
 }
 
-/** Labeled tile (Plan / Price / Billing / Status) used on the billing summary. */
-export function StatTile({
-  label,
-  children,
-  className,
-}: {
+export interface StatTileProps {
   label: string;
   children: ReactNode;
   className?: string;
-}) {
+}
+
+/** Labeled tile (Plan / Price / Billing / Status) used on the billing summary. */
+export function StatTile({ label, children, className }: StatTileProps) {
   return (
     <div
       className={cn(
@@ -223,18 +221,20 @@ export function StatTile({
   );
 }
 
+export interface UsageMeterProps {
+  label: string;
+  used: number;
+  limit: number;
+  format?: (n: number) => string;
+}
+
 /** Usage bar with a "used / limit" caption, formatted numbers optional. */
 export function UsageMeter({
   label,
   used,
   limit,
   format = (n: number) => n.toLocaleString(),
-}: {
-  label: string;
-  used: number;
-  limit: number;
-  format?: (n: number) => string;
-}) {
+}: UsageMeterProps) {
   const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
   const near = pct >= 90;
   return (

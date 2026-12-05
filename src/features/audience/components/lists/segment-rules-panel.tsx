@@ -38,6 +38,13 @@ const NO_ISSUES: ConditionIssue[] = [];
 /** Indent per group level; the backend allows two. */
 const DEPTH_PADDING = ["", "pl-4", "pl-8"] as const;
 
+export interface SegmentRulesPanelProps {
+  segmentId: string;
+  segmentName: string;
+  rules: SegmentRules;
+  onSaved: (result: PutSegmentRulesResult) => void;
+}
+
 /**
  * A rule list's rules on its detail page: read-only, with an edit action
  * that saves through `PUT /audience/segments/:id/rules`. Clearing every rule
@@ -48,12 +55,7 @@ export function SegmentRulesPanel({
   segmentName,
   rules,
   onSaved,
-}: {
-  segmentId: string;
-  segmentName: string;
-  rules: SegmentRules;
-  onSaved: (result: PutSegmentRulesResult) => void;
-}) {
+}: SegmentRulesPanelProps) {
   const queryClient = useQueryClient();
   const catalog = useConditionCatalog();
   const [draft, setDraft] = useState<SegmentRules | null>(null);

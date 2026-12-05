@@ -2,15 +2,14 @@ import type { ReactNode } from "react";
 
 import type { Chapter } from "@/website/types/retention-playbook";
 
-/** A sector page's opening: the title, one line of standfirst, and one action. */
-export function ChapterHead({
-  chapter,
-  action,
-}: {
+export interface ChapterHeadProps {
   chapter: Chapter;
   /** The one thing a reader can do up here, e.g. download the PDF. */
   action?: ReactNode;
-}) {
+}
+
+/** A sector page's opening: the title, one line of standfirst, and one action. */
+export function ChapterHead({ chapter, action }: ChapterHeadProps) {
   return (
     <header className="rp-chap-head">
       <h1

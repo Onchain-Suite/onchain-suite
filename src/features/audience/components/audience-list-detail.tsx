@@ -43,6 +43,11 @@ const UsersIcon = hugeicon(UserMultipleIcon, "UsersIcon");
 
 const MEMBERS_PER_PAGE = 25;
 
+export interface AudienceListDetailProps {
+  segment: AudienceSegment;
+  onBack: () => void;
+}
+
 /**
  * In-page detail for a single list/segment (reached from the Lists table).
  * Mirrors the reference: back link, a header with contact + email-reachable
@@ -54,10 +59,7 @@ const MEMBERS_PER_PAGE = 25;
 export function AudienceListDetail({
   segment,
   onBack,
-}: {
-  segment: AudienceSegment;
-  onBack: () => void;
-}) {
+}: AudienceListDetailProps) {
   const [page, setPage] = useState(1);
   const [adding, setAdding] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);

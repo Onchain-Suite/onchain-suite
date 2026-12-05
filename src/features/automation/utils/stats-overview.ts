@@ -21,13 +21,19 @@ const num = (value: unknown): number => {
 const finiteMs = (v: unknown): number | null =>
   typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null;
 
+interface ReadGoalReportParams {
+  entries: number;
+  reached: number;
+  rate: number;
+}
+
 /**
  * The v2.5 `goal` block. Absent (an older backend) stays absent, so the card
  * can tell "no median yet" (null) from "this backend has no median".
  */
 const readGoalReport = (
   raw: unknown,
-  fallback: { entries: number; reached: number; rate: number }
+  fallback: ReadGoalReportParams
 ): AutomationGoalReport | undefined => {
   if (!isJsonObject(raw)) return undefined;
   return {

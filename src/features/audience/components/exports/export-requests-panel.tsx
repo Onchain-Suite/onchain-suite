@@ -29,15 +29,13 @@ const when = (iso: string | null) =>
       }).format(new Date(iso))
     : "-";
 
-function RequestRow({
-  r,
-  canDecide,
-  onDecided,
-}: {
+interface RequestRowProps {
   r: ExportRequest;
   canDecide: boolean;
   onDecided: () => void;
-}) {
+}
+
+function RequestRow({ r, canDecide, onDecided }: RequestRowProps) {
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   const onError = (e: unknown) => {

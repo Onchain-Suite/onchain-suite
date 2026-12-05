@@ -31,17 +31,14 @@ import {
 
 const n = (v: number) => v.toLocaleString("en-US");
 
-function NextStep({
-  href,
-  icon,
-  title,
-  body,
-}: {
+interface NextStepProps {
   href: string;
   icon: IconSvgElement;
   title: string;
   body: string;
-}) {
+}
+
+function NextStep({ href, icon, title, body }: NextStepProps) {
   return (
     <Link
       href={href}

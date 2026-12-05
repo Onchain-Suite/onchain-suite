@@ -190,6 +190,13 @@ function DashboardLayoutInner({
   );
 }
 
+interface ShellContentProps {
+  hasActiveOrganization: boolean;
+  isSwitchingOrg: boolean;
+  wipSection: WipSection | null;
+  children: React.ReactNode;
+}
+
 /**
  * Gates the content region on org resolution. While the org list is still
  * loading (or an org is being auto-selected) we mirror the page layout with a
@@ -201,12 +208,7 @@ function ShellContent({
   isSwitchingOrg,
   wipSection,
   children,
-}: {
-  hasActiveOrganization: boolean;
-  isSwitchingOrg: boolean;
-  wipSection: WipSection | null;
-  children: React.ReactNode;
-}) {
+}: ShellContentProps) {
   const { hasResolved, organizations, isMounted } = useOrgSwitcherContext();
 
   if (hasActiveOrganization) {

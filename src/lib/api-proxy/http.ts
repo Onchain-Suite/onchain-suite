@@ -55,10 +55,17 @@ export const buildBackendHeaders = (req: NextRequest) => {
   return headers;
 };
 
+export interface FetchBackendJsonResult {
+  ok: boolean;
+  status: number;
+  json: unknown;
+  text: string;
+}
+
 export const fetchBackendJson = async (
   input: string,
   init: RequestInit
-): Promise<{ ok: boolean; status: number; json: unknown; text: string }> => {
+): Promise<FetchBackendJsonResult> => {
   const upstream = await fetch(input, init);
   const text = await upstream.text().catch(() => "");
   const contentType = upstream.headers.get("content-type") ?? "";

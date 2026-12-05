@@ -23,6 +23,13 @@ const freshRule = (catalog: ConditionCatalog): ConditionNode =>
     ? { kind: "field", key: "", op: "eq" }
     : { kind: "event", event: "", op: "happened", since: "entry" };
 
+export interface ExitRulesSectionProps {
+  settings: Record<string, unknown>;
+  onChange: (next: Record<string, unknown>) => void;
+  catalog: ConditionCatalog;
+  issues: ExitRuleIssues;
+}
+
 /**
  * Exit rules: each one ends the journey for a contact the moment it is true.
  * Checked before every step, so "Remove the contact if..." is literal.
@@ -32,12 +39,7 @@ export function ExitRulesSection({
   onChange,
   catalog,
   issues,
-}: {
-  settings: Record<string, unknown>;
-  onChange: (next: Record<string, unknown>) => void;
-  catalog: ConditionCatalog;
-  issues: ExitRuleIssues;
-}) {
+}: ExitRulesSectionProps) {
   const rules = readExitRules(settings);
 
   // Stable keys per rule, so removing one does not hand its editor (and the

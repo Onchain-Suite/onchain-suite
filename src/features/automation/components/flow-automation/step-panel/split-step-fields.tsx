@@ -31,6 +31,13 @@ const splitVariants = (raw: unknown): SplitVariant[] =>
       })
     : [];
 
+export interface SplitStepFieldsProps {
+  data: Record<string, unknown>;
+  /** The journey has a goal, which makes goal conversions the default. */
+  hasGoal: boolean;
+  onChange: (patch: Record<string, unknown>) => void;
+}
+
 /**
  * A/B split: one row per variant, with its share (weights are relative), and
  * which number picks the winner in the journey report. That choice only
@@ -40,12 +47,7 @@ export function SplitStepFields({
   data,
   hasGoal,
   onChange,
-}: {
-  data: Record<string, unknown>;
-  /** The journey has a goal, which makes goal conversions the default. */
-  hasGoal: boolean;
-  onChange: (patch: Record<string, unknown>) => void;
-}) {
+}: SplitStepFieldsProps) {
   const variants = splitVariants(data.variants);
   return (
     <>
@@ -71,13 +73,12 @@ export function SplitStepFields({
   );
 }
 
-function VariantRows({
-  variants,
-  onChange,
-}: {
+interface VariantRowsProps {
   variants: SplitVariant[];
   onChange: (variants: SplitVariant[]) => void;
-}) {
+}
+
+function VariantRows({ variants, onChange }: VariantRowsProps) {
   const total = variants.reduce((s, v) => s + v.weight, 0);
   const put = (i: number, patch: Partial<SplitVariant>) =>
     onChange(variants.map((v, j) => (j === i ? { ...v, ...patch } : v)));

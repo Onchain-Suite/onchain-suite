@@ -30,6 +30,15 @@ const FRESH_CONDITION: Record<"event" | "field", ConditionNode> = {
   field: { kind: "field", key: "", op: "eq" },
 };
 
+export interface GoalSectionProps {
+  settings: Record<string, unknown>;
+  onChange: (next: Record<string, unknown>) => void;
+  catalog: ConditionCatalog;
+  issues: GoalIssues;
+  /** The event that starts the flow; a goal on the same event measures nothing. */
+  triggerEventType?: string;
+}
+
 /**
  * The journey goal: what counts as "this worked", whether hitting it ends the
  * journey, and the window it counts in. Reads either goal shape and writes
@@ -41,14 +50,7 @@ export function GoalSection({
   catalog,
   issues,
   triggerEventType,
-}: {
-  settings: Record<string, unknown>;
-  onChange: (next: Record<string, unknown>) => void;
-  catalog: ConditionCatalog;
-  issues: GoalIssues;
-  /** The event that starts the flow; a goal on the same event measures nothing. */
-  triggerEventType?: string;
-}) {
+}: GoalSectionProps) {
   const goal = readGoal(settings);
   const type = goalTypeOf(goal);
 

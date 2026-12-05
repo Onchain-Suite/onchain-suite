@@ -2422,7 +2422,7 @@ const CreateAutomationContent = () => {
           ? cn(
               n.className,
               "rounded-lg ring-2 ring-offset-2 ring-offset-background",
-              severity === "error" ? "ring-red-500/70" : "ring-amber-500/70"
+              severity === "error" ? "ring-error/70" : "ring-warning/70"
             )
           : n.className,
       };
@@ -2597,7 +2597,7 @@ const CreateAutomationContent = () => {
                         →
                       </span>
                       <span className="text-muted-foreground">
-                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                        <span className="font-semibold text-success">
                           {flowAnalyticsQuery.data.overall.completed.toLocaleString()}
                         </span>{" "}
                         completed

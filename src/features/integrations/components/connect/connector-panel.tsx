@@ -96,10 +96,10 @@ export function ConnectorPanel({
   return (
     <div className="space-y-4">
       {state === "connected" ? (
-        <div className="flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-3 py-2.5 text-sm">
+        <div className="flex items-start gap-2 rounded-lg border border-success/30 bg-success-bg px-3 py-2.5 text-sm">
           <CheckCircleIcon
             aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+            className="mt-0.5 size-4 shrink-0 text-success"
           />
           <span className="min-w-0 flex-1 text-foreground">
             Connected{label ? ` as ${label}` : ""}
@@ -112,7 +112,7 @@ export function ConnectorPanel({
           </span>
         </div>
       ) : (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-700 dark:text-amber-300">
+        <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning-bg px-3 py-2.5 text-sm text-warning">
           <ExclamationTriangleIcon
             aria-hidden="true"
             className="mt-0.5 size-4 shrink-0"

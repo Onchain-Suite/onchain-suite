@@ -28,12 +28,12 @@ interface BuilderIssuesPanelProps {
 
 const SEVERITY_STYLES = {
   error: {
-    row: "border-red-500/30 bg-red-500/5 hover:border-red-500/50",
-    icon: "text-red-500",
+    row: "border-error/30 bg-error-bg hover:border-error/50",
+    icon: "text-error",
   },
   warning: {
-    row: "border-amber-500/30 bg-amber-500/5 hover:border-amber-500/50",
-    icon: "text-amber-500",
+    row: "border-warning/30 bg-warning-bg hover:border-warning/50",
+    icon: "text-warning",
   },
 } as const;
 
@@ -64,7 +64,7 @@ export const BuilderIssuesPanel = memo(function BuilderIssuesPanel({
       aria-label="Automation issues"
       className={cn(
         "rounded-xl border bg-card",
-        errors.length > 0 ? "border-red-500/30" : "border-amber-500/30"
+        errors.length > 0 ? "border-error/30" : "border-warning/30"
       )}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
@@ -77,12 +77,12 @@ export const BuilderIssuesPanel = memo(function BuilderIssuesPanel({
           {errors.length > 0 ? (
             <ExclamationCircleIcon
               aria-hidden="true"
-              className="h-4 w-4 shrink-0 text-red-500"
+              className="h-4 w-4 shrink-0 text-error"
             />
           ) : (
             <ExclamationTriangleIcon
               aria-hidden="true"
-              className="h-4 w-4 shrink-0 text-amber-500"
+              className="h-4 w-4 shrink-0 text-warning"
             />
           )}
           <span className="min-w-0 truncate text-sm font-medium text-foreground">

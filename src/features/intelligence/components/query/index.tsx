@@ -2703,7 +2703,7 @@ export function QueryTab({
                     key={rowKey}
                     className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 sm:px-5 sm:py-4"
                   >
-                    <div className="flex h-8 w-8 items-center justify-center rounded-2xl bg-white/8 text-xs font-semibold text-foreground">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-2xl bg-foreground/8 text-xs font-semibold text-foreground">
                       {index + 1}
                     </div>
                     <div className="min-w-0">
@@ -2790,7 +2790,7 @@ export function QueryTab({
                           )}
                         </div>
                       </div>
-                      <span className="rounded-full border border-border bg-white/5 px-2.5 py-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                      <span className="rounded-full border border-border bg-foreground/5 px-2.5 py-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                         Balance
                       </span>
                     </div>
@@ -2936,7 +2936,7 @@ export function QueryTab({
                         ? asDisplayText(row[chainColumn])
                         : `Network ${index + 1}`}
                     </div>
-                    <span className="rounded-full border border-border bg-white/5 px-2.5 py-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                    <span className="rounded-full border border-border bg-foreground/5 px-2.5 py-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                       Fees
                     </span>
                   </div>
@@ -3443,9 +3443,9 @@ export function QueryTab({
 
                               {message.kind === "error" &&
                               message.errorReport ? (
-                                <div className="rounded-[24px] border border-red-400/20 bg-red-400/5 p-4">
+                                <div className="rounded-[24px] border border-error/20 bg-error-bg p-4">
                                   <div className="flex items-center justify-between gap-3">
-                                    <div className="text-[11px] uppercase tracking-[0.16em] text-red-200/90">
+                                    <div className="text-[11px] uppercase tracking-[0.16em] text-error">
                                       Bug report
                                     </div>
                                     <button
@@ -3462,7 +3462,7 @@ export function QueryTab({
                                           });
                                         toast.success("Bug details copied");
                                       }}
-                                      className="inline-flex items-center gap-1 rounded-full border border-red-400/20 bg-red-400/10 px-2.5 py-1 text-[11px] font-medium text-red-100 transition-colors hover:bg-red-400/15"
+                                      className="inline-flex items-center gap-1 rounded-full border border-error/20 bg-error-bg px-2.5 py-1 text-[11px] font-medium text-error transition-colors hover:bg-error/15"
                                     >
                                       <ClipboardDocumentIcon
                                         className="h-3.5 w-3.5"
@@ -3473,48 +3473,48 @@ export function QueryTab({
                                   </div>
                                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
                                     <div>
-                                      <div className="text-[11px] uppercase tracking-[0.14em] text-red-200/70">
+                                      <div className="text-[11px] uppercase tracking-[0.14em] text-error">
                                         Status
                                       </div>
-                                      <div className="mt-1 text-sm text-red-50">
+                                      <div className="mt-1 text-sm text-error">
                                         {message.errorReport.statusCode ??
                                           "Unknown"}
                                       </div>
                                     </div>
                                     <div>
-                                      <div className="text-[11px] uppercase tracking-[0.14em] text-red-200/70">
+                                      <div className="text-[11px] uppercase tracking-[0.14em] text-error">
                                         Time
                                       </div>
-                                      <div className="mt-1 text-sm text-red-50">
+                                      <div className="mt-1 text-sm text-error">
                                         {message.errorReport.at}
                                       </div>
                                     </div>
                                     {message.errorReport.requestId ? (
                                       <div>
-                                        <div className="text-[11px] uppercase tracking-[0.14em] text-red-200/70">
+                                        <div className="text-[11px] uppercase tracking-[0.14em] text-error">
                                           Request ID
                                         </div>
-                                        <div className="mt-1 break-all font-mono text-xs text-red-50">
+                                        <div className="mt-1 break-all font-mono text-xs text-error">
                                           {message.errorReport.requestId}
                                         </div>
                                       </div>
                                     ) : null}
                                     {message.errorReport.conversationId ? (
                                       <div>
-                                        <div className="text-[11px] uppercase tracking-[0.14em] text-red-200/70">
+                                        <div className="text-[11px] uppercase tracking-[0.14em] text-error">
                                           Conversation ID
                                         </div>
-                                        <div className="mt-1 break-all font-mono text-xs text-red-50">
+                                        <div className="mt-1 break-all font-mono text-xs text-error">
                                           {message.errorReport.conversationId}
                                         </div>
                                       </div>
                                     ) : null}
                                   </div>
                                   <div className="mt-3">
-                                    <div className="text-[11px] uppercase tracking-[0.14em] text-red-200/70">
+                                    <div className="text-[11px] uppercase tracking-[0.14em] text-error">
                                       Failure
                                     </div>
-                                    <div className="mt-1 text-sm leading-6 text-red-50">
+                                    <div className="mt-1 text-sm leading-6 text-error">
                                       {message.errorReport.message}
                                     </div>
                                   </div>
@@ -3733,8 +3733,8 @@ export function QueryTab({
                       }
                       className={
                         agentMutation.isPending
-                          ? "h-11 w-11 shrink-0 rounded-full bg-white/10 p-0 text-foreground transition-all hover:bg-white/20"
-                          : "h-11 w-11 shrink-0 rounded-full bg-[linear-gradient(135deg,#5c70ff,#4258e0)] p-0 shadow-[0_14px_34px_-16px_rgba(86,112,255,0.9)] transition-all hover:shadow-[0_18px_40px_-14px_rgba(86,112,255,1)]"
+                          ? "h-11 w-11 shrink-0 rounded-full bg-foreground/10 p-0 text-foreground transition-all hover:bg-foreground/20"
+                          : "h-11 w-11 shrink-0 rounded-full bg-primary text-primary-foreground p-0 shadow-[0_14px_34px_-16px_color-mix(in_srgb,var(--primary)_90%,transparent)] transition-all hover:shadow-[0_18px_40px_-14px_var(--primary)]"
                       }
                     >
                       {agentMutation.isPending ? (
@@ -3758,9 +3758,9 @@ export function QueryTab({
             <div className="relative flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border px-4 py-3">
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-error/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-warning/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-success/80" />
                 </span>
                 <div className="flex items-center gap-2">
                   <CodeBracketIcon
@@ -3958,7 +3958,7 @@ export function QueryTab({
                       disabled={validateMutation.isPending}
                       className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
                         isValidated
-                          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 dark:text-emerald-400"
+                          ? "border-success/40 bg-success-bg text-success hover:bg-success/20"
                           : "border-border bg-muted/50 text-primary hover:bg-muted"
                       }`}
                     >
@@ -4113,9 +4113,9 @@ export function QueryTab({
           </DialogHeader>
           {segmentResult ? (
             <div className="space-y-4">
-              <div className="flex items-start gap-3 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3">
+              <div className="flex items-start gap-3 rounded-xl border border-success/25 bg-success-bg p-3">
                 <CheckCircleIcon
-                  className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-success"
                   aria-hidden="true"
                 />
                 <p className="text-sm leading-6 text-foreground">

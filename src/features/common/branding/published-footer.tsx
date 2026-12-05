@@ -22,7 +22,7 @@ export function PublishedFooter({
   const pill =
     tone === "dark"
       ? "border-white/10 bg-white/5 text-white/50 hover:text-white/90"
-      : "border-zinc-200 bg-white/70 text-zinc-500 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400 dark:hover:text-zinc-100";
+      : "border-border bg-card/70 text-muted-foreground hover:text-foreground";
   return (
     <footer
       className={`flex items-center justify-center py-6 ${className ?? ""}`}
@@ -47,7 +47,7 @@ export function PublishedFooter({
             className={
               tone === "dark"
                 ? "font-semibold text-white"
-                : "font-semibold text-zinc-900 dark:text-zinc-100"
+                : "font-semibold text-foreground"
             }
           >
             OnchainSuite

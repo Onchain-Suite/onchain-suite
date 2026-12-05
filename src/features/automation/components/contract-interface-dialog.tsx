@@ -241,9 +241,9 @@ export function ContractInterfaceDialog({
 
           <div className="flex min-h-[20px] items-center justify-between gap-3">
             {check.state === "invalid" ? (
-              <p className="text-xs text-red-400">{check.message}</p>
+              <p className="text-xs text-error">{check.message}</p>
             ) : check.state === "valid" ? (
-              <p className="text-xs text-emerald-400">
+              <p className="text-xs text-success">
                 {check.summary}
                 {check.normalised ? (
                   <span className="text-muted-foreground">
@@ -298,7 +298,7 @@ export function InterfaceSubmittedBadge({
 }) {
   return (
     <span
-      className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400"
+      className="inline-flex items-center gap-1 text-[11px] font-medium text-success"
       title={`Interface submitted — ${eventCount} event${
         eventCount === 1 ? "" : "s"
       } named`}

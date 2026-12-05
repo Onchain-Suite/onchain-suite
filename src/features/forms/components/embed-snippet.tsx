@@ -54,13 +54,11 @@ function renderLine(line: string) {
     return (
       <>
         {indent}
-        <span className="text-sky-600 dark:text-sky-400">{name}</span>
+        <span className="text-info">{name}</span>
         {eq ? (
           <>
             <span className="text-muted-foreground">=</span>
-            <span className="text-emerald-600 dark:text-emerald-400">
-              {value}
-            </span>
+            <span className="text-success">{value}</span>
           </>
         ) : null}
       </>

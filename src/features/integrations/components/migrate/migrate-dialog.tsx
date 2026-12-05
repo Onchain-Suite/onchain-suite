@@ -53,7 +53,7 @@ export function MigrateDialog({
 
             <div className="space-y-3 text-sm">
               {migration.leaves ? (
-                <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-amber-700 dark:text-amber-300">
+                <p className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning-bg p-2.5 text-warning">
                   <ExclamationTriangleIcon
                     aria-hidden="true"
                     className="mt-0.5 size-4 shrink-0"

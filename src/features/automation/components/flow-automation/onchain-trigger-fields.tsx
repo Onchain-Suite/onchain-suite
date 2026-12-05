@@ -237,7 +237,7 @@ export function OnchainTriggerFields({
       {svmBlocked && (
         <div
           role="status"
-          className="space-y-1.5 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-3.5"
+          className="space-y-1.5 rounded-2xl border border-warning/30 bg-warning-bg p-3.5"
         >
           <div className="text-xs font-medium text-foreground">
             Not available on Solana
@@ -260,7 +260,7 @@ export function OnchainTriggerFields({
             {svmProgramId}
           </p>
           {svmVerdict.partial && (
-            <p className="text-xs text-amber-500">
+            <p className="text-xs text-warning">
               This protocol spans {svmVerdict.programIds.length} programs and a
               trigger watches one — add a second trigger for{" "}
               <span className="break-all font-mono">
@@ -324,18 +324,18 @@ export function OnchainTriggerFields({
           ) : presetConfirmed && presetMatch ? (
             <p className={PROPERTY_HINT_CLASS}>
               Fires on{" "}
-              <span className="font-medium text-emerald-400">
+              <span className="font-medium text-success">
                 {presetMatch.resolvedEvent?.name}
               </span>
               , which this contract emits. Change it below if that is the wrong
               event.
             </p>
           ) : presetMatch?.status === "mismatch" ? (
-            <p className="text-xs leading-relaxed text-red-400">
+            <p className="text-xs leading-relaxed text-error">
               {presetMatch.message}
             </p>
           ) : presetMatch?.status === "unconfirmed" ? (
-            <p className="text-xs leading-relaxed text-amber-400">
+            <p className="text-xs leading-relaxed text-warning">
               {presetMatch.message}
             </p>
           ) : (
@@ -429,7 +429,7 @@ export function OnchainTriggerFields({
           ) : null}
 
           {suggestions.length > 0 ? (
-            <div className="space-y-2 rounded-xl border border-amber-500/25 bg-amber-500/5 p-3">
+            <div className="space-y-2 rounded-xl border border-warning/25 bg-warning-bg p-3">
               <p className="text-[11px] leading-5 text-muted-foreground">
                 This contract doesn&rsquo;t emit the event this trigger needs.
                 One of your saved contracts does:

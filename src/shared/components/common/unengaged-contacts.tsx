@@ -72,7 +72,7 @@ export function UnengagedContactsToggle({
           <p className="mt-1 text-xs text-muted-foreground">{countLine}</p>
         ) : null}
         {checked ? (
-          <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-400">
+          <p className="mt-1 text-xs font-medium text-warning">
             On: unengaged contacts get this send.
           </p>
         ) : null}

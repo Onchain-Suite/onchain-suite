@@ -87,7 +87,7 @@ export function CheckRow({
       className={
         isBlock
           ? "rounded-md border border-destructive/30 bg-destructive/5 p-3"
-          : "rounded-md border border-amber-500/40 bg-amber-500/10 p-3"
+          : "rounded-md border border-warning/40 bg-warning-bg p-3"
       }
     >
       <div className="flex items-start gap-2">
@@ -96,14 +96,14 @@ export function CheckRow({
           className={
             isBlock
               ? "mt-0.5 size-4 shrink-0 text-destructive"
-              : "mt-0.5 size-4 shrink-0 text-amber-600"
+              : "mt-0.5 size-4 shrink-0 text-warning"
           }
         />
         <div className="min-w-0 space-y-1 text-sm">
           <p className="font-medium text-foreground">
             {copy.title}
             {isNew ? (
-              <span className="ml-2 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs text-amber-600">
+              <span className="ml-2 rounded-full bg-warning-bg px-2 py-0.5 text-xs text-warning">
                 New
               </span>
             ) : null}

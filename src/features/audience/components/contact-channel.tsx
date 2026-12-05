@@ -32,7 +32,7 @@ export function ContactChannel({
       </span>
       {linked ? (
         <CheckCircleIcon
-          className="size-5 shrink-0 text-emerald-500"
+          className="size-5 shrink-0 text-success"
           aria-hidden="true"
         />
       ) : null}

@@ -67,7 +67,7 @@ export function AudienceSegmentsTab() {
 
   if (segmentsQuery.isError) {
     return (
-      <p className="rounded-xl border border-border px-5 py-10 text-center text-sm text-amber-500">
+      <p className="rounded-xl border border-border px-5 py-10 text-center text-sm text-warning">
         Couldn&apos;t load segments.{" "}
         <button
           type="button"

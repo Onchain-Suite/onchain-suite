@@ -168,7 +168,7 @@ export function PresendDialog({
 
             {warns.length > 0 ? (
               <section aria-label="Warnings" className="space-y-2">
-                <h3 className="text-sm font-semibold text-amber-600">
+                <h3 className="text-sm font-semibold text-warning">
                   {warns.length === 1
                     ? "1 warning"
                     : `${warns.length} warnings`}

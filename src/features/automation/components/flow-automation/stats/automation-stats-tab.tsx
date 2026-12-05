@@ -207,7 +207,7 @@ export function AutomationStatsTab({
                         className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${
                           entry.outcome === "converted" ||
                           entry.outcome === "completed"
-                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                            ? "bg-success-bg text-success"
                             : entry.outcome === "exited"
                               ? "bg-muted text-muted-foreground"
                               : "bg-primary/10 text-primary"

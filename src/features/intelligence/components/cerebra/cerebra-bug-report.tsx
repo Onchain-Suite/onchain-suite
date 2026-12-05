@@ -81,10 +81,7 @@ export function CerebraBugReport() {
   if (done) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-        <CheckCircleIcon
-          className="size-10 text-emerald-500"
-          aria-hidden="true"
-        />
+        <CheckCircleIcon className="size-10 text-success" aria-hidden="true" />
         <p className="text-sm font-medium text-foreground">
           Thanks - report sent
         </p>

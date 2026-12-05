@@ -1337,7 +1337,7 @@ export function AudiencePages() {
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={deleteListMutation.isPending}
               onClick={(e) => {
                 e.preventDefault();
@@ -1442,9 +1442,9 @@ function ImportProgressBanner({
   const tone = failed
     ? "border-destructive/30 bg-destructive/5"
     : doneWithNotes
-      ? "border-amber-500/30 bg-amber-500/5"
+      ? "border-warning/40 bg-warning-bg"
       : done
-        ? "border-emerald-500/30 bg-emerald-500/5"
+        ? "border-success/30 bg-success-bg"
         : "border-primary/30 bg-primary/5";
 
   return (
@@ -1517,7 +1517,7 @@ function ExportProgressBanner({
   const tone = failed
     ? "border-destructive/30 bg-destructive/5"
     : done
-      ? "border-emerald-500/30 bg-emerald-500/5"
+      ? "border-success/30 bg-success-bg"
       : "border-primary/30 bg-primary/5";
 
   return (

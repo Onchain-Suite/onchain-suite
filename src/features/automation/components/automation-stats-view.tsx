@@ -46,8 +46,8 @@ interface ReportProgress {
 }
 
 const STATUS_TONE: Record<string, string> = {
-  active: "text-emerald-600 dark:text-emerald-400",
-  paused: "text-amber-600 dark:text-amber-400",
+  active: "text-success",
+  paused: "text-warning",
   draft: "text-muted-foreground",
 };
 
@@ -446,7 +446,7 @@ export function AutomationStatsView(): ReactElement {
             </span>
           </p>
           {report.automationsTruncated ? (
-            <p className="inline-flex items-start gap-1.5 text-amber-600 dark:text-amber-400">
+            <p className="inline-flex items-start gap-1.5 text-warning">
               <ExclamationTriangleIcon
                 aria-hidden="true"
                 className="mt-0.5 h-3.5 w-3.5 shrink-0"

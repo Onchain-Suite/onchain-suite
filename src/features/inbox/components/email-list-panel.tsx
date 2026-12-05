@@ -267,7 +267,7 @@ const EmailListPanel = ({
                     )}
                     {thread.starred && (
                       <StarSolidIcon
-                        className="h-3.5 w-3.5 text-amber-500"
+                        className="h-3.5 w-3.5 text-warning"
                         aria-hidden="true"
                       />
                     )}
@@ -312,7 +312,7 @@ const EmailListPanel = ({
                         e.stopPropagation();
                         toggleStarMutation.mutate(thread.id);
                       }}
-                      className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-amber-500"
+                      className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-warning"
                       title="Star"
                     >
                       <StarIcon className="h-3.5 w-3.5" aria-hidden="true" />

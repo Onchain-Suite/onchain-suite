@@ -1830,14 +1830,12 @@ export default function ImportExportPage() {
                             : hasNotes
                               ? {
                                   label: "Completed with warnings",
-                                  className:
-                                    "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+                                  className: "bg-warning-bg text-warning",
                                 }
                               : isDone
                                 ? {
                                     label: "Completed",
-                                    className:
-                                      "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+                                    className: "bg-success-bg text-success",
                                   }
                                 : {
                                     label:
@@ -1926,12 +1924,12 @@ export default function ImportExportPage() {
                                 />
                               ) : hasNotes ? (
                                 <ExclamationCircleIcon
-                                  className="h-5 w-5 text-amber-500"
+                                  className="h-5 w-5 text-warning"
                                   aria-hidden="true"
                                 />
                               ) : isDone ? (
                                 <CheckCircleIcon
-                                  className="h-5 w-5 text-emerald-500"
+                                  className="h-5 w-5 text-success"
                                   aria-hidden="true"
                                 />
                               ) : (
@@ -2379,9 +2377,9 @@ export default function ImportExportPage() {
 
         {importStep === "complete" && importFailure ? (
           <div className="mx-auto w-full max-w-2xl py-10">
-            <div className="rounded-2xl border border-rose-500/30 bg-card p-8">
+            <div className="rounded-2xl border border-error/30 bg-card p-8">
               <div className="flex items-start gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 text-rose-500">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-error-bg text-error">
                   <ExclamationCircleIcon
                     className="h-6 w-6"
                     aria-hidden="true"
@@ -2433,10 +2431,10 @@ export default function ImportExportPage() {
               (quarantined ?? 0) > 0;
             const toneClass = {
               default: "text-foreground",
-              good: "text-emerald-500",
-              warn: "text-amber-500",
+              good: "text-success",
+              warn: "text-warning",
               muted: "text-muted-foreground",
-              danger: "text-rose-500",
+              danger: "text-error",
             } as const;
             const tiles: {
               label: string;
@@ -2493,8 +2491,8 @@ export default function ImportExportPage() {
                     <span
                       className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
                         hasIssues
-                          ? "bg-amber-500/10 text-amber-500"
-                          : "bg-emerald-500/10 text-emerald-500"
+                          ? "bg-warning-bg text-warning"
+                          : "bg-success-bg text-success"
                       }`}
                     >
                       {hasIssues ? (
@@ -2546,7 +2544,7 @@ export default function ImportExportPage() {
                   </div>
 
                   {r.capReached || (quarantined ?? 0) > 0 ? (
-                    <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-600 dark:text-amber-400">
+                    <div className="mt-4 flex items-start gap-2 rounded-xl border border-warning/40 bg-warning-bg p-3 text-xs text-warning">
                       <InformationCircleIcon
                         className="mt-0.5 h-4 w-4 shrink-0"
                         aria-hidden="true"
@@ -2563,10 +2561,10 @@ export default function ImportExportPage() {
                   ) : null}
 
                   {warningCount > 0 ? (
-                    <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-4">
+                    <div className="mt-4 rounded-xl border border-warning/40 bg-warning-bg p-4">
                       <div className="flex items-start gap-2">
                         <ExclamationCircleIcon
-                          className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-warning"
                           aria-hidden="true"
                         />
                         <div className="min-w-0">

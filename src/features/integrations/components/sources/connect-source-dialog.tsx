@@ -84,7 +84,7 @@ function NotBuilt({ source }: { source: DataSource }) {
         list.
       </p>
       {asked ? (
-        <p className="inline-flex items-center gap-1.5 text-sm text-emerald-600 dark:text-emerald-400">
+        <p className="inline-flex items-center gap-1.5 text-sm text-success">
           <CheckCircleIcon aria-hidden="true" className="size-4" />
           Asked for. We&rsquo;ll email you when it lands.
         </p>

@@ -89,7 +89,7 @@ function EnrichmentStatus() {
         onClose={refresh.dismissOverCredits}
       />
       <span className="flex items-center gap-1.5 text-muted-foreground">
-        <CheckIcon aria-hidden="true" className="h-4 w-4 text-emerald-500" />
+        <CheckIcon aria-hidden="true" className="h-4 w-4 text-success" />
         Data enriched {timeAgo(status?.lastEnrichedAt)} ·{" "}
         {enriched.toLocaleString()} wallets
       </span>
@@ -189,7 +189,7 @@ export default function IntelligencePage() {
   // (flex-none, transparent active bg in light AND dark, no shadow) and colour
   // only the bottom border on the active tab.
   const TAB_TRIGGER_CLASS =
-    "relative h-auto flex-none gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-1 pb-2.5 text-sm font-medium text-muted-foreground shadow-none data-[state=active]:border-b-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-b-primary dark:data-[state=active]:bg-transparent";
+    "relative h-auto flex-none gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-1 pb-2.5 text-sm font-medium text-muted-foreground shadow-none data-[state=active]:border-b-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none";
 
   // Nothing to ask about until there are people in the workspace: the teaching
   // empty state (v2.7 reference) stands in for the chat until then.

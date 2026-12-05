@@ -49,10 +49,7 @@ export function CopyButton({
       className={`inline-flex shrink-0 items-center justify-center rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground ${className ?? ""}`}
     >
       {copied ? (
-        <CheckIcon
-          className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
-          aria-hidden="true"
-        />
+        <CheckIcon className="h-3.5 w-3.5 text-success" aria-hidden="true" />
       ) : (
         <ClipboardDocumentIcon className="h-3.5 w-3.5" aria-hidden="true" />
       )}

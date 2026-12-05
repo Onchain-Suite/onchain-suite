@@ -527,6 +527,7 @@
   --color-warning: var(--status-warning-text);
   --color-warning-bg: var(--status-warning-bg);
   --color-on-status: var(--status-on-solid);
+  --color-overlay: var(--bg-overlay);
   --color-error: var(--status-error-text);
   --color-error-bg: var(--status-error-bg);
   --color-data-1: var(--data-1);

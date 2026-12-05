@@ -200,16 +200,16 @@ export function ProposedActionCard({
       className={cn(
         "overflow-hidden rounded-2xl border bg-card",
         phase === "done" && !declined
-          ? "border-emerald-500/40"
+          ? "border-success/40"
           : phase === "error"
             ? "border-destructive/50"
-            : "border-amber-500/40"
+            : "border-warning/40"
       )}
     >
       {/* Header */}
       <div className="flex items-center gap-2 border-b border-border/70 bg-muted/30 px-4 py-2.5">
         <ShieldCheckIcon
-          className="h-4 w-4 shrink-0 text-amber-500"
+          className="h-4 w-4 shrink-0 text-warning"
           aria-hidden="true"
         />
         <span className="text-sm font-medium text-foreground">
@@ -249,7 +249,7 @@ export function ProposedActionCard({
                 ? "text-destructive"
                 : declined
                   ? "text-muted-foreground"
-                  : "text-emerald-600 dark:text-emerald-400"
+                  : "text-success"
             )}
           >
             {phase === "done" && !declined ? (

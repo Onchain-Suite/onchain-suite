@@ -58,6 +58,7 @@ import { AutoGrowTextarea } from "./auto-grow-textarea";
 import { AutomationBuilderSkeleton } from "./automation-builder-skeleton";
 import { BuilderIssuesPanel } from "./builder-issues-panel";
 import { DefiHealthFactorFields } from "./defi-health-factor-fields";
+import { AnalyticsPill } from "./flow-canvas/analytics-pill";
 import { FlowSettingsPanel } from "./flow-settings-panel";
 import { LibraryIcon } from "./node-icons";
 import { NodeLibrarySection } from "./node-library-section";
@@ -81,9 +82,7 @@ import {
   PropertySelect,
   type PropertySelectOption,
 } from "./property-select";
-import { AnalyticsPill } from "./flow-canvas/analytics-pill";
 import { AutomationStatsTab } from "./stats/automation-stats-tab";
-import { useBuilderTab } from "@/features/automation/hooks/use-builder-tab";
 import { BranchStepFields } from "./step-panel/branch-step-fields";
 import { DataTriggerFields } from "./step-panel/data-trigger-fields";
 import { SplitStepFields } from "./step-panel/split-step-fields";
@@ -95,6 +94,7 @@ import {
   eventTypes,
   mockContracts,
 } from "@/features/automation/data";
+import { useBuilderTab } from "@/features/automation/hooks/use-builder-tab";
 import {
   autoLayoutNodes,
   getAutomationData,

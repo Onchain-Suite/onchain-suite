@@ -3,9 +3,9 @@
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
-import useSWR from "swr";
 
 import { readBrandingData } from "@/hooks/client/use-get-logo";
+import { useOrganizationBranding } from "@/hooks/client/use-organization-branding";
 import { apiClient } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
 import { ORG_ACCESS_LOST_EVENT } from "@/lib/org-access";
@@ -357,24 +357,8 @@ export function useOrgSwitcher(): UseOrgSwitcher {
     (org) => org.id === confirmedActiveOrgId
   );
 
-  const fetcher = React.useCallback(async (url: string) => {
-    const res = await fetch(url);
-    if (!res.ok) return { success: false, status: res.status };
-    try {
-      return await res.json();
-    } catch {
-      return { success: false };
-    }
-  }, []);
-
-  const { data: branding } = useSWR(
-    confirmedActiveOrgId ? "/api/v1/organization/branding" : null,
-    fetcher,
-    {
-      revalidateOnFocus: false,
-      dedupingInterval: 60_000,
-      shouldRetryOnError: false,
-    }
+  const { data: branding } = useOrganizationBranding(
+    Boolean(confirmedActiveOrgId)
   );
 
   // Shared reader: covers logoPreview/primaryLogoUrl fields and resolves

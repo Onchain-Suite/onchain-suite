@@ -31,7 +31,9 @@ vi.mock("@/lib/api-client", () => ({
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
 }));
-vi.mock("swr", () => ({ default: () => ({ data: undefined }) }));
+vi.mock("@/hooks/client/use-organization-branding", () => ({
+  useOrganizationBranding: () => ({ data: undefined }),
+}));
 vi.mock("sonner", () => ({
   toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() },
 }));

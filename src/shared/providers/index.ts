@@ -1,3 +1,3 @@
-import { queryClientDefaults, RootProviders } from "./root-providers";
+import { RootProviders } from "./root-providers";
 
-export { queryClientDefaults, RootProviders };
+export { RootProviders };

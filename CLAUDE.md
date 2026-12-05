@@ -9,7 +9,7 @@ design/visual decisions - the team hasn't finalized design. Keep existing
 visuals; change *how* things render, not *how they look*. When a change forces a
 visual choice, keep it minimal and theme-token based, and call it out.
 
-Stack: Next.js 16 (App Router) · React 19 · TypeScript · React Query v5 · SWR ·
+Stack: Next.js 16 (App Router) · React 19 · TypeScript · React Query v5 ·
 zustand · nuqs ·
 Tailwind v4 · shadcn/ui · Hugeicons · framer-motion · Recharts · ReactFlow ·
 axios · react-hook-form + zod.
@@ -120,7 +120,7 @@ Where things run (so links, env and DNS land in the right place):
 2. **Render only what's visible.** Paginate or virtualize anything that can grow
    past ~100 rows/items. Never map thousands of nodes into the DOM.
 3. **Fetch once, cache, don't re-fetch on focus/reconnect.** The shared
-   `QueryClient`/`SWRConfig` defaults already enforce this - keep it that way.
+   `QueryClient` defaults already enforce this - keep it that way.
 4. **Every async op is bounded.** Long/agentic calls (MCP, enrichment, streams)
    must have a timeout and an abort path. No request may hang forever.
 5. **Stable references.** Memoize derived data and callbacks that feed memoized
@@ -154,13 +154,28 @@ Where things run (so links, env and DNS land in the right place):
 
 ## 3. Data fetching & caching
 
-- **React Query is the default** for server state. Conventions:
-  - Query keys are arrays, hierarchical, and include every input:
-    `["intelligence","query", queryId, "results", { page, limit }]`.
-  - The app sets sane global defaults (`refetchOnWindowFocus: false`,
-    `refetchOnReconnect: false`, `staleTime`, `retry: 1`) in
-    `src/shared/providers/root-providers.tsx` and the dashboard `QueryClient`.
-    Inherit them; only override per-query with a reason.
+- **React Query is the only server-state library.** SWR was removed on
+  2026-12-05; don't add it or another fetching cache back. Conventions:
+  - **One client, set up per the TanStack Next.js App Router guide**:
+    `getQueryClient()` in `src/lib/query/get-query-client.ts` (a new client
+    per server request, one singleton in the browser, never `useState`). It
+    owns the global defaults (`refetchOnWindowFocus: false`,
+    `refetchOnReconnect: false`, `staleTime` 5 min, `retry: 1`, pending
+    queries dehydrated for streaming). Inherit them; override per-query only
+    with a reason. Devtools are mounted in dev builds.
+  - **Define queries with `queryOptions`, next to the service**: each service
+    exports a `<family>Keys` factory (hierarchical, every input included:
+    `["intelligence","query", queryId, "results", { page, limit }]`) and a
+    `<family>Queries` object of `queryOptions(...)`. Components call
+    `useQuery({ ...familyQueries.thing(id), enabled })`; cache writes use
+    `familyQueries.thing(id).queryKey`, which types `setQueryData` from the
+    `queryFn`. No inline `queryKey: [...]` literals in components: ~300 exist
+    today, migrate a family when you touch it. Reference:
+    `src/shared/services/organization.service.ts`.
+  - **Prefetch on the server for new routes**: in a Server Component,
+    `getQueryClient().prefetchQuery(familyQueries.thing(id))`, then wrap the
+    client subtree in `<HydrationBoundary state={dehydrate(queryClient)}>`, so
+    data starts loading with the HTML instead of after hydration.
   - `enabled` to gate dependent queries; never fire with missing inputs.
   - Mutations: `onSuccess` invalidates the minimal set of keys. Use optimistic
     updates for snappy UX, with rollback in `onError`.
@@ -172,8 +187,6 @@ Where things run (so links, env and DNS land in the right place):
   `Promise.all` / parallel queries - not awaited one after another.
 - **Debounce user-driven fetches** (search, audience estimate) ~300–400ms; see
   `features/campaigns/.../audience-step.tsx`.
-- **SWR** is used for a few org-level reads - same discipline: focus/reconnect
-  revalidation off, dedupe interval set (see the global `SWRConfig`).
 - **Bound long calls.** Pass `signal` (AbortController) and a `timeout` to
   agentic/streaming requests; expose a Stop control. The MCP query in
   `intelligence.service.ts` / `query/index.tsx` is the reference.
@@ -507,7 +520,7 @@ has a better tool:
 | Instead of an effect that...           | Use                                       |
 | -------------------------------------- | ----------------------------------------- |
 | computes a value from props/state      | compute it in render, `useMemo` if costly |
-| fetches data                           | React Query / SWR (Section 3)             |
+| fetches data                           | React Query (Section 3)                   |
 | reacts to a click/submit               | the event handler                         |
 | resets state when a prop changes       | a `key` on the component                  |
 | copies props into state                | read the prop directly                    |
@@ -520,7 +533,7 @@ under StrictMode double-invoke, and lives in a hook, not the component.
 
 Pick the narrowest home that works:
 
-1. **Server state** → React Query / SWR. Never copy it into `useState` or a
+1. **Server state** → React Query. Never copy it into `useState` or a
    store.
 2. **URL state** → search params for anything a user would expect to survive
    a reload, a back button or a shared link: filters, search, sort, active tab,

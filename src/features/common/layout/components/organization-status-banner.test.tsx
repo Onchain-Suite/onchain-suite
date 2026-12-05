@@ -1,14 +1,11 @@
-import { render } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, waitFor } from "@testing-library/react";
 import { toast } from "sonner";
-import useSWR from "swr";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { authClient } from "@/lib/auth-client";
 
 import { OrganizationStatusBanner } from "./organization-status-banner";
-
-// Mock swr
-vi.mock("swr");
 
 vi.mock("@/lib/auth-client", () => ({
   authClient: {
@@ -23,7 +20,7 @@ vi.mock("sonner", () => ({
 }));
 
 const mockedUseSession = vi.mocked(authClient.useSession);
-const mockedUseSWR = vi.mocked(useSWR);
+const fetchMock = vi.fn();
 
 const setConfirmedOrg = () => {
   mockedUseSession.mockReturnValue({
@@ -32,46 +29,62 @@ const setConfirmedOrg = () => {
   document.cookie = "onchain.selectedOrgId=org-1; path=/";
 };
 
+const respondWith = (body: unknown) =>
+  fetchMock.mockResolvedValue({
+    ok: true,
+    json: async () => body,
+  } as Response);
+
+const renderBanner = () => {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <OrganizationStatusBanner />
+    </QueryClientProvider>
+  );
+};
+
 describe("OrganizationStatusBanner", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.stubGlobal("fetch", fetchMock);
     document.cookie = "";
   });
 
-  it("should not render if loading", () => {
-    setConfirmedOrg();
-    mockedUseSWR.mockReturnValue({
-      data: undefined,
-      isLoading: true,
-      error: undefined,
-    } as unknown as ReturnType<typeof useSWR>);
-
-    const { container } = render(<OrganizationStatusBanner />);
-    expect(container).toBeEmptyDOMElement();
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
-  it("should not render if active", () => {
-    setConfirmedOrg();
-    mockedUseSWR.mockReturnValue({
-      data: { isActive: true, status: "active" },
-      isLoading: false,
-      error: undefined,
-    } as unknown as ReturnType<typeof useSWR>);
+  it("renders nothing and does not fetch without a confirmed org", () => {
+    mockedUseSession.mockReturnValue({
+      data: null,
+    } as unknown as ReturnType<typeof authClient.useSession>);
 
-    const { container } = render(<OrganizationStatusBanner />);
+    const { container } = renderBanner();
     expect(container).toBeEmptyDOMElement();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("should toast if inactive", () => {
+  it("does not toast when the org is active", async () => {
     setConfirmedOrg();
-    mockedUseSWR.mockReturnValue({
-      data: { isActive: false, status: "suspended" },
-      isLoading: false,
-      error: undefined,
-    } as unknown as ReturnType<typeof useSWR>);
+    respondWith({ success: true, data: { status: "active" } });
 
-    render(<OrganizationStatusBanner />);
+    const { container } = renderBanner();
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith("/api/v1/organization")
+    );
+    expect(container).toBeEmptyDOMElement();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
 
-    expect(toast.error).toHaveBeenCalled();
+  it("toasts once when the org is inactive", async () => {
+    setConfirmedOrg();
+    respondWith({ success: true, data: { status: "suspended" } });
+
+    renderBanner();
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(toast.error).mock.calls[0][0]).toContain("suspended");
   });
 });

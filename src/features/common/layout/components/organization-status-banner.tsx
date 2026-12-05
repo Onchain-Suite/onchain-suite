@@ -1,32 +1,23 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
-import useSWR from "swr";
 
 import { authClient } from "@/lib/auth-client";
 import { isOrganizationConfirmed } from "@/lib/utils";
 
-const fetcher = async (url: string) => {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error("Failed to fetch");
-  const json = await res.json();
-  return json?.data ?? json;
-};
+import { organizationQueries } from "@/shared/services/organization.service";
 
 export function OrganizationStatusBanner() {
   const { data: session } = authClient.useSession();
   const activeOrganizationId = session?.session?.activeOrganizationId ?? null;
   const confirmed = isOrganizationConfirmed(activeOrganizationId);
 
-  const { data, error, isLoading } = useSWR(
-    confirmed ? "/api/v1/organization" : null,
-    fetcher,
-    {
-      refreshInterval: 0,
-      revalidateOnFocus: false,
-    }
-  );
+  const { data, error, isLoading } = useQuery({
+    ...organizationQueries.summary(),
+    enabled: confirmed,
+  });
 
   const hasShownToast = useRef(false);
 

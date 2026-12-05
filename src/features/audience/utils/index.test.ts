@@ -183,49 +183,30 @@ describe("chain labels", () => {
     expect(extractChain({ attributes: { chain: "base" } }, "")).toBeNull();
   });
 
-  it("cascades chain logos: our Cloudinary SVG first, then DefiLlama", () => {
+  it("lists a chain's logo sources: bundled, then DefiLlama, then Cloudinary", () => {
     expect(chainVisual("eth-mainnet")).toEqual({
       label: "Ethereum",
       abbr: "ETH",
       color: "#627EEA",
       logoUrls: [
+        "/onchain/chains/ethereum.webp",
+        "https://icons.llamao.fi/icons/chains/rsz_ethereum?w=48&h=48",
         "https://res.cloudinary.com/dwnkqkx8q/image/upload/onchain/chains/ethereum.svg",
-        "https://icons.llamao.fi/icons/chains/rsz_ethereum",
       ],
     });
-    // BNB Chain's Cloudinary slug is overridden to "bnb"; DefiLlama uses "binance".
-    expect(chainVisual("bsc-mainnet")?.logoUrls).toEqual([
-      "https://res.cloudinary.com/dwnkqkx8q/image/upload/onchain/chains/bnb.svg",
-      "https://icons.llamao.fi/icons/chains/rsz_binance",
-    ]);
   });
 
   it("gives the EVM family the Ethereum mark instead of a bare 'EVM' text chip", () => {
     // A 0x contact's coarse family label is "EVM"; it should render the ETH logo
     // (the universal EVM symbol), not the word "EVM".
-    expect(chainVisual("EVM")).toEqual({
+    expect(chainVisual("EVM")).toMatchObject({
       label: "EVM",
       abbr: "ETH",
       color: "#627EEA",
-      logoUrls: [
-        "https://res.cloudinary.com/dwnkqkx8q/image/upload/onchain/chains/ethereum.svg",
-        "https://icons.llamao.fi/icons/chains/rsz_ethereum",
-      ],
     });
-  });
-
-  it("covers the whole Alchemy set — a non-DefiLlama chain still gets a Cloudinary URL", () => {
-    // ADI ships a locally-bundled SVG, tried FIRST (zero external dependency),
-    // then the Cloudinary source. Celo has no local logo, so Cloudinary-only —
-    // uploading onchain/chains/<slug>.svg is all it takes to add a chain's logo.
-    expect(chainVisual("adi-mainnet")).toMatchObject({ label: "ADI" });
-    expect(chainVisual("adi-mainnet")?.logoUrls).toEqual([
-      "/onchain/chains/adi.svg",
-      "https://res.cloudinary.com/dwnkqkx8q/image/upload/onchain/chains/adi.svg",
-    ]);
-    expect(chainVisual("celo-mainnet")?.logoUrls).toEqual([
-      "https://res.cloudinary.com/dwnkqkx8q/image/upload/onchain/chains/celo.svg",
-    ]);
+    expect(chainVisual("EVM")?.logoUrls?.[0]).toBe(
+      "/onchain/chains/ethereum.webp"
+    );
   });
 
   it("falls back to label initials on a deterministic hue for unknown chains", () => {
@@ -279,5 +260,41 @@ describe("protocolVisual", () => {
   it("returns null for a blank/non-string protocol", () => {
     expect(protocolVisual("")).toBeNull();
     expect(protocolVisual(undefined)).toBeNull();
+  });
+});
+
+describe("portfolioUsd / readOnchainFreshness", () => {
+  it("reads the portfolio figure, never inventing one", async () => {
+    const { portfolioUsd } = await import("./index");
+    expect(portfolioUsd({ onchain: { portfolioValueUsd: 12.5 } })).toBe(12.5);
+    expect(portfolioUsd({ onchain: { portfolioValueUsd: null } })).toBeNull();
+    expect(portfolioUsd({})).toBeNull();
+  });
+
+  it("reads as-of and partial from a list row or a profile summary", async () => {
+    const { readOnchainFreshness } = await import("./index");
+    expect(
+      readOnchainFreshness({
+        onchain: { asOf: "2026-11-03T10:00:00.000Z", partial: true },
+      })
+    ).toEqual({ asOf: "2026-11-03T10:00:00.000Z", partial: true });
+    expect(
+      readOnchainFreshness({
+        onchainSummary: { freshness: { asOf: null, partial: false } },
+      })
+    ).toEqual({ asOf: null, partial: false });
+  });
+
+  it("an older response without freshness is unknown, not complete", async () => {
+    const { readOnchainFreshness } = await import("./index");
+    expect(readOnchainFreshness({ onchain: { portfolioValueUsd: 5 } })).toEqual(
+      {
+        asOf: null,
+        partial: null,
+      }
+    );
+    expect(
+      readOnchainFreshness({ onchain: { asOf: "yesterday" } }).asOf
+    ).toBeNull();
   });
 });

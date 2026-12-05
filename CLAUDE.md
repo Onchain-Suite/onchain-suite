@@ -29,7 +29,16 @@ axios · react-hook-form + zod.
    in the frontend: not in UI copy, string literals, JSX text, or comments. Use
    a hyphen (`-`), a comma, a colon, or restructure the sentence. This keeps
    copy consistent and on-brand. (Ellipsis `…` and arrows `→` are fine.)
-6. **Design tokens only, no hardcoded colors.** Every color comes from the
+6. **Data integrity first: we are an AI and data company.** Every number on
+   screen must be true and audited. Read figures from the API contract exactly
+   as defined; a field read under the wrong name gives a silent 0, which is a
+   bug. Missing or unknown data renders as unknown (`-`, with "No data" for
+   screen readers), never as `0` or `$0`. Format through the shared formatter
+   (`src/shared/utils/number-format.ts`); never scale token amounts in the UI by
+   a guessed 18 decimals. Prefer long-lasting fixes at the source (backend
+   contract, canonical model) over patching one screen. See the backend
+   CLAUDE.md, "What we are", for the full rule.
+7. **Design tokens only, no hardcoded colors.** Every color comes from the
    design system in `src/styles/globals.css`: Tailwind semantic utilities
    (`bg-primary`, `text-foreground`, `bg-card`, `border-border`,
    `text-muted-foreground`, `text-link`, `bg-success-bg`/`text-success`,
@@ -308,7 +317,7 @@ Where things run (so links, env and DNS land in the right place):
 - [ ] Icons: Hugeicons per-import via the `Icon` wrapper, `currentColor`, fixed size, no dynamic icon registry?
 - [ ] Heavy dep (chart/flow/editor/motion) dynamically imported?
 - [ ] Colors use semantic tokens only - no hex, `rgb()`, `bg-[#…]` or raw
-      palette classes (Section 0, directive 6); light + dark both pass AA contrast?
+      palette classes (Section 0, directive 7); light + dark both pass AA contrast?
 - [ ] Every new file in the right folder (Section 15) - no loose files at a
       feature root?
 - [ ] New/changed backend types in `<feature>/contracts/`, not inline in the

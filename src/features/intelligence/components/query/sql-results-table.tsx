@@ -19,6 +19,8 @@ import {
   dropFormattedSiblingColumns,
   preferFormattedCell,
 } from "@/features/intelligence/utils";
+import { formatNumericCell } from "@/features/intelligence/utils/result-format";
+import { formatCount } from "@/shared/utils/number-format";
 
 export interface SqlResultsTableProps {
   rows: Array<Record<string, unknown>>;
@@ -49,7 +51,15 @@ export interface SqlResultsTableProps {
 const ISO_TIMESTAMP_RE =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/;
 
-const formatCell = (v: unknown): string => {
+const formatCell = (
+  v: unknown,
+  column?: string,
+  row?: Record<string, unknown>
+): string => {
+  if (column !== undefined) {
+    const numeric = formatNumericCell(column, v, row);
+    if (numeric !== null) return numeric;
+  }
   if (typeof v === "string" && ISO_TIMESTAMP_RE.test(v)) {
     const parsed = new Date(v);
     if (!Number.isNaN(parsed.getTime())) return parsed.toLocaleString();
@@ -127,7 +137,7 @@ function SqlResultsTableImpl({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-secondary/30 px-4 py-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span className="text-sm font-medium text-foreground">
-            {totalRows.toLocaleString()} results
+            {formatCount(totalRows)} results
           </span>
           {winbackPotential ? (
             <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
@@ -263,9 +273,9 @@ function SqlResultsTableImpl({
                     <td
                       key={c}
                       className="truncate px-4 py-3"
-                      title={formatCell(preferFormattedCell(row, c))}
+                      title={formatCell(preferFormattedCell(row, c), c, row)}
                     >
-                      {formatCell(preferFormattedCell(row, c))}
+                      {formatCell(preferFormattedCell(row, c), c, row)}
                     </td>
                   ))}
                   <td className="px-4 py-3 text-right">

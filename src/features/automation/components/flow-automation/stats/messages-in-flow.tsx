@@ -8,6 +8,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+import { NoValue } from "@/features/automation/components/no-value";
 import {
   type MessageRow,
   opensNoteOf,
@@ -21,7 +22,7 @@ import { Icon } from "@/shared/components/common/hugeicon";
 
 function ClickedCell({ row }: { row: MessageRow }) {
   const c = row.counts;
-  if (!c) return <>-</>;
+  if (!c?.engagementAvailable) return <NoValue />;
   if (c.human.humanClicks === null) {
     return <>{(c.clicks ?? c.clicked).toLocaleString()}</>;
   }
@@ -47,7 +48,7 @@ function ClickedCell({ row }: { row: MessageRow }) {
 
 function OpenedCell({ row }: { row: MessageRow }) {
   const c = row.counts;
-  if (!c) return <>-</>;
+  if (!c?.engagementAvailable) return <NoValue />;
   const { opens } = c.human;
   if (!opens) return <>{c.opened.toLocaleString()}</>;
   return (
@@ -145,16 +146,18 @@ export function MessagesInFlow({
                     </div>
                   </td>
                   <td className="px-6 py-4 text-right tabular-nums text-foreground">
-                    {m.counts ? m.counts.sent.toLocaleString() : "-"}
+                    {m.counts ? m.counts.sent.toLocaleString() : <NoValue />}
                   </td>
                   <td className="px-6 py-4 text-right tabular-nums text-foreground">
                     <ClickedCell row={m} />
                   </td>
                   {showGoal ? (
                     <td className="px-6 py-4 text-right tabular-nums text-foreground">
-                      {typeof m.counts?.goalConversions === "number"
-                        ? m.counts.goalConversions.toLocaleString()
-                        : "-"}
+                      {typeof m.counts?.goalConversions === "number" ? (
+                        m.counts.goalConversions.toLocaleString()
+                      ) : (
+                        <NoValue />
+                      )}
                     </td>
                   ) : null}
                   <td className="px-6 py-4 text-right tabular-nums text-muted-foreground">
@@ -178,7 +181,7 @@ export function MessagesInFlow({
       <div className="border-t border-border/50 px-6 py-3 text-xs leading-relaxed text-muted-foreground">
         Each message is measured against the wallets that reached it.
         {hasCounts
-          ? " Opens and clicks are counted once per recipient; in-app read receipts aren't tracked yet."
+          ? " Opens, in-app views and clicks are counted once per recipient. A step shows - where its engagement is not tracked."
           : " Per-message delivery counts appear here once a message has sent."}
         {showGoal
           ? " A goal conversion is credited to the last message a contact got before reaching the goal, so it shows which message came last, not which one caused it. Use an A/B split to test that."

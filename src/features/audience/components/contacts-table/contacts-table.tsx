@@ -1,207 +1,149 @@
 "use client";
 
+import type { DragEndEvent } from "@dnd-kit/core";
 import {
-  ChevronDownIcon,
-  ChevronUpDownIcon,
-  ChevronUpIcon,
-  InformationCircleIcon,
-} from "@heroicons/react/24/outline";
-import {
-  type ColumnDef,
+  type OnChangeFn,
+  type PaginationState,
   type RowSelectionState,
   useTable,
 } from "@tanstack/react-table";
-import { useMemo } from "react";
+import { type ReactNode, useCallback, useMemo } from "react";
 
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
+import type { AudienceOverview } from "../../audience.service";
 import type { ContactFieldDefinition } from "../../contracts/contact-fields";
-import { formatUsd } from "../../utils";
+import { useContactsGridLayout } from "../../hooks/use-contacts-grid-layout";
 import type { ContactRow } from "../../utils/contact-row";
-import { ContactFieldValueText } from "../fields/contact-field-value";
-import { StageBadge } from "../stage-badge";
-import { ContactCell } from "./contact-cell";
+import { buildContactColumns, CONTROL_COLUMN_PINNING } from "./contact-columns";
+import { ContactsKpiBand } from "./contacts-kpi-band";
+import { GridToolbar } from "./grid-toolbar";
+import {
+  type ContactRowActions,
+  ContactRowActionsProvider,
+} from "./row-actions";
 import {
   DataGrid,
   DataGridContainer,
-  type DataGridFeatures,
   dataGridFeatures,
 } from "@/shared/components/reui/data-grid/data-grid";
-import { DataGridTable } from "@/shared/components/reui/data-grid/data-grid-table";
+import type { DataGridI18nOverrides } from "@/shared/components/reui/data-grid/data-grid-i18n";
+import { DataGridPagination } from "@/shared/components/reui/data-grid/data-grid-pagination";
+import { DataGridTableDnd } from "@/shared/components/reui/data-grid/data-grid-table-dnd";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/shared/components/reui/frame";
 
-type Column = ColumnDef<DataGridFeatures, ContactRow>;
+const whole = new Intl.NumberFormat("en-US");
+const contactsLabel = (n: number) =>
+  `${whole.format(n)} ${n === 1 ? "contact" : "contacts"}`;
 
-/** The table's look before ReUI, kept: uppercase muted headers, roomy rows. */
-const HEADER =
-  "h-auto px-4 py-3 text-xs font-medium tracking-wide text-muted-foreground uppercase";
-const CELL = "px-4 py-3.5";
+/** Module scope: the grid keys its context on these labels' identity. */
+const GRID_I18N = {
+  labels: {
+    paginationInfo: ({ from, to, count }) =>
+      `${whole.format(from)} - ${whole.format(to)} of ${contactsLabel(count)}`,
+    dragToReorder: "Drag to reorder the column",
+  },
+} satisfies DataGridI18nOverrides;
 
-const SORT_LABEL = {
-  desc: "Sorted by lifetime value, highest first. Sort lowest first",
-  asc: "Sorted by lifetime value, lowest first. Clear sort",
-  none: "Sort by lifetime value",
-} as const;
+export const PAGE_SIZES = [10, 25, 50];
+
+/** The server page the grid shows. `page` is 1-based, as the API pages are. */
+export interface ContactsPage {
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: number) => void;
+}
 
 /**
- * The Contacts tab table: one page of contacts, on the ReUI data grid.
- * Selection, sort and the copied-wallet flash are owned by the page; this
- * only renders them, so the grid runs with manual sorting and pagination
- * and never reorders or slices the rows it is given.
+ * The Contacts tab: workspace KPIs, then one server page of contacts on the
+ * ReUI data grid, with drag-and-drop columns (order, hidden columns and
+ * density are remembered in this browser).
  *
- * `fieldColumns` are the org's contact fields marked "show in table",
- * appended after the built-in columns. They are not sortable: the backend
- * cannot sort by them yet, and sorting one page client-side would lie.
+ * Selection, sort, paging and the copied-wallet flash are owned by the page;
+ * the grid runs with manual sorting and pagination and never reorders or
+ * slices the rows it is given. While rows are selected the page's bulk
+ * actions take the toolbar's slot, at the same height, so rows never shift.
  */
 export function ContactsTable({
   rows,
+  overview,
   selectedIds,
+  onSelectionChange,
+  selectionActions,
   sortDir,
-  copiedId,
   onCycleSort,
+  copiedId,
   onOpen,
-  onToggle,
   onCopy,
   fieldColumns,
+  paging,
 }: {
   rows: ContactRow[];
+  overview: AudienceOverview | undefined;
   selectedIds: string[];
+  onSelectionChange: (ids: string[]) => void;
+  selectionActions?: ReactNode;
   sortDir: "asc" | "desc" | null;
-  copiedId: string | null;
   onCycleSort: () => void;
+  copiedId: string | null;
   onOpen: (id: string) => void;
-  onToggle: (id: string) => void;
   onCopy: (row: ContactRow) => void;
   fieldColumns: ContactFieldDefinition[];
+  paging: ContactsPage;
 }) {
-  const selected = useMemo(() => new Set(selectedIds), [selectedIds]);
+  const columns = useMemo(
+    () => buildContactColumns({ fieldColumns, sortDir, onCycleSort }),
+    [fieldColumns, sortDir, onCycleSort]
+  );
+  const columnIds = useMemo(
+    () => columns.map((c) => c.id as string),
+    [columns]
+  );
+  const layout = useContactsGridLayout(columnIds);
+
+  const rowActions = useMemo<ContactRowActions>(
+    () => ({ open: onOpen, copyWallet: onCopy, copiedId }),
+    [onOpen, onCopy, copiedId]
+  );
+
   const rowSelection = useMemo<RowSelectionState>(
     () => Object.fromEntries(selectedIds.map((id) => [id, true as const])),
     [selectedIds]
   );
+  const handleRowSelectionChange = useCallback<OnChangeFn<RowSelectionState>>(
+    (updater) => {
+      const next =
+        typeof updater === "function" ? updater(rowSelection) : updater;
+      onSelectionChange(Object.keys(next).filter((id) => next[id]));
+    },
+    [rowSelection, onSelectionChange]
+  );
 
-  const columns = useMemo<Column[]>(
-    () => [
-      {
-        id: "contact",
-        header: "Contact",
-        cell: ({ row }) => (
-          <ContactCell
-            row={row.original}
-            selected={selected.has(row.original.id)}
-            copied={copiedId === row.original.id}
-            onOpen={onOpen}
-            onToggle={onToggle}
-            onCopy={onCopy}
-          />
-        ),
-        meta: {
-          headerClassName: cn(HEADER, "ps-0 pe-4"),
-          cellClassName: cn(CELL, "ps-0 pe-4"),
-        },
-      },
-      {
-        id: "stage",
-        header: () => (
-          <span
-            className="inline-flex cursor-help items-center gap-1"
-            title="Lifecycle stage, derived from health, engagement and recent activity. New, Activated, Engaged, At risk or Dormant."
-          >
-            Stage
-            <InformationCircleIcon
-              className="size-3.5 opacity-60"
-              aria-hidden="true"
-            />
-          </span>
-        ),
-        cell: ({ row }) => <StageBadge stage={row.original.stage} />,
-        meta: {
-          headerTitle: "Stage",
-          headerClassName: HEADER,
-          cellClassName: CELL,
-        },
-      },
-      {
-        id: "value",
-        header: () => (
-          <button
-            type="button"
-            onClick={onCycleSort}
-            aria-label={SORT_LABEL[sortDir ?? "none"]}
-            title="On-chain lifetime value: the wallet's total portfolio value in USD at its last enrichment. A dash means it has not been enriched yet. Click to sort."
-            className={cn(
-              "ml-auto inline-flex items-center gap-1 normal-case transition-colors hover:text-foreground",
-              sortDir && "text-foreground"
-            )}
-          >
-            Value
-            {sortDir === "desc" ? (
-              <ChevronDownIcon className="size-3.5" aria-hidden="true" />
-            ) : sortDir === "asc" ? (
-              <ChevronUpIcon className="size-3.5" aria-hidden="true" />
-            ) : (
-              <ChevronUpDownIcon
-                className="size-3.5 opacity-50"
-                aria-hidden="true"
-              />
-            )}
-          </button>
-        ),
-        cell: ({ row }) =>
-          typeof row.original.lifetimeUsd === "number"
-            ? formatUsd(row.original.lifetimeUsd)
-            : "-",
-        meta: {
-          headerTitle: "Value",
-          headerClassName: cn(HEADER, "text-right whitespace-nowrap"),
-          cellClassName: cn(CELL, "text-right text-foreground tabular-nums"),
-        },
-      },
-      {
-        id: "lastSeen",
-        header: "Last seen",
-        cell: ({ row }) => row.original.lastActive ?? "-",
-        meta: {
-          headerClassName: cn(HEADER, "text-right whitespace-nowrap"),
-          cellClassName: cn(
-            CELL,
-            "text-right whitespace-nowrap text-muted-foreground"
-          ),
-        },
-      },
-      ...fieldColumns.map((f): Column => ({
-        id: `field:${f.id}`,
-        header: () => <span title={f.description ?? undefined}>{f.label}</span>,
-        cell: ({ row }) => (
-          <ContactFieldValueText
-            type={f.type}
-            value={row.original.fields[f.key]}
-          />
-        ),
-        meta: {
-          headerTitle: f.label,
-          headerClassName: cn(
-            HEADER,
-            "whitespace-nowrap",
-            f.type === "number" && "text-right"
-          ),
-          cellClassName: cn(
-            CELL,
-            "whitespace-nowrap",
-            f.type === "number" && "text-right"
-          ),
-        },
-      })),
-    ],
-    [
-      selected,
-      copiedId,
-      sortDir,
-      fieldColumns,
-      onCycleSort,
-      onOpen,
-      onToggle,
-      onCopy,
-    ]
+  const pagination = useMemo<PaginationState>(
+    () => ({ pageIndex: paging.page - 1, pageSize: paging.pageSize }),
+    [paging.page, paging.pageSize]
+  );
+  const handlePaginationChange = useCallback<OnChangeFn<PaginationState>>(
+    (updater) => {
+      const next =
+        typeof updater === "function" ? updater(pagination) : updater;
+      if (next.pageSize !== pagination.pageSize) {
+        paging.onPageSizeChange(next.pageSize);
+      } else if (next.pageIndex !== pagination.pageIndex) {
+        paging.onPageChange(next.pageIndex + 1);
+      }
+    },
+    [pagination, paging]
   );
 
   const table = useTable({
@@ -213,24 +155,135 @@ export function ContactsTable({
     manualPagination: true,
     manualSorting: true,
     enableSorting: false,
+    autoResetPageIndex: false,
+    pageCount: paging.totalPages,
     enableRowSelection: true,
-    state: { rowSelection },
+    state: {
+      rowSelection,
+      pagination,
+      columnOrder: layout.columnOrder,
+      columnVisibility: layout.columnVisibility,
+      columnPinning: CONTROL_COLUMN_PINNING,
+    },
+    onRowSelectionChange: handleRowSelectionChange,
+    onPaginationChange: handlePaginationChange,
+    onColumnOrderChange: layout.setColumnOrder,
+    onColumnVisibilityChange: layout.setColumnVisibility,
   });
 
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (over && active.id !== over.id) {
+      layout.moveColumn(String(active.id), String(over.id));
+    }
+  };
+
+  const handleReset = () => {
+    layout.reset();
+    table.resetColumnSizing();
+  };
+
+  const sortNote =
+    sortDir === "desc"
+      ? "Highest value first"
+      : sortDir === "asc"
+        ? "Lowest value first"
+        : null;
+
   return (
-    <DataGrid
-      table={table}
-      recordCount={rows.length}
-      onRowClick={(row) => onOpen(row.id)}
-      tableLayout={{ width: "auto", rowBorder: true, headerBorder: true }}
-      tableClassNames={{
-        base: "min-w-[560px] text-sm",
-        bodyRow: "group/row data-[state=selected]:bg-primary/[0.04]",
-      }}
-    >
-      <DataGridContainer className="overflow-x-auto">
-        <DataGridTable />
-      </DataGridContainer>
-    </DataGrid>
+    <ContactRowActionsProvider value={rowActions}>
+      <DataGrid
+        table={table}
+        recordCount={paging.totalItems}
+        onRowClick={(row) => onOpen(row.id)}
+        i18n={GRID_I18N}
+        emptyMessage="No contacts on this page."
+        tableLayout={{
+          dense: layout.settings.density === "compact",
+          cellBorder: layout.settings.columnLines,
+          stripped: layout.settings.rowStripes,
+          rowBorder: true,
+          headerBorder: true,
+          columnsResizable: true,
+          columnsDraggable: true,
+          // The header menu's Move left / Move right: the same reorder as a
+          // drag, for anyone who would rather click.
+          columnsMovable: true,
+          // Off on purpose: pinning only locks the control columns in place.
+          columnsPinnable: false,
+          columnsVisibility: true,
+        }}
+        tableClassNames={{
+          base: "text-sm",
+          bodyRow: "group/row data-[state=selected]:bg-primary/[0.04]",
+          edgeCell:
+            "first:ps-(--frame-panel-header-px) last:pe-(--frame-panel-header-px)",
+        }}
+      >
+        <Frame dense className="w-full">
+          <FrameHeader className="flex-row items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-col gap-px">
+              <FrameTitle>Contacts</FrameTitle>
+              <FrameDescription className="flex flex-wrap items-center gap-x-1.5 text-xs">
+                <span className="tabular-nums">
+                  {contactsLabel(paging.totalItems)}
+                </span>
+                {sortNote ? (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="size-1 shrink-0 rounded-full bg-muted-foreground/40"
+                    />
+                    <span>{sortNote}</span>
+                  </>
+                ) : null}
+              </FrameDescription>
+            </div>
+          </FrameHeader>
+
+          <FramePanel className="p-0">
+            <ContactsKpiBand overview={overview} />
+            {selectedIds.length > 0 ? (
+              <div
+                role="region"
+                aria-label="Selected contacts"
+                className="flex min-h-13 flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-(--frame-panel-header-px) py-(--frame-panel-header-py)"
+              >
+                <p className="text-sm font-medium text-foreground tabular-nums">
+                  {whole.format(selectedIds.length)} selected
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {selectionActions}
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="text-muted-foreground"
+                    onClick={() => onSelectionChange([])}
+                  >
+                    Clear
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="border-b border-border">
+                <GridToolbar
+                  table={table}
+                  settings={layout.settings}
+                  onSettingsChange={layout.updateSettings}
+                  onReset={handleReset}
+                  isDefault={layout.isDefault}
+                />
+              </div>
+            )}
+            <DataGridContainer className="overflow-x-auto">
+              <DataGridTableDnd handleDragEnd={handleDragEnd} />
+            </DataGridContainer>
+            <FrameFooter className="border-t border-border">
+              <DataGridPagination sizes={PAGE_SIZES} />
+            </FrameFooter>
+          </FramePanel>
+        </Frame>
+      </DataGrid>
+    </ContactRowActionsProvider>
   );
 }

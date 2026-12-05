@@ -223,7 +223,7 @@ export function StepMenu({
             <ChevronLeftIcon aria-hidden="true" />
           </button>
           <span className="ab-menu__pagecount" aria-live="polite">
-            {pageStart + 1}&ndash;{pageEnd} of {flat.length}
+            {pageStart + 1}-{pageEnd} of {flat.length}
           </span>
           <button
             type="button"

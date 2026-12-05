@@ -32,10 +32,13 @@ import {
   type IntelligenceQueryReportDataResponse,
   intelligenceService,
 } from "../../intelligence.service";
+import { ReportStats } from "./report-stats";
 import {
   dropFormattedSiblingColumns,
   preferFormattedCell,
 } from "@/features/intelligence/utils";
+import { formatNumericCell } from "@/features/intelligence/utils/result-format";
+import { formatNumber } from "@/shared/utils/number-format";
 
 /** Palette for pie slices / multi-series marks (theme-aware CSS vars). */
 const CHART_COLORS = [
@@ -54,16 +57,8 @@ const truncateMiddle = (value: string, start = 6, end = 4) =>
     ? value
     : `${value.slice(0, start)}…${value.slice(-end)}`;
 
-const formatCompact = (value: number) =>
-  new Intl.NumberFormat("en-US", {
-    notation: "compact",
-    // One fraction digit once the value compacts (1500 → "1.5K", not "2K");
-    // small values keep two for precision (0.25 → "0.25").
-    maximumFractionDigits: Math.abs(value) >= 1000 ? 1 : 2,
-  }).format(value);
-
 const formatAxisTick = (value: unknown): string => {
-  if (typeof value === "number") return formatCompact(value);
+  if (typeof value === "number") return formatNumber(value, { compact: true });
   const text = String(value ?? "");
   // Date-ish x values render as short dates; long identifiers get shortened.
   if (/^\d{4}-\d{2}-\d{2}/.test(text)) {
@@ -427,7 +422,10 @@ function ReportTable({
                     const text =
                       value === null || value === undefined
                         ? ""
-                        : String(value);
+                        : walletColumns.has(column)
+                          ? String(value)
+                          : (formatNumericCell(column, value, row) ??
+                            String(value));
                     return (
                       <td key={column} className="truncate px-4 py-2">
                         {walletColumns.has(column) && text.length > 0 ? (
@@ -561,47 +559,7 @@ export function ReportView({ queryId, compact = false }: ReportViewProps) {
         </button>
       </div>
 
-      {report.stats.length > 0 ? (
-        compact ? (
-          <div className="flex flex-wrap gap-2">
-            {report.stats.map((stat) => (
-              <span
-                key={stat.key}
-                className="inline-flex items-baseline gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs"
-                title={`Avg ${formatCompact(stat.avg)} · Min ${formatCompact(stat.min)} · Max ${formatCompact(stat.max)}`}
-              >
-                <span className="text-muted-foreground">
-                  {prettifyLabel(stat.key)}
-                </span>
-                <span className="font-semibold text-foreground">
-                  {formatCompact(stat.sum)}
-                </span>
-              </span>
-            ))}
-          </div>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {report.stats.map((stat) => (
-              <div
-                key={stat.key}
-                className="rounded-2xl border border-border bg-card p-4"
-              >
-                <div className="truncate text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                  {prettifyLabel(stat.key)}
-                </div>
-                <div className="mt-2 text-xl font-semibold tracking-tight text-foreground">
-                  {formatCompact(stat.sum)}
-                </div>
-                <div className="mt-2 grid grid-cols-3 gap-2 text-[11px] text-muted-foreground">
-                  <span>Avg {formatCompact(stat.avg)}</span>
-                  <span>Min {formatCompact(stat.min)}</span>
-                  <span>Max {formatCompact(stat.max)}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )
-      ) : null}
+      <ReportStats stats={report.stats} compact={compact} />
 
       {report.charts.length > 0 ? (
         <div

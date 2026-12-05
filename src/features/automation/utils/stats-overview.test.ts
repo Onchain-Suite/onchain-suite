@@ -29,6 +29,14 @@ describe("readStatsOverview", () => {
     expect("medianTimeToGoalMs" in o).toBe(false);
   });
 
+  it("reads unknown revenue as null, never $0", () => {
+    // Backend #1110 sends null when it cannot value a conversion; an older
+    // backend may not send the field at all.
+    expect(readStatsOverview({ entries: 1, revenue: null }).revenue).toBeNull();
+    expect(readStatsOverview({ entries: 1 }).revenue).toBeNull();
+    expect(readStatsOverview({ entries: 1, revenue: 0 }).revenue).toBe(0);
+  });
+
   it("derives a goal rate when only the count came back", () => {
     expect(
       readStatsOverview({ entries: 3, goalConversions: 1 }).goalConversionRate
@@ -173,5 +181,28 @@ describe("completionDetails", () => {
         readStatsOverview({ entries: 4, completed: 4, completionRate: 100 })
       )
     ).toEqual(["4 reached the last step"]);
+  });
+});
+
+describe("readStatsOverview emailKinds", () => {
+  it("reads the distinct-contact email kinds", () => {
+    const o = readStatsOverview({
+      entries: 230,
+      emailKinds: {
+        company: 41,
+        personal: 120,
+        disposable: 3,
+        wallet_placeholder: 57,
+        invalid: 2,
+        unknown: 1,
+        total: 224,
+      },
+    });
+    expect(o.emailKinds).toMatchObject({ company: 41, total: 224 });
+  });
+
+  it("is null when the backend could not count, or is older", () => {
+    expect(readStatsOverview({ emailKinds: null }).emailKinds).toBeNull();
+    expect(readStatsOverview({ entries: 5 }).emailKinds).toBeNull();
   });
 });

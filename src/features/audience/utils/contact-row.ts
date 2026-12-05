@@ -9,10 +9,11 @@ import {
   formatRelativeTime,
   isAddressLike,
   isSyntheticWalletEmail,
-  lifetimeUsd,
   normalizeTags,
+  portfolioUsd,
   profileReach,
   readChannels,
+  readOnchainFreshness,
   type SocialHandles,
 } from "./index";
 import { type LifecycleStage, stageForProfile } from "./lifecycle";
@@ -30,7 +31,13 @@ export interface ContactRow {
   verified: boolean;
   tags: string[];
   lastActive?: string;
-  lifetimeUsd?: number;
+  /** On-chain portfolio value in USD (what the wallet holds), not est. LTV. */
+  portfolioUsd?: number;
+  /** When the on-chain figures are as of, and whether a chain was left out. */
+  onchainAsOf: string | null;
+  onchainPartial: boolean | null;
+  /** 0-100 health score, when the backend has scored the contact. */
+  health?: number;
   reach: { email: boolean; push: boolean; x: boolean };
   /** Captured social handles (X/Telegram/Discord/Farcaster), for row glyphs. */
   socials: SocialHandles;
@@ -61,7 +68,8 @@ export const toContactRow = (p: AudienceProfile): ContactRow => {
       ? (p.lastAction as Record<string, unknown>)
       : undefined;
   const lastActionAt = lastAction?.at ?? lastAction?.time;
-  const onchainUsd = lifetimeUsd(p);
+  const onchainUsd = portfolioUsd(p);
+  const freshness = readOnchainFreshness(p);
   // Prefer the server's real per-channel reachability; fall back to a heuristic
   // only when the API didn't return a `channels` object.
   const channels = readChannels(p);
@@ -80,7 +88,13 @@ export const toContactRow = (p: AudienceProfile): ContactRow => {
       typeof lastActionAt === "string" || typeof lastActionAt === "number"
         ? formatRelativeTime(new Date(lastActionAt))
         : undefined,
-    lifetimeUsd: onchainUsd ?? undefined,
+    portfolioUsd: onchainUsd ?? undefined,
+    onchainAsOf: freshness.asOf,
+    onchainPartial: freshness.partial,
+    health:
+      typeof p.healthScore === "number" && Number.isFinite(p.healthScore)
+        ? Math.max(0, Math.min(100, p.healthScore))
+        : undefined,
     // Email/push come from the shared `profileReach` (the ONE definition the
     // campaign audience picker also uses), so the tiles and the campaign
     // "Everyone" count can't disagree. `x` stays local (not part of send).

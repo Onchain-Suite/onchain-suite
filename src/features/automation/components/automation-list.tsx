@@ -32,6 +32,7 @@ import {
   type Draft,
   type Template,
 } from "@/features/automation/types";
+import { asNullableNumber } from "@/features/automation/utils/coerce";
 import { PresendDialog } from "@/features/presend/components/presend-dialog";
 import { usePresendGate } from "@/features/presend/hooks/use-presend-gate";
 import {
@@ -77,7 +78,8 @@ const toAutomation = (input: unknown): Automation | null => {
   const conversionRate =
     asNumber(a.conversionRate ?? a.conversion_rate) ||
     (entries > 0 ? Math.round((conversions / entries) * 1000) / 10 : 0);
-  const revenue = asNumber(a.revenue ?? a.revenueUsd ?? a.revenue_usd);
+  // Null, not 0, when the backend cannot value it or does not send it.
+  const revenue = asNullableNumber(a.revenue ?? a.revenueUsd ?? a.revenue_usd);
   const lastTriggered =
     asString(a.lastTriggered ?? a.last_triggered ?? a.updatedAt) || "-";
   const createdAt = asString(a.createdAt ?? a.created_at) || "-";
@@ -417,10 +419,8 @@ export const AutomationList = () => {
       typeof metricsQuery.data?.conversions === "number"
         ? metricsQuery.data.conversions
         : 0,
-    revenue:
-      typeof metricsQuery.data?.revenue === "number"
-        ? metricsQuery.data.revenue
-        : 0,
+    // Unknown (null, or absent on an older backend) shows "-", never $0.
+    revenue: asNullableNumber(metricsQuery.data?.revenue),
   };
 
   const pageCount = useMemo(() => {

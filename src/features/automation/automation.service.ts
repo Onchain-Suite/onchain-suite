@@ -3,6 +3,7 @@ import type { AxiosError, AxiosRequestConfig } from "axios";
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
+import type { EmailKindCounts, EntryListQuery } from "./contracts/stats";
 import type { TemplateStep } from "./data/protocol-templates";
 import { withApiErrorFields } from "./utils/builder-issues";
 import type {
@@ -20,9 +21,28 @@ const extractData = <T>(payload: unknown): T => {
   return payload as T;
 };
 
+/**
+ * `extractData` for a paged list. The backend's response interceptor hoists a
+ * handler's pagination `meta` out of `data` to the envelope's top level
+ * (`{ success, data: { items }, meta }`), so unwrapping `data` alone drops
+ * the page count and the entries filter echo (`meta.filters`). Put it back.
+ */
+const extractPaged = <T>(payload: unknown): T => {
+  if (!isJsonObject(payload) || !("data" in payload)) return payload as T;
+  const data = isJsonObject(payload.data)
+    ? payload.data
+    : { items: payload.data };
+  return (
+    "meta" in payload && payload.meta !== undefined
+      ? { ...data, meta: payload.meta }
+      : data
+  ) as T;
+};
+
 const request = async <T>(
   config: AxiosRequestConfig,
-  orgId?: string
+  orgId?: string,
+  { keepMeta = false }: { keepMeta?: boolean } = {}
 ): Promise<T> => {
   const resolvedOrgId = pickOrgId(orgId);
   const headers = {
@@ -33,7 +53,7 @@ const request = async <T>(
 
   try {
     const res = await apiClient.request<T>({ ...config, headers });
-    return extractData<T>(res.data);
+    return keepMeta ? extractPaged<T>(res.data) : extractData<T>(res.data);
   } catch (e) {
     const err = e as AxiosError<unknown>;
     const data = err.response?.data;
@@ -96,9 +116,29 @@ export type AutomationsMetricsResponse = {
   /** `completed / entries`, served by the backend. */
   completionRate: number;
   conversions: number;
-  revenue: number;
+  /** Attributed revenue; null when it is unknown (shown as "-", never $0). */
+  revenue: number | null;
   /** Double-opt-in confirmation emails sent in the last 30 days (incl. re-sends). */
   optInEmailsSent?: number;
+  /**
+   * Distinct contacts enrolled in any automation in the 30-day window, by
+   * email kind. Null when the backend could not count; absent on an older one.
+   */
+  emailKinds?: EmailKindCounts | null;
+};
+
+/**
+ * `GET /automations/:id/stats/revenue`. Revenue and average order value are
+ * null when unknown (a conversion the backend could not value), which the UI
+ * shows as "-", never $0. The other fields are absent on an older backend.
+ */
+export type AutomationRevenueStats = {
+  revenue?: number | null;
+  averageOrderValue?: number | null;
+  currency?: string;
+  orders?: number;
+  unknownValueConversions?: number;
+  [key: string]: unknown;
 };
 
 /** One day of the org-wide automation trend. `date` is a UTC `YYYY-MM-DD`. */
@@ -1079,23 +1119,38 @@ export const automationService = {
     );
   },
 
-  /** Per-message delivery counts (sent/delivered/opened/clicked) keyed by node. */
+  /**
+   * Per-message delivery counts keyed by node. Read it through
+   * `readMessageStatsPayload`: older backends send a bare array or
+   * `{ messages }` without the `engagementAvailable` flag.
+   */
   getMessageStats(
     automationId: string,
     orgId?: string,
     options?: { signal?: AbortSignal }
   ) {
-    return request<{
-      messages: {
-        nodeId: string;
-        sent: number;
-        delivered: number;
-        opened: number;
-        clicked: number;
-        bounced: number;
-        failed: number;
-      }[];
-    }>(
+    type MessageNodeStats = {
+      nodeId: string;
+      /** "email" | "inapp" | ... (newer backends). */
+      channel?: string;
+      sent: number;
+      delivered: number;
+      opened: number;
+      /** In-app only; equals `opened`. */
+      viewed?: number;
+      clicked: number;
+      bounced: number;
+      failed: number;
+      engagementAvailable?: boolean;
+    };
+    return request<
+      | MessageNodeStats[]
+      | {
+          messages: MessageNodeStats[];
+          /** False when delivered / opened / clicked are not tracked. */
+          engagementAvailable?: boolean;
+        }
+    >(
       {
         method: "GET",
         url: `/automations/${automationId}/stats/messages`,
@@ -1112,9 +1167,20 @@ export const automationService = {
     );
   },
 
+  /**
+   * `emailKind` / `event` / `eventScope` narrow the series on a backend that
+   * supports them (onchain-backend #1115); an older one ignores them and the
+   * chart shows every entry. `from`/`to` are never sent: the series keeps
+   * `period`, and the spike window only narrows the entries list.
+   */
   getStatsTimeSeries(
     automationId: string,
-    params?: { period?: "7days" | "30days" | "90days" | string },
+    params?: {
+      period?: "7days" | "30days" | "90days" | string;
+      emailKind?: string;
+      event?: string;
+      eventScope?: string;
+    },
     orgId?: string
   ) {
     return request<Record<string, unknown>>(
@@ -1136,13 +1202,30 @@ export const automationService = {
 
   listStatsEntries(
     automationId: string,
-    params?: { page?: number; limit?: number; sort?: string },
+    params?: EntryListQuery,
     orgId?: string
   ) {
     return request<Record<string, unknown>>(
       {
         method: "GET",
         url: `/automations/${automationId}/stats/entries`,
+        params,
+      },
+      orgId,
+      { keepMeta: true }
+    );
+  },
+
+  /** Filter counts for the entries table. Read with `readEntryFacets`. */
+  getStatsEntryFacets(
+    automationId: string,
+    params?: { from?: string; to?: string },
+    orgId?: string
+  ) {
+    return request<unknown>(
+      {
+        method: "GET",
+        url: `/automations/${automationId}/stats/entry-facets`,
         params,
       },
       orgId
@@ -1160,7 +1243,7 @@ export const automationService = {
   },
 
   getStatsRevenue(automationId: string, orgId?: string) {
-    return request<Record<string, unknown>>(
+    return request<AutomationRevenueStats>(
       { method: "GET", url: `/automations/${automationId}/stats/revenue` },
       orgId
     );

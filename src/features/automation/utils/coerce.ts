@@ -20,6 +20,21 @@ export const asNumber = (v: unknown): number => {
   return 0;
 };
 
+/**
+ * A finite number, parsing numeric strings; `null` for anything else,
+ * including a missing field. For values where "unknown" must not read as 0,
+ * such as attributed revenue: the backend sends `null` when it cannot value a
+ * conversion, and an older backend may not send the field at all.
+ */
+export const asNullableNumber = (v: unknown): number | null => {
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  if (typeof v === "string" && v.trim().length > 0) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+  return null;
+};
+
 /** Strict boolean: only the literal `true` counts (never truthy coercion). */
 export const asBoolean = (value: unknown): boolean => value === true;
 

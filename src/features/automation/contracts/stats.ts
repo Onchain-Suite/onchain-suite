@@ -20,7 +20,8 @@ export interface AutomationStatsOverview {
   exitedByRule: number;
   conversions: number;
   conversionRate: number;
-  revenue: number;
+  /** Attributed revenue; null when unknown or not served (older backend). */
+  revenue: number | null;
   /** Distinct entries that met the journey goal. */
   goalConversions: number;
   /** `goalConversions / entries`, as a percentage. */
@@ -34,6 +35,26 @@ export interface AutomationStatsOverview {
   goal?: AutomationGoalReport;
   /** One report per split node; `[]` without a split or on an older backend. */
   splits: SplitReport[];
+  /**
+   * Distinct contacts ever enrolled, by email kind. Null when the backend
+   * could not count them (or is older than the classifier); never 0 then.
+   */
+  emailKinds: EmailKindCounts | null;
+}
+
+/**
+ * Distinct contacts by email kind (onchain-backend
+ * `src/modules/email-classification/API.md`). Every count is contacts, never
+ * entries or messages, so `total` can sit below an entries figure.
+ */
+export interface EmailKindCounts {
+  company: number;
+  personal: number;
+  disposable: number;
+  wallet_placeholder: number;
+  invalid: number;
+  unknown: number;
+  total: number;
 }
 
 export interface AutomationGoalReport {
@@ -96,4 +117,80 @@ export interface SplitReport {
   winnerMetricSource: "configured" | "default";
   variants: SplitVariantReport[];
   recommendation: SplitRecommendation;
+}
+
+/** The email kinds the classifier assigns (`EmailKindCounts` minus `total`). */
+export type EmailKind =
+  | "company"
+  | "personal"
+  | "disposable"
+  | "wallet_placeholder"
+  | "invalid"
+  | "unknown";
+
+/** `eventScope`: only events after the contact enrolled, or ever. */
+export type EntryEventScope = "after_entry" | "any";
+
+/** `groupBy`: one row per enrolment, or one row per contact. */
+export type EntryGroupBy = "entry" | "contact";
+
+/**
+ * Query for `GET /automations/:id/stats/entries` (onchain-backend, entry
+ * filters, 2026-12-04). Every filter is optional; an older backend ignores
+ * them all and returns unfiltered entries without `meta.filters`.
+ */
+export interface EntryListQuery {
+  page?: number;
+  limit?: number;
+  sort?: string;
+  /** Comma list of `EmailKind`. */
+  emailKind?: string;
+  /** Contacts who did this event. */
+  event?: string;
+  eventScope?: EntryEventScope;
+  /** ISO; enrolments with createdAt in [from, to). */
+  from?: string;
+  to?: string;
+  groupBy?: EntryGroupBy;
+}
+
+/** One item of `/stats/entries`. Fields after `path` are absent on prod today. */
+export interface EntryListItem {
+  id: string;
+  wallet: string | null;
+  email: string | null;
+  /** Alias of `enrolledAt`, kept for older readers. */
+  timestamp: string;
+  outcome: string;
+  /** Null when the conversion could not be valued. */
+  revenue: number | null;
+  path: string;
+  enrolledAt?: string;
+  contactId?: string | null;
+  emailKind?: EmailKind | null;
+  matchedEvent?: { name: string; occurredAt: string } | null;
+  /** `groupBy=contact` only. */
+  firstEnrolledAt?: string;
+  lastEnrolledAt?: string;
+  enrolments?: number;
+}
+
+export interface EntryListMeta {
+  page: number;
+  limit: number;
+  totalItems: number;
+  totalPages: number;
+  /** The filters the backend parsed and applied. Absent on an older backend. */
+  filters?: Record<string, unknown>;
+}
+
+/**
+ * `GET /automations/:id/stats/entry-facets?from&to`: counts to label the
+ * filter controls with. 404 on an older backend.
+ */
+export interface EntryFacets {
+  emailKinds: Record<EmailKind, number>;
+  /** Event names seen on enrolled contacts, with distinct contacts each. */
+  events: { name: string; contacts: number }[];
+  window: { from: string | null; to: string | null };
 }

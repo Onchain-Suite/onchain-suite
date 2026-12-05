@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -31,6 +31,23 @@ function IconChip({ visual, z, overlap }: IconChipProps) {
   const [idx, setIdx] = useState(0);
   const src = urls[idx];
   const showLogo = !!src;
+  // Advance past source `from` once; the guard keeps a late duplicate error
+  // for the same source from skipping the next one too.
+  const advanceFrom = useCallback(
+    (from: number) => setIdx((i) => (i === from ? i + 1 : i)),
+    []
+  );
+  // A server-rendered <img> can fail before hydration attaches onError, and
+  // that error is never replayed, so the chip would keep a broken image.
+  // On mount, check an image that has already finished: decode() rejects
+  // for one that failed.
+  const checkLoaded = useCallback(
+    (img: HTMLImageElement | null) => {
+      if (!img?.complete || typeof img.decode !== "function") return;
+      img.decode().catch(() => advanceFrom(idx));
+    },
+    [advanceFrom, idx]
+  );
   return (
     <span
       title={visual.label}
@@ -49,10 +66,11 @@ function IconChip({ visual, z, overlap }: IconChipProps) {
         // eslint-disable-next-line @next/next/no-img-element
         <img
           key={src}
+          ref={checkLoaded}
           src={src}
           alt={visual.label}
           className="size-full object-cover"
-          onError={() => setIdx((i) => i + 1)}
+          onError={() => advanceFrom(idx)}
         />
       ) : (
         visual.abbr

@@ -12,9 +12,13 @@ excluded from ESLint and from the 400-line file budget.
 `data-grid-column-header`, `data-grid-column-visibility`, `data-grid-column-filter`,
 `data-grid-i18n`.
 
+Added 2026-12-03 for the Audience contacts grid (drag-and-drop columns):
+`data-grid/data-grid-table-dnd` (needs `@dnd-kit/core`, `@dnd-kit/sortable`,
+`@dnd-kit/utilities`) and `frame` (the bordered panel the premium blocks sit in).
+
 Left out on purpose, add them only when a table needs them:
 
-- `data-grid-table-dnd`, `data-grid-table-dnd-rows`: drag and drop, would add `@dnd-kit/*`.
+- `data-grid-table-dnd-rows`: row drag and drop.
 - `data-grid-scroll-area`: would add `@base-ui/react`. Wrap the table in an
   `overflow-x-auto` container instead.
 - `data-grid-cell-selection`: spreadsheet-style cell ranges.
@@ -24,6 +28,11 @@ Left out on purpose, add them only when a table needs them:
 - ReUI's `IconPlaceholder` is replaced by our Hugeicons `Icon`, using the
   `hugeicons` name ReUI gives each placeholder.
 - `cn` comes from `@/lib/utils`; ReUI's badge is swapped for `@/components/ui/badge`.
+- Premium blocks (`data-grid-advanced-1` and friends) are not vendored whole:
+  their demo data, filters and sheets are rebuilt per table from our cells.
+  `features/audience/components/contacts-table` follows `data-grid-advanced-1`
+  (frame, KPI band, toolbar, in-cell bars) with `data-grid-drag-drop-3`'s
+  draggable headers.
 - Em dashes in comments are replaced with hyphens (frontend house rule).
 
 `@/components/ui/spinner` was added for the grid; it is ours, not vendored.

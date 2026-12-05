@@ -13,12 +13,28 @@ export type {
   ImportUpgradeCheckout,
 } from "./contracts/imports";
 
-/** Company-vs-consumer email domain counts for the org (GET /audience/email-domains/summary). */
+/**
+ * Company-vs-consumer email domain counts for the org
+ * (GET /audience/email-domains/summary), classified server-side.
+ * `withEmail = company + personal + disposable`;
+ * `consumerDomain = personal + disposable`.
+ */
 export interface EmailDomainSummary {
   totalContacts: number;
   withEmail: number;
   companyDomain: number;
   consumerDomain: number;
+  /** Every contact by kind; sums to `totalContacts`. Absent on an older backend. */
+  byKind?: {
+    company: number;
+    personal: number;
+    disposable: number;
+    wallet_placeholder: number;
+    invalid: number;
+    unknown: number;
+  };
+  /** Contacts not yet stamped, classified for this answer. Diagnostic only. */
+  classifiedOnTheFly?: number;
 }
 
 export interface AudienceOverview {

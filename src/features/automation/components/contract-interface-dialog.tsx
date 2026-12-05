@@ -87,7 +87,7 @@ function inspect(text: string, family: "evm" | "solana"): LocalCheck {
       return {
         state: "invalid",
         message:
-          "That ABI has no events. Automations trigger on events — check you pasted the right contract.",
+          "That ABI has no events. Automations trigger on events, so check you pasted the right contract.",
       };
     }
     return {
@@ -111,7 +111,7 @@ function inspect(text: string, family: "evm" | "solana"): LocalCheck {
     return {
       state: "invalid",
       message:
-        "That IDL declares no events or instructions — check you pasted a program IDL.",
+        "That IDL declares no events or instructions. Check you pasted a program IDL.",
     };
   }
   // Instructions are named as well as events: Solana triggers match an
@@ -173,7 +173,7 @@ export function ContractInterfaceDialog({
       ),
     onSuccess: (result) => {
       toast.success(
-        `Interface saved — ${result.events.length} event${
+        `Interface saved: ${result.events.length} event${
           result.events.length === 1 ? "" : "s"
         } named. It now applies to everyone watching this contract.`
       );
@@ -216,7 +216,7 @@ export function ContractInterfaceDialog({
             <span className="mt-2 block">
               {family === "solana"
                 ? "Paste the program's Anchor IDL. Solana has no ABI, so this is the only way to name a program's events and instructions."
-                : "Paste the contract ABI. Only needed when the contract isn't verified — verified ones resolve automatically."}{" "}
+                : "Paste the contract ABI. Only needed when the contract isn't verified. Verified ones resolve automatically."}{" "}
               JSON or the JS/TS array straight out of your own code both work.
               Saved against this address and shared with everyone who watches
               it.
@@ -299,7 +299,7 @@ export function InterfaceSubmittedBadge({
   return (
     <span
       className="inline-flex items-center gap-1 text-[11px] font-medium text-success"
-      title={`Interface submitted — ${eventCount} event${
+      title={`Interface submitted: ${eventCount} event${
         eventCount === 1 ? "" : "s"
       } named`}
     >

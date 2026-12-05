@@ -300,6 +300,15 @@ export function CampaignDetailPage({ id }: { id: string }) {
   // Only surface the channels this campaign actually uses - never an in-app row
   // on an email-only send, or vice versa.
   const channels = useMemo(() => {
+    // What was sent beats the label: a campaign labelled in-app that sent only
+    // email must show its email funnel, not an empty in-app one.
+    const emailSent =
+      (analytics?.email?.sent ?? 0) > 0 ||
+      (analytics?.email?.delivered ?? 0) > 0;
+    const inappSent =
+      (analytics?.inapp?.sent ?? 0) > 0 ||
+      (analytics?.inapp?.delivered ?? 0) > 0;
+    if (emailSent || inappSent) return { email: emailSent, inapp: inappSent };
     const chans = campaign?.channelsUsed ?? [];
     if (chans.length > 0) {
       return {
@@ -309,7 +318,7 @@ export function CampaignDetailPage({ id }: { id: string }) {
     }
     const usesEmail = campaign ? campaignUsesEmail(campaign) : true;
     return { email: usesEmail, inapp: !usesEmail };
-  }, [campaign]);
+  }, [campaign, analytics]);
 
   if (campaignQuery.isLoading && !campaign) {
     return (

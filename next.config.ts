@@ -94,7 +94,9 @@ const APP_CSP_REPORT_ONLY = [
   "img-src 'self' data: blob: https://res.cloudinary.com https://*.clarity.ms https://icons.llamao.fi https://logos.covalenthq.com https://icons.duckduckgo.com https://*.google-analytics.com https://*.googletagmanager.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   // basket.databuddy.cc is Databuddy's event + session-replay ingest endpoint.
-  `connect-src 'self' https://*.clarity.ms https://challenges.cloudflare.com https://basket.databuddy.cc https://*.facebook.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com${posthogCspSources.connect}`,
+  // *.ingest.de.sentry.io: Sentry error reports (the org's EU ingest host, from
+  // NEXT_PUBLIC_SENTRY_DSN; see src/instrumentation-client.ts).
+  `connect-src 'self' https://*.clarity.ms https://challenges.cloudflare.com https://basket.databuddy.cc https://*.ingest.de.sentry.io https://*.facebook.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com${posthogCspSources.connect}`,
   // *.facebook.com: the SDK's cross-domain frames for the Embedded Signup popup.
   "frame-src 'self' https://challenges.cloudflare.com https://*.facebook.com",
   "worker-src 'self' blob:",
@@ -151,14 +153,26 @@ const nextConfig: NextConfig = {
   /* config options here */
   // Don't advertise the framework/version to every visitor.
   poweredByHeader: false,
+  // Type errors fail the build. This was `ignoreBuildErrors: true`, which hid a
+  // real error (a page exporting a non-route field, TOOL_SLUGS) from every
+  // build. CI's type-check only covers PRs; this covers every deploy.
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
   // Hugeicons is the icon set: 5k+ icons behind one barrel. Rewrite named
   // imports to per-icon modules so dev compiles and bundles only load the
   // icons a file actually uses.
+  //
+  // Vercel builds on a 4-core / 8 GB machine and this build sits at that
+  // ceiling: previews were SIGKILLed mid-compile by the container's OOM killer
+  // ("Creating an optimized production build" -> signal 9).
+  // webpackMemoryOptimizations trades some build time for a lower peak heap;
+  // cpus caps the parallel static-generation workers, each of which holds its
+  // own copy of the server bundle.
   experimental: {
     optimizePackageImports: ["@hugeicons/core-free-icons"],
+    webpackMemoryOptimizations: true,
+    cpus: 2,
   },
   // PayloadCMS loads `sharp` on every getPayload() call (blog reads + admin).
   // `withPayload` marks sharp as a server-external package, so Next traces the
@@ -298,7 +312,7 @@ export default process.env.NEXT_PUBLIC_SENTRY_DSN
       org: process.env.SENTRY_ORG,
       project: process.env.SENTRY_PROJECT,
       widenClientFileUpload: true,
-      disableLogger: true,
+      webpack: { treeshake: { removeDebugLogging: true } },
       sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
     })
   : configWithCms;

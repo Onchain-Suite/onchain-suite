@@ -262,7 +262,7 @@ export function OnchainTriggerFields({
           {svmVerdict.partial && (
             <p className="text-xs text-warning">
               This protocol spans {svmVerdict.programIds.length} programs and a
-              trigger watches one — add a second trigger for{" "}
+              trigger watches one, so add a second trigger for{" "}
               <span className="break-all font-mono">
                 {svmVerdict.programIds[1]}
               </span>{" "}
@@ -340,8 +340,8 @@ export function OnchainTriggerFields({
             </p>
           ) : (
             <p className={PROPERTY_HINT_CLASS}>
-              That&rsquo;s all this trigger needs — it fires automatically on
-              the matching on-chain activity for this contract.
+              That&rsquo;s all this trigger needs: it fires automatically on the
+              matching on-chain activity for this contract.
             </p>
           )
         ) : (
@@ -416,8 +416,8 @@ export function OnchainTriggerFields({
               ) : null}
               {source === "unavailable" ? (
                 <p className={PROPERTY_HINT_CLASS}>
-                  Couldn&rsquo;t read this contract&rsquo;s events right now —
-                  check the chain is right and try again.
+                  Couldn&rsquo;t read this contract&rsquo;s events right now.
+                  Check the chain is right and try again.
                 </p>
               ) : null}
               {source === "unsupported" ? (
@@ -509,7 +509,7 @@ export function OnchainTriggerFields({
                 );
               })}
               <p className="text-[11px] leading-5 text-muted-foreground">
-                Found on chain, not from your saved contracts — worth adding it
+                Found on chain, not from your saved contracts. Worth adding it
                 in Settings if it&rsquo;s the one you want.
               </p>
             </div>

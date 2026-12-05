@@ -1,6 +1,6 @@
 "use client";
 
-import { BoltIcon, ChartBarIcon } from "@heroicons/react/24/outline";
+import { BoltIcon } from "@heroicons/react/24/outline";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -17,6 +17,7 @@ import {
 import { AutomationBuilderSkeleton } from "./automation-builder-skeleton";
 import { BuilderIssuesPanel } from "./builder-issues-panel";
 import { DefiHealthFactorFields } from "./defi-health-factor-fields";
+import { AnalyticsPill } from "./flow-canvas/analytics-pill";
 import { BuilderBar } from "./flow-canvas/builder-bar";
 import { FlowCanvas } from "./flow-canvas/flow-canvas";
 import type { StepMenuGroup } from "./flow-canvas/step-menu";
@@ -56,6 +57,7 @@ import {
   mockContracts,
 } from "@/features/automation/data";
 import { useAutomationStats } from "@/features/automation/hooks/use-automation-stats";
+import { useBuilderTab } from "@/features/automation/hooks/use-builder-tab";
 import {
   getAutomationData,
   getInitialEdges,
@@ -293,7 +295,7 @@ const CreateAutomationContent = () => {
   // the graph's `settings` and read by the runtime. Hydrated from the backend.
   const [flowSettings, setFlowSettings] = useState<Record<string, unknown>>({});
   const [isSaving, setIsSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState("builder");
+  const [activeTab, setActiveTab] = useBuilderTab(isNew);
   const [automationData, setAutomationData] = useState(
     getAutomationData(automationId)
   );
@@ -364,7 +366,7 @@ const CreateAutomationContent = () => {
         focusNode(nodeId);
       },
     }),
-    [focusNode, labelForNode, nodes]
+    [focusNode, labelForNode, nodes, setActiveTab]
   );
   // Set just before a draft's publish chains into "turn on": the publish
   // already reviewed the same content, so the status call skips its own look
@@ -1672,7 +1674,7 @@ const CreateAutomationContent = () => {
         toast.info(
           `Matched ${matched.toLocaleString()} automation${
             matched === 1 ? "" : "s"
-          }, but nobody was enrolled — re-entry or the frequency cap likely ` +
+          }, but nobody was enrolled. Re-entry or the frequency cap likely ` +
             "skipped this test contact."
         );
         return;
@@ -1923,7 +1925,7 @@ const CreateAutomationContent = () => {
       // Save the latest canvas first — publish promotes the server's draft.
       await saveMutation.mutateAsync();
       await publishMutation.mutateAsync();
-      toast.success("Published — the live automation now runs these changes.");
+      toast.success("Published. The live automation now runs these changes.");
     } catch (err) {
       reportGraphError(err, "Failed to publish");
     } finally {
@@ -2503,7 +2505,7 @@ const CreateAutomationContent = () => {
         name={automationData.name}
         status={automationData.status}
         isNew={isNew}
-        tab={activeTab === "stats" ? "stats" : "builder"}
+        tab={activeTab}
         todo={errorIssues.length}
         issuesOpen={issuesOpen}
         hasSteps={builderNodeCount > 0}
@@ -2569,49 +2571,12 @@ const CreateAutomationContent = () => {
             showStats={showAnalytics}
             overlay={
               isNew ? undefined : (
-                <div className="flex items-center gap-3 rounded-full border border-border bg-card/90 px-2 py-1.5 shadow-sm backdrop-blur">
-                  <button
-                    type="button"
-                    onClick={() => setShowAnalytics((v) => !v)}
-                    className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                      showAnalytics
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                    }`}
-                  >
-                    <ChartBarIcon className="h-3.5 w-3.5" />
-                    Analytics
-                  </button>
-                  {showAnalytics && flowAnalyticsQuery.data ? (
-                    <div className="flex items-center gap-3 pr-1.5 text-xs tabular-nums">
-                      <span className="text-muted-foreground">
-                        <span className="font-semibold text-foreground">
-                          {flowAnalyticsQuery.data.overall.enrolled.toLocaleString()}
-                        </span>{" "}
-                        enrolled
-                      </span>
-                      <span
-                        className="text-muted-foreground/50"
-                        aria-hidden="true"
-                      >
-                        →
-                      </span>
-                      <span className="text-muted-foreground">
-                        <span className="font-semibold text-success">
-                          {flowAnalyticsQuery.data.overall.completed.toLocaleString()}
-                        </span>{" "}
-                        completed
-                      </span>
-                      <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">
-                        {flowAnalyticsQuery.data.overall.completionRate}%
-                      </span>
-                    </div>
-                  ) : showAnalytics && flowAnalyticsQuery.isFetching ? (
-                    <span className="pr-2 text-xs text-muted-foreground">
-                      Loading…
-                    </span>
-                  ) : null}
-                </div>
+                <AnalyticsPill
+                  on={showAnalytics}
+                  onToggle={() => setShowAnalytics((v) => !v)}
+                  overall={flowAnalyticsQuery.data?.overall}
+                  loading={flowAnalyticsQuery.isFetching}
+                />
               )
             }
             onSelect={setSelectedNode}

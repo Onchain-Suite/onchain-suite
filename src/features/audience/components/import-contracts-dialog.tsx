@@ -21,7 +21,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { projectSettingsService } from "@/features/settings";
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
+import {
+  projectSettingsQueries,
+  projectSettingsService,
+} from "@/features/settings";
 
 const EVM_RE = /^0x[0-9a-fA-F]{40}$/;
 const SOL_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -81,11 +86,10 @@ export function ImportContractsDialog({
   const [text, setText] = useState("");
   const [defaultChain, setDefaultChain] = useState("");
 
+  const { organizationId } = useAccountOrg();
   const chainsQuery = useQuery({
-    queryKey: ["project-supported-chains"],
-    queryFn: () => projectSettingsService.getSupportedChains(),
-    enabled: open,
-    staleTime: 5 * 60 * 1000,
+    ...projectSettingsQueries.supportedChains(organizationId),
+    enabled: open && Boolean(organizationId),
   });
   // Holder discovery only has an EVM data plane - hide chains with no plane
   // (e.g. Solana) so a user can't add contracts that would return no holders.

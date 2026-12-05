@@ -53,6 +53,7 @@ import {
 import { Input } from "@/components/ui/input";
 
 import { PRIVATE_ROUTES } from "@/config/app-routes";
+import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { cn, isJsonObject } from "@/lib/utils";
 
 import type {
@@ -61,7 +62,7 @@ import type {
   AudienceProfile,
   AudienceSegment,
 } from "../audience.service";
-import { audienceService } from "../audience.service";
+import { audienceQueries, audienceService } from "../audience.service";
 import { ApplyTagsPopover } from "../components/apply-tags-popover";
 import {
   AudienceAnswerLine,
@@ -128,6 +129,7 @@ const isSuppressionSegment = (seg: AudienceSegment): boolean => {
 
 export function AudiencePages() {
   const queryClient = useQueryClient();
+  const { organizationId } = useAccountOrg();
 
   const [activeTab, setActiveTab] = useState<AudienceTab>("contacts");
   // Suppressed is a filter on Contacts (2.7), not a tab of its own.
@@ -206,10 +208,8 @@ export function AudiencePages() {
   const [syncJobId, setSyncJobId] = useState<string | null>(null);
 
   const overviewQuery = useQuery({
-    queryKey: ["audience", "overview"],
-    queryFn: () => audienceService.getOverview(),
-    retry: false,
-    refetchOnWindowFocus: false,
+    ...audienceQueries.overview(organizationId),
+    enabled: Boolean(organizationId),
   });
 
   const profilesQuery = useQuery({
@@ -347,19 +347,16 @@ export function AudiencePages() {
     // completes, then invalidate to let the (accurate, recomputed-on-read)
     // overview confirm. Only `total` is safe to bump from the job's createdCount.
     if (importCreatedCount > 0) {
-      queryClient.setQueryData(["audience", "overview"], (old: unknown) =>
-        old && typeof old === "object"
-          ? {
-              ...(old as Record<string, unknown>),
-              total:
-                (num((old as { total?: unknown }).total) ?? 0) +
-                importCreatedCount,
-            }
-          : old
+      queryClient.setQueryData(
+        audienceQueries.overview(organizationId).queryKey,
+        (old) =>
+          old
+            ? { ...old, total: (num(old.total) ?? 0) + importCreatedCount }
+            : old
       );
     }
     queryClient.invalidateQueries({ queryKey: ["audience"] });
-  }, [importStatus?.state, importCreatedCount, queryClient]);
+  }, [importStatus?.state, importCreatedCount, queryClient, organizationId]);
 
   // Live progress for an export that redirected here; polls until the file is
   // ready, then the banner offers a download.

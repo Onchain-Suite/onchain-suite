@@ -7,9 +7,12 @@ import {
   type WorkspaceMode,
   type WorkspaceSignals,
 } from "../utils/workspace";
-import { audienceService } from "@/features/audience";
+import { audienceQueries } from "@/features/audience";
 import { useOrganizationId } from "@/features/dashboard";
-import { projectSettingsService } from "@/features/settings";
+import {
+  projectSettingsQueries,
+  projectSettingsSelectors,
+} from "@/features/settings";
 
 export interface UseWorkspaceModeResult {
   /** Derived mode. Defaults to "live" until the reads resolve (see `isLoading`). */
@@ -37,25 +40,18 @@ export interface UseWorkspaceModeResult {
  */
 export function useWorkspaceMode(): UseWorkspaceModeResult {
   const { organizationId, isSynced } = useOrganizationId();
-  const orgId = organizationId ?? undefined;
   const enabled = Boolean(organizationId);
 
   const contractQuery = useQuery({
-    queryKey: ["get-started", "project-settings", organizationId],
+    ...projectSettingsQueries.detail(organizationId),
     enabled,
-    queryFn: async () => {
-      const settings = await projectSettingsService.getProjectSettings(orgId);
-      return settings.contractAddresses.length > 0;
-    },
+    select: projectSettingsSelectors.hasContracts,
   });
 
   const audienceQuery = useQuery({
-    queryKey: ["get-started", "audience-overview", organizationId],
+    ...audienceQueries.overview(organizationId),
     enabled,
-    queryFn: async () => {
-      const overview = await audienceService.getOverview(orgId);
-      return (overview.total ?? 0) > 0;
-    },
+    select: (overview) => (overview.total ?? 0) > 0,
   });
 
   const signals: WorkspaceSignals = {

@@ -17,21 +17,21 @@ const root = () =>
 
 export function useDashboardList() {
   return useQuery({
-    queryKey: [...root(), "list"],
+    queryKey: [...root(), "list"] as const,
     queryFn: () => dashboardsApi.list(),
   });
 }
 
 export function useDashboard(id: string) {
   return useQuery({
-    queryKey: [...root(), "one", id],
+    queryKey: [...root(), "one", id] as const,
     queryFn: () => dashboardsApi.get(id),
   });
 }
 
 export function useDashboardLinks(id: string, enabled: boolean) {
   return useQuery({
-    queryKey: [...root(), "links", id],
+    queryKey: [...root(), "links", id] as const,
     queryFn: () => dashboardsApi.links(id),
     enabled,
   });
@@ -51,7 +51,7 @@ export function useDashboardActions() {
       dashboardsApi.update(id, body),
     // The open dashboard updates at once, so a chart appears as it is saved.
     onMutate: async ({ id, body }) => {
-      const key = [...root(), "one", id];
+      const key = [...root(), "one", id] as const;
       await qc.cancelQueries({ queryKey: key });
       const previous = qc.getQueryData<Dashboard | null>(key);
       if (previous)

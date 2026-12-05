@@ -20,7 +20,7 @@ import {
   SUGGESTED_GLOBAL_PCT,
 } from "@/features/settings/holdout.service";
 
-const HOLDOUT_QUERY_KEY = ["organization", "settings", "holdout"];
+const HOLDOUT_QUERY_KEY = ["organization", "settings", "holdout"] as const;
 
 const pctIsValid = (raw: string) => {
   const n = Number(raw);

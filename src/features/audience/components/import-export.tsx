@@ -36,6 +36,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 import { cn } from "@/lib/utils";
 
@@ -62,7 +63,7 @@ import {
   type AudienceImportPreset,
   audienceService,
 } from "@/features/audience/audience.service";
-import { projectSettingsService } from "@/features/settings";
+import { projectSettingsQueries } from "@/features/settings";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
@@ -518,10 +519,10 @@ export default function ImportExportPage() {
   const [gateEstimate, setGateEstimate] =
     useState<AudienceImportEstimate | null>(null);
 
+  const { organizationId } = useAccountOrg();
   const chainsQuery = useQuery({
-    queryKey: ["audience", "import", "supported-chains"],
-    queryFn: () => projectSettingsService.getSupportedChains(),
-    staleTime: 30 * 60 * 1000,
+    ...projectSettingsQueries.supportedChains(organizationId),
+    enabled: Boolean(organizationId),
   });
   const supportedChains = useMemo(
     () => chainsQuery.data ?? [],

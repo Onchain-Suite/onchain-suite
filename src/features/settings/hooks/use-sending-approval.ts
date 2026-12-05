@@ -6,11 +6,8 @@ import { getSelectedOrganizationId } from "@/lib/utils";
 
 import { sendingApprovalService } from "../sending-approval.service";
 
-export const sendingApprovalKey = (orgId: string | null) => [
-  "organization",
-  orgId,
-  "sending-approval",
-];
+export const sendingApprovalKey = (orgId: string | null) =>
+  ["organization", orgId, "sending-approval"] as const;
 
 /**
  * The workspace's sending-approval state. Shared by the settings section and

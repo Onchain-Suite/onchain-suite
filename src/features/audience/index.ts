@@ -4,7 +4,11 @@ export type {
   AudienceTag,
   EmailDomainSummary,
 } from "./audience.service";
-export { audienceService } from "./audience.service";
+export {
+  audienceKeys,
+  audienceQueries,
+  audienceService,
+} from "./audience.service";
 export type { ImportConsentDeclaration } from "./contracts/consent";
 export { useContactFields } from "./hooks/use-contact-fields";
 export {

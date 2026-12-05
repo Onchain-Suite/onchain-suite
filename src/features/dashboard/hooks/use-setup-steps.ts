@@ -9,14 +9,15 @@ import { getSelectedOrganizationId } from "@/lib/utils";
 import { type SetupStepDef, setupStepsFor } from "../data/setup-steps";
 import { hasSynced, hasVerifiedDomain } from "../utils/setup";
 import { dashboardsApi } from "@/features/analytics";
-import { audienceService } from "@/features/audience";
+import { audienceQueries, audienceService } from "@/features/audience";
 import { mobilePushStatus, webPushStatus } from "@/features/channels";
 import { FORMS_KEY, formsService } from "@/features/forms";
 import type { StartPath } from "@/features/onboarding";
 import { useStartPath } from "@/features/onboarding";
 import {
   inAppService,
-  projectSettingsService,
+  projectSettingsQueries,
+  projectSettingsSelectors,
   pushCredentialsService,
 } from "@/features/settings";
 import {
@@ -71,10 +72,6 @@ export function useElapsed(ms: number): boolean {
   return elapsed;
 }
 
-/** Query key for the contract step, invalidated after indexing from the panel. */
-export const setupContractKey = (orgId: string | null) =>
-  ["get-started", "project-settings", orgId] as const;
-
 /** Whether each step is done, from state the product already keeps. */
 export function useSetupCompletion(
   organizationId: string | null,
@@ -84,10 +81,9 @@ export function useSetupCompletion(
   const enabled = Boolean(organizationId);
 
   const contacts = useQuery({
-    queryKey: ["get-started", "audience-overview", organizationId],
+    ...audienceQueries.overview(organizationId),
     enabled,
-    queryFn: async () =>
-      ((await audienceService.getOverview(orgId)).total ?? 0) > 0,
+    select: (overview) => (overview.total ?? 0) > 0,
   });
 
   const domain = useQuery({
@@ -131,11 +127,9 @@ export function useSetupCompletion(
   });
 
   const contract = useQuery({
-    queryKey: setupContractKey(organizationId),
+    ...projectSettingsQueries.detail(organizationId),
     enabled,
-    queryFn: async () =>
-      (await projectSettingsService.getProjectSettings(orgId)).contractAddresses
-        .length > 0,
+    select: projectSettingsSelectors.hasContracts,
   });
 
   const sync = useQuery({

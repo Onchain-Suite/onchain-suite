@@ -179,6 +179,19 @@ Where things run (so links, env and DNS land in the right place):
   - `enabled` to gate dependent queries; never fire with missing inputs.
   - Mutations: `onSuccess` invalidates the minimal set of keys. Use optimistic
     updates for snappy UX, with rollback in `onError`.
+- **One endpoint = one `queryOptions` = one key.** Each service exports a key
+  factory (`xKeys`, `as const` tuples) and `xQueries` (`queryOptions`) next to
+  it; every reader uses `useQuery({ ...xQueries.detail(orgId), enabled })`, and
+  `setQueryData` / `invalidateQueries` use `xQueries.detail(orgId).queryKey`.
+  A derived view (a boolean, a count) uses `select`, never a different key:
+  a second key for the same endpoint is a second request. Include the org id the
+  request is made for. Reference: `project-settings.service.ts`,
+  `audience.service.ts` (`audienceQueries.overview`).
+- **Keys are typed globally.** `src/lib/query/query-keys.ts` registers
+  `queryKey`/`mutationKey` as `[QueryDomain, ...unknown[]]` through TanStack's
+  `Register`, so a key whose first segment is not a listed domain fails `tsc`
+  (and `data` loses its type when a key is a plain `string[]`). Adding a domain
+  is an explicit edit to `QUERY_DOMAINS` there. Build keys with `as const`.
 - **One service layer per domain** (`*.service.ts`). It owns URLs, headers
   (`x-org-id`), envelope unwrapping, and typed responses. Example pattern:
   `features/intelligence/intelligence.service.ts`. Components never call axios

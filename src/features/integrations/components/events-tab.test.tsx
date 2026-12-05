@@ -7,27 +7,30 @@ import { EventsTab } from "./events-tab";
 vi.mock("@/hooks/client/use-account-org", () => ({
   useAccountOrg: () => ({ organizationId: "org_1" }),
 }));
-vi.mock("@/features/settings/project-settings.service", () => ({
-  projectSettingsService: {
-    getProjectSettings: vi.fn(async () => ({
-      contractAddresses: [
-        {
-          address: "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984",
-          chain: "base-mainnet",
-          label: "Acme Packs",
-        },
-        {
-          address: "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
-          chain: "eth-mainnet",
-        },
-      ],
-      treasuryWallets: [],
-      teamWallets: [],
+vi.mock("@/lib/api-client", () => ({
+  apiClient: {
+    get: vi.fn(async (url: string) => ({
+      data: url.endsWith("/supported-chains")
+        ? {
+            chains: [
+              { slug: "base-mainnet", label: "Base" },
+              { slug: "eth-mainnet", label: "Ethereum" },
+            ],
+          }
+        : {
+            contractAddresses: [
+              {
+                address: "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984",
+                chain: "base-mainnet",
+                label: "Acme Packs",
+              },
+              {
+                address: "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+                chain: "eth-mainnet",
+              },
+            ],
+          },
     })),
-    getSupportedChains: vi.fn(async () => [
-      { slug: "base-mainnet", label: "Base" },
-      { slug: "eth-mainnet", label: "Ethereum" },
-    ]),
   },
 }));
 vi.mock("../connections.service", () => ({

@@ -1,3 +1,4 @@
+import { queryOptions } from "@tanstack/react-query";
 import type { AxiosError, AxiosRequestConfig } from "axios";
 
 import { apiClient } from "@/lib/api-client";
@@ -1460,5 +1461,28 @@ export const audienceService = {
       },
     });
     return res.data;
+  },
+};
+
+export const audienceKeys = {
+  all: ["audience"] as const,
+  overview: (orgId: string | null) =>
+    [...audienceKeys.all, "overview", orgId] as const,
+};
+
+/**
+ * One endpoint, one key: `GET /audience/overview` is read by the audience page,
+ * the campaign audience step and the home setup checklist. Derive with
+ * `select`; patch with `setQueryData(audienceQueries.overview(orgId).queryKey)`.
+ */
+export const audienceQueries = {
+  overview: (organizationId?: string | null) => {
+    const orgId = organizationId ?? getSelectedOrganizationId() ?? null;
+    return queryOptions({
+      queryKey: audienceKeys.overview(orgId),
+      queryFn: () => audienceService.getOverview(orgId ?? undefined),
+      retry: false,
+      staleTime: 60_000,
+    });
   },
 };

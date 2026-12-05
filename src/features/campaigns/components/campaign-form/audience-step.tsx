@@ -18,12 +18,17 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 
 import { PRIVATE_ROUTES } from "@/config/app-routes";
+import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { cn } from "@/lib/utils";
 
 import { type ContactOption } from "./audience-selector";
 import { HoldoutNote } from "./holdout-note";
 import { SendAsSelector } from "./send-as-selector";
-import { type AudienceProfile, audienceService } from "@/features/audience";
+import {
+  type AudienceProfile,
+  audienceQueries,
+  audienceService,
+} from "@/features/audience";
 import {
   deriveDisplayName,
   extractWalletFields,
@@ -107,6 +112,7 @@ export function AudienceStep({
   segmentsError,
   onEstimateChange,
 }: AudienceStepProps) {
+  const { organizationId } = useAccountOrg();
   const segmentsHref = PRIVATE_ROUTES.INTELLIGENCE_SEGMENTS;
   const accountSettingsHref = `${PRIVATE_ROUTES.SETTINGS}?tab=account`;
   // Schema defaults this to "email"; coerce so the typed SendAsSelector and the
@@ -263,11 +269,8 @@ export function AudienceStep({
   // Live audience totals so the "Everyone" option shows a real reachable count
   // rather than a vague statement.
   const overviewQuery = useQuery({
-    queryKey: ["audience", "overview"],
-    queryFn: () => audienceService.getOverview(),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
+    ...audienceQueries.overview(organizationId),
+    enabled: Boolean(organizationId),
   });
   const overview = overviewQuery.data;
 

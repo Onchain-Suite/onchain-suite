@@ -1,5 +1,6 @@
 "use client";
 
+import { queryOptions } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
 
 import { apiClient } from "@/lib/api-client";
@@ -432,5 +433,54 @@ export const projectSettingsService = {
       { headers: getHeaders(organizationId) }
     );
     return normalizeProjectSettings(response.data);
+  },
+};
+
+/** Org the request is made for: the explicit id, else the selected-org cookie. */
+const resolveOrgId = (orgId?: string | null) =>
+  orgId ?? getSelectedOrganizationId() ?? null;
+
+export const projectSettingsKeys = {
+  all: ["project-settings"] as const,
+  detail: (orgId: string | null) =>
+    [...projectSettingsKeys.all, "detail", orgId] as const,
+  supportedChains: (orgId: string | null) =>
+    [...projectSettingsKeys.all, "supported-chains", orgId] as const,
+};
+
+/**
+ * One endpoint, one key: every reader of `GET /organization/project-settings`
+ * (and its supported-chains sibling) uses these, so the request fires once per
+ * page. Derive views with `select`; write with
+ * `setQueryData(projectSettingsQueries.detail(orgId).queryKey, saved)`.
+ * Pass `enabled: Boolean(orgId)` where the org id may not be known yet.
+ */
+export const projectSettingsSelectors = {
+  hasContracts: (settings: ProjectSettingsFormData) =>
+    settings.contractAddresses.length > 0,
+  revealContactEmails: (settings: ProjectSettingsFormData) =>
+    settings.revealContactEmails ?? true,
+};
+
+export const projectSettingsQueries = {
+  detail: (organizationId?: string | null) => {
+    const orgId = resolveOrgId(organizationId);
+    return queryOptions({
+      queryKey: projectSettingsKeys.detail(orgId),
+      // The service falls back to the legacy org endpoint, so no retry.
+      retry: false,
+      queryFn: () =>
+        projectSettingsService.getProjectSettings(orgId ?? undefined),
+    });
+  },
+  supportedChains: (organizationId?: string | null) => {
+    const orgId = resolveOrgId(organizationId);
+    return queryOptions({
+      queryKey: projectSettingsKeys.supportedChains(orgId),
+      retry: false,
+      staleTime: 30 * 60 * 1000,
+      queryFn: () =>
+        projectSettingsService.getSupportedChains(orgId ?? undefined),
+    });
   },
 };

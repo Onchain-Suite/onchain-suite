@@ -38,7 +38,7 @@ export function useEmailSource({
       campaignId,
       templateId ?? "",
       orgId ?? "",
-    ],
+    ] as const,
     enabled: campaignId.length > 0,
     // Opened once per visit: a refetch would replace what is being edited.
     staleTime: Infinity,

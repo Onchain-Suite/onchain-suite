@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { hugeicon } from "@/components/common";
 import { SendConfirmDialog } from "@/components/common/send-confirm-dialog";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { cn, isJsonObject } from "@/lib/utils";
 import { subscribeEmailDesignSaved } from "@/utils/email-design-channel";
 
@@ -159,7 +160,7 @@ import {
   PresendDialog,
 } from "@/features/presend/client";
 import {
-  projectSettingsService,
+  projectSettingsQueries,
   senderIdentitiesService,
 } from "@/features/settings";
 import { ContractAddressNudge } from "@/features/settings/client";
@@ -710,11 +711,10 @@ const CreateAutomationContent = () => {
         }));
   }, [emailTemplatesQuery.data]);
 
+  const { organizationId: accountOrgId } = useAccountOrg();
   const projectSettingsQuery = useQuery({
-    queryKey: ["project-settings", "automations"],
-    queryFn: () => projectSettingsService.getProjectSettings(),
-    retry: false,
-    refetchOnWindowFocus: false,
+    ...projectSettingsQueries.detail(accountOrgId),
+    enabled: Boolean(accountOrgId),
   });
 
   // Verified sender identities feed the send_email node's "Sender" picker.

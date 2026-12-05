@@ -13,11 +13,7 @@ import { ContractsView } from "./events/contracts-view";
 import { EventsHealth } from "./events/events-health";
 import { ProductEvents } from "./events/product-events";
 import { ImportContractsDialog } from "@/features/audience/client";
-import { projectSettingsService } from "@/features/settings";
-import {
-  projectSettingsKey,
-  supportedChainsKey,
-} from "@/features/settings/client";
+import { projectSettingsQueries } from "@/features/settings";
 
 type View = "contracts" | "product";
 
@@ -36,20 +32,13 @@ export function EventsTab() {
   const enabled = Boolean(organizationId);
 
   const settingsQuery = useQuery({
-    queryKey: projectSettingsKey(organizationId),
+    ...projectSettingsQueries.detail(organizationId),
     enabled,
-    retry: false,
-    queryFn: () =>
-      projectSettingsService.getProjectSettings(organizationId ?? undefined),
   });
 
   const chainsQuery = useQuery({
-    queryKey: supportedChainsKey(organizationId),
+    ...projectSettingsQueries.supportedChains(organizationId),
     enabled,
-    retry: false,
-    staleTime: 30 * 60 * 1000,
-    queryFn: () =>
-      projectSettingsService.getSupportedChains(organizationId ?? undefined),
   });
 
   // Read here, not in the pane, so the health tile and the tab's count are
@@ -140,7 +129,9 @@ export function EventsTab() {
         onOpenChange={setAdding}
         onImported={() => {
           queryClient
-            .invalidateQueries({ queryKey: projectSettingsKey(organizationId) })
+            .invalidateQueries({
+              queryKey: projectSettingsQueries.detail(organizationId).queryKey,
+            })
             .catch(() => undefined);
         }}
       />

@@ -17,7 +17,7 @@ import {
   messagingSettingsService,
 } from "@/features/settings/messaging-settings.service";
 
-const AI_QUERY_KEY = ["organization", "settings", "ai"];
+const AI_QUERY_KEY = ["organization", "settings", "ai"] as const;
 
 /**
  * Intelligence/AI settings. Whether Intelligence answers questions with an AI

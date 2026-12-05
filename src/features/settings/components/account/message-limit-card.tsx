@@ -21,7 +21,11 @@ import {
   WINDOW_DAYS,
 } from "@/features/settings/utils/frequency-cap";
 
-const FREQUENCY_CAP_QUERY_KEY = ["organization", "settings", "frequency-cap"];
+const FREQUENCY_CAP_QUERY_KEY = [
+  "organization",
+  "settings",
+  "frequency-cap",
+] as const;
 
 const numberCls = "h-9 w-20 text-center tabular-nums";
 

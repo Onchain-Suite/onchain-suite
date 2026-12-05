@@ -11,7 +11,6 @@ import { useOrgSwitcherContextOptional } from "@/layout/components/org-switcher-
 
 import {
   SETUP_DEADLINE_MS,
-  setupContractKey,
   type SetupStep,
   useElapsed,
   useSetupSteps,
@@ -20,6 +19,7 @@ import { nonEmpty } from "../utils/text";
 import { FirstRunQuestion } from "./home/first-run-question";
 import { FirstRunSetup } from "./home/first-run-setup";
 import type { StartPath } from "@/features/onboarding";
+import { projectSettingsKeys } from "@/features/settings";
 
 // Indexing is a dialog, so it opens in place rather than on another screen; it
 // stays out of the home bundle until someone reaches for it.
@@ -121,7 +121,7 @@ export function HomeFirstRun({
           onOpenChange={setIndexing}
           onImported={() => {
             qc.invalidateQueries({
-              queryKey: setupContractKey(organizationId),
+              queryKey: projectSettingsKeys.detail(organizationId),
             });
           }}
         />

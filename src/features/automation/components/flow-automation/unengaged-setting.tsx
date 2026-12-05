@@ -34,7 +34,7 @@ export function UnengagedSetting({
 }) {
   const qc = useQueryClient();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const key = ["automations", automationId, "settings", "sunset"];
+  const key = ["automations", automationId, "settings", "sunset"] as const;
 
   const query = useQuery({
     queryKey: key,

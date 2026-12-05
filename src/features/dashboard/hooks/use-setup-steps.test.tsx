@@ -13,8 +13,8 @@ import { SETUP_DEADLINE_MS, useSetupCompletion } from "./use-setup-steps";
 const { never } = vi.hoisted(() => ({
   never: () => new Promise(() => {}),
 }));
-vi.mock("@/features/audience/audience.service", () => ({
-  audienceService: { getOverview: vi.fn(never), getSyncStatus: vi.fn(never) },
+vi.mock("@/lib/api-client", () => ({
+  apiClient: { get: vi.fn(never), request: vi.fn(never) },
 }));
 vi.mock("@/features/settings/sender-identities.service", () => ({
   senderIdentitiesService: {
@@ -27,9 +27,6 @@ vi.mock("@/features/settings/inapp.service", () => ({
 }));
 vi.mock("@/features/settings/push-credentials.service", () => ({
   pushCredentialsService: { list: vi.fn(never) },
-}));
-vi.mock("@/features/settings/project-settings.service", () => ({
-  projectSettingsService: { getProjectSettings: vi.fn(never) },
 }));
 vi.mock("@/features/analytics/dashboards.service", () => ({
   dashboardsApi: { allLinks: vi.fn(never) },

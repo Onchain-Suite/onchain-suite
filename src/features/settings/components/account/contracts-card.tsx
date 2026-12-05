@@ -27,7 +27,6 @@ import { usePagination } from "@/hooks/client/use-pagination";
 
 import { SettingsCard } from "../settings-card";
 import { ContractFeeRate, FeeRateInput } from "./contract-fee-rate";
-import { projectSettingsKey, supportedChainsKey } from "./project-card";
 import { automationService } from "@/features/automation";
 import {
   ContractInterfaceDialog,
@@ -36,6 +35,7 @@ import {
 import {
   type ProjectSettingsAddressRow,
   type ProjectSettingsFormData,
+  projectSettingsQueries,
   projectSettingsService,
 } from "@/features/settings/project-settings.service";
 import { percentToBps } from "@/features/settings/utils/project-value";
@@ -63,20 +63,13 @@ export function ContractsCard() {
   const [draftFeeError, setDraftFeeError] = useState<string | undefined>();
 
   const settingsQuery = useQuery({
-    queryKey: projectSettingsKey(organizationId),
+    ...projectSettingsQueries.detail(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    queryFn: () =>
-      projectSettingsService.getProjectSettings(organizationId ?? undefined),
   });
 
   const chainsQuery = useQuery({
-    queryKey: supportedChainsKey(organizationId),
+    ...projectSettingsQueries.supportedChains(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    staleTime: 30 * 60 * 1000,
-    queryFn: () =>
-      projectSettingsService.getSupportedChains(organizationId ?? undefined),
   });
 
   const settings = settingsQuery.data;
@@ -155,7 +148,10 @@ export function ContractsCard() {
       ]);
     },
     onSuccess: (saved) => {
-      queryClient.setQueryData(projectSettingsKey(organizationId), saved);
+      queryClient.setQueryData(
+        projectSettingsQueries.detail(organizationId).queryKey,
+        saved
+      );
       setAdding(false);
       setDraft({ chain: "", address: "", label: "", feeRate: "" });
       setDraftFeeError(undefined);
@@ -179,7 +175,10 @@ export function ContractsCard() {
         (settings?.contractAddresses ?? []).filter((c) => c.address !== address)
       ),
     onSuccess: (saved) => {
-      queryClient.setQueryData(projectSettingsKey(organizationId), saved);
+      queryClient.setQueryData(
+        projectSettingsQueries.detail(organizationId).queryKey,
+        saved
+      );
       toast.success("Contract removed");
     },
     onError: (error: unknown) =>
@@ -208,7 +207,10 @@ export function ContractsCard() {
         })
       ),
     onSuccess: (saved) => {
-      queryClient.setQueryData(projectSettingsKey(organizationId), saved);
+      queryClient.setQueryData(
+        projectSettingsQueries.detail(organizationId).queryKey,
+        saved
+      );
       toast.success(
         "Fee rate saved. It applies at each wallet's next enrichment."
       );

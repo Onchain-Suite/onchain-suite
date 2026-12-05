@@ -19,7 +19,6 @@ const setStartPath = vi.fn();
 vi.mock("../hooks/use-setup-steps", () => ({
   SETUP_DEADLINE_MS: 4000,
   useElapsed: () => false,
-  setupContractKey: () => ["k"],
   useSetupSteps: () => ({
     steps: setupStepsFor(startPath).map((s) => ({ ...s, done: false })),
     isLoading: false,

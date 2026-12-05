@@ -6,8 +6,7 @@ import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { integrationsAnswer } from "../utils/answer";
 import { useChannelReadiness } from "@/features/channels";
-import { projectSettingsService } from "@/features/settings";
-import { projectSettingsKey } from "@/features/settings/client";
+import { projectSettingsQueries } from "@/features/settings";
 
 const PURPOSE =
   "Every connection in and out: where people come from, and how your messages reach them.";
@@ -21,11 +20,8 @@ const PURPOSE =
 export function IntegrationsAnswerLine() {
   const { organizationId } = useAccountOrg();
   const settings = useQuery({
-    queryKey: projectSettingsKey(organizationId),
+    ...projectSettingsQueries.detail(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    queryFn: () =>
-      projectSettingsService.getProjectSettings(organizationId ?? undefined),
   });
   const { readiness, isLoading } = useChannelReadiness();
 

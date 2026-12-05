@@ -14,8 +14,14 @@ import {
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
 import { DefinitionGrid, SettingsCard, StatusPill } from "../settings-card";
-import { projectSettingsService } from "@/features/settings/project-settings.service";
+import {
+  projectSettingsQueries,
+  projectSettingsSelectors,
+  projectSettingsService,
+} from "@/features/settings/project-settings.service";
 
 /**
  * Privacy & Identity settings - how wallets link to email/socials, how the
@@ -35,17 +41,24 @@ The link is stored off-chain and encrypted. Your wallet address is treated as pe
 export default function PrivacyIdentitySettings() {
   const [consentOpen, setConsentOpen] = useState(false);
   const queryClient = useQueryClient();
+  const { organizationId } = useAccountOrg();
 
   const settingsQuery = useQuery({
-    queryKey: ["project-settings", "reveal-emails"],
-    queryFn: () => projectSettingsService.getProjectSettings(),
+    ...projectSettingsQueries.detail(organizationId),
+    select: projectSettingsSelectors.revealContactEmails,
   });
-  const reveal = settingsQuery.data?.revealContactEmails ?? true;
+  const reveal = settingsQuery.data ?? true;
   const revealMutation = useMutation({
     mutationFn: (value: boolean) =>
       projectSettingsService.setRevealContactEmails(value),
     onSuccess: (data) => {
-      queryClient.setQueryData(["project-settings", "reveal-emails"], data);
+      queryClient.setQueryData(
+        projectSettingsQueries.detail(organizationId).queryKey,
+        (prev) =>
+          prev
+            ? { ...prev, revealContactEmails: data.revealContactEmails }
+            : data
+      );
       // Reachability/display changes, so refresh the audience views.
       queryClient.invalidateQueries({ queryKey: ["audience"] });
       toast.success(

@@ -26,7 +26,11 @@ const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
 /** Shared query key so the tab count (fetched in the parent) and this body
  *  read the same cached list. */
-export const AUDIENCE_SEGMENTS_QUERY_KEY = ["intelligence", "segments", "list"];
+export const AUDIENCE_SEGMENTS_QUERY_KEY = [
+  "intelligence",
+  "segments",
+  "list",
+] as const;
 
 /** `listSegments` may return an array or a `{ items }` envelope; normalize. */
 export const segmentItems = (data: unknown): IntelligenceSegment[] => {

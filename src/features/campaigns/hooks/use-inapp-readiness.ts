@@ -24,7 +24,7 @@ export function useInAppReadiness(
   const on = Boolean(organizationId) && enabled;
 
   const statusQuery = useQuery({
-    queryKey: ["integrations", "inapp", "status", "readiness", organizationId],
+    queryKey: ["integrations", "inapp", "status", organizationId],
     enabled: on,
     queryFn: () => inAppService.getStatus(organizationId ?? undefined),
     retry: false,
@@ -33,7 +33,7 @@ export function useInAppReadiness(
   });
 
   const originsQuery = useQuery({
-    queryKey: ["integrations", "inapp", "origins", "readiness", organizationId],
+    queryKey: ["integrations", "inapp", "origins", organizationId],
     enabled: on,
     queryFn: () => inAppService.listOrigins(organizationId ?? undefined),
     retry: false,
@@ -42,7 +42,7 @@ export function useInAppReadiness(
   });
 
   const credentialsQuery = useQuery({
-    queryKey: ["organization", "push-credentials", "readiness", organizationId],
+    queryKey: ["organization", "push-credentials", organizationId],
     enabled: on,
     queryFn: () => pushCredentialsService.list(organizationId ?? undefined),
     retry: false,

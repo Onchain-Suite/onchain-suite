@@ -12,9 +12,11 @@ import { Input } from "@/components/ui/input";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { SettingsCard } from "../settings-card";
-import { projectSettingsKey } from "./project-card";
 import { connectionsService } from "@/features/integrations";
-import { projectSettingsService } from "@/features/settings/project-settings.service";
+import {
+  projectSettingsQueries,
+  projectSettingsService,
+} from "@/features/settings/project-settings.service";
 import {
   DEFAULT_REVENUE_AMOUNT_FIELD,
   MAX_REVENUE_EVENTS,
@@ -43,11 +45,8 @@ export function RevenueEventsCard() {
   const [draft, setDraft] = useState<Row[] | null>(null);
 
   const settingsQuery = useQuery({
-    queryKey: projectSettingsKey(organizationId),
+    ...projectSettingsQueries.detail(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    queryFn: () =>
-      projectSettingsService.getProjectSettings(organizationId ?? undefined),
   });
   // Same key and fetcher as the Integrations events tab, so they share a cache.
   const catalogQuery = useQuery({
@@ -92,7 +91,10 @@ export function RevenueEventsCard() {
       );
     },
     onSuccess: (next) => {
-      queryClient.setQueryData(projectSettingsKey(organizationId), next);
+      queryClient.setQueryData(
+        projectSettingsQueries.detail(organizationId).queryKey,
+        next
+      );
       setDraft(null);
       toast.success("Revenue events saved");
     },

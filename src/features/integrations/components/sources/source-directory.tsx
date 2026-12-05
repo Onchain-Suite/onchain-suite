@@ -40,8 +40,7 @@ import {
   sourcesOfKind,
   sourceStatus,
 } from "@/features/integrations/utils/sources";
-import { projectSettingsService } from "@/features/settings";
-import { projectSettingsKey } from "@/features/settings/client";
+import { projectSettingsQueries } from "@/features/settings";
 
 const RAIL_ICON = "size-[15px] shrink-0";
 
@@ -82,11 +81,8 @@ export function SourceDirectory() {
   // Live status: contracts from project settings, connectors from the saved
   // connections; anything with no backend reads as "soon".
   const settingsQuery = useQuery({
-    queryKey: projectSettingsKey(organizationId),
+    ...projectSettingsQueries.detail(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    queryFn: () =>
-      projectSettingsService.getProjectSettings(organizationId ?? undefined),
   });
   const contractCount = settingsQuery.data?.contractAddresses?.length ?? 0;
   const { connections } = useConnections();
@@ -122,7 +118,7 @@ export function SourceDirectory() {
       onOpenChange={setContractsOpen}
       onImported={() => {
         queryClient.invalidateQueries({
-          queryKey: projectSettingsKey(organizationId),
+          queryKey: projectSettingsQueries.detail(organizationId).queryKey,
         });
       }}
     />

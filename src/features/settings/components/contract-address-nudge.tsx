@@ -9,7 +9,10 @@ import { hugeicon } from "@/components/common";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { cn } from "@/lib/utils";
 
-import { projectSettingsService } from "../project-settings.service";
+import {
+  projectSettingsQueries,
+  projectSettingsSelectors,
+} from "../project-settings.service";
 
 const CubeTransparentIcon = hugeicon(CubeIcon, "CubeTransparentIcon");
 
@@ -52,18 +55,12 @@ export function ContractAddressNudge({
   const { organizationId } = useAccountOrg();
 
   const query = useQuery({
-    queryKey: ["contract-nudge", "project-settings", organizationId],
+    ...projectSettingsQueries.detail(organizationId),
     enabled: !provided && Boolean(organizationId),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
-    queryFn: () =>
-      projectSettingsService.getProjectSettings(organizationId ?? undefined),
+    select: projectSettingsSelectors.hasContracts,
   });
 
-  const resolvedHasContracts = provided
-    ? hasContracts
-    : (query.data?.contractAddresses?.length ?? 0) > 0;
+  const resolvedHasContracts = provided ? hasContracts : query.data === true;
   const loading = provided ? false : query.isLoading;
 
   // Never nag while loading or once at least one contract is saved.

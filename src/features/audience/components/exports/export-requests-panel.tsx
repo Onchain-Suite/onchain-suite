@@ -136,7 +136,7 @@ export function ExportRequestsPanel() {
   const [filter, setFilter] = useState<ExportRequestFilter>("pending");
   const { role } = useMyOrgRole();
   const canDecide = role === "OWNER" || role === "ADMIN";
-  const key = ["audience", "export-requests", filter];
+  const key = ["audience", "export-requests", filter] as const;
 
   const query = useQuery({
     queryKey: key,

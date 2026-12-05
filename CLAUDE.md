@@ -52,7 +52,9 @@ axios · react-hook-form + zod.
    map it in `@theme` as `--color-<name>`), don't inline the value. For an
    alpha tint use `color-mix(in srgb, var(--token) N%, transparent)` or the
    utility's `/N` modifier. Text must pass WCAG AA contrast (4.5:1 body,
-   3:1 large) in **both** themes.
+   3:1 large) in **both** themes. Lint enforces the color rules
+   (`onchain/no-raw-colors`, `tools/oxlint-plugin-onchain/`; its allowlist is
+   in `.oxlintrc.json`).
 8. **Every interactive element shows a pointer cursor.** Buttons, links,
    dropdown and menu items, tabs, options, toggles, chips and clickable
    cards/rows. `globals.css` handles semantic elements and ARIA roles
@@ -233,7 +235,7 @@ Where things run (so links, env and DNS land in the right place):
 - **Hugeicons is the icon set** (since 2026-11-10): `@hugeicons/core-free-icons`
   for the glyphs, `@hugeicons/react` to render them. Heroicons, Phosphor and
   lucide were removed on 2026-12-05 and their imports are a lint error
-  (`no-restricted-imports`). Files migrated then define module-level
+  (`no-restricted-imports` in `.oxlintrc.json`). Files migrated then define module-level
   `const XIcon = hugeicon(...)` aliases under the old names; new code renders
   `<Icon icon={...} />` directly.
 - **Per-icon named imports only**, rendered through the shared wrapper:
@@ -339,8 +341,21 @@ Where things run (so links, env and DNS land in the right place):
   `typescript.ignoreBuildErrors: true` - that hides real breakage. Treat type
   errors as build failures: run `npx tsc --noEmit` and keep it green; the goal
   is to remove that flag.
-- **Lint** (`eslint`) clean - unused imports/vars inflate bundles and signal
-  dead code.
+- **Lint** clean - unused imports/vars inflate bundles and signal dead code.
+  `bun run lint` = `oxlint` (config: `.oxlintrc.json`, ~5s including type-aware
+  rules) then `prettier --check` (`lint:format`); it fails on any error. There is
+  no ESLint. oxlint runs the native react, react-hooks, jsx-a11y, nextjs,
+  typescript (incl. type-aware via `oxlint-tsgolint`), import and
+  `no-restricted-imports` rules, plus `simple-import-sort`, `check-file` and
+  `unused-imports` as JS plugins. Our own rules are a local JS plugin,
+  `tools/oxlint-plugin-onchain/` (one rule per file, unit-tested with vitest):
+  `onchain/no-raw-colors` (color guard; its file allowlist is an override in
+  `.oxlintrc.json`), `onchain/feature-boundaries` (Section 15.9),
+  `onchain/no-extraneous-dependencies` and `onchain/no-relative-packages`. To
+  change a rule, edit `.oxlintrc.json`. Run `bun run lint:ox` (oxlint only),
+  `bun run lint:format` (prettier check) or `bun run lint:fix`. `eslint-disable`
+  comments are still honoured by oxlint. Per-file exceptions to a rule are
+  `overrides` entries at the end of `.oxlintrc.json`, each commented.
 - **Measure:** React DevTools Profiler for re-renders; Lighthouse / Web Vitals
   (LCP, INP, CLS) for the route; `@next/bundle-analyzer` for chunk size.
 - **Targets:** LCP < 2.5s, INP < 200ms, CLS < 0.1 on key dashboard routes.
@@ -484,7 +499,7 @@ Every request/response type that mirrors `docs/backend.md` belongs in
 ### 15.8 Import paths and aliases
 
 Aliases are defined once in `tsconfig.json` (Vitest reads them from there) and
-enforced by `no-restricted-imports`.
+enforced by `no-restricted-imports` in `.oxlintrc.json`.
 
 | Alias              | Points at                     |
 | ------------------ | ----------------------------- |
@@ -527,9 +542,10 @@ enforced by `no-restricted-imports`.
   localStorage hook, a pager, a formatter, a brand logo). If it carries a
   feature's endpoint, data or copy, it is not domain-free: it stays, and other
   features reach it through the owner's `index.ts`.
-- **Lint enforces it**: `eslint.config.mjs` generates one
-  `no-restricted-imports` block per feature that bans
-  `@/features/<other>/<deep path>`. Mutual imports between two features are
+- **Lint enforces it**: the `onchain/feature-boundaries` rule
+  (`tools/oxlint-plugin-onchain/`) derives the importing file's feature from its
+  path and bans a deep path into any other feature (the bare entry and
+  `client` stay allowed). Mutual imports between two features are
   allowed through the entries but are a smell; break them by moving the shared
   piece to the owner or to `src/shared`.
 

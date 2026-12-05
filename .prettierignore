@@ -61,3 +61,10 @@ reference/
 *.config.ts
 
 
+
+# Vendored / generated sources that the old ESLint-era prettier check also skipped
+src/shared/components/reui/
+src/features/website/onchain-suite/components/site/site-bundle.jsx
+src/app/(payload)/
+src/payload-types.ts
+src/migrations/

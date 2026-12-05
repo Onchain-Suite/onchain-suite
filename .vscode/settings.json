@@ -1,26 +1,10 @@
 {
-  // === ESLINT + PRETTIER AUTO-FIX ===
+  // === PRETTIER AUTO-FORMAT (lint is oxlint: install the oxc.oxc-vscode extension) ===
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": "always",
+    "source.fixAll.oxc": "explicit",
     "source.fixAll.tslint": "never",
   },
-
-  // === ESLINT ===
-  "eslint.validate": [
-    "javascript",
-    "javascriptreact",
-    "typescript",
-    "typescriptreact",
-  ],
-  "eslint.format.enable": true,
-  "eslint.lintTask.enable": true,
-  "eslint.rules.customizations": [
-    {
-      "rule": "@typescript-eslint/naming-convention",
-      "severity": "error",
-    },
-  ],
 
   // === PRETTIER ===
   "editor.defaultFormatter": "esbenp.prettier-vscode",

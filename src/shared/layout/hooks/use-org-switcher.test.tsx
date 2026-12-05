@@ -2,11 +2,11 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { toast } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { resetOrganizationListCache } from "@/services/organization-list.service";
 import { apiClient } from "@/lib/api-client";
 import { ORG_ACCESS_LOST_EVENT } from "@/lib/org-access";
 import { ORG_SELECTION_COOKIE } from "@/lib/utils";
 
-import { resetOrganizationListCache } from "../organization-list.service";
 import { useOrgSwitcher } from "./use-org-switcher";
 
 const session = {

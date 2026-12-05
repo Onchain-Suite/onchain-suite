@@ -31,6 +31,7 @@ import { Input } from "@/components/ui/input";
 
 import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { useActiveTimezone } from "@/hooks/client/use-timezones";
+import { useOrgSwitcherContext } from "@/layout/components/org-switcher-context";
 import { apiClient } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -121,7 +122,6 @@ import {
 } from "@/features/campaigns/validations";
 import { xContent } from "@/features/campaigns/x/x-content";
 import { channelSetupHref } from "@/features/channels/data/channels";
-import { useOrgSwitcherContext } from "@/features/common/layout/components/org-switcher-context";
 import {
   type IntelligenceSegment,
   intelligenceService,

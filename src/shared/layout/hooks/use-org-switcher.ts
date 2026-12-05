@@ -4,6 +4,15 @@ import { useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
 
+import {
+  getCachedOrganizations,
+  hasNoOrganizationListYet,
+  isOrganizationListRateLimited,
+  loadOrganizations,
+  ORG_LIST_CACHE_TTL_MS,
+  type Organization,
+  organizationListAgeMs,
+} from "@/services/organization-list.service";
 import { readBrandingData } from "@/hooks/client/use-get-logo";
 import { useOrganizationBranding } from "@/hooks/client/use-organization-branding";
 import { apiClient } from "@/lib/api-client";
@@ -15,18 +24,9 @@ import {
   ORG_SELECTION_COOKIE,
 } from "@/lib/utils";
 
-import {
-  getCachedOrganizations,
-  hasNoOrganizationListYet,
-  isOrganizationListRateLimited,
-  loadOrganizations,
-  ORG_LIST_CACHE_TTL_MS,
-  type Organization,
-  organizationListAgeMs,
-} from "../organization-list.service";
 import { goneWorkspaces, reconcileSelection } from "../utils/org-selection";
 
-export type { Organization } from "../organization-list.service";
+export type { Organization } from "@/services/organization-list.service";
 
 const ORG_VERIFIED_SESSION_KEY = "onchain.verifiedOrgId";
 

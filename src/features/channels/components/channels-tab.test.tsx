@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
-vi.mock("@/features/common/layout/components/org-switcher-context", () => ({
+vi.mock("@/layout/components/org-switcher-context", () => ({
   useOrgSwitcherContextOptional: () => ({ activeOrg: { name: "Acme" } }),
 }));
 // The channel's own page is not under test here; only that the right one opens.

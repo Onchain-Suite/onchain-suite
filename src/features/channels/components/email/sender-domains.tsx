@@ -10,13 +10,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { useOrgSwitcherContextOptional } from "@/layout/components/org-switcher-context";
+
 import { SenderDomainPanel } from "./sender-domain-panel";
 import {
   senderDomainsKey,
   useSenderDomains,
 } from "@/features/channels/hooks/use-sender-domains";
 import { cleanDomain, isDomain } from "@/features/channels/utils/dns-view";
-import { useOrgSwitcherContextOptional } from "@/features/common/layout/components/org-switcher-context";
 import { ListPager } from "@/features/settings/components/list-pager";
 import { usePagination } from "@/features/settings/hooks/use-pagination";
 import { senderIdentitiesService } from "@/features/settings/sender-identities.service";

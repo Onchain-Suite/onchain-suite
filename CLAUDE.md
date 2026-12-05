@@ -472,7 +472,7 @@ enforced by `no-restricted-imports`.
 | Alias              | Points at                     |
 | ------------------ | ----------------------------- |
 | `@/components/*`   | `src/shared/components/*` (shadcn `ui/` included: `@/components/ui/button`) |
-| `@/hooks/*`, `@/types/*`, `@/config/*`, `@/utils/*`, `@/services/*`, `@/providers`, `@/emails/*`, `@/fonts/*` | the same folder under `src/shared/` |
+| `@/hooks/*`, `@/layout/*` (the dashboard shell), `@/types/*`, `@/config/*`, `@/utils/*`, `@/services/*`, `@/providers`, `@/emails/*`, `@/fonts/*` | the same folder under `src/shared/` |
 | `@/lib/*`          | `src/lib/*`                   |
 | `@/features/*`, `@/app/*`, ... | anything else under `src/` |
 

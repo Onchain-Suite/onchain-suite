@@ -25,6 +25,7 @@
       "@/emails/*": ["./src/shared/emails/*"],
       "@/fonts/*": ["./src/shared/fonts/*"],
       "@/hooks/*": ["./src/shared/hooks/*"],
+      "@/layout/*": ["./src/shared/layout/*"],
       "@/providers": ["./src/shared/providers"],
       "@/providers/*": ["./src/shared/providers/*"],
       "@/services/*": ["./src/shared/services/*"],

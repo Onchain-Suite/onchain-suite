@@ -21,13 +21,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+import { useOrgSwitcherContextOptional } from "@/layout/components/org-switcher-context";
 import { cn } from "@/lib/utils";
 
 import { CHANNEL_ICON } from "../channel-icons";
 import { SETUP_GUIDES } from "@/features/channels/data/setup-guides";
 import type { ChannelId } from "@/features/channels/types/channel";
 import { handoffMinutes, handoffText } from "@/features/channels/utils/handoff";
-import { useOrgSwitcherContextOptional } from "@/features/common/layout/components/org-switcher-context";
 
 const TEAM_HREF = "/settings?tab=team";
 

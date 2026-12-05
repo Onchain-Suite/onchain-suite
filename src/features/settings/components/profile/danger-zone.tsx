@@ -18,11 +18,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+import { useOrgSwitcherContextOptional } from "@/layout/components/org-switcher-context";
 import { apiClient } from "@/lib/api-client";
 import { signOut } from "@/lib/auth-client";
 import { isJsonObject } from "@/lib/utils";
 
-import { useOrgSwitcherContextOptional } from "@/features/common/layout/components/org-switcher-context";
 import { SettingsCard } from "@/features/settings/components/settings-card";
 
 const ExclamationTriangleIcon = hugeicon(

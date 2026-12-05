@@ -8,30 +8,28 @@ import Link from "next/link";
  * (not the app), the way Dune and TypeForm badge their hosted pages. Server-safe
  * (static image + link, no org/theme state).
  *
- * `tone` lets it sit on either surface: "dark" for the forms page (a hardcoded
- * dark shell), "auto" (default) for the dashboard page (follows the app's
- * light/dark tokens).
+ * Theme tokens only. `tone="dark"` scopes the footer to the dark theme (the
+ * `dark` class flips every token), for surfaces that are always dark like the
+ * hosted forms page; "auto" (default) follows the app's theme.
  */
+interface PublishedFooterProps {
+  tone?: "auto" | "dark";
+  className?: string;
+}
+
 export function PublishedFooter({
   tone = "auto",
   className,
-}: {
-  tone?: "auto" | "dark";
-  className?: string;
-}) {
-  const pill =
-    tone === "dark"
-      ? "border-white/10 bg-white/5 text-white/50 hover:text-white/90"
-      : "border-border bg-card/70 text-muted-foreground hover:text-foreground";
+}: PublishedFooterProps) {
   return (
     <footer
-      className={`flex items-center justify-center py-6 ${className ?? ""}`}
+      className={`flex items-center justify-center py-6 ${tone === "dark" ? "dark" : ""} ${className ?? ""}`}
     >
       <Link
         href="https://onchainsuite.com"
         target="_blank"
         rel="noreferrer noopener"
-        className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs backdrop-blur transition-colors ${pill}`}
+        className="border-border bg-card/70 text-muted-foreground hover:text-foreground inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs backdrop-blur transition-colors"
       >
         <Image
           src="/icon-192.png"
@@ -43,15 +41,7 @@ export function PublishedFooter({
         />
         <span>
           Published with{" "}
-          <span
-            className={
-              tone === "dark"
-                ? "font-semibold text-white"
-                : "font-semibold text-foreground"
-            }
-          >
-            OnchainSuite
-          </span>
+          <span className="text-foreground font-semibold">OnchainSuite</span>
         </span>
       </Link>
     </footer>

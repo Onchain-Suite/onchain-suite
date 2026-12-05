@@ -34,7 +34,7 @@ const BASE_IMPORT_PATTERNS = [
       "@/onchain-suite-website/*",
     ],
     message:
-      "Use the canonical alias: @/components, @/hooks, @/types, @/config, @/utils, @/services, @/providers or @/features/... - CLAUDE.md Section 15.8.",
+      "Use the canonical alias: @/components, @/hooks, @/layout, @/types, @/config, @/utils, @/services, @/providers or @/features/... - CLAUDE.md Section 15.8.",
   },
 ];
 
@@ -231,6 +231,7 @@ const eslintConfig = [
               "^@/providers",
               "^@/services",
               "^@/hooks",
+              "^@/layout",
               "^@/lib",
               "^@/server",
               "^@/utils",
@@ -394,12 +395,8 @@ const eslintConfig = [
       "src/features/campaigns/components/campaign-form/template-selector.tsx", // email previews
       "src/features/campaigns/components/campaign-form/in-app-message-step.tsx", // user accent colors
       "src/features/campaigns/pages/form.tsx", // Telegram/Discord chat mockups
-      "src/features/common/branding/published-footer.tsx", // tone="dark" variant
       "src/features/audience/components/icon-cluster.tsx", // initials on computed colors
       "src/features/onboarding-flow/components/guided/illustrations/**",
-      "src/shared/components/ui/dialog.tsx", // shadcn overlays
-      "src/shared/components/ui/sheet.tsx",
-      "src/shared/components/ui/alert-dialog.tsx",
     ],
     rules: {
       "no-restricted-syntax": [

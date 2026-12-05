@@ -31,7 +31,7 @@ vi.mock("../hooks/use-setup-steps", () => ({
 }));
 
 let orgName: string | undefined = "Datum Labs";
-vi.mock("@/features/common/layout/components/org-switcher-context", () => ({
+vi.mock("@/layout/components/org-switcher-context", () => ({
   useOrgSwitcherContextOptional: () => ({
     activeOrg: orgName ? { id: "org_1", name: orgName } : undefined,
   }),

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 
+import { PublishedFooter } from "@/components/branding/published-footer";
+
 import {
   backendBaseUrl,
   publicBackendHeaders,
   unwrap,
 } from "@/lib/public-forms-backend";
 
-import { PublishedFooter } from "@/features/common/branding/published-footer";
 import {
   HostedForm,
   type HostedFormConfig,

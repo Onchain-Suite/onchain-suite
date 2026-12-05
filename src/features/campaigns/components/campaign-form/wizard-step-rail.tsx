@@ -1,4 +1,5 @@
 import { Tick02Icon } from "@hugeicons/core-free-icons";
+import { memo } from "react";
 
 import { hugeicon } from "@/components/common";
 
@@ -25,7 +26,7 @@ export interface WizardStepRailProps {
  * you can jump straight back to edit them; the parent owns `currentStep` and
  * the navigation via `onStepClick`.
  */
-export function WizardStepRail({
+export const WizardStepRail = memo(function WizardStepRail({
   currentStep,
   onStepClick,
 }: WizardStepRailProps) {
@@ -98,4 +99,4 @@ export function WizardStepRail({
       </ol>
     </nav>
   );
-}
+});

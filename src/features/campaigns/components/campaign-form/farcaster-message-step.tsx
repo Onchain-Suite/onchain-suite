@@ -2,7 +2,9 @@
 
 import { SentIcon } from "@hugeicons/core-free-icons";
 import type { ChangeEvent } from "react";
+import { memo } from "react";
 import type { UseFormReturn } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 
 import { hugeicon } from "@/components/common";
 import { Input } from "@/components/ui/input";
@@ -24,17 +26,27 @@ const BODY_MAX = 128;
  * (`farcaster.notification`). Notifications are the bulk path: one send reaches
  * all of them. Their link must be on the Mini App's own domain.
  */
-export function FarcasterMessageStep({
+export const FarcasterMessageStep = memo(function FarcasterMessageStep({
   form,
 }: {
   form: UseFormReturn<CampaignFormData>;
 }) {
-  const delivery = form.watch("farcasterDelivery") ?? "cast";
-  const text = form.watch("farcasterText") ?? "";
-  const title = form.watch("farcasterNotificationTitle") ?? "";
-  const body = form.watch("farcasterNotificationBody") ?? "";
-  const url = form.watch("farcasterNotificationUrl") ?? "";
-  const audience = form.watch("farcasterNotificationAudience") ?? "all";
+  const delivery =
+    useWatch({ control: form.control, name: "farcasterDelivery" }) ?? "cast";
+  const text = useWatch({ control: form.control, name: "farcasterText" }) ?? "";
+  const title =
+    useWatch({ control: form.control, name: "farcasterNotificationTitle" }) ??
+    "";
+  const body =
+    useWatch({ control: form.control, name: "farcasterNotificationBody" }) ??
+    "";
+  const url =
+    useWatch({ control: form.control, name: "farcasterNotificationUrl" }) ?? "";
+  const audience =
+    useWatch({
+      control: form.control,
+      name: "farcasterNotificationAudience",
+    }) ?? "all";
   // One setter for the step's string and choice fields (RHF's path types are
   // too deep to infer through a generic key here).
   const set = (key: keyof CampaignFormData, value: string) =>
@@ -141,7 +153,7 @@ export function FarcasterMessageStep({
       )}
     </div>
   );
-}
+});
 
 interface FieldProps {
   id: string;

@@ -3,12 +3,29 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SendingApprovalSection } from "./sending-approval-section";
+import type { sendingApprovalKeys } from "@/settings/sending-approval.service";
 
+interface SendingApprovalExports {
+  sendingApprovalKeys: typeof sendingApprovalKeys;
+}
 const get = vi.fn();
-vi.mock("@/settings/sending-approval.service", async (orig) => ({
-  ...(await orig<Record<string, unknown>>()),
-  sendingApprovalService: { get: () => get(), update: vi.fn() },
-}));
+vi.mock("@/settings/sending-approval.service", async (orig) => {
+  const actual = await orig<SendingApprovalExports>();
+  const { queryOptions } = await import("@tanstack/react-query");
+  return {
+    ...actual,
+    sendingApprovalService: { get: () => get(), update: vi.fn() },
+    // The real query closes over the real service; rebuild with the mock.
+    sendingApprovalQueries: {
+      detail: (orgId?: string | null) =>
+        queryOptions({
+          queryKey: actual.sendingApprovalKeys.detail(orgId ?? null),
+          retry: false,
+          queryFn: () => get(),
+        }),
+    },
+  };
+});
 vi.mock("@/hooks/client/use-my-org-role", () => ({
   useMyOrgRole: () => ({ role: "OWNER", loading: false }),
 }));

@@ -2,7 +2,9 @@
 
 import { SentIcon } from "@hugeicons/core-free-icons";
 import { useMutation } from "@tanstack/react-query";
+import { memo } from "react";
 import type { UseFormReturn } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -22,14 +24,16 @@ const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
  * post in the client's Telegram channel, which every subscriber sees. Persisted
  * to `channelsContent.telegram.{text, delivery, channel}`.
  */
-export function TelegramMessageStep({
+export const TelegramMessageStep = memo(function TelegramMessageStep({
   form,
 }: {
   form: UseFormReturn<CampaignFormData>;
 }) {
-  const text = form.watch("telegramText") ?? "";
-  const delivery = form.watch("telegramDelivery") ?? "dm";
-  const channel = form.watch("telegramChannel") ?? "";
+  const text = useWatch({ control: form.control, name: "telegramText" }) ?? "";
+  const delivery =
+    useWatch({ control: form.control, name: "telegramDelivery" }) ?? "dm";
+  const channel =
+    useWatch({ control: form.control, name: "telegramChannel" }) ?? "";
   const check = useMutation({
     mutationFn: () => checkTelegramChannel(channel.trim()),
   });
@@ -145,4 +149,4 @@ export function TelegramMessageStep({
       </div>
     </div>
   );
-}
+});

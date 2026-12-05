@@ -1,5 +1,7 @@
 "use client";
 
+import { queryOptions } from "@tanstack/react-query";
+
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId } from "@/lib/utils";
 
@@ -45,5 +47,39 @@ export const inAppService = {
     return normalizeInAppOrigins(
       await get("/integrations/inapp/origins", orgId)
     );
+  },
+};
+
+export const inAppKeys = {
+  all: ["integrations", "inapp"] as const,
+  status: (orgId: string | null) =>
+    [...inAppKeys.all, "status", orgId] as const,
+  origins: (orgId: string | null) =>
+    [...inAppKeys.all, "origins", orgId] as const,
+};
+
+/**
+ * One endpoint, one key: every reader of the in-app status and origins (the
+ * Settings card, the setup checklist, the campaign and channel readiness
+ * hooks) uses these, so each request fires once per page and the cache always
+ * holds the normalized shape. `retry: false`: an error means "readiness
+ * unknown" to the callers, not something to retry.
+ */
+export const inAppQueries = {
+  status: (organizationId?: string | null) => {
+    const orgId = pickOrgId(organizationId ?? undefined);
+    return queryOptions({
+      queryKey: inAppKeys.status(orgId),
+      retry: false,
+      queryFn: () => inAppService.getStatus(orgId ?? undefined),
+    });
+  },
+  origins: (organizationId?: string | null) => {
+    const orgId = pickOrgId(organizationId ?? undefined);
+    return queryOptions({
+      queryKey: inAppKeys.origins(orgId),
+      retry: false,
+      queryFn: () => inAppService.listOrigins(orgId ?? undefined),
+    });
   },
 };

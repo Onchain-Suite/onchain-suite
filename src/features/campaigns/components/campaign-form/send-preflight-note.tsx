@@ -2,6 +2,7 @@
 
 import { UserRemove01Icon } from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
+import { memo } from "react";
 
 import { Icon } from "@/components/common";
 
@@ -15,7 +16,11 @@ import { preflightLines } from "@/campaigns/utils/send-preflight";
  * unless) the preflight answers, so a slow or failed call never blocks the
  * send button.
  */
-export function SendPreflightNote({ campaignId }: { campaignId: string }) {
+export const SendPreflightNote = memo(function SendPreflightNote({
+  campaignId,
+}: {
+  campaignId: string;
+}) {
   const query = useQuery({
     queryKey: ["campaigns", campaignId, "send-preflight"],
     queryFn: () => campaignsService.getSendPreflight(campaignId),
@@ -49,4 +54,4 @@ export function SendPreflightNote({ campaignId }: { campaignId: string }) {
       </div>
     </div>
   );
-}
+});

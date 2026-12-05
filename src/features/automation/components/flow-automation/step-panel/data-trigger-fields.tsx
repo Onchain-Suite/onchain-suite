@@ -2,9 +2,10 @@
 
 import { useQuery } from "@tanstack/react-query";
 
+import { audienceQueries } from "@/audience";
 import { CustomEventTriggerFields } from "@/automation/components/flow-automation/step-panel/custom-event-trigger-fields";
 import { FieldChangedTriggerFields } from "@/automation/components/flow-automation/step-panel/field-changed-trigger-fields";
-import { contactFieldsService } from "@/automation/contact-fields.service";
+import { toBuilderContactFields } from "@/automation/utils/builder-contact-fields";
 import type { BuilderIssue } from "@/automation/utils/builder-issues";
 
 /** Triggers on the contact's own data that have a panel of their own. */
@@ -23,11 +24,8 @@ function FieldChangedPanel(props: FieldChangedPanelProps) {
   // Same key as `useConditionCatalog`, so the goal panel and this share one
   // read. Loading is told apart from "this backend has no fields" (null).
   const query = useQuery({
-    queryKey: ["automations", "builder", "contact-fields"],
-    queryFn: ({ signal }) => contactFieldsService.list(signal),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 300_000,
+    ...audienceQueries.contactFields(),
+    select: toBuilderContactFields,
   });
   if (query.isPending) {
     return <p className="abp-hint">Loading contact fields…</p>;

@@ -42,7 +42,11 @@ const ROW = {
   tags: [{ name: "kind", value: "receipt" }],
 };
 
-const lastUrl = () => (request.mock.calls.at(-1)?.[0] as { url: string }).url;
+const lastUrl = () => {
+  const call = request.mock.calls.at(-1);
+  if (!call) throw new Error("no request was made");
+  return (call[0] as { url: string }).url;
+};
 
 describe("emailsService.list", () => {
   beforeEach(() => request.mockReset());

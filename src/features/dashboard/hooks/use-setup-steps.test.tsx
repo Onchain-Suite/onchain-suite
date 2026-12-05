@@ -16,18 +16,6 @@ const { never } = vi.hoisted(() => ({
 vi.mock("@/lib/api-client", () => ({
   apiClient: { get: vi.fn(never), request: vi.fn(never) },
 }));
-vi.mock("@/settings/sender-identities.service", () => ({
-  senderIdentitiesService: {
-    listDomains: vi.fn(never),
-    getDomainAuthentication: vi.fn(never),
-  },
-}));
-vi.mock("@/settings/inapp.service", () => ({
-  inAppService: { getStatus: vi.fn(never) },
-}));
-vi.mock("@/settings/push-credentials.service", () => ({
-  pushCredentialsService: { list: vi.fn(never) },
-}));
 vi.mock("@/analytics/dashboards.service", () => ({
   dashboardsApi: { allLinks: vi.fn(never) },
 }));

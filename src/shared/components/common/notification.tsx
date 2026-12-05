@@ -22,7 +22,10 @@ import {
   NOTIFICATION_TONE_TILE,
   resolveNotificationMeta,
 } from "@/notifications/notification-meta";
-import { notificationsService } from "@/notifications/notifications.service";
+import {
+  notificationsQueries,
+  notificationsService,
+} from "@/notifications/notifications.service";
 
 const BellIcon = hugeicon(Notification03Icon, "BellIcon");
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
@@ -96,7 +99,7 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set());
   const queryClient = useQueryClient();
-  const notificationsQueryKey = ["notifications", "list"] as const;
+  const notificationsQueryKey = notificationsQueries.list().queryKey;
 
   const getCachedNotificationsArray = (
     current: unknown
@@ -109,10 +112,7 @@ export function NotificationBell() {
   };
 
   const notificationsQuery = useQuery({
-    queryKey: notificationsQueryKey,
-    queryFn: () => notificationsService.list({ page: 1, limit: 50 }),
-    retry: false,
-    refetchOnWindowFocus: false,
+    ...notificationsQueries.list(),
   });
 
   const views: NotificationView[] = useMemo(() => {
@@ -163,7 +163,7 @@ export function NotificationBell() {
       Promise.all(ids.map((id) => notificationsService.markRead(id))),
     onMutate: async (ids) => {
       await queryClient.cancelQueries({ queryKey: notificationsQueryKey });
-      const prev = queryClient.getQueryData<unknown>(notificationsQueryKey);
+      const prev = queryClient.getQueryData(notificationsQueryKey);
       const idSet = new Set(ids);
       patchCache((n) => idSet.has(String(n.id ?? "")));
       return { prev };
@@ -182,7 +182,7 @@ export function NotificationBell() {
     mutationFn: () => notificationsService.markAllRead(),
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: notificationsQueryKey });
-      const prev = queryClient.getQueryData<unknown>(notificationsQueryKey);
+      const prev = queryClient.getQueryData(notificationsQueryKey);
       patchCache(() => true);
       return { prev };
     },

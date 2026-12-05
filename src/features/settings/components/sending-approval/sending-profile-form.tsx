@@ -19,8 +19,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { getSelectedOrganizationId } from "@/lib/utils";
 
 import type { SendingApproval, SendingProjectType } from "@/settings/contracts";
-import { sendingApprovalKey } from "@/settings/hooks/use-sending-approval";
-import { sendingApprovalService } from "@/settings/sending-approval.service";
+import {
+  sendingApprovalQueries,
+  sendingApprovalService,
+} from "@/settings/sending-approval.service";
 import {
   draftFromApproval,
   profileDraftErrors,
@@ -65,7 +67,10 @@ export function SendingProfileForm({
   const save = useMutation({
     mutationFn: () => sendingApprovalService.update(body),
     onSuccess: (next) => {
-      qc.setQueryData(sendingApprovalKey(getSelectedOrganizationId()), next);
+      qc.setQueryData(
+        sendingApprovalQueries.detail(getSelectedOrganizationId()).queryKey,
+        next
+      );
       toast.success(
         next.missing.length > 0
           ? "Saved. A few details are still missing."

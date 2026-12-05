@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 export interface WizardSummaryProps {
   estimatedRecipients?: number | null;
   estimateLabel?: string;
@@ -15,7 +17,7 @@ export interface WizardSummaryProps {
  * by the parent from the form so it stays in sync across steps. Leads with the
  * live recipient estimate (matching the reference), then the send config.
  */
-export function WizardSummary({
+export const WizardSummary = memo(function WizardSummary({
   estimatedRecipients,
   estimateLabel = "Estimated recipients",
   channel = "",
@@ -65,4 +67,4 @@ export function WizardSummary({
       </p>
     </aside>
   );
-}
+});

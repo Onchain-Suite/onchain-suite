@@ -147,3 +147,122 @@ export interface ImportUpgradeCheckout {
     cycle?: string;
   } | null;
 }
+
+/** One platform preset from `GET /audience/imports/presets`. */
+export interface AudienceImportPreset {
+  platform: AudienceImportPlatform | string;
+  label: string;
+  /** CSV header → audience field map, when the backend exposes it. */
+  mapping?: Record<string, string>;
+}
+
+export type AudienceJobState =
+  "queued" | "processing" | "completed" | "failed" | "cancelled";
+
+/** One labelled outcome in the per-import report (see GET .../imports/:id/report). */
+export interface AudienceImportReportBucket {
+  key: string;
+  label: string;
+  count: number;
+  description: string;
+  tone: "positive" | "neutral" | "warning" | "negative";
+  /** A CSV of the affected rows, when one was produced. */
+  fileUrl?: string | null;
+  /** True when the count is a derived floor, not an exact persisted counter. */
+  approximate?: boolean;
+}
+
+export interface AudienceImportReport {
+  jobId: string;
+  status: string;
+  dryRun: boolean;
+  format: string;
+  createdAt: string | null;
+  finishedAt: string | null;
+  totalRows: number | null;
+  imported: number;
+  buckets: AudienceImportReportBucket[];
+  summary: string;
+}
+
+export interface AudienceImportJobStatus {
+  jobId: string;
+  state: AudienceJobState | string;
+  format?: AudienceImportExportFormat | string;
+  createdAt?: string;
+  startedAt?: string;
+  finishedAt?: string;
+  progress?: number;
+  totalRows?: number;
+  processedRows?: number;
+  createdCount?: number;
+  updatedCount?: number;
+  skippedCount?: number;
+  errorCount?: number;
+  // Rows stored but held UNMAILABLE because they crossed the plan contact cap.
+  // Not errors, not lost - released when capacity frees up. `undefined` means
+  // the job predates quarantine; `0` means nothing was held (render these two
+  // differently).
+  quarantinedCount?: number;
+  errorSample?: AudienceImportIssue[];
+  // Rows that imported but with something missing (e.g. no resolvable wallet).
+  // Same shape as `errorSample`, but a different statement: the row LANDED.
+  // Codes include WALLET_UNRECOGNISED / WALLET_NAME_NOT_RESOLVED; `message` is
+  // written for the customer - render it verbatim.
+  warnings?: AudienceImportIssue[];
+  // Present once the import verifier pass ran (absent on dry-run / pre-feature
+  // jobs). `good` = imported + mailable, `bad` = newly suppressed this import
+  // (undeliverable), `suppressed` = already suppressed before this import.
+  verification?: {
+    good?: number;
+    bad?: number;
+    suppressed?: number;
+    deepVerified?: number;
+    capReached?: boolean;
+    rejectedListAvailable?: boolean;
+    suppressedListAvailable?: boolean;
+  };
+  // Opaque backend summary blob; some deployments nest warnings/counts here.
+  result?: Record<string, unknown>;
+}
+
+/** One per-row import issue - an error (row dropped) or a warning (row kept). */
+export interface AudienceImportIssue {
+  rowNumber?: number;
+  key?: string;
+  message?: string;
+  code?: string;
+  severity?: string;
+}
+
+export interface AudienceExportJobStatus {
+  jobId: string;
+  state: AudienceJobState | string;
+  format?: AudienceImportExportFormat | string;
+  createdAt?: string;
+  startedAt?: string;
+  finishedAt?: string;
+  progress?: number;
+  totalRows?: number;
+  processedRows?: number;
+  downloadUrl?: string;
+  expiresAt?: string;
+  fileSizeBytes?: number;
+}
+
+/** Result of `POST .../cancel` on an import or export job. */
+export interface AudienceJobCancelResult {
+  success?: boolean;
+  jobId?: string;
+  state?: string;
+}
+
+/** `POST /audience/imports`: the new job id (`jobId` or `id`) plus status. */
+export interface AudienceImportJobCreated extends AudienceImportJobStatus {
+  id?: string;
+}
+
+/** `POST /audience/exports`: the new job id (`jobId` or `id`) plus status. */
+export interface AudienceExportJobCreated extends AudienceExportJobStatus {
+  id?: string;
+}

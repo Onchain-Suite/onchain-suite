@@ -1,6 +1,28 @@
 // Backend contracts of this feature, types only (CLAUDE.md Section 15.2).
 // Import as `@/automation/contracts`; add a file's types here when you add it.
 export type {
+  AutomationBuilderResponse,
+  AutomationWatchesResponse,
+  AutomationWatchSkip,
+  AutomationWatchTrigger,
+  BuilderProjectContract,
+  BuilderProjectContractsResponse,
+  BuilderValidationIssue,
+  ContractEventOption,
+  ContractEventsResponse,
+  ContractInterfaceEvent,
+  ContractSuggestion,
+  DesignEmailContent,
+  DiscoveredContract,
+  NodeEmailEditorSession,
+  OnchainCatalogDefinition,
+  OnchainCatalogResponse,
+  PresetEventMatch,
+  SubmitContractInterfaceParams,
+  SubmitContractInterfaceResult,
+  SubmittedInterface,
+} from "./builder";
+export type {
   AllGroup,
   AnyGroup,
   ConditionIssueWire,
@@ -25,6 +47,17 @@ export type {
   ContactFieldType,
 } from "./contact-fields";
 export type {
+  AutomationsCountsResponse,
+  AutomationsCreateBody,
+  AutomationsCreateResponse,
+  AutomationsListParams,
+  AutomationsMetricsResponse,
+  AutomationsSearchParams,
+  AutomationsStatus,
+  AutomationStatusUpdateBody,
+  DescribeAutomationResponse,
+} from "./crud";
+export type {
   BranchConditionRule,
   BranchNodeData,
   CustomEventTriggerData,
@@ -36,6 +69,7 @@ export type {
   WaitNodeData,
 } from "./data-steps";
 export type {
+  AutomationRuntimeTriggerResponse,
   EmailOpenedTriggerBody,
   FlowAnalytics,
   FlowAnalyticsNode,
@@ -47,7 +81,11 @@ export type {
 } from "./runtime";
 export type {
   AutomationGoalReport,
+  AutomationRevenueStats,
   AutomationStatsOverview,
+  AutomationTimeSeriesPeriod,
+  AutomationTimeSeriesPoint,
+  AutomationTimeSeriesResponse,
   EmailKind,
   EmailKindCounts,
   EntryEventScope,
@@ -56,11 +94,13 @@ export type {
   EntryListItem,
   EntryListMeta,
   EntryListQuery,
+  MessageNodeStats,
   SplitRecommendation,
   SplitRecommendationStatus,
   SplitReport,
   SplitVariantReport,
   SplitWinnerMetric,
+  StatsTimeSeriesParams,
 } from "./stats";
 export type {
   AutomationSunsetSetting,

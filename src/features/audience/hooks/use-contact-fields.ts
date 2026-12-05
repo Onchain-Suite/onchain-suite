@@ -9,6 +9,7 @@ import {
 
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
+import { audienceKeys, audienceQueries } from "../audience.service";
 import { contactFieldsService } from "../contact-fields.service";
 import type {
   ContactFieldDefinition,
@@ -24,7 +25,7 @@ interface UpdateContactFieldVars {
 /** One stable empty list, so `fields` is a safe memo/effect dependency. */
 const NO_FIELDS: ContactFieldDefinition[] = [];
 
-export const CONTACT_FIELDS_KEY = ["audience", "contact-fields"] as const;
+export const CONTACT_FIELDS_KEY = audienceKeys.contactFieldsAll();
 /** Prefix of every contacts-table page query (see pages/index.tsx). */
 export const AUDIENCE_PROFILES_KEY = ["audience", "profiles"] as const;
 
@@ -35,12 +36,7 @@ export const AUDIENCE_PROFILES_KEY = ["audience", "profiles"] as const;
  * settings manager reads `query.isError` itself to offer a retry.
  */
 export function useContactFields() {
-  const query = useQuery({
-    queryKey: CONTACT_FIELDS_KEY,
-    queryFn: () => contactFieldsService.list(),
-    retry: false,
-    staleTime: 60_000,
-  });
+  const query = useQuery(audienceQueries.contactFields());
   const fields = query.data ?? NO_FIELDS;
   return {
     query,
@@ -69,6 +65,7 @@ const invalidateAll = (qc: QueryClient) =>
 
 export function useContactFieldMutations() {
   const qc = useQueryClient();
+  const fieldsKey = audienceQueries.contactFields().queryKey;
 
   const create = useMutation({
     mutationFn: (input: CreateContactFieldInput) =>
@@ -92,27 +89,23 @@ export function useContactFieldMutations() {
   const reorder = useMutation({
     mutationFn: (ids: string[]) => contactFieldsService.reorder(ids),
     onMutate: async (ids) => {
-      await qc.cancelQueries({ queryKey: CONTACT_FIELDS_KEY });
-      const previous = qc.getQueryData<ContactFieldDefinition[] | null>(
-        CONTACT_FIELDS_KEY
-      );
+      await qc.cancelQueries({ queryKey: fieldsKey });
+      const previous = qc.getQueryData(fieldsKey);
       if (previous) {
         const byId = new Map(previous.map((f) => [f.id, f]));
         const next = ids.flatMap((id, position) => {
           const f = byId.get(id);
           return f ? [{ ...f, position }] : [];
         });
-        qc.setQueryData(CONTACT_FIELDS_KEY, next);
+        qc.setQueryData(fieldsKey, next);
       }
       return { previous };
     },
     onError: (_e, _ids, ctx) => {
-      if (ctx?.previous !== undefined)
-        qc.setQueryData(CONTACT_FIELDS_KEY, ctx.previous);
+      if (ctx?.previous !== undefined) qc.setQueryData(fieldsKey, ctx.previous);
     },
     onSuccess: (res) => {
-      if (res.fields.length > 0)
-        qc.setQueryData(CONTACT_FIELDS_KEY, res.fields);
+      if (res.fields.length > 0) qc.setQueryData(fieldsKey, res.fields);
       return qc.invalidateQueries({ queryKey: AUDIENCE_PROFILES_KEY });
     },
   });

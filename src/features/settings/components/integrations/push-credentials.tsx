@@ -7,7 +7,7 @@ import {
   SmartPhone01Icon,
 } from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { hugeicon } from "@/components/common";
@@ -36,6 +36,7 @@ import {
   explainPushError,
   type FcmConfig,
   type PushCredential,
+  pushCredentialsQueries,
   pushCredentialsService,
   type PushProvider,
 } from "@/settings/push-credentials.service";
@@ -76,17 +77,9 @@ export function PushCredentialsCard() {
   const canEdit = role === "OWNER" || role === "ADMIN";
   const { organizationId } = useAccountOrg();
   const queryClient = useQueryClient();
-  const queryKey = useMemo(
-    () => ["organization", "push-credentials", organizationId] as const,
-    [organizationId]
-  );
-
   const query = useQuery({
-    queryKey,
-    queryFn: () => pushCredentialsService.list(organizationId ?? undefined),
+    ...pushCredentialsQueries.list(organizationId),
     enabled: canEdit && Boolean(organizationId),
-    retry: false,
-    refetchOnWindowFocus: false,
   });
 
   const [apnsOpen, setApnsOpen] = useState(false);
@@ -94,7 +87,11 @@ export function PushCredentialsCard() {
   const [removing, setRemoving] = useState<PushProvider | null>(null);
 
   const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey }).catch(() => undefined);
+    queryClient
+      .invalidateQueries({
+        queryKey: pushCredentialsQueries.list(organizationId).queryKey,
+      })
+      .catch(() => undefined);
 
   if (!canEdit) return null;
 

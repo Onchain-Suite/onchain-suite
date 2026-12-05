@@ -65,6 +65,7 @@ export const normalizeInAppStatus = (input: unknown): InAppStatus => {
     ? (inappObj?.keys as Record<string, unknown>)
     : null;
 
+  const keysInapp = keys?.inapp;
   const publishableKeysObj =
     (isJsonObject(data.publishableKeys)
       ? (data.publishableKeys as Record<string, unknown>)
@@ -73,11 +74,8 @@ export const normalizeInAppStatus = (input: unknown): InAppStatus => {
         : isJsonObject(inappObj?.keys)
           ? (inappObj?.keys as Record<string, unknown>)
           : null) ??
-    (isJsonObject(keys?.inapp)
-      ? ((keys?.inapp as Record<string, unknown>).keys as Record<
-          string,
-          unknown
-        >)
+    (isJsonObject(keysInapp)
+      ? (keysInapp.keys as Record<string, unknown>)
       : null);
 
   const production =

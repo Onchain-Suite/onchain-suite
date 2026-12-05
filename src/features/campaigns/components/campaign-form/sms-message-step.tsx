@@ -1,7 +1,9 @@
 "use client";
 
 import { Message01Icon } from "@hugeicons/core-free-icons";
+import { memo } from "react";
 import type { UseFormReturn } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 
 import { hugeicon } from "@/components/common";
 import { Label } from "@/components/ui/label";
@@ -23,15 +25,16 @@ const ChatBubbleLeftEllipsisIcon = hugeicon(
  * no subject, sender identity, or layout. Persisted to `channelsContent.sms.body`,
  * with `trackLinks` when the sender turns on click tracking.
  */
-export function SmsMessageStep({
+export const SmsMessageStep = memo(function SmsMessageStep({
   form,
 }: {
   form: UseFormReturn<CampaignFormData>;
 }) {
-  const text = form.watch("smsBody") ?? "";
+  const text = useWatch({ control: form.control, name: "smsBody" }) ?? "";
   // Billed per segment; the encoding the text forces decides segment size.
   const { encoding, segments } = countSmsSegments(text);
-  const trackLinks = form.watch("smsTrackLinks") === true;
+  const trackLinks =
+    useWatch({ control: form.control, name: "smsTrackLinks" }) === true;
   const links = smsLinks(text);
   // Tracked links are longer, so a text can cost more segments once tracked.
   const tracked = countSmsSegments(withTrackedLinks(text)).segments;
@@ -90,4 +93,4 @@ export function SmsMessageStep({
       </div>
     </div>
   );
-}
+});

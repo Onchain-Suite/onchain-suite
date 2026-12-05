@@ -1,7 +1,9 @@
 "use client";
 
 import { SentIcon } from "@hugeicons/core-free-icons";
+import { memo } from "react";
 import type { UseFormReturn } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 
 import { hugeicon } from "@/components/common";
 import { Label } from "@/components/ui/label";
@@ -19,13 +21,14 @@ const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
  * as a DM to each member who opted in. Discord only allows bot DMs that follow
  * the person's own action, so a DM send goes through the consent dialog.
  */
-export function DiscordMessageStep({
+export const DiscordMessageStep = memo(function DiscordMessageStep({
   form,
 }: {
   form: UseFormReturn<CampaignFormData>;
 }) {
-  const text = form.watch("discordText") ?? "";
-  const delivery = form.watch("discordDelivery") ?? "post";
+  const text = useWatch({ control: form.control, name: "discordText" }) ?? "";
+  const delivery =
+    useWatch({ control: form.control, name: "discordDelivery" }) ?? "post";
 
   return (
     <div className="space-y-5">
@@ -86,4 +89,4 @@ export function DiscordMessageStep({
       </div>
     </div>
   );
-}
+});

@@ -1,1568 +1,268 @@
 "use client";
 
-import {
-  ArrowDown01Icon,
-  ClipboardListIcon,
-  Delete02Icon,
-  Download04Icon,
-  Mail01Icon,
-  PlusSignIcon,
-  RefreshIcon,
-  Upload04Icon,
-  UserGroupIcon as UserGroupGlyph,
-} from "@hugeicons/core-free-icons";
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
-import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
+import { useMemo } from "react";
 
-import { hugeicon, SectionEmpty } from "@/components/common";
-import { FilterChips } from "@/components/page/filter-chips";
-import { PageHeader } from "@/components/page/page-header";
-import { TableSkeleton } from "@/components/page/page-skeleton";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
+import { useStableCallback } from "@/hooks/client/use-stable-callback";
 
-import { PRIVATE_ROUTES } from "@/config/app-routes";
-import { useAccountOrg } from "@/hooks/client/use-account-org";
-import { cn, isJsonObject } from "@/lib/utils";
-
-import type {
-  AudienceExportJobStatus,
-  AudienceImportJobStatus,
-  AudienceProfile,
-  AudienceSegment,
-} from "../audience.service";
-import { audienceQueries, audienceService } from "../audience.service";
-import { ApplyTagsPopover } from "../components/apply-tags-popover";
-import {
-  AudienceAnswerLine,
-  type AudienceTab,
-} from "../components/audience-answer-line";
-import { ListsEmpty } from "../components/audience-empty-states";
+import type { AudienceTab } from "../components/audience-answer-line";
 import { AudienceListDetail } from "../components/audience-list-detail";
-import {
-  AUDIENCE_SEGMENTS_QUERY_KEY,
-  AudienceSegmentsTab,
-  segmentItems,
-} from "../components/audience-segments-tab";
+import { AudiencePageHeader } from "../components/audience-page/audience-page-header";
+import { AudienceTabActions } from "../components/audience-page/audience-tab-actions";
+import { ContactsPanel } from "../components/audience-page/contacts-panel";
+import { DeleteAllDialog } from "../components/audience-page/delete-all-dialog";
+import { DeleteListDialog } from "../components/audience-page/delete-list-dialog";
+import { ExportProgressBanner } from "../components/audience-page/export-progress-banner";
+import { ImportProgressBanner } from "../components/audience-page/import-progress-banner";
+import { ListsPanel } from "../components/audience-page/lists-panel";
+import { RenameListDialog } from "../components/audience-page/rename-list-dialog";
+import { TagsSection } from "../components/audience-page/tags-section";
+import { AudienceSegmentsTab } from "../components/audience-segments-tab";
 import { AudienceTabBar } from "../components/audience-tab-bar";
-import { AudienceTagsTab } from "../components/audience-tags-tab";
-import {
-  ComposeEmailDialog,
-  type EmailRecipient,
-} from "../components/compose-email-dialog";
+import { ComposeEmailDialog } from "../components/compose-email-dialog";
 import { ContactSlideOver } from "../components/contact-slide-over";
-import {
-  ContactsTable,
-  PAGE_SIZES,
-} from "../components/contacts-table/contacts-table";
-import { EnrichSelectedControl } from "../components/enrich-selected-control";
-import { ImportContractsDialog } from "../components/import-contracts-dialog";
-import { ListsTable } from "../components/lists/lists-table";
-import { NewListForm } from "../components/lists/new-list-form";
 import { SuppressedTab } from "../components/suppressed-tab";
-import { TablePager } from "../components/table-pager";
-import type { DeleteSegmentOptions } from "../contracts";
-import { useContactFields } from "../hooks/use-contact-fields";
-import type { RenameVars } from "../types/mutations";
-import { type ContactRow, toContactRow } from "../utils/contact-row";
-import { isRuleSegment } from "../utils/segment-rules";
-import { intelligenceService } from "@/intelligence";
-import { EnrichmentControl } from "@/intelligence/client";
+import { useAudienceContactsView } from "../hooks/use-audience-contacts-view";
+import { useAudienceCopyFlash } from "../hooks/use-audience-copy-flash";
+import { useAudiencePageContactActions } from "../hooks/use-audience-page-contact-actions";
+import { useAudiencePageData } from "../hooks/use-audience-page-data";
+import { useAudiencePageDeleteAll } from "../hooks/use-audience-page-delete-all";
+import { useAudiencePageJobs } from "../hooks/use-audience-page-jobs";
+import { useAudiencePageLists } from "../hooks/use-audience-page-lists";
+import { useAudiencePageSync } from "../hooks/use-audience-page-sync";
+import { useAudiencePageTabs } from "../hooks/use-audience-page-tabs";
 
-const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
-const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
-const ArrowUpTrayIcon = hugeicon(Upload04Icon, "ArrowUpTrayIcon");
-const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
-const ClipboardDocumentListIcon = hugeicon(
-  ClipboardListIcon,
-  "ClipboardDocumentListIcon"
-);
-const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
-const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
-const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
-const UserGroupIcon = hugeicon(UserGroupGlyph, "UserGroupIcon");
-
-const ITEMS_PER_PAGE = 10;
-const IMPORT_EXPORT_HREF = `${PRIVATE_ROUTES.AUDIENCE}/import-export`;
-
-const num = (v: unknown) =>
-  typeof v === "number" && Number.isFinite(v) ? v : undefined;
-
-/** The server materializes the suppression list as a system segment; keep it
- *  out of the Lists tab (it belongs only in the Suppressed tab). */
-const isSuppressionSegment = (seg: AudienceSegment): boolean => {
-  const criteria = isJsonObject(seg.criteria) ? seg.criteria : null;
-  if (criteria && typeof criteria.system === "string") {
-    return criteria.system.toLowerCase() === "suppressed";
-  }
-  return seg.name.trim().toLowerCase() === "suppressed emails";
-};
-
-interface DeleteSegmentVars extends DeleteSegmentOptions {
-  id: string;
-}
-
-interface SlideTagVars {
-  profileId: string;
-  tags: string[];
-}
-
-interface AddToSegmentVars {
-  segmentId: string;
-  profileId: string;
-}
-
+/** The Audience screen: header, tabs (Contacts, Segments, Lists) and the dialogs they open. */
 export function AudiencePages() {
-  const queryClient = useQueryClient();
-  const { organizationId } = useAccountOrg();
+  const tabs = useAudiencePageTabs();
+  const view = useAudienceContactsView();
+  const data = useAudiencePageData({
+    page: view.page,
+    pageSize: view.pageSize,
+    sortDir: view.sortDir,
+  });
+  const copy = useAudienceCopyFlash();
+  const jobs = useAudiencePageJobs(data.organizationId);
+  const sync = useAudiencePageSync();
+  const lists = useAudiencePageLists({
+    segments: data.segments,
+    flashCopied: copy.flash,
+  });
+  const contacts = useAudiencePageContactActions({
+    rows: data.rows,
+    profileById: data.profileById,
+    selectedIds: view.selectedIds,
+    setSelectedIds: view.setSelectedIds,
+    availableTags: data.availableTags,
+    flashCopied: copy.flash,
+  });
+  const deleteAll = useAudiencePageDeleteAll({
+    total: data.total,
+    onDeleted: view.clearSelection,
+  });
 
-  const [activeTab, setActiveTab] = useState<AudienceTab>("contacts");
-  // Suppressed is a filter on Contacts (2.7), not a tab of its own.
-  const [showSuppressed, setShowSuppressed] = useState(false);
-  // Deep-link support: `/audience?tab=suppressed` opens that tab (read after
-  // mount to avoid a hydration mismatch / Suspense requirement).
-  // An import/export started on the import page redirects here with its job id;
-  // pick it up so we can show a live progress banner (the job outlives that
-  // page's local state).
-  const [contractImportOpen, setContractImportOpen] = useState(false);
-  const [importJobId, setImportJobId] = useState<string | null>(null);
-  const [importBannerDismissed, setImportBannerDismissed] = useState(false);
-  const [exportJobId, setExportJobId] = useState<string | null>(null);
-  const [exportBannerDismissed, setExportBannerDismissed] = useState(false);
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    // Old links keep working: Tags folded into Lists, Suppressed into Contacts.
-    const t = params.get("tab");
-    if (t === "lists" || t === "tags") setActiveTab("lists");
-    else if (t === "segments") setActiveTab("segments");
-    else if (t === "suppressed") setShowSuppressed(true);
-    const imp = params.get("import");
-    if (imp) setImportJobId(imp);
-    const exp = params.get("export");
-    if (exp) setExportJobId(exp);
-    // Clean the URL so a refresh doesn't re-arm a finished job.
-    if (imp || exp) {
-      const next = new URLSearchParams(window.location.search);
-      next.delete("import");
-      next.delete("export");
-      const qs = next.toString();
-      window.history.replaceState(
-        null,
-        "",
-        `${window.location.pathname}${qs ? `?${qs}` : ""}`
-      );
+  // Selection and transient views reset when the tab changes; picking a tab
+  // also leaves the Suppressed filter.
+  const { activeTab, setActiveTab, setShowSuppressed } = tabs;
+  const changeTab = useStableCallback((tab: AudienceTab) => {
+    if (tab !== activeTab) {
+      view.clearSelection();
+      lists.resetTransient();
     }
-  }, []);
+    setActiveTab(tab);
+    setShowSuppressed(false);
+  });
 
-  // Delete-all-contacts confirmation (OWNER/ADMIN; the backend requires the
-  // exact current count so it can't fire from a stale tab).
-  const [deleteAllOpen, setDeleteAllOpen] = useState(false);
-  const [deleteConfirmText, setDeleteConfirmText] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [contactsPageSize, setContactsPageSize] = useState(PAGE_SIZES[0]);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  // Net-worth sort on the Lifetime column. null = the backend's default order
-  // (estimated LTV, highest first, unmeasured last; the API still calls this
-  // sort `healthScore`); a click cycles desc → asc → off. Only one sortable column
-  // today, so the key doubles as the "is anything sorted" flag.
-  const [sortDir, setSortDir] = useState<"asc" | "desc" | null>(null);
-
-  // Inline "New list" form (no modal, per convention).
-  const [creatingList, setCreatingList] = useState(false);
-  const [listName, setListName] = useState("");
-  const [creatingTag, setCreatingTag] = useState(false);
-  // A list selected from the Lists table opens its in-page detail.
-  const [selectedList, setSelectedList] = useState<AudienceSegment | null>(
-    null
+  const answer = useMemo(
+    () => ({
+      tab: activeTab,
+      total: data.total,
+      withWallet: data.withWallet,
+      emailReachable: data.emailReachable,
+      pushReachable: data.pushReachable,
+      segments: data.dynamicSegmentCount,
+      lists: data.segments.length,
+      tags: data.availableTags.length,
+    }),
+    [
+      activeTab,
+      data.total,
+      data.withWallet,
+      data.emailReachable,
+      data.pushReachable,
+      data.dynamicSegmentCount,
+      data.segments.length,
+      data.availableTags.length,
+    ]
   );
-  // Rename/delete a list from its row action menu.
-  const [renameListTarget, setRenameListTarget] =
-    useState<AudienceSegment | null>(null);
-  const [renameListValue, setRenameListValue] = useState("");
-  const [deleteListTarget, setDeleteListTarget] =
-    useState<AudienceSegment | null>(null);
-  // Opt-in on the delete-list dialog: also delete the contacts in the list.
-  const [alsoDeleteContacts, setAlsoDeleteContacts] = useState(false);
-  const [composeOpen, setComposeOpen] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  // Clicking a contact opens a slide-in detail panel (not a full-page nav).
-  const [selectedProfile, setSelectedProfile] =
-    useState<AudienceProfile | null>(null);
-  const [slideOpen, setSlideOpen] = useState(false);
-  // Wallet-sync job id, set once POST /audience/sync accepts (202) and polled.
-  const [syncJobId, setSyncJobId] = useState<string | null>(null);
-
-  const overviewQuery = useQuery({
-    ...audienceQueries.overview(organizationId),
-    enabled: Boolean(organizationId),
-  });
-
-  const profilesQuery = useQuery({
-    queryKey: [
-      "audience",
-      "profiles",
-      { page: currentPage, limit: contactsPageSize, sortDir },
-    ],
-    queryFn: async () => {
-      const res = await audienceService.listProfiles({
-        page: currentPage,
-        limit: contactsPageSize,
-        // `fields` adds the org's contact field values (v2.5). An older backend
-        // ignores the unknown include token, so it is safe to always send.
-        include: "wallets,attributes,tags,lastAction,fields",
-        ...(sortDir ? { sort: "portfolioValueUsd", direction: sortDir } : {}),
-      });
-      const obj = res as {
-        items?: AudienceProfile[];
-        data?: AudienceProfile[];
-        meta?: unknown;
-      };
-      const items = Array.isArray(res) ? res : (obj.items ?? obj.data ?? []);
-      const meta =
-        !Array.isArray(res) && obj.meta && typeof obj.meta === "object"
-          ? (obj.meta as Record<string, unknown>)
-          : null;
-      return { items: items as AudienceProfile[], meta };
-    },
-    placeholderData: keepPreviousData,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const tagsQuery = useQuery({
-    queryKey: ["audience", "tags"],
-    queryFn: async () => {
-      const res = await audienceService.listTags();
-      const items = Array.isArray(res) ? res : (res.items ?? res.data ?? []);
-      // Keep the id too: a list is a tag-backed segment, and we exclude those
-      // backing tags from the Tags tab by id (see `availableTags`).
-      return items
-        .map((t) => ({ id: String(t.id ?? ""), name: String(t.name ?? "") }))
-        .filter((t) => t.name.length > 0);
-    },
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const segmentsQuery = useQuery({
-    queryKey: ["audience", "segments"],
-    queryFn: () => audienceService.listSegments({ limit: 50 }),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  // Dynamic (rule-based) segments live in Intelligence; the Segments tab lists
-  // them. Fetched here too so the tab bar can show a count (React Query dedupes
-  // the shared key with the tab body).
-  const intelSegmentsQuery = useQuery({
-    queryKey: AUDIENCE_SEGMENTS_QUERY_KEY,
-    queryFn: () => intelligenceService.listSegments(),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
-  });
-  const dynamicSegmentCount = intelSegmentsQuery.data
-    ? segmentItems(intelSegmentsQuery.data).length
-    : undefined;
-
-  // Field columns hide entirely when the backend has no contact fields (404).
-  const { fields: contactFields } = useContactFields();
-  const tableFieldColumns = useMemo(
-    () => contactFields.filter((f) => f.showInTable),
-    [contactFields]
+  const tabCounts = useMemo(
+    () => ({
+      contacts: data.total,
+      segments: data.dynamicSegmentCount,
+      lists: data.segments.length + data.availableTags.length,
+    }),
+    [
+      data.total,
+      data.dynamicSegmentCount,
+      data.segments.length,
+      data.availableTags.length,
+    ]
   );
-
-  const rows = useMemo(
-    () => (profilesQuery.data?.items ?? []).map(toContactRow),
-    [profilesQuery.data]
-  );
-
-  // The per-wallet on-chain summary (chains / apps / tokens) now loads in the
-  // contact drawer for the opened wallet, not as table columns - the 2.7 table
-  // is wallet-first and slim, so the list no longer batches a POST per page.
-
-  const meta = profilesQuery.data?.meta;
-
-  const overview = overviewQuery.data;
-  // Prefer the meta count, then the overview total, then the visible rows. The
-  // page count is derived from whichever total we trust so Prev/Next always
-  // appears when there are more contacts than one page - even if the profiles
-  // endpoint omits `meta.totalPages`.
-  const totalItems =
-    num(meta?.totalItems) ?? num(overview?.total) ?? rows.length;
-  const totalPages = Math.max(
-    1,
-    num(meta?.totalPages) ?? Math.ceil(totalItems / contactsPageSize)
-  );
-
-  const total = num(overview?.total) ?? totalItems;
-  const withWallet = num(overview?.withWallet) ?? 0;
-  // Real overview counts: the reachability/suppressed counts come only from
-  // the overview endpoint - when absent the sentence leaves them out, never a
-  // fabricated value.
-  // Straight from the overview aggregate. (A client-side 200-row count used to
-  // paper over a backend NOT-on-NULL under-count; that's fixed server-side, so
-  // the extra fetch + its 60s staleness only slowed the tile down.)
-  const emailReachable = num(overview?.emailReachable);
-  const pushReachable = num(overview?.pushReachable);
-  const suppressed = num(overview?.suppressed);
-
-  // Live progress for an import that redirected here. Polls while the job is
-  // queued/processing, then stops; refreshes the audience on completion.
-  const importStatusQuery = useQuery({
-    queryKey: ["audience", "import-status", importJobId],
-    queryFn: () => audienceService.getImportJob(importJobId as string),
-    // Poll until the job finishes, independent of the banner. Dismissing the
-    // banner only hides the progress UI; it must NOT stop us from detecting
-    // completion and refreshing the tiles (that gap left the counts stale until
-    // a manual reload). refetchInterval stops the poll once it's no longer
-    // queued/processing, so this never polls forever.
-    enabled: Boolean(importJobId),
-    refetchInterval: (query) => {
-      const s = query.state.data?.state;
-      return s === "queued" || s === "processing" ? 1500 : false;
-    },
-    retry: false,
-  });
-  const importStatus = importStatusQuery.data;
-  const importCreatedCount = num(importStatus?.createdCount) ?? 0;
-  useEffect(() => {
-    if (importStatus?.state !== "completed") return;
-    // Optimistically bump the total so the tiles jump the instant the import
-    // completes, then invalidate to let the (accurate, recomputed-on-read)
-    // overview confirm. Only `total` is safe to bump from the job's createdCount.
-    if (importCreatedCount > 0) {
-      queryClient.setQueryData(
-        audienceQueries.overview(organizationId).queryKey,
-        (old) =>
-          old
-            ? { ...old, total: (num(old.total) ?? 0) + importCreatedCount }
-            : old
-      );
-    }
-    queryClient.invalidateQueries({ queryKey: ["audience"] });
-  }, [importStatus?.state, importCreatedCount, queryClient, organizationId]);
-
-  // Live progress for an export that redirected here; polls until the file is
-  // ready, then the banner offers a download.
-  const exportStatusQuery = useQuery({
-    queryKey: ["audience", "export-status", exportJobId],
-    queryFn: () => audienceService.getExportJob(exportJobId as string),
-    enabled: Boolean(exportJobId) && !exportBannerDismissed,
-    refetchInterval: (query) => {
-      const s = query.state.data?.state;
-      return s === "queued" || s === "processing" ? 1500 : false;
-    },
-    retry: false,
-  });
-  const exportStatus = exportStatusQuery.data;
-
-  const downloadExportMutation = useMutation({
-    mutationFn: async () => {
-      if (!exportJobId) return;
-      const blob = await audienceService.downloadExport(exportJobId);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `audience-export.${exportStatus?.format ?? "csv"}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    },
-    onError: () =>
-      toast.error("We couldn't download the file. Please try again."),
-  });
-
-  const deleteAllMutation = useMutation({
-    mutationFn: () => audienceService.deleteAllProfiles(total),
-    onSuccess: (res) => {
-      setDeleteAllOpen(false);
-      setDeleteConfirmText("");
-      toast.success(`Deleted ${res?.deleted ?? total} contacts.`);
-      setSelectedIds([]);
-      queryClient.invalidateQueries({ queryKey: ["audience"] });
-    },
-    onError: (e) => {
-      const msg = e instanceof Error ? e.message : "";
-      if (/CONTACT_COUNT_MISMATCH/i.test(msg)) {
-        queryClient.invalidateQueries({ queryKey: ["audience", "overview"] });
-        setDeleteAllOpen(false);
-        setDeleteConfirmText("");
-        toast.error(
-          "Your contact count just changed. We've refreshed it - reopen the dialog to confirm the new number."
-        );
-        return;
-      }
-      if (/\b40[13]\b|FORBIDDEN|permission/i.test(msg)) {
-        toast.error(
-          "Only workspace owners and admins can delete all contacts."
-        );
-        return;
-      }
-      if (/\b404\b|not found/i.test(msg)) {
-        toast.error(
-          "Bulk delete isn't available on the connected API yet. Update the backend, then try again."
-        );
-        return;
-      }
-      toast.error("We couldn't delete the contacts. Please try again.");
-    },
-  });
-
-  // The suppression list is materialized server-side as a system segment + a
-  // `suppressed-email` tag. It lives in the Suppressed tab only - keep it out of
-  // the Lists and Tags tabs.
-  const segments = useMemo(
-    () => (segmentsQuery.data ?? []).filter((s) => !isSuppressionSegment(s)),
-    [segmentsQuery.data]
-  );
-
-  const handPickedSegments = useMemo(
-    () => segments.filter((s) => !isRuleSegment(s)),
-    [segments]
-  );
-
-  // Tag ids that back a list. A list is a tag-backed segment
-  // (criteria.tagIds -> a backing tag); that tag is an implementation detail,
-  // not a user tag, so it must not appear in the Tags tab. Keyed by id, not
-  // name, so renaming a list (which doesn't rename its backing tag) can't leak
-  // it back in.
-  const listBackingTagIds = useMemo(() => {
-    const ids = new Set<string>();
-    for (const seg of segments) {
-      const crit = isJsonObject(seg.criteria) ? seg.criteria : null;
-      const tagIds = crit && Array.isArray(crit.tagIds) ? crit.tagIds : [];
-      for (const id of tagIds) {
-        if (typeof id === "string" && id.length > 0) ids.add(id);
-      }
-    }
-    return ids;
-  }, [segments]);
-
-  // Tags shown in the picker + Tags tab: real user tags only - drop the
-  // suppression tag and every list-backing tag.
-  const availableTags = useMemo(
-    () =>
-      (tagsQuery.data ?? [])
-        .filter((t) => t.name.toLowerCase() !== "suppressed-email")
-        .filter((t) => !listBackingTagIds.has(t.id))
-        .map((t) => t.name),
-    [tagsQuery.data, listBackingTagIds]
-  );
-
-  // Paginate the Lists table client-side so only one page is ever in the DOM.
-  const [listsPage, setListsPage] = useState(1);
-  useEffect(() => {
-    const maxPage = Math.max(1, Math.ceil(segments.length / ITEMS_PER_PAGE));
-    if (listsPage > maxPage) setListsPage(maxPage);
-  }, [segments.length, listsPage]);
-  const pagedSegments = useMemo(
-    () =>
-      segments.slice(
-        (listsPage - 1) * ITEMS_PER_PAGE,
-        listsPage * ITEMS_PER_PAGE
-      ),
-    [segments, listsPage]
-  );
-
-  const emailRecipients: EmailRecipient[] = useMemo(
-    () =>
-      rows
-        .filter((r) => selectedIds.includes(r.id) && r.email)
-        .map((r) => ({
-          id: r.id,
-          name: r.displayName,
-          email: r.email as string,
-        })),
-    [rows, selectedIds]
-  );
-
-  // Wallet addresses of the selected rows, the input to targeted, per-chain
-  // enrichment (dedupe here so the count matches what the backend enqueues).
-  const selectedWallets = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          rows
-            .filter((r) => selectedIds.includes(r.id) && r.walletFull)
-            .map((r) => r.walletFull as string)
-        )
-      ),
-    [rows, selectedIds]
-  );
-
-  // Reset selection + transient views when the tab changes.
-  useEffect(() => {
-    setSelectedIds([]);
-    setSelectedList(null);
-    setCreatingTag(false);
-  }, [activeTab]);
-
-  const deleteMutation = useMutation({
-    mutationFn: async (ids: string[]) => {
-      await Promise.all(ids.map((id) => audienceService.deleteProfile(id)));
-    },
-    onSuccess: () => {
-      setSelectedIds([]);
-      queryClient.invalidateQueries({ queryKey: ["audience", "profiles"] });
-      queryClient.invalidateQueries({ queryKey: ["audience", "overview"] });
-    },
-  });
-
-  const applyTagsMutation = useMutation({
-    mutationFn: async (tags: string[]) => {
-      const existing = new Set(availableTags);
-      await Promise.all(
-        tags
-          .filter((t) => !existing.has(t))
-          .map((t) => audienceService.createTag({ name: t }).catch(() => null))
-      );
-      await Promise.all(
-        selectedIds.map((id) =>
-          audienceService.addTagsToProfile(id, { tags }).catch(() => null)
-        )
-      );
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["audience", "profiles"] });
-      queryClient.invalidateQueries({ queryKey: ["audience", "tags"] });
-    },
-  });
-
-  const createListMutation = useMutation({
-    mutationFn: (input: { name: string }) =>
-      audienceService.createSegment(input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["audience", "segments"] });
-      setCreatingList(false);
-      setListName("");
-    },
-  });
-
-  const renameListMutation = useMutation({
-    mutationFn: (input: RenameVars) =>
-      audienceService.renameSegment(input.id, input.name),
-    onSuccess: (updated) => {
-      queryClient.invalidateQueries({ queryKey: ["audience", "segments"] });
-      // Keep an open detail view in sync with the new name.
-      setSelectedList((prev) =>
-        prev?.id === updated.id ? { ...prev, ...updated } : prev
-      );
-      setRenameListTarget(null);
-      setRenameListValue("");
-      toast.success("List renamed");
-    },
-    onError: (e) =>
-      toast.error(e instanceof Error ? e.message : "Couldn't rename list"),
-  });
-
-  const deleteListMutation = useMutation({
-    mutationFn: (vars: DeleteSegmentVars) =>
-      audienceService.deleteSegment(
-        vars.id,
-        vars.deleteContacts
-          ? { deleteContacts: true, confirmCount: vars.confirmCount }
-          : undefined
-      ),
-    onSuccess: (res, vars) => {
-      queryClient.invalidateQueries({ queryKey: ["audience", "segments"] });
-      queryClient.invalidateQueries({ queryKey: ["audience", "profiles"] });
-      queryClient.invalidateQueries({ queryKey: ["audience", "overview"] });
-      setSelectedList((prev) => (prev?.id === vars.id ? null : prev));
-      setDeleteListTarget(null);
-      setAlsoDeleteContacts(false);
-      const removed = num(res?.contactsDeleted);
-      if (typeof removed === "number" && removed > 0) {
-        toast.success(
-          `List deleted. ${removed.toLocaleString()} contact${
-            removed === 1 ? "" : "s"
-          } removed from your audience.`
-        );
-        return;
-      }
-      const kept = num(res?.contactsKept);
-      toast.success(
-        typeof kept === "number"
-          ? `List deleted. ${kept.toLocaleString()} contact${
-              kept === 1 ? "" : "s"
-            } kept in your audience.`
-          : "List deleted. Your contacts were kept."
-      );
-    },
-    onError: (e) =>
-      toast.error(e instanceof Error ? e.message : "Couldn't delete list"),
-  });
-
-  // "Sync wallets": enqueue (202) then poll GET /audience/sync for progress.
-  const syncMutation = useMutation({
-    mutationFn: () => audienceService.syncWallets(),
-    onSuccess: (res) => {
-      const jobId = typeof res?.jobId === "string" ? res.jobId : null;
-      setSyncJobId(jobId);
-      toast.success("Looking for new wallets from your contracts…");
-    },
-    onError: (e: unknown) =>
-      toast.error(e instanceof Error ? e.message : "Failed to start sync"),
-  });
-
-  const syncStatusQuery = useQuery({
-    queryKey: ["audience", "sync", syncJobId],
-    enabled: Boolean(syncJobId),
-    retry: false,
-    refetchOnWindowFocus: false,
-    queryFn: () => audienceService.getSyncStatus(syncJobId ?? undefined),
-    refetchInterval: (q) => {
-      const state = String(
-        (q.state.data as { state?: string } | undefined)?.state ?? ""
-      );
-      return state === "completed" || state === "failed" ? false : 1500;
-    },
-  });
-
-  const syncState = String(syncStatusQuery.data?.state ?? "");
-  const syncProgress = Math.max(
-    0,
-    Math.min(100, Math.round(num(syncStatusQuery.data?.progress) ?? 0))
-  );
-  const syncing =
-    Boolean(syncJobId) && syncState !== "completed" && syncState !== "failed";
-
-  // When the sync finishes, refresh the audience data and clear the job.
-  useEffect(() => {
-    if (!syncJobId) return;
-    if (syncState === "completed") {
-      queryClient.invalidateQueries({ queryKey: ["audience", "profiles"] });
-      queryClient.invalidateQueries({ queryKey: ["audience", "overview"] });
-      queryClient.invalidateQueries({ queryKey: ["audience", "segments"] });
-      toast.success("Wallet sync complete.");
-      setSyncJobId(null);
-    } else if (syncState === "failed") {
-      toast.error("Wallet sync failed. Try again.");
-      setSyncJobId(null);
-    }
-  }, [syncJobId, syncState, queryClient]);
-
-  // Apply tags to a single profile (from the slide-in panel).
-  const slideTagMutation = useMutation({
-    mutationFn: async (input: SlideTagVars) => {
-      const existing = new Set(availableTags);
-      await Promise.all(
-        input.tags
-          .filter((t) => !existing.has(t))
-          .map((t) => audienceService.createTag({ name: t }).catch(() => null))
-      );
-      await audienceService
-        .addTagsToProfile(input.profileId, { tags: input.tags })
-        .catch(() => null);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["audience", "profiles"] });
-      queryClient.invalidateQueries({ queryKey: ["audience", "tags"] });
-    },
-  });
-
-  // The current page's profiles, addressable by id so a row click can hand the
-  // full profile to the slide-in without another fetch.
-  const profileById = useMemo(() => {
-    const map = new Map<string, AudienceProfile>();
-    for (const p of profilesQuery.data?.items ?? []) map.set(p.id, p);
-    return map;
-  }, [profilesQuery.data]);
-
-  const openContact = (id: string) => {
-    const profile = profileById.get(id);
-    if (!profile) return;
-    setSelectedProfile(profile);
-    setSlideOpen(true);
-  };
-
-  const sendTestFromSlide = (profile: AudienceProfile) => {
-    setSelectedIds([profile.id]);
-    setSlideOpen(false);
-    setComposeOpen(true);
-  };
-
-  // Add a single contact to a list/segment from the slide-in panel.
-  const addToSegmentMutation = useMutation({
-    mutationFn: (input: AddToSegmentVars) =>
-      audienceService.addSegmentMembers(input.segmentId, [input.profileId]),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["audience", "segments"] });
-      toast.success("Added to list.");
-    },
-    onError: (e: unknown) =>
-      toast.error(e instanceof Error ? e.message : "Failed to add to list"),
-  });
-
-  // Cycle the portfolio-value sort: desc → asc → off (default order).
-  // Jumps back to page 1 since the ordering (and so what's on each page)
-  // changes entirely.
-  const cycleNetWorthSort = () => {
-    setSortDir((prev) =>
-      prev === "desc" ? "asc" : prev === "asc" ? null : "desc"
-    );
-    setCurrentPage(1);
-  };
-
-  const copyWallet = (row: ContactRow) => {
-    if (!row.walletFull) return;
-    navigator.clipboard?.writeText(row.walletFull).then(
-      () => {
-        setCopiedId(row.id);
-        window.setTimeout(() => setCopiedId(null), 1200);
-      },
-      () => undefined
-    );
-  };
-
-  // Copy a list's ID: the handle developers pass to POST /events (`listIds`)
-  // or POST /audience/segments/:id/members to add contacts to this list.
-  const copyListId = (id: string) => {
-    navigator.clipboard?.writeText(id).then(
-      () => {
-        setCopiedId(id);
-        window.setTimeout(() => setCopiedId(null), 1200);
-        toast.success("List ID copied");
-      },
-      () => toast.error("Couldn't copy the List ID")
-    );
-  };
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6">
-      {importJobId && importStatus && !importBannerDismissed ? (
+      {jobs.importStatus ? (
         <ImportProgressBanner
-          status={importStatus}
-          onDismiss={() => setImportBannerDismissed(true)}
+          status={jobs.importStatus}
+          onDismiss={jobs.dismissImport}
         />
       ) : null}
-      {exportJobId && exportStatus && !exportBannerDismissed ? (
+      {jobs.exportStatus ? (
         <ExportProgressBanner
-          status={exportStatus}
-          downloading={downloadExportMutation.isPending}
-          onDownload={() => downloadExportMutation.mutate()}
-          onDismiss={() => setExportBannerDismissed(true)}
+          status={jobs.exportStatus}
+          downloading={jobs.downloading}
+          onDownload={jobs.download}
+          onDismiss={jobs.dismissExport}
         />
       ) : null}
-      <div className="flex flex-wrap items-start gap-5">
-        <PageHeader
-          className="min-w-0 flex-1 basis-80"
-          title="Audience"
-          description={
-            overviewQuery.isLoading ? undefined : (
-              <AudienceAnswerLine
-                tab={activeTab}
-                total={total}
-                withWallet={withWallet}
-                emailReachable={emailReachable}
-                pushReachable={pushReachable}
-                segments={dynamicSegmentCount}
-                lists={segments.length}
-                tags={availableTags.length}
-              />
-            )
-          }
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Contact data (CSV in/out) grouped under one menu; the on-chain
-              actions live on the Sync split button beside it. */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="rounded-xl">
-                Data
-                <ChevronDownIcon className="ml-2 size-4" aria-hidden="true" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem asChild>
-                <Link href={IMPORT_EXPORT_HREF}>
-                  <ArrowUpTrayIcon className="mr-2 size-4" aria-hidden="true" />
-                  Import CSV
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href={IMPORT_EXPORT_HREF}>
-                  <ArrowDownTrayIcon
-                    className="mr-2 size-4"
-                    aria-hidden="true"
-                  />
-                  Export
-                </Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          {/* Sync + Import contracts are one control: importing contracts kicks
-              off a sync, so they live together instead of as two toolbar buttons. */}
-          <div className="inline-flex">
-            <Button
-              className="rounded-l-xl rounded-r-none"
-              disabled={syncMutation.isPending || syncing}
-              onClick={() => syncMutation.mutate()}
-              title="Finds NEW wallets: pulls the holders of your indexed contracts into the audience. To refresh on-chain data for wallets you already have, use 'Refresh data'."
-            >
-              <ArrowPathIcon
-                className={cn("mr-2 size-4", syncing && "animate-spin")}
-                aria-hidden="true"
-              />
-              {syncing
-                ? syncProgress > 0
-                  ? `Finding ${syncProgress}%`
-                  : "Finding…"
-                : "Find new wallets"}
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  className="rounded-l-none rounded-r-xl border-l border-primary-foreground/25 px-2"
-                  disabled={syncMutation.isPending || syncing}
-                  aria-label="More options"
-                >
-                  <ChevronDownIcon className="size-4" aria-hidden="true" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setContractImportOpen(true)}>
-                  <PlusIcon className="mr-2 size-4" aria-hidden="true" />
-                  Import contracts…
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-          {/* Enrichment refresh, surfaced here (not just in Intelligence) so
-              users managing wallets can see when data was last enriched and
-              re-run it. "Sync" adds wallets; "Enrich" refreshes their metrics. */}
-          <EnrichmentControl />
-          {activeTab === "contacts" && total > 0 ? (
-            <Button
-              variant="outline"
-              className="rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
-              onClick={() => {
-                setDeleteConfirmText("");
-                setDeleteAllOpen(true);
-              }}
-            >
-              <TrashIcon className="mr-2 size-4" aria-hidden="true" />
-              Delete all
-            </Button>
-          ) : null}
-        </div>
-        <ImportContractsDialog
-          open={contractImportOpen}
-          onOpenChange={setContractImportOpen}
-          onImported={() => syncMutation.mutate()}
-        />
-      </div>
+      <AudiencePageHeader
+        answer={data.overviewLoading ? null : answer}
+        syncing={sync.syncing}
+        syncProgress={sync.progress}
+        syncPending={sync.pending}
+        onSync={sync.start}
+        showDeleteAll={activeTab === "contacts" && data.total > 0}
+        onDeleteAll={deleteAll.openDialog}
+      />
 
-      {selectedList ? (
+      {lists.selectedList ? (
         <AudienceListDetail
-          segment={selectedList}
-          onBack={() => setSelectedList(null)}
+          segment={lists.selectedList}
+          onBack={lists.backToLists}
         />
       ) : (
         <>
           <AudienceTabBar
             value={activeTab}
-            onChange={(tab) => {
-              setActiveTab(tab);
-              setShowSuppressed(false);
-            }}
-            counts={{
-              contacts: total,
-              segments: dynamicSegmentCount,
-              lists: segments.length + availableTags.length,
-            }}
+            onChange={changeTab}
+            counts={tabCounts}
           >
-            {activeTab === "contacts" ? (
-              <FilterChips
-                label="Show contacts"
-                value={showSuppressed ? "suppressed" : "all"}
-                onChange={(key) => setShowSuppressed(key === "suppressed")}
-                chips={[
-                  { key: "all", label: "Everyone", count: total },
-                  {
-                    key: "suppressed",
-                    label: "Suppressed",
-                    count: suppressed ?? 0,
-                  },
-                ]}
-              />
-            ) : activeTab === "lists" ? (
-              <>
-                {!creatingTag ? (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setCreatingTag(true)}
-                  >
-                    New tag
-                  </Button>
-                ) : null}
-                {!creatingList ? (
-                  <Button size="sm" onClick={() => setCreatingList(true)}>
-                    <PlusIcon aria-hidden="true" className="mr-1.5 h-4 w-4" />
-                    New list
-                  </Button>
-                ) : null}
-              </>
-            ) : null}
+            <AudienceTabActions
+              activeTab={activeTab}
+              showSuppressed={tabs.showSuppressed}
+              total={data.total}
+              suppressed={data.suppressed}
+              creatingTag={lists.creatingTag}
+              creatingList={lists.creatingList}
+              onShowSuppressed={tabs.setShowSuppressed}
+              onNewTag={lists.startNewTag}
+              onNewList={lists.startNewList}
+            />
           </AudienceTabBar>
 
-          {activeTab === "contacts" && showSuppressed ? (
+          {activeTab === "contacts" && tabs.showSuppressed ? (
             <SuppressedTab />
           ) : activeTab === "contacts" ? (
-            <div className="space-y-3">
-              {profilesQuery.isLoading ? (
-                <TableSkeleton rows={8} />
-              ) : profilesQuery.isError ? (
-                <div className="rounded-2xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
-                  Failed to load contacts.
-                </div>
-              ) : rows.length === 0 ? (
-                <SectionEmpty
-                  icon={UserGroupIcon}
-                  title="No one here yet"
-                  body="Your audience is everyone you can reach: contacts you import, people who sign up through a form, and wallets that connect to your app. Start with a CSV or a form."
-                  waits={false}
-                  action={{
-                    label: "Import contacts",
-                    href: IMPORT_EXPORT_HREF,
-                    icon: ArrowUpTrayIcon,
-                  }}
-                  secondary={{
-                    label: "Build a sign-up form",
-                    href: PRIVATE_ROUTES.FORMS,
-                    icon: ClipboardDocumentListIcon,
-                  }}
-                  onChain="Your holders can join them too, once a contract is indexed."
-                  preview={{
-                    kind: "table",
-                    columns: [
-                      "Contact",
-                      "Reachable on",
-                      "Stage",
-                      "Last active",
-                    ],
-                  }}
-                />
-              ) : (
-                <ContactsTable
-                  rows={rows}
-                  overview={overview}
-                  selectedIds={selectedIds}
-                  onSelectionChange={setSelectedIds}
-                  selectionActions={
-                    <>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="rounded-lg"
-                        disabled={emailRecipients.length === 0}
-                        onClick={() => setComposeOpen(true)}
-                      >
-                        <EnvelopeIcon
-                          className="mr-1.5 size-4"
-                          aria-hidden="true"
-                        />
-                        Compose
-                      </Button>
-                      <ApplyTagsPopover
-                        availableTags={availableTags}
-                        isApplying={applyTagsMutation.isPending}
-                        onApply={(tags) => applyTagsMutation.mutateAsync(tags)}
-                        trigger={
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="rounded-lg"
-                          >
-                            Tag
-                          </Button>
-                        }
-                      />
-                      {selectedWallets.length > 0 ? (
-                        <EnrichSelectedControl
-                          walletAddresses={selectedWallets}
-                          onEnqueued={() => setSelectedIds([])}
-                        />
-                      ) : null}
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="rounded-lg text-destructive hover:text-destructive"
-                        disabled={deleteMutation.isPending}
-                        onClick={() => deleteMutation.mutate(selectedIds)}
-                      >
-                        <TrashIcon
-                          className="mr-1.5 size-4"
-                          aria-hidden="true"
-                        />
-                        Delete
-                      </Button>
-                    </>
-                  }
-                  sortDir={sortDir}
-                  copiedId={copiedId}
-                  onCycleSort={cycleNetWorthSort}
-                  onOpen={openContact}
-                  onCopy={copyWallet}
-                  fieldColumns={tableFieldColumns}
-                  paging={{
-                    page: currentPage,
-                    pageSize: contactsPageSize,
-                    totalItems,
-                    totalPages,
-                    onPageChange: setCurrentPage,
-                    onPageSizeChange: (size) => {
-                      setContactsPageSize(size);
-                      setCurrentPage(1);
-                    },
-                  }}
-                />
-              )}
-            </div>
+            <ContactsPanel
+              loading={data.profilesLoading}
+              error={data.profilesError}
+              rows={data.rows}
+              overview={data.overview}
+              fieldColumns={data.tableFieldColumns}
+              selectedIds={view.selectedIds}
+              onSelectionChange={view.setSelectedIds}
+              sortDir={view.sortDir}
+              onCycleSort={view.cycleSort}
+              copiedId={copy.copiedId}
+              onOpen={contacts.openContact}
+              onCopy={contacts.copyWallet}
+              page={view.page}
+              pageSize={view.pageSize}
+              totalItems={data.totalItems}
+              totalPages={data.totalPages}
+              onPageChange={view.setPage}
+              onPageSizeChange={view.changePageSize}
+              recipientCount={contacts.emailRecipients.length}
+              availableTags={data.availableTags}
+              applyingTags={contacts.applyingTags}
+              selectedWallets={contacts.selectedWallets}
+              deleting={contacts.deleting}
+              onCompose={contacts.openCompose}
+              onApplyTags={contacts.applyTags}
+              onEnqueued={view.clearSelection}
+              onDeleteSelected={contacts.deleteSelected}
+            />
           ) : activeTab === "lists" ? (
-            <div className="space-y-4">
-              {/* Inline New-list form - no modal. */}
-              {creatingList ? (
-                <NewListForm
-                  name={listName}
-                  onNameChange={setListName}
-                  pending={createListMutation.isPending}
-                  onCancel={() => {
-                    setCreatingList(false);
-                    setListName("");
-                  }}
-                  onCreate={(name) => createListMutation.mutate({ name })}
-                  onRuleListCreated={() => {
-                    setCreatingList(false);
-                    setListName("");
-                  }}
-                />
-              ) : null}
-
-              {segments.length === 0 && !creatingList ? (
-                <ListsEmpty onCreate={() => setCreatingList(true)} />
-              ) : segments.length > 0 ? (
-                <>
-                  <ListsTable
-                    segments={pagedSegments}
-                    copiedId={copiedId}
-                    onOpen={setSelectedList}
-                    onCopyId={copyListId}
-                    onRename={(seg) => {
-                      setRenameListTarget(seg);
-                      setRenameListValue(seg.name);
-                    }}
-                    onDelete={setDeleteListTarget}
-                  />
-                  <TablePager
-                    page={listsPage}
-                    pageSize={ITEMS_PER_PAGE}
-                    totalItems={segments.length}
-                    onPageChange={setListsPage}
-                  />
-                </>
-              ) : null}
-            </div>
+            <ListsPanel
+              segments={data.segments}
+              pagedSegments={lists.pagedSegments}
+              page={lists.page}
+              onPageChange={lists.setPage}
+              creatingList={lists.creatingList}
+              creating={lists.creating}
+              copiedId={copy.copiedId}
+              onNewList={lists.startNewList}
+              onCloseNewList={lists.closeNewList}
+              onCreate={lists.createList}
+              onOpen={lists.openList}
+              onCopyId={lists.copyListId}
+              onRename={lists.openRename}
+              onDelete={lists.openDelete}
+            />
           ) : (
             <AudienceSegmentsTab />
           )}
           {activeTab === "lists" ? (
-            <section aria-label="Tags" className="space-y-3 pt-2">
-              <h2 className="text-sm font-semibold text-foreground">Tags</h2>
-              <AudienceTagsTab
-                tags={availableTags}
-                creating={creatingTag}
-                onCancelCreate={() => setCreatingTag(false)}
-              />
-            </section>
+            <TagsSection
+              tags={data.availableTags}
+              creating={lists.creatingTag}
+              onCancelCreate={lists.closeNewTag}
+            />
           ) : null}
         </>
       )}
 
       <ContactSlideOver
-        profile={selectedProfile}
-        open={slideOpen}
-        onOpenChange={setSlideOpen}
-        availableTags={availableTags}
-        applyingTags={slideTagMutation.isPending}
-        onApplyTags={(profileId, tags) =>
-          slideTagMutation.mutateAsync({ profileId, tags })
-        }
-        onCompose={sendTestFromSlide}
+        profile={contacts.selectedProfile}
+        open={contacts.slideOpen}
+        onOpenChange={contacts.setSlideOpen}
+        availableTags={data.availableTags}
+        applyingTags={contacts.applyingSlideTags}
+        onApplyTags={contacts.applySlideTags}
+        onCompose={contacts.sendTestFromSlide}
         // A rule list picks its own members; offering it here would only
         // end in SEGMENT_IS_RULE_BASED.
-        segments={handPickedSegments}
-        addingToSegment={addToSegmentMutation.isPending}
-        onAddToSegment={(segmentId, profileId) =>
-          addToSegmentMutation.mutate({ segmentId, profileId })
-        }
+        segments={data.handPickedSegments}
+        addingToSegment={contacts.addingToSegment}
+        onAddToSegment={contacts.addToSegment}
       />
 
       <ComposeEmailDialog
-        open={composeOpen}
-        onOpenChange={setComposeOpen}
-        recipients={emailRecipients}
-        skippedCount={selectedIds.length - emailRecipients.length}
-        onSent={() => setSelectedIds([])}
+        open={contacts.composeOpen}
+        onOpenChange={contacts.setComposeOpen}
+        recipients={contacts.emailRecipients}
+        skippedCount={view.selectedIds.length - contacts.emailRecipients.length}
+        onSent={view.clearSelection}
       />
 
-      <Dialog open={deleteAllOpen} onOpenChange={setDeleteAllOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>
-              Delete all {total.toLocaleString()} contacts?
-            </DialogTitle>
-            <DialogDescription>
-              This permanently removes every contact in this workspace, along
-              with their tags and list memberships. It can&apos;t be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <label
-              htmlFor="delete-all-confirm"
-              className="text-xs font-medium text-muted-foreground"
-            >
-              Type <span className="font-semibold text-foreground">DELETE</span>{" "}
-              to confirm
-            </label>
-            <Input
-              id="delete-all-confirm"
-              value={deleteConfirmText}
-              onChange={(e) => setDeleteConfirmText(e.target.value)}
-              placeholder="DELETE"
-              autoComplete="off"
-            />
-          </div>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDeleteAllOpen(false)}
-              disabled={deleteAllMutation.isPending}
-            >
-              Keep my contacts
-            </Button>
-            <Button
-              variant="destructive"
-              disabled={
-                deleteConfirmText.trim() !== "DELETE" ||
-                deleteAllMutation.isPending ||
-                total <= 0
-              }
-              onClick={() => deleteAllMutation.mutate()}
-            >
-              {deleteAllMutation.isPending
-                ? "Deleting…"
-                : `Delete ${total.toLocaleString()} contacts`}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Rename a list. */}
-      <Dialog
-        open={renameListTarget !== null}
-        onOpenChange={(open) => {
-          if (!open && !renameListMutation.isPending) {
-            setRenameListTarget(null);
-            setRenameListValue("");
-          }
-        }}
-      >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Rename list</DialogTitle>
-            <DialogDescription>
-              This renames the saved view. Its contacts and the tag behind it
-              are untouched.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-1.5">
-            <label
-              htmlFor="rename-list-name"
-              className="text-sm font-medium text-foreground"
-            >
-              Name
-            </label>
-            <Input
-              id="rename-list-name"
-              autoFocus
-              value={renameListValue}
-              onChange={(e) => setRenameListValue(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && renameListTarget) {
-                  const next = renameListValue.trim();
-                  if (next && next !== renameListTarget.name) {
-                    renameListMutation.mutate({
-                      id: renameListTarget.id,
-                      name: next,
-                    });
-                  }
-                }
-              }}
-              className="h-10 rounded-lg"
-            />
-          </div>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={renameListMutation.isPending}
-              onClick={() => {
-                setRenameListTarget(null);
-                setRenameListValue("");
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              size="sm"
-              disabled={
-                renameListMutation.isPending ||
-                renameListValue.trim().length === 0 ||
-                renameListValue.trim() === renameListTarget?.name
-              }
-              onClick={() => {
-                if (!renameListTarget) return;
-                const next = renameListValue.trim();
-                if (!next) return;
-                renameListMutation.mutate({
-                  id: renameListTarget.id,
-                  name: next,
-                });
-              }}
-            >
-              {renameListMutation.isPending ? "Saving…" : "Save"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Delete a list (saved view only - contacts stay in the audience). */}
-      <AlertDialog
-        open={deleteListTarget !== null}
-        onOpenChange={(open) => {
-          if (!open && !deleteListMutation.isPending) {
-            setDeleteListTarget(null);
-            setAlsoDeleteContacts(false);
-          }
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete this list?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {alsoDeleteContacts ? (
-                <>
-                  This permanently deletes the list “{deleteListTarget?.name}”{" "}
-                  <span className="font-medium text-destructive">
-                    and its{" "}
-                    {typeof deleteListTarget?.count === "number"
-                      ? deleteListTarget.count.toLocaleString()
-                      : ""}{" "}
-                    contact
-                    {deleteListTarget?.count === 1 ? "" : "s"}
-                  </span>
-                  . This can’t be undone.
-                </>
-              ) : (
-                <>
-                  This removes the saved view “{deleteListTarget?.name}”.{" "}
-                  {typeof deleteListTarget?.count === "number"
-                    ? `The ${deleteListTarget.count.toLocaleString()} contact${
-                        deleteListTarget.count === 1 ? "" : "s"
-                      } in it stay in your audience.`
-                    : "The contacts in it stay in your audience."}
-                </>
-              )}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <label className="mt-1 flex items-start gap-2.5 rounded-lg border border-border bg-muted/30 px-3 py-2.5 text-sm">
-            <input
-              type="checkbox"
-              checked={alsoDeleteContacts}
-              disabled={deleteListMutation.isPending}
-              onChange={(e) => setAlsoDeleteContacts(e.target.checked)}
-              className="mt-0.5 size-4 shrink-0 accent-destructive"
-            />
-            <span className="text-foreground">
-              Also delete the{" "}
-              {typeof deleteListTarget?.count === "number"
-                ? deleteListTarget.count.toLocaleString()
-                : ""}{" "}
-              contact{deleteListTarget?.count === 1 ? "" : "s"} in this list
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                Removes them from your entire audience, not just this list.
-              </span>
-            </span>
-          </label>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleteListMutation.isPending}>
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              disabled={deleteListMutation.isPending}
-              onClick={(e) => {
-                e.preventDefault();
-                if (deleteListTarget) {
-                  deleteListMutation.mutate({
-                    id: deleteListTarget.id,
-                    deleteContacts: alsoDeleteContacts,
-                    confirmCount:
-                      typeof deleteListTarget.count === "number"
-                        ? deleteListTarget.count
-                        : undefined,
-                  });
-                }
-              }}
-            >
-              {deleteListMutation.isPending
-                ? "Deleting…"
-                : alsoDeleteContacts
-                  ? "Delete list & contacts"
-                  : "Delete list"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
-  );
-}
-
-interface ImportProgressBannerProps {
-  status: AudienceImportJobStatus;
-  onDismiss: () => void;
-}
-
-/** Live progress banner for an import that redirected to the audience page. */
-function ImportProgressBanner({
-  status,
-  onDismiss,
-}: ImportProgressBannerProps) {
-  const state = String(status.state ?? "queued");
-  const done = state === "completed";
-  const failed = state === "failed" || state === "cancelled";
-  const queued = state === "queued";
-  const pct = Math.min(
-    100,
-    Math.max(0, Math.round(Number(status.progress ?? 0)))
-  );
-  const processed = Number(status.processedRows ?? 0);
-  const totalRows = Number(status.totalRows ?? 0);
-
-  // Completion summary: the counts that keep this banner honest. `warnings`
-  // (rows imported without a usable wallet) and `quarantinedCount` (rows held
-  // over the plan cap) are NOT errors, but they are also not what the customer
-  // expects - so surface them next to created/updated/skipped/errors.
-  const warningCount = status.warnings?.length ?? 0;
-  const quarantined =
-    typeof status.quarantinedCount === "number"
-      ? status.quarantinedCount
-      : null;
-  const errorCount = Number(status.errorCount ?? 0);
-  // The import-time email verifier suppresses undeliverable addresses. `bad` =
-  // newly suppressed this import; `suppressed` = already on the suppression list
-  // before it. Both mean the row landed but is NOT email-reachable - the single
-  // most important thing to surface, since an all-suppressed import otherwise
-  // reads as a clean success while nobody is actually mailable.
-  const suppressedBad = Number(status.verification?.bad ?? 0);
-  const alreadySuppressed = Number(status.verification?.suppressed ?? 0);
-  const doneParts = [
-    `${Number(status.createdCount ?? 0).toLocaleString()} imported`,
-    `${Number(status.updatedCount ?? 0).toLocaleString()} updated`,
-    `${Number(status.skippedCount ?? 0).toLocaleString()} skipped`,
-  ];
-  if (errorCount > 0) {
-    doneParts.push(`${errorCount.toLocaleString()} errors`);
-  }
-  if (suppressedBad > 0) {
-    doneParts.push(
-      `${suppressedBad.toLocaleString()} suppressed (undeliverable)`
-    );
-  }
-  if (alreadySuppressed > 0) {
-    doneParts.push(`${alreadySuppressed.toLocaleString()} already suppressed`);
-  }
-  if (warningCount > 0) {
-    doneParts.push(`${warningCount.toLocaleString()} without a wallet`);
-  }
-  if (quarantined && quarantined > 0) {
-    doneParts.push(`${quarantined.toLocaleString()} awaiting capacity`);
-  }
-  // ORPHANED and other terminal failures carry a customer-facing sentence in
-  // errorSample[0].message - render it verbatim.
-  const failureMessage =
-    status.errorSample?.[0]?.message ??
-    "Some rows couldn't be imported. Open Import to download the error report.";
-  // A job that suppressed / quarantined / dropped-wallet rows landed, but not
-  // cleanly - reflect that so the banner never reads as a clean success when
-  // none of the imported contacts are actually reachable.
-  const doneWithNotes =
-    done &&
-    (warningCount > 0 ||
-      (quarantined ?? 0) > 0 ||
-      suppressedBad > 0 ||
-      alreadySuppressed > 0);
-
-  const tone = failed
-    ? "border-destructive/30 bg-destructive/5"
-    : doneWithNotes
-      ? "border-warning/40 bg-warning-bg"
-      : done
-        ? "border-success/30 bg-success-bg"
-        : "border-primary/30 bg-primary/5";
-
-  return (
-    <div className={cn("rounded-2xl border p-4", tone)}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-foreground">
-            {done
-              ? doneWithNotes
-                ? "Import complete, with items to review"
-                : "Import complete"
-              : failed
-                ? "Import didn't finish"
-                : queued
-                  ? "Import queued…"
-                  : "Importing your contacts…"}
-          </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {done
-              ? `${doneParts.join(" · ")}.`
-              : failed
-                ? failureMessage
-                : queued
-                  ? "Queued on the import worker - large files can take a few minutes. This keeps running if you leave."
-                  : totalRows > 0
-                    ? `${processed.toLocaleString()} of ${totalRows.toLocaleString()} rows`
-                    : "Starting up…"}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onDismiss}
-          className="shrink-0 text-xs font-medium text-muted-foreground hover:text-foreground"
-        >
-          Dismiss
-        </button>
-      </div>
-      {!done && !failed ? (
-        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-primary transition-all"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-interface ExportProgressBannerProps {
-  status: AudienceExportJobStatus;
-  downloading: boolean;
-  onDownload: () => void;
-  onDismiss: () => void;
-}
-
-/** Live progress banner for an export that redirected here; offers the download
- *  once the file is ready. */
-function ExportProgressBanner({
-  status,
-  downloading,
-  onDownload,
-  onDismiss,
-}: ExportProgressBannerProps) {
-  const state = String(status.state ?? "queued");
-  const done = state === "completed";
-  const failed = state === "failed" || state === "cancelled";
-  const pct = Math.min(
-    100,
-    Math.max(0, Math.round(Number(status.progress ?? 0)))
-  );
-  const tone = failed
-    ? "border-destructive/30 bg-destructive/5"
-    : done
-      ? "border-success/30 bg-success-bg"
-      : "border-primary/30 bg-primary/5";
-
-  return (
-    <div className={cn("rounded-2xl border p-4", tone)}>
-      <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-foreground">
-            {done
-              ? "Your export is ready"
-              : failed
-                ? "Export didn't finish"
-                : "Preparing your export…"}
-          </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {done
-              ? "Download the file below - the link expires after a while."
-              : failed
-                ? "Please try the export again."
-                : "This runs in the background - you can keep working."}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {done ? (
-            <Button size="sm" onClick={onDownload} disabled={downloading}>
-              <ArrowDownTrayIcon className="mr-2 size-4" aria-hidden="true" />
-              {downloading ? "Downloading…" : "Download"}
-            </Button>
-          ) : null}
-          <button
-            type="button"
-            onClick={onDismiss}
-            className="text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            Dismiss
-          </button>
-        </div>
-      </div>
-      {!done && !failed ? (
-        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-primary transition-all"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-      ) : null}
+      <DeleteAllDialog
+        open={deleteAll.open}
+        onOpenChange={deleteAll.onOpenChange}
+        total={data.total}
+        pending={deleteAll.pending}
+        onConfirm={deleteAll.confirm}
+      />
+      <RenameListDialog
+        target={lists.renameTarget}
+        pending={lists.renaming}
+        onRename={lists.renameList}
+        onClose={lists.closeRename}
+      />
+      <DeleteListDialog
+        target={lists.deleteTarget}
+        pending={lists.deleting}
+        onDelete={lists.deleteList}
+        onClose={lists.closeDelete}
+      />
     </div>
   );
 }

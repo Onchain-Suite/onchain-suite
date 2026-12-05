@@ -9,21 +9,17 @@ import { getSelectedOrganizationId } from "@/lib/utils";
 import { type SetupStepDef, setupStepsFor } from "../data/setup-steps";
 import { hasSynced, hasVerifiedDomain } from "../utils/setup";
 import { dashboardsApi } from "@/analytics";
-import { audienceQueries, audienceService } from "@/audience";
+import { audienceQueries } from "@/audience";
 import { mobilePushStatus, webPushStatus } from "@/channels";
 import { FORMS_KEY, formsService } from "@/forms";
 import type { StartPath } from "@/onboarding";
 import { useStartPath } from "@/onboarding";
 import {
-  inAppService,
+  inAppQueries,
   projectSettingsQueries,
   projectSettingsSelectors,
-  pushCredentialsService,
-} from "@/settings";
-import {
-  type DomainAuthMap,
-  type SenderDomainRecord,
-  senderIdentitiesService,
+  pushCredentialsQueries,
+  senderIdentitiesQueries,
 } from "@/settings";
 
 /**
@@ -77,7 +73,6 @@ export function useSetupCompletion(
   organizationId: string | null,
   options: { withForm: boolean } = { withForm: false }
 ) {
-  const orgId = organizationId ?? undefined;
   const enabled = Boolean(organizationId);
 
   const contacts = useQuery({
@@ -86,45 +81,44 @@ export function useSetupCompletion(
     select: (overview) => (overview.total ?? 0) > 0,
   });
 
-  const domain = useQuery({
-    queryKey: ["get-started", "domains", organizationId],
+  // The four reads below share their cache entry with the screens that own
+  // them (Channels, Settings). A failed read just leaves its step "not done":
+  // the checklist is advisory, so there is no error state here.
+  const domains = useQuery({
+    ...senderIdentitiesQueries.domains(organizationId),
     enabled,
-    queryFn: async () => {
-      const [domains, authMap] = await Promise.all([
-        senderIdentitiesService
-          .listDomains(orgId)
-          .catch((): SenderDomainRecord[] => []),
-        senderIdentitiesService
-          .getDomainAuthentication(orgId)
-          .catch((): DomainAuthMap => new Map()),
-      ]);
-      return hasVerifiedDomain(domains, authMap);
-    },
+  });
+  const domainAuth = useQuery({
+    ...senderIdentitiesQueries.domainAuthentication(organizationId),
+    enabled,
+  });
+  const inApp = useQuery({ ...inAppQueries.status(organizationId), enabled });
+  const credentials = useQuery({
+    ...pushCredentialsQueries.list(organizationId),
+    enabled,
   });
 
-  const push = useQuery({
-    queryKey: ["get-started", "push", organizationId],
-    enabled,
-    queryFn: async () => {
-      const [status, creds] = await Promise.all([
-        inAppService.getStatus(orgId).catch(() => null),
-        pushCredentialsService.list(orgId).catch(() => []),
-      ]);
-      const hasKey =
-        Boolean(status?.publishableKeys.production) ||
-        Boolean(status?.publishableKeys.test);
-      return (
-        webPushStatus({
-          hasKey,
-          sessionCount: status?.sessionCount ?? null,
-        }) === "connected" ||
-        mobilePushStatus({
-          hasCredential: creds.length > 0,
-          hasVerified: creds.some((c) => c.verified),
-        }) === "connected"
-      );
-    },
-  });
+  const domainDone = useMemo(
+    () => hasVerifiedDomain(domains.data ?? [], domainAuth.data ?? new Map()),
+    [domains.data, domainAuth.data]
+  );
+  const pushDone = useMemo(() => {
+    const status = inApp.data;
+    const creds = credentials.data ?? [];
+    const hasKey =
+      Boolean(status?.publishableKeys.production) ||
+      Boolean(status?.publishableKeys.test);
+    return (
+      webPushStatus({
+        hasKey,
+        sessionCount: status?.sessionCount ?? null,
+      }) === "connected" ||
+      mobilePushStatus({
+        hasCredential: creds.length > 0,
+        hasVerified: creds.some((c) => c.verified),
+      }) === "connected"
+    );
+  }, [inApp.data, credentials.data]);
 
   const contract = useQuery({
     ...projectSettingsQueries.detail(organizationId),
@@ -133,12 +127,9 @@ export function useSetupCompletion(
   });
 
   const sync = useQuery({
-    queryKey: ["get-started", "wallet-sync", organizationId],
+    ...audienceQueries.latestSync(organizationId),
     enabled,
-    queryFn: async () =>
-      hasSynced(
-        await audienceService.getSyncStatus(undefined, orgId).catch(() => null)
-      ),
+    select: hasSynced,
   });
 
   // Under the analytics dashboards key, so publishing or revoking refreshes it.
@@ -159,8 +150,10 @@ export function useSetupCompletion(
 
   const queries = [
     contacts,
-    domain,
-    push,
+    domains,
+    domainAuth,
+    inApp,
+    credentials,
     contract,
     sync,
     dashboard,
@@ -174,8 +167,8 @@ export function useSetupCompletion(
     () => ({
       contacts: contacts.data === true,
       form: form.data === true,
-      domain: domain.data === true,
-      push: push.data === true,
+      domain: domainDone,
+      push: pushDone,
       contract: contract.data === true,
       sync: sync.data === true,
       dashboard: dashboard.data === true,
@@ -183,8 +176,8 @@ export function useSetupCompletion(
     [
       contacts.data,
       form.data,
-      domain.data,
-      push.data,
+      domainDone,
+      pushDone,
       contract.data,
       sync.data,
       dashboard.data,

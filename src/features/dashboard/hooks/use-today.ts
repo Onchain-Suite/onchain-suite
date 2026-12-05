@@ -9,7 +9,7 @@ import { analyticsService } from "@/analytics";
 import { automationService, pickLoops, toLoopRow } from "@/automation";
 import { campaignsService } from "@/campaigns";
 import { inboxService } from "@/inbox";
-import { notificationsService } from "@/notifications";
+import { notificationsQueries } from "@/notifications";
 
 /** Loops shown in "Running on its own", and paused Loops turned into to-dos. */
 const LOOP_LIMIT = 5;
@@ -69,9 +69,7 @@ export function useToday() {
   });
 
   const notifications = useQuery({
-    ...common,
-    queryKey: ["notifications", "list"],
-    queryFn: () => notificationsService.list({ page: 1, limit: 50 }),
+    ...notificationsQueries.list(),
   });
 
   const overview = useQuery({

@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import type { UseFormReturn } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -79,10 +80,14 @@ export function DiscordPostTarget({
 }: {
   form: UseFormReturn<CampaignFormData>;
 }) {
-  const channelId = form.watch("discordChannelId") ?? "";
-  const crosspost = form.watch("discordCrosspost") === true;
-  const mention = form.watch("discordMention") ?? "none";
-  const roleId = form.watch("discordMentionRoleId") ?? "";
+  const channelId =
+    useWatch({ control: form.control, name: "discordChannelId" }) ?? "";
+  const crosspost =
+    useWatch({ control: form.control, name: "discordCrosspost" }) === true;
+  const mention =
+    useWatch({ control: form.control, name: "discordMention" }) ?? "none";
+  const roleId =
+    useWatch({ control: form.control, name: "discordMentionRoleId" }) ?? "";
   const set = (key: keyof CampaignFormData, value: unknown) =>
     form.setValue(key, value as never, { shouldDirty: true });
 

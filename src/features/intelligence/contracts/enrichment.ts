@@ -63,3 +63,65 @@ export interface IntelligenceNftAutoDetectResult {
   includeNfts: boolean | null;
   changed: boolean;
 }
+
+export type IntelligenceWalletEnrichmentEnqueueResponse = Record<
+  string,
+  unknown
+>;
+
+export type IntelligenceContactsEnrichmentEnqueueResponse = Record<
+  string,
+  unknown
+>;
+
+export interface IntelligenceWalletBatchEnrichmentResponse {
+  queued: number;
+  skipped: number;
+  chain: string;
+}
+
+export type IntelligenceWalletEnrichmentMetricsResponse = Record<
+  string,
+  unknown
+>;
+
+/** On-chain data credit meter (Alchemy) - `GET /intelligence/query/credits`. */
+export interface IntelligenceCreditMeter {
+  period: string;
+  used: number;
+  limit: number;
+  remaining: number;
+  percent: number;
+  warnAt?: number;
+  status: "ok" | "warn" | "exceeded" | string;
+}
+
+/** Job counts of the enrichment queue. */
+export interface IntelligenceEnrichmentQueueCounts {
+  active: number;
+  waiting: number;
+  delayed: number;
+  completed: number;
+  failed: number;
+}
+
+/** Enrichment progress - `GET /intelligence/query/enrichment/status`. */
+export interface IntelligenceEnrichmentStatus {
+  /** Wallets enriched at least once (backend 2026-12-04: excludes never-enriched rows). */
+  enrichedWallets: number;
+  /** Every wallet with a metrics row, enriched or not. */
+  trackedWallets?: number;
+  lastEnrichedAt: string | null;
+  queue: IntelligenceEnrichmentQueueCounts | null;
+  /** Jobs in the SHARED enrichment queue (all workspaces); null without a queue. */
+  pending: number | null;
+  idle: boolean | null;
+  queueScope?: "fleet";
+}
+
+/** Result of seeding enrichment from saved contracts. */
+export interface IntelligenceEnrichProtocolResponse {
+  contracts: IntelligenceEnrichedContract[];
+  walletsEnqueued: number;
+  contactsEnqueued: number;
+}

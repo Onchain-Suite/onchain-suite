@@ -1,7 +1,9 @@
 "use client";
 
 import { SentIcon } from "@hugeicons/core-free-icons";
+import { memo } from "react";
 import type { UseFormReturn } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 
 import { hugeicon } from "@/components/common";
 import { Label } from "@/components/ui/label";
@@ -22,16 +24,17 @@ const X_DM_LIMIT = 10_000;
  * linked X account (`x.dmText`). X only allows automated DMs to people who DMed
  * the account first, so a DM send goes through the consent dialog.
  */
-export function XMessageStep({
+export const XMessageStep = memo(function XMessageStep({
   form,
 }: {
   form: UseFormReturn<CampaignFormData>;
 }) {
-  const delivery = form.watch("xDelivery") ?? "post";
+  const delivery =
+    useWatch({ control: form.control, name: "xDelivery" }) ?? "post";
   const isDm = delivery === "dm";
   const field = isDm ? "xDmText" : "xText";
   const limit = isDm ? X_DM_LIMIT : X_LIMIT;
-  const text = form.watch(field) ?? "";
+  const text = useWatch({ control: form.control, name: field }) ?? "";
   const over = text.length > limit;
 
   return (
@@ -94,4 +97,4 @@ export function XMessageStep({
       )}
     </div>
   );
-}
+});

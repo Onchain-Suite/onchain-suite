@@ -1,17 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
-import { apiClient } from "@/lib/api-client";
+import {
+  type MyOrgRole,
+  organizationListQueries,
+  organizationListSelectors,
+} from "@/services/organization-list.service";
 import { getSelectedOrganizationId } from "@/lib/utils";
 
-export type OrgRole = "OWNER" | "ADMIN" | "EDITOR" | "VIEWER";
-
-/** The two fields of an `/organization/list` row this hook reads. */
-interface OrgListRow {
-  id: string;
-  role?: string;
-}
+export type OrgRole = MyOrgRole;
 
 export interface UseMyOrgRoleResult {
   role: OrgRole | null;
@@ -21,50 +19,17 @@ export interface UseMyOrgRoleResult {
 /**
  * The current user's role in the selected organization, from
  * `GET /organization/list` (each org row carries the caller's `role`).
- * `null` while loading or when no org is selected - callers gating
+ * `null` while loading, on error, or when no org is selected - callers gating
  * owner-only UI should treat `null` as "not owner" so restricted surfaces
  * never flash for members. Enforcement lives in the backend
  * (billing is OWNER-guarded); this hook is cosmetic gating only.
  */
 export function useMyOrgRole(): UseMyOrgRoleResult {
-  const [role, setRole] = useState<OrgRole | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    const orgId = getSelectedOrganizationId();
-    if (!orgId) {
-      setLoading(false);
-      return;
-    }
-    (async () => {
-      try {
-        const res = await apiClient.get("/organization/list");
-        const payload: unknown = res.data;
-        const root =
-          payload && typeof payload === "object" && "data" in payload
-            ? (payload as { data: unknown }).data
-            : payload;
-        const rows = Array.isArray(root) ? (root as OrgListRow[]) : [];
-        const mine = rows.find((o) => o.id === orgId);
-        const r = (mine?.role ?? "").toUpperCase();
-        if (!cancelled) {
-          setRole(
-            r === "OWNER" || r === "ADMIN" || r === "EDITOR" || r === "VIEWER"
-              ? (r as OrgRole)
-              : null
-          );
-        }
-      } catch {
-        if (!cancelled) setRole(null);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return { role, loading };
+  const orgId = getSelectedOrganizationId();
+  const { data, isPending } = useQuery({
+    ...organizationListQueries.list(),
+    enabled: Boolean(orgId),
+    select: organizationListSelectors.roleIn(orgId),
+  });
+  return { role: data ?? null, loading: Boolean(orgId) && isPending };
 }

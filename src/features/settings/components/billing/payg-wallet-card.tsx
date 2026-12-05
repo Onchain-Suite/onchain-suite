@@ -21,17 +21,11 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { getSelectedOrganizationId } from "@/lib/utils";
+import { formatUsd, MISSING } from "@/utils/number-format";
 
 import { billingService, openCheckoutInNewTab } from "@/billing";
 
 const WalletIcon = hugeicon(Wallet01Icon, "WalletIcon");
-
-const formatUsd = (value: number) =>
-  value.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  });
 
 // Ledger amounts can be sub-cent (a single AI-credit debit), so show more
 // precision here than the whole-dollar balance above.
@@ -177,7 +171,7 @@ export function PaygWalletCard({ planName }: { planName: string }) {
   const spendByCategory = (wallet.spendByMeter ?? [])
     .filter((s) => s.spentUsd > 0)
     .sort((a, b) => b.spentUsd - a.spentUsd);
-  const lowBalance = wallet.balanceUsd < 1;
+  const lowBalance = wallet.balanceUsd !== null && wallet.balanceUsd < 1;
 
   const handleTopUp = async () => {
     const amountUsd = Number(amount);
@@ -224,7 +218,14 @@ export function PaygWalletCard({ planName }: { planName: string }) {
               Usage wallet
             </div>
             <div className="mt-1 text-2xl font-semibold text-foreground">
-              {formatUsd(wallet.balanceUsd)}
+              {wallet.balanceUsd === null ? (
+                <>
+                  <span aria-hidden="true">{MISSING}</span>
+                  <span className="sr-only">No data</span>
+                </>
+              ) : (
+                formatUsd(wallet.balanceUsd)
+              )}
             </div>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
               {isPayg

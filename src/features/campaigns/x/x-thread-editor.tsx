@@ -2,6 +2,7 @@
 
 import { Cancel01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import type { UseFormReturn } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -26,8 +27,8 @@ export function XThreadEditor({
 }: {
   form: UseFormReturn<CampaignFormData>;
 }) {
-  const first = form.watch("xText") ?? "";
-  const rest = form.watch("xThreadRest") ?? [];
+  const first = useWatch({ control: form.control, name: "xText" }) ?? "";
+  const rest = useWatch({ control: form.control, name: "xThreadRest" }) ?? [];
   const posts = [first, ...rest];
   const nonEmpty = xPosts({ xText: first, xThreadRest: rest });
   const cost = xPostsCost(nonEmpty);

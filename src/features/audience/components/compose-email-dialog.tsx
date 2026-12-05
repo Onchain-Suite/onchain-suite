@@ -27,7 +27,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 
 import { buildEmailPayload, emailService } from "@/emails/email.service";
-import { senderIdentitiesService } from "@/settings";
+import { senderIdentitiesQueries, senderIdentitiesSelectors } from "@/settings";
 
 const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 
@@ -64,16 +64,13 @@ export function ComposeEmailDialog({
 
   // Only fetch verified From-addresses while the dialog is open.
   const sendersQuery = useQuery({
-    queryKey: ["sender-identities", "verified"],
-    queryFn: () => senderIdentitiesService.listSenderIdentities(),
+    ...senderIdentitiesQueries.list(),
     enabled: open,
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
+    select: senderIdentitiesSelectors.verified,
   });
 
   const verifiedSenders = useMemo(
-    () => (sendersQuery.data ?? []).filter((s) => s.status === "verified"),
+    () => sendersQuery.data ?? [],
     [sendersQuery.data]
   );
 

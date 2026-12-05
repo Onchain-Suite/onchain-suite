@@ -2,6 +2,7 @@
 import { Alert02Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import type { UseFormReturn } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 
 import { hugeicon } from "@/components/common";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -49,8 +50,11 @@ export function EmailMessageForm({
   verifiedSenderIdentities,
   senderIdentitiesLoading,
 }: EmailMessageFormProps) {
-  const useReplyTo = form.watch("useReplyTo");
-  const selectedSenderEmail = form.watch("senderEmail");
+  const useReplyTo = useWatch({ control: form.control, name: "useReplyTo" });
+  const selectedSenderEmail = useWatch({
+    control: form.control,
+    name: "senderEmail",
+  });
 
   const trimmedSenderEmail = (selectedSenderEmail ?? "").trim().toLowerCase();
   const matchesVerifiedSender = verifiedSenderIdentities.some(

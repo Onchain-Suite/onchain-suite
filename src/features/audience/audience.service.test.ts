@@ -138,3 +138,40 @@ describe("audienceService.deleteSegment", () => {
     expect(cfg.url).toBe("/audience/segments/s1");
   });
 });
+
+describe("audienceService.getLatestSync", () => {
+  const withStatus = (status: number) =>
+    ({
+      isAxiosError: true,
+      message: "Request failed",
+      name: "AxiosError",
+      response: { data: { message: "x" }, status },
+    }) as unknown as AxiosError<unknown>;
+
+  it("returns the latest sync, asking without a jobId", async () => {
+    requestSpy.mockResolvedValueOnce({
+      data: { data: { state: "completed", progress: 100 } },
+    } as never);
+
+    await expect(audienceService.getLatestSync("org1")).resolves.toEqual({
+      state: "completed",
+      progress: 100,
+    });
+    const [[cfg]] = requestSpy.mock.calls;
+    expect(cfg.url).toBe("/audience/sync");
+    expect(cfg.params).toBeUndefined();
+  });
+
+  it("reads a 404 and a null body as never synced", async () => {
+    requestSpy.mockRejectedValueOnce(withStatus(404));
+    await expect(audienceService.getLatestSync("org1")).resolves.toBeNull();
+
+    requestSpy.mockResolvedValueOnce({ data: { data: null } } as never);
+    await expect(audienceService.getLatestSync("org1")).resolves.toBeNull();
+  });
+
+  it("throws on a real failure instead of reporting never synced", async () => {
+    requestSpy.mockRejectedValueOnce(withStatus(500));
+    await expect(audienceService.getLatestSync("org1")).rejects.toThrow();
+  });
+});

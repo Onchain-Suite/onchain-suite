@@ -56,3 +56,67 @@ export interface IntelligenceCampaignFromQueryBody {
   subject?: string;
   templateId?: unknown;
 }
+
+export interface IntelligenceSegmentFromQueryResponse {
+  segmentId: string;
+  profileCount?: number;
+  /** Contacts newly created while materializing the segment (wallet-first). */
+  contactsCreated?: number;
+}
+
+export interface IntelligenceCampaignFromQueryResponse {
+  campaignId: string;
+}
+
+export interface IntelligenceSchemaResponse {
+  tables?: Array<Record<string, unknown>>;
+  entities?: Array<Record<string, unknown>>;
+  columns?: Array<Record<string, unknown>>;
+  [key: string]: unknown;
+}
+
+export interface IntelligenceMetricsResponse {
+  score?: number;
+  segmentsCount?: number;
+  revenuePotential?: number;
+  [key: string]: unknown;
+}
+
+export interface IntelligenceSegment {
+  id: string;
+  name: string;
+  /**
+   * Derived member count (wallet-list length). `null` means the segment is
+   * rule-based and lazily resolved on use; render "Resolved on use".
+   */
+  size?: number | null;
+  /** Query this segment was created/imported from, when applicable. */
+  sourceQueryId?: string | null;
+  matchCount?: number;
+  lastUsedAt?: string;
+  updatedAt?: string;
+  createdAt?: string;
+  tags?: string[];
+  rules?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+export interface IntelligenceSegmentsListResponse {
+  items: IntelligenceSegment[];
+  total?: number;
+  page?: number;
+  limit?: number;
+}
+
+export interface IntelligenceSegmentsMetricsResponse {
+  segmentsCount?: number;
+  revenuePotential?: number;
+  [key: string]: unknown;
+}
+
+export interface IntelligenceSegmentProfilesResponse {
+  items: Array<Record<string, unknown>>;
+  total?: number;
+  page?: number;
+  limit?: number;
+}

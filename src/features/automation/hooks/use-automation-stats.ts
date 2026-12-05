@@ -5,7 +5,7 @@ import { useMemo } from "react";
 
 import { isJsonObject } from "@/lib/utils";
 
-import { automationService } from "@/automation/automation.service";
+import { automationStatsQueries } from "@/automation/automation-stats.queries";
 import { useEntryFilters } from "@/automation/hooks/use-entry-filters";
 import {
   asNullableNumber,
@@ -29,6 +29,14 @@ export type PathPerformanceRow = {
   rate: number;
   revenue: number | null;
 };
+
+export interface StatsChartPoint {
+  date: string;
+  entries: number;
+  completed: number;
+  conversions: number;
+  revenue: number | null;
+}
 
 export type AutomationStats = ReturnType<typeof useAutomationStats>;
 
@@ -54,27 +62,18 @@ export function useAutomationStats({
     enabled && typeof automationId === "string" && automationId.length > 0;
 
   const statsOverviewQuery = useQuery({
-    queryKey: ["automations", automationId, "stats"],
-    queryFn: () => automationService.getStatsOverview(automationId),
+    ...automationStatsQueries.overview(automationId),
     enabled: on,
-    retry: false,
-    refetchOnWindowFocus: false,
   });
 
   const statsPerformanceQuery = useQuery({
-    queryKey: ["automations", automationId, "performance"],
-    queryFn: () => automationService.getPerformance(automationId),
+    ...automationStatsQueries.performance(automationId),
     enabled: on,
-    retry: false,
-    refetchOnWindowFocus: false,
   });
 
   const statsPreviewQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "preview"],
-    queryFn: () => automationService.getStatsPreview(automationId),
+    ...automationStatsQueries.preview(automationId),
     enabled: on,
-    retry: false,
-    refetchOnWindowFocus: false,
   });
 
   // The entries-table filters live in the URL. The chart takes the email-kind
@@ -93,42 +92,23 @@ export function useAutomationStats({
   }, [entryFilters]);
 
   const statsTimeSeriesQuery = useQuery({
-    queryKey: [
-      "automations",
-      automationId,
-      "stats",
-      "time-series",
-      seriesParams,
-    ],
-    queryFn: () =>
-      automationService.getStatsTimeSeries(automationId, seriesParams),
+    ...automationStatsQueries.timeSeries(automationId, seriesParams),
     enabled: on,
-    retry: false,
-    refetchOnWindowFocus: false,
   });
 
   const statsPathsQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "paths"],
-    queryFn: () => automationService.getStatsPaths(automationId),
+    ...automationStatsQueries.paths(automationId),
     enabled: on,
-    retry: false,
-    refetchOnWindowFocus: false,
   });
 
   const statsMessagesQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "messages"],
-    queryFn: () => automationService.getMessageStats(automationId),
+    ...automationStatsQueries.messages(automationId),
     enabled: on,
-    retry: false,
-    refetchOnWindowFocus: false,
   });
 
   const statsRevenueQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "revenue"],
-    queryFn: () => automationService.getStatsRevenue(automationId),
+    ...automationStatsQueries.revenue(automationId),
     enabled: on,
-    retry: false,
-    refetchOnWindowFocus: false,
   });
 
   const statsOverview = useMemo(
@@ -171,17 +151,7 @@ export function useAutomationStats({
           revenue: asNullableNumber(rec.revenue),
         };
       })
-      .filter(
-        (
-          x
-        ): x is {
-          date: string;
-          entries: number;
-          completed: number;
-          conversions: number;
-          revenue: number | null;
-        } => !!x
-      );
+      .filter((x): x is StatsChartPoint => !!x);
     return mapped;
   }, [statsTimeSeriesQuery.data]);
 

@@ -81,7 +81,7 @@ export function FieldChangedTriggerFields({
     return options;
   }, [fields, key]);
 
-  if (fields !== null && fields.length === 0 && !key) {
+  if (fields?.length === 0 && !key) {
     return (
       <div className="abp-box">
         <b>No contact fields yet</b>

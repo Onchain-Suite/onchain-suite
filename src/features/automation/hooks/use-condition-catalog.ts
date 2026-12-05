@@ -3,10 +3,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import { automationService } from "@/automation/automation.service";
-import { contactFieldsService } from "@/automation/contact-fields.service";
+import { audienceQueries } from "@/audience";
+import { automationBuilderQueries } from "@/automation/automation-builder.queries";
 import { BUILT_IN_CONDITION_EVENTS } from "@/automation/data/condition-events";
 import type { ConditionCatalog } from "@/automation/types/condition-catalog";
+import { toBuilderContactFields } from "@/automation/utils/builder-contact-fields";
 
 /**
  * What a condition can be about: event names and contact fields. The events
@@ -14,19 +15,10 @@ import type { ConditionCatalog } from "@/automation/types/condition-catalog";
  * settings panel costs no extra request.
  */
 export function useConditionCatalog(): ConditionCatalog {
-  const eventsQuery = useQuery({
-    queryKey: ["automations", "builder", "events-catalog"],
-    queryFn: () => automationService.getEventsCatalog(),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 300_000,
-  });
+  const eventsQuery = useQuery(automationBuilderQueries.eventsCatalog());
   const fieldsQuery = useQuery({
-    queryKey: ["automations", "builder", "contact-fields"],
-    queryFn: ({ signal }) => contactFieldsService.list(signal),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 300_000,
+    ...audienceQueries.contactFields(),
+    select: toBuilderContactFields,
   });
 
   return useMemo(() => {

@@ -453,9 +453,9 @@ Every request/response type that mirrors `docs/backend.md` belongs in
 ### 15.3 `utils/` inside a feature, `src/lib/` for the app
 
 - `<feature>/utils/` - pure, testable helpers for that feature. **Do not add
-  another `lib/` folder inside a feature**; `campaigns/lib` and
-  `campaigns/utils` currently mean the same thing, and that ambiguity is the
-  mess. Fold `lib/` into `utils/` when you next touch it.
+  another `lib/` folder inside a feature** (`campaigns/lib` was folded into
+  `utils/` on 2026-12-05). A helper that calls a service is not pure: it is a
+  `<family>.service.ts` (e.g. `campaigns/audience-sync.service.ts`).
 - `src/lib/` - app-wide infrastructure only (api client, auth, dates, env).
   Feature logic never goes here.
 - `src/shared/` - components, hooks, providers and types used by 2+ features.
@@ -481,10 +481,19 @@ Every request/response type that mirrors `docs/backend.md` belongs in
 - **When you edit a file already over budget, extract the part you touched**
   rather than growing it. Leaving it larger than you found it is not acceptable
   in a file this size.
-- Current offenders, in order, so nobody has to guess:
-  `automation/components/flow-automation/create-automations.tsx` (~5.6k),
-  `campaigns/pages/form.tsx` (~2.5k),
-  `audience/components/import-export.tsx` (~2.5k).
+- Current offenders, in order, so nobody has to guess (generated files,
+  vendored `reui/` and shadcn `ui/` excluded):
+  `channels/components/social/sms-us-registration.tsx` (~690),
+  `settings/components/integrations/push-credentials.tsx` (~640),
+  `forms/forms.service.ts` (~630), `automation/components/automation-list.tsx`
+  (~620), `onboarding-flow/onboarding-flow.tsx` (~610), then a tail at 500-600
+  (`find src -name '*.ts*' | xargs wc -l | sort -rn`).
+  The split references: components `campaigns/components/campaign-form/`
+  (`audience-step.tsx`, `template-selector.tsx`), pages
+  `campaigns/pages/form.tsx` and `audience/pages/index.tsx`, the builder
+  `automation/components/flow-automation/create-automations.tsx`, and services
+  `campaigns/campaigns.service.ts` / `automation/automation.service.ts` (one
+  `<feature>-<family>.service.ts` per API family, composed by the entry).
 
 ### 15.6 Naming
 

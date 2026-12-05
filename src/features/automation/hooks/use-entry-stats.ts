@@ -1,9 +1,9 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import { automationService } from "@/automation/automation.service";
+import { automationStatsQueries } from "@/automation/automation-stats.queries";
 import {
   type EntryFilters,
   toEntryListQuery,
@@ -36,14 +36,8 @@ export function useEntryStats({
   );
 
   const entriesQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "entries", query],
-    queryFn: () => automationService.listStatsEntries(automationId, query),
+    ...automationStatsQueries.entries(automationId, query),
     enabled,
-    retry: false,
-    refetchOnWindowFocus: false,
-    // Keep the last page on screen while the next filter combination loads,
-    // so the table does not collapse to a spinner on every chip click.
-    placeholderData: keepPreviousData,
   });
 
   const window = useMemo(
@@ -55,12 +49,8 @@ export function useEntryStats({
   );
 
   const facetsQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "entry-facets", window],
-    queryFn: () => automationService.getStatsEntryFacets(automationId, window),
+    ...automationStatsQueries.entryFacets(automationId, window),
     enabled,
-    retry: false,
-    refetchOnWindowFocus: false,
-    placeholderData: keepPreviousData,
   });
 
   const entries = useMemo(

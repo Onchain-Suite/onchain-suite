@@ -51,7 +51,10 @@ export function sendFormEvent(
   const url = `/api/forms/${encodeURIComponent(token)}/events`;
   const payload = JSON.stringify({ type, sessionId, source });
   try {
-    if (typeof navigator !== "undefined" && navigator.sendBeacon) {
+    if (
+      typeof navigator !== "undefined" &&
+      typeof navigator.sendBeacon === "function"
+    ) {
       navigator.sendBeacon(
         url,
         new Blob([payload], { type: "application/json" })

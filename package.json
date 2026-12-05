@@ -42,7 +42,7 @@
     "test:e2e:google-oauth": "vitest run src/test/google-oauth.e2e.test.ts",
     "check-all": "bun run lint && bun run format",
     "email:dev": "bunx email dev --root src/shared/emails",
-    "lint:format": "prettier --check \"src/**/*.{ts,tsx,js,jsx,mjs}\" \"tools/**/*.mjs\""
+    "lint:format": "prettier --check --cache \"src/**/*.{ts,tsx,js,jsx,mjs}\" \"tools/**/*.mjs\""
   },
   "dependencies": {
     "@arcjet/inspect": "^1.17.0",

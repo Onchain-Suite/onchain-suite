@@ -73,11 +73,12 @@ export function InviteAcceptView({ token }: { token: string }) {
     acceptStartedRef.current = true;
     setState({ phase: "accepting" });
 
-    let cancelled = false;
+    // No cancel flag: the ref guard skips the effect's second run (StrictMode
+    // or a changing `router`/`session` identity), so cancelling on cleanup
+    // would drop the only response this mount will ever get.
     organizationMembersService
       .acceptInvite(token)
       .then((result) => {
-        if (cancelled) return;
         // Invited members skip onboarding entirely (docs/backend.md
         // 2026-07-29: accept marks onboarding COMPLETE server-side and binds
         // sessions to the inviting org) - mirror that locally and go
@@ -93,11 +94,8 @@ export function InviteAcceptView({ token }: { token: string }) {
         router.replace(PRIVATE_ROUTES.DASHBOARD);
       })
       .catch((error: unknown) => {
-        if (!cancelled) setState(toErrorState(error));
+        setState(toErrorState(error));
       });
-    return () => {
-      cancelled = true;
-    };
   }, [isPending, session, token, router]);
 
   const goToDashboard = () => router.push(PRIVATE_ROUTES.DASHBOARD);

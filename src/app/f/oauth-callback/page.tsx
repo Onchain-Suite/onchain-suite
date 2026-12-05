@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useRef } from "react";
 
 /**
  * Landing page the backend OAuth flow redirects the popup back to. It relays
@@ -10,12 +10,20 @@ import { Suspense, useEffect } from "react";
  */
 function CallbackInner() {
   const params = useSearchParams();
+  const relayedRef = useRef<string | null>(null);
 
   useEffect(() => {
     const channel = params?.get("channel") ?? params?.get("provider") ?? "";
     const handle = params?.get("handle") ?? params?.get("username") ?? "";
     const status = params?.get("status") ?? "ok";
-    if (window.opener && channel && status !== "error") {
+    const key = `${channel}|${handle}|${status}`;
+    if (
+      window.opener &&
+      channel &&
+      status !== "error" &&
+      relayedRef.current !== key
+    ) {
+      relayedRef.current = key;
       window.opener.postMessage(
         { type: "onchain-form-link", channel, handle },
         window.location.origin

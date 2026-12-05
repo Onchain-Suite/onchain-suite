@@ -1,14 +1,14 @@
 import {
-  ArrowTopRightOnSquareIcon,
-  BoltIcon,
-  DocumentDuplicateIcon,
-  DocumentTextIcon,
-  EllipsisHorizontalIcon,
-  PauseIcon,
-  PlayIcon,
-  PlusIcon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
+  ArrowUpRight03Icon,
+  Copy01Icon,
+  Delete02Icon,
+  File01Icon,
+  FlashIcon,
+  MoreHorizontalIcon,
+  PauseIcon as PauseGlyph,
+  PlayIcon as PlayGlyph,
+  PlusSignIcon,
+} from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
@@ -20,6 +20,23 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { type Automation } from "@/features/automation/types";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowTopRightOnSquareIcon = hugeicon(
+  ArrowUpRight03Icon,
+  "ArrowTopRightOnSquareIcon"
+);
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const DocumentDuplicateIcon = hugeicon(Copy01Icon, "DocumentDuplicateIcon");
+const DocumentTextIcon = hugeicon(File01Icon, "DocumentTextIcon");
+const EllipsisHorizontalIcon = hugeicon(
+  MoreHorizontalIcon,
+  "EllipsisHorizontalIcon"
+);
+const PauseIcon = hugeicon(PauseGlyph, "PauseIcon");
+const PlayIcon = hugeicon(PlayGlyph, "PlayIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
+const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
 
 interface ActiveAutomationsListProps {
   automations: Automation[];

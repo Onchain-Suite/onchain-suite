@@ -1,22 +1,34 @@
 "use client";
 
 import {
-  ArrowRightIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  EnvelopeIcon,
-  KeyIcon,
-  LockClosedIcon,
-  PhoneIcon,
-  ShieldCheckIcon,
-  UserIcon,
-} from "@heroicons/react/24/outline";
+  ArrowRight01Icon,
+  Call02Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  Key01Icon,
+  LockPasswordIcon,
+  Mail01Icon,
+  ShieldCheckIcon as ShieldCheckGlyph,
+  UserIcon as UserGlyph,
+} from "@hugeicons/core-free-icons";
 import { motion, useAnimation } from "framer-motion";
 import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 
 import { FloatingParticle, FloatingSymbol } from "@/components/common";
 import { Button } from "@/components/ui/button";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const KeyIcon = hugeicon(Key01Icon, "KeyIcon");
+const LockClosedIcon = hugeicon(LockPasswordIcon, "LockClosedIcon");
+const PhoneIcon = hugeicon(Call02Icon, "PhoneIcon");
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
+const UserIcon = hugeicon(UserGlyph, "UserIcon");
 
 export default function UnauthorizedPage() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });

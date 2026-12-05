@@ -205,7 +205,10 @@ Where things run (so links, env and DNS land in the right place):
 
 - **Hugeicons is the icon set** (since 2026-11-10): `@hugeicons/core-free-icons`
   for the glyphs, `@hugeicons/react` to render them. Heroicons, Phosphor and
-  lucide are being swept out; new code never imports them.
+  lucide were removed on 2026-12-05 and their imports are a lint error
+  (`no-restricted-imports`). Files migrated then define module-level
+  `const XIcon = hugeicon(...)` aliases under the old names; new code renders
+  `<Icon icon={...} />` directly.
 - **Per-icon named imports only**, rendered through the shared wrapper:
   `import { Search01Icon } from "@hugeicons/core-free-icons"` +
   `<Icon icon={Search01Icon} className="size-4" />` from

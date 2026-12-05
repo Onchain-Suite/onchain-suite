@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  ArrowLeftIcon,
-  EllipsisHorizontalIcon,
-  PencilSquareIcon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
+  ArrowLeft01Icon,
+  Delete02Icon,
+  MoreHorizontalIcon,
+  PencilEdit02Icon,
+} from "@hugeicons/core-free-icons";
 import {
   keepPreviousData,
   useMutation,
@@ -47,6 +47,15 @@ import { audienceService, TagBacksListsError } from "../audience.service";
 import { TagsEmpty } from "./audience-empty-states";
 import { MemberTable, toDetailMemberFromProfile } from "./member-table";
 import { TablePager } from "./table-pager";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const EllipsisHorizontalIcon = hugeicon(
+  MoreHorizontalIcon,
+  "EllipsisHorizontalIcon"
+);
+const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
+const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
 
 const MEMBERS_PER_PAGE = 25;
 

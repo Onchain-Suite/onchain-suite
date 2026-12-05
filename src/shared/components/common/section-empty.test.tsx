@@ -1,9 +1,12 @@
-import { UsersIcon } from "@heroicons/react/24/outline";
+import { UserMultipleIcon } from "@hugeicons/core-free-icons";
 import { render, screen } from "@testing-library/react";
 import type React from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { SectionEmpty } from "./section-empty";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const UsersIcon = hugeicon(UserMultipleIcon, "UsersIcon");
 
 vi.mock("next/link", () => ({
   default: ({

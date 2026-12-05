@@ -1,16 +1,21 @@
 import {
-  ArrowRightIcon,
-  Square3Stack3DIcon,
-} from "@heroicons/react/24/outline";
-import { ArrowPathIcon } from "@heroicons/react/24/solid";
+  ArrowRight01Icon,
+  Layers01Icon,
+  RefreshIcon,
+} from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
+const Square3Stack3DIcon = hugeicon(Layers01Icon, "Square3Stack3DIcon");
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 
 /**
  * The one empty-state a section renders while the workspace is empty (v2.7

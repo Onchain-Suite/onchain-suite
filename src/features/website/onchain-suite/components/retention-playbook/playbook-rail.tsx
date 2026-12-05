@@ -1,12 +1,15 @@
 "use client";
 
-import { ArrowLeftIcon } from "@heroicons/react/20/solid";
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
 import { TocList } from "./toc-list";
 import { useRailCurrent } from "./use-rail-current";
 import { UI } from "@/onchain-suite-website/data/retention-playbook";
 import type { MapEntry } from "@/onchain-suite-website/utils/playbook-toc";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 
 /**
  * Desktop: the sticky rail. On a strategy page it is everything in that

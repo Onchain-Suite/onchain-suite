@@ -1,9 +1,14 @@
 "use client";
-import { MoonIcon, SunIcon } from "@heroicons/react/24/outline";
+import { Moon02Icon, Sun03Icon } from "@hugeicons/core-free-icons";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const MoonIcon = hugeicon(Moon02Icon, "MoonIcon");
+const SunIcon = hugeicon(Sun03Icon, "SunIcon");
 
 export function ThemeModeToggle() {
   const { setTheme, resolvedTheme } = useTheme();

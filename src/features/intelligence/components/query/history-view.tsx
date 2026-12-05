@@ -1,15 +1,20 @@
 "use client";
 
 import {
-  ArrowUturnLeftIcon,
-  ClockIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  Cancel01Icon,
+  Clock01Icon,
+  Undo02Icon,
+} from "@hugeicons/core-free-icons";
 import { useEffect, useMemo, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
 import type { QueryHistoryItem } from "@/features/intelligence/utils/query-history";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowUturnLeftIcon = hugeicon(Undo02Icon, "ArrowUturnLeftIcon");
+const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 /** Runs revealed per "Load more" click (and the initial page size). */
 const PAGE_SIZE = 15;

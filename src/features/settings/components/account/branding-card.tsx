@@ -1,6 +1,6 @@
 "use client";
 
-import { PencilSquareIcon } from "@heroicons/react/24/outline";
+import { PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -13,7 +13,10 @@ import ColorPicker from "../color-picker";
 import LogoUpload from "../logo-upload";
 import { DefinitionGrid, SettingsCard } from "../settings-card";
 import { useAccountOrg } from "./use-account-org";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
+
+const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
 
 /** Fallback accent when the org hasn't set a brand colour. */
 const DEFAULT_ACCENT = "#FF6828";

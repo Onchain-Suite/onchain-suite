@@ -1,15 +1,15 @@
 "use client";
 
 import {
-  ArrowsUpDownIcon,
-  BoltIcon,
-  CheckIcon,
-  EnvelopeIcon,
-  GlobeAltIcon,
-  StarIcon,
-  TagIcon,
-  UserGroupIcon,
-} from "@heroicons/react/24/outline";
+  FlashIcon,
+  Globe02Icon,
+  Mail01Icon,
+  StarIcon as StarGlyph,
+  Tag01Icon,
+  Tick02Icon,
+  UnfoldMoreIcon,
+  UserGroupIcon as UserGroupGlyph,
+} from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -34,6 +34,16 @@ import {
   ALL_CONTACTS_SELECTION_ID,
   isAllContactsSelected,
 } from "../../lib/audience";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowsUpDownIcon = hugeicon(UnfoldMoreIcon, "ArrowsUpDownIcon");
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const GlobeAltIcon = hugeicon(Globe02Icon, "GlobeAltIcon");
+const StarIcon = hugeicon(StarGlyph, "StarIcon");
+const TagIcon = hugeicon(Tag01Icon, "TagIcon");
+const UserGroupIcon = hugeicon(UserGroupGlyph, "UserGroupIcon");
 
 /** A single audience profile pickable by email (`profileIds` at save time). */
 export interface ContactOption {

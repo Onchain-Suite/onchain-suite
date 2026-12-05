@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  BookOpenIcon,
-  DocumentTextIcon,
-} from "@heroicons/react/20/solid";
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  BookOpen01Icon,
+  File01Icon,
+} from "@hugeicons/core-free-icons";
 import {
   type ReactNode,
   useCallback,
@@ -30,6 +30,12 @@ import {
   spreadPages,
   step,
 } from "@/onchain-suite-website/utils/book-spread";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
+const BookOpenIcon = hugeicon(BookOpen01Icon, "BookOpenIcon");
+const DocumentTextIcon = hugeicon(File01Icon, "DocumentTextIcon");
 
 /** #page-3 opens the book at its third page; pages are counted from 1. */
 function pageFromHash(count: number): number {

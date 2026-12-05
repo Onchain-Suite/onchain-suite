@@ -1,7 +1,7 @@
 "use client";
 
-import { EnvelopeIcon, UserIcon } from "@heroicons/react/24/outline";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Mail01Icon, UserIcon as UserGlyph } from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
@@ -33,7 +33,11 @@ import {
 import { syncUserDataWithGuard } from "@/auth/actions";
 import { safeRedirectPath } from "@/auth/utils/safe-redirect";
 import { type SignUpFormData, signUpSchema } from "@/auth/validation";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { AUTH_ROUTES, LEGAL_ROUTES } from "@/shared/config/app-routes";
+
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const UserIcon = hugeicon(UserGlyph, "UserIcon");
 
 interface SignUpFormProps {
   onSwitchToSignIn: () => void;

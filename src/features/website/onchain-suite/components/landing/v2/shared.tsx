@@ -1,24 +1,24 @@
 "use client";
 
 import {
-  ArrowRightIcon,
-  ArrowTopRightOnSquareIcon,
-  Bars3Icon,
-  BellIcon,
-  BoltIcon,
-  ChevronDownIcon,
-  CodeBracketIcon,
-  CreditCardIcon,
-  LinkIcon,
-  MagnifyingGlassIcon,
-  PaperAirplaneIcon,
-  RocketLaunchIcon,
-  RssIcon,
-  SignalIcon,
-  SparklesIcon,
-  UserGroupIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  ArrowDown01Icon,
+  ArrowRight01Icon,
+  ArrowUpRight03Icon,
+  Cancel01Icon,
+  CreditCardIcon as CreditCardGlyph,
+  FlashIcon,
+  Link01Icon,
+  Menu01Icon,
+  Notification03Icon,
+  Rocket01Icon,
+  RssIcon as RssGlyph,
+  Search01Icon,
+  SentIcon,
+  SignalIcon as SignalGlyph,
+  SourceCodeIcon,
+  SparklesIcon as SparklesGlyph,
+  UserGroupIcon as UserGroupGlyph,
+} from "@hugeicons/core-free-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -32,6 +32,28 @@ import {
 
 import "./landing-v2.css";
 import { Reveal } from "./primitives";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
+const ArrowTopRightOnSquareIcon = hugeicon(
+  ArrowUpRight03Icon,
+  "ArrowTopRightOnSquareIcon"
+);
+const Bars3Icon = hugeicon(Menu01Icon, "Bars3Icon");
+const BellIcon = hugeicon(Notification03Icon, "BellIcon");
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
+const CodeBracketIcon = hugeicon(SourceCodeIcon, "CodeBracketIcon");
+const CreditCardIcon = hugeicon(CreditCardGlyph, "CreditCardIcon");
+const LinkIcon = hugeicon(Link01Icon, "LinkIcon");
+const MagnifyingGlassIcon = hugeicon(Search01Icon, "MagnifyingGlassIcon");
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
+const RocketLaunchIcon = hugeicon(Rocket01Icon, "RocketLaunchIcon");
+const RssIcon = hugeicon(RssGlyph, "RssIcon");
+const SignalIcon = hugeicon(SignalGlyph, "SignalIcon");
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
+const UserGroupIcon = hugeicon(UserGroupGlyph, "UserGroupIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 export const SIGNUP = "/early-access";
 export const DOCS_URL = "https://docs.onchainsuite.com";

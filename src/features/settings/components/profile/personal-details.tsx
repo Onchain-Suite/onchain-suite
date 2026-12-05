@@ -1,4 +1,4 @@
-import { CheckIcon, PencilIcon } from "@heroicons/react/24/outline";
+import { Edit02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { type SyntheticEvent, useEffect, useState } from "react";
@@ -23,10 +23,14 @@ import {
   type UserProfilePreferenceField,
   useUserProfile,
 } from "./use-user-profile";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Badge } from "@/shared/components/ui/badge";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Switch } from "@/shared/components/ui/switch";
 import { useTimezones } from "@/shared/hooks/client/use-timezones";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const PencilIcon = hugeicon(Edit02Icon, "PencilIcon");
 
 interface ProfileDetailsFormState {
   email: string;

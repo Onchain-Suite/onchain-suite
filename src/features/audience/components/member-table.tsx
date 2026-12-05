@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  DevicePhoneMobileIcon,
-  EnvelopeIcon,
-  ShieldCheckIcon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
+  Delete02Icon,
+  Mail01Icon,
+  ShieldCheckIcon as ShieldCheckGlyph,
+  SmartPhone01Icon,
+} from "@hugeicons/core-free-icons";
 
 import type {
   AudienceProfile,
@@ -19,6 +19,15 @@ import {
   portfolioUsd,
   readChannels,
 } from "../utils";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const DevicePhoneMobileIcon = hugeicon(
+  SmartPhone01Icon,
+  "DevicePhoneMobileIcon"
+);
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
+const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
 
 /** Shared, normalized member shape for the tag/list detail member tables. */
 export interface DetailMember {

@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  CheckIcon,
-  ChevronUpDownIcon,
-  PencilSquareIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  Cancel01Icon,
+  PencilEdit02Icon,
+  Tick02Icon,
+  UnfoldMoreIcon,
+} from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import {
   type ProjectSettingsFormData,
   projectSettingsService,
 } from "@/features/settings/project-settings.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 import {
   Command,
@@ -35,6 +36,11 @@ import {
   PopoverTrigger,
 } from "@/shared/components/ui/popover";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ChevronUpDownIcon = hugeicon(UnfoldMoreIcon, "ChevronUpDownIcon");
+const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 /** Shared query keys so Project + Contracts read one cached fetch. */
 export const projectSettingsKey = (orgId: string | null) =>

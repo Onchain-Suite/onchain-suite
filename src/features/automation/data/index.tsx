@@ -1,25 +1,54 @@
 import {
-  ArrowsRightLeftIcon,
-  BellAlertIcon,
-  BoltIcon,
-  BuildingLibraryIcon,
-  ChartBarIcon,
-  CircleStackIcon,
-  ClockIcon,
-  CursorArrowRaysIcon,
-  DocumentTextIcon,
-  EnvelopeIcon,
-  EnvelopeOpenIcon,
-  ExclamationTriangleIcon,
-  LinkIcon,
-  QueueListIcon,
-  RocketLaunchIcon,
-  TagIcon,
-  UserPlusIcon,
-  WalletIcon,
-} from "@heroicons/react/24/outline";
+  Alert02Icon,
+  ArrowDataTransferHorizontalIcon,
+  BankIcon,
+  ChartLineData01Icon,
+  Clock01Icon,
+  CursorPointer01Icon,
+  DatabaseIcon,
+  File01Icon,
+  FlashIcon,
+  Link01Icon,
+  Mail01Icon,
+  MailOpen01Icon,
+  Notification01Icon,
+  Rocket01Icon,
+  Tag01Icon,
+  TaskDaily01Icon,
+  UserAdd01Icon,
+  Wallet01Icon,
+} from "@hugeicons/core-free-icons";
 
 import { LIBRARY_EMAIL_TEMPLATES } from "@/features/templates/library-templates";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowsRightLeftIcon = hugeicon(
+  ArrowDataTransferHorizontalIcon,
+  "ArrowsRightLeftIcon"
+);
+const BellAlertIcon = hugeicon(Notification01Icon, "BellAlertIcon");
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const BuildingLibraryIcon = hugeicon(BankIcon, "BuildingLibraryIcon");
+const ChartBarIcon = hugeicon(ChartLineData01Icon, "ChartBarIcon");
+const CircleStackIcon = hugeicon(DatabaseIcon, "CircleStackIcon");
+const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");
+const CursorArrowRaysIcon = hugeicon(
+  CursorPointer01Icon,
+  "CursorArrowRaysIcon"
+);
+const DocumentTextIcon = hugeicon(File01Icon, "DocumentTextIcon");
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const EnvelopeOpenIcon = hugeicon(MailOpen01Icon, "EnvelopeOpenIcon");
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
+const LinkIcon = hugeicon(Link01Icon, "LinkIcon");
+const QueueListIcon = hugeicon(TaskDaily01Icon, "QueueListIcon");
+const RocketLaunchIcon = hugeicon(Rocket01Icon, "RocketLaunchIcon");
+const TagIcon = hugeicon(Tag01Icon, "TagIcon");
+const UserPlusIcon = hugeicon(UserAdd01Icon, "UserPlusIcon");
+const WalletIcon = hugeicon(Wallet01Icon, "WalletIcon");
 
 // The automation Send-email action reuses the production Email Library
 // templates so its fallback options match what users see in the email section

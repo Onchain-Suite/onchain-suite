@@ -59,7 +59,7 @@ export async function generateMetadata({
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#08090b] px-4 py-12">
+    <main className="dark flex min-h-screen items-center justify-center bg-sunken px-4 py-12 text-foreground">
       {children}
     </main>
   );
@@ -76,9 +76,9 @@ export default async function HostedFormPage({
   if (!form) {
     return (
       <Shell>
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0e0f12] p-8 text-center text-white">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-background p-8 text-center text-foreground">
           <h1 className="text-lg font-semibold">Form unavailable</h1>
-          <p className="mt-2 text-sm text-white/60">
+          <p className="mt-2 text-sm text-muted-foreground">
             This form doesn&apos;t exist or isn&apos;t accepting responses right
             now.
           </p>
@@ -90,11 +90,11 @@ export default async function HostedFormPage({
   if (form.status && form.status !== "active") {
     return (
       <Shell>
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0e0f12] p-8 text-center text-white">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-background p-8 text-center text-foreground">
           <h1 className="text-lg font-semibold">
             {form.name ?? "This form"} is paused
           </h1>
-          <p className="mt-2 text-sm text-white/60">
+          <p className="mt-2 text-sm text-muted-foreground">
             It isn&apos;t accepting new responses at the moment.
           </p>
         </div>

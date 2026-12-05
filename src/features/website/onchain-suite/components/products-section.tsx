@@ -1,18 +1,26 @@
 "use client";
 
 import {
-  ArrowTrendingUpIcon,
-  BoltIcon,
-  ChartBarIcon,
-  FlagIcon,
-  ShieldCheckIcon,
-  UserGroupIcon,
-} from "@heroicons/react/24/outline";
+  ChartIncreaseIcon,
+  ChartLineData01Icon,
+  Flag01Icon,
+  FlashIcon,
+  ShieldCheckIcon as ShieldCheckGlyph,
+  UserGroupIcon as UserGroupGlyph,
+} from "@hugeicons/core-free-icons";
 import { useEffect, useState } from "react";
 
 import { AnimatedTabs } from "@/ui/animated-tabs";
 
 import { ProductTabContent } from "./product-tab-content";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowTrendingUpIcon = hugeicon(ChartIncreaseIcon, "ArrowTrendingUpIcon");
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const ChartBarIcon = hugeicon(ChartLineData01Icon, "ChartBarIcon");
+const FlagIcon = hugeicon(Flag01Icon, "FlagIcon");
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
+const UserGroupIcon = hugeicon(UserGroupGlyph, "UserGroupIcon");
 
 export function ProductsSection() {
   const [_, setActiveIndex] = useState(0);

@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  ArrowLeftIcon,
-  HomeIcon,
-  MagnifyingGlassIcon,
-} from "@heroicons/react/24/outline";
+  ArrowLeft01Icon,
+  Home01Icon,
+  Search01Icon,
+} from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -12,7 +12,12 @@ import { v4 as uuidv4 } from "uuid";
 
 import { Button } from "@/components/ui/button";
 
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { publicRoutes } from "@/shared/config/app-routes";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const HomeIcon = hugeicon(Home01Icon, "HomeIcon");
+const MagnifyingGlassIcon = hugeicon(Search01Icon, "MagnifyingGlassIcon");
 
 export default function MobileOptimizedNotFound() {
   const [isClient, setIsClient] = useState(false);

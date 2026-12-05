@@ -1,6 +1,6 @@
 "use client";
 
-import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { Alert02Icon } from "@hugeicons/core-free-icons";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -11,6 +11,7 @@ import { isJsonObject } from "@/lib/utils";
 
 import { useOrgSwitcherContextOptional } from "@/features/common/layout/components/org-switcher-context";
 import { SettingsCard } from "@/features/settings/components/settings-card";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -22,6 +23,11 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
+
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
 
 const CONFIRM_WORD = "DELETE";
 

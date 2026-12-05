@@ -1,4 +1,4 @@
-import { ArrowRightIcon } from "@heroicons/react/20/solid";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
 import {
@@ -6,6 +6,9 @@ import {
   STRATEGIES_HEADING,
 } from "@/onchain-suite-website/data/retention-playbook";
 import { playbookPath } from "@/onchain-suite-website/utils/retention-playbook-params";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 
 /**
  * Straight under the hero: the three growth and retention strategies as

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircleIcon } from "@heroicons/react/24/outline";
+import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 
 import { Badge } from "@/components/ui/badge";
 
@@ -9,6 +9,9 @@ import { cn } from "@/lib/utils";
 import { LANE_LABEL } from "../../data/sources";
 import type { DataSource, SourceStatus } from "../../types/sources";
 import { FreshChip, SourceMark } from "./source-visuals";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 
 /** One connector in the directory grid. Names who maintains it, because a
  *  connector we own and one the vendor owns fail on different timescales.

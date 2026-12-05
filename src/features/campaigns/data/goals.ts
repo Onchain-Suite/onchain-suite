@@ -1,14 +1,25 @@
 import {
-  ArrowPathIcon,
-  ArrowsRightLeftIcon,
-  CurrencyDollarIcon,
-  LockClosedIcon,
-  MegaphoneIcon,
-  SparklesIcon,
-} from "@heroicons/react/24/outline";
+  ArrowDataTransferHorizontalIcon,
+  DollarCircleIcon,
+  LockPasswordIcon,
+  Megaphone01Icon,
+  RefreshIcon,
+  SparklesIcon as SparklesGlyph,
+} from "@hugeicons/core-free-icons";
 import type { ComponentType, SVGProps } from "react";
 
 import type { CreateGoalPayload, OnchainAction } from "../contracts/goals";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const ArrowsRightLeftIcon = hugeicon(
+  ArrowDataTransferHorizontalIcon,
+  "ArrowsRightLeftIcon"
+);
+const CurrencyDollarIcon = hugeicon(DollarCircleIcon, "CurrencyDollarIcon");
+const LockClosedIcon = hugeicon(LockPasswordIcon, "LockClosedIcon");
+const MegaphoneIcon = hugeicon(Megaphone01Icon, "MegaphoneIcon");
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 
 /** The goal ids the 2.7 picker offers. */
 export type CampaignGoalId =

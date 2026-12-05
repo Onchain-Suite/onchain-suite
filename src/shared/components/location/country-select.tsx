@@ -1,10 +1,10 @@
 "use client";
 import {
-  ArrowPathIcon,
-  CheckIcon,
-  ChevronUpDownIcon,
-  GlobeAltIcon,
-} from "@heroicons/react/24/outline";
+  Globe02Icon,
+  RefreshIcon,
+  Tick02Icon,
+  UnfoldMoreIcon,
+} from "@hugeicons/core-free-icons";
 import { useCallback, useMemo, useState } from "react";
 import type { Country } from "react-country-state-city/dist/esm/types";
 
@@ -25,6 +25,12 @@ import { useCountries } from "./hooks";
 import { ErrorDisplay, LoadingSpinner } from "./shared";
 import type { BaseSelectProps } from "./types";
 import { createCountryMap, getCountryFlag } from "./utils";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ChevronUpDownIcon = hugeicon(UnfoldMoreIcon, "ChevronUpDownIcon");
+const GlobeAltIcon = hugeicon(Globe02Icon, "GlobeAltIcon");
 
 export function CountrySelect({
   value,

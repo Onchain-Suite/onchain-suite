@@ -1,15 +1,25 @@
 "use client";
 
 import {
-  ChevronDownIcon,
-  ChevronUpIcon,
-  ExclamationCircleIcon,
-  TrashIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  AlertCircleIcon,
+  ArrowDown01Icon,
+  ArrowUp01Icon,
+  Cancel01Icon,
+  Delete02Icon,
+} from "@hugeicons/core-free-icons";
 import { type ReactNode, useId } from "react";
 
 import "./step-panel.css";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
+const ChevronUpIcon = hugeicon(ArrowUp01Icon, "ChevronUpIcon");
+const ExclamationCircleIcon = hugeicon(
+  AlertCircleIcon,
+  "ExclamationCircleIcon"
+);
+const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 /*
  * The pieces every settings panel is built from, after the reference Loop

@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  ArrowPathIcon,
-  ArrowRightIcon,
-  CheckCircleIcon,
-} from "@heroicons/react/24/outline";
+  ArrowRight01Icon,
+  CheckmarkCircle02Icon,
+  RefreshIcon,
+} from "@hugeicons/core-free-icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -18,7 +18,12 @@ import {
   normalizeUpgradeStatus,
   readPendingCheckout,
 } from "../checkout";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 
 type PageState = "confirming" | "confirmed" | "processing" | "failed";
 

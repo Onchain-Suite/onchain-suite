@@ -1,9 +1,15 @@
 "use client";
 
-import { CheckCircleIcon } from "@heroicons/react/20/solid";
-import { ShieldCheckIcon } from "@heroicons/react/24/outline";
+import {
+  CheckmarkCircle02Icon,
+  ShieldCheckIcon as ShieldCheckGlyph,
+} from "@hugeicons/core-free-icons";
 
 import { FloatingChip, IllustrationShell } from "./illustration-frame";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
 
 const RECORDS: { type: string; label: string }[] = [
   { type: "TXT", label: "SPF" },

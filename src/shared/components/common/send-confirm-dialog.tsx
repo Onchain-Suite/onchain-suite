@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowPathIcon, PaperAirplaneIcon } from "@heroicons/react/24/outline";
+import { RefreshIcon, SentIcon } from "@hugeicons/core-free-icons";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -14,6 +15,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 
 /** One glanceable row in the confirmation summary (e.g. "Recipients · 1,240"). */
 export interface SendConfirmDetail {

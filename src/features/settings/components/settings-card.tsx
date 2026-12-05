@@ -1,9 +1,13 @@
 "use client";
 
-import { CheckIcon } from "@heroicons/react/24/solid";
+import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 
 /**
  * Flat "reference-match" settings card: a bordered surface with a header row

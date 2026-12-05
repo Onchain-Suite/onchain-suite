@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  ClipboardDocumentIcon,
-  EnvelopeIcon,
-  InformationCircleIcon,
-  PlusIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  Cancel01Icon,
+  Copy01Icon,
+  InformationCircleIcon as InformationCircleGlyph,
+  Mail01Icon,
+  PlusSignIcon,
+} from "@hugeicons/core-free-icons";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { motion } from "framer-motion";
 import { memo, useMemo, useRef } from "react";
@@ -20,7 +20,17 @@ import {
   preferFormattedCell,
 } from "@/features/intelligence/utils";
 import { formatNumericCell } from "@/features/intelligence/utils/result-format";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { formatCount } from "@/shared/utils/number-format";
+
+const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const InformationCircleIcon = hugeicon(
+  InformationCircleGlyph,
+  "InformationCircleIcon"
+);
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 export interface SqlResultsTableProps {
   rows: Array<Record<string, unknown>>;

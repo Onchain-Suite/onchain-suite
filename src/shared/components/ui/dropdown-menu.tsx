@@ -1,10 +1,15 @@
 "use client";
 
-import { CheckIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
+import { ArrowRight01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ChevronRightIcon = hugeicon(ArrowRight01Icon, "ChevronRightIcon");
 
 function DropdownMenu({
   ...props

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowPathIcon } from "@heroicons/react/24/outline";
+import { RefreshIcon } from "@hugeicons/core-free-icons";
 import { useQueryClient } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -19,7 +19,10 @@ import { SaveBlockedDialog } from "@/features/presend/components/save-blocked-di
 import { requestErrorMessage } from "@/features/presend/utils/presend-errors";
 import { saveBlockLinks } from "@/features/presend/utils/save-refusal";
 import { templatesService } from "@/features/templates/templates.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 
 function Centered({ children }: { children: React.ReactNode }) {
   return (

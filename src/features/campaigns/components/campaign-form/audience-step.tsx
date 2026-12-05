@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  CheckIcon,
-  ChevronDownIcon,
-  ExclamationTriangleIcon,
-  MagnifyingGlassIcon,
-  ShieldCheckIcon,
-} from "@heroicons/react/24/outline";
+  Alert02Icon,
+  ArrowDown01Icon,
+  Search01Icon,
+  ShieldCheckIcon as ShieldCheckGlyph,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -51,8 +51,18 @@ import {
   profileReach,
 } from "@/features/audience/utils";
 import { smartSendingService } from "@/features/settings/smart-sending.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { UnengagedContactsToggle } from "@/shared/components/common/unengaged-contacts";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
+const MagnifyingGlassIcon = hugeicon(Search01Icon, "MagnifyingGlassIcon");
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
 
 interface AudienceStepProps {
   form: UseFormReturn<CampaignFormData>;

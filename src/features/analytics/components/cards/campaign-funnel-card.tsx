@@ -1,6 +1,6 @@
 "use client";
 
-import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { Alert02Icon } from "@hugeicons/core-free-icons";
 
 import type { AnalyticsPeriod } from "../../contracts/org-analytics";
 import { useAnalyticsSources } from "../../hooks/use-analytics-source";
@@ -13,6 +13,12 @@ import {
   CardLoading,
 } from "../analytics-card";
 import { AnalyticsFunnelChart } from "../charts";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
 
 /** Reached, engaged, clicked, converted: every channel, with the biggest leak named. */
 export function CampaignFunnelCard({ period }: { period: AnalyticsPeriod }) {

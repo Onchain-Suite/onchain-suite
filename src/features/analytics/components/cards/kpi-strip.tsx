@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  ArrowTrendingDownIcon,
-  ArrowTrendingUpIcon,
-  InformationCircleIcon,
-} from "@heroicons/react/24/outline";
+  ChartDecreaseIcon,
+  ChartIncreaseIcon,
+  InformationCircleIcon as InformationCircleGlyph,
+} from "@hugeicons/core-free-icons";
 
 import type { AnalyticsPeriod, KpiValue } from "../../contracts/org-analytics";
 import { useAnalyticsSource } from "../../hooks/use-analytics-source";
@@ -14,7 +14,18 @@ import {
   formatDelta,
   formatPercent,
 } from "../../utils/format";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+
+const ArrowTrendingDownIcon = hugeicon(
+  ChartDecreaseIcon,
+  "ArrowTrendingDownIcon"
+);
+const ArrowTrendingUpIcon = hugeicon(ChartIncreaseIcon, "ArrowTrendingUpIcon");
+const InformationCircleIcon = hugeicon(
+  InformationCircleGlyph,
+  "InformationCircleIcon"
+);
 
 interface Kpi {
   label: string;

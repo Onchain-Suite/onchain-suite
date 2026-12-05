@@ -1,6 +1,6 @@
 "use client";
 
-import { UserGroupIcon } from "@heroicons/react/24/outline";
+import { UserGroupIcon as UserGroupGlyph } from "@hugeicons/core-free-icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 
@@ -12,6 +12,9 @@ import { RunProgress } from "@/features/integrations/components/connect/run-prog
 import { connectionsService } from "@/features/integrations/connections.service";
 import type { DiscordImportResult } from "@/features/integrations/contracts/connections";
 import { usePagedRun } from "@/features/integrations/hooks/use-paged-run";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const UserGroupIcon = hugeicon(UserGroupGlyph, "UserGroupIcon");
 
 const EMPTY: DiscordImportResult = {
   guildId: "",

@@ -1,10 +1,14 @@
-import {
-  ArrowPathIcon,
-  ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+import { Alert02Icon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 
 import { type Automation } from "@/features/automation/types";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
 
 interface DeleteModalProps {
   show: boolean;

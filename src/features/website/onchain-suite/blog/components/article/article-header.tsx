@@ -1,10 +1,13 @@
-import { ClockIcon } from "@heroicons/react/20/solid";
+import { Clock01Icon } from "@hugeicons/core-free-icons";
 import Image from "next/image";
 import Link from "next/link";
 
 import { formatPostDate, toIsoDate } from "../../blog.format";
 import type { BlogPost } from "../../blog.types";
 import { AuthorAvatar } from "./author-avatar";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

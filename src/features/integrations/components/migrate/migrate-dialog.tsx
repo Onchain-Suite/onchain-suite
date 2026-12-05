@@ -1,6 +1,6 @@
 "use client";
 
-import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { Alert02Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,12 @@ import { MIGRATION_CONSENT } from "../../data/migrations";
 import type { Migration } from "../../types/sources";
 import { ConnectorPanel } from "../connect/connector-panel";
 import { MigrationRun } from "./migration-run";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
 
 /**
  * Migrating from one tool: what comes across and what does not, then connect

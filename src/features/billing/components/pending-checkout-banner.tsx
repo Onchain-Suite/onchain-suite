@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  ArrowPathIcon,
-  CheckCircleIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  RefreshIcon,
+} from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -20,6 +20,11 @@ import {
   type PendingCheckout,
   readPendingCheckout,
 } from "../checkout";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 /**
  * Shown after the user returns from a Blockradar checkout: polls the pending

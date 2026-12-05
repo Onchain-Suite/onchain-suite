@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  ArrowUpRightIcon,
-  CreditCardIcon,
-  ShieldCheckIcon,
-} from "@heroicons/react/24/outline";
+  ArrowUpRight01Icon,
+  CreditCardIcon as CreditCardGlyph,
+  ShieldCheckIcon as ShieldCheckGlyph,
+} from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -29,7 +29,12 @@ import {
   usageBlockState,
   usageRows,
 } from "@/features/settings/utils/usage-rows";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
+
+const ArrowUpRightIcon = hugeicon(ArrowUpRight01Icon, "ArrowUpRightIcon");
+const CreditCardIcon = hugeicon(CreditCardGlyph, "CreditCardIcon");
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
 
 const pickString = (...values: unknown[]) => {
   for (const value of values) {

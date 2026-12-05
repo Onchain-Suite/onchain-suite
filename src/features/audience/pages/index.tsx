@@ -1,16 +1,16 @@
 "use client";
 
 import {
-  ArrowDownTrayIcon,
-  ArrowPathIcon,
-  ArrowUpTrayIcon,
-  ChevronDownIcon,
-  ClipboardDocumentListIcon,
-  EnvelopeIcon,
-  PlusIcon,
-  TrashIcon,
-  UserGroupIcon,
-} from "@heroicons/react/24/outline";
+  ArrowDown01Icon,
+  ClipboardListIcon,
+  Delete02Icon,
+  Download04Icon,
+  Mail01Icon,
+  PlusSignIcon,
+  RefreshIcon,
+  Upload04Icon,
+  UserGroupIcon as UserGroupGlyph,
+} from "@hugeicons/core-free-icons";
 import {
   keepPreviousData,
   useMutation,
@@ -91,11 +91,25 @@ import { type ContactRow, toContactRow } from "../utils/contact-row";
 import { isRuleSegment } from "../utils/segment-rules";
 import { EnrichmentControl } from "@/features/intelligence/components/enrichment-control";
 import { intelligenceService } from "@/features/intelligence/intelligence.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { SectionEmpty } from "@/shared/components/common/section-empty";
 import { FilterChips } from "@/shared/components/page/filter-chips";
 import { PageHeader } from "@/shared/components/page/page-header";
 import { TableSkeleton } from "@/shared/components/page/page-skeleton";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+
+const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const ArrowUpTrayIcon = hugeicon(Upload04Icon, "ArrowUpTrayIcon");
+const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
+const ClipboardDocumentListIcon = hugeicon(
+  ClipboardListIcon,
+  "ClipboardDocumentListIcon"
+);
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
+const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
+const UserGroupIcon = hugeicon(UserGroupGlyph, "UserGroupIcon");
 
 const ITEMS_PER_PAGE = 10;
 const IMPORT_EXPORT_HREF = `${PRIVATE_ROUTES.AUDIENCE}/import-export`;

@@ -1,18 +1,30 @@
 "use client";
 
 import {
-  ArrowLeftIcon,
-  ArrowPathIcon,
-  CheckIcon,
-  InformationCircleIcon,
-  PauseIcon,
-  PlayIcon,
-  ShieldCheckIcon,
-} from "@heroicons/react/24/outline";
+  ArrowLeft01Icon,
+  InformationCircleIcon as InformationCircleGlyph,
+  PauseIcon as PauseGlyph,
+  PlayIcon as PlayGlyph,
+  RefreshIcon,
+  ShieldCheckIcon as ShieldCheckGlyph,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
 import { SaveBlockedReason } from "@/features/presend/components/save-blocked-reason";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const InformationCircleIcon = hugeicon(
+  InformationCircleGlyph,
+  "InformationCircleIcon"
+);
+const PauseIcon = hugeicon(PauseGlyph, "PauseIcon");
+const PlayIcon = hugeicon(PlayGlyph, "PlayIcon");
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
 
 export type BuilderTab = "builder" | "stats";
 

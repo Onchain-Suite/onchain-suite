@@ -1,7 +1,11 @@
 "use client";
 
-import { ArrowPathIcon } from "@heroicons/react/24/outline";
+import { RefreshIcon } from "@hugeicons/core-free-icons";
 import { useEffect, useMemo, useState } from "react";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 
 const PHASES = [
   "Parsing SQL",

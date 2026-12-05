@@ -1,10 +1,14 @@
 "use client";
 
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 function Dialog({
   ...props

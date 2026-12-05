@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  BanknotesIcon,
-  ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+import { Alert02Icon, Money01Icon } from "@hugeicons/core-free-icons";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
@@ -17,6 +14,13 @@ import {
 } from "@/components/ui/dialog";
 
 import type { AudienceImportEstimate } from "../contracts/imports";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const BanknotesIcon = hugeicon(Money01Icon, "BanknotesIcon");
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
 
 /** Cents-aware USD: keep two decimals for small amounts so a $0.03 cost or a
  *  $0.90 shortfall never rounds to $0, whole dollars once it passes $100. */

@@ -1,19 +1,25 @@
 import {
-  BuildingOffice2Icon,
-  CreditCardIcon,
-  DocumentTextIcon,
-  GiftIcon,
-  ShieldCheckIcon,
-  UserIcon,
-  UsersIcon,
-} from "@heroicons/react/24/outline";
-import {
+  Building03Icon,
+  CreditCardIcon as CreditCardGlyph,
   DatabaseIcon,
   Download04Icon,
+  File01Icon,
+  GiftIcon as GiftGlyph,
   MailValidation01Icon,
+  ShieldCheckIcon as ShieldCheckGlyph,
+  UserIcon as UserGlyph,
+  UserMultipleIcon,
 } from "@hugeicons/core-free-icons";
 
 import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const BuildingOffice2Icon = hugeicon(Building03Icon, "BuildingOffice2Icon");
+const CreditCardIcon = hugeicon(CreditCardGlyph, "CreditCardIcon");
+const DocumentTextIcon = hugeicon(File01Icon, "DocumentTextIcon");
+const GiftIcon = hugeicon(GiftGlyph, "GiftIcon");
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
+const UserIcon = hugeicon(UserGlyph, "UserIcon");
+const UsersIcon = hugeicon(UserMultipleIcon, "UsersIcon");
 
 export const fadeInUp = {
   initial: { opacity: 0, y: 20 },

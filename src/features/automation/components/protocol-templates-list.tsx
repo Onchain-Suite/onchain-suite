@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  ArrowPathIcon,
-  ArrowRightIcon,
-  Squares2X2Icon,
-} from "@heroicons/react/24/outline";
+  ArrowRight01Icon,
+  GridViewIcon,
+  RefreshIcon,
+} from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import { useMemo, useState } from "react";
 
@@ -14,6 +14,11 @@ import {
   type ProtocolTemplateFamily,
   protocolTemplates,
 } from "@/features/automation/data/protocol-templates";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
+const Squares2X2Icon = hugeicon(GridViewIcon, "Squares2X2Icon");
 
 interface ProtocolTemplatesListProps {
   onApply: (template: ProtocolTemplate) => void;

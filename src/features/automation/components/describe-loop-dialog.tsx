@@ -1,6 +1,6 @@
 "use client";
 
-import { SparklesIcon } from "@heroicons/react/24/outline";
+import { SparklesIcon as SparklesGlyph } from "@hugeicons/core-free-icons";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -13,6 +13,7 @@ import {
   buildProtocolAutomation,
   type ProtocolTemplate,
 } from "../data/protocol-templates";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -22,6 +23,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
+
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 
 const EXAMPLES = [
   "When a wallet buys my token, wait an hour then send a thank-you email, and three days later a tips email.",

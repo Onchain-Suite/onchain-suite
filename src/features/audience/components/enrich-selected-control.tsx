@@ -1,6 +1,6 @@
 "use client";
 
-import { BoltIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
+import { ArrowDown01Icon, FlashIcon } from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -19,6 +19,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
 import { intelligenceService } from "@/features/intelligence/intelligence.service";
 import { classifyEnrichmentError } from "@/features/intelligence/utils/enrichment-credit-error";
 import { projectSettingsService } from "@/features/settings/project-settings.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
 
 /**
  * "Enrich N selected on <chain>" - the targeted, per-chain enrichment action for

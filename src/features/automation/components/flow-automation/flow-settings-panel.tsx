@@ -1,6 +1,6 @@
 "use client";
 
-import { AdjustmentsHorizontalIcon } from "@heroicons/react/24/outline";
+import { SlidersHorizontalIcon } from "@hugeicons/core-free-icons";
 import { useMemo } from "react";
 
 import { isJsonObject } from "@/lib/utils";
@@ -21,6 +21,12 @@ import {
   reentryConfigToUi,
   reentryUiToConfig,
 } from "@/features/automation/utils/reentry";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const AdjustmentsHorizontalIcon = hugeicon(
+  SlidersHorizontalIcon,
+  "AdjustmentsHorizontalIcon"
+);
 
 const REENTRY_OPTIONS: PropertySelectOption[] = [
   { value: "once", label: "No, once only" },

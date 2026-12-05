@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  ArrowDownTrayIcon,
-  ArrowTopRightOnSquareIcon,
-} from "@heroicons/react/24/outline";
+import { ArrowUpRight03Icon, Download04Icon } from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -20,8 +17,15 @@ import {
   invoiceRowAction,
   isPaidInvoice,
 } from "@/features/settings/utils/invoice-row-action";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+
+const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
+const ArrowTopRightOnSquareIcon = hugeicon(
+  ArrowUpRight03Icon,
+  "ArrowTopRightOnSquareIcon"
+);
 
 const formatUsd = (amount: number) =>
   new Intl.NumberFormat("en-US", {

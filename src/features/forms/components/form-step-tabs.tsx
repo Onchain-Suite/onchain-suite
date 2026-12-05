@@ -1,8 +1,13 @@
 "use client";
 
-import { PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { Cancel01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 
 import { cn } from "@/lib/utils";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 /**
  * The "Step 1 / Step 2 / + Step" row above the form preview. Clickable, not

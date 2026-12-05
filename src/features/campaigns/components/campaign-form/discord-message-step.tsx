@@ -1,6 +1,6 @@
 "use client";
 
-import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
+import { SentIcon } from "@hugeicons/core-free-icons";
 import type { UseFormReturn } from "react-hook-form";
 
 import { Label } from "@/components/ui/label";
@@ -9,6 +9,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { DiscordPostTarget } from "../../discord/discord-post-target";
 import { DeliveryChoice } from "../../dm-send/delivery-choice";
 import type { CampaignFormData } from "../../validations";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 
 /**
  * Discord content step. Either one message posted to a server channel through

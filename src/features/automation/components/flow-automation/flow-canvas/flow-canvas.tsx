@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  ArrowsPointingInIcon,
-  CheckIcon,
-  MinusIcon,
-  PlusIcon,
-} from "@heroicons/react/24/outline";
+  MinimizeIcon,
+  MinusSignIcon,
+  PlusSignIcon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 
 import "./flow-canvas.css";
@@ -20,11 +20,17 @@ import {
 import { EntryTools } from "./entry-tools";
 import { FlowCard, type FlowCardNode } from "./flow-card";
 import { StepMenu, type StepMenuGroup } from "./step-menu";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/shared/components/ui/popover";
+
+const ArrowsPointingInIcon = hugeicon(MinimizeIcon, "ArrowsPointingInIcon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const MinusIcon = hugeicon(MinusSignIcon, "MinusIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
 /*
  * The canvas lays the automation out from its structure, the way the

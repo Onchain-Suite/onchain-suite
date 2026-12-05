@@ -1,18 +1,18 @@
 "use client";
 
 import {
-  ArrowLeftIcon,
-  CheckCircleIcon,
-  CheckIcon,
-  CloudArrowUpIcon,
-  CodeBracketIcon,
-  DocumentTextIcon,
-  ExclamationCircleIcon,
-  InformationCircleIcon,
-  MinusCircleIcon,
-  TableCellsIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  AlertCircleIcon,
+  ArrowLeft01Icon,
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  CloudUploadIcon,
+  File01Icon,
+  InformationCircleIcon as InformationCircleGlyph,
+  MinusSignCircleIcon,
+  SourceCodeIcon,
+  Table01Icon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -60,8 +60,27 @@ import {
   audienceService,
 } from "@/features/audience/audience.service";
 import { projectSettingsService } from "@/features/settings/project-settings.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { PageHeader } from "@/shared/components/page/page-header";
 import { useMyOrgRole } from "@/shared/hooks/client/use-my-org-role";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const CloudArrowUpIcon = hugeicon(CloudUploadIcon, "CloudArrowUpIcon");
+const CodeBracketIcon = hugeicon(SourceCodeIcon, "CodeBracketIcon");
+const DocumentTextIcon = hugeicon(File01Icon, "DocumentTextIcon");
+const ExclamationCircleIcon = hugeicon(
+  AlertCircleIcon,
+  "ExclamationCircleIcon"
+);
+const InformationCircleIcon = hugeicon(
+  InformationCircleGlyph,
+  "InformationCircleIcon"
+);
+const MinusCircleIcon = hugeicon(MinusSignCircleIcon, "MinusCircleIcon");
+const TableCellsIcon = hugeicon(Table01Icon, "TableCellsIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 const fieldOptions = [
   { value: "", label: "Skip this column" },

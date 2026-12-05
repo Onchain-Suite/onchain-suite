@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  CheckIcon,
-  ClipboardDocumentIcon,
-  EyeIcon,
-  EyeSlashIcon,
-} from "@heroicons/react/24/outline";
+  Copy01Icon,
+  Tick02Icon,
+  ViewIcon,
+  ViewOffIcon,
+} from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -34,7 +34,13 @@ import {
   normalizeInAppOrigins,
   normalizeInAppStatus,
 } from "../../utils/inapp-status";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");
+const EyeIcon = hugeicon(ViewIcon, "EyeIcon");
+const EyeSlashIcon = hugeicon(ViewOffIcon, "EyeSlashIcon");
 
 const CUSTOM_EVENTS_CURL = `curl -X POST https://api.onchainsuite.com/api/v1/events \\
   -H "Authorization: Bearer sk_live_..." \\

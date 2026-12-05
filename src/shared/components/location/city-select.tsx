@@ -1,11 +1,11 @@
 "use client";
 import {
-  ArrowPathIcon,
-  BuildingOffice2Icon,
-  CheckIcon,
-  ChevronUpDownIcon,
-  PlusIcon,
-} from "@heroicons/react/24/outline";
+  Building03Icon,
+  PlusSignIcon,
+  RefreshIcon,
+  Tick02Icon,
+  UnfoldMoreIcon,
+} from "@hugeicons/core-free-icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { City } from "react-country-state-city/dist/esm/types";
 
@@ -29,6 +29,13 @@ import { cn } from "@/lib/utils";
 import { useCities } from "./hooks";
 import { LoadingSpinner } from "./shared";
 import type { BaseSelectProps } from "./types";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const BuildingOffice2Icon = hugeicon(Building03Icon, "BuildingOffice2Icon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ChevronUpDownIcon = hugeicon(UnfoldMoreIcon, "ChevronUpDownIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
 interface CitySelectProps extends BaseSelectProps {
   countryName?: string;

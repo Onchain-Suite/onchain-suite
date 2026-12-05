@@ -1,10 +1,13 @@
 "use client";
 
-import { XMarkIcon } from "@heroicons/react/20/solid";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useState } from "react";
 
 import "./cerebra-guide.css";
 import { CerebraMark } from "./cerebra-mark";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 /* Cerebra in the corner of onboarding, talking people through it.
  *

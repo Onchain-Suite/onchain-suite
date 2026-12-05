@@ -1,11 +1,9 @@
 "use client";
 
-import {
-  ExclamationTriangleIcon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
+import { Alert02Icon, Delete02Icon } from "@hugeicons/core-free-icons";
 
 import type { DomainStatus } from "../../utils/domain-status";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,6 +15,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/shared/components/ui/alert-dialog";
+
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
+const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
 
 /**
  * Removes a sender domain behind the app's own confirmation dialog (replacing a

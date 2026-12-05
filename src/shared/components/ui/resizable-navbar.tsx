@@ -1,5 +1,5 @@
 "use client";
-import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
+import { Cancel01Icon, Menu01Icon } from "@hugeicons/core-free-icons";
 import {
   AnimatePresence,
   motion,
@@ -13,6 +13,11 @@ import { v7 } from "uuid";
 
 import { useGetLogo } from "@/hooks/client";
 import { cn } from "@/lib/utils";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const Bars3Icon = hugeicon(Menu01Icon, "Bars3Icon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 interface NavbarProps {
   children: React.ReactNode;

@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  CheckIcon,
-  ClipboardDocumentIcon,
-  DevicePhoneMobileIcon,
-  EllipsisHorizontalIcon,
-  EnvelopeIcon,
-  PencilSquareIcon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
+  Copy01Icon,
+  Delete02Icon,
+  Mail01Icon,
+  MoreHorizontalIcon,
+  PencilEdit02Icon,
+  SmartPhone01Icon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 
 import {
   DropdownMenu,
@@ -23,6 +23,21 @@ import type { AudienceSegment } from "../../audience.service";
 import { formatRelativeTime } from "../../utils";
 import { isRuleSegment } from "../../utils/segment-rules";
 import { ListKindBadge } from "./list-kind-badge";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");
+const DevicePhoneMobileIcon = hugeicon(
+  SmartPhone01Icon,
+  "DevicePhoneMobileIcon"
+);
+const EllipsisHorizontalIcon = hugeicon(
+  MoreHorizontalIcon,
+  "EllipsisHorizontalIcon"
+);
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
+const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
 
 /**
  * Read a list's display metadata (`source`/`reachableVia`), falling back to

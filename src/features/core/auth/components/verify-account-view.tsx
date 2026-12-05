@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  ArrowPathIcon,
-  CheckCircleIcon,
-  EnvelopeIcon,
-  PaperAirplaneIcon,
-  XCircleIcon,
-} from "@heroicons/react/24/outline";
+  CancelCircleIcon,
+  CheckmarkCircle02Icon,
+  Mail01Icon,
+  RefreshIcon,
+  SentIcon,
+} from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { cn, isJsonObject } from "@/lib/utils";
 
 import { safeRedirectPath } from "@/auth/utils/safe-redirect";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 import {
   Card,
@@ -25,6 +26,12 @@ import {
   CardTitle,
 } from "@/shared/components/ui/card";
 import { AUTH_ROUTES } from "@/shared/config/app-routes";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
+const XCircleIcon = hugeicon(CancelCircleIcon, "XCircleIcon");
 
 function VerifyAccountContent() {
   const router = useRouter();

@@ -1,16 +1,17 @@
 "use client";
 
-import { CheckCircleIcon, CheckIcon } from "@heroicons/react/20/solid";
 import {
-  AtSymbolIcon,
-  ClipboardDocumentCheckIcon,
-  ClipboardIcon,
-  DevicePhoneMobileIcon,
-  EnvelopeIcon,
-  PaperAirplaneIcon,
-  UserGroupIcon,
-  WrenchScrewdriverIcon,
-} from "@heroicons/react/24/outline";
+  AtIcon,
+  CheckmarkCircle02Icon,
+  ClipboardCheckIcon,
+  ClipboardIcon as ClipboardGlyph,
+  Mail01Icon,
+  SentIcon,
+  SmartPhone01Icon,
+  Tick02Icon,
+  UserGroupIcon as UserGroupGlyph,
+  Wrench01Icon,
+} from "@hugeicons/core-free-icons";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,25 @@ import {
 } from "../../constants/guided";
 import { type HandoffIcon, SETUP_TASKS } from "../../data/setup-tasks";
 import { useSendHandoff } from "../../hooks/use-send-handoff";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { AUTH_ROUTES } from "@/shared/config/app-routes";
+
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const AtSymbolIcon = hugeicon(AtIcon, "AtSymbolIcon");
+const ClipboardDocumentCheckIcon = hugeicon(
+  ClipboardCheckIcon,
+  "ClipboardDocumentCheckIcon"
+);
+const ClipboardIcon = hugeicon(ClipboardGlyph, "ClipboardIcon");
+const DevicePhoneMobileIcon = hugeicon(
+  SmartPhone01Icon,
+  "DevicePhoneMobileIcon"
+);
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
+const UserGroupIcon = hugeicon(UserGroupGlyph, "UserGroupIcon");
+const WrenchScrewdriverIcon = hugeicon(Wrench01Icon, "WrenchScrewdriverIcon");
 
 const ROLE_ICONS: Record<RoleIcon, typeof WrenchScrewdriverIcon> = {
   builder: WrenchScrewdriverIcon,

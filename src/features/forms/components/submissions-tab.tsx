@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  CheckBadgeIcon,
-  ClipboardDocumentCheckIcon,
-  ClipboardDocumentIcon,
-  InboxIcon,
-} from "@heroicons/react/24/outline";
+  CheckmarkBadge01Icon,
+  ClipboardCheckIcon,
+  Copy01Icon,
+  InboxIcon as InboxGlyph,
+} from "@hugeicons/core-free-icons";
 import { formatDistanceToNow } from "date-fns";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -13,6 +13,15 @@ import { toast } from "sonner";
 import { formsService, type FormSubmission } from "../forms.service";
 import { useSubmissions } from "../hooks/use-forms";
 import { FormPerformance } from "./form-performance";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckBadgeIcon = hugeicon(CheckmarkBadge01Icon, "CheckBadgeIcon");
+const ClipboardDocumentCheckIcon = hugeicon(
+  ClipboardCheckIcon,
+  "ClipboardDocumentCheckIcon"
+);
+const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");
+const InboxIcon = hugeicon(InboxGlyph, "InboxIcon");
 
 const shorten = (v: string) =>
   /^0x[a-fA-F0-9]{8,}$/.test(v) ? `${v.slice(0, 6)}…${v.slice(-4)}` : v;

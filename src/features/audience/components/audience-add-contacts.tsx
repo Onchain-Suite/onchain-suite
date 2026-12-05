@@ -1,6 +1,10 @@
 "use client";
 
-import { CheckIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import {
+  Cancel01Icon,
+  PlusSignIcon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import {
   keepPreviousData,
   useMutation,
@@ -16,6 +20,11 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 import { type AudienceProfile, audienceService } from "../audience.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 const RESULTS_LIMIT = 25;
 

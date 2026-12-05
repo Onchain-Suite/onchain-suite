@@ -297,6 +297,20 @@ const eslintConfig = [
 
       // General JavaScript/TypeScript rules
       "no-console": ["warn", { allow: ["warn", "error"] }],
+      // Hugeicons is the icon set (CLAUDE.md Section 5): render through the
+      // Icon wrapper or hugeicon() from @/shared/components/common/hugeicon.
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@heroicons/*", "@phosphor-icons/*", "lucide-react"],
+              message:
+                "Use Hugeicons (@hugeicons/core-free-icons) via the Icon wrapper or hugeicon() - CLAUDE.md Section 5.",
+            },
+          ],
+        },
+      ],
       "no-debugger": "error",
       "no-alert": "warn",
       "no-duplicate-imports": "off",
@@ -345,8 +359,6 @@ const eslintConfig = [
       // Fixed colors on purpose; each is a surface that must not follow the
       // app theme.
       "src/features/website/**", // marketing site, own palette
-      "src/app/f/**", // hosted form pages, always dark
-      "src/features/forms/components/hosted-form.tsx",
       "src/features/forms/components/form-renderer.tsx", // renders the user's form theme
       "src/features/forms/components/form-builder.tsx", // QR code needs white
       "src/features/settings/components/two-factor-auth-modal.tsx", // QR code needs white

@@ -1,6 +1,6 @@
 "use client";
 
-import { ExclamationCircleIcon } from "@heroicons/react/24/outline";
+import { AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { memo } from "react";
 
 import { isJsonObject } from "@/lib/utils";
@@ -11,6 +11,12 @@ import {
   stepType,
 } from "../../../utils/step-summary";
 import { LibraryIcon } from "../node-icons";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ExclamationCircleIcon = hugeicon(
+  AlertCircleIcon,
+  "ExclamationCircleIcon"
+);
 
 export interface FlowCardNode {
   id: string;

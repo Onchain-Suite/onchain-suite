@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownTrayIcon } from "@heroicons/react/24/outline";
+import { Download04Icon } from "@hugeicons/core-free-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -15,6 +15,9 @@ import {
 
 import type { AudienceImportReportBucket } from "../audience.service";
 import { audienceService } from "../audience.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 
 const TONE_DOT: Record<AudienceImportReportBucket["tone"], string> = {
   positive: "bg-success",

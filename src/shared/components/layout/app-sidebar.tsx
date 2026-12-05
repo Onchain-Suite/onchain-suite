@@ -1,18 +1,18 @@
 "use client";
 
 import {
-  BoltIcon,
-  BookOpenIcon,
-  ChartBarIcon,
-  Cog6ToothIcon,
-  CommandLineIcon,
-  CreditCardIcon,
-  LifebuoyIcon,
-  PlayIcon,
-  SignalIcon,
-  Squares2X2Icon,
-  UsersIcon,
-} from "@heroicons/react/24/outline";
+  BookOpen01Icon,
+  ChartLineData01Icon,
+  CommandLineIcon as CommandLineGlyph,
+  CreditCardIcon as CreditCardGlyph,
+  FlashIcon,
+  GridViewIcon,
+  LifebuoyIcon as LifebuoyGlyph,
+  PlayIcon as PlayGlyph,
+  Settings02Icon,
+  SignalIcon as SignalGlyph,
+  UserMultipleIcon,
+} from "@hugeicons/core-free-icons";
 import type * as React from "react";
 
 import { useCommandPalette } from "@/components/common/command-palette";
@@ -31,6 +31,19 @@ import { SidebarBrand } from "./sidebar-brand";
 import { SidebarEdgeToggle } from "./sidebar-edge-toggle";
 import { SidebarSearch } from "./sidebar-search";
 import { TeamSwitcher } from "./team-switcher";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const BookOpenIcon = hugeicon(BookOpen01Icon, "BookOpenIcon");
+const ChartBarIcon = hugeicon(ChartLineData01Icon, "ChartBarIcon");
+const Cog6ToothIcon = hugeicon(Settings02Icon, "Cog6ToothIcon");
+const CommandLineIcon = hugeicon(CommandLineGlyph, "CommandLineIcon");
+const CreditCardIcon = hugeicon(CreditCardGlyph, "CreditCardIcon");
+const LifebuoyIcon = hugeicon(LifebuoyGlyph, "LifebuoyIcon");
+const PlayIcon = hugeicon(PlayGlyph, "PlayIcon");
+const SignalIcon = hugeicon(SignalGlyph, "SignalIcon");
+const Squares2X2Icon = hugeicon(GridViewIcon, "Squares2X2Icon");
+const UsersIcon = hugeicon(UserMultipleIcon, "UsersIcon");
 
 // Sample data - swap `#` for real routes and the rows light up from the
 // pathname on their own (see `isNavActive`).

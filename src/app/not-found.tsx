@@ -1,9 +1,13 @@
-import { HomeIcon, Squares2X2Icon } from "@heroicons/react/24/outline";
+import { GridViewIcon, Home01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { PRIVATE_ROUTES, publicRoutes } from "@/shared/config/app-routes";
+
+const HomeIcon = hugeicon(Home01Icon, "HomeIcon");
+const Squares2X2Icon = hugeicon(GridViewIcon, "Squares2X2Icon");
 
 export default function NotFound() {
   return (

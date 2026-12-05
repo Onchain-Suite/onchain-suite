@@ -1,6 +1,10 @@
-import { CheckIcon } from "@heroicons/react/24/solid";
+import { Tick02Icon } from "@hugeicons/core-free-icons";
 
 import { cn } from "@/lib/utils";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 
 const STEPS = [
   { n: 1, label: "Audience", sub: "Who receives it" },

@@ -1,9 +1,12 @@
 "use client";
 
-import { ArrowDownTrayIcon } from "@heroicons/react/20/solid";
+import { Download04Icon } from "@hugeicons/core-free-icons";
 
 import { UI } from "@/onchain-suite-website/data/retention-playbook";
 import { trackPlaybookEvent } from "@/onchain-suite-website/utils/playbook-analytics";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 
 /**
  * The button under a strategy's title: download this page as a PDF. The file

@@ -1,8 +1,8 @@
 import {
-  CheckIcon,
-  ClipboardDocumentListIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  Cancel01Icon,
+  ClipboardListIcon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,14 @@ import {
   getTemplate,
 } from "../../forms.catalog";
 import type { CaptureFieldSpec } from "../../forms.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ClipboardDocumentListIcon = hugeicon(
+  ClipboardListIcon,
+  "ClipboardDocumentListIcon"
+);
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 /** Email-reachable if it collects an email; push-reachable if it connects a wallet. */
 export function reachFromFields(fields: CaptureFieldSpec[]) {

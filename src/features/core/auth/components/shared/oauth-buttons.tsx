@@ -1,13 +1,16 @@
 "use client";
 
-import { ArrowPathIcon } from "@heroicons/react/24/outline";
+import { RefreshIcon } from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import type { IconType } from "react-icons";
 import { FcGoogle } from "react-icons/fc";
 
 import { Button } from "@/components/ui/button";
 
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { LEGAL_ROUTES } from "@/shared/config/app-routes";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 
 interface OAuthButtonsProps {
   onOAuthSignIn: (provider: string) => Promise<void>;

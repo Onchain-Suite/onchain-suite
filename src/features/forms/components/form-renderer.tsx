@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  ChevronDownIcon,
-  ChevronUpIcon,
-  ShieldCheckIcon,
-  TrashIcon,
-  WalletIcon,
-} from "@heroicons/react/24/outline";
+  ArrowDown01Icon,
+  ArrowUp01Icon,
+  Delete02Icon,
+  ShieldCheckIcon as ShieldCheckGlyph,
+  Wallet01Icon,
+} from "@hugeicons/core-free-icons";
 import { type CSSProperties, type ReactNode, useMemo, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -21,6 +21,13 @@ import {
   readFormMeta,
 } from "../forms.service";
 import { fieldsForStep, fieldStep } from "../utils/steps";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
+const ChevronUpIcon = hugeicon(ArrowUp01Icon, "ChevronUpIcon");
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
+const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
+const WalletIcon = hugeicon(Wallet01Icon, "WalletIcon");
 
 /** X (Twitter) glyph - brand mark, kept inline so we ship no icon font. */
 function XGlyph({ className }: { className?: string }) {

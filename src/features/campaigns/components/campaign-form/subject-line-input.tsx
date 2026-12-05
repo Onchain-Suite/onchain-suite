@@ -1,6 +1,9 @@
 "use client";
 
-import { FaceSmileIcon, HashtagIcon } from "@heroicons/react/24/outline";
+import {
+  HashtagIcon as HashtagGlyph,
+  SmileIcon,
+} from "@hugeicons/core-free-icons";
 import { type EmojiClickData, Theme } from "emoji-picker-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
@@ -18,6 +21,10 @@ import { Input } from "@/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
 
 import { MERGE_TAGS } from "../../../campaigns/constants";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const FaceSmileIcon = hugeicon(SmileIcon, "FaceSmileIcon");
+const HashtagIcon = hugeicon(HashtagGlyph, "HashtagIcon");
 
 const EmojiPicker = dynamic(() => import("emoji-picker-react"), {
   ssr: false,

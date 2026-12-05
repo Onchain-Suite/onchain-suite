@@ -1,11 +1,17 @@
 import {
-  BoltIcon,
-  DocumentTextIcon,
-  MagnifyingGlassIcon,
-  Squares2X2Icon,
-} from "@heroicons/react/24/outline";
+  File01Icon,
+  FlashIcon,
+  GridViewIcon,
+  Search01Icon,
+} from "@hugeicons/core-free-icons";
 
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { type PageTabItem, PageTabs } from "@/shared/components/page/page-tabs";
+
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const DocumentTextIcon = hugeicon(File01Icon, "DocumentTextIcon");
+const MagnifyingGlassIcon = hugeicon(Search01Icon, "MagnifyingGlassIcon");
+const Squares2X2Icon = hugeicon(GridViewIcon, "Squares2X2Icon");
 
 interface AutomationTabsProps {
   activeTab: string;

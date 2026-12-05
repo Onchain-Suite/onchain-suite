@@ -1,14 +1,36 @@
 import {
-  AtSymbolIcon,
-  ChatBubbleLeftEllipsisIcon,
-  ChatBubbleLeftRightIcon,
-  ChatBubbleOvalLeftIcon,
-  DevicePhoneMobileIcon,
-  EnvelopeIcon,
-  MegaphoneIcon,
-  PaperAirplaneIcon,
-} from "@heroicons/react/24/outline";
+  AtIcon,
+  Comment01Icon,
+  Mail01Icon,
+  Megaphone01Icon,
+  Message01Icon,
+  SentIcon,
+  SmartPhone01Icon,
+} from "@hugeicons/core-free-icons";
 import type { ComponentType, SVGProps } from "react";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const AtSymbolIcon = hugeicon(AtIcon, "AtSymbolIcon");
+const ChatBubbleLeftEllipsisIcon = hugeicon(
+  Message01Icon,
+  "ChatBubbleLeftEllipsisIcon"
+);
+const ChatBubbleLeftRightIcon = hugeicon(
+  Message01Icon,
+  "ChatBubbleLeftRightIcon"
+);
+const ChatBubbleOvalLeftIcon = hugeicon(
+  Comment01Icon,
+  "ChatBubbleOvalLeftIcon"
+);
+const DevicePhoneMobileIcon = hugeicon(
+  SmartPhone01Icon,
+  "DevicePhoneMobileIcon"
+);
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const MegaphoneIcon = hugeicon(Megaphone01Icon, "MegaphoneIcon");
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 
 /** Canonical campaign channel keys (as stored in `channelsUsed`). */
 export type ChannelKey =

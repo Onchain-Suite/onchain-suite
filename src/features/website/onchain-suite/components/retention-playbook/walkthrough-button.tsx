@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightIcon } from "@heroicons/react/20/solid";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
 import { NEXT_STEP, UI } from "@/onchain-suite-website/data/retention-playbook";
@@ -8,6 +8,9 @@ import {
   trackPlaybookEvent,
   type WalkthroughSource,
 } from "@/onchain-suite-website/utils/playbook-analytics";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 
 /**
  * "Book a walkthrough" link to the Cal.com booking page. The site's Cal.com

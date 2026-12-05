@@ -1,6 +1,6 @@
 "use client";
 
-import { CubeTransparentIcon } from "@heroicons/react/24/outline";
+import { CubeIcon } from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
@@ -8,6 +8,9 @@ import { cn } from "@/lib/utils";
 
 import { projectSettingsService } from "../project-settings.service";
 import { useAccountOrg } from "./account/use-account-org";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CubeTransparentIcon = hugeicon(CubeIcon, "CubeTransparentIcon");
 
 /** Contracts card within the Account tab (scroll-anchored). */
 export const SETTINGS_CONTRACTS_HREF =

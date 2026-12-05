@@ -8,29 +8,62 @@
  * "all icons" registry (see CLAUDE.md section 5).
  */
 import {
-  ArrowDownTrayIcon,
-  ArrowPathIcon,
-  ArrowTrendingUpIcon,
-  ArrowUpTrayIcon,
-  BanknotesIcon,
-  BellAlertIcon,
-  BoltIcon,
-  BuildingOffice2Icon,
-  CheckBadgeIcon,
-  CheckCircleIcon,
-  ClipboardDocumentListIcon,
-  ClockIcon,
-  CreditCardIcon,
-  ExclamationTriangleIcon,
-  GlobeAltIcon,
-  MegaphoneIcon,
-  PaperAirplaneIcon,
-  RocketLaunchIcon,
-  ShieldExclamationIcon,
-  SparklesIcon,
-  UsersIcon,
-} from "@heroicons/react/24/outline";
+  Alert02Icon,
+  Building03Icon,
+  ChartIncreaseIcon,
+  CheckmarkBadge01Icon,
+  CheckmarkCircle02Icon,
+  ClipboardListIcon,
+  Clock01Icon,
+  CreditCardIcon as CreditCardGlyph,
+  Download04Icon,
+  FlashIcon,
+  Globe02Icon,
+  Megaphone01Icon,
+  Money01Icon,
+  Notification01Icon,
+  RefreshIcon,
+  Rocket01Icon,
+  SecurityWarningIcon,
+  SentIcon,
+  SparklesIcon as SparklesGlyph,
+  Upload04Icon,
+  UserMultipleIcon,
+} from "@hugeicons/core-free-icons";
 import type { ComponentType, SVGProps } from "react";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const ArrowTrendingUpIcon = hugeicon(ChartIncreaseIcon, "ArrowTrendingUpIcon");
+const ArrowUpTrayIcon = hugeicon(Upload04Icon, "ArrowUpTrayIcon");
+const BanknotesIcon = hugeicon(Money01Icon, "BanknotesIcon");
+const BellAlertIcon = hugeicon(Notification01Icon, "BellAlertIcon");
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const BuildingOffice2Icon = hugeicon(Building03Icon, "BuildingOffice2Icon");
+const CheckBadgeIcon = hugeicon(CheckmarkBadge01Icon, "CheckBadgeIcon");
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const ClipboardDocumentListIcon = hugeicon(
+  ClipboardListIcon,
+  "ClipboardDocumentListIcon"
+);
+const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");
+const CreditCardIcon = hugeicon(CreditCardGlyph, "CreditCardIcon");
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
+const GlobeAltIcon = hugeicon(Globe02Icon, "GlobeAltIcon");
+const MegaphoneIcon = hugeicon(Megaphone01Icon, "MegaphoneIcon");
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
+const RocketLaunchIcon = hugeicon(Rocket01Icon, "RocketLaunchIcon");
+const ShieldExclamationIcon = hugeicon(
+  SecurityWarningIcon,
+  "ShieldExclamationIcon"
+);
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
+const UsersIcon = hugeicon(UserMultipleIcon, "UsersIcon");
 
 type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 

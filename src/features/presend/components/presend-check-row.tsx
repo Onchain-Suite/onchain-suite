@@ -1,14 +1,18 @@
 "use client";
 
-import {
-  ExclamationTriangleIcon,
-  XCircleIcon,
-} from "@heroicons/react/24/outline";
+import { Alert02Icon, CancelCircleIcon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
 import type { PresendCheck } from "../contracts/presend";
 import { presendCopy } from "../utils/presend-copy";
 import { stepsOf } from "../utils/presend-errors";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
+const XCircleIcon = hugeicon(CancelCircleIcon, "XCircleIcon");
 
 /** What a step the builder can't name is called (deleted, or not loaded). */
 export const UNKNOWN_STEP_NAME = "Email step";

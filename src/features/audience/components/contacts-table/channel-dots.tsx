@@ -1,8 +1,17 @@
 import {
-  AtSymbolIcon,
-  DevicePhoneMobileIcon,
-  EnvelopeIcon,
-} from "@heroicons/react/24/outline";
+  AtIcon,
+  Mail01Icon,
+  SmartPhone01Icon,
+} from "@hugeicons/core-free-icons";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const AtSymbolIcon = hugeicon(AtIcon, "AtSymbolIcon");
+const DevicePhoneMobileIcon = hugeicon(
+  SmartPhone01Icon,
+  "DevicePhoneMobileIcon"
+);
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
 
 /**
  * Compact reachable-channel glyphs shown next to a contact's name (2.7 layout):

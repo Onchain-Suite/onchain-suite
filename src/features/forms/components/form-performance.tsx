@@ -1,16 +1,16 @@
 "use client";
 
 import {
-  ArrowDownTrayIcon,
-  ArrowTrendingDownIcon,
-  CheckBadgeIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  CursorArrowRaysIcon,
-  EnvelopeIcon,
-  EyeIcon,
-  PaperAirplaneIcon,
-} from "@heroicons/react/24/outline";
+  ChartDecreaseIcon,
+  CheckmarkBadge01Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  CursorPointer01Icon,
+  Download04Icon,
+  Mail01Icon,
+  SentIcon,
+  ViewIcon,
+} from "@hugeicons/core-free-icons";
 import { useState } from "react";
 
 import { Button } from "@/ui/button";
@@ -21,6 +21,23 @@ import {
 } from "../contracts/analytics";
 import { useFormAnalytics } from "../hooks/use-forms";
 import { computeFunnel } from "../utils/funnel";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
+const ArrowTrendingDownIcon = hugeicon(
+  ChartDecreaseIcon,
+  "ArrowTrendingDownIcon"
+);
+const CheckBadgeIcon = hugeicon(CheckmarkBadge01Icon, "CheckBadgeIcon");
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");
+const CursorArrowRaysIcon = hugeicon(
+  CursorPointer01Icon,
+  "CursorArrowRaysIcon"
+);
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const EyeIcon = hugeicon(ViewIcon, "EyeIcon");
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 
 function fmt(n?: number): string {
   return typeof n === "number" ? n.toLocaleString() : "-";

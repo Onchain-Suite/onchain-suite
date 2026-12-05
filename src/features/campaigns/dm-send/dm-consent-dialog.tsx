@@ -1,6 +1,6 @@
 "use client";
 
-import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { Alert02Icon } from "@hugeicons/core-free-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
@@ -16,6 +16,12 @@ import {
 } from "@/components/ui/dialog";
 
 import { type DmChannel, dmSendService } from "./dm-send.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
 
 /** "about 3 hours", "about 71 days": the scale a person plans around. */
 export function humanDuration(seconds: number): string {

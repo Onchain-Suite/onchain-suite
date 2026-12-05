@@ -1,6 +1,6 @@
 "use client";
 
-import { ChatBubbleLeftRightIcon } from "@heroicons/react/24/outline";
+import { Message01Icon } from "@hugeicons/core-free-icons";
 import type { UseFormReturn } from "react-hook-form";
 
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,12 @@ import {
 } from "@/components/ui/select";
 
 import type { CampaignFormData } from "../../validations";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ChatBubbleLeftRightIcon = hugeicon(
+  Message01Icon,
+  "ChatBubbleLeftRightIcon"
+);
 
 // Common WhatsApp template languages; the template itself is created + approved
 // in the WhatsApp Business account, so this is just which localisation to send.

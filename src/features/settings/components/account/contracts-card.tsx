@@ -1,6 +1,6 @@
 "use client";
 
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import {
   useMutation,
   useQueries,
@@ -27,6 +27,7 @@ import {
   projectSettingsService,
 } from "@/features/settings/project-settings.service";
 import { percentToBps } from "@/features/settings/utils/project-value";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import {
@@ -36,6 +37,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
+
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
 /** Keep the contracts list scannable as it grows (10-15+ contracts). */
 const CONTRACTS_PER_PAGE = 5;

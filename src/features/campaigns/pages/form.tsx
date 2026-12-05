@@ -1,17 +1,17 @@
 "use client";
 
-import {
-  ArrowLeftIcon,
-  ArrowPathIcon,
-  ArrowRightIcon,
-  BeakerIcon,
-  CheckIcon,
-  ClockIcon,
-  ExclamationTriangleIcon,
-  PaperAirplaneIcon,
-  PencilIcon,
-} from "@heroicons/react/24/outline";
 import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  Alert02Icon,
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  BeakerIcon as BeakerGlyph,
+  Clock01Icon,
+  Edit02Icon,
+  RefreshIcon,
+  SentIcon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -134,12 +134,26 @@ import {
 import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
 import { LIBRARY_EMAIL_TEMPLATES } from "@/features/templates/library-templates";
 import { templatesService } from "@/features/templates/templates.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import {
   type SendConfirmDetail,
   SendConfirmDialog,
 } from "@/shared/components/common/send-confirm-dialog";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 import { useActiveTimezone } from "@/shared/hooks/client/use-timezones";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
+const BeakerIcon = hugeicon(BeakerGlyph, "BeakerIcon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
+const PencilIcon = hugeicon(Edit02Icon, "PencilIcon");
 
 // Steps: 1 Audience & tracking → 2 Template & message → 3 Preview & send.
 // Campaign name/type are collected up front in the create-campaign sheet.

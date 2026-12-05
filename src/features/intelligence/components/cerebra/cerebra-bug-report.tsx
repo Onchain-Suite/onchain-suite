@@ -1,13 +1,18 @@
 "use client";
 
 import {
-  CheckCircleIcon,
-  PaperClipIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  Attachment01Icon,
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+} from "@hugeicons/core-free-icons";
 import { useRef, useState } from "react";
 
 import { intelligenceService } from "../../intelligence.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
+const PaperClipIcon = hugeicon(Attachment01Icon, "PaperClipIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 const ACCEPT = "image/*,.pdf,.csv,.txt,.json,.log,.xlsx,.xls,.doc,.docx";
 const MAX_FILES = 5;

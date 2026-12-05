@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  ArrowDownTrayIcon,
-  ChartBarIcon,
-  ComputerDesktopIcon,
-  GlobeAltIcon,
-  PlusIcon,
-} from "@heroicons/react/24/outline";
+  ChartLineData01Icon,
+  ComputerIcon,
+  Download04Icon,
+  Globe02Icon,
+  PlusSignIcon,
+} from "@hugeicons/core-free-icons";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -35,10 +35,17 @@ import {
 import { describeChart, isBuiltIn, newChartSpec } from "./utils/dashboards";
 import { DEFAULT_DASHBOARDS, defaultFor } from "./utils/gallery";
 import { useWorkspaceMode } from "@/features/onboarding/hooks/use-workspace-mode";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { SectionEmpty } from "@/shared/components/common/section-empty";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+
+const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
+const ChartBarIcon = hugeicon(ChartLineData01Icon, "ChartBarIcon");
+const ComputerDesktopIcon = hugeicon(ComputerIcon, "ComputerDesktopIcon");
+const GlobeAltIcon = hugeicon(Globe02Icon, "GlobeAltIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
 const PERIODS: AnalyticsPeriod[] = ["7d", "30d", "90d"];
 

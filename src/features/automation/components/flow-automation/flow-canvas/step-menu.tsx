@@ -1,11 +1,17 @@
 "use client";
 
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  MagnifyingGlassIcon,
-} from "@heroicons/react/24/outline";
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  Search01Icon,
+} from "@hugeicons/core-free-icons";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ChevronLeftIcon = hugeicon(ArrowLeft01Icon, "ChevronLeftIcon");
+const ChevronRightIcon = hugeicon(ArrowRight01Icon, "ChevronRightIcon");
+const MagnifyingGlassIcon = hugeicon(Search01Icon, "MagnifyingGlassIcon");
 
 /** How many options one page holds when the menu is paginated. */
 const PAGE_SIZE = 6;

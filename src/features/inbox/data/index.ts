@@ -1,9 +1,16 @@
 import {
-  ArchiveBoxIcon,
-  EnvelopeIcon,
-  InboxIcon,
-  StarIcon,
-} from "@heroicons/react/24/outline";
+  Archive02Icon,
+  InboxIcon as InboxGlyph,
+  Mail01Icon,
+  StarIcon as StarGlyph,
+} from "@hugeicons/core-free-icons";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArchiveBoxIcon = hugeicon(Archive02Icon, "ArchiveBoxIcon");
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const InboxIcon = hugeicon(InboxGlyph, "InboxIcon");
+const StarIcon = hugeicon(StarGlyph, "StarIcon");
 
 type Email = {
   id: number;

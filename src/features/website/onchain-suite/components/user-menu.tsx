@@ -1,10 +1,10 @@
 "use client";
 import {
-  ArrowRightOnRectangleIcon,
-  Cog6ToothIcon,
-  Squares2X2Icon,
-  UserIcon,
-} from "@heroicons/react/24/outline";
+  GridViewIcon,
+  Logout01Icon,
+  Settings02Icon,
+  UserIcon as UserGlyph,
+} from "@hugeicons/core-free-icons";
 import { useRouter } from "next/navigation";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -21,7 +21,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { signOut, useSession } from "@/lib/auth-client";
 
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
+
+const ArrowRightOnRectangleIcon = hugeicon(
+  Logout01Icon,
+  "ArrowRightOnRectangleIcon"
+);
+const Cog6ToothIcon = hugeicon(Settings02Icon, "Cog6ToothIcon");
+const Squares2X2Icon = hugeicon(GridViewIcon, "Squares2X2Icon");
+const UserIcon = hugeicon(UserGlyph, "UserIcon");
 
 export function UserMenu() {
   const { data } = useSession();

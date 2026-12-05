@@ -1,11 +1,19 @@
 import {
-  ChevronRightIcon,
-  EllipsisHorizontalIcon,
-} from "@heroicons/react/24/outline";
+  ArrowRight01Icon,
+  MoreHorizontalIcon,
+} from "@hugeicons/core-free-icons";
 import { Slot } from "radix-ui";
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ChevronRightIcon = hugeicon(ArrowRight01Icon, "ChevronRightIcon");
+const EllipsisHorizontalIcon = hugeicon(
+  MoreHorizontalIcon,
+  "EllipsisHorizontalIcon"
+);
 
 function Breadcrumb({ ...props }: React.ComponentProps<"nav">) {
   return <nav aria-label="breadcrumb" data-slot="breadcrumb" {...props} />;

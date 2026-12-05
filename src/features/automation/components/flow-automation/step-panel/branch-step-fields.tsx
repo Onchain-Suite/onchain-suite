@@ -1,6 +1,6 @@
 "use client";
 
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { PlusSignIcon } from "@hugeicons/core-free-icons";
 
 import { ConditionIssueList } from "@/features/automation/components/conditions/condition-issue-list";
 import type { PropertySelectOption } from "@/features/automation/components/flow-automation/property-select";
@@ -16,6 +16,9 @@ import {
   type BranchPath,
   convertLegacyPath,
 } from "@/features/automation/utils/data-steps/branch-rules";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
 /**
  * If / else: paths checked top to bottom, each one a condition on the

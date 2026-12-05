@@ -1,6 +1,6 @@
 "use client";
 
-import { BeakerIcon } from "@heroicons/react/24/outline";
+import { BeakerIcon as BeakerGlyph } from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 
 import {
@@ -10,6 +10,9 @@ import {
   isMeasurable,
 } from "../../utils/holdout";
 import { holdoutService } from "@/features/settings/holdout.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const BeakerIcon = hugeicon(BeakerGlyph, "BeakerIcon");
 
 interface HoldoutNoteProps {
   /** The eligible audience estimate for this campaign (null while unknown). */

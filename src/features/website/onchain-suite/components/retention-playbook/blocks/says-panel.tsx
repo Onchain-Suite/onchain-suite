@@ -1,8 +1,12 @@
-import { CheckIcon, XMarkIcon } from "@heroicons/react/20/solid";
+import { Cancel01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 
 import { RichText } from "@/onchain-suite-website/components/retention-playbook/rich-text";
 import { UI } from "@/onchain-suite-website/data/retention-playbook";
 import type { RichSegment } from "@/onchain-suite-website/utils/glossary-marker";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 const key = (segments: RichSegment[]) => segments.map((s) => s.text).join("");
 

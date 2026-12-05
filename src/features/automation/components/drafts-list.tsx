@@ -1,9 +1,9 @@
 import {
-  ArrowRightIcon,
-  BoltIcon,
-  EllipsisHorizontalIcon,
-  PencilSquareIcon,
-} from "@heroicons/react/24/outline";
+  ArrowRight01Icon,
+  FlashIcon,
+  MoreHorizontalIcon,
+  PencilEdit02Icon,
+} from "@hugeicons/core-free-icons";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
@@ -17,6 +17,15 @@ import {
 import { formatDateTime, formatRelativeTime } from "@/lib/date";
 
 import { type Draft } from "@/features/automation/types";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const EllipsisHorizontalIcon = hugeicon(
+  MoreHorizontalIcon,
+  "EllipsisHorizontalIcon"
+);
+const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
 
 interface DraftsListProps {
   drafts: Draft[];

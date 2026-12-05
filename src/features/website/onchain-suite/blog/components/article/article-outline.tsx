@@ -1,11 +1,14 @@
 "use client";
 
-import { ArrowUpIcon } from "@heroicons/react/20/solid";
+import { ArrowUp02Icon } from "@hugeicons/core-free-icons";
 import { useMemo } from "react";
 
 import { useActiveHeading } from "../../hooks/use-active-heading";
 import { prefersReducedMotion } from "../../hooks/use-scroll-frame";
 import type { OutlineItem } from "../../utils/outline";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowUpIcon = hugeicon(ArrowUp02Icon, "ArrowUpIcon");
 
 /**
  * "On this page", pinned beside the article on wide screens. The section being

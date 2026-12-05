@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircleIcon } from "@heroicons/react/24/outline";
+import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import { useMutation } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,9 @@ import {
   explainTelegramError,
   telegramService,
 } from "@/features/settings/telegram.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 
 /**
  * Point the connected bot at our webhook so people who press Start on it are

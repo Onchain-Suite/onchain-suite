@@ -1,8 +1,14 @@
 import {
-  PaperAirplaneIcon,
-  PaperClipIcon,
-  SparklesIcon,
-} from "@heroicons/react/24/outline";
+  Attachment01Icon,
+  SentIcon,
+  SparklesIcon as SparklesGlyph,
+} from "@hugeicons/core-free-icons";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
+const PaperClipIcon = hugeicon(Attachment01Icon, "PaperClipIcon");
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 
 interface ReplyComposerProps {
   replyText: string;

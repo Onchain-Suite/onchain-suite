@@ -1,11 +1,15 @@
 "use client";
 
-import {
-  DevicePhoneMobileIcon,
-  EnvelopeIcon,
-} from "@heroicons/react/24/outline";
+import { Mail01Icon, SmartPhone01Icon } from "@hugeicons/core-free-icons";
 
 import type { CampaignAnalytics } from "../campaigns.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const DevicePhoneMobileIcon = hugeicon(
+  SmartPhone01Icon,
+  "DevicePhoneMobileIcon"
+);
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
 
 const isNum = (v: unknown): v is number =>
   typeof v === "number" && Number.isFinite(v);

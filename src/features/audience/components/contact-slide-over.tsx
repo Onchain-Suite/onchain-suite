@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  DevicePhoneMobileIcon,
-  EnvelopeIcon,
-  FingerPrintIcon,
-  PaperAirplaneIcon,
-  PlusIcon,
-} from "@heroicons/react/24/outline";
+  FingerPrintIcon as FingerPrintGlyph,
+  Mail01Icon,
+  PlusSignIcon,
+  SentIcon,
+  SmartPhone01Icon,
+} from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
@@ -50,12 +50,22 @@ import {
   TokenIconCluster,
 } from "./icon-cluster";
 import { StageBadge } from "./stage-badge";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
 } from "@/shared/components/ui/sheet";
+
+const DevicePhoneMobileIcon = hugeicon(
+  SmartPhone01Icon,
+  "DevicePhoneMobileIcon"
+);
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const FingerPrintIcon = hugeicon(FingerPrintGlyph, "FingerPrintIcon");
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
 export function ContactSlideOver({
   profile,

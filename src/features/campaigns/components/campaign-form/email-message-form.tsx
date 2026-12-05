@@ -1,5 +1,5 @@
 "use client";
-import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { Alert02Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import type { UseFormReturn } from "react-hook-form";
 
@@ -24,6 +24,12 @@ import {
 import type { CampaignFormData } from "../../validations";
 import { SubjectLineInput } from "./subject-line-input";
 import { channelSetupHref } from "@/features/channels/data/channels";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
 
 export interface EmailMessageFormProps {
   form: UseFormReturn<CampaignFormData>;

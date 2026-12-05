@@ -1,6 +1,6 @@
 "use client";
 
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
 
 import {
   FIELDS,
@@ -8,6 +8,7 @@ import {
   operatorsForField,
   type Rule,
 } from "../../utils/segment-builder";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import {
   Select,
   SelectContent,
@@ -15,6 +16,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
+
+const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 // Themed dropdown built on the Radix Select primitive so the menu matches the
 // app's dark surfaces (a native <select> renders the OS menu, which looks

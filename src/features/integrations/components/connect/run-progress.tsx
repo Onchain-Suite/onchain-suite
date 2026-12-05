@@ -1,10 +1,14 @@
 "use client";
 
-import { ArrowPathIcon, StopIcon } from "@heroicons/react/24/outline";
+import { RefreshIcon, StopIcon as StopGlyph } from "@hugeicons/core-free-icons";
 
 import { Button } from "@/components/ui/button";
 
 import type { RunStatus } from "../../hooks/use-paged-run";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const StopIcon = hugeicon(StopGlyph, "StopIcon");
 
 export interface RunStat {
   label: string;

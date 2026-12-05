@@ -1,21 +1,40 @@
 "use client";
 
 import {
-  AtSymbolIcon,
-  ChatBubbleLeftRightIcon,
-  ChatBubbleOvalLeftIcon,
-  DevicePhoneMobileIcon,
-  EnvelopeIcon,
-  HashtagIcon,
-  PaperAirplaneIcon,
-  SparklesIcon,
-} from "@heroicons/react/24/outline";
+  AtIcon,
+  Comment01Icon,
+  HashtagIcon as HashtagGlyph,
+  Mail01Icon,
+  Message01Icon,
+  SentIcon,
+  SmartPhone01Icon,
+  SparklesIcon as SparklesGlyph,
+} from "@hugeicons/core-free-icons";
 
 import { FloatingChip, IllustrationShell } from "./illustration-frame";
 import {
   type ChainKey,
   ChainLogo,
 } from "@/onchain-suite-website/components/landing/v2/chain-logos";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const AtSymbolIcon = hugeicon(AtIcon, "AtSymbolIcon");
+const ChatBubbleLeftRightIcon = hugeicon(
+  Message01Icon,
+  "ChatBubbleLeftRightIcon"
+);
+const ChatBubbleOvalLeftIcon = hugeicon(
+  Comment01Icon,
+  "ChatBubbleOvalLeftIcon"
+);
+const DevicePhoneMobileIcon = hugeicon(
+  SmartPhone01Icon,
+  "DevicePhoneMobileIcon"
+);
+const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
+const HashtagIcon = hugeicon(HashtagGlyph, "HashtagIcon");
+const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 
 const AUDIENCE: { name: string; chain: ChainKey; via: string }[] = [
   { name: "vitalik.eth", chain: "ethereum", via: "Email" },

@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarIcon } from "@heroicons/react/24/outline";
+import { Calendar03Icon } from "@hugeicons/core-free-icons";
 import { eachMonthOfInterval, endOfYear, format, startOfYear } from "date-fns";
 import * as React from "react";
 import { v4 as uuidv4 } from "uuid";
@@ -17,6 +17,10 @@ import {
 } from "@/ui/select";
 
 import { cn } from "@/lib/utils";
+
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const CalendarIcon = hugeicon(Calendar03Icon, "CalendarIcon");
 
 interface DatePickerProps {
   date?: Date;

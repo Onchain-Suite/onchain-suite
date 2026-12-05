@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  ArrowLeftIcon,
-  BoltIcon,
-  GlobeAltIcon,
-  HomeIcon,
-  MagnifyingGlassIcon,
-  SparklesIcon,
-} from "@heroicons/react/24/outline";
+  ArrowLeft01Icon,
+  FlashIcon,
+  Globe02Icon,
+  Home01Icon,
+  Search01Icon,
+  SparklesIcon as SparklesGlyph,
+} from "@hugeicons/core-free-icons";
 import { motion, useAnimation } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -16,7 +16,15 @@ import { v4 as uuidv4 } from "uuid";
 import { FloatingParticle, FloatingSymbol } from "@/components/common";
 import { Button } from "@/ui/button";
 
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { PRIVATE_ROUTES, publicRoutes } from "@/shared/config/app-routes";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
+const GlobeAltIcon = hugeicon(Globe02Icon, "GlobeAltIcon");
+const HomeIcon = hugeicon(Home01Icon, "HomeIcon");
+const MagnifyingGlassIcon = hugeicon(Search01Icon, "MagnifyingGlassIcon");
+const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 
 export default function NotFoundPage() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });

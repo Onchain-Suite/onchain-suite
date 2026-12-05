@@ -1,8 +1,11 @@
-import { ArrowRightIcon } from "@heroicons/react/20/solid";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 
 import { RichText } from "./rich-text";
 import { UI } from "@/onchain-suite-website/data/retention-playbook";
 import type { RichSegment } from "@/onchain-suite-website/utils/glossary-marker";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 
 export interface MarkedLoop {
   name: string;

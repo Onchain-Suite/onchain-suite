@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
+import { ArrowLeft01Icon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -16,7 +16,11 @@ import {
   deriveDisplayName,
   extractWalletFields,
 } from "@/features/audience/utils";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { formatCount, MISSING } from "@/shared/utils/number-format";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 
 const asNumber = (v: unknown): number | null => {
   if (typeof v === "number" && Number.isFinite(v)) return v;

@@ -1,6 +1,6 @@
 "use client";
 
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -24,6 +24,7 @@ import {
   organizationMembersService,
   SEATS_FULL_MESSAGE,
 } from "@/features/settings/organization-members.service";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import {
@@ -34,6 +35,8 @@ import {
   SelectValue,
 } from "@/shared/components/ui/select";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
 const ROLES: AssignableRole[] = ["ADMIN", "EDITOR", "VIEWER"];
 

@@ -1,8 +1,8 @@
 import {
-  CheckIcon,
-  PencilIcon,
-  ShieldCheckIcon,
-} from "@heroicons/react/24/outline";
+  Edit02Icon,
+  ShieldCheckIcon as ShieldCheckGlyph,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { useState } from "react";
@@ -20,7 +20,12 @@ import { DefinitionGrid, SettingsCard, StatusPill } from "../settings-card";
 import TwoFactorAuthModal from "../two-factor-auth-modal";
 import PasskeysSection from "./passkeys-section";
 import { useUserProfile } from "./use-user-profile";
+import { hugeicon } from "@/shared/components/common/hugeicon";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const PencilIcon = hugeicon(Edit02Icon, "PencilIcon");
+const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");
 
 // 2FA UI enabled to match the reference settings page: surfaces the 2FA status
 // row + enable/manage flow. The backend flows (/auth/two-factor/*) are unchanged.

@@ -1,15 +1,15 @@
 "use client";
 
 import {
-  ArrowLeftIcon,
-  ArrowPathIcon,
-  CheckIcon,
-  CreditCardIcon,
-  ExclamationTriangleIcon,
-  MinusIcon,
-  PlusIcon,
-  WalletIcon,
-} from "@heroicons/react/24/outline";
+  Alert02Icon,
+  ArrowLeft01Icon,
+  CreditCardIcon as CreditCardGlyph,
+  MinusSignIcon,
+  PlusSignIcon,
+  RefreshIcon,
+  Tick02Icon,
+  Wallet01Icon,
+} from "@hugeicons/core-free-icons";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import posthog from "posthog-js";
 import { useEffect, useMemo, useState } from "react";
@@ -32,6 +32,19 @@ import {
   SEAT_PRICE_USD,
 } from "../seat-pricing";
 import { type CurrentPlanSize, planSubmit } from "../utils/plan-change";
+import { hugeicon } from "@/shared/components/common/hugeicon";
+
+const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
+const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
+const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+const CreditCardIcon = hugeicon(CreditCardGlyph, "CreditCardIcon");
+const ExclamationTriangleIcon = hugeicon(
+  Alert02Icon,
+  "ExclamationTriangleIcon"
+);
+const MinusIcon = hugeicon(MinusSignIcon, "MinusIcon");
+const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
+const WalletIcon = hugeicon(Wallet01Icon, "WalletIcon");
 
 type PaymentMethod = "card" | "crypto";
 type Selection = "suite" | "send" | "payg";

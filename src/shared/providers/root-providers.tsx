@@ -1,6 +1,7 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import posthog from "posthog-js";
 import { useEffect, useRef, useState } from "react";
 import { mutate as swrMutate, SWRConfig } from "swr";
@@ -63,32 +64,34 @@ export const RootProviders = ({ children }: { children: React.ReactNode }) => {
   }, [queryClient]);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <SWRConfig
-        value={{
-          revalidateOnFocus: false,
-          revalidateOnReconnect: false,
-          revalidateIfStale: false,
-          dedupingInterval: 60_000,
-          shouldRetryOnError: false,
-        }}
-      >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
+    <NuqsAdapter>
+      <QueryClientProvider client={queryClient}>
+        <SWRConfig
+          value={{
+            revalidateOnFocus: false,
+            revalidateOnReconnect: false,
+            revalidateIfStale: false,
+            dedupingInterval: 60_000,
+            shouldRetryOnError: false,
+          }}
         >
-          <PostHogIdentity />
-          <CommandPaletteProvider>{children}</CommandPaletteProvider>
-          <BackToTop />
-        </ThemeProvider>
-        <Toaster
-          position="top-center"
-          toastOptions={{ duration: 3000 }}
-          richColors
-        />
-      </SWRConfig>
-    </QueryClientProvider>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <PostHogIdentity />
+            <CommandPaletteProvider>{children}</CommandPaletteProvider>
+            <BackToTop />
+          </ThemeProvider>
+          <Toaster
+            position="top-center"
+            toastOptions={{ duration: 3000 }}
+            richColors
+          />
+        </SWRConfig>
+      </QueryClientProvider>
+    </NuqsAdapter>
   );
 };

@@ -10,6 +10,7 @@ visuals; change *how* things render, not *how they look*. When a change forces a
 visual choice, keep it minimal and theme-token based, and call it out.
 
 Stack: Next.js 16 (App Router) · React 19 · TypeScript · React Query v5 · SWR ·
+zustand · nuqs ·
 Tailwind v4 · shadcn/ui · Hugeicons · framer-motion · Recharts · ReactFlow ·
 axios · react-hook-form + zod.
 
@@ -338,6 +339,11 @@ Where things run (so links, env and DNS land in the right place):
       rendering?
 - [ ] New file under 400 lines; any over-budget file you touched left smaller,
       not larger?
+- [ ] Component is presentation only: logic in a hook/util, constants in
+      `constants/`, props typed by a named interface (Section 16)?
+- [ ] No `useEffect` that could be derived state, an event handler, a query or
+      a `key` reset? Shareable view state (filters, tabs, page) in the URL?
+- [ ] No duplicated logic or component; anything copied twice extracted?
 - [ ] `tsc --noEmit` clean; lint clean; profiled if perf-sensitive?
 
 ## 14. Git & PR conventions
@@ -364,8 +370,10 @@ src/features/<feature>/
     <family>.ts              #   one file per API family in docs/backend.md
   components/                # one component per file
     <area>/                  #   folder per area once an area has 2+ files
-  hooks/                     # use-*.ts, React only
+  hooks/                     # use-*.ts, React only: the component's logic
+  stores/                    # zustand stores for complex shared client state
   utils/                     # pure functions, no React, no network
+  constants/                 # static values, option lists, limits, labels
   pages/                     # the feature's route-level compositions
   data/                      # static catalogs, fixtures, seed content
   types/                     # UI/domain types that are NOT wire contracts
@@ -449,8 +457,99 @@ Every request/response type that mirrors `docs/backend.md` belongs in
    `<feature>/contracts/`.
 2. Is it a pure function? → `<feature>/utils/`, with a colocated test.
 3. Does it render? → `<feature>/components/<area>/`.
-4. Is it React state logic reused by 2+ components? → `<feature>/hooks/`.
-5. Do 2+ features need it? → `src/shared/` (or `src/lib/` if it is
+4. Is it React state or behavior (effects, handlers, derived data)? →
+   `<feature>/hooks/`, even if only one component uses it (Section 16).
+5. Is it a static value (options, limits, labels, config)? →
+   `<feature>/constants/`.
+6. Is it client state shared across distant components? →
+   `<feature>/stores/` (zustand).
+7. Do 2+ features need it? → `src/shared/` (or `src/lib/` if it is
    infrastructure).
-6. None of the above? It probably belongs in the feature that already owns the
+8. None of the above? It probably belongs in the feature that already owns the
    concept - not at the root.
+
+## 16. Component architecture (presentation vs logic)
+
+Components render; hooks and utils think. A component file should read like a
+description of the UI, not a program.
+
+### 16.1 Presentation-only components
+
+- **A component maps props and hook output to JSX.** Data fetching, mutations,
+  effects, handlers with more than a line of logic, and derived data live in a
+  custom hook (`<feature>/hooks/use-<thing>.ts`), even if only that one
+  component uses it. Pure transforms (parsing, mapping, formatting,
+  validation) live in `<feature>/utils/` with a colocated test.
+- **Constants go in `<feature>/constants/`**: option lists, limits, labels,
+  default values, column configs, copy maps. Nothing static is declared inside
+  a component body, and nothing larger than a few lines sits at the top of a
+  component file.
+- **Small and single-purpose.** If a component needs a comment to explain a
+  section of its JSX, that section is its own component. Prefer composition
+  (children, slots) over boolean props that switch whole branches.
+
+### 16.2 Types
+
+- **No inline object types** for props, hook params or return values. Declare
+  a named `interface` (`interface CampaignRowProps { ... }`) so it can be
+  reused, extended and read at a glance. Inline is fine only for a trivial
+  one-field callback parameter.
+- Types used by one component sit above it in the same file; types shared by
+  2+ files go in `<feature>/types/` (UI/domain) or `<feature>/contracts/`
+  (wire). Never redeclare a type that already exists - import it.
+
+### 16.3 Avoid `useEffect`
+
+An effect is for **synchronizing with something outside React** (a
+subscription, a browser API, a non-React widget, analytics). Everything else
+has a better tool:
+
+| Instead of an effect that...           | Use                                       |
+| -------------------------------------- | ----------------------------------------- |
+| computes a value from props/state      | compute it in render, `useMemo` if costly |
+| fetches data                           | React Query / SWR (Section 3)             |
+| reacts to a click/submit               | the event handler                         |
+| resets state when a prop changes       | a `key` on the component                  |
+| copies props into state                | read the prop directly                    |
+| notifies a parent of a change          | call the parent's callback in the handler |
+
+When an effect is truly needed, it is bounded (cleanup, abort), idempotent
+under StrictMode double-invoke, and lives in a hook, not the component.
+
+### 16.4 State: local, URL, store, server
+
+Pick the narrowest home that works:
+
+1. **Server state** → React Query / SWR. Never copy it into `useState` or a
+   store.
+2. **URL state** → search params for anything a user would expect to survive
+   a reload, a back button or a shared link: filters, search, sort, active tab,
+   pagination, selected item, open detail panel. Use **nuqs**
+   (`useQueryState` / `useQueryStates`, adapter already mounted in
+   `root-providers.tsx`) with typed parsers and `.withDefault(...)` so a bad
+   URL falls back to defaults. Declare the parsers once in
+   `<feature>/constants/` (import from `nuqs/server` so server code can share
+   them) and wrap them in a `use-<thing>-params.ts` hook. Don't hand-roll new
+   `useSearchParams` + `router.replace` pairs; migrate old ones when you touch
+   them. Use `history: "replace"` for filters/search, `"push"` for navigation
+   the back button should undo.
+3. **Local `useState`** → ephemeral UI only: a hover, an open popover, an
+   input's draft text. Keep it in the leaf that uses it.
+4. **zustand store** (`<feature>/stores/`) → complex client state shared by
+   components far apart in the tree (a multi-step builder, an editor canvas),
+   where prop drilling or a fast-changing context would re-render too much.
+   Select narrowly: `useStore((s) => s.field)`, and wrap multi-field selectors
+   in `useShallow` so a component re-renders only when its slice changes.
+   Keep actions inside the store and export typed selector hooks. One store
+   per concern, created with `create<State>()(...)`; never put server data in
+   it.
+
+### 16.5 No duplication, no needless complexity
+
+- **Search before you write.** Check `src/shared/`, the feature's `utils/` and
+  `hooks/`, and shadcn/ReUI before building a helper or component. Logic or
+  JSX copied a second time gets extracted.
+- **Simplify when you touch it.** Flatten nested conditionals with early
+  returns, replace boolean soup with a discriminated union or a lookup map,
+  delete dead state and unused props. The simplest code that is correct and
+  typed wins; don't add abstraction for a hypothetical second caller.

@@ -56,10 +56,11 @@ import {
   buildTemplateSeedPayload,
   LIBRARY_EMAIL_TEMPLATES,
   type LibraryEmailTemplate,
+  ONCHAIN_VARIABLE_SAMPLES,
+  renderMergeTags,
   type TemplateItem,
   templatesService,
 } from "@/templates";
-import { ONCHAIN_VARIABLE_SAMPLES, renderMergeTags } from "@/templates";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");

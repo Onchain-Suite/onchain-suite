@@ -27,13 +27,13 @@ import {
   EMPTY_PROFILE,
   flowFor,
   HANDOFF_MODE,
+  isStartPath,
   type ManualContractDraft,
   profileReady,
   type ProjectProfile,
   type Role,
   type StepId,
 } from "./constants/guided";
-import { isStartPath } from "./constants/guided";
 import {
   resolveResumeFlowStep,
   useCreateOrganization,

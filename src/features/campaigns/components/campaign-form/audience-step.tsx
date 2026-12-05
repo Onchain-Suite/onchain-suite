@@ -28,8 +28,6 @@ import {
   type AudienceProfile,
   audienceQueries,
   audienceService,
-} from "@/audience";
-import {
   deriveDisplayName,
   extractWalletFields,
   isSyntheticWalletEmail,

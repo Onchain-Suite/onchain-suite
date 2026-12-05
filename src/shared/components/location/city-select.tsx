@@ -6,7 +6,7 @@ import {
   Tick02Icon,
   UnfoldMoreIcon,
 } from "@hugeicons/core-free-icons";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import type { City } from "react-country-state-city/dist/esm/types";
 
 import { hugeicon } from "@/components/common/hugeicon";
@@ -54,6 +54,8 @@ export function CitySelect({
   allowCustomInput = true,
 }: CitySelectProps) {
   const [open, setOpen] = useState(false);
+  // Ties the trigger to the list it opens (aria-controls on a combobox).
+  const listboxId = useId();
   const [searchValue, setSearchValue] = useState("");
 
   const {
@@ -169,6 +171,7 @@ export function CitySelect({
         <Button
           variant="outline"
           role="combobox"
+          aria-controls={listboxId}
           aria-expanded={open}
           disabled={isDisabled}
           className={cn(
@@ -186,6 +189,7 @@ export function CitySelect({
         </Button>
       </PopoverTrigger>
       <PopoverContent
+        id={listboxId}
         className="w-full p-0"
         align="start"
         style={{ minWidth: "var(--radix-popover-trigger-width)" }}

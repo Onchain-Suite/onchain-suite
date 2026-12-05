@@ -115,8 +115,7 @@ export function ConsentImportCard({
   };
 
   const ready =
-    parsed !== null &&
-    parsed.missing.length === 0 &&
+    parsed?.missing.length === 0 &&
     wording.trim().length >= 20 &&
     source.trim().length >= 3 &&
     (country === "" || /^[A-Za-z]{2}$/.test(country));

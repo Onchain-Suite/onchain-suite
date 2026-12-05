@@ -173,18 +173,6 @@
     "typescript/triple-slash-reference": "error",
     "no-unsafe-optional-chaining": "error"
   },
-  // Per-file exceptions at the END of "overrides" (they must come after the
-  // main block). Each is a known difference from the old ESLint behaviour, listed
-  // for review:
-  //  - jsx-a11y/role-has-required-aria-props: <Button role="combobox"> (a
-  //    component, not a DOM node) lacks aria-controls; eslint-plugin-jsx-a11y
-  //    only checked DOM elements
-  //  - no-unsafe-optional-chaining: `(a?.b as T).c` under a type assertion, guarded
-  //    by isJsonObject()
-  //  - typescript/prefer-optional-chain: flags 3 `a !== null && a.b` / typeof-guarded
-  //    chains that typescript-eslint's version accepted (no behaviour change either way)
-  //  - import/no-duplicates: oxlint wants `import type {..}` and `import {..}`
-  //    from one module merged; eslint-plugin-import treated them as distinct
   "overrides": [
     {
       "files": [
@@ -438,49 +426,6 @@
             ]
           }
         ]
-      }
-    },
-    {
-      "files": [
-        "src/features/campaigns/components/campaign-form/audience-selector.tsx",
-        "src/shared/components/location/country-select.tsx",
-        "src/shared/components/location/state-select.tsx",
-        "src/shared/components/location/city-select.tsx"
-      ],
-      "rules": {
-        "jsx-a11y/role-has-required-aria-props": "off"
-      }
-    },
-    {
-      "files": [
-        "src/features/settings/utils/inapp-status.ts",
-        "src/features/transactional/emails.service.test.ts"
-      ],
-      "rules": {
-        "no-unsafe-optional-chaining": "off"
-      }
-    },
-    {
-      "files": [
-        "src/features/automation/components/flow-automation/step-panel/field-changed-trigger-fields.tsx",
-        "src/features/channels/components/social/consent-import-card.tsx",
-        "src/features/forms/utils/funnel-beacon.ts"
-      ],
-      "rules": {
-        "typescript/prefer-optional-chain": "off"
-      }
-    },
-    {
-      "files": [
-        "src/features/dashboard/hooks/use-setup-steps.ts",
-        "src/features/automation/components/flow-automation/create-automations.tsx",
-        "src/features/campaigns/components/campaign-form/template-selector.tsx",
-        "src/features/campaigns/components/campaign-form/audience-step.tsx",
-        "src/features/email-editor/hooks/use-email-autosave.ts",
-        "src/features/onboarding-flow/onboarding-flow.tsx"
-      ],
-      "rules": {
-        "import/no-duplicates": "off"
       }
     }
   ],

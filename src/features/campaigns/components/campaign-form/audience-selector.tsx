@@ -11,7 +11,7 @@ import {
   UserGroupIcon as UserGroupGlyph,
 } from "@hugeicons/core-free-icons";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -83,6 +83,8 @@ export function AudienceSelector({
   unresolvedSelectionCount = 0,
 }: AudienceSelectorProps) {
   const [open, setOpen] = useState(false);
+  // Ties the trigger to the list it opens (aria-controls on a combobox).
+  const listboxId = useId();
   const [query, setQuery] = useState("");
 
   // We filter here (shouldFilter={false} on Command) so "Select all" can act on
@@ -166,6 +168,7 @@ export function AudienceSelector({
         <Button
           variant="outline"
           role="combobox"
+          aria-controls={listboxId}
           aria-expanded={open}
           className="w-full h-12 justify-between rounded-xl border-border bg-background text-foreground hover:bg-muted/50 transition-colors"
         >
@@ -188,6 +191,7 @@ export function AudienceSelector({
         </Button>
       </PopoverTrigger>
       <PopoverContent
+        id={listboxId}
         className="w-[var(--radix-popover-trigger-width)] p-0 rounded-xl border-border"
         align="start"
       >

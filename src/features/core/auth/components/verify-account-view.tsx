@@ -9,7 +9,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { motion } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { cn, isJsonObject } from "@/lib/utils";
@@ -41,12 +41,27 @@ function VerifyAccountContent() {
     () => searchParams?.get("email") ?? ""
   );
   const sentTo = searchParams?.get("email")?.trim() ?? "";
+  // A verification token is single-use. The effect can run twice for one token
+  // (StrictMode, or a new searchParams identity); a second call gets "already
+  // verified" and would flip the UI to an error while the first call's
+  // redirect still fires. Verify each token once.
+  const verifiedTokenRef = useRef<string | null>(null);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    },
+    []
+  );
 
   useEffect(() => {
     if (!token) {
       setStatus("pending");
       return;
     }
+    if (verifiedTokenRef.current === token) return;
+    verifiedTokenRef.current = token;
 
     const verifyEmail = async () => {
       try {
@@ -81,10 +96,9 @@ function VerifyAccountContent() {
         // Invited members carry a redirectTo (their invite accept link) -
         // send them there; owners continue to onboarding.
         const redirectTo = safeRedirectPath(searchParams?.get("redirectTo"));
-        const timer = setTimeout(() => {
+        redirectTimerRef.current = setTimeout(() => {
           router.push(redirectTo ?? AUTH_ROUTES.ONBOARDING);
         }, 5000);
-        return () => clearTimeout(timer);
       } catch (error) {
         console.error("Verification exception:", error);
         setStatus("error");
@@ -134,7 +148,7 @@ function VerifyAccountContent() {
   };
 
   // Input + button shared by the "pending" (check your inbox) and "error"
-  // (expired/invalid link) states — both let an unverified user resend.
+  // (expired/invalid link) states: both let an unverified user resend.
   const resendBlock = (
     <div className="space-y-3">
       <input

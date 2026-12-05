@@ -8,8 +8,8 @@
 //   node scripts/generate-protocol-registry.mjs
 //
 // Run it periodically to pick up new protocols. Commit the regenerated file, then
-// `npx eslint --fix` it (this writes JSON-quoted keys; eslint reformats to the
-// repo's Prettier style).
+// `npx prettier --write` it (this writes JSON-quoted keys; prettier reformats to the
+// repo's style).
 
 import { writeFileSync } from "node:fs";
 
@@ -74,4 +74,4 @@ writeFileSync(OUT, header);
 console.log(
   `Wrote ${picked.length} protocols / ${Object.keys(registry).length} keys to ${OUT.pathname}`
 );
-console.log("Now run: npx eslint --fix src/features/audience/protocols.generated.ts");
+console.log("Now run: npx prettier --write src/features/audience/protocols.generated.ts");

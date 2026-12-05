@@ -5,3 +5,25 @@ export type {
   FormAnalyticsRange,
   FormSourceCount,
 } from "./analytics";
+export type {
+  FormAfterSubmit,
+  FormAppearance,
+  FormBg,
+  FormButton,
+  FormCompletion,
+  FormCorners,
+  FormDisplaySettings,
+  FormMeta,
+  FormTiming,
+  FormTrigger,
+} from "./form-settings";
+export type {
+  CaptureFieldSpec,
+  CaptureFieldType,
+  CaptureForm,
+  CreateFormInput,
+  FormSubmission,
+  SubmissionsPage,
+  SubmissionsPageParams,
+  UpdateFormInput,
+} from "./forms";

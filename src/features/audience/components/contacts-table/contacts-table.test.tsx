@@ -193,7 +193,7 @@ describe("ContactsTable (ReUI data grid)", () => {
     });
     const cell =
       bodyRows()[0].querySelectorAll("td")[headers().indexOf("Portfolio")];
-    expect(cell).toHaveTextContent("$1,200*");
+    expect(cell).toHaveTextContent("$1,200.00*");
     expect(cell.querySelector("[title]")?.getAttribute("title")).toContain(
       "as of 3 Nov 2026"
     );

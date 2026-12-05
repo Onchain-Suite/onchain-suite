@@ -6,8 +6,8 @@ import { useMemo } from "react";
 import { type TodayInput, todayItems } from "../utils/today";
 import { useSetupSteps } from "./use-setup-steps";
 import { analyticsService } from "@/analytics";
-import { automationService, pickLoops, toLoopRow } from "@/automation";
-import { campaignsService } from "@/campaigns";
+import { automationListQueries, pickLoops, toLoopRow } from "@/automation";
+import { campaignQueries } from "@/campaigns";
 import { inboxService } from "@/inbox";
 import { notificationsQueries } from "@/notifications";
 
@@ -39,33 +39,20 @@ export function useToday() {
     staleTime: 60_000,
   });
 
+  // Under "automations", so every Loop mutation (which invalidates that
+  // prefix) refreshes Home too: a resumed Loop leaves the list at once.
   const paused = useQuery({
     ...common,
-    // Under "automations", so every Loop mutation (which invalidates that
-    // prefix) refreshes Home too: a resumed Loop leaves the list at once.
-    queryKey: ["automations", "home", "paused"],
-    queryFn: () =>
-      automationService.listAutomations({
-        status: "paused",
-        limit: LOOP_LIMIT,
-      }),
-    staleTime: 60_000,
+    ...automationListQueries.home("paused", LOOP_LIMIT),
   });
   const live = useQuery({
     ...common,
-    queryKey: ["automations", "home", "active"],
-    queryFn: () =>
-      automationService.listAutomations({
-        status: "active",
-        limit: LOOP_LIMIT,
-      }),
-    staleTime: 60_000,
+    ...automationListQueries.home("active", LOOP_LIMIT),
   });
 
   const campaigns = useQuery({
     ...common,
-    queryKey: ["campaigns", "list"],
-    queryFn: () => campaignsService.listCampaigns({ page: 1, limit: 200 }),
+    ...campaignQueries.list(),
   });
 
   const notifications = useQuery({

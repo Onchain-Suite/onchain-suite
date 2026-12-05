@@ -8,6 +8,7 @@ import {
   goalIdFromAction,
   goalToPayload,
 } from "../data/goals";
+import { campaignKeys } from "@/campaigns/campaigns.queries";
 
 /**
  * Load and set the campaign's single conversion goal. Reads the saved goal
@@ -17,7 +18,7 @@ import {
  */
 export function useCampaignGoal(campaignId?: string) {
   const qc = useQueryClient();
-  const key = ["campaigns", "goal", campaignId] as const;
+  const key = campaignKeys.goal(campaignId);
 
   const query = useQuery({
     queryKey: key,

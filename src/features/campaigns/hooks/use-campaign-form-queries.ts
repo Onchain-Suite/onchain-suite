@@ -7,6 +7,7 @@ import { apiClient } from "@/lib/api-client";
 
 import type { OrgHeaders } from "./use-campaign-org";
 import { audienceQueries } from "@/audience";
+import { campaignKeys } from "@/campaigns/campaigns.queries";
 import type { SessionUserRef } from "@/campaigns/types/campaign-form";
 import {
   selectAudienceLists,
@@ -33,7 +34,7 @@ const memberAccessQuery = (
   sessionUser: SessionUserRef
 ) =>
   queryOptions({
-    queryKey: ["campaigns", "member-access", organizationId, userId],
+    queryKey: campaignKeys.memberAccess(organizationId, userId),
     enabled: Boolean(organizationId && orgHeaders),
     retry: false,
     queryFn: async () => {

@@ -1,4 +1,5 @@
 export { automationService } from "./automation.service";
+export { automationListQueries } from "./automation-list.queries";
 export type { ConditionNode, ContactCondition } from "./contracts/conditions";
 export type { ContactFieldDefinition } from "./contracts/contact-fields";
 export { useConditionCatalog } from "./hooks/use-condition-catalog";

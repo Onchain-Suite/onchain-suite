@@ -16,7 +16,10 @@ import {
   PropertySelect,
 } from "./property-select";
 import type { OnchainCatalogDefinition } from "@/automation/automation.service";
-import { automationService } from "@/automation/automation.service";
+import {
+  automationBuilderKeys,
+  automationBuilderQueries,
+} from "@/automation/automation-builder.queries";
 import { ContractInterfaceDialog } from "@/automation/components/contract-interface-dialog";
 import {
   solanaVerdict,
@@ -129,31 +132,17 @@ export function OnchainTriggerFields({
   // Selected contract → its own events. Fetched lazily (only when a contract is
   // picked) and cached; the backend falls back to the well-known catalog, so
   // this is always safe and the dropdown always has options.
+  // Fetched for PRESETS as well now. It used to be skipped for them, on the
+  // reasoning that a preset implies its event - which is true right up until
+  // the contract does not emit that event, at which point the trigger is
+  // silently dead and the panel says it is ready.
   const contractEventsQuery = useQuery({
-    queryKey: [
-      "automations",
-      "builder",
-      "contract-events",
+    ...automationBuilderQueries.contractEvents(
       resolvedChain,
       contractAddress,
-      // Presets are keyed too: the answer depends on which preset is asking.
-      hasImpliedEvent ? schemaType : "",
-    ],
-    queryFn: () =>
-      automationService.getContractEvents(
-        resolvedChain,
-        contractAddress,
-        undefined,
-        hasImpliedEvent ? schemaType : undefined
-      ),
-    // Fetched for PRESETS as well now. It used to be skipped for them, on the
-    // reasoning that a preset implies its event - which is true right up until
-    // the contract does not emit that event, at which point the trigger is
-    // silently dead and the panel says it is ready.
+      hasImpliedEvent ? schemaType : ""
+    ),
     enabled: contractAddress.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60 * 60 * 1000,
   });
 
   const presetMatch = contractEventsQuery.data?.presetMatch;
@@ -581,7 +570,7 @@ export function OnchainTriggerFields({
         onSubmitted={() => {
           queryClient
             .invalidateQueries({
-              queryKey: ["automations", "builder", "contract-events"],
+              queryKey: automationBuilderKeys.contractEventsAll(),
             })
             .catch(() => undefined);
         }}

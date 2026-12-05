@@ -36,8 +36,28 @@ describe("formatAttributeValue", () => {
 });
 
 describe("formatUsd", () => {
-  it("formats whole dollars", () => {
-    expect(formatUsd(1234.56)).toBe("$1,235");
+  it("formats to 2 decimals", () => {
+    expect(formatUsd(1234.5)).toBe("$1,234.50");
+    expect(formatUsd(1234.56)).toBe("$1,234.56");
+    expect(formatUsd(0)).toBe("$0.00");
+  });
+
+  it("renders unknown as a dash, never $0", () => {
+    for (const v of [null, undefined, Number.NaN, Infinity, -Infinity, "abc"]) {
+      expect(formatUsd(v)).toBe("-");
+    }
+  });
+
+  it("marks sub-cent amounts and handles negatives", () => {
+    expect(formatUsd(0.004)).toBe("<$0.01");
+    expect(formatUsd(-0.004)).toBe("-<$0.01");
+    expect(formatUsd(-12.5)).toBe("-$12.50");
+    expect(formatUsd(-0)).toBe("$0.00");
+  });
+
+  it("keeps huge values exact", () => {
+    expect(formatUsd(1e12)).toBe("$1,000,000,000,000.00");
+    expect(formatUsd(123456789.126)).toBe("$123,456,789.13");
   });
 });
 

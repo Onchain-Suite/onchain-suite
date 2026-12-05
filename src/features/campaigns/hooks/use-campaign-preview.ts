@@ -5,6 +5,7 @@ import type { UseFormReturn } from "react-hook-form";
 
 import { extractEmailContent } from "@/lib/utils";
 
+import { campaignKeys } from "@/campaigns/campaigns.queries";
 import { campaignsService } from "@/campaigns/campaigns.service";
 import {
   buildRenderRequest,
@@ -68,7 +69,7 @@ const campaignPreviewQuery = (
   enabled: boolean
 ) =>
   queryOptions({
-    queryKey: ["campaigns", "preview", campaignId, templateId],
+    queryKey: campaignKeys.preview(campaignId, templateId),
     queryFn: () => fetchCanonicalPreview(campaignId, form),
     enabled: campaignId.length > 0 && enabled,
     retry: false,

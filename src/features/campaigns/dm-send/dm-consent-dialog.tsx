@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 
 import { type DmChannel, dmSendService } from "./dm-send.service";
+import { campaignKeys } from "@/campaigns/campaigns.queries";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,
@@ -61,7 +62,7 @@ export function DmConsentDialog({
   const [ticked, setTicked] = useState<Set<number>>(new Set());
 
   const preflight = useQuery({
-    queryKey: ["campaigns", campaignId, "dm-preflight", channel],
+    queryKey: campaignKeys.dmPreflight(campaignId, channel),
     enabled: open && Boolean(campaignId && channel),
     retry: false,
     staleTime: 0,

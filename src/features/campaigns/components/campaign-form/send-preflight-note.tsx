@@ -6,7 +6,7 @@ import { memo } from "react";
 
 import { Icon } from "@/components/common";
 
-import { campaignsService } from "@/campaigns/campaigns.service";
+import { campaignQueries } from "@/campaigns/campaigns.queries";
 import { preflightLines } from "@/campaigns/utils/send-preflight";
 
 /**
@@ -22,8 +22,7 @@ export const SendPreflightNote = memo(function SendPreflightNote({
   campaignId: string;
 }) {
   const query = useQuery({
-    queryKey: ["campaigns", campaignId, "send-preflight"],
-    queryFn: () => campaignsService.getSendPreflight(campaignId),
+    ...campaignQueries.sendPreflight(campaignId),
     enabled: campaignId.length > 0,
     retry: false,
     staleTime: 30_000,

@@ -7,9 +7,12 @@ import {
   CheckCircleIcon,
   ClipboardDocumentIcon,
 } from "@/audience/components/profile-detail/profile-detail-icons";
+import { explorerAddressUrl } from "@/audience/utils/explorer";
 
 interface ProfileWalletLineProps {
   email: string;
+  /** Chain label or slug; unknown chains render no explorer link. */
+  chain: string | null;
   hasEmailChannel: boolean;
   wallet: string;
   walletFull: string;
@@ -17,11 +20,14 @@ interface ProfileWalletLineProps {
 
 export const ProfileWalletLine = memo(function ProfileWalletLine({
   email,
+  chain,
   hasEmailChannel,
   wallet,
   walletFull,
 }: ProfileWalletLineProps) {
   const [copied, setCopied] = useState(false);
+
+  const explorerUrl = explorerAddressUrl(chain, walletFull);
 
   const copyWallet = () => {
     if (!walletFull) return;
@@ -63,18 +69,20 @@ export const ProfileWalletLine = memo(function ProfileWalletLine({
               />
             )}
           </button>
-          <a
-            href={`https://etherscan.io/address/${walletFull}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-foreground transition-colors"
-            aria-label="Open wallet in explorer"
-          >
-            <ArrowTopRightOnSquareIcon
-              className="h-3.5 w-3.5"
-              aria-hidden="true"
-            />
-          </a>
+          {explorerUrl ? (
+            <a
+              href={explorerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-foreground transition-colors"
+              aria-label="Open wallet in explorer"
+            >
+              <ArrowTopRightOnSquareIcon
+                className="h-3.5 w-3.5"
+                aria-hidden="true"
+              />
+            </a>
+          ) : null}
         </>
       )}
     </>

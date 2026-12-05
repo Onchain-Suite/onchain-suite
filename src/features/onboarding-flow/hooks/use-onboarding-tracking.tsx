@@ -24,7 +24,7 @@ type OnboardingStep =
   | "organization_setup"
   | "plan_selection";
 
-interface OnboardingProgress {
+export interface OnboardingProgress {
   current_step: OnboardingStep;
   completion_percentage: number;
   step_data: Record<string, unknown>;

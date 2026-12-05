@@ -16,6 +16,7 @@ import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { usePagination } from "@/hooks/client/use-pagination";
 
 import { SettingsCard, StatusPill } from "../settings-card";
+import { campaignKeys } from "@/campaigns";
 import { channelSetupHref } from "@/channels";
 import {
   senderIdentitiesQueries,
@@ -99,7 +100,7 @@ export function SenderIdentitiesCard() {
       setRenaming(null);
       // Campaigns that inherit this name render it fresh, so their cached
       // content is stale the moment this succeeds.
-      await queryClient.invalidateQueries({ queryKey: ["campaigns"] });
+      await queryClient.invalidateQueries({ queryKey: campaignKeys.all });
       toast.success("Sender name updated");
     },
     onError: (e: unknown) =>

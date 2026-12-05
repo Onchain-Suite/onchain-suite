@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
+import { campaignKeys } from "@/campaigns";
 import { SettingsCard } from "@/settings/components/settings-card";
 import {
   SMART_SENDING_MAX_HOURS,
@@ -75,7 +76,7 @@ export function SmartSendingCard() {
         next
       );
       // The recipient estimate resolves the same window, so refresh it.
-      await queryClient.invalidateQueries({ queryKey: ["campaigns"] });
+      await queryClient.invalidateQueries({ queryKey: campaignKeys.all });
       toast.success(
         `Smart Sending window set to ${hoursLabel(next.windowHours)}.`
       );

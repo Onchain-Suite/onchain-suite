@@ -1,12 +1,18 @@
 import type { TemplateStep } from "../data/protocol-templates";
 import type { EmailKindCounts } from "./stats";
 
-export type AutomationsStatus =
-  "draft" | "active" | "paused" | "archived" | string;
+/**
+ * The automation lifecycle. The backend's `normalizeAutomationStatus` accepts
+ * exactly these four (case-insensitive, trimmed) for the list filter, the
+ * status toggle and updates, and returns them lowercase. A value outside the
+ * set on a READ is a wire anomaly: narrow it with `parseAutomationStatus`
+ * (`utils/automation-status.ts`), never widen this union back to `string`.
+ */
+export type AutomationsStatus = "draft" | "active" | "paused" | "archived";
 
 export type AutomationsListParams = {
-  status?: "draft" | "active" | "paused" | string;
-  tab?: "drafts" | string;
+  status?: AutomationsStatus;
+  tab?: "drafts";
   search?: string;
   page?: number;
   limit?: number;
@@ -75,7 +81,7 @@ export type DescribeAutomationResponse = {
 };
 
 export type AutomationStatusUpdateBody = {
-  status: "active" | "paused" | "draft" | "archived" | string;
+  status: AutomationsStatus;
   /**
    * Pre-send acknowledgement: every current warn code. Only read when the
    * request turns an automation ACTIVE (or changes a live Send Email step);

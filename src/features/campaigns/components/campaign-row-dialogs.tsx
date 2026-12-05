@@ -17,6 +17,7 @@ import { getSelectedOrganizationId } from "@/lib/utils";
 
 import { campaignsService } from "../campaigns.service";
 import type { Campaign } from "../types/campaign";
+import { campaignKeys } from "@/campaigns/campaigns.queries";
 
 export interface CampaignRowDialogsProps {
   deleteTarget: Campaign | null;
@@ -44,7 +45,7 @@ export function CampaignRowDialogs({
         getSelectedOrganizationId() ?? undefined
       ),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["campaigns", "list"] });
+      await queryClient.invalidateQueries({ queryKey: campaignKeys.list() });
       toast.success("Campaign deleted");
       setDeleteTarget(null);
     },
@@ -59,7 +60,7 @@ export function CampaignRowDialogs({
         getSelectedOrganizationId() ?? undefined
       ),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["campaigns", "list"] });
+      await queryClient.invalidateQueries({ queryKey: campaignKeys.list() });
       toast.success("Campaign canceled");
       setCancelTarget(null);
     },

@@ -16,7 +16,7 @@ import { useEmailSource } from "../hooks/use-email-source";
 import type { DocNode } from "../types/email-doc";
 import { buildEmailPayload } from "../utils/email-payload";
 import { linkHighlightCss } from "../utils/link-highlight";
-import { campaignsService } from "@/campaigns";
+import { campaignKeys, campaignsService } from "@/campaigns";
 import { requestErrorMessage, saveBlockLinks } from "@/presend";
 import { EmailSaveBlockedBanner, SaveBlockedDialog } from "@/presend/client";
 import { templatesService } from "@/templates";
@@ -93,9 +93,9 @@ export function CampaignEmailEditor({
 
   const refreshCampaign = useCallback(() => {
     queryClient.invalidateQueries({
-      queryKey: ["campaigns", "editor-content", campaignId],
+      queryKey: campaignKeys.editorContent(campaignId),
     });
-    queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId] });
+    queryClient.invalidateQueries({ queryKey: campaignKeys.byId(campaignId) });
   }, [queryClient, campaignId]);
 
   const back = useCallback(async () => {

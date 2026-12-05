@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import { campaignsService } from "@/campaigns/campaigns.service";
+import { campaignQueries } from "@/campaigns/campaigns.queries";
 import { SHOW_RECENT_ACTIVITY } from "@/campaigns/constants/campaign-detail";
 import type { Campaign, CampaignStatus } from "@/campaigns/types/campaign";
 import { mergeListRow } from "@/campaigns/utils/campaign-detail-metrics";
@@ -15,15 +15,13 @@ const EMPTY_CAMPAIGNS: Campaign[] = [];
  *  its list row), analytics, human engagement stats and the activity feed. */
 export function useCampaignDetailData(id: string) {
   const campaignQuery = useQuery({
-    queryKey: ["campaigns", "detail", id],
-    queryFn: () => campaignsService.getCampaign(id),
+    ...campaignQueries.detail(id),
     retry: false,
     refetchOnWindowFocus: false,
   });
 
   const listQuery = useQuery({
-    queryKey: ["campaigns", "list"],
-    queryFn: () => campaignsService.listCampaigns({ page: 1, limit: 200 }),
+    ...campaignQueries.list(),
     retry: false,
     refetchOnWindowFocus: false,
   });
@@ -43,8 +41,7 @@ export function useCampaignDetailData(id: string) {
     status === "sent" || status === "sending" || status === "paused";
 
   const analyticsQuery = useQuery({
-    queryKey: ["campaigns", "analytics", id],
-    queryFn: () => campaignsService.getAnalytics(id),
+    ...campaignQueries.analytics(id),
     enabled: Boolean(campaign) && isSent,
     retry: false,
     refetchOnWindowFocus: false,
@@ -58,8 +55,7 @@ export function useCampaignDetailData(id: string) {
   // Returns [] until the backend endpoint ships, so the section shows an empty
   // state rather than the campaign lifecycle events.
   const activityQuery = useQuery({
-    queryKey: ["campaigns", "detail", id, "activity"],
-    queryFn: () => campaignsService.getActivity(id),
+    ...campaignQueries.activity(id),
     enabled: SHOW_RECENT_ACTIVITY && Boolean(campaign) && isSent,
     retry: false,
     refetchOnWindowFocus: false,

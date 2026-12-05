@@ -9,6 +9,7 @@ import { getSelectedOrganizationId } from "@/lib/utils";
 
 import { campaignsService } from "../campaigns.service";
 import type { Campaign } from "../types/campaign";
+import { campaignKeys } from "@/campaigns/campaigns.queries";
 
 /** Where a duplicated campaign opens: the wizard, on its first step. */
 export const duplicateHref = (campaignId: string): string =>
@@ -33,7 +34,7 @@ export function useDuplicateCampaign() {
       ),
     onSuccess: (copy, original) => {
       queryClient
-        .invalidateQueries({ queryKey: ["campaigns"] })
+        .invalidateQueries({ queryKey: campaignKeys.all })
         .catch(() => undefined);
       if (!copy?.id) {
         toast.success(`Duplicated ${original.name}. It is in your drafts.`);

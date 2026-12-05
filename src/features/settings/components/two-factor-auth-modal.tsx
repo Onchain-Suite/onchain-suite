@@ -117,7 +117,7 @@ const TwoFactorAuthModal = ({
   };
 
   const goToPasswordStep = (action: "enable" | "disable") => {
-    // OAuth-only accounts (no password) enable 2FA without one — the backend's
+    // OAuth-only accounts (no password) enable 2FA without one; the backend's
     // better-auth `allowPasswordless` skips the confirmation for them. Go
     // straight to enrolment instead of asking for a password they don't have.
     if (action === "enable" && !hasPassword) {
@@ -271,19 +271,19 @@ const TwoFactorAuthModal = ({
                 exit={{ opacity: 0, y: -10 }}
                 className="space-y-6"
               >
-                <div className="rounded-xl bg-emerald-500/10 p-4 border border-emerald-500/20">
+                <div className="rounded-xl bg-success/10 p-4 border border-success/20">
                   <div className="flex items-start gap-3">
-                    <div className="mt-0.5 rounded-full bg-emerald-500/20 p-1">
+                    <div className="mt-0.5 rounded-full bg-success/20 p-1">
                       <ShieldCheckIcon
-                        className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
+                        className="h-4 w-4 text-success"
                         aria-hidden="true"
                       />
                     </div>
                     <div className="space-y-1">
-                      <p className="text-sm font-medium text-emerald-900 dark:text-emerald-100">
+                      <p className="text-sm font-medium text-success">
                         2FA is currently enabled
                       </p>
-                      <p className="text-xs text-emerald-700 dark:text-emerald-300/80">
+                      <p className="text-xs text-success">
                         Your account is protected with TOTP. You can reconfigure
                         it or disable it below.
                       </p>
@@ -310,7 +310,7 @@ const TwoFactorAuthModal = ({
                   <Button
                     variant="outline"
                     onClick={() => goToPasswordStep("disable")}
-                    className="h-11 w-full justify-start gap-3 border-border/60 hover:bg-red-50 hover:text-red-600 hover:border-red-100 dark:hover:bg-red-900/10 dark:hover:border-red-900/30 dark:hover:text-red-400 transition-colors"
+                    className="h-11 w-full justify-start gap-3 border-border/60 hover:bg-error-bg hover:text-error hover:border-error/20 transition-colors"
                   >
                     <LockClosedIcon className="h-4 w-4" aria-hidden="true" />
                     <span className="text-sm font-medium">Disable 2FA</span>
@@ -374,7 +374,7 @@ const TwoFactorAuthModal = ({
                     autoFocus
                   />
                   {error && (
-                    <p className="text-xs text-red-500 flex items-center gap-1.5">
+                    <p className="text-xs text-error flex items-center gap-1.5">
                       <ExclamationCircleIcon
                         className="h-3 w-3"
                         aria-hidden="true"
@@ -477,7 +477,7 @@ const TwoFactorAuthModal = ({
                     autoComplete="one-time-code"
                   />
                   {error && (
-                    <p className="text-xs text-red-500 flex items-center gap-1.5 justify-center">
+                    <p className="text-xs text-error flex items-center gap-1.5 justify-center">
                       <ExclamationCircleIcon
                         className="h-3 w-3"
                         aria-hidden="true"
@@ -488,7 +488,7 @@ const TwoFactorAuthModal = ({
                 </div>
 
                 {isEnabled && (
-                  <div className="rounded-lg bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-400">
+                  <div className="rounded-lg bg-success/10 p-3 text-xs text-success">
                     2FA is currently enabled. Verify a new code to change
                     devices.
                   </div>
@@ -509,7 +509,7 @@ const TwoFactorAuthModal = ({
                   <Button
                     onClick={handleVerify}
                     disabled={loading || twoFACode.length !== 6}
-                    className="h-10 min-w-[100px] bg-emerald-600 hover:bg-emerald-700 text-white"
+                    className="h-10 min-w-[100px] bg-success hover:bg-success/90 text-on-status"
                   >
                     {loading ? (
                       <ArrowPathIcon
@@ -532,15 +532,15 @@ const TwoFactorAuthModal = ({
                 animate={{ opacity: 1, y: 0 }}
                 className="space-y-6"
               >
-                <div className="rounded-xl bg-amber-500/10 p-4 border border-amber-500/20">
-                  <h4 className="flex items-center gap-2 font-medium text-amber-900 dark:text-amber-100">
+                <div className="rounded-xl bg-warning/10 p-4 border border-warning/20">
+                  <h4 className="flex items-center gap-2 font-medium text-warning">
                     <ExclamationCircleIcon
                       className="h-4 w-4"
                       aria-hidden="true"
                     />
                     Save your backup codes
                   </h4>
-                  <p className="mt-1 text-sm text-amber-800/80 dark:text-amber-200/80">
+                  <p className="mt-1 text-sm text-warning/80">
                     If you lose access to your authenticator device, you can use
                     these codes to log in. Keep them safe.
                   </p>

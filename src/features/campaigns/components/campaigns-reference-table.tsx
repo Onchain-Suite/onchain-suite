@@ -33,9 +33,9 @@ import { Icon } from "@/shared/components/common/hugeicon";
  */
 const PARTLY_SENT_META = {
   label: "Partly sent",
-  dot: "bg-amber-500",
-  text: "text-amber-600 dark:text-amber-400",
-  bg: "bg-amber-500/10",
+  dot: "bg-warning",
+  text: "text-warning",
+  bg: "bg-warning/10",
 };
 
 const STATUS_META: Record<
@@ -44,27 +44,27 @@ const STATUS_META: Record<
 > = {
   sent: {
     label: "Sent",
-    dot: "bg-emerald-500",
-    text: "text-emerald-600 dark:text-emerald-400",
-    bg: "bg-emerald-500/10",
+    dot: "bg-success",
+    text: "text-success",
+    bg: "bg-success/10",
   },
   scheduled: {
     label: "Scheduled",
-    dot: "bg-blue-500",
-    text: "text-blue-600 dark:text-blue-400",
-    bg: "bg-blue-500/10",
+    dot: "bg-info",
+    text: "text-info",
+    bg: "bg-info/10",
   },
   sending: {
     label: "Sending",
-    dot: "bg-blue-500",
-    text: "text-blue-600 dark:text-blue-400",
-    bg: "bg-blue-500/10",
+    dot: "bg-info",
+    text: "text-info",
+    bg: "bg-info/10",
   },
   paused: {
     label: "Paused",
-    dot: "bg-amber-500",
-    text: "text-amber-600 dark:text-amber-400",
-    bg: "bg-amber-500/10",
+    dot: "bg-warning",
+    text: "text-warning",
+    bg: "bg-warning/10",
   },
   draft: {
     label: "Draft",
@@ -74,9 +74,9 @@ const STATUS_META: Record<
   },
   failed: {
     label: "Failed",
-    dot: "bg-red-500",
-    text: "text-red-600 dark:text-red-400",
-    bg: "bg-red-500/10",
+    dot: "bg-error",
+    text: "text-error",
+    bg: "bg-error/10",
   },
 };
 

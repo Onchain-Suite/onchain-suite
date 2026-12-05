@@ -145,6 +145,8 @@
   --status-warning-bg: var(--orange-50);
   --status-warning-border: var(--orange-500);
   --status-warning-text: var(--orange-700);
+  /* Text/icons ON a solid success/warning fill (bg-success, bg-warning). */
+  --status-on-solid: var(--neutral-0);
   --status-error-bg: var(--red-50);
   --status-error-border: var(--red-500);
   --status-error-text: var(--red-700);
@@ -406,6 +408,8 @@
   --status-info-text: var(--sky-400);
   --status-warning-bg: rgba(255, 104, 40, 0.16);
   --status-warning-text: var(--orange-400);
+  /* Dark state fills are light tints, so text on them goes dark. */
+  --status-on-solid: var(--neutral-950);
   --status-error-bg: rgba(229, 72, 77, 0.15);
   --status-error-text: #f87a7e;
   --chart-grid: #2b2f35;
@@ -522,6 +526,7 @@
   --color-info-bg: var(--status-info-bg);
   --color-warning: var(--status-warning-text);
   --color-warning-bg: var(--status-warning-bg);
+  --color-on-status: var(--status-on-solid);
   --color-error: var(--status-error-text);
   --color-error-bg: var(--status-error-bg);
   --color-data-1: var(--data-1);

@@ -343,11 +343,11 @@ export function ProfileDetailPage() {
   const getStatusStyles = (value: string) => {
     switch (value) {
       case "verified":
-        return "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300";
+        return "border-success/20 bg-success/10 text-success";
       case "pending":
-        return "border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300";
+        return "border-warning/20 bg-warning/10 text-warning";
       default:
-        return "border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-300";
+        return "border-error/20 bg-error/10 text-error";
     }
   };
 
@@ -388,7 +388,7 @@ export function ProfileDetailPage() {
             <div className="h-14 w-14 rounded-full skeleton-wave" />
           ) : (
             <div
-              className="flex h-14 w-14 items-center justify-center rounded-full text-xl font-semibold text-white shadow-lg"
+              className="flex h-14 w-14 items-center justify-center rounded-full text-xl font-semibold text-primary-foreground shadow-lg"
               style={{
                 backgroundColor: `hsl(${hashHue(profile?.id ?? id)}, 70%, 50%)`,
               }}
@@ -448,7 +448,7 @@ export function ProfileDetailPage() {
                       >
                         {copiedWallet ? (
                           <CheckCircleIcon
-                            className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+                            className="h-3.5 w-3.5 text-success"
                             aria-hidden="true"
                           />
                         ) : (
@@ -562,7 +562,7 @@ export function ProfileDetailPage() {
           <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
             <div className="flex items-center gap-2 mb-4">
               <CursorArrowRaysIcon
-                className="h-5 w-5 text-sky-600 dark:text-sky-400"
+                className="h-5 w-5 text-info"
                 aria-hidden="true"
               />
               <h3 className="text-sm font-medium text-foreground">
@@ -573,7 +573,7 @@ export function ProfileDetailPage() {
               {intelligenceSegments.map((seg) => (
                 <span
                   key={seg}
-                  className="rounded-full bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-700 ring-1 ring-sky-500/20 dark:text-sky-300"
+                  className="rounded-full bg-info/10 px-3 py-1.5 text-xs font-medium text-info ring-1 ring-info/20"
                 >
                   {seg}
                 </span>
@@ -679,10 +679,10 @@ export function ProfileDetailPage() {
             <ExclamationCircleIcon
               className={`h-5 w-5 ${
                 churnQuery.data?.risk === "high"
-                  ? "text-rose-600 dark:text-rose-400"
+                  ? "text-error"
                   : churnQuery.data?.risk === "medium"
-                    ? "text-amber-600 dark:text-amber-400"
-                    : "text-emerald-600 dark:text-emerald-400"
+                    ? "text-warning"
+                    : "text-success"
               }`}
               aria-hidden="true"
             />
@@ -701,10 +701,10 @@ export function ProfileDetailPage() {
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-medium ${
                     churnQuery.data.risk === "high"
-                      ? "bg-rose-500/10 text-rose-700 ring-1 ring-rose-500/20 dark:text-rose-300"
+                      ? "bg-error/10 text-error ring-1 ring-error/20"
                       : churnQuery.data.risk === "medium"
-                        ? "bg-amber-500/10 text-amber-700 ring-1 ring-amber-500/20 dark:text-amber-300"
-                        : "bg-emerald-500/10 text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-300"
+                        ? "bg-warning/10 text-warning ring-1 ring-warning/20"
+                        : "bg-success/10 text-success ring-1 ring-success/20"
                   }`}
                 >
                   {churnQuery.data.risk === "high"
@@ -948,17 +948,17 @@ export function ProfileDetailPage() {
                           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted">
                             {status === "clicked" ? (
                               <CursorArrowRaysIcon
-                                className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
+                                className="h-4 w-4 text-success"
                                 aria-hidden="true"
                               />
                             ) : status === "opened" ? (
                               <EyeIcon
-                                className="h-4 w-4 text-sky-600 dark:text-sky-400"
+                                className="h-4 w-4 text-info"
                                 aria-hidden="true"
                               />
                             ) : status === "bounced" ? (
                               <ExclamationCircleIcon
-                                className="h-4 w-4 text-rose-600 dark:text-rose-400"
+                                className="h-4 w-4 text-error"
                                 aria-hidden="true"
                               />
                             ) : (
@@ -986,11 +986,11 @@ export function ProfileDetailPage() {
                         <span
                           className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium capitalize ${
                             status === "clicked"
-                              ? "bg-emerald-500/10 text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-300"
+                              ? "bg-success/10 text-success ring-1 ring-success/20"
                               : status === "opened"
-                                ? "bg-sky-500/10 text-sky-700 ring-1 ring-sky-500/20 dark:text-sky-300"
+                                ? "bg-info/10 text-info ring-1 ring-info/20"
                                 : status === "bounced"
-                                  ? "bg-rose-500/10 text-rose-700 ring-1 ring-rose-500/20 dark:text-rose-300"
+                                  ? "bg-error/10 text-error ring-1 ring-error/20"
                                   : "bg-muted text-muted-foreground ring-1 ring-border"
                           }`}
                         >
@@ -1066,7 +1066,7 @@ export function ProfileDetailPage() {
                                 label="Copy transaction hash"
                               />
                               {direction === "in" ? (
-                                <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-300">
+                                <span className="shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success ring-1 ring-success/20">
                                   Received
                                 </span>
                               ) : direction === "out" ? (

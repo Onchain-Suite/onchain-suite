@@ -68,38 +68,38 @@ export default function UnauthorizedPage() {
       title: "Email Support",
       description: "Get help via email",
       action: "support@onchain-suite.com",
-      color: "text-blue-500",
-      bg: "bg-blue-500/10 border-blue-500/20",
+      color: "text-data-1",
+      bg: "bg-data-1/10 border-data-1/20",
     },
     {
       icon: PhoneIcon,
       title: "Phone Support",
       description: "Speak with our team",
       action: "+1 (555) 123-4567",
-      color: "text-green-500",
-      bg: "bg-green-500/10 border-green-500/20",
+      color: "text-data-2",
+      bg: "bg-data-2/10 border-data-2/20",
     },
     {
       icon: ClockIcon,
       title: "Live Chat",
       description: "Available 24/7",
       action: "Start Chat",
-      color: "text-purple-500",
-      bg: "bg-purple-500/10 border-purple-500/20",
+      color: "text-data-3",
+      bg: "bg-data-3/10 border-data-3/20",
     },
   ];
 
   return (
-    <div className="from-background via-background relative flex min-h-screen items-center justify-center overflow-hidden bg-linear-to-br to-orange-500/5">
+    <div className="from-background via-background relative flex min-h-screen items-center justify-center overflow-hidden bg-linear-to-br to-warning/5">
       {/* Enhanced Background Effects */}
       <div className="absolute inset-0">
         <motion.div
           className="absolute inset-0 opacity-20"
           style={{
             background: `
-              radial-gradient(circle at 20% 80%, #f97316 0%, transparent 50%),
+              radial-gradient(circle at 20% 80%, var(--color-warning) 0%, transparent 50%),
               radial-gradient(circle at 80% 20%, var(--color-primary) 0%, transparent 50%),
-              radial-gradient(circle at 40% 40%, #f97316 0%, transparent 50%)
+              radial-gradient(circle at 40% 40%, var(--color-warning) 0%, transparent 50%)
             `,
           }}
           animate={{
@@ -118,8 +118,8 @@ export default function UnauthorizedPage() {
           className="absolute inset-0 opacity-5"
           style={{
             backgroundImage: `
-              linear-gradient(#f97316 1px, transparent 1px),
-              linear-gradient(90deg, #f97316 1px, transparent 1px)
+              linear-gradient(var(--color-warning) 1px, transparent 1px),
+              linear-gradient(90deg, var(--color-warning) 1px, transparent 1px)
             `,
             backgroundSize: "50px 50px",
           }}
@@ -137,7 +137,8 @@ export default function UnauthorizedPage() {
         <motion.div
           className="pointer-events-none absolute h-96 w-96 rounded-full"
           style={{
-            background: "radial-gradient(circle, #f97316 0%, transparent 70%)",
+            background:
+              "radial-gradient(circle, var(--color-warning) 0%, transparent 70%)",
             opacity: 0.08,
           }}
           animate={{
@@ -153,19 +154,19 @@ export default function UnauthorizedPage() {
             i % 3 === 0 ? (
               <LockClosedIcon
                 key={uuidv4()}
-                className="h-4 w-4 text-orange-500/30"
+                className="h-4 w-4 text-warning/30"
                 aria-hidden="true"
               />
             ) : i % 3 === 1 ? (
               <ShieldCheckIcon
                 key={uuidv4()}
-                className="h-4 w-4 text-orange-500/30"
+                className="h-4 w-4 text-warning/30"
                 aria-hidden="true"
               />
             ) : (
               <KeyIcon
                 key={uuidv4()}
-                className="h-4 w-4 text-orange-500/30"
+                className="h-4 w-4 text-warning/30"
                 aria-hidden="true"
               />
             )
@@ -186,9 +187,9 @@ export default function UnauthorizedPage() {
               animate={controls}
               className="relative mx-auto mb-6 h-32 w-32"
             >
-              <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-3xl border-2 border-orange-500/30 bg-linear-to-r from-orange-500/20 to-orange-500/10">
+              <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-3xl border-2 border-warning/30 bg-linear-to-r from-warning/20 to-warning/10">
                 <ShieldCheckIcon
-                  className="h-16 w-16 text-orange-500"
+                  className="h-16 w-16 text-warning"
                   aria-hidden="true"
                 />
 
@@ -205,14 +206,14 @@ export default function UnauthorizedPage() {
                   }}
                 >
                   <LockClosedIcon
-                    className="h-6 w-6 text-orange-600/60"
+                    className="h-6 w-6 text-warning/60"
                     aria-hidden="true"
                   />
                 </motion.div>
 
                 {/* Security scan lines */}
                 <motion.div
-                  className="absolute inset-0 bg-linear-to-b from-transparent via-orange-500/20 to-transparent"
+                  className="absolute inset-0 bg-linear-to-b from-transparent via-warning/20 to-transparent"
                   animate={{
                     y: ["-100%", "100%"],
                   }}
@@ -226,7 +227,7 @@ export default function UnauthorizedPage() {
 
               {/* Pulsing security perimeter */}
               <motion.div
-                className="absolute inset-0 rounded-3xl border-2 border-orange-500/40"
+                className="absolute inset-0 rounded-3xl border-2 border-warning/40"
                 animate={{
                   scale: [1, 1.2, 1],
                   opacity: [0.4, 0.8, 0.4],
@@ -251,7 +252,7 @@ export default function UnauthorizedPage() {
                 {[0, 90, 180, 270].map((angle, i) => (
                   <motion.div
                     key={uuidv4()}
-                    className="absolute h-3 w-3 rounded-full bg-orange-500/60"
+                    className="absolute h-3 w-3 rounded-full bg-warning/60"
                     style={{
                       left: "50%",
                       top: "50%",
@@ -278,7 +279,7 @@ export default function UnauthorizedPage() {
               transition={{ duration: 0.6, delay: 0.3 }}
               className="mb-4 text-6xl font-black sm:text-7xl md:text-8xl"
             >
-              <span className="bg-linear-to-r from-orange-500 via-orange-500 to-orange-600 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-warning via-warning to-warning bg-clip-text text-transparent">
                 401
               </span>
             </motion.h1>
@@ -293,7 +294,7 @@ export default function UnauthorizedPage() {
           >
             <h2 className="mb-4 text-2xl font-bold sm:text-3xl md:text-4xl">
               Authentication{" "}
-              <span className="bg-linear-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-warning to-warning bg-clip-text text-transparent">
                 Required
               </span>
             </h2>
@@ -308,7 +309,7 @@ export default function UnauthorizedPage() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, delay: 0.6 }}
-              className="mb-8 inline-flex items-center gap-3 rounded-xl border border-orange-500/20 bg-orange-500/10 px-6 py-3 text-orange-700 dark:text-orange-400"
+              className="mb-8 inline-flex items-center gap-3 rounded-xl border border-warning/20 bg-warning/10 px-6 py-3 text-warning"
             >
               <ShieldCheckIcon className="h-5 w-5" aria-hidden="true" />
               <span className="font-medium">Secure Access Portal</span>
@@ -335,18 +336,18 @@ export default function UnauthorizedPage() {
                     whileHover={{ scale: 1.05, y: -5 }}
                     className={`relative cursor-pointer rounded-xl border p-6 transition-all duration-300 ${
                       currentStep === index
-                        ? "border-orange-500/30 bg-orange-500/10 shadow-lg"
-                        : "bg-card border-border hover:border-orange-500/20"
+                        ? "border-warning/30 bg-warning/10 shadow-lg"
+                        : "bg-card border-border hover:border-warning/20"
                     } `}
                     onClick={() => setCurrentStep(index)}
                   >
                     {/* Step number */}
-                    <div className="absolute -top-3 -left-3 flex h-8 w-8 items-center justify-center rounded-full bg-orange-500 text-sm font-bold text-white">
+                    <div className="absolute -top-3 -left-3 flex h-8 w-8 items-center justify-center rounded-full bg-warning text-sm font-bold text-on-status">
                       {index + 1}
                     </div>
 
                     <StepIcon
-                      className="mx-auto mb-4 h-8 w-8 text-orange-500"
+                      className="mx-auto mb-4 h-8 w-8 text-warning"
                       aria-hidden="true"
                     />
                     <h4 className="mb-2 font-semibold">{step.title}</h4>
@@ -356,7 +357,7 @@ export default function UnauthorizedPage() {
 
                     {/* Progress indicator */}
                     <motion.div
-                      className="absolute bottom-0 left-0 h-1 rounded-b-xl bg-orange-500"
+                      className="absolute bottom-0 left-0 h-1 rounded-b-xl bg-warning"
                       initial={{ width: 0 }}
                       animate={{ width: currentStep >= index ? "100%" : "0%" }}
                       transition={{ duration: 0.5 }}
@@ -455,28 +456,28 @@ export default function UnauthorizedPage() {
                 <ul className="text-muted-foreground space-y-2 text-sm">
                   <li className="flex items-center gap-2">
                     <CheckCircleIcon
-                      className="h-4 w-4 text-green-500"
+                      className="h-4 w-4 text-data-2"
                       aria-hidden="true"
                     />
                     Multi-factor authentication
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircleIcon
-                      className="h-4 w-4 text-green-500"
+                      className="h-4 w-4 text-data-2"
                       aria-hidden="true"
                     />
                     End-to-end encryption
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircleIcon
-                      className="h-4 w-4 text-green-500"
+                      className="h-4 w-4 text-data-2"
                       aria-hidden="true"
                     />
                     SOC 2 Type II compliant
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircleIcon
-                      className="h-4 w-4 text-green-500"
+                      className="h-4 w-4 text-data-2"
                       aria-hidden="true"
                     />
                     Regular security audits
@@ -487,14 +488,14 @@ export default function UnauthorizedPage() {
               {/* Access Information */}
               <div className="bg-card border-border rounded-xl border p-6">
                 <KeyIcon
-                  className="mb-4 h-8 w-8 text-orange-500"
+                  className="mb-4 h-8 w-8 text-warning"
                   aria-hidden="true"
                 />
                 <h4 className="mb-3 font-semibold">Access Levels</h4>
                 <div className="space-y-3 text-sm">
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Basic Access</span>
-                    <span className="rounded-full bg-green-500/10 px-2 py-1 text-xs text-green-600">
+                    <span className="rounded-full bg-success/10 px-2 py-1 text-xs text-success">
                       Available
                     </span>
                   </div>
@@ -502,13 +503,13 @@ export default function UnauthorizedPage() {
                     <span className="text-muted-foreground">
                       Premium Features
                     </span>
-                    <span className="rounded-full bg-orange-500/10 px-2 py-1 text-xs text-orange-600">
+                    <span className="rounded-full bg-warning/10 px-2 py-1 text-xs text-warning">
                       Requires Auth
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Admin Panel</span>
-                    <span className="rounded-full bg-red-500/10 px-2 py-1 text-xs text-red-600">
+                    <span className="rounded-full bg-error/10 px-2 py-1 text-xs text-error">
                       Restricted
                     </span>
                   </div>
@@ -554,7 +555,8 @@ export default function UnauthorizedPage() {
       <motion.div
         className="pointer-events-none absolute top-1/4 left-1/4 h-96 w-96 rounded-full blur-3xl"
         style={{
-          backgroundColor: "color-mix(in srgb, #f97316 10%, transparent)",
+          backgroundColor:
+            "color-mix(in srgb, var(--color-warning) 10%, transparent)",
         }}
         animate={{
           scale: [1, 1.3, 1],

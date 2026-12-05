@@ -278,7 +278,7 @@ export default function WorkInProgressPage({
                   }}
                 >
                   <SparklesIcon
-                    className="h-8 w-8 text-yellow-500/60"
+                    className="h-8 w-8 text-warning/60"
                     aria-hidden="true"
                   />
                 </motion.div>
@@ -427,7 +427,7 @@ export default function WorkInProgressPage({
                     >
                       {/* Shimmer effect */}
                       <motion.div
-                        className="absolute inset-0 bg-linear-to-r from-transparent via-white/30 to-transparent"
+                        className="absolute inset-0 bg-linear-to-r from-transparent via-primary-foreground/30 to-transparent"
                         animate={{ x: ["-100%", "100%"] }}
                         transition={{
                           duration: 2,
@@ -485,13 +485,13 @@ export default function WorkInProgressPage({
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.5 }}
                 >
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-500/10">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-success/10">
                     <EnvelopeIcon
-                      className="h-6 w-6 text-green-500"
+                      className="h-6 w-6 text-success"
                       aria-hidden="true"
                     />
                   </div>
-                  <p className="font-medium text-green-600">
+                  <p className="font-medium text-success">
                     You&apos;re all set!
                   </p>
                   <p className="text-muted-foreground text-sm">

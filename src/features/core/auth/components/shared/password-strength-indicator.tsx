@@ -29,9 +29,9 @@ export function PasswordStrengthIndicator({
   }, [password]);
 
   const getStrengthColor = () => {
-    if (strength <= 2) return "bg-red-500";
-    if (strength <= 3) return "bg-yellow-500";
-    return "bg-green-500";
+    if (strength <= 2) return "bg-error";
+    if (strength <= 3) return "bg-warning";
+    return "bg-success";
   };
 
   const getStrengthText = () => {
@@ -53,10 +53,10 @@ export function PasswordStrengthIndicator({
         <span
           className={`font-medium ${
             strength <= 2
-              ? "text-red-500"
+              ? "text-error"
               : strength <= 3
-                ? "text-yellow-500"
-                : "text-green-500"
+                ? "text-warning"
+                : "text-success"
           }`}
         >
           {getStrengthText()}

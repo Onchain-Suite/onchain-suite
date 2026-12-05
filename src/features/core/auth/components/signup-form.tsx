@@ -248,7 +248,7 @@ export function SignUpForm({ onSwitchToSignIn }: SignUpFormProps) {
                       href={LEGAL_ROUTES.TERMS}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-primary hover:underline"
+                      className="text-link hover:underline"
                     >
                       Terms of Service
                     </a>{" "}
@@ -257,7 +257,7 @@ export function SignUpForm({ onSwitchToSignIn }: SignUpFormProps) {
                       href={LEGAL_ROUTES.PRIVACY}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-primary hover:underline"
+                      className="text-link hover:underline"
                     >
                       Privacy Policy
                     </a>

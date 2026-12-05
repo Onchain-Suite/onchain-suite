@@ -39,7 +39,12 @@ export function FormFieldWrapper<T extends FieldValues>({
       render={({ field }) => (
         <FormItem>
           <FormLabel className="text-sm font-medium">
-            {label} {required && <span className="text-destructive">*</span>}
+            {label}{" "}
+            {required && (
+              <span aria-hidden="true" className="text-error">
+                *
+              </span>
+            )}
           </FormLabel>
           <FormControl>{renderChild(field)}</FormControl>
           {description && <FormDescription>{description}</FormDescription>}

@@ -1,11 +1,13 @@
 "use client";
-import { MoonIcon, SunIcon } from "@heroicons/react/24/outline";
+import { Moon02Icon, Sun03Icon } from "@hugeicons/core-free-icons";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
-export function ThemeModeToggle() {
+import { Icon } from "@/shared/components/common/hugeicon";
+
+export function ThemeModeToggle({ className = "" }: { className?: string }) {
   const { setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -25,17 +27,19 @@ export function ThemeModeToggle() {
       onClick={toggleTheme}
       variant="ghost"
       size="icon"
-      className="text-muted-foreground hover:bg-muted hover:text-foreground"
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      className={`text-muted-foreground hover:bg-muted hover:text-foreground ${className}`}
     >
-      <SunIcon
-        className={`h-[1.2rem] w-[1.2rem] transition-all ${isDark ? "scale-0 rotate-90" : "scale-100 rotate-0"}`}
-        aria-hidden="true"
-      />
-      <MoonIcon
-        className={`absolute h-[1.2rem] w-[1.2rem] transition-all ${isDark ? "scale-100 rotate-0" : "scale-0 -rotate-90"}`}
-        aria-hidden="true"
-      />
-      <span className="sr-only">Toggle theme</span>
+      <span
+        className={`flex transition-transform duration-200 ${isDark ? "scale-0 rotate-90" : "scale-100 rotate-0"}`}
+      >
+        <Icon icon={Sun03Icon} className="size-[1.2rem]" />
+      </span>
+      <span
+        className={`absolute flex transition-transform duration-200 ${isDark ? "scale-100 rotate-0" : "scale-0 -rotate-90"}`}
+      >
+        <Icon icon={Moon02Icon} className="size-[1.2rem]" />
+      </span>
     </Button>
   );
 }

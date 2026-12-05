@@ -352,7 +352,7 @@ export function SignInForm({
                 setUseBackupCode((prev) => !prev);
                 setTwoFactorCode("");
               }}
-              className="text-primary transition-colors hover:underline"
+              className="text-link transition-colors hover:underline"
             >
               {useBackupCode
                 ? "Use authenticator code"
@@ -419,7 +419,7 @@ export function SignInForm({
               <button
                 type="button"
                 onClick={onSwitchToForgotPassword}
-                className="text-primary text-sm transition-colors hover:underline"
+                className="text-link text-sm transition-colors hover:underline"
               >
                 Forgot password?
               </button>
@@ -462,7 +462,7 @@ export function SignInForm({
                 <button
                   type="button"
                   onClick={() => goToSignUpWithEmail(failedEmail)}
-                  className="text-primary font-medium hover:underline"
+                  className="text-link font-medium hover:underline"
                 >
                   Sign up with {failedEmail}
                 </button>

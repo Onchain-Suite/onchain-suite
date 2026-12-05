@@ -513,6 +513,7 @@
   --color-surface-subtle: var(--surface-subtle);
   --color-sunken: var(--bg-sunken);
   --color-brand-subtle: var(--bg-brand-subtle);
+  --color-link: var(--text-link);
   --color-line-strong: var(--border-strong);
   --color-focus: var(--border-focus);
   --color-success: var(--status-success-text);
@@ -966,33 +967,35 @@ body {
    controls recolor + round automatically.
    ───────────────────────────────────────────────────────────────────────── */
 .os-auth {
-  --background: #f4f5fb;
-  --foreground: #0e1120;
-  --card: #ffffff;
-  --card-foreground: #0e1120;
-  --popover: #ffffff;
-  --popover-foreground: #0e1120;
-  --primary: #1727e0;
-  --primary-foreground: #ffffff;
-  --secondary: #eef1fb;
-  --secondary-foreground: #0e1120;
-  --muted: #eef1fb;
-  --muted-foreground: #6b7291;
-  --accent: #e7ebff;
-  --accent-foreground: #1727e0;
-  --border: #e3e7f4;
-  --input: #e3e7f4;
-  --ring: #2f6bff;
+  /* Every value is a semantic token from the design system above, so the
+     same block serves light and dark: the tokens themselves flip under
+     `.dark`. Never put a raw hex here - add or reuse a token instead. */
+  --background: var(--bg-sunken);
+  --foreground: var(--text-primary);
+  --card: var(--bg-surface);
+  --card-foreground: var(--text-primary);
+  --popover: var(--bg-raised);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--action-primary);
+  --primary-foreground: var(--text-on-brand);
+  --secondary: var(--surface-tint);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--surface-tint);
+  --muted-foreground: var(--text-secondary);
+  --accent: var(--bg-brand-subtle);
+  --accent-foreground: var(--text-link);
+  --border: var(--border-default);
+  --input: var(--border-default);
+  --ring: var(--action-primary);
   --radius: 0.75rem;
 
-  /* local brand vars */
-  --b-primary: #1727e0;
-  --b-sky: #2f94ff;
-  --b-ink: #0e1120;
-  --b-body: #4a5169;
-  --b-muted: #8a91a8;
-  --b-paper: #f4f5fb;
-  --b-border: #e3e7f4;
+  /* local aliases for the auth-only classes below */
+  --b-primary: var(--text-link);
+  --b-ink: var(--text-primary);
+  --b-body: var(--text-secondary);
+  --b-muted: var(--text-secondary);
+  --b-paper: var(--bg-sunken);
+  --b-border: var(--border-default);
 
   position: relative;
   min-height: 100vh;
@@ -1001,6 +1004,10 @@ body {
   /* Brand typeface (Instrument Sans) - was Inter. */
   font-family:
     var(--font-instrument-sans, "Instrument Sans"), system-ui, sans-serif;
+}
+/* A blue glow reads as a smudge on graphite; use the overlay shade instead. */
+.dark .os-auth-card {
+  box-shadow: 0 30px 80px -40px var(--bg-overlay);
 }
 
 .os-auth-grid {
@@ -1023,12 +1030,12 @@ body {
   justify-content: space-between;
   gap: 40px;
   padding: 56px;
-  color: #eaf0ff;
+  color: var(--blue-25);
   background: radial-gradient(
     130% 130% at 0% 0%,
-    #2f4bff 0%,
-    #1727e0 45%,
-    #0a1570 100%
+    var(--blue-500) 0%,
+    var(--blue-600) 45%,
+    var(--blue-800) 100%
   );
 }
 @media (min-width: 1024px) {
@@ -1041,8 +1048,15 @@ body {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    linear-gradient(
+      color-mix(in srgb, var(--neutral-0) 7%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--neutral-0) 7%, transparent) 1px,
+      transparent 1px
+    );
   background-size: 30px 30px;
   mask-image: radial-gradient(
     ellipse 80% 60% at 30% 15%,
@@ -1061,7 +1075,7 @@ body {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(47, 148, 255, 0.55),
+    color-mix(in srgb, var(--sky-500) 55%, transparent),
     transparent 60%
   );
   filter: blur(18px);
@@ -1091,7 +1105,8 @@ body {
   background: var(--card);
   border: 1px solid var(--b-border);
   border-radius: 24px;
-  box-shadow: 0 30px 80px -40px rgba(23, 39, 224, 0.28);
+  box-shadow: 0 30px 80px -40px
+    color-mix(in srgb, var(--action-primary) 28%, transparent);
   padding: 44px 42px;
 }
 /* Phones: keep the form usable at ~360-480px by relaxing the fixed padding. */
@@ -1159,7 +1174,8 @@ body {
 }
 .os-auth input:focus,
 .os-auth input:focus-visible {
-  box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.18);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--action-primary) 20%, transparent);
   border-color: var(--ring);
 }
 .os-auth button {

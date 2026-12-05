@@ -4,6 +4,8 @@ import { CheckCircleIcon } from "@heroicons/react/24/solid";
 import Image from "next/image";
 import { type ReactNode } from "react";
 
+import { ThemeModeToggle } from "@/shared/components/common/theme-mode-toggle";
+
 interface AuthLayoutProps {
   children: ReactNode;
   className?: string;
@@ -70,7 +72,7 @@ export function AuthLayout({ children, className = "" }: AuthLayoutProps) {
             <h2 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-[2.5rem] sm:leading-[1.1]">
               Onchain growth, on autopilot.
             </h2>
-            <p className="mt-4 text-sm leading-6 text-white/70">
+            <p className="mt-4 text-sm leading-6 text-primary-foreground/70">
               The marketing platform built for protocols, turn onchain activity
               into audiences, campaigns, and revenue.
             </p>
@@ -79,9 +81,9 @@ export function AuthLayout({ children, className = "" }: AuthLayoutProps) {
                 <li key={text} className="flex items-start gap-3">
                   <CheckCircleIcon
                     aria-hidden="true"
-                    className="mt-0.5 h-5 w-5 shrink-0 text-[#9ec5ff]"
+                    className="mt-0.5 h-5 w-5 shrink-0 text-(--sky-200)"
                   />
-                  <span className="text-sm leading-6 text-white/85">
+                  <span className="text-sm leading-6 text-primary-foreground/85">
                     {text}
                   </span>
                 </li>
@@ -90,7 +92,7 @@ export function AuthLayout({ children, className = "" }: AuthLayoutProps) {
           </div>
 
           <div className="space-y-3">
-            <p className="text-xs font-medium uppercase tracking-wider text-white/50">
+            <p className="text-xs font-medium uppercase tracking-wider text-primary-foreground/50">
               Trusted by teams building world-class protocols
             </p>
             <div className="flex flex-wrap items-center gap-3">
@@ -98,7 +100,7 @@ export function AuthLayout({ children, className = "" }: AuthLayoutProps) {
                 <div
                   key={p.name}
                   title={p.name}
-                  className="relative h-10 w-10 overflow-hidden rounded-lg border border-white/15 bg-white/5"
+                  className="relative h-10 w-10 overflow-hidden rounded-lg border border-primary-foreground/15 bg-primary-foreground/5"
                 >
                   <Image
                     src={p.src}
@@ -114,7 +116,8 @@ export function AuthLayout({ children, className = "" }: AuthLayoutProps) {
         </aside>
 
         {/* Form column */}
-        <div className={`os-auth-formwrap ${className}`}>
+        <div className={`os-auth-formwrap relative ${className}`}>
+          <ThemeModeToggle className="absolute top-4 right-4" />
           <div className="os-auth-card">{children}</div>
         </div>
       </div>

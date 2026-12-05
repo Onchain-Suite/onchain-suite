@@ -148,7 +148,7 @@ export function ForgotPasswordForm({
           <div className="mt-6 text-center">
             <button
               onClick={onSwitchToSignIn}
-              className="text-muted-foreground hover:text-primary inline-flex items-center text-sm transition-colors"
+              className="text-muted-foreground hover:text-link inline-flex items-center text-sm transition-colors"
             >
               <ArrowLeftIcon aria-hidden="true" className="mr-2 h-4 w-4" />
               Back to sign in
@@ -168,11 +168,11 @@ export function ForgotPasswordForm({
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/20"
+            className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-success-bg"
           >
             <CheckCircleIcon
               aria-hidden="true"
-              className="h-8 w-8 text-green-600 dark:text-green-400"
+              className="h-8 w-8 text-success"
             />
           </motion.div>
 
@@ -224,7 +224,7 @@ export function ForgotPasswordForm({
 
             <button
               onClick={onSwitchToSignIn}
-              className="text-muted-foreground hover:text-primary inline-flex items-center text-sm transition-colors"
+              className="text-muted-foreground hover:text-link inline-flex items-center text-sm transition-colors"
             >
               <ArrowLeftIcon aria-hidden="true" className="mr-2 h-4 w-4" />
               Back to sign in

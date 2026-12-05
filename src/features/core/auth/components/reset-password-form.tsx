@@ -174,11 +174,11 @@ export function ResetPasswordForm({
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/20"
+            className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-success-bg"
           >
             <CheckCircleIcon
               aria-hidden="true"
-              className="h-8 w-8 text-green-600 dark:text-green-400"
+              className="h-8 w-8 text-success"
             />
           </motion.div>
 
@@ -194,9 +194,9 @@ export function ResetPasswordForm({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-800 dark:bg-green-900/20"
+            className="mb-6 rounded-lg border border-success/30 bg-success-bg p-4"
           >
-            <p className="text-sm text-green-800 dark:text-green-200">
+            <p className="text-sm text-success">
               Redirecting you to sign in page in 3 seconds...
             </p>
           </motion.div>

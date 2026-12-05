@@ -19,8 +19,8 @@ const oauthProviders = [
   {
     name: "Google",
     icon: FcGoogle,
-    color: "text-red-500",
-    bg: "hover:bg-red-50 dark:hover:bg-red-950/20",
+    color: "",
+    bg: "hover:bg-brand-subtle",
   },
 ] satisfies Array<{
   name: string;
@@ -88,7 +88,7 @@ export function OAuthButtons({
           href={LEGAL_ROUTES.TERMS}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-primary hover:underline"
+          className="text-link hover:underline"
         >
           Terms of Service
         </a>{" "}
@@ -97,7 +97,7 @@ export function OAuthButtons({
           href={LEGAL_ROUTES.PRIVACY}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-primary hover:underline"
+          className="text-link hover:underline"
         >
           Privacy Policy
         </a>

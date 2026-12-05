@@ -103,7 +103,7 @@ function SavedSegmentRow({ segment }: { segment: SavedSegment }) {
         {segment.rulesProblem ? (
           <ExclamationTriangleIcon
             aria-label="This segment's rules select nobody"
-            className="h-4 w-4 text-amber-500"
+            className="h-4 w-4 text-warning"
           />
         ) : (
           <UserGroupIcon aria-hidden="true" className="h-4 w-4" />

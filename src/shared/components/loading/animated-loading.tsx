@@ -380,7 +380,7 @@ export default function AnimatedLoading() {
               >
                 {/* Shimmer effect */}
                 <motion.div
-                  className="absolute inset-0 bg-linear-to-r from-transparent via-white/30 to-transparent"
+                  className="absolute inset-0 bg-linear-to-r from-transparent via-primary-foreground/30 to-transparent"
                   animate={{ x: ["-100%", "100%"] }}
                   transition={{
                     duration: 2,

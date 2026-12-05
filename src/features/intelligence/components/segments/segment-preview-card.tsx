@@ -101,7 +101,7 @@ export function SegmentPreviewCard({
               >
                 {copiedWallet === w.address ? (
                   <CheckIcon
-                    className="h-3.5 w-3.5 text-emerald-500"
+                    className="h-3.5 w-3.5 text-success"
                     aria-hidden="true"
                   />
                 ) : (

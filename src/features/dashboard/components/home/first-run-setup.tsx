@@ -163,7 +163,7 @@ export function FirstRunSetup({
                     className={cn(
                       "flex size-[26px] shrink-0 items-center justify-center rounded-full border-[1.5px] text-xs font-semibold",
                       s.done
-                        ? "border-(--status-success-border) bg-(--status-success-border) text-white"
+                        ? "border-success bg-success text-on-status"
                         : isNext
                           ? "border-primary text-link"
                           : "border-(--border-default) text-(--text-secondary)"

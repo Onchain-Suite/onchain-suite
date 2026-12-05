@@ -2596,7 +2596,7 @@ export function QueryTab({
                 Top {structuredRows.length}
               </span>
             </div>
-            <div className="divide-y divide-white/6">
+            <div className="divide-y divide-border">
               {structuredRows.slice(0, 8).map((row, index) => {
                 const shareValue =
                   shareColumn !== null ? asNumber(row[shareColumn]) : null;

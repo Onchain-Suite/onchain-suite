@@ -25,7 +25,7 @@ export const ReachCell = memo(function ReachCell({ row }: { row: ContactRow }) {
 // The lifecycle thresholds (utils/lifecycle.ts): under 34 is at risk, 67 and
 // up is engaged. The bar shares the stage badge's tints.
 const healthTone = (score: number) =>
-  score >= 67 ? "bg-emerald-500" : score >= 34 ? "bg-amber-500" : "bg-rose-500";
+  score >= 67 ? "bg-success" : score >= 34 ? "bg-warning" : "bg-error";
 
 /** The 0-100 health score as a bar on one axis for every row, then the score. */
 export const HealthCell = memo(function HealthCell({

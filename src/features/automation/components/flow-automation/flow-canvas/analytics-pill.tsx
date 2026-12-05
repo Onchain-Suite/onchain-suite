@@ -53,7 +53,7 @@ export function AnalyticsPill({
             →
           </span>
           <span className="text-muted-foreground">
-            <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="font-semibold text-success">
               {overall.completed.toLocaleString()}
             </span>{" "}
             completed

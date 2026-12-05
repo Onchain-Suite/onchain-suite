@@ -1,20 +1,13 @@
 "use client";
 
 import { Tick02Icon } from "@hugeicons/core-free-icons";
-import {
-  type ComponentType,
-  createContext,
-  Fragment,
-  type ReactNode,
-  useContext,
-} from "react";
+import { createContext, Fragment, type ReactNode, useContext } from "react";
 
 import { hugeicon } from "@/components/common";
 
-import {
-  STEP_LABEL,
-  type StepId,
-} from "@/features/onboarding-flow/constants/guided";
+import type { GlyphComponent } from "@/types/ui";
+
+import { STEP_LABEL, type StepId } from "@/onboarding-flow/constants/guided";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 
@@ -24,15 +17,17 @@ const StepperContext = createContext<{
   stepIndex: number;
 } | null>(null);
 
+export interface StepperProviderProps {
+  flow: StepId[];
+  stepIndex: number;
+  children: ReactNode;
+}
+
 export function StepperProvider({
   flow,
   stepIndex,
   children,
-}: {
-  flow: StepId[];
-  stepIndex: number;
-  children: ReactNode;
-}) {
+}: StepperProviderProps) {
   return (
     <StepperContext.Provider value={{ flow, stepIndex }}>
       {children}
@@ -40,14 +35,13 @@ export function StepperProvider({
   );
 }
 
-/** A compact "step X of Y" progress row with done / current / upcoming dots. */
-function SetupStepper({
-  flow,
-  stepIndex,
-}: {
+interface SetupStepperProps {
   flow: StepId[];
   stepIndex: number;
-}) {
+}
+
+/** A compact "step X of Y" progress row with done / current / upcoming dots. */
+function SetupStepper({ flow, stepIndex }: SetupStepperProps) {
   const current = flow[Math.min(stepIndex, flow.length - 1)];
   return (
     <div className="rounded-xl border border-border p-3">
@@ -97,6 +91,14 @@ function SetupStepper({
   );
 }
 
+export interface IllustrationShellProps {
+  children: ReactNode;
+  chips?: ReactNode;
+  // Widens the card for steps whose left column runs long (the contract step's suggestions list),
+  // so the illustration keeps pace with the question instead of floating small beside it.
+  wide?: boolean;
+}
+
 /**
  * Shared chrome for the per-step onboarding illustrations: the muted brand wash, the product-card
  * window frame, the setup stepper (from context) and a floating chip. Each step renders its own
@@ -106,13 +108,7 @@ export function IllustrationShell({
   children,
   chips,
   wide = false,
-}: {
-  children: ReactNode;
-  chips?: ReactNode;
-  // Widens the card for steps whose left column runs long (the contract step's suggestions list),
-  // so the illustration keeps pace with the question instead of floating small beside it.
-  wide?: boolean;
-}) {
+}: IllustrationShellProps) {
   const stepper = useContext(StepperContext);
   return (
     <aside aria-hidden className="relative hidden lg:block">
@@ -153,18 +149,20 @@ export function IllustrationShell({
   );
 }
 
+export interface FloatingChipProps {
+  className?: string;
+  icon: GlyphComponent;
+  title: string;
+  subtitle?: string;
+}
+
 /** A small card that floats just outside the frame, for a bit of life. `className` positions it. */
 export function FloatingChip({
   className = "",
   icon: Icon,
   title,
   subtitle,
-}: {
-  className?: string;
-  icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
-  title: string;
-  subtitle?: string;
-}) {
+}: FloatingChipProps) {
   return (
     <div
       className={`bg-card absolute flex items-center gap-2 rounded-xl border border-border px-3 py-2 shadow-lg ${className}`}

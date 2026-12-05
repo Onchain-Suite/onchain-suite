@@ -7,9 +7,9 @@ import {
   CardLoading,
 } from "../analytics-card";
 import { MetricChart } from "../metric-chart";
-import { useAnalyticsSource } from "@/features/analytics/hooks/use-analytics-source";
-import { formatCount } from "@/features/analytics/utils/format";
-import { resolveMetric } from "@/features/analytics/utils/resolve-metric";
+import { useAnalyticsSource } from "@/analytics/hooks/use-analytics-source";
+import { formatCount } from "@/analytics/utils/format";
+import { resolveMetric } from "@/analytics/utils/resolve-metric";
 
 /** Contacts by value band (Estimated LTV percentiles): active, cooling, cold, highest value first. */
 export function LifecycleCard() {

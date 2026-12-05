@@ -5,12 +5,12 @@ import { Suspense } from "react";
 
 import { Button } from "@/components/ui/button";
 
-import { CampaignEmailEditor } from "@/features/email-editor/components/campaign-email-editor";
+import { CampaignEmailEditor } from "@/email-editor/components/campaign-email-editor";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Campaign email editor route: the Tiptap editor in `@/features/email-editor`,
+ * Campaign email editor route: the Tiptap editor in `@/email-editor`,
  * which loads and autosaves the campaign's design itself. The hosted builder
  * iframe (`EmbeddedEmailEditor`) is kept; swapping back is a one-file change.
  */

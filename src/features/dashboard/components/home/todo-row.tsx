@@ -15,11 +15,7 @@ import { Button } from "@/components/ui/button";
 
 import { cn } from "@/lib/utils";
 
-import type {
-  TodayIcon,
-  TodayItem,
-  Urgency,
-} from "@/features/dashboard/utils/today";
+import type { TodayIcon, TodayItem, Urgency } from "@/dashboard/utils/today";
 
 const GLYPH: Record<TodayIcon, IconSvgElement> = {
   inbox: InboxIcon,
@@ -29,7 +25,12 @@ const GLYPH: Record<TodayIcon, IconSvgElement> = {
   mail: Mail01Icon,
 };
 
-const WHEN: Record<Urgency, { label: string; className: string }> = {
+interface UrgencyBadge {
+  label: string;
+  className: string;
+}
+
+const WHEN: Record<Urgency, UrgencyBadge> = {
   now: { label: "Now", className: "bg-primary/10 text-link" },
   today: {
     label: "Today",
@@ -41,17 +42,15 @@ const WHEN: Record<Urgency, { label: string; className: string }> = {
   },
 };
 
-/** One thing to do: what it is, why it matters now, and the button that does it. */
-export function TodoRow({
-  item,
-  done,
-  onDone,
-}: {
+export interface TodoRowProps {
   item: TodayItem;
   /** Shown faded when "done for today" items are revealed. */
   done: boolean;
   onDone: () => void;
-}) {
+}
+
+/** One thing to do: what it is, why it matters now, and the button that does it. */
+export function TodoRow({ item, done, onDone }: TodoRowProps) {
   const urgent = item.urgency === "now";
   return (
     <li

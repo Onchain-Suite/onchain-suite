@@ -1,6 +1,6 @@
 import { isJsonObject } from "@/lib/utils";
 
-import type { EditorSaveBlockCheck } from "../contracts/editor-messages";
+import type { EditorSaveBlockCheck } from "../contracts";
 import { GENERIC_ERROR_MESSAGE } from "./presend-errors";
 
 /**
@@ -111,7 +111,12 @@ const listeners = new Set<() => void>();
 let version = 0;
 let channel: BroadcastChannel | null = null;
 
-const keysOf = (ids: { campaignId?: string; designId?: string }) => [
+interface KeysOfParams {
+  campaignId?: string;
+  designId?: string;
+}
+
+const keysOf = (ids: KeysOfParams) => [
   ...(ids.campaignId ? [`c:${ids.campaignId}`] : []),
   ...(ids.designId ? [`d:${ids.designId}`] : []),
 ];
@@ -175,11 +180,15 @@ export function subscribeEmailSaveBlocks(listener: () => void): () => void {
 /** Changes whenever any block is set or cleared (a useSyncExternalStore key). */
 export const emailSaveBlocksVersion = (): number => version;
 
-/** The first block recorded for any of these campaigns / designs. */
-export function findEmailSaveBlock(ids: {
+export interface FindEmailSaveBlockParams {
   campaignIds?: readonly string[];
   designIds?: readonly string[];
-}): EmailSaveBlock | null {
+}
+
+/** The first block recorded for any of these campaigns / designs. */
+export function findEmailSaveBlock(
+  ids: FindEmailSaveBlockParams
+): EmailSaveBlock | null {
   for (const id of ids.campaignIds ?? []) {
     const hit = id ? blocks.get(`c:${id}`) : undefined;
     if (hit) return hit;

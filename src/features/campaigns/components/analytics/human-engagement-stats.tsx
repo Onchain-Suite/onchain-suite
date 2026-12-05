@@ -14,21 +14,18 @@ import {
   formatRate,
   type HumanStats,
   OPEN_RANGE_EXPLANATION,
-} from "@/features/campaigns/utils/human-engagement";
+} from "@/campaigns/utils/human-engagement";
 
 const count = (v: number | null) => (v === null ? "-" : v.toLocaleString());
 
-function Card({
-  label,
-  value,
-  sub,
-  hint,
-}: {
+interface CardProps {
   label: string;
   value: string;
   sub?: string;
   hint?: string;
-}) {
+}
+
+function Card({ label, value, sub, hint }: CardProps) {
   return (
     <div className="rounded-xl border border-border bg-card p-4">
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">

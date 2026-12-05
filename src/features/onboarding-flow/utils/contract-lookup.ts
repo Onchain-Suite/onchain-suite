@@ -1,7 +1,4 @@
-import type {
-  ResolvedContract,
-  ResolvedContractFound,
-} from "../contracts/resolve-contract";
+import type { ResolvedContract, ResolvedContractFound } from "../contracts";
 
 /* Pure rules for the address lookup on the project and contract steps. */
 
@@ -32,7 +29,7 @@ export type LookupState =
   /** Nothing answered, so nothing can be said about the address. */
   | { kind: "unknown" };
 
-export function lookupState(input: {
+export interface LookupStateParams {
   /** What is in the address field. */
   raw: string;
   /** The resolve is in flight for the current address. */
@@ -40,7 +37,9 @@ export function lookupState(input: {
   /** The resolve failed outright (network, timeout). */
   isError: boolean;
   result: ResolvedContract | undefined;
-}): LookupState {
+}
+
+export function lookupState(input: LookupStateParams): LookupState {
   if (input.raw.trim().length === 0) return { kind: "idle" };
   if (toAddress(input.raw) === null) return { kind: "invalid" };
   if (input.isLooking) return { kind: "looking" };

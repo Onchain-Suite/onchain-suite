@@ -8,16 +8,30 @@ import { Label } from "@/components/ui/label";
 import { ChainRequestForm } from "./chain-request-form";
 import { ContractLookupNote } from "./contract-lookup-note";
 import { ObSelect } from "./ob-select";
-import { useContractLookup } from "@/features/onboarding-flow/hooks/use-contract-lookup";
-import { useSupportedChains } from "@/features/onboarding-flow/hooks/use-supported-chains";
-import { classify } from "@/features/onboarding-flow/utils/contract-input";
+import { useContractLookup } from "@/onboarding-flow/hooks/use-contract-lookup";
+import { useSupportedChains } from "@/onboarding-flow/hooks/use-supported-chains";
+import { classify } from "@/onboarding-flow/utils/contract-input";
 import {
   ANY_CHAIN,
   isElsewhere,
   markElsewhere,
   OTHER_CHAIN,
   toAddress,
-} from "@/features/onboarding-flow/utils/contract-lookup";
+} from "@/onboarding-flow/utils/contract-lookup";
+
+export interface ProjectContractFieldProps {
+  contract: string;
+  /** The chosen chain's backend key, if any. */
+  chain: string | undefined;
+  /**
+   * The address changed. `clearChain` is set when it is a different address:
+   * the chain goes with it in the same update.
+   */
+  onContract: (value: string, opts: { clearChain: boolean }) => void;
+  /** Null clears it: the address turned out to be on no chain we index. */
+  onChain: (chain: string | null) => void;
+  onKeyDown: (e: React.KeyboardEvent) => void;
+}
 
 /**
  * The contract on the project step: an address, and the chain it is on.
@@ -34,19 +48,7 @@ export function ProjectContractField({
   onContract,
   onChain,
   onKeyDown,
-}: {
-  contract: string;
-  /** The chosen chain's backend key, if any. */
-  chain: string | undefined;
-  /**
-   * The address changed. `clearChain` is set when it is a different address:
-   * the chain goes with it in the same update.
-   */
-  onContract: (value: string, opts: { clearChain: boolean }) => void;
-  /** Null clears it: the address turned out to be on no chain we index. */
-  onChain: (chain: string | null) => void;
-  onKeyDown: (e: React.KeyboardEvent) => void;
-}) {
+}: ProjectContractFieldProps) {
   const supported = useSupportedChains();
   // True once the chain is settled for this address (picked by hand, or found
   // earlier); cleared by a new address. It starts true when a chain is already

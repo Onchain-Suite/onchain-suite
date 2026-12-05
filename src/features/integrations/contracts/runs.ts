@@ -1,3 +1,5 @@
+import type { ImportConsentDeclaration } from "@/audience";
+
 /**
  * Background connector runs: `/organization/integrations/runs/:connector`
  * (onchain-backend `integrations/API.md`, 2026-11-11).
@@ -10,6 +12,12 @@
 /** `idle` means the server has no run on record for this connector. */
 export type ConnectorRunState =
   "idle" | "queued" | "running" | "completed" | "stopped" | "failed";
+
+/** Body of `POST /organization/integrations/runs/:connector`. */
+export interface ConnectorRunStartOptions {
+  restart?: boolean;
+  consent?: ImportConsentDeclaration;
+}
 
 export interface ConnectorRunStatus {
   connector: string;

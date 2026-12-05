@@ -6,7 +6,12 @@ import {
   computeInAppReadiness,
   type InAppReadiness,
 } from "../utils/inapp-readiness";
-import { inAppService, pushCredentialsService } from "@/features/settings";
+import { inAppService, pushCredentialsService } from "@/settings";
+
+export interface UseInAppReadinessResult {
+  readiness: InAppReadiness;
+  isLoading: boolean;
+}
 
 /**
  * Whether this workspace can actually deliver in-app push, split by channel:
@@ -20,11 +25,11 @@ import { inAppService, pushCredentialsService } from "@/features/settings";
 export function useInAppReadiness(
   organizationId: string | null,
   enabled = true
-): { readiness: InAppReadiness; isLoading: boolean } {
+): UseInAppReadinessResult {
   const on = Boolean(organizationId) && enabled;
 
   const statusQuery = useQuery({
-    queryKey: ["integrations", "inapp", "status", "readiness", organizationId],
+    queryKey: ["integrations", "inapp", "status", organizationId],
     enabled: on,
     queryFn: () => inAppService.getStatus(organizationId ?? undefined),
     retry: false,
@@ -33,7 +38,7 @@ export function useInAppReadiness(
   });
 
   const originsQuery = useQuery({
-    queryKey: ["integrations", "inapp", "origins", "readiness", organizationId],
+    queryKey: ["integrations", "inapp", "origins", organizationId],
     enabled: on,
     queryFn: () => inAppService.listOrigins(organizationId ?? undefined),
     retry: false,
@@ -42,7 +47,7 @@ export function useInAppReadiness(
   });
 
   const credentialsQuery = useQuery({
-    queryKey: ["organization", "push-credentials", "readiness", organizationId],
+    queryKey: ["organization", "push-credentials", organizationId],
     enabled: on,
     queryFn: () => pushCredentialsService.list(organizationId ?? undefined),
     retry: false,

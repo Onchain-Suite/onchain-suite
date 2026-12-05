@@ -4,7 +4,7 @@ import {
   buildAssistantMessage,
   toAssistantToolSteps,
 } from "./assistant-message";
-import type { IntelligenceAgentQueryResponse } from "@/features/intelligence/intelligence.service";
+import type { IntelligenceAgentQueryResponse } from "@/intelligence/intelligence.service";
 
 const response = (
   patch: Partial<IntelligenceAgentQueryResponse>

@@ -28,23 +28,20 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 
-import type { ContactRow } from "@/features/audience/utils/contact-row";
+import type { ContactRow } from "@/audience/utils/contact-row";
 import type {
   ContactsGridSettings,
   GridDensity,
-} from "@/features/audience/utils/contacts-grid-layout";
+} from "@/audience/utils/contacts-grid-layout";
 
-function SwitchRow({
-  id,
-  label,
-  checked,
-  onCheckedChange,
-}: {
+interface SwitchRowProps {
   id: string;
   label: string;
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
-}) {
+}
+
+function SwitchRow({ id, label, checked, onCheckedChange }: SwitchRowProps) {
   return (
     <div className="flex min-h-9 items-center justify-between gap-3">
       <Label htmlFor={id} className="text-sm font-normal">
@@ -55,17 +52,19 @@ function SwitchRow({
   );
 }
 
+interface SettingsMenuProps {
+  settings: ContactsGridSettings;
+  onChange: (patch: Partial<ContactsGridSettings>) => void;
+  onReset: () => void;
+  isDefault: boolean;
+}
+
 function SettingsMenu({
   settings,
   onChange,
   onReset,
   isDefault,
-}: {
-  settings: ContactsGridSettings;
-  onChange: (patch: Partial<ContactsGridSettings>) => void;
-  onReset: () => void;
-  isDefault: boolean;
-}) {
+}: SettingsMenuProps) {
   const id = useId();
   return (
     <Popover>
@@ -133,6 +132,14 @@ function SettingsMenu({
   );
 }
 
+export interface GridToolbarProps {
+  table: Table<DataGridFeatures, ContactRow>;
+  settings: ContactsGridSettings;
+  onSettingsChange: (patch: Partial<ContactsGridSettings>) => void;
+  onReset: () => void;
+  isDefault: boolean;
+}
+
 /**
  * The bar above the grid when nothing is selected: how to reorder, which
  * columns show, and the appearance settings.
@@ -143,13 +150,7 @@ export function GridToolbar({
   onSettingsChange,
   onReset,
   isDefault,
-}: {
-  table: Table<DataGridFeatures, ContactRow>;
-  settings: ContactsGridSettings;
-  onSettingsChange: (patch: Partial<ContactsGridSettings>) => void;
-  onReset: () => void;
-  isDefault: boolean;
-}) {
+}: GridToolbarProps) {
   return (
     <div className="flex min-h-13 flex-wrap items-center gap-2 px-(--frame-panel-header-px) py-(--frame-panel-header-py)">
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">

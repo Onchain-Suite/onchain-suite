@@ -2,17 +2,17 @@
 
 import { useMemo } from "react";
 
-import { ConditionIssueList } from "@/features/automation/components/conditions/condition-issue-list";
-import { EventFilterFields } from "@/features/automation/components/flow-automation/step-panel/event-filter-fields";
-import { EventNameField } from "@/features/automation/components/flow-automation/step-panel/event-name-field";
-import { Field } from "@/features/automation/components/flow-automation/step-panel/panel-ui";
-import { useAppEventNames } from "@/features/automation/hooks/use-app-event-names";
-import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
+import { ConditionIssueList } from "@/automation/components/conditions/condition-issue-list";
+import { EventFilterFields } from "@/automation/components/flow-automation/step-panel/event-filter-fields";
+import { EventNameField } from "@/automation/components/flow-automation/step-panel/event-name-field";
+import { Field } from "@/automation/components/flow-automation/step-panel/panel-ui";
+import { useAppEventNames } from "@/automation/hooks/use-app-event-names";
+import type { BuilderIssue } from "@/automation/utils/builder-issues";
 import {
   readWhereList,
   toTriggerFilters,
-} from "@/features/automation/utils/data-steps/event-filters";
-import { sortIssuesByField } from "@/features/automation/utils/data-steps/step-issues";
+} from "@/automation/utils/data-steps/event-filters";
+import { sortIssuesByField } from "@/automation/utils/data-steps/step-issues";
 
 const FIELD_OF: Record<string, string> = {
   event: "event",
@@ -38,6 +38,12 @@ const writeEvent = (
   return { event: next, eventNames: next.trim() ? [next.trim()] : [] };
 };
 
+export interface CustomEventTriggerFieldsProps {
+  data: Record<string, unknown>;
+  issues: readonly BuilderIssue[];
+  onChange: (patch: Record<string, unknown>) => void;
+}
+
 /**
  * The custom-event trigger: which event your app sends (`POST /events`), and
  * optionally which of its properties it must carry. Blank means any event.
@@ -46,11 +52,7 @@ export function CustomEventTriggerFields({
   data,
   issues,
   onChange,
-}: {
-  data: Record<string, unknown>;
-  issues: readonly BuilderIssue[];
-  onChange: (patch: Record<string, unknown>) => void;
-}) {
+}: CustomEventTriggerFieldsProps) {
   const names = useAppEventNames();
   const options = useMemo(
     () => names.map((name) => ({ value: name, label: name })),

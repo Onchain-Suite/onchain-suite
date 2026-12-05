@@ -13,6 +13,12 @@ export interface SectionRule {
   mode: "only" | "except";
 }
 
+/** A recipient merge tag in the body and the fallback used when a contact lacks it. */
+export interface RecipientTag {
+  key: string;
+  fallback: string;
+}
+
 export const sectionRule = (
   attrs: Record<string, unknown> | undefined
 ): SectionRule => ({
@@ -70,9 +76,7 @@ export const missingRequiredTags = (doc: DocNode, footer: string): string[] => {
  * tag appears with different fallbacks, an empty one wins, so the author sees
  * that some copy of it has none.
  */
-export function recipientTags(
-  doc: DocNode
-): { key: string; fallback: string }[] {
+export function recipientTags(doc: DocNode): RecipientTag[] {
   const out = new Map<string, string>();
   const walk = (n: DocNode) => {
     if (n.type === "mergeTag") {

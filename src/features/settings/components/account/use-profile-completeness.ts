@@ -5,13 +5,9 @@ import { useMemo } from "react";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import { projectSettingsKey } from "./project-card";
-import { projectSettingsService } from "@/features/settings/project-settings.service";
-import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
-import {
-  SETTINGS_ACCOUNT_HREF,
-  SETTINGS_SENDER_HREF,
-} from "@/features/templates";
+import { projectSettingsQueries } from "@/settings/project-settings.service";
+import { senderIdentitiesService } from "@/settings/sender-identities.service";
+import { SETTINGS_ACCOUNT_HREF, SETTINGS_SENDER_HREF } from "@/templates";
 
 export interface CompletenessItem {
   id: string;
@@ -44,11 +40,8 @@ export function useProfileCompleteness() {
   const enabled = Boolean(organizationId);
 
   const settingsQuery = useQuery({
-    queryKey: projectSettingsKey(organizationId),
+    ...projectSettingsQueries.detail(organizationId),
     enabled,
-    retry: false,
-    queryFn: () =>
-      projectSettingsService.getProjectSettings(organizationId ?? undefined),
   });
 
   const sendersQuery = useQuery({

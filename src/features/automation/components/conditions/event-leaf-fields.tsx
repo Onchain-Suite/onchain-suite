@@ -6,11 +6,11 @@ import { EventWhereRows } from "./event-where-rows";
 import {
   PropertySelect,
   type PropertySelectOption,
-} from "@/features/automation/components/flow-automation/property-select";
-import { EventNameInput } from "@/features/automation/components/flow-automation/step-panel/event-name-field";
-import type { ConditionCatalog } from "@/features/automation/types/condition-catalog";
-import type { EventLeafDraft } from "@/features/automation/utils/conditions/condition-draft";
-import { checkEventName } from "@/features/automation/utils/conditions/event-name";
+} from "@/automation/components/flow-automation/property-select";
+import { EventNameInput } from "@/automation/components/flow-automation/step-panel/event-name-field";
+import type { ConditionCatalog } from "@/automation/types/condition-catalog";
+import type { EventLeafDraft } from "@/automation/utils/conditions/condition-draft";
+import { checkEventName } from "@/automation/utils/conditions/event-name";
 
 const OP_OPTIONS: PropertySelectOption[] = [
   { value: "happened", label: "happened" },
@@ -22,6 +22,14 @@ const SINCE_OPTIONS: PropertySelectOption[] = [
   { value: "days", label: "in the last…" },
 ];
 
+export interface EventLeafFieldsProps {
+  leaf: EventLeafDraft;
+  events: ConditionCatalog["events"];
+  onChange: (next: EventLeafDraft) => void;
+  eventSince: "entry" | "any" | "days";
+  allowNotHappened: boolean;
+}
+
 /** Event, happened or not, since when, and optional payload filters. */
 export function EventLeafFields({
   leaf,
@@ -29,13 +37,7 @@ export function EventLeafFields({
   onChange,
   eventSince,
   allowNotHappened,
-}: {
-  leaf: EventLeafDraft;
-  events: ConditionCatalog["events"];
-  onChange: (next: EventLeafDraft) => void;
-  eventSince: "entry" | "any" | "days";
-  allowNotHappened: boolean;
-}) {
+}: EventLeafFieldsProps) {
   // `days` always shows the day count; a stored "entry" is moved to it on
   // the first edit so what is shown is what gets saved.
   const showDays =

@@ -37,6 +37,11 @@ const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
 const PASSKEYS_QUERY_KEY = ["settings", "passkeys"] as const;
 
+interface RenamePasskeyVars {
+  id: string;
+  name: string;
+}
+
 const formatPasskeyDate = (value: string | null) => {
   if (!value) return null;
   const parsed = new Date(value);
@@ -53,19 +58,21 @@ const errorMessage = (error: unknown, fallback: string) =>
     ? error.message
     : fallback;
 
+interface PasskeyRowProps {
+  passkey: PasskeyRecord;
+  onRename: (id: string, name: string) => void;
+  onDelete: (id: string) => void;
+  renaming: boolean;
+  deleting: boolean;
+}
+
 const PasskeyRow = ({
   passkey,
   onRename,
   onDelete,
   renaming,
   deleting,
-}: {
-  passkey: PasskeyRecord;
-  onRename: (id: string, name: string) => void;
-  onDelete: (id: string) => void;
-  renaming: boolean;
-  deleting: boolean;
-}) => {
+}: PasskeyRowProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [draftName, setDraftName] = useState(passkey.name ?? "");
   const createdLabel = formatPasskeyDate(passkey.createdAt);
@@ -220,8 +227,7 @@ const PasskeysSection = () => {
   });
 
   const renameMutation = useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) =>
-      renamePasskey(id, name),
+    mutationFn: ({ id, name }: RenamePasskeyVars) => renamePasskey(id, name),
     onSuccess: () => {
       toast.success("Passkey renamed");
       invalidate();

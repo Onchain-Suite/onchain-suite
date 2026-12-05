@@ -9,10 +9,10 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { WhatsAppEmbeddedSignup } from "./whatsapp-embedded-signup";
-import type * as FacebookSdkModule from "@/features/channels/utils/facebook-sdk";
-import { connectionsService } from "@/features/integrations";
+import type * as FacebookSdkModule from "@/channels/utils/facebook-sdk";
+import { connectionsService } from "@/integrations";
 
-vi.mock("@/features/integrations/connections.service", () => ({
+vi.mock("@/integrations/connections.service", () => ({
   connectionsService: {
     whatsappEmbeddedSettings: vi.fn(),
     whatsappEmbeddedComplete: vi.fn(),
@@ -20,7 +20,7 @@ vi.mock("@/features/integrations/connections.service", () => ({
 }));
 const connection = vi.hoisted(() => ({ current: null as unknown }));
 const org = vi.hoisted(() => ({ current: "org_1" }));
-vi.mock("@/features/integrations/hooks/use-connections", () => ({
+vi.mock("@/integrations/hooks/use-connections", () => ({
   CONNECTIONS_PREFIX: ["organization", "connections"],
   useConnection: () => ({
     organizationId: org.current,
@@ -29,7 +29,7 @@ vi.mock("@/features/integrations/hooks/use-connections", () => ({
   }),
 }));
 const login = vi.hoisted(() => vi.fn());
-vi.mock("@/features/channels/utils/facebook-sdk", async (orig) => ({
+vi.mock("@/channels/utils/facebook-sdk", async (orig) => ({
   ...(await orig<typeof FacebookSdkModule>()),
   loadFacebookSdk: vi.fn(async () => ({ init: vi.fn(), login })),
 }));

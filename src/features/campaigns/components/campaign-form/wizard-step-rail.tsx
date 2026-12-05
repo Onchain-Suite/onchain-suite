@@ -12,6 +12,12 @@ const STEPS = [
   { n: 3, label: "Review", sub: "Check & send" },
 ] as const;
 
+export interface WizardStepRailProps {
+  currentStep: number;
+  /** Navigate to a step. Only completed steps invoke this. */
+  onStepClick?: (step: number) => void;
+}
+
 /**
  * Left rail for the campaign wizard - numbered Audience / Message / Review
  * steps with done/active states. Collapses to a horizontal row on small
@@ -22,11 +28,7 @@ const STEPS = [
 export function WizardStepRail({
   currentStep,
   onStepClick,
-}: {
-  currentStep: number;
-  /** Navigate to a step. Only completed steps invoke this. */
-  onStepClick?: (step: number) => void;
-}) {
+}: WizardStepRailProps) {
   return (
     <nav
       aria-label="Campaign steps"

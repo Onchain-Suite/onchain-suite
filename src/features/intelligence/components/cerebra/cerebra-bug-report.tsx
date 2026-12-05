@@ -9,7 +9,7 @@ import { useRef, useState } from "react";
 
 import { hugeicon } from "@/components/common";
 
-import { intelligenceService } from "@/features/intelligence/intelligence.service";
+import { intelligenceService } from "@/intelligence/intelligence.service";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const PaperClipIcon = hugeicon(Attachment01Icon, "PaperClipIcon");

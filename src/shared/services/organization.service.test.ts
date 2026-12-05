@@ -6,7 +6,13 @@ import {
   organizationQueries,
 } from "./organization.service";
 
-const respond = (init: { ok: boolean; status?: number; body?: unknown }) =>
+interface RespondParams {
+  ok: boolean;
+  status?: number;
+  body?: unknown;
+}
+
+const respond = (init: RespondParams) =>
   vi.stubGlobal(
     "fetch",
     vi.fn().mockResolvedValue({

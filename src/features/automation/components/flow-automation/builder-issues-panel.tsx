@@ -13,7 +13,7 @@ import { hugeicon } from "@/components/common";
 
 import { cn } from "@/lib/utils";
 
-import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
+import type { BuilderIssue } from "@/automation/utils/builder-issues";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");

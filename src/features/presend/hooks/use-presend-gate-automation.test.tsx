@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PresendDialog } from "../components/presend-dialog";
-import type { PresendCheck } from "../contracts/presend";
+import type { PresendCheck } from "../contracts";
 import { block, pass, result, warn } from "../test/fixtures";
 import { isPresendStopped } from "../utils/presend-errors";
 import {
@@ -10,7 +10,8 @@ import {
   type PresendSteps,
   usePresendGate,
 } from "./use-presend-gate";
-import { automationService } from "@/features/automation";
+import { automationService } from "@/automation";
+import type { NextLinkMockProps } from "@/test/mocks/next-link";
 
 const requestMock = vi.hoisted(() => vi.fn());
 
@@ -19,25 +20,20 @@ vi.mock("@/lib/api-client", () => ({
 }));
 
 vi.mock("next/link", () => ({
-  default: ({
-    href,
-    children,
-  }: {
-    href: string;
-    children: React.ReactNode;
-  }) => <a href={href}>{children}</a>,
+  default: ({ href, children }: NextLinkMockProps) => (
+    <a href={href}>{children}</a>
+  ),
 }));
 
 type Outcome = { value?: unknown; error?: unknown };
 type Config = { method: string; url: string; params?: { graph?: string } };
 
-function Harness({
-  options,
-  onDone,
-}: {
+interface HarnessProps {
   options: PresendRunOptions<unknown>;
   onDone: (o: Outcome) => void;
-}) {
+}
+
+function Harness({ options, onDone }: HarnessProps) {
   const gate = usePresendGate();
   return (
     <>

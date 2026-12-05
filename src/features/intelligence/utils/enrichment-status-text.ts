@@ -31,6 +31,11 @@ export function walletsAwaitingEnrichment(
   return Math.max(0, status.trackedWallets - status.enrichedWallets);
 }
 
+export interface EnrichmentStatusTextResult {
+  line: string;
+  detail: string;
+}
+
 /**
  * The Intelligence header's status line and its tooltip.
  *
@@ -44,7 +49,7 @@ export function walletsAwaitingEnrichment(
 export function enrichmentStatusText(
   status: IntelligenceEnrichmentStatus | undefined,
   now: number = Date.now()
-): { line: string; detail: string } {
+): EnrichmentStatusTextResult {
   if (!status) return { line: "Checking enrichment…", detail: "" };
   const enriched = formatCount(status.enrichedWallets);
   const age = timeAgo(status.lastEnrichedAt, now);

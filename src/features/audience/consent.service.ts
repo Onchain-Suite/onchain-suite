@@ -1,7 +1,7 @@
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
-import type { ConsentView, ContactConsent } from "./contracts/consent";
+import type { ConsentView, ContactConsent } from "./contracts";
 
 export type { ConsentView, ContactConsent } from "./contracts/consent";
 

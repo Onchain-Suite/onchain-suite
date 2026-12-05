@@ -16,6 +16,12 @@ import { HandoffInline } from "./setup/handoff-inline";
 import { StepFlow } from "./setup/step-flow";
 import { ChannelConnect } from "./social/channel-connect";
 
+export interface ChannelDetailProps {
+  channel: ChannelReadiness;
+  inputs: ReadinessInputs;
+  onBack: () => void;
+}
+
 /**
  * One channel's setup, start to live. Every channel opens the same way: what
  * it is and whether it can send, a way to hand it to someone else, what is
@@ -23,15 +29,7 @@ import { ChannelConnect } from "./social/channel-connect";
  * the steps differ: DNS records for email, an SDK for push, a credential the
  * platform accepts for the social channels.
  */
-export function ChannelDetail({
-  channel,
-  inputs,
-  onBack,
-}: {
-  channel: ChannelReadiness;
-  inputs: ReadinessInputs;
-  onBack: () => void;
-}) {
+export function ChannelDetail({ channel, inputs, onBack }: ChannelDetailProps) {
   const meta = CHANNEL_META[channel.id];
   const connected = channel.status === "connected";
   return (

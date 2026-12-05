@@ -1,6 +1,7 @@
 import type {
   DataSource,
   Freshness,
+  FreshnessMeta,
   Lane,
   SourceKindMeta,
 } from "../types/sources";
@@ -12,7 +13,7 @@ import type {
  * ../hooks/use-requested-sources.ts.
  */
 
-export const FRESHNESS: Record<Freshness, { label: string; can: string }> = {
+export const FRESHNESS: Record<Freshness, FreshnessMeta> = {
   live: {
     label: "Live",
     can: "Events arrive as they happen. Loops trigger in real time.",

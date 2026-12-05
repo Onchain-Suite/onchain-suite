@@ -15,6 +15,11 @@ const ExclamationTriangleIcon = hugeicon(
   "ExclamationTriangleIcon"
 );
 
+export interface EmailSaveBlockedBannerProps {
+  block: EmailSaveBlock | null;
+  className?: string;
+}
+
 /**
  * Persistent notice that the email editor's last save was refused, so what
  * the user sees in the editor is NOT what would be sent. Stays until the
@@ -23,10 +28,7 @@ const ExclamationTriangleIcon = hugeicon(
 export function EmailSaveBlockedBanner({
   block,
   className,
-}: {
-  block: EmailSaveBlock | null;
-  className?: string;
-}) {
+}: EmailSaveBlockedBannerProps) {
   if (!block) return null;
   return (
     <div

@@ -15,27 +15,29 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import type { Dashboard } from "@/features/analytics/contracts/dashboards";
+import type { Dashboard } from "@/analytics/contracts";
 import {
   useDashboardActions,
   useDashboardLinks,
-} from "@/features/analytics/hooks/use-dashboards";
+} from "@/analytics/hooks/use-dashboards";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,
   "ExclamationTriangleIcon"
 );
 
+export interface PublishDialogProps {
+  open: boolean;
+  dashboard: Dashboard;
+  onClose: () => void;
+}
+
 /** Publish a read-only link to a dashboard, and turn existing links off. */
 export function PublishDialog({
   open,
   dashboard,
   onClose,
-}: {
-  open: boolean;
-  dashboard: Dashboard;
-  onClose: () => void;
-}) {
+}: PublishDialogProps) {
   const [title, setTitle] = useState(dashboard.name);
   useEffect(() => {
     if (open) setTitle(dashboard.name);

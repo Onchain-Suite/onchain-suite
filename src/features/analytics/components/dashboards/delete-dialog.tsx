@@ -11,6 +11,14 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+export interface DeleteDashboardDialogProps {
+  open: boolean;
+  name: string;
+  charts: number;
+  onClose: () => void;
+  onConfirm: () => void;
+}
+
 /** Confirm deleting a dashboard: its charts go, and so does every link to it. */
 export function DeleteDashboardDialog({
   open,
@@ -18,13 +26,7 @@ export function DeleteDashboardDialog({
   charts,
   onClose,
   onConfirm,
-}: {
-  open: boolean;
-  name: string;
-  charts: number;
-  onClose: () => void;
-  onConfirm: () => void;
-}) {
+}: DeleteDashboardDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={(o) => !o && onClose()}>
       <AlertDialogContent>

@@ -2,9 +2,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConsentImportCard } from "./consent-import-card";
-import { connectionsService } from "@/features/integrations";
+import { connectionsService } from "@/integrations";
 
-vi.mock("@/features/integrations/connections.service", () => ({
+vi.mock("@/integrations/connections.service", () => ({
   connectionsService: { consentImport: vi.fn() },
 }));
 vi.mock("@/hooks/client/use-account-org", () => ({

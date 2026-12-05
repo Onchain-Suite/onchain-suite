@@ -7,6 +7,17 @@ import { getSelectedOrganizationId } from "@/lib/utils";
 
 export type OrgRole = "OWNER" | "ADMIN" | "EDITOR" | "VIEWER";
 
+/** The two fields of an `/organization/list` row this hook reads. */
+interface OrgListRow {
+  id: string;
+  role?: string;
+}
+
+export interface UseMyOrgRoleResult {
+  role: OrgRole | null;
+  loading: boolean;
+}
+
 /**
  * The current user's role in the selected organization, from
  * `GET /organization/list` (each org row carries the caller's `role`).
@@ -15,7 +26,7 @@ export type OrgRole = "OWNER" | "ADMIN" | "EDITOR" | "VIEWER";
  * never flash for members. Enforcement lives in the backend
  * (billing is OWNER-guarded); this hook is cosmetic gating only.
  */
-export function useMyOrgRole(): { role: OrgRole | null; loading: boolean } {
+export function useMyOrgRole(): UseMyOrgRoleResult {
   const [role, setRole] = useState<OrgRole | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -34,9 +45,7 @@ export function useMyOrgRole(): { role: OrgRole | null; loading: boolean } {
           payload && typeof payload === "object" && "data" in payload
             ? (payload as { data: unknown }).data
             : payload;
-        const rows = Array.isArray(root)
-          ? (root as Array<{ id: string; role?: string }>)
-          : [];
+        const rows = Array.isArray(root) ? (root as OrgListRow[]) : [];
         const mine = rows.find((o) => o.id === orgId);
         const r = (mine?.role ?? "").toUpperCase();
         if (!cancelled) {

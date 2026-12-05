@@ -15,13 +15,20 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-import type { DomainStatus } from "@/features/channels/utils/domain-status";
+import type { DomainStatus } from "@/channels/utils/domain-status";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,
   "ExclamationTriangleIcon"
 );
 const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
+
+export interface DeleteDomainButtonProps {
+  domain: string;
+  status: DomainStatus;
+  pending: boolean;
+  onConfirm: () => void;
+}
 
 /**
  * Removes a sender domain behind the app's own confirmation dialog (replacing a
@@ -33,12 +40,7 @@ export function DeleteDomainButton({
   status,
   pending,
   onConfirm,
-}: {
-  domain: string;
-  status: DomainStatus;
-  pending: boolean;
-  onConfirm: () => void;
-}) {
+}: DeleteDomainButtonProps) {
   const description =
     status === "verified"
       ? "This domain is verified and in use. Removing it stops every email that sends from it, scheduled sends included, until another domain is verified. Your DNS records stay where they are, so adding it again verifies quickly."

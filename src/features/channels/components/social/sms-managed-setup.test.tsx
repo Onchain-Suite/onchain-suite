@@ -3,9 +3,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SmsManagedSetup } from "./sms-managed-setup";
-import { connectionsService } from "@/features/integrations";
+import { connectionsService } from "@/integrations";
 
-vi.mock("@/features/integrations/connections.service", () => ({
+vi.mock("@/integrations/connections.service", () => ({
   connectionsService: {
     smsManagedStatus: vi.fn(),
     smsManagedNumbers: vi.fn(),
@@ -13,7 +13,7 @@ vi.mock("@/features/integrations/connections.service", () => ({
   },
 }));
 const connection = vi.hoisted(() => ({ current: null as unknown }));
-vi.mock("@/features/integrations/hooks/use-connections", () => ({
+vi.mock("@/integrations/hooks/use-connections", () => ({
   CONNECTIONS_PREFIX: ["organization", "connections"],
   useConnection: () => ({
     organizationId: "org_1",

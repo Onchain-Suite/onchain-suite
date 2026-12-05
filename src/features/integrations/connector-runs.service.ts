@@ -1,11 +1,15 @@
 "use client";
 
 import { integration, request } from "./connections.service";
-import type { IterableJobStatus } from "./contracts/connections";
-import type { ConnectorRunStatus, ExportJob } from "./contracts/runs";
+import type {
+  ConnectorRunStartOptions,
+  ConnectorRunStatus,
+  ExportJob,
+  IterableJobStatus,
+} from "./contracts";
 import { toIterableJob, toIterableStatus } from "./utils/normalize-connections";
 import { toRunStatus } from "./utils/runs";
-import type { ImportConsentDeclaration } from "@/features/audience";
+import type { ImportConsentDeclaration } from "@/audience";
 
 export type { ConnectorRunStatus, ExportJob } from "./contracts/runs";
 
@@ -21,7 +25,7 @@ export const connectorRunsService = {
   /** Start a run, or continue one that stopped or failed part-way. */
   async start(
     connector: string,
-    opts: { restart?: boolean; consent?: ImportConsentDeclaration } = {},
+    opts: ConnectorRunStartOptions = {},
     orgId?: string
   ): Promise<ConnectorRunStatus> {
     const data = await request(

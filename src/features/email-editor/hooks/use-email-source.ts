@@ -5,8 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { extractEmailContent } from "@/lib/utils";
 
 import { loadDesign, type LoadedDesign } from "../utils/load-design";
-import { campaignsService } from "@/features/campaigns";
-import { templatesService } from "@/features/templates";
+import { campaignsService } from "@/campaigns";
+import { templatesService } from "@/templates";
 
 export interface EmailSource {
   design: LoadedDesign;
@@ -14,8 +14,19 @@ export interface EmailSource {
   preheader: string;
 }
 
-const hasContent = (c: { html?: string; json?: unknown }) =>
+interface HasContentParams {
+  html?: string;
+  json?: unknown;
+}
+
+const hasContent = (c: HasContentParams) =>
   !!c.html?.trim() || (c.json !== null && c.json !== undefined);
+
+export interface UseEmailSourceParams {
+  campaignId: string;
+  templateId?: string;
+  orgId?: string;
+}
 
 /**
  * What the editor opens with. Editing a template opens that template's
@@ -26,11 +37,7 @@ export function useEmailSource({
   campaignId,
   templateId,
   orgId,
-}: {
-  campaignId: string;
-  templateId?: string;
-  orgId?: string;
-}) {
+}: UseEmailSourceParams) {
   return useQuery<EmailSource>({
     queryKey: [
       "email-editor",
@@ -38,7 +45,7 @@ export function useEmailSource({
       campaignId,
       templateId ?? "",
       orgId ?? "",
-    ],
+    ] as const,
     enabled: campaignId.length > 0,
     // Opened once per visit: a refetch would replace what is being edited.
     staleTime: Infinity,

@@ -5,9 +5,14 @@ import { toast } from "sonner";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import type { WebhookEndpoint, WebhookStatus } from "../contracts/developer";
+import type { WebhookEndpoint, WebhookStatus } from "../contracts";
 import { developerService } from "../developer.service";
 import { developerKeys } from "../utils/developer";
+
+interface WebhookStatusChange {
+  id: string;
+  status: WebhookStatus;
+}
 
 const reason = (err: unknown, fallback: string) =>
   err instanceof Error && err.message ? err.message : fallback;
@@ -55,7 +60,7 @@ export function useWebhookActions() {
   });
 
   const setStatus = useMutation({
-    mutationFn: (input: { id: string; status: WebhookStatus }) =>
+    mutationFn: (input: WebhookStatusChange) =>
       developerService.updateWebhook(input.id, { status: input.status }, orgId),
     onMutate: async (input) => {
       await queryClient.cancelQueries({ queryKey: key });

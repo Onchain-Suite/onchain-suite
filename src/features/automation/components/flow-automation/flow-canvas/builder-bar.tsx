@@ -14,7 +14,7 @@ import Link from "next/link";
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
-import { SaveBlockedReason } from "@/features/presend/client";
+import { SaveBlockedReason } from "@/presend/client";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
@@ -59,7 +59,12 @@ interface BuilderBarProps {
   saveBlockedReason?: string | null;
 }
 
-const BADGE: Record<string, { cls: string; text: string }> = {
+interface BadgeStyle {
+  cls: string;
+  text: string;
+}
+
+const BADGE: Record<string, BadgeStyle> = {
   active: { cls: "ab-badge--live", text: "Live" },
   paused: { cls: "ab-badge--paused", text: "Paused" },
 };

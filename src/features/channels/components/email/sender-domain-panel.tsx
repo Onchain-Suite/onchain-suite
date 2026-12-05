@@ -22,26 +22,27 @@ import { DomainFileActions } from "./domain-file-actions";
 import {
   senderDomainDnsKey,
   senderDomainsKey,
-} from "@/features/channels/hooks/use-sender-domains";
-import { useZoneOf } from "@/features/channels/hooks/use-zone-of";
+} from "@/channels/hooks/use-sender-domains";
+import { useZoneOf } from "@/channels/hooks/use-zone-of";
+import type { StatusBadgeStyle } from "@/channels/types/status-badge";
 import {
   ago,
   dnsProgress,
   progressPercent,
   provisionedRecords,
-} from "@/features/channels/utils/dns-view";
-import { parseDomainDns } from "@/features/channels/utils/domain-dns";
+} from "@/channels/utils/dns-view";
+import { parseDomainDns } from "@/channels/utils/domain-dns";
 import {
   normalizeDomainStatus,
   type SenderDomain,
-} from "@/features/channels/utils/domain-status";
+} from "@/channels/utils/domain-status";
 import {
   isTimeoutError,
   RECHECK_TIMEOUT_MESSAGE,
-} from "@/features/channels/utils/recheck-error";
-import { senderIdentitiesService } from "@/features/settings";
+} from "@/channels/utils/recheck-error";
+import { senderIdentitiesService } from "@/settings";
 
-const STATUS: Record<SenderDomain["status"], { label: string; cls: string }> = {
+const STATUS: Record<SenderDomain["status"], StatusBadgeStyle> = {
   verified: {
     label: "Verified",
     cls: "border-success/30 text-success",
@@ -64,6 +65,13 @@ function useNow(on: boolean) {
   return now;
 }
 
+export interface SenderDomainPanelProps {
+  domain: SenderDomain;
+  organizationId: string | null;
+  /** Leads the exported CSV's filename. */
+  orgName?: string;
+}
+
 /**
  * One sending domain: its name, how many of its records have been found, and
  * the records themselves. Branded email cannot send until every record
@@ -74,12 +82,7 @@ export function SenderDomainPanel({
   domain,
   organizationId,
   orgName,
-}: {
-  domain: SenderDomain;
-  organizationId: string | null;
-  /** Leads the exported CSV's filename. */
-  orgName?: string;
-}) {
+}: SenderDomainPanelProps) {
   const queryClient = useQueryClient();
   const verified = domain.status === "verified";
   const [showRecords, setShowRecords] = useState(false);

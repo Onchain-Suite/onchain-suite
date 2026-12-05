@@ -1,8 +1,8 @@
 import type {
   StructuredColumns,
   StructuredResultRow,
-} from "@/features/intelligence/types/query";
-import { createStructuredRowKey } from "@/features/intelligence/utils/query/row-cells";
+} from "@/intelligence/types/query";
+import { createStructuredRowKey } from "@/intelligence/utils/query/row-cells";
 import {
   asIdentifierText,
   asNumber,
@@ -10,7 +10,7 @@ import {
   formatPercentValue,
   shareAsPercent,
   shareScaleOf,
-} from "@/features/intelligence/utils/result-format";
+} from "@/intelligence/utils/result-format";
 
 interface TokenHoldersResultProps {
   rows: StructuredResultRow[];

@@ -9,12 +9,18 @@ export {
   organizationMembersService,
 } from "./organization-members.service";
 export type { ProjectSettingsAddressRow } from "./project-settings.service";
-export { projectSettingsService } from "./project-settings.service";
+export {
+  projectSettingsKeys,
+  projectSettingsQueries,
+  projectSettingsSelectors,
+  projectSettingsService,
+} from "./project-settings.service";
 export type { PushCredential } from "./push-credentials.service";
 export { pushCredentialsService } from "./push-credentials.service";
 export type {
   DomainAuthMap,
   SenderDomainRecord,
+  SenderIdentity,
 } from "./sender-identities.service";
 export { senderIdentitiesService } from "./sender-identities.service";
 export { smartSendingService } from "./smart-sending.service";

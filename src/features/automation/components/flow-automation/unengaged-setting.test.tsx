@@ -6,7 +6,7 @@ import { UnengagedSetting } from "./unengaged-setting";
 
 const get = vi.fn();
 const set = vi.fn();
-vi.mock("@/features/automation/automation-sunset.service", () => ({
+vi.mock("@/automation/automation-sunset.service", () => ({
   automationSunsetService: {
     get: (...a: unknown[]) => get(...a),
     set: (...a: unknown[]) => set(...a),

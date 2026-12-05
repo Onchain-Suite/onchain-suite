@@ -47,11 +47,14 @@ const SECTOR_SHORT_LABEL: Record<string, string> = {
   "agency-services": "Agency",
 };
 
-/** The short chip label for a sector option, falling back to its full label. */
-export const shortSectorLabel = (option: {
+export interface ShortSectorLabelParams {
   id: string;
   label: string;
-}): string => SECTOR_SHORT_LABEL[option.id] ?? option.label;
+}
+
+/** The short chip label for a sector option, falling back to its full label. */
+export const shortSectorLabel = (option: ShortSectorLabelParams): string =>
+  SECTOR_SHORT_LABEL[option.id] ?? option.label;
 
 export type SectorGroup = "web3" | "web2" | "other" | "unset";
 

@@ -3,8 +3,8 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import type { BuilderTab } from "@/features/automation/components/flow-automation/flow-canvas/builder-bar";
-import { hasEntryFilterParams } from "@/features/automation/utils/entry-filters";
+import type { BuilderTab } from "@/automation/components/flow-automation/flow-canvas/builder-bar";
+import { hasEntryFilterParams } from "@/automation/utils/entry-filters";
 
 /**
  * Which builder tab is showing. A shared link to filtered Stats (entry filter

@@ -12,12 +12,12 @@ import { Switch } from "@/components/ui/switch";
 
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
-import { SettingsCard } from "@/features/settings/components/settings-card";
+import { SettingsCard } from "@/settings/components/settings-card";
 import {
   SMART_SENDING_MAX_HOURS,
   SMART_SENDING_MIN_HOURS,
   smartSendingService,
-} from "@/features/settings/smart-sending.service";
+} from "@/settings/smart-sending.service";
 
 const hoursLabel = (hours: number) => `${hours}h`;
 

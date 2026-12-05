@@ -14,11 +14,18 @@ const UNIT_SECONDS: Record<WaitUnit, number> = {
   weeks: 604800,
 };
 
-/** The amount and unit a stored wait reads as; days when nothing is set. */
-export function readWait(data: { duration?: unknown; seconds?: unknown }): {
+export interface ReadWaitParams {
+  duration?: unknown;
+  seconds?: unknown;
+}
+
+export interface ReadWaitResult {
   amount: string;
   unit: WaitUnit;
-} {
+}
+
+/** The amount and unit a stored wait reads as; days when nothing is set. */
+export function readWait(data: ReadWaitParams): ReadWaitResult {
   const seconds =
     typeof data.seconds === "number" && data.seconds > 0
       ? data.seconds
@@ -36,11 +43,11 @@ export function readWait(data: { duration?: unknown; seconds?: unknown }): {
   };
 }
 
+// A type alias, not an interface: callers pass it where Record<string, unknown> is expected.
+export type WriteWaitResult = { duration: string; seconds: number };
+
 /** What a wait stores for an amount and unit; an empty amount clears it. */
-export function writeWait(
-  amount: string,
-  unit: WaitUnit
-): { duration: string; seconds: number } {
+export function writeWait(amount: string, unit: WaitUnit): WriteWaitResult {
   const n = Number(amount);
   if (!amount.trim() || !Number.isFinite(n) || n <= 0) {
     return { duration: "", seconds: 0 };

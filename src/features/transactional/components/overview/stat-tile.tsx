@@ -1,17 +1,19 @@
 import { cn } from "@/lib/utils";
 
+export interface StatTileProps {
+  label: string;
+  value: string;
+  note?: string;
+  tone?: "default" | "success" | "error";
+}
+
 /** One number of the Overview: a label, the value in mono, and a short note. */
 export function StatTile({
   label,
   value,
   note,
   tone = "default",
-}: {
-  label: string;
-  value: string;
-  note?: string;
-  tone?: "default" | "success" | "error";
-}) {
+}: StatTileProps) {
   return (
     <div className="rounded-xl border border-line-subtle bg-card px-4 py-3.5">
       <p className="text-[12px] font-medium tracking-[0.2px] text-ink-tertiary">

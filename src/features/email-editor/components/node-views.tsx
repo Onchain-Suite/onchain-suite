@@ -7,8 +7,16 @@ import {
 } from "@tiptap/react";
 import type { ReactNode } from "react";
 
+import type { SocialLink } from "../types/email-doc";
 import { sanitizeEmailHtml } from "../utils/email-safety";
 import { EditorIcon } from "./editor-icon";
+
+interface FrameProps {
+  selected: boolean;
+  label: string;
+  children: ReactNode;
+  className?: string;
+}
 
 /*
  * How the email-only nodes look while editing. They are atoms: click one to
@@ -17,17 +25,7 @@ import { EditorIcon } from "./editor-icon";
  * look here never changes what is sent.
  */
 
-function Frame({
-  selected,
-  label,
-  children,
-  className,
-}: {
-  selected: boolean;
-  label: string;
-  children: ReactNode;
-  className?: string;
-}) {
+function Frame({ selected, label, children, className }: FrameProps) {
   return (
     <NodeViewWrapper
       className={`eed-atom${selected ? " is-on" : ""}${className ? ` ${className}` : ""}`}
@@ -95,8 +93,7 @@ export function SpacerView({ node, selected }: NodeViewProps) {
 }
 
 export function SocialView({ node, selected }: NodeViewProps) {
-  const links =
-    (node.attrs.links as { label: string; url: string }[] | null) ?? [];
+  const links = (node.attrs.links as SocialLink[] | null) ?? [];
   return (
     <Frame selected={selected} label="Social links">
       <p className="eed-social">

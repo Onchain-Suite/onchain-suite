@@ -4,7 +4,7 @@ import type { Block } from "payload";
  * Rich-text blocks available inside a post body.
  *
  * Each one is rendered by a matching converter in
- * src/features/website/onchain-suite/blog/components/rich-text.tsx. Adding a
+ * src/features/website/blog/components/rich-text.tsx. Adding a
  * block here without adding its converter there renders nothing, so the two
  * must be changed together.
  */

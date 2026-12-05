@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { NsHome } from "@/features/website/onchain-suite/components/site/ns-home";
-import { pageMeta } from "@/features/website/onchain-suite/config/page-meta";
+import { NsHome } from "@/website/components/site/ns-home";
+import { pageMeta } from "@/website/config/page-meta";
 
 // Title and description come from the root layout's defaults; this only adds
 // the homepage's own canonical and og:url.

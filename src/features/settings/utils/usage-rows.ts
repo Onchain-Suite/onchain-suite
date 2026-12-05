@@ -148,29 +148,33 @@ export function legacyUsageRows(
   ].filter((r) => worthShowing(r.used, r.limit));
 }
 
-/** The workspace's meters when there are any, the older figures otherwise. */
-export function usageRows(sources: {
+export interface UsageRowsParams {
   meters?: unknown;
   usage?: unknown;
   overviewUsage?: unknown;
-}): UsageRow[] {
+}
+
+/** The workspace's meters when there are any, the older figures otherwise. */
+export function usageRows(sources: UsageRowsParams): UsageRow[] {
   const fromMeters = usageRowsFromMeters(sources.meters);
   return fromMeters.length > 0
     ? fromMeters
     : legacyUsageRows(sources.usage, sources.overviewUsage);
 }
 
-/**
- * What the usage block shows. Rows win over everything but loading: a failure
- * of the older endpoint is no reason to hide meters that did load.
- */
-export function usageBlockState(input: {
+export interface UsageBlockStateParams {
   loading: boolean;
   rows: readonly UsageRow[];
   /** The legacy "billing is not available" answer, shown as the Free plan. */
   freeFallback: boolean;
   failed: boolean;
-}): UsageBlockState {
+}
+
+/**
+ * What the usage block shows. Rows win over everything but loading: a failure
+ * of the older endpoint is no reason to hide meters that did load.
+ */
+export function usageBlockState(input: UsageBlockStateParams): UsageBlockState {
   if (input.loading) return "loading";
   if (input.rows.length > 0) return "rows";
   if (input.freeFallback) return "free";

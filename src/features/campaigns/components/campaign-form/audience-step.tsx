@@ -18,21 +18,26 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 
 import { PRIVATE_ROUTES } from "@/config/app-routes";
+import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { cn } from "@/lib/utils";
 
 import { type ContactOption } from "./audience-selector";
 import { HoldoutNote } from "./holdout-note";
 import { SendAsSelector } from "./send-as-selector";
-import { type AudienceProfile, audienceService } from "@/features/audience";
+import {
+  type AudienceProfile,
+  audienceQueries,
+  audienceService,
+} from "@/audience";
 import {
   deriveDisplayName,
   extractWalletFields,
   isSyntheticWalletEmail,
   normalizeTags,
   profileReach,
-} from "@/features/audience";
-import { type CampaignAudienceEstimate } from "@/features/campaigns/campaigns.service";
-import { useChannelConnections } from "@/features/campaigns/hooks/use-channel-connections";
+} from "@/audience";
+import { type CampaignAudienceEstimate } from "@/campaigns/campaigns.service";
+import { useChannelConnections } from "@/campaigns/hooks/use-channel-connections";
 import {
   ALL_CONTACTS_SELECTION_ID,
   getEstimatedRecipientsFromSelection,
@@ -41,19 +46,19 @@ import {
   reachabilityGate,
   reachChannelCount,
   resolveTagsToProfileIds,
-} from "@/features/campaigns/lib/audience";
+} from "@/campaigns/lib/audience";
 import {
   isRateLimitError,
   seedAudienceSyncCache,
   syncAudienceSettings,
-} from "@/features/campaigns/lib/audience-sync";
-import type { List, Segment } from "@/features/campaigns/types";
-import { buildTrackingPayload } from "@/features/campaigns/utils/tracking-payload";
+} from "@/campaigns/lib/audience-sync";
+import type { List, ReachableCounts, Segment } from "@/campaigns/types";
+import { buildTrackingPayload } from "@/campaigns/utils/tracking-payload";
 import type {
   CampaignChannel,
   CampaignFormData,
-} from "@/features/campaigns/validations";
-import { smartSendingService } from "@/features/settings";
+} from "@/campaigns/validations";
+import { smartSendingService } from "@/settings";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
@@ -107,6 +112,7 @@ export function AudienceStep({
   segmentsError,
   onEstimateChange,
 }: AudienceStepProps) {
+  const { organizationId } = useAccountOrg();
   const segmentsHref = PRIVATE_ROUTES.INTELLIGENCE_SEGMENTS;
   const accountSettingsHref = `${PRIVATE_ROUTES.SETTINGS}?tab=account`;
   // Schema defaults this to "email"; coerce so the typed SendAsSelector and the
@@ -263,11 +269,8 @@ export function AudienceStep({
   // Live audience totals so the "Everyone" option shows a real reachable count
   // rather than a vague statement.
   const overviewQuery = useQuery({
-    queryKey: ["audience", "overview"],
-    queryFn: () => audienceService.getOverview(),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
+    ...audienceQueries.overview(organizationId),
+    enabled: Boolean(organizationId),
   });
   const overview = overviewQuery.data;
 
@@ -317,7 +320,7 @@ export function AudienceStep({
       // Per-tag channel-reachable counts. /audience/tags returns no count, so the
       // campaign picker otherwise showed every tag as 0; here we count how many
       // sampled contacts carry each tag AND are reachable on the channel.
-      const tagReach: Record<string, { email: number; push: number }> = {};
+      const tagReach: Record<string, ReachableCounts> = {};
       for (const p of items) {
         const r = profileReach(p);
         if (r.email) email += 1;
@@ -1311,17 +1314,7 @@ export function AudienceStep({
   );
 }
 
-function SelectList({
-  rows,
-  loading = false,
-  emptyText,
-  searchPlaceholder,
-  isSelected,
-  onToggle,
-  searchValue,
-  onSearchChange,
-  footerNote,
-}: {
+interface SelectListProps {
   rows: {
     id: string;
     title: string;
@@ -1343,7 +1336,19 @@ function SelectList({
   searchValue?: string;
   onSearchChange?: (value: string) => void;
   footerNote?: React.ReactNode;
-}) {
+}
+
+function SelectList({
+  rows,
+  loading = false,
+  emptyText,
+  searchPlaceholder,
+  isSelected,
+  onToggle,
+  searchValue,
+  onSearchChange,
+  footerNote,
+}: SelectListProps) {
   const [internalQuery, setInternalQuery] = useState("");
   const controlled = onSearchChange !== undefined;
   const query = controlled ? (searchValue ?? "") : internalQuery;

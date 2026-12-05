@@ -2,11 +2,21 @@
 
 import { useId } from "react";
 
-import { Field } from "@/features/automation/components/flow-automation/step-panel/panel-ui";
+import { Field } from "@/automation/components/flow-automation/step-panel/panel-ui";
 
 export interface EventNameOption {
   value: string;
   label: string;
+}
+
+export interface EventNameInputProps {
+  value: string;
+  options: readonly EventNameOption[];
+  onChange: (next: string) => void;
+  placeholder?: string;
+  ariaLabel: string;
+  /** Marks the box invalid for assistive tech; the message is the caller's. */
+  invalid?: boolean;
 }
 
 /**
@@ -21,15 +31,7 @@ export function EventNameInput({
   placeholder = "passport_completed",
   ariaLabel,
   invalid,
-}: {
-  value: string;
-  options: readonly EventNameOption[];
-  onChange: (next: string) => void;
-  placeholder?: string;
-  ariaLabel: string;
-  /** Marks the box invalid for assistive tech; the message is the caller's. */
-  invalid?: boolean;
-}) {
+}: EventNameInputProps) {
   const listId = useId();
   return (
     <>
@@ -59,6 +61,18 @@ export function EventNameInput({
   );
 }
 
+export interface EventNameFieldProps {
+  label: string;
+  value: string;
+  options: readonly EventNameOption[];
+  onChange: (next: string) => void;
+  placeholder?: string;
+  hint?: React.ReactNode;
+  optional?: boolean;
+  /** Issues for this field, drawn under it. */
+  children?: React.ReactNode;
+}
+
 /**
  * An event name: picked from what the org has sent, or typed. An event not
  * sent in the last 30 days is still a valid name (the catalog's
@@ -73,17 +87,7 @@ export function EventNameField({
   hint,
   optional,
   children,
-}: {
-  label: string;
-  value: string;
-  options: readonly EventNameOption[];
-  onChange: (next: string) => void;
-  placeholder?: string;
-  hint?: React.ReactNode;
-  optional?: boolean;
-  /** Issues for this field, drawn under it. */
-  children?: React.ReactNode;
-}) {
+}: EventNameFieldProps) {
   return (
     <Field label={label} hint={hint} optional={optional}>
       <EventNameInput

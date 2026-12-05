@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import type { FormAnalyticsRange } from "../contracts/analytics";
+import type { FormAnalyticsRange } from "../contracts";
 import {
   type CaptureForm,
   type CreateFormInput,
@@ -79,13 +79,18 @@ export function useCreateForm(onSuccess?: (form: CaptureForm) => void) {
   });
 }
 
+interface UpdateFormVars {
+  id: string;
+  input: UpdateFormInput;
+}
+
 export function useUpdateForm(
   onSuccess?: (form: CaptureForm) => void,
   opts?: { successToast?: string | null }
 ) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: UpdateFormInput }) =>
+    mutationFn: ({ id, input }: UpdateFormVars) =>
       formsService.updateForm(id, input),
     onSuccess: (form) => {
       if (opts?.successToast !== null) {

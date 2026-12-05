@@ -8,7 +8,7 @@ import type {
   ExportRejection,
   ExportRequestFilter,
   ExportRequestList,
-} from "./contracts/export-requests";
+} from "./contracts";
 import { toExportRequestList } from "./utils/export-requests";
 
 export type {

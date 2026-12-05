@@ -11,11 +11,11 @@ import {
 import {
   HostedForm,
   type HostedFormConfig,
-} from "@/features/forms/components/hosted-form";
+} from "@/forms/components/hosted-form";
 import {
   type CaptureFieldSpec,
   readDisplaySettings,
-} from "@/features/forms/forms.service";
+} from "@/forms/forms.service";
 
 export const dynamic = "force-dynamic";
 

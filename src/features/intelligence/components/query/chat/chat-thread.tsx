@@ -4,7 +4,7 @@ import { ChatMessage } from "./chat-message";
 import type {
   ChatMessage as ChatMessageData,
   ConversionBindings,
-} from "@/features/intelligence/types/query";
+} from "@/intelligence/types/query";
 
 interface ChatThreadProps {
   messages: ChatMessageData[];

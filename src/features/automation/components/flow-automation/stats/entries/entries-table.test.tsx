@@ -2,10 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { EntriesTable } from "./entries-table";
-import {
-  type EntryRow,
-  readEntryRow,
-} from "@/features/automation/utils/entry-rows";
+import { type EntryRow, readEntryRow } from "@/automation/utils/entry-rows";
 
 const row = (raw: Record<string, unknown>) => readEntryRow(raw) as EntryRow;
 

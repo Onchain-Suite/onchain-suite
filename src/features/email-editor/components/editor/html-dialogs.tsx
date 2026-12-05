@@ -11,8 +11,14 @@ import { HtmlScreen, SizeMeter } from "./html-screen";
 import {
   cleanGoogleDocsHtml,
   sanitizeEmailHtml,
-} from "@/features/email-editor/utils/email-safety";
-import { emailBytes } from "@/features/email-editor/utils/render-email";
+} from "@/email-editor/utils/email-safety";
+import { emailBytes } from "@/email-editor/utils/render-email";
+
+export interface ImportHtmlDialogProps {
+  editor: Editor;
+  open: boolean;
+  onClose: () => void;
+}
 
 /**
  * Replace the body with pasted HTML: headings, text, lists, links and images
@@ -23,11 +29,7 @@ export function ImportHtmlDialog({
   editor,
   open,
   onClose,
-}: {
-  editor: Editor;
-  open: boolean;
-  onClose: () => void;
-}) {
+}: ImportHtmlDialogProps) {
   const [html, setHtml] = useState("");
   const clean = sanitizeEmailHtml(html);
   const close = () => {
@@ -87,18 +89,20 @@ export function ImportHtmlDialog({
 const fileName = (name: string) =>
   `${name.replace(/[^\w-]+/g, "-").toLowerCase() || "email"}.html`;
 
+export interface ViewHtmlDialogProps {
+  name: string;
+  html: string;
+  open: boolean;
+  onClose: () => void;
+}
+
 /** The exact HTML that will be sent, to read, copy or download. */
 export function ViewHtmlDialog({
   name,
   html,
   open,
   onClose,
-}: {
-  name: string;
-  html: string;
-  open: boolean;
-  onClose: () => void;
-}) {
+}: ViewHtmlDialogProps) {
   const download = () => {
     const url = URL.createObjectURL(
       new Blob([html], { type: "text/html;charset=utf-8" })

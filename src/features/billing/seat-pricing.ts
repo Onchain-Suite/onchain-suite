@@ -59,6 +59,12 @@ export interface SeatUsage {
   percent: number;
 }
 
+export interface SeatUsageParams {
+  members: number | null | undefined;
+  pendingInvites: number | null | undefined;
+  limit: number | null | undefined;
+}
+
 /**
  * Seat usage against the workspace's seat limit.
  *
@@ -73,11 +79,7 @@ export interface SeatUsage {
  * Null when the limit is not known (the plan has not loaded), or when the plan
  * has no seat limit: nothing can be said about what is free, so nothing is.
  */
-export function seatUsage(input: {
-  members: number | null | undefined;
-  pendingInvites: number | null | undefined;
-  limit: number | null | undefined;
-}): SeatUsage | null {
+export function seatUsage(input: SeatUsageParams): SeatUsage | null {
   const { limit } = input;
   if (typeof limit !== "number" || !Number.isFinite(limit) || limit <= 0) {
     return null;

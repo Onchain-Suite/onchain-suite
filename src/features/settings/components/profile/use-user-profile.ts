@@ -79,9 +79,14 @@ const unwrapProfilePayload = (payload: unknown) => {
   return isJsonObject(root) ? (root as Record<string, unknown>) : {};
 };
 
+interface PreferenceContainer {
+  type: "root" | "nested";
+  value: Record<string, unknown>;
+}
+
 const preferenceContainers = (
   profile: Record<string, unknown>
-): Array<{ type: "root" | "nested"; value: Record<string, unknown> }> => {
+): PreferenceContainer[] => {
   const nestedCandidates = [
     profile.preferences,
     profile.settings,
@@ -102,13 +107,15 @@ const preferenceContainers = (
   ];
 };
 
+interface ResolvePreferenceParams {
+  id: UserProfilePreferenceField["id"];
+  label: string;
+  keys: string[];
+}
+
 const resolvePreference = (
   profile: Record<string, unknown>,
-  config: {
-    id: UserProfilePreferenceField["id"];
-    label: string;
-    keys: string[];
-  }
+  config: ResolvePreferenceParams
 ): UserProfilePreferenceField | null => {
   for (const container of preferenceContainers(profile)) {
     for (const key of config.keys) {

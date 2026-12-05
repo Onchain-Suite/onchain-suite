@@ -12,10 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import type {
-  EmailEnvironment,
-  EmailStatus,
-} from "@/features/transactional/contracts/emails";
+import type { EmailEnvironment, EmailStatus } from "@/transactional/contracts";
 import {
   EMAIL_ENVIRONMENTS,
   EMAIL_STATUSES,
@@ -23,25 +20,24 @@ import {
   emailStatusBadge,
   EMPTY_FILTERS,
   hasFilters,
-} from "@/features/transactional/utils/email-log";
+} from "@/transactional/utils/email-log";
 
 /** Radix Select cannot hold an empty value, so "any" is its own item. */
 const ANY = "any";
 
 const LABEL = "text-[11.5px] font-medium text-ink-tertiary";
 
+export interface EmailLogFiltersProps {
+  value: EmailLogFilterInput;
+  onChange: (next: EmailLogFilterInput) => void;
+}
+
 /**
  * Status, environment, a date range and a wallet. The wallet is typed, so it
  * applies after a pause rather than on every keystroke (one request per
  * thought, not per character).
  */
-export function EmailLogFilters({
-  value,
-  onChange,
-}: {
-  value: EmailLogFilterInput;
-  onChange: (next: EmailLogFilterInput) => void;
-}) {
+export function EmailLogFilters({ value, onChange }: EmailLogFiltersProps) {
   const [wallet, setWallet] = useState(value.wallet);
 
   // Follow a reset from outside ("Clear filters").

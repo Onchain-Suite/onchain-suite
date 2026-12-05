@@ -1,4 +1,4 @@
-import { FormBuilder } from "@/features/forms/components/form-builder";
+import { FormBuilder } from "@/forms/components/form-builder";
 
 export const dynamic = "force-dynamic";
 

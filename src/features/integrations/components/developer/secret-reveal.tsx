@@ -3,14 +3,13 @@ import { SecurityCheckIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/common";
 import { CopyButton } from "@/components/common/copy-button";
 
-/** One-time reveal-and-copy panel for a `token` / `whsec_…` secret. */
-export function SecretReveal({
-  value,
-  helper,
-}: {
+export interface SecretRevealProps {
   value: string;
   helper?: string;
-}) {
+}
+
+/** One-time reveal-and-copy panel for a `token` / `whsec_…` secret. */
+export function SecretReveal({ value, helper }: SecretRevealProps) {
   return (
     <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
       <p className="flex items-center gap-1.5 text-xs font-medium text-foreground">

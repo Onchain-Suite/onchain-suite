@@ -14,8 +14,8 @@ import { formatCount, MISSING } from "@/utils/number-format";
 
 import { SegmentExplainPanel } from "./segment-explain-panel";
 import { readReachable, SegmentStatTiles } from "./segment-stat-tiles";
-import { deriveDisplayName, extractWalletFields } from "@/features/audience";
-import { intelligenceService } from "@/features/intelligence/intelligence.service";
+import { deriveDisplayName, extractWalletFields } from "@/audience";
+import { intelligenceService } from "@/intelligence/intelligence.service";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");

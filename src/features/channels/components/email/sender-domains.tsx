@@ -18,21 +18,23 @@ import { SenderDomainPanel } from "./sender-domain-panel";
 import {
   senderDomainsKey,
   useSenderDomains,
-} from "@/features/channels/hooks/use-sender-domains";
-import { cleanDomain, isDomain } from "@/features/channels/utils/dns-view";
-import { senderIdentitiesService } from "@/features/settings";
+} from "@/channels/hooks/use-sender-domains";
+import { cleanDomain, isDomain } from "@/channels/utils/dns-view";
+import { senderIdentitiesService } from "@/settings";
 
 const DOMAINS_PER_PAGE = 5;
+
+interface AddDomainFormProps {
+  organizationId: string | null;
+  defaultDomain: string;
+  onAdded?: () => void;
+}
 
 function AddDomainForm({
   organizationId,
   defaultDomain,
   onAdded,
-}: {
-  organizationId: string | null;
-  defaultDomain: string;
-  onAdded?: () => void;
-}) {
+}: AddDomainFormProps) {
   const inputId = useId();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState(() => cleanDomain(defaultDomain));

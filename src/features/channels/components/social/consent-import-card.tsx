@@ -19,8 +19,8 @@ import {
   parseCsv,
   REQUIRED_COLUMNS,
   toRows,
-} from "@/features/channels/utils/consent-csv";
-import { connectionsService } from "@/features/integrations";
+} from "@/channels/utils/consent-csv";
+import { connectionsService } from "@/integrations";
 
 /** The API takes 500 rows per request. */
 const CHUNK = 500;
@@ -54,13 +54,18 @@ interface Parsed {
   missing: ConsentColumn[];
 }
 
+interface ImportRowError {
+  line: number;
+  reason: string;
+}
+
 interface Totals {
   imported: number;
   alreadyConsented: number;
   suppressed: number;
   duplicate: number;
   invalid: number;
-  errors: Array<{ line: number; reason: string }>;
+  errors: ImportRowError[];
 }
 
 const EMPTY: Totals = {
@@ -304,7 +309,12 @@ export function ConsentImportCard({
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+interface StatProps {
+  label: string;
+  value: number;
+}
+
+function Stat({ label, value }: StatProps) {
   return (
     <div className="flex items-baseline justify-between gap-2">
       <dt className="text-muted-foreground">{label}</dt>

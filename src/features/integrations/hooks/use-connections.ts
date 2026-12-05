@@ -7,10 +7,7 @@ import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
 import { connectionsService } from "../connections.service";
-import type {
-  ConnectionCredentials,
-  ConnectionSummary,
-} from "../contracts/connections";
+import type { ConnectionCredentials, ConnectionSummary } from "../contracts";
 import { findConnection } from "../utils/connections";
 
 /** Prefix shared with the Settings Telegram/Discord cards, so saving here
@@ -59,6 +56,11 @@ export function useConnection(connector: string | null) {
   return { ...all, connection };
 }
 
+interface SaveConnectionVars {
+  connector: string;
+  credentials: ConnectionCredentials;
+}
+
 export function useConnectionMutations() {
   const { organizationId } = useAccountOrg();
   const qc = useQueryClient();
@@ -67,10 +69,7 @@ export function useConnectionMutations() {
   const refresh = () => qc.invalidateQueries({ queryKey: CONNECTIONS_PREFIX });
 
   const save = useMutation({
-    mutationFn: (v: {
-      connector: string;
-      credentials: ConnectionCredentials;
-    }) =>
+    mutationFn: (v: SaveConnectionVars) =>
       connectionsService.save(
         v.connector,
         v.credentials,

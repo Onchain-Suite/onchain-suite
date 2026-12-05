@@ -7,6 +7,12 @@ import {
 } from "../intelligence.service";
 import { walletsAwaitingEnrichment } from "../utils/enrichment-status-text";
 
+interface EnrichmentPollState {
+  seen: boolean;
+  awaiting: number | null;
+  changedAt: number;
+}
+
 const POLL_MS = 5_000;
 /** Stop polling once the awaiting count has not moved for this long. */
 const STALL_MS = 60_000;
@@ -24,11 +30,11 @@ const STALL_MS = 60_000;
 export function useEnrichmentStatus() {
   // `changedAt` 0 = not moving. The first reading is a baseline, not a
   // change, so opening the page does not start a poll on its own.
-  const last = useRef<{
-    seen: boolean;
-    awaiting: number | null;
-    changedAt: number;
-  }>({ seen: false, awaiting: null, changedAt: 0 });
+  const last = useRef<EnrichmentPollState>({
+    seen: false,
+    awaiting: null,
+    changedAt: 0,
+  });
 
   const query = useQuery({
     queryKey: ["intelligence", "enrichment", "status"],

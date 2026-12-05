@@ -6,7 +6,7 @@
  * here: the plan step reuses the app's existing billing `PlanPicker`.
  */
 
-import type { StartPath } from "@/features/onboarding";
+import type { StartPath } from "@/onboarding";
 
 /**
  * Who is wiring up the contracts, DNS and SDK. Most account creators are not, so the answer
@@ -17,12 +17,14 @@ export type Role = "builder" | "operator";
 /** Icon key for a role card; mapped to a heroicon by the step component. */
 export type RoleIcon = "builder" | "operator";
 
-export const ROLES: Array<{
+export interface RoleOption {
   id: Role;
   label: string;
   desc: string;
   icon: RoleIcon;
-}> = [
+}
+
+export const ROLES: RoleOption[] = [
   {
     id: "builder",
     label: "I am",
@@ -102,13 +104,15 @@ export interface ManualContractDraft {
  * or a smart contract. Asked once, on step 1. Only a team that starts from a
  * smart contract is asked for an address or gets the contract step.
  */
-export type { StartPath } from "@/features/onboarding";
+export type { StartPath } from "@/onboarding";
 
-export const START_PATHS: Array<{
+export interface StartPathOption {
   id: StartPath;
   label: string;
   desc: string;
-}> = [
+}
+
+export const START_PATHS: StartPathOption[] = [
   {
     id: "people",
     label: "A list of people",
@@ -126,7 +130,7 @@ export const START_PATHS: Array<{
   },
 ];
 
-export { isStartPath } from "@/features/onboarding";
+export { isStartPath } from "@/onboarding";
 
 /** Enough to qualify the account: a first name, a project name, a website that looks like a domain, what they have, and the kind of business. */
 export const profileReady = (p: ProjectProfile): boolean =>

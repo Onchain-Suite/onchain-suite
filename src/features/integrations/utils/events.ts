@@ -1,4 +1,4 @@
-import type { EventsCatalog } from "../contracts/connections";
+import type { EventsCatalog } from "../contracts";
 
 /* Pure rules behind the Events tab: what each health tile says. */
 

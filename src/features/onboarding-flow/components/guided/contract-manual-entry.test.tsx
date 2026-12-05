@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ContractManualEntry } from "./contract-manual-entry";
 
-vi.mock("@/features/onboarding-flow/hooks/use-supported-chains", () => ({
+vi.mock("@/onboarding-flow/hooks/use-supported-chains", () => ({
   useSupportedChains: () => [
     { key: "arb-mainnet", label: "Arbitrum" },
     { key: "base-mainnet", label: "Base" },

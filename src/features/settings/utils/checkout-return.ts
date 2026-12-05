@@ -26,10 +26,14 @@ export interface CheckoutReturnNotice {
   refresh: boolean;
 }
 
-export function checkoutReturnNotice(params: {
+export interface CheckoutReturnNoticeParams {
   checkout?: string | null;
   subscription?: string | null;
-}): CheckoutReturnNotice | null {
+}
+
+export function checkoutReturnNotice(
+  params: CheckoutReturnNoticeParams
+): CheckoutReturnNotice | null {
   if (params.subscription === "updated") {
     return {
       kind: "success",

@@ -5,13 +5,15 @@ import { v4 as uuidv4 } from "uuid";
 
 import { useParticles } from "@/hooks/client";
 
+export interface FloatingSymbolProps {
+  children: React.ReactNode;
+  elementNo?: number;
+}
+
 export const FloatingSymbol = ({
   children,
   elementNo = 6,
-}: {
-  children: React.ReactNode;
-  elementNo?: number;
-}) => {
+}: FloatingSymbolProps) => {
   const { particles } = useParticles(elementNo);
 
   return particles.map((element) => (

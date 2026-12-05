@@ -46,20 +46,29 @@ export interface OrgAnalyticsOverview {
 
 export type TimeseriesMetric = "reach" | "conversions";
 
+/** One bucket of `OrgAnalyticsTimeseries.series`. */
+export interface TimeseriesPoint {
+  bucket: string;
+  start: string;
+  end: string;
+  reach?: number;
+  /** Null per bucket when conversions are not configured. */
+  conversions?: number | null;
+}
+
+/** Conversions attributed to one event name. */
+export interface AttributionEventCount {
+  event: string;
+  count: number;
+}
+
 /** `GET /organization/analytics/timeseries?metrics=reach,conversions` */
 export interface OrgAnalyticsTimeseries {
   period: AnalyticsPeriod;
   /** Daily up to 30 days, weekly at 90. */
   grain: "day" | "week";
   metrics: TimeseriesMetric[];
-  series: Array<{
-    bucket: string;
-    start: string;
-    end: string;
-    reach?: number;
-    /** Null per bucket when conversions are not configured. */
-    conversions?: number | null;
-  }>;
+  series: TimeseriesPoint[];
   meta?: AnalyticsNotesMeta;
 }
 
@@ -119,7 +128,7 @@ export interface OrgAttribution {
   attributed: {
     conversions: number | null;
     wallets: number | null;
-    byEvent: Array<{ event: string; count: number }>;
+    byEvent: AttributionEventCount[];
   };
   meta?: AnalyticsNotesMeta;
 }

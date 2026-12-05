@@ -25,12 +25,12 @@ import {
   type Role,
   type RoleIcon,
   ROLES,
-} from "@/features/onboarding-flow/constants/guided";
+} from "@/onboarding-flow/constants/guided";
 import {
   type HandoffIcon,
   SETUP_TASKS,
-} from "@/features/onboarding-flow/data/setup-tasks";
-import { useSendHandoff } from "@/features/onboarding-flow/hooks/use-send-handoff";
+} from "@/onboarding-flow/data/setup-tasks";
+import { useSendHandoff } from "@/onboarding-flow/hooks/use-send-handoff";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
@@ -60,6 +60,12 @@ const TASK_ICONS: Record<HandoffIcon, typeof EnvelopeIcon> = {
   x: AtSymbolIcon,
 };
 
+export interface StepTechnicalProps {
+  role: Role;
+  onRole: (r: Role) => void;
+  onHandoffSent: (email: string) => void;
+}
+
 /**
  * Step 2 - who wires up the technical side. The answer branches the flow: a builder goes on to
  * the sending domain and the contract; someone handing it over sends the steps to whoever holds
@@ -70,11 +76,7 @@ export function StepTechnical({
   role,
   onRole,
   onHandoffSent,
-}: {
-  role: Role;
-  onRole: (r: Role) => void;
-  onHandoffSent: (email: string) => void;
-}) {
+}: StepTechnicalProps) {
   return (
     <>
       <h1 className="text-foreground text-3xl font-bold">

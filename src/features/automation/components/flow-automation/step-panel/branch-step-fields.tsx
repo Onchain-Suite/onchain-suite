@@ -4,22 +4,34 @@ import { PlusSignIcon } from "@hugeicons/core-free-icons";
 
 import { hugeicon } from "@/components/common";
 
-import { ConditionIssueList } from "@/features/automation/components/conditions/condition-issue-list";
-import type { PropertySelectOption } from "@/features/automation/components/flow-automation/property-select";
+import { ConditionIssueList } from "@/automation/components/conditions/condition-issue-list";
+import type { PropertySelectOption } from "@/automation/components/flow-automation/property-select";
 import {
   ConditionPathRow,
   LegacyPathRow,
-} from "@/features/automation/components/flow-automation/step-panel/branch-path-row";
-import { Field } from "@/features/automation/components/flow-automation/step-panel/panel-ui";
-import { PickField } from "@/features/automation/components/flow-automation/step-panel/pick-field";
-import type { ConditionCatalog } from "@/features/automation/types/condition-catalog";
+} from "@/automation/components/flow-automation/step-panel/branch-path-row";
+import { Field } from "@/automation/components/flow-automation/step-panel/panel-ui";
+import { PickField } from "@/automation/components/flow-automation/step-panel/pick-field";
+import type { ConditionCatalog } from "@/automation/types/condition-catalog";
 import {
   type BranchIssues,
   type BranchPath,
   convertLegacyPath,
-} from "@/features/automation/utils/data-steps/branch-rules";
+} from "@/automation/utils/data-steps/branch-rules";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
+
+export interface BranchStepFieldsProps {
+  paths: BranchPath[];
+  /** The flow's other steps, as places a path can jump to. */
+  steps: PropertySelectOption[];
+  fallback: string;
+  catalog: ConditionCatalog;
+  issues: BranchIssues;
+  onChange: (next: BranchPath[]) => void;
+  onAdd: () => void;
+  onFallback: (target: string) => void;
+}
 
 /**
  * If / else: paths checked top to bottom, each one a condition on the
@@ -36,17 +48,7 @@ export function BranchStepFields({
   onChange,
   onAdd,
   onFallback,
-}: {
-  paths: BranchPath[];
-  /** The flow's other steps, as places a path can jump to. */
-  steps: PropertySelectOption[];
-  fallback: string;
-  catalog: ConditionCatalog;
-  issues: BranchIssues;
-  onChange: (next: BranchPath[]) => void;
-  onAdd: () => void;
-  onFallback: (target: string) => void;
-}) {
+}: BranchStepFieldsProps) {
   const pathTargets: PropertySelectOption[] = [
     { value: "", label: "The Yes path", hint: "The left path on the canvas" },
     ...steps,

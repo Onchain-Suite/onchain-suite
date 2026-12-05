@@ -13,16 +13,18 @@ import { Icon, type IconSvgElement } from "@/components/common";
 import { CopyButton } from "@/components/common/copy-button";
 
 import { RetentionCard } from "./retention-card";
-import { EventsPane } from "@/features/integrations/client";
-import {
-  API_KEYS_HREF,
-  DOMAINS_HREF,
-} from "@/features/transactional/utils/routes";
-import { SMTP_RELAY } from "@/features/transactional/utils/settings";
+import { EventsPane } from "@/integrations/client";
+import { API_KEYS_HREF, DOMAINS_HREF } from "@/transactional/utils/routes";
+import { SMTP_RELAY } from "@/transactional/utils/settings";
 
 const CARD = "rounded-xl border border-line-subtle bg-card p-4 sm:p-5";
 
-function Row({ label, value }: { label: string; value: string }) {
+interface RowProps {
+  label: string;
+  value: string;
+}
+
+function Row({ label, value }: RowProps) {
   return (
     <div className="flex items-center gap-3 border-b border-line-subtle py-2 last:border-0">
       <span className="w-36 shrink-0 text-[12.5px] text-ink-tertiary">
@@ -36,17 +38,14 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-function GoTo({
-  href,
-  icon,
-  title,
-  body,
-}: {
+interface GoToProps {
   href: string;
   icon: IconSvgElement;
   title: string;
   body: string;
-}) {
+}
+
+function GoTo({ href, icon, title, body }: GoToProps) {
   return (
     <Link
       href={href}

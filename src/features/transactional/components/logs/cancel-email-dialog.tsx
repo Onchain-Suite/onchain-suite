@@ -10,6 +10,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+export interface CancelEmailDialogProps {
+  open: boolean;
+  subject: string;
+  recipientCount: number;
+  pending: boolean;
+  onConfirm: () => void;
+  onClose: () => void;
+}
+
 /**
  * Cancelling cannot be undone (the email and its recipients become
  * `canceled`, and no webhook fires), so it is never one click.
@@ -21,14 +30,7 @@ export function CancelEmailDialog({
   pending,
   onConfirm,
   onClose,
-}: {
-  open: boolean;
-  subject: string;
-  recipientCount: number;
-  pending: boolean;
-  onConfirm: () => void;
-  onClose: () => void;
-}) {
+}: CancelEmailDialogProps) {
   const who =
     recipientCount === 1 ? "its recipient" : `its ${recipientCount} recipients`;
   return (

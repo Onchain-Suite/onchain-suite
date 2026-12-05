@@ -10,7 +10,7 @@ import type { ComponentType, SVGProps } from "react";
 
 import { hugeicon } from "@/components/common";
 
-import type { CreateGoalPayload, OnchainAction } from "../contracts/goals";
+import type { CreateGoalPayload, OnchainAction } from "../contracts";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ArrowsRightLeftIcon = hugeicon(

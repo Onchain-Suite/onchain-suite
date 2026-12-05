@@ -5,27 +5,28 @@ import { useMemo } from "react";
 import {
   PropertySelect,
   type PropertySelectOption,
-} from "@/features/automation/components/flow-automation/property-select";
-import type { FieldOp } from "@/features/automation/contracts/conditions";
-import type { ContactFieldDefinition } from "@/features/automation/contracts/contact-fields";
-import type { FieldLeafDraft } from "@/features/automation/utils/conditions/condition-draft";
+} from "@/automation/components/flow-automation/property-select";
+import type { ContactFieldDefinition, FieldOp } from "@/automation/contracts";
+import type { FieldLeafDraft } from "@/automation/utils/conditions/condition-draft";
 import {
   coerceFieldOp,
   FIELD_OP_LABELS,
   fieldValueInput,
   operatorsForFieldType,
-} from "@/features/automation/utils/conditions/field-operators";
+} from "@/automation/utils/conditions/field-operators";
+
+export interface FieldLeafFieldsProps {
+  leaf: FieldLeafDraft;
+  fields: readonly ContactFieldDefinition[];
+  onChange: (next: FieldLeafDraft) => void;
+}
 
 /** Field, operator and value for one "a field matches" row. */
 export function FieldLeafFields({
   leaf,
   fields,
   onChange,
-}: {
-  leaf: FieldLeafDraft;
-  fields: readonly ContactFieldDefinition[];
-  onChange: (next: FieldLeafDraft) => void;
-}) {
+}: FieldLeafFieldsProps) {
   const field = fields.find((f) => f.key === leaf.key);
   const type = field?.type;
 

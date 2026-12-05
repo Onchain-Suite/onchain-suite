@@ -28,7 +28,7 @@ import path from "node:path";
 
 import postcss from "postcss";
 
-const SITE = "src/features/website/onchain-suite/components/site";
+const SITE = "src/features/website/components/site";
 const SRC = path.join(SITE, "ns.css");
 const OUT = path.join(SITE, "ns-dark.css");
 // The site's markup also carries ~400 inline colours (style={{ color: ... }}
@@ -102,9 +102,12 @@ const channel = (v) => {
   const x = v / 255;
   return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
 };
-const luminance = ({ r, g, b }) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+const luminance = ({ r, g, b }) =>
+  0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 const PAGE_LUM = luminance({ r: 1, g: 15, b: 49 });
-const contrastOnPage = (c) => (Math.max(luminance(c), PAGE_LUM) + 0.05) / (Math.min(luminance(c), PAGE_LUM) + 0.05);
+const contrastOnPage = (c) =>
+  (Math.max(luminance(c), PAGE_LUM) + 0.05) /
+  (Math.min(luminance(c), PAGE_LUM) + 0.05);
 // 4.5:1 is the WCAG AA minimum; 5 leaves room for text on tinted pills, which
 // sit a little lighter than the page.
 const TEXT_MIN_CONTRAST = 5;
@@ -182,7 +185,8 @@ function mapValue(prop, value, text = INK_PROPS.test(prop)) {
     if (text) {
       // Lighten text that is too dim on navy; anything already legible (white,
       // light tints) stays.
-      if (c.a >= 0.5 && contrastOnPage(c) < TEXT_MIN_CONTRAST) out = lightInk(c);
+      if (c.a >= 0.5 && contrastOnPage(c) < TEXT_MIN_CONTRAST)
+        out = lightInk(c);
     } else if (SURFACE_PROPS.test(prop)) {
       // Shadows stay as they are: dark shadows on a dark page simply recede.
       if (prop === "box-shadow" && l < 0.6) return token;
@@ -242,12 +246,16 @@ function mapTree(container, { tokens = false } = {}) {
     const selector = rule?.type === "rule" ? rule.selector : "";
     const clipText =
       rule?.nodes?.some(
-        (n) => n.type === "decl" && /background-clip$/.test(n.prop) && /\btext\b/.test(n.value)
+        (n) =>
+          n.type === "decl" &&
+          /background-clip$/.test(n.prop) &&
+          /\btext\b/.test(n.value)
       ) ?? false;
     const text = custom
       ? /(ink|text|fg)$/.test(decl.prop)
       : INK_PROPS.test(decl.prop) ||
-        (decl.prop === "fill" && /(^|[\s>+~,(])(text|tspan)\b/.test(selector)) ||
+        (decl.prop === "fill" &&
+          /(^|[\s>+~,(])(text|tspan)\b/.test(selector)) ||
         (clipText && /^background/.test(decl.prop));
     // A custom property maps like a background (surface) unless it is ink.
     const next = mapValue(custom ? "background" : decl.prop, decl.value, text);
@@ -278,7 +286,7 @@ mapTree(dark);
 // The retention playbook ships its own CSS on the same tokens, with some
 // hardcoded white surfaces. Same mapping; `.ns` at the start of each top-level
 // selector becomes SCOPE. print.css is paper-only and stays light.
-const PLAYBOOK = "src/features/website/onchain-suite/components/retention-playbook/styles";
+const PLAYBOOK = "src/features/website/components/retention-playbook/styles";
 const extraSheets = readdirSync(PLAYBOOK)
   .filter((f) => f.endsWith(".css") && f !== "print.css")
   .sort()
@@ -289,7 +297,9 @@ const extraSheets = readdirSync(PLAYBOOK)
     sheet.walkRules((rule) => {
       if (rule.parent?.type === "rule") return; // nested: relative already
       rule.selectors = rule.selectors.map((sel) =>
-        sel.startsWith(".ns") ? sel.replace(/^\.ns(?![\w-])/, SCOPE) : `${SCOPE} ${sel}`
+        sel.startsWith(".ns")
+          ? sel.replace(/^\.ns(?![\w-])/, SCOPE)
+          : `${SCOPE} ${sel}`
       );
     });
     return sheet.nodes.length ? `/* ${f} */\n${sheet.toString().trim()}` : "";
@@ -309,9 +319,11 @@ const cssStr = (v) => `"${v.replace(/["\\]/g, "\\$&")}"`;
 // Colours are often passed through constants (var N = "#010F31"; then
 // style={{ color: N }} or fill={N}); React writes the resolved value.
 const CONSTS = new Map(
-  [...bundle.matchAll(/\bvar\s+([A-Za-z_$][\w$]*)\s*=\s*"(#[0-9A-Fa-f]{3,8})"/g)].map(
-    (m) => [m[1], m[2]]
-  )
+  [
+    ...bundle.matchAll(
+      /\bvar\s+([A-Za-z_$][\w$]*)\s*=\s*"(#[0-9A-Fa-f]{3,8})"/g
+    ),
+  ].map((m) => [m[1], m[2]])
 );
 
 const inlineRules = new Map();
@@ -324,7 +336,9 @@ const addInlineRule = (prop, value) => {
     `${SCOPE} :is([style^=${cssStr(decl)}], [style*=${cssStr(`;${decl}`)}])${OUTSIDE_DARK}{ ${prop}:${next} !important; }`
   );
 };
-for (const m of bundle.matchAll(/\b([a-zA-Z]+):\s*([A-Za-z_$][\w$]*)\s*[,}\n]/g)) {
+for (const m of bundle.matchAll(
+  /\b([a-zA-Z]+):\s*([A-Za-z_$][\w$]*)\s*[,}\n]/g
+)) {
   const value = CONSTS.get(m[2]);
   if (value) addInlineRule(kebab(m[1]), value);
 }
@@ -361,8 +375,13 @@ const addSvgRule = (prop, value, target, text) => {
 // Every hex colour the bundle defines, wherever it appears (literal attribute,
 // constant, data row): fill={row.color} can't be traced statically, and a rule
 // for a colour that is never used as a fill simply never matches.
-const ALL_HEX = new Set([...bundle.matchAll(/"(#[0-9A-Fa-f]{3}|#[0-9A-Fa-f]{6})"/g)].map((m) => m[1]));
-for (const [prop, value] of [...ALL_HEX].flatMap((v) => [["fill", v], ["stroke", v]])) {
+const ALL_HEX = new Set(
+  [...bundle.matchAll(/"(#[0-9A-Fa-f]{3}|#[0-9A-Fa-f]{6})"/g)].map((m) => m[1])
+);
+for (const [prop, value] of [...ALL_HEX].flatMap((v) => [
+  ["fill", v],
+  ["stroke", v],
+])) {
   if (prop === "fill") {
     // Shapes: light surfaces darken. Text: dark ink lightens, and a white
     // glyph on a coloured shape stays white.
@@ -446,7 +465,8 @@ const inline = [
 
 const body = `${TOKENS}\n\n${dark.toString()}\n\n/* Feature stylesheets. */\n${extraSheets}\n\n${inline}`;
 const systemBody = body.replaceAll(SCOPE, SYSTEM_SCOPE);
-if (systemBody.includes(SCOPE)) throw new Error("SCOPE left in the system copy");
+if (systemBody.includes(SCOPE))
+  throw new Error("SCOPE left in the system copy");
 writeFileSync(
   OUT,
   `${header}\n\n${BASE}\n\n/* Chosen: dark. */\n${body}\n\n` +

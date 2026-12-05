@@ -10,17 +10,26 @@ import { Button } from "@/components/ui/button";
 
 import { RunStatusError } from "../connect/run-status-error";
 import { MigrationSummary } from "./migration-summary";
-import type { ImportConsentDeclaration } from "@/features/audience";
-import { useConnectorRun } from "@/features/integrations/hooks/use-connector-run";
-import type { ConnectorDef } from "@/features/integrations/types/connectors";
+import type { ImportConsentDeclaration } from "@/audience";
+import { useConnectorRun } from "@/integrations/hooks/use-connector-run";
+import type { ConnectorDef } from "@/integrations/types/connectors";
 import {
   isRunLive,
   migrationTotals,
   runPanelStatus,
   runStartLabel,
-} from "@/features/integrations/utils/runs";
+} from "@/integrations/utils/runs";
 
 const VERBS = { start: "Start migration", again: "Run again" };
+
+export interface BackgroundMigrationProps {
+  def: ConnectorDef;
+  consent: ReactNode;
+  agreed: boolean;
+  /** The opt-in declaration sent with the run, once the form is valid. */
+  declaration?: ImportConsentDeclaration;
+  fallback: ReactNode;
+}
 
 /**
  * A migration that runs on the server. Starting it answers at once; the
@@ -36,14 +45,7 @@ export function BackgroundMigration({
   agreed,
   declaration,
   fallback,
-}: {
-  def: ConnectorDef;
-  consent: ReactNode;
-  agreed: boolean;
-  /** The opt-in declaration sent with the run, once the form is valid. */
-  declaration?: ImportConsentDeclaration;
-  fallback: ReactNode;
-}) {
+}: BackgroundMigrationProps) {
   const qc = useQueryClient();
   const r = useConnectorRun(def.id);
   const state = r.run?.state;

@@ -15,14 +15,14 @@ import {
   PROPERTY_LABEL_CLASS,
   PropertySelect,
 } from "./property-select";
-import type { OnchainCatalogDefinition } from "@/features/automation/automation.service";
-import { automationService } from "@/features/automation/automation.service";
-import { ContractInterfaceDialog } from "@/features/automation/components/contract-interface-dialog";
+import type { OnchainCatalogDefinition } from "@/automation/automation.service";
+import { automationService } from "@/automation/automation.service";
+import { ContractInterfaceDialog } from "@/automation/components/contract-interface-dialog";
 import {
   solanaVerdict,
   type SvmSupport,
-} from "@/features/automation/utils/builder-catalog";
-import { buildTriggerContractPatch } from "@/features/automation/utils/contracts";
+} from "@/automation/utils/builder-catalog";
+import { buildTriggerContractPatch } from "@/automation/utils/contracts";
 
 /**
  * The contract / event / chain fields of an ON-CHAIN trigger's property panel.
@@ -38,17 +38,7 @@ import { buildTriggerContractPatch } from "@/features/automation/utils/contracts
 
 type ContractCatalogEntry = { address: string; name: string; chain: string };
 
-export function OnchainTriggerFields({
-  nodeData,
-  onChange,
-  schemaType,
-  hasImpliedEvent,
-  contractCatalog,
-  chainOptions,
-  svm,
-  eventOptions,
-  eventDefinitionByValue,
-}: {
+export interface OnchainTriggerFieldsProps {
   nodeData: Record<string, unknown>;
   onChange: (patch: Record<string, unknown>) => void;
   schemaType: string;
@@ -66,7 +56,19 @@ export function OnchainTriggerFields({
   svm?: SvmSupport;
   eventOptions: PropertySelectOption[];
   eventDefinitionByValue: Map<string, OnchainCatalogDefinition>;
-}) {
+}
+
+export function OnchainTriggerFields({
+  nodeData,
+  onChange,
+  schemaType,
+  hasImpliedEvent,
+  contractCatalog,
+  chainOptions,
+  svm,
+  eventOptions,
+  eventDefinitionByValue,
+}: OnchainTriggerFieldsProps) {
   const queryClient = useQueryClient();
   const [interfaceDialogOpen, setInterfaceDialogOpen] = useState(false);
 

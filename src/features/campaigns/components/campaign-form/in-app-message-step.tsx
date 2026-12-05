@@ -18,8 +18,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 import { InAppReadinessNotice } from "./in-app-readiness-notice";
-import type { InAppReadiness } from "@/features/campaigns/utils/inapp-readiness";
-import type { CampaignFormData } from "@/features/campaigns/validations";
+import type { InAppReadiness } from "@/campaigns/utils/inapp-readiness";
+import type { CampaignFormData } from "@/campaigns/validations";
 
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
@@ -104,6 +104,15 @@ function PlacementGlyph({ placement }: { placement: PushPlacement }) {
   );
 }
 
+interface NotificationCardProps {
+  title: string;
+  body: string;
+  ctaLabel: string;
+  accent: string;
+  dismissible: boolean;
+  brandMark: string;
+}
+
 /** The notification card shared by the modal/banner/slide-in/inline previews. */
 function NotificationCard({
   title,
@@ -112,14 +121,7 @@ function NotificationCard({
   accent,
   dismissible,
   brandMark,
-}: {
-  title: string;
-  body: string;
-  ctaLabel: string;
-  accent: string;
-  dismissible: boolean;
-  brandMark: string;
-}) {
+}: NotificationCardProps) {
   return (
     <div className="w-full rounded-xl border border-border bg-card p-4 shadow-lg">
       <div className="flex items-start justify-between gap-2">
@@ -156,14 +158,13 @@ function NotificationCard({
   );
 }
 
-/** A mock browser frame the web placements render inside. */
-function BrowserFrame({
-  domain,
-  children,
-}: {
+interface BrowserFrameProps {
   domain: string;
   children: React.ReactNode;
-}) {
+}
+
+/** A mock browser frame the web placements render inside. */
+function BrowserFrame({ domain, children }: BrowserFrameProps) {
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-muted/40">
       <div className="flex items-center gap-2 border-b border-border bg-background/60 px-3 py-2">
@@ -184,6 +185,19 @@ function BrowserFrame({
   );
 }
 
+export interface InAppPreviewProps {
+  placement: PushPlacement;
+  title: string;
+  body: string;
+  ctaLabel: string;
+  accent: string;
+  dismissible?: boolean;
+  /** The org's verified domain shown in the mock browser chrome. */
+  domain?: string;
+  /** Short brand mark (org initials) shown on the notification badge. */
+  brandMark?: string;
+}
+
 /**
  * Live in-app notification preview, rendered per placement. Shared by the
  * compose step and the review step so both show the same thing.
@@ -197,18 +211,7 @@ export function InAppPreview({
   dismissible = true,
   domain = "your-dapp.com",
   brandMark = "APP",
-}: {
-  placement: PushPlacement;
-  title: string;
-  body: string;
-  ctaLabel: string;
-  accent: string;
-  dismissible?: boolean;
-  /** The org's verified domain shown in the mock browser chrome. */
-  domain?: string;
-  /** Short brand mark (org initials) shown on the notification badge. */
-  brandMark?: string;
-}) {
+}: InAppPreviewProps) {
   const card = (
     <NotificationCard
       title={title}

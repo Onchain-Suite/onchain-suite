@@ -7,7 +7,7 @@ import { ExportRequestsPanel } from "./export-requests-panel";
 const list = vi.fn();
 const approve = vi.fn();
 const reject = vi.fn();
-vi.mock("@/features/audience/export-requests.service", () => ({
+vi.mock("@/audience/export-requests.service", () => ({
   exportRequestsService: {
     list: (...a: unknown[]) => list(...a),
     approve: (...a: unknown[]) => approve(...a),

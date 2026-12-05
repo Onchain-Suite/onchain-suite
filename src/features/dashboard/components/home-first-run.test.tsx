@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setupStepsFor } from "../data/setup-steps";
 import { HomeFirstRun } from "./home-first-run";
-import type { StartPath } from "@/features/onboarding";
+import type { StartPath } from "@/onboarding";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -11,7 +11,7 @@ vi.mock("next/dynamic", () => ({ default: () => () => null }));
 vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
-vi.mock("@/features/onboarding/hooks/use-tour", () => ({ startTour: vi.fn() }));
+vi.mock("@/onboarding/hooks/use-tour", () => ({ startTour: vi.fn() }));
 
 let startPath: StartPath | null = null;
 let startPathResolved = true;
@@ -19,7 +19,6 @@ const setStartPath = vi.fn();
 vi.mock("../hooks/use-setup-steps", () => ({
   SETUP_DEADLINE_MS: 4000,
   useElapsed: () => false,
-  setupContractKey: () => ["k"],
   useSetupSteps: () => ({
     steps: setupStepsFor(startPath).map((s) => ({ ...s, done: false })),
     isLoading: false,

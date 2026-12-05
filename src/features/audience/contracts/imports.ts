@@ -4,6 +4,63 @@
  * Mirrors `docs/backend.md` imports section. Types only - no runtime code.
  */
 
+export type AudienceImportExportFormat = "csv" | "json";
+
+/**
+ * Platforms whose CSV export headers the backend auto-maps when passed as
+ * `?platform=` on `POST /audience/imports` (docs/backend.md 2026-07-16).
+ * Explicit `mapping` entries still override the preset.
+ */
+export type AudienceImportPlatform =
+  | "mailchimp"
+  | "constant_contact"
+  | "sendgrid"
+  | "sparkpost"
+  | "postmark"
+  | "hubspot";
+
+/** A CSV/JSON file plus how to read it, shared by every upload-style import call. */
+export interface ImportUploadInput {
+  file: File;
+  format?: AudienceImportExportFormat;
+  mapping?: Record<string, string>;
+  /**
+   * Platform preset (`?platform=mailchimp|…`): the backend auto-maps that
+   * platform's CSV export headers; explicit `mapping` entries override.
+   */
+  platform?: AudienceImportPlatform | string;
+  query?: Record<string, string | number | boolean | undefined>;
+}
+
+/** Input of `POST /audience/imports`. */
+export interface CreateImportJobInput extends ImportUploadInput {
+  options?: Record<string, unknown>;
+}
+
+/** Input of `POST /audience/imports/estimate`. */
+export interface EstimateImportInput extends Pick<
+  ImportUploadInput,
+  "file" | "format"
+> {
+  dedupeKey?: string;
+}
+
+/** Input of the over-cap import upgrade checkout. */
+export interface ImportUpgradeCheckoutInput extends ImportUploadInput {
+  billingCycle?: "monthly" | "annual";
+  paymentMethod?: "card" | "crypto";
+}
+
+/** Body of `POST /audience/exports`. */
+export interface CreateExportJobBody {
+  format: AudienceImportExportFormat;
+  filters?: Record<string, unknown>;
+  fields?: string[];
+  includeAttributes?: boolean;
+  includeTags?: boolean;
+  sort?: { by: string; direction: "asc" | "desc" };
+}
+
 /**
  * `POST /audience/imports/estimate` response (backend 2026-10-23): a dry,
  * no-write pre-check the UI runs before committing an import. It answers two

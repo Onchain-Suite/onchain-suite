@@ -1,3 +1,4 @@
+import { queryOptions } from "@tanstack/react-query";
 import type { AxiosError, AxiosRequestConfig } from "axios";
 
 import { apiClient } from "@/lib/api-client";
@@ -5,11 +6,31 @@ import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
 import type {
   AudienceImportEstimate,
+  AudienceImportExportFormat,
+  AudienceImportPlatform,
+  AudiencePageParams,
+  AudienceSearchParams,
+  AudienceSuppressionsParams,
+  CreateExportJobBody,
+  CreateImportJobInput,
+  CreateSegmentBody,
+  DeleteSegmentOptions,
+  EnrichProfileBody,
+  EstimateImportInput,
   ImportUpgradeCheckout,
-} from "./contracts/imports";
+  ImportUpgradeCheckoutInput,
+  ProfileActivityParams,
+  ProfileContractActivityParams,
+  ProfileEmailParams,
+  ProfileTransactionParams,
+  SegmentMemberRemoveResult,
+  SegmentMembersAddResult,
+} from "./contracts";
 
 export type {
   AudienceImportEstimate,
+  AudienceImportExportFormat,
+  AudienceImportPlatform,
   ImportUpgradeCheckout,
 } from "./contracts/imports";
 
@@ -115,17 +136,19 @@ export interface WalletOnchainSummaryEntry {
 /** Keyed by lowercased wallet address; wallets with no activity are absent. */
 export type WalletOnchainSummaryMap = Record<string, WalletOnchainSummaryEntry>;
 
+export interface AudienceProfileWallet {
+  address: string;
+  chain?: string;
+  isPrimary?: boolean;
+}
+
 export interface AudienceProfile {
   id: string;
   name?: string;
   email?: string;
   wallet?: string;
   walletAddress?: string;
-  wallets?: Array<{
-    address: string;
-    chain?: string;
-    isPrimary?: boolean;
-  }>;
+  wallets?: AudienceProfileWallet[];
   status?: string;
   healthScore?: number;
   engagement?: string;
@@ -213,21 +236,6 @@ export interface ListProfilesParams {
   direction?: "asc" | "desc" | string;
   include?: string;
 }
-
-export type AudienceImportExportFormat = "csv" | "json";
-
-/**
- * Platforms whose CSV export headers the backend auto-maps when passed as
- * `?platform=` on `POST /audience/imports` (docs/backend.md 2026-07-16).
- * Explicit `mapping` entries still override the preset.
- */
-export type AudienceImportPlatform =
-  | "mailchimp"
-  | "constant_contact"
-  | "sendgrid"
-  | "sparkpost"
-  | "postmark"
-  | "hubspot";
 
 /** One platform preset from `GET /audience/imports/presets`. */
 export interface AudienceImportPreset {
@@ -339,9 +347,14 @@ export interface AudienceAttributeKey {
   countProfiles?: number;
 }
 
+export interface AudienceAttributeValue {
+  value: string;
+  count: number;
+}
+
 export interface AudienceAttributeValuesResponse {
   key: string;
-  values: Array<{ value: string; count: number }>;
+  values: AudienceAttributeValue[];
 }
 
 export interface AudienceProfileHealth {
@@ -395,6 +408,16 @@ export interface AudienceProfileEmailEvent {
   clickedAt?: string | null;
 }
 
+export interface AudienceProfileActivityPage {
+  items: AudienceProfileActivityEvent[];
+  nextCursor?: string;
+}
+
+export interface AudienceProfileEmailPage {
+  items: AudienceProfileEmailEvent[];
+  nextCursor?: string;
+}
+
 export interface AudienceProfileTransaction {
   hash: string;
   from: string;
@@ -409,6 +432,11 @@ export interface AudienceProfileTransaction {
   contractAddress?: string;
   /** Chain identifier (e.g. `eth-mainnet`) when the backend includes it. */
   chain?: string;
+}
+
+export interface AudienceProfileContractActivityResponse {
+  items: AudienceProfileContractActivity[];
+  refreshedAt?: string;
 }
 
 export interface AudienceProfileContractActivity {
@@ -741,7 +769,7 @@ export const audienceService = {
     });
   },
 
-  listSegments(params?: { q?: string; limit?: number }, orgId?: string) {
+  listSegments(params?: AudienceSearchParams, orgId?: string) {
     return request<
       | { items?: AudienceSegment[]; data?: AudienceSegment[] }
       | AudienceSegment[]
@@ -750,13 +778,7 @@ export const audienceService = {
     );
   },
 
-  createSegment(
-    body: {
-      name: string;
-      criteria?: unknown;
-    },
-    orgId?: string
-  ) {
+  createSegment(body: CreateSegmentBody, orgId?: string) {
     return request<AudienceSegment>(
       { method: "POST", url: "/audience/segments", data: body },
       orgId
@@ -779,11 +801,7 @@ export const audienceService = {
    * `DELETE /audience/segments/{id}` - remove the saved view only. The backing
    * tag and every contact are left alone; the response reports `contactsKept`.
    */
-  deleteSegment(
-    id: string,
-    opts?: { deleteContacts?: boolean; confirmCount?: number },
-    orgId?: string
-  ) {
+  deleteSegment(id: string, opts?: DeleteSegmentOptions, orgId?: string) {
     return request<DeleteSegmentResult>(
       {
         method: "DELETE",
@@ -803,7 +821,7 @@ export const audienceService = {
    * from a list (detaches the backing tag). The contact itself is kept.
    */
   removeSegmentMember(id: string, profileId: string, orgId?: string) {
-    return request<{ removed: boolean; count: number }>(
+    return request<SegmentMemberRemoveResult>(
       {
         method: "DELETE",
         url: `/audience/segments/${encodeURIComponent(
@@ -961,14 +979,14 @@ export const audienceService = {
     );
   },
 
-  listAttributes(params?: { q?: string; limit?: number }, orgId?: string) {
+  listAttributes(params?: AudienceSearchParams, orgId?: string) {
     return request<{ keys: AudienceAttributeKey[] }>(
       { method: "GET", url: "/audience/attributes", params },
       orgId
     );
   },
 
-  listAttributeKeys(params?: { q?: string; limit?: number }, orgId?: string) {
+  listAttributeKeys(params?: AudienceSearchParams, orgId?: string) {
     return request<{ keys: AudienceAttributeKey[] }>(
       { method: "GET", url: "/audience/attributes/keys", params },
       orgId
@@ -977,7 +995,7 @@ export const audienceService = {
 
   listAttributeValues(
     key: string,
-    params?: { q?: string; limit?: number },
+    params?: AudienceSearchParams,
     orgId?: string
   ) {
     return request<AudienceAttributeValuesResponse>(
@@ -992,36 +1010,17 @@ export const audienceService = {
 
   getProfileActivity(
     id: string,
-    params?: {
-      cursor?: string;
-      limit?: number;
-      types?: string;
-      from?: string;
-      to?: string;
-    },
+    params?: ProfileActivityParams,
     orgId?: string
   ) {
-    return request<{
-      items: AudienceProfileActivityEvent[];
-      nextCursor?: string;
-    }>(
+    return request<AudienceProfileActivityPage>(
       { method: "GET", url: `/audience/profiles/${id}/activity`, params },
       orgId
     );
   },
 
-  getProfileEmails(
-    id: string,
-    params?: {
-      cursor?: string;
-      limit?: number;
-      from?: string;
-      to?: string;
-      campaignId?: string;
-    },
-    orgId?: string
-  ) {
-    return request<{ items: AudienceProfileEmailEvent[]; nextCursor?: string }>(
+  getProfileEmails(id: string, params?: ProfileEmailParams, orgId?: string) {
+    return request<AudienceProfileEmailPage>(
       { method: "GET", url: `/audience/profiles/${id}/emails`, params },
       orgId
     );
@@ -1029,13 +1028,7 @@ export const audienceService = {
 
   getProfileTransactions(
     id: string,
-    params?: {
-      chain?: string;
-      cursor?: string;
-      limit?: number;
-      fromBlock?: number;
-      toBlock?: number;
-    },
+    params?: ProfileTransactionParams,
     orgId?: string
   ) {
     return request<
@@ -1051,13 +1044,10 @@ export const audienceService = {
 
   getProfileContractActivity(
     id: string,
-    params?: { chain?: string; from?: string; to?: string; limit?: number },
+    params?: ProfileContractActivityParams,
     orgId?: string
   ) {
-    return request<{
-      items: AudienceProfileContractActivity[];
-      refreshedAt?: string;
-    }>(
+    return request<AudienceProfileContractActivityResponse>(
       {
         method: "GET",
         url: `/audience/profiles/${id}/contract-activity`,
@@ -1092,11 +1082,7 @@ export const audienceService = {
     );
   },
 
-  enrichProfile(
-    id: string,
-    body?: { chains?: string[]; force?: boolean },
-    orgId?: string
-  ) {
+  enrichProfile(id: string, body?: EnrichProfileBody, orgId?: string) {
     return request<{ jobId: string }>(
       {
         method: "POST",
@@ -1120,21 +1106,7 @@ export const audienceService = {
     return normalizeImportPresets(payload);
   },
 
-  createImportJob(
-    input: {
-      file: File;
-      format?: AudienceImportExportFormat;
-      mapping?: Record<string, string>;
-      options?: Record<string, unknown>;
-      /**
-       * Platform preset (`?platform=mailchimp|…`): the backend auto-maps that
-       * platform's CSV export headers; explicit `mapping` entries override.
-       */
-      platform?: AudienceImportPlatform | string;
-      query?: Record<string, string | number | boolean | undefined>;
-    },
-    orgId?: string
-  ) {
+  createImportJob(input: CreateImportJobInput, orgId?: string) {
     const fd = new FormData();
     fd.append("file", input.file);
     if (input.mapping && Object.keys(input.mapping).length > 0) {
@@ -1169,14 +1141,7 @@ export const audienceService = {
    * mapping to block on a wallet shortfall and warn on a cap overflow before it
    * commits the real import.
    */
-  estimateImport(
-    input: {
-      file: File;
-      format?: AudienceImportExportFormat;
-      dedupeKey?: string;
-    },
-    orgId?: string
-  ) {
+  estimateImport(input: EstimateImportInput, orgId?: string) {
     const fd = new FormData();
     fd.append("file", input.file);
     const params: Record<string, unknown> = {};
@@ -1201,15 +1166,7 @@ export const audienceService = {
    * held job id and the checkout to redirect to. OWNER-only on the backend.
    */
   startImportUpgradeCheckout(
-    input: {
-      file: File;
-      format?: AudienceImportExportFormat;
-      mapping?: Record<string, string>;
-      platform?: AudienceImportPlatform | string;
-      query?: Record<string, string | number | boolean | undefined>;
-      billingCycle?: "monthly" | "annual";
-      paymentMethod?: "card" | "crypto";
-    },
+    input: ImportUpgradeCheckoutInput,
     orgId?: string
   ) {
     const fd = new FormData();
@@ -1297,17 +1254,7 @@ export const audienceService = {
     return res.data;
   },
 
-  createExportJob(
-    body: {
-      format: AudienceImportExportFormat;
-      filters?: Record<string, unknown>;
-      fields?: string[];
-      includeAttributes?: boolean;
-      includeTags?: boolean;
-      sort?: { by: string; direction: "asc" | "desc" };
-    },
-    orgId?: string
-  ) {
+  createExportJob(body: CreateExportJobBody, orgId?: string) {
     return request<{ jobId?: string; id?: string } & AudienceExportJobStatus>(
       { method: "POST", url: "/audience/exports", data: body },
       orgId
@@ -1347,11 +1294,7 @@ export const audienceService = {
   },
 
   /** `GET /audience/segments/{id}` - list/tag detail + a paginated member page. */
-  getSegment(
-    id: string,
-    params?: { page?: number; limit?: number },
-    orgId?: string
-  ) {
+  getSegment(id: string, params?: AudiencePageParams, orgId?: string) {
     return request<AudienceSegmentDetail>(
       {
         method: "GET",
@@ -1364,7 +1307,7 @@ export const audienceService = {
 
   /** `POST /audience/segments/{id}/members` - add contacts to a list. */
   addSegmentMembers(segmentId: string, profileIds: string[], orgId?: string) {
-    return request<{ added?: number; skipped?: number; count?: number }>(
+    return request<SegmentMembersAddResult>(
       {
         method: "POST",
         url: `/audience/segments/${encodeURIComponent(segmentId)}/members`,
@@ -1375,10 +1318,7 @@ export const audienceService = {
   },
 
   /** `GET /audience/suppressions` - the email suppression list. */
-  listSuppressions(
-    params?: { search?: string; page?: number; limit?: number },
-    orgId?: string
-  ) {
+  listSuppressions(params?: AudienceSuppressionsParams, orgId?: string) {
     return request<AudienceSuppressionsResponse | AudienceSuppression[]>(
       { method: "GET", url: "/audience/suppressions", params },
       orgId
@@ -1460,5 +1400,28 @@ export const audienceService = {
       },
     });
     return res.data;
+  },
+};
+
+export const audienceKeys = {
+  all: ["audience"] as const,
+  overview: (orgId: string | null) =>
+    [...audienceKeys.all, "overview", orgId] as const,
+};
+
+/**
+ * One endpoint, one key: `GET /audience/overview` is read by the audience page,
+ * the campaign audience step and the home setup checklist. Derive with
+ * `select`; patch with `setQueryData(audienceQueries.overview(orgId).queryKey)`.
+ */
+export const audienceQueries = {
+  overview: (organizationId?: string | null) => {
+    const orgId = organizationId ?? getSelectedOrganizationId() ?? null;
+    return queryOptions({
+      queryKey: audienceKeys.overview(orgId),
+      queryFn: () => audienceService.getOverview(orgId ?? undefined),
+      retry: false,
+      staleTime: 60_000,
+    });
   },
 };

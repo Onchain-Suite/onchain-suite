@@ -3,16 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { block, pass, warn } from "../test/fixtures";
 import { PresendDialog } from "./presend-dialog";
+import type { NextLinkMockProps } from "@/test/mocks/next-link";
 
 vi.mock("next/link", () => ({
-  default: ({
-    href,
-    children,
-    ...rest
-  }: {
-    href: string;
-    children: React.ReactNode;
-  }) => (
+  default: ({ href, children, ...rest }: NextLinkMockProps) => (
     <a href={href} {...rest}>
       {children}
     </a>

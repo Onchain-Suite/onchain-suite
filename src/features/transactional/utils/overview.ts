@@ -1,4 +1,4 @@
-import type { EmailSummary } from "../contracts/emails";
+import type { EmailSummary } from "../contracts";
 
 /* Today's numbers for the Overview tab, counted from one page of the log. */
 

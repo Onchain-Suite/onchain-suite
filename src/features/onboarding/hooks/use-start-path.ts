@@ -17,6 +17,12 @@ export const workspaceAnswersKey = (organizationId: string | null) =>
 /** Workspaces whose browser-only answer has been sent up, so it is sent once. */
 const sentUp = new Set<string>();
 
+export interface UseStartPathResult {
+  startPath: StartPath | null;
+  isResolved: boolean;
+  setStartPath: (path: StartPath) => void;
+}
+
 /**
  * What the workspace has today (its start path), which orders Home's setup.
  *
@@ -29,11 +35,9 @@ const sentUp = new Set<string>();
  * not answered yet: Home waits on it (bounded) rather than flash the question
  * at a team that already answered it in the wizard or on another device.
  */
-export function useStartPath(organizationId: string | null): {
-  startPath: StartPath | null;
-  isResolved: boolean;
-  setStartPath: (path: StartPath) => void;
-} {
+export function useStartPath(
+  organizationId: string | null
+): UseStartPathResult {
   const qc = useQueryClient();
   const local = useSyncExternalStore(
     subscribeStartPath,

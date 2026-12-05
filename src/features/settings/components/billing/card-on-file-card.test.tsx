@@ -23,7 +23,7 @@ const service = vi.hoisted(() => ({
   startCardSetup: vi.fn(),
   billingPortal: vi.fn(),
 }));
-vi.mock("@/features/billing/billing.service", () => ({
+vi.mock("@/billing/billing.service", () => ({
   billingService: service,
 }));
 

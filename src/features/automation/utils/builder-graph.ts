@@ -147,6 +147,20 @@ export const rendererNodeType = (node: WireNodeLike): string => {
   return type;
 };
 
+export interface ToWireGraphParams<
+  N extends WireNodeLike,
+  E extends WireEdgeLike,
+> {
+  nodes: N[];
+  edges: E[];
+}
+
+// A type alias, not an interface: callers pass it where Record<string, unknown> is expected.
+export type ToWireGraphResult<
+  N extends WireNodeLike,
+  E extends WireEdgeLike,
+> = { nodes: N[]; edges: E[] };
+
 /**
  * Canvas nodes/edges → the graph the backend validates and stores.
  *
@@ -154,13 +168,9 @@ export const rendererNodeType = (node: WireNodeLike): string => {
  * affordance ("pick a step here"), have no catalog type, and would come back
  * as `UNSUPPORTED_NODE_TYPE`.
  */
-export const toWireGraph = <
-  N extends WireNodeLike,
-  E extends WireEdgeLike,
->(input: {
-  nodes: N[];
-  edges: E[];
-}): { nodes: N[]; edges: E[] } => {
+export const toWireGraph = <N extends WireNodeLike, E extends WireEdgeLike>(
+  input: ToWireGraphParams<N, E>
+): ToWireGraphResult<N, E> => {
   const dropped = new Set(
     input.nodes
       .filter((node) => asText(node.type) === "placeholder")

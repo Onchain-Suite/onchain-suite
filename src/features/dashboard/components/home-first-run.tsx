@@ -11,7 +11,6 @@ import { useOrgSwitcherContextOptional } from "@/layout/components/org-switcher-
 
 import {
   SETUP_DEADLINE_MS,
-  setupContractKey,
   type SetupStep,
   useElapsed,
   useSetupSteps,
@@ -19,15 +18,20 @@ import {
 import { nonEmpty } from "../utils/text";
 import { FirstRunQuestion } from "./home/first-run-question";
 import { FirstRunSetup } from "./home/first-run-setup";
-import type { StartPath } from "@/features/onboarding";
+import type { StartPath } from "@/onboarding";
+import { projectSettingsKeys } from "@/settings";
 
 // Indexing is a dialog, so it opens in place rather than on another screen; it
 // stays out of the home bundle until someone reaches for it.
 const ImportContractsDialog = dynamic(
-  () =>
-    import("@/features/audience/client").then((m) => m.ImportContractsDialog),
+  () => import("@/audience/client").then((m) => m.ImportContractsDialog),
   { ssr: false }
 );
+
+export interface HomeFirstRunProps {
+  greeting: string;
+  name: string;
+}
 
 /**
  * Home in a workspace with nothing in it yet (v2.7 reference `HomeFirstRun`,
@@ -42,13 +46,7 @@ const ImportContractsDialog = dynamic(
  * Every step's `done` is read from real workspace state (`useSetupSteps`),
  * never a "has seen" flag, and the workspace named is the real active one.
  */
-export function HomeFirstRun({
-  greeting,
-  name,
-}: {
-  greeting: string;
-  name: string;
-}) {
+export function HomeFirstRun({ greeting, name }: HomeFirstRunProps) {
   const router = useRouter();
   const qc = useQueryClient();
   const { steps, organizationId, startPath, startPathResolved, setStartPath } =
@@ -121,7 +119,7 @@ export function HomeFirstRun({
           onOpenChange={setIndexing}
           onImported={() => {
             qc.invalidateQueries({
-              queryKey: setupContractKey(organizationId),
+              queryKey: projectSettingsKeys.detail(organizationId),
             });
           }}
         />

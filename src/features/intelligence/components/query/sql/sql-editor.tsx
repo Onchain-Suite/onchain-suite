@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 
 import { hugeicon } from "@/components/common";
 
-import type { UseSqlRunResult } from "@/features/intelligence/hooks/use-sql-run";
+import type { UseSqlRunResult } from "@/intelligence/hooks/use-sql-run";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");

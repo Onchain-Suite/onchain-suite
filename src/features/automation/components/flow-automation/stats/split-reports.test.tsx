@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { SplitReports } from "./split-reports";
-import { readSplitReports } from "@/features/automation/utils/split-report";
+import { readSplitReports } from "@/automation/utils/split-report";
 
 const reports = readSplitReports([
   {

@@ -12,6 +12,15 @@ import { cn } from "@/lib/utils";
 
 import { type ChartRow, seriesConfig } from "./chart-series";
 
+export interface AnalyticsHBarChartProps {
+  data: ChartRow[];
+  labelKey: string;
+  valueKey: string;
+  valueLabel?: string;
+  color?: string;
+  className?: string;
+}
+
 /**
  * A horizontal bar chart for labelled breakdowns where the category labels are
  * long (e.g. off-chain engagement rates, on-chain activity). One value series,
@@ -24,14 +33,7 @@ export function AnalyticsHBarChart({
   valueLabel,
   color,
   className,
-}: {
-  data: ChartRow[];
-  labelKey: string;
-  valueKey: string;
-  valueLabel?: string;
-  color?: string;
-  className?: string;
-}) {
+}: AnalyticsHBarChartProps) {
   const config = seriesConfig([
     { key: valueKey, label: valueLabel ?? valueKey, color },
   ]);

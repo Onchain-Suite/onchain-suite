@@ -90,17 +90,19 @@ export function toDetailMemberFromSegment(
   };
 }
 
-export function MemberTable({
-  members,
-  onRemove,
-  removingId,
-}: {
+export interface MemberTableProps {
   members: DetailMember[];
   /** When provided, each row gets a "Remove from list" action. */
   onRemove?: (member: DetailMember) => void;
   /** The member whose removal is in flight, to disable its button. */
   removingId?: string | null;
-}) {
+}
+
+export function MemberTable({
+  members,
+  onRemove,
+  removingId,
+}: MemberTableProps) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-border bg-card">
       <table className="w-full min-w-[720px] text-sm">

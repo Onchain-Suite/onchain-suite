@@ -14,9 +14,9 @@ import { Switch } from "@/components/ui/switch";
 import { formatDate, formatRelativeTime } from "@/lib/date";
 
 import { ToneBadge } from "./tone-badge";
-import type { WebhookEndpoint } from "@/features/integrations/contracts/developer";
-import { SIGNATURE_HEADER } from "@/features/integrations/data/api-reference";
-import { TOPIC_DESCRIPTIONS } from "@/features/integrations/data/webhook-topics";
+import type { WebhookEndpoint } from "@/integrations/contracts";
+import { SIGNATURE_HEADER } from "@/integrations/data/api-reference";
+import { TOPIC_DESCRIPTIONS } from "@/integrations/data/webhook-topics";
 
 const LABEL =
   "text-[11.5px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase";
@@ -30,13 +30,12 @@ X-OnChain-Signature: t=<unix>,v1=<signature>
 
 { "id": "<delivery id>", "type": "contact.created", "createdAt": "<ISO time>", "data": { … } }`;
 
-function Fact({
-  label,
-  children,
-}: {
+interface FactProps {
   label: string;
   children: React.ReactNode;
-}) {
+}
+
+function Fact({ label, children }: FactProps) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <dt className={LABEL}>{label}</dt>
@@ -60,20 +59,7 @@ function lastDelivery(hook: WebhookEndpoint): React.ReactNode {
   );
 }
 
-/**
- * One endpoint: its switch and actions on top, then what we know about its
- * deliveries, what it is subscribed to, and how to verify what arrives.
- */
-export function WebhookDetail({
-  hook,
-  busy,
-  toggling,
-  onToggle,
-  onResume,
-  onTest,
-  onEdit,
-  onRemove,
-}: {
+export interface WebhookDetailProps {
   hook: WebhookEndpoint;
   /** A test or a removal is in flight for this endpoint. */
   busy: boolean;
@@ -88,7 +74,22 @@ export function WebhookDetail({
   onTest: () => void;
   onEdit: () => void;
   onRemove: () => void;
-}) {
+}
+
+/**
+ * One endpoint: its switch and actions on top, then what we know about its
+ * deliveries, what it is subscribed to, and how to verify what arrives.
+ */
+export function WebhookDetail({
+  hook,
+  busy,
+  toggling,
+  onToggle,
+  onResume,
+  onTest,
+  onEdit,
+  onRemove,
+}: WebhookDetailProps) {
   const failing = hook.status === "failing";
   return (
     <section

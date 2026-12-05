@@ -10,16 +10,23 @@ import { Button } from "@/components/ui/button";
 
 import { RunProgress } from "../connect/run-progress";
 import { RunStatusError } from "../connect/run-status-error";
-import { useConnectorRun } from "@/features/integrations/hooks/use-connector-run";
-import type { ConnectorDef } from "@/features/integrations/types/connectors";
+import { useConnectorRun } from "@/integrations/hooks/use-connector-run";
+import type { ConnectorDef } from "@/integrations/types/connectors";
 import {
   isRunLive,
   runPanelStatus,
   runStartLabel,
   syncTotals,
-} from "@/features/integrations/utils/runs";
+} from "@/integrations/utils/runs";
 
 const VERBS = { start: "Sync now", again: "Sync again" };
+
+export interface SourceRunProps {
+  def: ConnectorDef;
+  /** What this sync does, in a sentence. */
+  intro: string;
+  fallback: ReactNode;
+}
 
 /**
  * A source sync that runs on the server: users from Privy, rows from a Dune
@@ -29,16 +36,7 @@ const VERBS = { start: "Sync now", again: "Sync again" };
  *
  * `fallback` renders when this server has no background runs yet.
  */
-export function SourceRun({
-  def,
-  intro,
-  fallback,
-}: {
-  def: ConnectorDef;
-  /** What this sync does, in a sentence. */
-  intro: string;
-  fallback: ReactNode;
-}) {
+export function SourceRun({ def, intro, fallback }: SourceRunProps) {
   const qc = useQueryClient();
   const r = useConnectorRun(def.id);
 

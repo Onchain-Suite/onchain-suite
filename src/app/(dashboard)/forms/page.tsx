@@ -1,4 +1,4 @@
-import { FormsPage } from "@/features/forms/pages";
+import { FormsPage } from "@/forms/pages";
 
 export const dynamic = "force-dynamic";
 

@@ -3,13 +3,13 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 
-import type { SegmentRules } from "../contracts/segment-rules";
+import type { SegmentRules } from "../contracts";
 import {
   SegmentRulesError,
   segmentRulesService,
 } from "../segment-rules.service";
 import { isRulesComplete, ruleIssuesOf } from "../utils/segment-rules";
-import type { ConditionIssue } from "@/features/automation";
+import type { ConditionIssue } from "@/automation";
 
 /** Typing pauses this long before the count is asked for. */
 export const PREVIEW_DEBOUNCE_MS = 400;

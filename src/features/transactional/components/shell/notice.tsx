@@ -1,5 +1,13 @@
 import { cn } from "@/lib/utils";
 
+export interface NoticeProps {
+  title?: string;
+  children?: React.ReactNode;
+  action?: React.ReactNode;
+  tone?: "default" | "error";
+  className?: string;
+}
+
 /**
  * The empty, unavailable and error states of Transactional, in the dashed box
  * the email log uses. `tone="error"` is the filled alert for something that
@@ -11,13 +19,7 @@ export function Notice({
   action,
   tone = "default",
   className,
-}: {
-  title?: string;
-  children?: React.ReactNode;
-  action?: React.ReactNode;
-  tone?: "default" | "error";
-  className?: string;
-}) {
+}: NoticeProps) {
   return (
     <div
       role={tone === "error" ? "alert" : undefined}

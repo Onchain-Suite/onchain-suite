@@ -1,7 +1,4 @@
-import type {
-  FormCaptureType,
-  FormStyleId,
-} from "@/features/forms/forms.catalog";
+import type { FormCaptureType, FormStyleId } from "@/forms/forms.catalog";
 
 /**
  * Schematic thumbnails for the style / template pickers. Pure SVG using
@@ -20,19 +17,15 @@ const FILL: Record<Fill, string> = {
   accent: "fill-primary",
 };
 
-function R({
-  x,
-  y,
-  w,
-  h,
-  c,
-}: {
+interface RProps {
   x: number;
   y: number;
   w: number;
   h: number;
   c: Fill;
-}) {
+}
+
+function R({ x, y, w, h, c }: RProps) {
   return <rect x={x} y={y} width={w} height={h} rx={2} className={FILL[c]} />;
 }
 

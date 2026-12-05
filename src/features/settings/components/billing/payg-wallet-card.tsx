@@ -22,7 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { getSelectedOrganizationId } from "@/lib/utils";
 
-import { billingService, openCheckoutInNewTab } from "@/features/billing";
+import { billingService, openCheckoutInNewTab } from "@/billing";
 
 const WalletIcon = hugeicon(Wallet01Icon, "WalletIcon");
 
@@ -57,14 +57,16 @@ const METER_LABELS: Record<string, string> = {
   in_app_push: "In-app push",
 };
 
-/** A one-line description for a usage-wallet ledger entry from its kind + meter
- *  (+ quantity), so the breakdown reads "AI credits · 1,200" / "Top up" rather
- *  than a raw meter key. */
-function describeLedgerEntry(entry: {
+interface DescribeLedgerEntryParams {
   kind?: string;
   meter?: string | null;
   quantity?: number | null;
-}): string {
+}
+
+/** A one-line description for a usage-wallet ledger entry from its kind + meter
+ *  (+ quantity), so the breakdown reads "AI credits · 1,200" / "Top up" rather
+ *  than a raw meter key. */
+function describeLedgerEntry(entry: DescribeLedgerEntryParams): string {
   if (entry.kind === "topup") return "Top up";
   if (entry.kind === "grant") return "Credit grant";
   if (entry.kind === "adjustment") return "Adjustment";

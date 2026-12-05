@@ -3,27 +3,24 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BackgroundMigration } from "./background-migration";
-import { ConnectionsError } from "@/features/integrations/connections.service";
-import { connectorRunsService } from "@/features/integrations/connector-runs.service";
-import type { ConnectorRunStatus } from "@/features/integrations/contracts/runs";
-import { connectorRunKey } from "@/features/integrations/hooks/use-connector-run";
-import type { ConnectorDef } from "@/features/integrations/types/connectors";
-import { toRunStatus } from "@/features/integrations/utils/runs";
+import { ConnectionsError } from "@/integrations/connections.service";
+import { connectorRunsService } from "@/integrations/connector-runs.service";
+import type { ConnectorRunStatus } from "@/integrations/contracts";
+import { connectorRunKey } from "@/integrations/hooks/use-connector-run";
+import type { ConnectorDef } from "@/integrations/types/connectors";
+import { toRunStatus } from "@/integrations/utils/runs";
+import type { NextLinkMockProps } from "@/test/mocks/next-link";
 
-vi.mock("@/features/integrations/connector-runs.service", () => ({
+vi.mock("@/integrations/connector-runs.service", () => ({
   connectorRunsService: { status: vi.fn(), start: vi.fn(), stop: vi.fn() },
 }));
 vi.mock("@/hooks/client/use-account-org", () => ({
   useAccountOrg: () => ({ organizationId: "org_1" }),
 }));
 vi.mock("next/link", () => ({
-  default: ({
-    href,
-    children,
-  }: {
-    href: string;
-    children: React.ReactNode;
-  }) => <a href={href}>{children}</a>,
+  default: ({ href, children }: NextLinkMockProps) => (
+    <a href={href}>{children}</a>
+  ),
 }));
 
 const status = vi.mocked(connectorRunsService.status);
@@ -46,10 +43,15 @@ const run = (over: Partial<ConnectorRunStatus> = {}): ConnectorRunStatus => ({
 const newClient = () =>
   new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
+interface RenderRunParams {
+  source: string;
+  doubleOptIn?: boolean;
+}
+
 function renderRun(
   agreed = true,
   client = newClient(),
-  declaration?: { source: string; doubleOptIn?: boolean }
+  declaration?: RenderRunParams
 ) {
   render(
     <QueryClientProvider client={client}>

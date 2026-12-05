@@ -2,11 +2,13 @@
 
 import { cn } from "@/lib/utils";
 
-import {
-  type CampaignGoalId,
-  goalById,
-  GOALS,
-} from "@/features/campaigns/data/goals";
+import { type CampaignGoalId, goalById, GOALS } from "@/campaigns/data/goals";
+
+export interface GoalPickerProps {
+  value: CampaignGoalId;
+  onChange: (id: CampaignGoalId) => void;
+  disabled?: boolean;
+}
 
 /**
  * Conversion-goal picker for the campaign wizard's Review step (2.7). A
@@ -14,15 +16,7 @@ import {
  * selectable until its app-event source lands. Presentational - persistence is
  * the caller's (see `use-campaign-goal`).
  */
-export function GoalPicker({
-  value,
-  onChange,
-  disabled,
-}: {
-  value: CampaignGoalId;
-  onChange: (id: CampaignGoalId) => void;
-  disabled?: boolean;
-}) {
+export function GoalPicker({ value, onChange, disabled }: GoalPickerProps) {
   const selected = goalById(value);
   return (
     <div className="space-y-3">

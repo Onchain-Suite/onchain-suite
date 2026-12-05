@@ -1,9 +1,9 @@
 import { findPreferredColumn } from "./result-shaping";
-import { STRUCTURED_COLUMN_CANDIDATES } from "@/features/intelligence/constants/chat";
+import { STRUCTURED_COLUMN_CANDIDATES } from "@/intelligence/constants/chat";
 import type {
   StructuredColumns,
   StructuredResultRow,
-} from "@/features/intelligence/types/query";
+} from "@/intelligence/types/query";
 
 /** Picks, once per answer, which column plays which role in the rows. */
 export const resolveStructuredColumns = (

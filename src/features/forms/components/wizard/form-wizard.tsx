@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 
 import { FormSummary } from "./form-summary";
 import { StyleThumb, TemplateThumb } from "./style-thumb";
-import { FORMS_FARCASTER_ENABLED } from "@/features/forms/config";
+import { FORMS_FARCASTER_ENABLED } from "@/forms/config";
 import {
   defaultFieldsForTemplate,
   FORM_STYLES,
@@ -26,7 +26,7 @@ import {
   type FormStyleId,
   type FormTemplateDef,
   surfaceForStyle,
-} from "@/features/forms/forms.catalog";
+} from "@/forms/forms.catalog";
 import {
   type CaptureFieldSpec,
   type CaptureFieldType,
@@ -34,8 +34,8 @@ import {
   formsService,
   readFormMeta,
   writeFormMeta,
-} from "@/features/forms/forms.service";
-import { useCreateForm } from "@/features/forms/hooks/use-forms";
+} from "@/forms/forms.service";
+import { useCreateForm } from "@/forms/hooks/use-forms";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
@@ -268,17 +268,14 @@ export function FormWizard({ onClose }: { onClose: () => void }) {
   );
 }
 
-function StepRail({
-  step,
-  stepIndex,
-  canReachContent,
-  onGo,
-}: {
+interface StepRailProps {
   step: Step;
   stepIndex: number;
   canReachContent: boolean;
   onGo: (s: Step) => void;
-}) {
+}
+
+function StepRail({ step, stepIndex, canReachContent, onGo }: StepRailProps) {
   return (
     <nav className="flex flex-col gap-5" aria-label="Create form steps">
       {STEP_META.map((s, i) => {
@@ -333,19 +330,15 @@ function StepRail({
   );
 }
 
-function PickCard({
-  selected,
-  name,
-  desc,
-  thumb,
-  onClick,
-}: {
+interface PickCardProps {
   selected: boolean;
   name: string;
   desc: string;
   thumb: React.ReactNode;
   onClick: () => void;
-}) {
+}
+
+function PickCard({ selected, name, desc, thumb, onClick }: PickCardProps) {
   return (
     <button
       type="button"

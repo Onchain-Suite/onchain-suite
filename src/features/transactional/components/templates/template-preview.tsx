@@ -7,13 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { Notice } from "../shell/notice";
-import type { TemplateVariable } from "@/features/transactional/contracts/templates";
-import { toEmailFailure } from "@/features/transactional/emails.service";
-import { useTemplateRender } from "@/features/transactional/hooks/use-templates";
+import type { TemplateVariable } from "@/transactional/contracts";
+import { toEmailFailure } from "@/transactional/emails.service";
+import { useTemplateRender } from "@/transactional/hooks/use-templates";
 import {
   previewVariables,
   templateErrorCopy,
-} from "@/features/transactional/utils/templates";
+} from "@/transactional/utils/templates";
 
 type View = "html" | "text";
 
@@ -22,15 +22,13 @@ const VIEWS: { key: View; label: string }[] = [
   { key: "text", label: "Plain text" },
 ];
 
-function Issues({
-  missing,
-  unknown,
-  warnings,
-}: {
+interface IssuesProps {
   missing: string[];
   unknown: string[];
   warnings: { code: string | null; message: string }[];
-}) {
+}
+
+function Issues({ missing, unknown, warnings }: IssuesProps) {
   if (!missing.length && !unknown.length && !warnings.length) {
     return (
       <p className="text-[12px] text-success">
@@ -61,6 +59,14 @@ function Issues({
   );
 }
 
+export interface TemplatePreviewProps {
+  templateId: string;
+  revision: string;
+  /** null previews the draft. */
+  version: number | null;
+  variables: TemplateVariable[];
+}
+
 /**
  * The preview: the saved draft (or a published version) rendered by the API's
  * `validate`, the same renderer a send uses, with values typed here. The HTML
@@ -72,13 +78,7 @@ export const TemplatePreview = memo(function TemplatePreview({
   revision,
   version,
   variables,
-}: {
-  templateId: string;
-  revision: string;
-  /** null previews the draft. */
-  version: number | null;
-  variables: TemplateVariable[];
-}) {
+}: TemplatePreviewProps) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [view, setView] = useState<View>("html");
   // Typing a value re-renders after a pause, not on every key.

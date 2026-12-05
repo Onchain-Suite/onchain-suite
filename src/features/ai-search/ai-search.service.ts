@@ -68,6 +68,13 @@ const normalizeResults = (payload: unknown): SemanticSearchResult[] => {
     .filter((r): r is SemanticSearchResult => r !== null);
 };
 
+/** Body of `POST /ai/feedback`. */
+export interface AiFeedbackBody {
+  rating: number;
+  queryLogId?: string;
+  comment?: string;
+}
+
 export const aiSearchService = {
   search(query: string, topK = 5, orgId?: string) {
     return request<unknown>(
@@ -77,10 +84,7 @@ export const aiSearchService = {
   },
 
   /** Relevance feedback for a RAG answer (`POST /ai/feedback`, rating 1–5). */
-  sendFeedback(
-    body: { rating: number; queryLogId?: string; comment?: string },
-    orgId?: string
-  ) {
+  sendFeedback(body: AiFeedbackBody, orgId?: string) {
     return request<unknown>(
       { method: "POST", url: "/ai/feedback", data: body },
       orgId

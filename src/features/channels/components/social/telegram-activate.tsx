@@ -6,7 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
-import { explainTelegramError, telegramService } from "@/features/settings";
+import { explainTelegramError, telegramService } from "@/settings";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 

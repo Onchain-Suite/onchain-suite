@@ -15,10 +15,15 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-import { useCurrentPlanSize } from "@/features/billing";
-import { PlanPicker } from "@/features/billing/client";
+import { useCurrentPlanSize } from "@/billing";
+import { PlanPicker } from "@/billing/client";
 
 const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
+
+export interface ChangePlanDialogProps {
+  currentPlan?: string;
+  trigger?: React.ReactNode;
+}
 
 /**
  * Settings > Billing "Change plan" - renders the shared {@link PlanPicker}
@@ -28,10 +33,7 @@ const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 export default function ChangePlanDialog({
   currentPlan,
   trigger,
-}: {
-  currentPlan?: string;
-  trigger?: React.ReactNode;
-}) {
+}: ChangePlanDialogProps) {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
   const current = useCurrentPlanSize();

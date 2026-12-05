@@ -20,7 +20,7 @@ import type {
   AutomationTimeSeriesPoint,
 } from "./automation.service";
 import { automationService } from "./automation.service";
-import type { EmailKindCounts } from "./contracts/stats";
+import type { EmailKindCounts } from "./contracts";
 import { readEmailKinds } from "./utils/email-kinds";
 import { readMessageStatsPayload } from "./utils/message-stats";
 import {
@@ -28,8 +28,8 @@ import {
   pooledEngagementRates,
   ratePercent,
 } from "./utils/report-rates";
-import type { EmailDomainSummary } from "@/features/audience";
-import { audienceService } from "@/features/audience";
+import type { EmailDomainSummary } from "@/audience";
+import { audienceService } from "@/audience";
 
 /* ------------------------------------------------------------------ */
 /* Shared helpers                                                      */
@@ -226,16 +226,21 @@ async function fetchAllAutomations(signal?: AbortSignal) {
   return { items, truncated };
 }
 
+interface MessageTotals {
+  delivered: number;
+  opened: number;
+  clicked: number;
+}
+
+interface FetchMessageTotalsResult extends MessageTotals {
+  available: boolean;
+}
+
 /** Delivered/opened/clicked for one automation, summed across its nodes. */
 async function fetchMessageTotals(
   automationId: string,
   signal?: AbortSignal
-): Promise<{
-  delivered: number;
-  opened: number;
-  clicked: number;
-  available: boolean;
-}> {
+): Promise<FetchMessageTotalsResult> {
   abortIfCancelled(signal);
   try {
     const response = await withRateLimitRetry(() =>
@@ -243,11 +248,7 @@ async function fetchMessageTotals(
     );
     // Bare array, `{ messages }` or `{ messages, engagementAvailable }`.
     const { messages, engagementAvailable } = readMessageStatsPayload(response);
-    const totals = messages.reduce<{
-      delivered: number;
-      opened: number;
-      clicked: number;
-    }>(
+    const totals = messages.reduce<MessageTotals>(
       (acc, message) => {
         // Untracked engagement reports zeroes that mean "unknown"; leave those
         // steps out of the totals rather than counting them as no opens.
@@ -275,14 +276,23 @@ async function fetchMessageTotals(
   }
 }
 
+export interface ReportProgress {
+  current: number;
+  total: number;
+}
+
+export interface BuildAutomationReportParams {
+  signal?: AbortSignal;
+  onProgress?: (progress: ReportProgress) => void;
+}
+
 /**
  * The whole report. `onProgress` reports per-automation fetch progress so the
  * page can show how far along a slow org-wide fan-out is.
  */
-export async function buildAutomationReport(options?: {
-  signal?: AbortSignal;
-  onProgress?: (progress: { current: number; total: number }) => void;
-}): Promise<AutomationReport> {
+export async function buildAutomationReport(
+  options?: BuildAutomationReportParams
+): Promise<AutomationReport> {
   const { signal, onProgress } = options ?? {};
 
   const metrics = await withRateLimitRetry(() =>

@@ -6,16 +6,9 @@ import { toast } from "sonner";
 import { Icon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
-import {
-  buildDnsCsv,
-  dnsCsvFilename,
-} from "@/features/channels/utils/dns-records-csv";
-import {
-  recordName,
-  recordValue,
-  zoneFile,
-} from "@/features/channels/utils/dns-view";
-import type { DnsRecordRow } from "@/features/channels/utils/domain-dns";
+import { buildDnsCsv, dnsCsvFilename } from "@/channels/utils/dns-records-csv";
+import { recordName, recordValue, zoneFile } from "@/channels/utils/dns-view";
+import type { DnsRecordRow } from "@/channels/utils/domain-dns";
 
 function saveText(filename: string, text: string, mime: string) {
   const url = URL.createObjectURL(new Blob([text], { type: mime }));
@@ -28,6 +21,13 @@ function saveText(filename: string, text: string, mime: string) {
   URL.revokeObjectURL(url);
 }
 
+export interface DomainFileActionsProps {
+  domain: string;
+  records: DnsRecordRow[];
+  /** Leads the exported CSV's filename. */
+  orgName?: string;
+}
+
 /**
  * Every record at once. Most DNS providers can import a zone file, which turns
  * six pastes into one upload, so that is offered first; the CSV is for sending
@@ -37,12 +37,7 @@ export function DomainFileActions({
   domain,
   records,
   orgName,
-}: {
-  domain: string;
-  records: DnsRecordRow[];
-  /** Leads the exported CSV's filename. */
-  orgName?: string;
-}) {
+}: DomainFileActionsProps) {
   const copyAll = async () => {
     try {
       await navigator.clipboard.writeText(zoneFile(domain, records));

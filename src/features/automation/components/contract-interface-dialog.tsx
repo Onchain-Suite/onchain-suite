@@ -16,8 +16,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import { automationService } from "@/features/automation/automation.service";
-import { parseJsonish } from "@/features/automation/utils/interface-paste";
+import { automationService } from "@/automation/automation.service";
+import { parseJsonish } from "@/automation/utils/interface-paste";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 
@@ -130,15 +130,7 @@ function inspect(text: string, family: "evm" | "solana"): LocalCheck {
   };
 }
 
-export function ContractInterfaceDialog({
-  open,
-  onOpenChange,
-  chain,
-  address,
-  label,
-  organizationId,
-  onSubmitted,
-}: {
+export interface ContractInterfaceDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   chain: string;
@@ -152,7 +144,17 @@ export function ContractInterfaceDialog({
    * after a good paste is the exact confusion this flow exists to remove.
    */
   onSubmitted?: () => void;
-}) {
+}
+
+export function ContractInterfaceDialog({
+  open,
+  onOpenChange,
+  chain,
+  address,
+  label,
+  organizationId,
+  onSubmitted,
+}: ContractInterfaceDialogProps) {
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
 

@@ -12,7 +12,7 @@ import {
   stepKindLabel,
   stepSummary,
   stepType,
-} from "@/features/automation/utils/step-summary";
+} from "@/automation/utils/step-summary";
 
 const ExclamationCircleIcon = hugeicon(
   AlertCircleIcon,
@@ -29,6 +29,15 @@ const num = (v: unknown) =>
   typeof v === "number" && Number.isFinite(v) ? v : null;
 const fmt = (n: number) => n.toLocaleString("en-US");
 
+export interface FlowCardProps {
+  node: FlowCardNode;
+  trigger?: boolean;
+  selected: boolean;
+  severity?: "error" | "warning";
+  showStats: boolean;
+  onSelect: (id: string | null) => void;
+}
+
 /**
  * One step on the canvas: what kind it is, what it does, and what it still
  * needs. A real button, so the flow works from the keyboard and reads top to
@@ -41,14 +50,7 @@ export const FlowCard = memo(function FlowCard({
   severity,
   showStats,
   onSelect,
-}: {
-  node: FlowCardNode;
-  trigger?: boolean;
-  selected: boolean;
-  severity?: "error" | "warning";
-  showStats: boolean;
-  onSelect: (id: string | null) => void;
-}) {
+}: FlowCardProps) {
   const data = isJsonObject(node.data) ? node.data : {};
   const type = stepType(node.type, data);
   const kind = trigger

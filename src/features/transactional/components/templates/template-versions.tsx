@@ -8,7 +8,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime, formatRelativeTime } from "@/lib/date";
 import { cn } from "@/lib/utils";
 
-import type { TemplateVersion } from "@/features/transactional/contracts/templates";
+import type { TemplateVersion } from "@/transactional/contracts";
+
+export interface TemplateVersionsProps {
+  versions: TemplateVersion[];
+  loading: boolean;
+  failed: boolean;
+  /** The version in the preview, or null for the draft. */
+  previewing: number | null;
+  onPreview: (version: number | null) => void;
+  onCopyToDraft: (version: TemplateVersion) => void;
+}
 
 /**
  * Version history, newest first. A version is frozen: "Preview" renders it,
@@ -22,15 +32,7 @@ export const TemplateVersions = memo(function TemplateVersions({
   previewing,
   onPreview,
   onCopyToDraft,
-}: {
-  versions: TemplateVersion[];
-  loading: boolean;
-  failed: boolean;
-  /** The version in the preview, or null for the draft. */
-  previewing: number | null;
-  onPreview: (version: number | null) => void;
-  onCopyToDraft: (version: TemplateVersion) => void;
-}) {
+}: TemplateVersionsProps) {
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center justify-between gap-3">

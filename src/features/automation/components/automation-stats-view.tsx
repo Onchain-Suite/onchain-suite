@@ -40,8 +40,8 @@ import {
 } from "./automation-report-charts";
 import { AutomationStatsSkeleton } from "./automation-stats-skeleton";
 import { EmailKindsPanel } from "./email-kinds-panel";
-import { NoValue } from "@/features/automation/components/no-value";
-import { domainSummaryExclusions } from "@/features/automation/utils/email-kinds";
+import { NoValue } from "@/automation/components/no-value";
+import { domainSummaryExclusions } from "@/automation/utils/email-kinds";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ArrowTopRightOnSquareIcon = hugeicon(
@@ -98,19 +98,17 @@ function StatStrip({
   );
 }
 
+interface RateMeterProps {
+  label: string;
+  value: number | null;
+  hint: string;
+}
+
 /**
  * A meter, deliberately not another tile: these three are ratios, so the bar
  * carries the magnitude the way a large number cannot.
  */
-function RateMeter({
-  label,
-  value,
-  hint,
-}: {
-  label: string;
-  value: number | null;
-  hint: string;
-}) {
+function RateMeter({ label, value, hint }: RateMeterProps) {
   const clamped = value === null ? 0 : Math.min(100, Math.max(0, value));
   return (
     <div className="rounded-xl border border-border bg-card p-5">

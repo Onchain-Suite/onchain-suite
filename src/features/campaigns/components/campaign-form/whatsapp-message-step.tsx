@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import type { CampaignFormData } from "@/features/campaigns/validations";
+import type { CampaignFormData } from "@/campaigns/validations";
 
 const ChatBubbleLeftRightIcon = hugeicon(
   Message01Icon,

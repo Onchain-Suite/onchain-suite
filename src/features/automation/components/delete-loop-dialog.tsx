@@ -14,14 +14,16 @@ import {
 import { useDeleteAutomation } from "../hooks/use-automations";
 import type { LoopRow } from "../utils/loop-rows";
 
+export interface DeleteLoopDialogProps {
+  pendingDelete: LoopRow | null;
+  setPendingDelete: (row: LoopRow | null) => void;
+}
+
 /** Confirms deleting a Loop from the list; it stops all of its triggers. */
 export function DeleteLoopDialog({
   pendingDelete,
   setPendingDelete,
-}: {
-  pendingDelete: LoopRow | null;
-  setPendingDelete: (row: LoopRow | null) => void;
-}) {
+}: DeleteLoopDialogProps) {
   const deleteAutomation = useDeleteAutomation(() => setPendingDelete(null));
   return (
     <AlertDialog

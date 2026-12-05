@@ -84,19 +84,21 @@ export function NavSections({ sections }: { sections: NavSection[] }) {
   );
 }
 
-export function NavMain({
-  label,
-  items,
-  activeUrl: resolvedActiveUrl,
-  divider = false,
-}: {
+export interface NavMainProps {
   label?: string;
   items: NavItem[];
   /** Pre-resolved across sections; computed from these items when omitted. */
   activeUrl?: string;
   /** On the collapsed rail a section's label becomes a short rule. */
   divider?: boolean;
-}) {
+}
+
+export function NavMain({
+  label,
+  items,
+  activeUrl: resolvedActiveUrl,
+  divider = false,
+}: NavMainProps) {
   // `usePathname` is null while Next resolves the route on first paint.
   const pathname = usePathname() ?? "";
   const activeUrl = resolvedActiveUrl ?? resolveActiveNavUrl(pathname, items);
@@ -131,14 +133,13 @@ export function NavMain({
   );
 }
 
-/** Leaf row - navigates directly, no disclosure. */
-function LinkRow({
-  item,
-  activeUrl,
-}: {
+interface LinkRowProps {
   item: NavItem;
   activeUrl: string | undefined;
-}) {
+}
+
+/** Leaf row - navigates directly, no disclosure. */
+function LinkRow({ item, activeUrl }: LinkRowProps) {
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
@@ -168,13 +169,7 @@ function LinkRow({
  * On the collapsed rail the sub-menu and caret are hidden and the row falls
  * back to its tooltip, so the disclosure never fires invisibly.
  */
-function CollapsibleRow({
-  item,
-  activeUrl,
-}: {
-  item: NavItem;
-  activeUrl: string | undefined;
-}) {
+function CollapsibleRow({ item, activeUrl }: LinkRowProps) {
   const branchActive = isBranchRowActive(item, activeUrl);
 
   return (

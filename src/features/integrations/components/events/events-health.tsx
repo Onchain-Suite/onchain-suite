@@ -1,4 +1,4 @@
-import type { HealthTile } from "@/features/integrations/utils/events";
+import type { HealthTile } from "@/integrations/utils/events";
 
 /**
  * How current each source of events is, in a tile each (2.7). The detail line

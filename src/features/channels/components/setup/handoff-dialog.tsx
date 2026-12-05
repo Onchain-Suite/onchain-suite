@@ -25,11 +25,19 @@ import { useOrgSwitcherContextOptional } from "@/layout/components/org-switcher-
 import { cn } from "@/lib/utils";
 
 import { CHANNEL_ICON } from "../channel-icons";
-import { SETUP_GUIDES } from "@/features/channels/data/setup-guides";
-import type { ChannelId } from "@/features/channels/types/channel";
-import { handoffMinutes, handoffText } from "@/features/channels/utils/handoff";
+import { SETUP_GUIDES } from "@/channels/data/setup-guides";
+import type { ChannelId } from "@/channels/types/channel";
+import { handoffMinutes, handoffText } from "@/channels/utils/handoff";
 
 const TEAM_HREF = "/settings?tab=team";
+
+export interface HandoffDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Channels still to set up: the only ones worth handing over. */
+  channels: readonly ChannelId[];
+  preselect?: readonly ChannelId[];
+}
 
 /**
  * Hand setup to whoever holds the keys. Pick the channels, read exactly what
@@ -43,13 +51,7 @@ export function HandoffDialog({
   onOpenChange,
   channels,
   preselect,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** Channels still to set up: the only ones worth handing over. */
-  channels: readonly ChannelId[];
-  preselect?: readonly ChannelId[];
-}) {
+}: HandoffDialogProps) {
   const workspace = useOrgSwitcherContextOptional()?.activeOrg?.name;
   const [picked, setPicked] = useState<ChannelId[]>(() =>
     (preselect?.length ? preselect : channels).filter((id) =>

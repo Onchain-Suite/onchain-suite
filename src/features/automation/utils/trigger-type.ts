@@ -40,11 +40,13 @@ export const resolveTriggerType = (
   return given;
 };
 
-/** `resolveTriggerType` for a canvas node (`{ type, data }`). */
-export const nodeTriggerType = (node: {
+export interface NodeTriggerTypeParams {
   type?: string | null;
   data?: unknown;
-}): string => {
+}
+
+/** `resolveTriggerType` for a canvas node (`{ type, data }`). */
+export const nodeTriggerType = (node: NodeTriggerTypeParams): string => {
   const d = isJsonObject(node.data) ? node.data : {};
   return resolveTriggerType(text(d.triggerType) || text(node.type), d);
 };

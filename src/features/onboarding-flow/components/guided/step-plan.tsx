@@ -16,7 +16,7 @@ import {
   SEND_MIN_SUBSCRIBERS,
   startPlanCheckout,
   SUITE_TIER_ANCHORS,
-} from "@/features/billing";
+} from "@/billing";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 
@@ -44,6 +44,12 @@ const TIER_LINE: Record<string, string> = {
 /** How long checkout waits for the completion to be saved before taking the tab. */
 const COMPLETION_GRACE_MS = 4000;
 
+export interface StepPlanProps {
+  onBack: () => void;
+  /** May return the completion's promise, so checkout can wait for it. */
+  onCompleted: (planSlug: string) => void | Promise<void>;
+}
+
 /**
  * Step 5 - the plan, in the guided layout but wired to real billing. A Suite / Send / Pay-as-you-go
  * line chooser, then a slider that decides the tier (Suite) or the size (Send); prices come from
@@ -51,14 +57,7 @@ const COMPLETION_GRACE_MS = 4000;
  * Billing), never mock values. Nothing is charged here: Continue opens the real checkout, Skip
  * starts pay-as-you-go.
  */
-export function StepPlan({
-  onBack,
-  onCompleted,
-}: {
-  onBack: () => void;
-  /** May return the completion's promise, so checkout can wait for it. */
-  onCompleted: (planSlug: string) => void | Promise<void>;
-}) {
+export function StepPlan({ onBack, onCompleted }: StepPlanProps) {
   const [selection, setSelection] = useState<Line>("suite");
   const [contacts, setContacts] = useState(11_000);
   const [subscribers, setSubscribers] = useState(10_000);

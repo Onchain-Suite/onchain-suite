@@ -6,8 +6,8 @@ import {
   goalIssuesOf,
   pathUnder,
 } from "./condition-issues";
-import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
-import { parseValidationIssues } from "@/features/automation/utils/server-issues";
+import type { BuilderIssue } from "@/automation/utils/builder-issues";
+import { parseValidationIssues } from "@/automation/utils/server-issues";
 
 const issue = (
   path: string,

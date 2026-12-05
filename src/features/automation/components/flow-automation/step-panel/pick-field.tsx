@@ -5,6 +5,17 @@ import type { ReactNode } from "react";
 import { PropertySelect, type PropertySelectOption } from "../property-select";
 import { Field } from "./panel-ui";
 
+export interface PickFieldProps {
+  label: string;
+  value: string;
+  options: PropertySelectOption[];
+  onChange: (value: string) => void;
+  placeholder?: string;
+  hint?: ReactNode;
+  optional?: boolean;
+  disabled?: boolean;
+}
+
 /** A labelled single choice: the panel's most common field. */
 export function PickField({
   label,
@@ -15,16 +26,7 @@ export function PickField({
   hint,
   optional,
   disabled,
-}: {
-  label: string;
-  value: string;
-  options: PropertySelectOption[];
-  onChange: (value: string) => void;
-  placeholder?: string;
-  hint?: ReactNode;
-  optional?: boolean;
-  disabled?: boolean;
-}) {
+}: PickFieldProps) {
   return (
     <Field label={label} hint={hint} optional={optional}>
       <PropertySelect
@@ -36,6 +38,16 @@ export function PickField({
       />
     </Field>
   );
+}
+
+export interface ActionBoxProps {
+  title: string;
+  body: string;
+  actionLabel: string;
+  busyLabel: string;
+  busy: boolean;
+  icon?: ReactNode;
+  onAction: () => void;
 }
 
 /**
@@ -50,15 +62,7 @@ export function ActionBox({
   busy,
   icon,
   onAction,
-}: {
-  title: string;
-  body: string;
-  actionLabel: string;
-  busyLabel: string;
-  busy: boolean;
-  icon?: ReactNode;
-  onAction: () => void;
-}) {
+}: ActionBoxProps) {
   return (
     <div className="abp-box">
       <b>{title}</b>

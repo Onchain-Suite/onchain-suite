@@ -22,30 +22,32 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { SecretReveal } from "./secret-reveal";
-import type { WebhookEndpoint } from "@/features/integrations/contracts/developer";
-import { developerService } from "@/features/integrations/developer.service";
-import { useWebhookTopics } from "@/features/integrations/hooks/use-webhooks";
+import type { WebhookEndpoint } from "@/integrations/contracts";
+import { developerService } from "@/integrations/developer.service";
+import { useWebhookTopics } from "@/integrations/hooks/use-webhooks";
 import {
   groupTopics,
   isHttpsUrl,
   sameTopics,
-} from "@/features/integrations/utils/developer";
+} from "@/integrations/utils/developer";
 
 /** Every webhook list, whichever workspace it was read for. */
 const DEVELOPER_WEBHOOKS = ["developer", "webhooks"] as const;
+
+interface EndpointFormProps {
+  webhook: WebhookEndpoint | null;
+  onClose: () => void;
+  onCreated?: (id: string) => void;
+  /** Tells the dialog a save is in flight, so it does not close under it. */
+  onSavingChange: (saving: boolean) => void;
+}
 
 function EndpointForm({
   webhook,
   onClose,
   onCreated,
   onSavingChange,
-}: {
-  webhook: WebhookEndpoint | null;
-  onClose: () => void;
-  onCreated?: (id: string) => void;
-  /** Tells the dialog a save is in flight, so it does not close under it. */
-  onSavingChange: (saving: boolean) => void;
-}) {
+}: EndpointFormProps) {
   const { organizationId } = useAccountOrg();
   const orgId = organizationId ?? undefined;
   const queryClient = useQueryClient();
@@ -235,6 +237,13 @@ function EndpointForm({
   );
 }
 
+export interface EndpointDialogProps {
+  /** "new" to add one, an endpoint to edit it, null when closed. */
+  target: WebhookEndpoint | "new" | null;
+  onClose: () => void;
+  onCreated?: (id: string) => void;
+}
+
 /**
  * Add an endpoint, or change what an existing one hears about. A new
  * endpoint's signing secret is shown once, here, before the dialog closes.
@@ -243,12 +252,7 @@ export function EndpointDialog({
   target,
   onClose,
   onCreated,
-}: {
-  /** "new" to add one, an endpoint to edit it, null when closed. */
-  target: WebhookEndpoint | "new" | null;
-  onClose: () => void;
-  onCreated?: (id: string) => void;
-}) {
+}: EndpointDialogProps) {
   // Creating an endpoint returns its signing secret exactly once, to this
   // form. Closing while that request is in flight would unmount the form and
   // throw the secret away with no way to read it again, so Escape and a click

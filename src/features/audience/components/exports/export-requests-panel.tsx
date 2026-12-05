@@ -9,15 +9,12 @@ import { Input } from "@/components/ui/input";
 
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
-import type {
-  ExportRequest,
-  ExportRequestFilter,
-} from "@/features/audience/contracts/export-requests";
-import { exportRequestsService } from "@/features/audience/export-requests.service";
+import type { ExportRequest, ExportRequestFilter } from "@/audience/contracts";
+import { exportRequestsService } from "@/audience/export-requests.service";
 import {
   EXPORT_STATUS_LABEL,
   exportDecisionError,
-} from "@/features/audience/utils/export-requests";
+} from "@/audience/utils/export-requests";
 
 const FILTERS: { value: ExportRequestFilter; label: string }[] = [
   { value: "pending", label: "Waiting" },
@@ -32,15 +29,13 @@ const when = (iso: string | null) =>
       }).format(new Date(iso))
     : "-";
 
-function RequestRow({
-  r,
-  canDecide,
-  onDecided,
-}: {
+interface RequestRowProps {
   r: ExportRequest;
   canDecide: boolean;
   onDecided: () => void;
-}) {
+}
+
+function RequestRow({ r, canDecide, onDecided }: RequestRowProps) {
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   const onError = (e: unknown) => {
@@ -136,7 +131,7 @@ export function ExportRequestsPanel() {
   const [filter, setFilter] = useState<ExportRequestFilter>("pending");
   const { role } = useMyOrgRole();
   const canDecide = role === "OWNER" || role === "ADMIN";
-  const key = ["audience", "export-requests", filter];
+  const key = ["audience", "export-requests", filter] as const;
 
   const query = useQuery({
     queryKey: key,

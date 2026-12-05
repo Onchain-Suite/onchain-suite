@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { EmailSummary } from "../contracts/emails";
+import type { EmailSummary } from "../contracts";
 import {
   deliveredShare,
   overviewAnswer,

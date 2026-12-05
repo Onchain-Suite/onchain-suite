@@ -14,8 +14,8 @@ import {
   type FormTemplateId,
   getStyle,
   getTemplate,
-} from "@/features/forms/forms.catalog";
-import type { CaptureFieldSpec } from "@/features/forms/forms.service";
+} from "@/forms/forms.catalog";
+import type { CaptureFieldSpec } from "@/forms/forms.service";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardDocumentListIcon = hugeicon(
@@ -32,13 +32,12 @@ export function reachFromFields(fields: CaptureFieldSpec[]) {
   };
 }
 
-function Row({
-  label,
-  children,
-}: {
+interface RowProps {
   label: string;
   children: React.ReactNode;
-}) {
+}
+
+function Row({ label, children }: RowProps) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-2.5">
       <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -49,6 +48,16 @@ function Row({
   );
 }
 
+export interface FormSummaryProps {
+  name: string;
+  style: FormStyleId;
+  template: FormTemplateId | null;
+  type: FormCaptureType;
+  fields: CaptureFieldSpec[];
+  listName?: string | null;
+  automationName?: string | null;
+}
+
 export function FormSummary({
   name,
   style,
@@ -57,15 +66,7 @@ export function FormSummary({
   fields,
   listName,
   automationName,
-}: {
-  name: string;
-  style: FormStyleId;
-  template: FormTemplateId | null;
-  type: FormCaptureType;
-  fields: CaptureFieldSpec[];
-  listName?: string | null;
-  automationName?: string | null;
-}) {
+}: FormSummaryProps) {
   const reach = reachFromFields(fields);
   const tpl = getTemplate(template);
 
@@ -111,7 +112,12 @@ export function FormSummary({
   );
 }
 
-function Reach({ on, label }: { on: boolean; label: string }) {
+interface ReachProps {
+  on: boolean;
+  label: string;
+}
+
+function Reach({ on, label }: ReachProps) {
   return (
     <span
       className={cn(

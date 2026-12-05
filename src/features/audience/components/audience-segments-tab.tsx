@@ -16,17 +16,18 @@ import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { formatRelativeTime } from "@/lib/date";
 
 import { AudienceTableSkeleton } from "./audience-table-skeleton";
-import {
-  type IntelligenceSegment,
-  intelligenceService,
-} from "@/features/intelligence";
+import { type IntelligenceSegment, intelligenceService } from "@/intelligence";
 
 const ChevronRightIcon = hugeicon(ArrowRight01Icon, "ChevronRightIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
 /** Shared query key so the tab count (fetched in the parent) and this body
  *  read the same cached list. */
-export const AUDIENCE_SEGMENTS_QUERY_KEY = ["intelligence", "segments", "list"];
+export const AUDIENCE_SEGMENTS_QUERY_KEY = [
+  "intelligence",
+  "segments",
+  "list",
+] as const;
 
 /** `listSegments` may return an array or a `{ items }` envelope; normalize. */
 export const segmentItems = (data: unknown): IntelligenceSegment[] => {

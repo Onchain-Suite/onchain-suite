@@ -10,10 +10,10 @@ import { toast } from "sonner";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import type { EmailListFilters } from "../contracts/emails";
+import type { EmailListFilters } from "../contracts";
 import { emailsService, toEmailFailure } from "../emails.service";
 import { emailErrorCopy, emailLogKeys } from "../utils/email-log";
-import { DeveloperApiError } from "@/features/integrations";
+import { DeveloperApiError } from "@/integrations";
 
 /** The workspace's Email API log, newest first, one cursor page at a time. */
 export function useEmailLog(filters: EmailListFilters) {
@@ -53,6 +53,11 @@ export function useEmailDetail(id: string | null) {
   });
 }
 
+interface RescheduleEmailInput {
+  id: string;
+  scheduledAt: string;
+}
+
 /**
  * Reschedule and cancel for a scheduled email. Both race the release sweeper,
  * so a `409 EMAIL_NOT_SCHEDULED` is expected now and then: it is reported as
@@ -73,7 +78,7 @@ export function useEmailActions() {
   };
 
   const reschedule = useMutation({
-    mutationFn: (input: { id: string; scheduledAt: string }) =>
+    mutationFn: (input: RescheduleEmailInput) =>
       emailsService.reschedule(input.id, input.scheduledAt, orgId),
     onSuccess: () => toast.success("Email rescheduled."),
     onError: report,

@@ -36,12 +36,18 @@ export interface IntelligenceQueryReportStat {
   max: number;
 }
 
+/** One column of the report table with its inferred type. */
+export interface IntelligenceReportColumn {
+  key: string;
+  type: IntelligenceReportColumnType;
+}
+
 /** `GET /intelligence/query/:queryId/report-data` - chart-ready report payload. */
 export interface IntelligenceQueryReportDataResponse {
   queryId: string;
   generatedAt?: string;
   rowCount: number;
-  columns: Array<{ key: string; type: IntelligenceReportColumnType }>;
+  columns: IntelligenceReportColumn[];
   table: { columns: string[]; rows: Array<Record<string, unknown>> };
   charts: IntelligenceQueryReportChart[];
   stats: IntelligenceQueryReportStat[];

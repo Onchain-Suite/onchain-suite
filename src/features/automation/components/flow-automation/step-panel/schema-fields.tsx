@@ -8,25 +8,22 @@ import { hugeicon } from "@/components/common";
 import { AutoGrowTextarea } from "../auto-grow-textarea";
 import { PropertySelect } from "../property-select";
 import { Field, Toggle } from "./panel-ui";
-import type { BuilderSchemaField } from "@/features/automation/utils/builder-schema";
-import { asBoolean, pickText } from "@/features/automation/utils/coerce";
+import type { BuilderSchemaField } from "@/automation/utils/builder-schema";
+import { asBoolean, pickText } from "@/automation/utils/coerce";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 
 const label = (f: BuilderSchemaField) => `${f.label}${f.required ? " *" : ""}`;
 
-/** One field the backend's schema describes, as the right kind of control. */
-function SchemaField({
-  field,
-  value,
-  suggestions,
-  onValue,
-}: {
+interface SchemaFieldProps {
   field: BuilderSchemaField;
   value: unknown;
   suggestions: string[];
   onValue: (field: BuilderSchemaField, value: unknown) => void;
-}) {
+}
+
+/** One field the backend's schema describes, as the right kind of control. */
+function SchemaField({ field, value, suggestions, onValue }: SchemaFieldProps) {
   const id = useId();
   // JSON is kept as typed until it parses, so a half-written object is not lost.
   const [jsonDraft, setJsonDraft] = useState<string | null>(null);
@@ -156,6 +153,16 @@ function SchemaField({
   );
 }
 
+export interface SchemaFieldsProps {
+  fields: BuilderSchemaField[];
+  values: Record<string, unknown>;
+  loading: boolean;
+  error: string | null;
+  /** Recent event names, offered on an `event` field. */
+  eventSuggestions: string[];
+  onValue: (field: BuilderSchemaField, value: unknown) => void;
+}
+
 /**
  * The settings the backend's schema lists for a step with no panel of its
  * own (custom events and other off-chain triggers). Plain fields, like
@@ -168,15 +175,7 @@ export function SchemaFields({
   error,
   eventSuggestions,
   onValue,
-}: {
-  fields: BuilderSchemaField[];
-  values: Record<string, unknown>;
-  loading: boolean;
-  error: string | null;
-  /** Recent event names, offered on an `event` field. */
-  eventSuggestions: string[];
-  onValue: (field: BuilderSchemaField, value: unknown) => void;
-}) {
+}: SchemaFieldsProps) {
   return (
     <>
       {loading && fields.length === 0 && (

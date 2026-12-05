@@ -3,8 +3,8 @@ import { headers } from "next/headers";
 import { getAuthSession } from "@/lib/guard";
 import { isJsonObject } from "@/lib/utils";
 
-import { NewUserFlow } from "@/features/campaigns/components/new-user";
-import { CampaignsListsView } from "@/features/campaigns/pages";
+import { NewUserFlow } from "@/campaigns/components/new-user";
+import { CampaignsListsView } from "@/campaigns/pages";
 
 export const dynamic = "force-dynamic";
 

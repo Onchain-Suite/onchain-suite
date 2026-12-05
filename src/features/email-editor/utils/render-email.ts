@@ -4,7 +4,7 @@ import {
   TAG_TOKEN,
   tagToken,
 } from "../data/merge-tags";
-import type { DocMark, DocNode } from "../types/email-doc";
+import type { DocMark, DocNode, SocialLink } from "../types/email-doc";
 import { sectionRule, sectionShows } from "./doc-text";
 import { safeHref, safeSrc, sanitizeEmailHtml } from "./email-safety";
 
@@ -230,9 +230,7 @@ export function renderEmailHtml(doc: DocNode, opts: RenderOptions): string {
         return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 8px"><tr>${cells}</tr></table>`;
       }
       case "socialLinks": {
-        const links =
-          (n.attrs?.links as { label: string; url: string }[] | undefined) ??
-          [];
+        const links = (n.attrs?.links as SocialLink[] | undefined) ?? [];
         const parts = links.map(
           (l) =>
             `<a href="${href(l.url)}" style="color:${accent};text-decoration:none;font-weight:600">${escText(l.label)}</a>`

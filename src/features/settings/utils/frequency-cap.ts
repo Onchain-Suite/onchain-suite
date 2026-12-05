@@ -1,6 +1,6 @@
 import { isJsonObject } from "@/lib/utils";
 
-import type { FrequencyCapSettings } from "@/features/settings/contracts/frequency-cap";
+import type { FrequencyCapSettings } from "@/settings/contracts";
 
 /*
  * The workspace message limit (`/organization/settings/frequency-cap`):
@@ -11,10 +11,13 @@ import type { FrequencyCapSettings } from "@/features/settings/contracts/frequen
 export const MAX_PER_CONTACT = { min: 1, max: 100, fallback: 3 } as const;
 export const WINDOW_DAYS = { min: 1, max: 90, fallback: 7 } as const;
 
-const inRange = (
-  v: unknown,
-  bounds: { min: number; max: number; fallback: number }
-): number =>
+interface InRangeParams {
+  min: number;
+  max: number;
+  fallback: number;
+}
+
+const inRange = (v: unknown, bounds: InRangeParams): number =>
   typeof v === "number" &&
   Number.isInteger(v) &&
   v >= bounds.min &&
@@ -32,13 +35,18 @@ export const readFrequencyCap = (raw: unknown): FrequencyCapSettings => {
   };
 };
 
+export interface ParseLimitInputParams {
+  min: number;
+  max: number;
+}
+
 /**
  * A whole number typed into one of the limit's boxes, or null when it is
  * empty, fractional or out of the backend's range (the save stays disabled).
  */
 export const parseLimitInput = (
   text: string,
-  bounds: { min: number; max: number }
+  bounds: ParseLimitInputParams
 ): number | null => {
   const trimmed = text.trim();
   if (!/^\d+$/.test(trimmed)) return null;

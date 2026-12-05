@@ -38,6 +38,11 @@ export type NavSection = {
 export const flattenSections = (sections: NavSection[]): NavItem[] =>
   sections.flatMap((section) => section.items);
 
+export interface IsNavActiveParams {
+  url: string;
+  isActive?: boolean;
+}
+
 /**
  * Route matching for nav rows. Placeholder links (`#`, empty) never match, so
  * prototype data can fall back to an explicit `isActive` flag; real routes match
@@ -45,7 +50,7 @@ export const flattenSections = (sections: NavSection[]): NavItem[] =>
  */
 export function isNavActive(
   pathname: string,
-  item: { url: string; isActive?: boolean },
+  item: IsNavActiveParams,
   search = ""
 ) {
   const { url } = item;
@@ -99,7 +104,7 @@ export function resolveActiveNavUrl(
 /** Whether a row is the resolved active one. Placeholder (`#`) rows keep using
  *  their explicit `isActive` flag, since pathname matching can't resolve them. */
 export function isRowActive(
-  item: { url: string; isActive?: boolean },
+  item: IsNavActiveParams,
   activeUrl: string | undefined
 ): boolean {
   if (!item.url || item.url === "#") return Boolean(item.isActive);

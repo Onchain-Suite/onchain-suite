@@ -7,7 +7,13 @@ import {
   PROPERTY_LABEL_CLASS,
   PropertySelect,
 } from "./property-select";
-import { parseHealthFactorThreshold } from "@/features/automation/utils/builder-issues";
+import { parseHealthFactorThreshold } from "@/automation/utils/builder-issues";
+
+export interface DefiHealthFactorFieldsProps {
+  nodeData: Record<string, unknown>;
+  onChange: (patch: Record<string, unknown>) => void;
+  chainOptions: PropertySelectOption[];
+}
 
 /**
  * The pool / threshold / chain fields of the DeFi Health Factor trigger.
@@ -26,11 +32,7 @@ export function DefiHealthFactorFields({
   nodeData,
   onChange,
   chainOptions,
-}: {
-  nodeData: Record<string, unknown>;
-  onChange: (patch: Record<string, unknown>) => void;
-  chainOptions: PropertySelectOption[];
-}) {
+}: DefiHealthFactorFieldsProps) {
   const asString = (v: unknown): string => (typeof v === "string" ? v : "");
   const poolAddress = asString(nodeData.poolAddress);
   const thresholdText =

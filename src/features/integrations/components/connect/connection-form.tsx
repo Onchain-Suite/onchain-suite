@@ -9,19 +9,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { connectionsService } from "@/features/integrations/connections.service";
-import type { ConnectionSummary } from "@/features/integrations/contracts/connections";
-import { useConnectionMutations } from "@/features/integrations/hooks/use-connections";
-import type { ConnectorDef } from "@/features/integrations/types/connectors";
-import {
-  missingFields,
-  toCredentials,
-} from "@/features/integrations/utils/connections";
+import { connectionsService } from "@/integrations/connections.service";
+import type { ConnectionSummary } from "@/integrations/contracts";
+import { useConnectionMutations } from "@/integrations/hooks/use-connections";
+import type { ConnectorDef } from "@/integrations/types/connectors";
+import { missingFields, toCredentials } from "@/integrations/utils/connections";
 
 const ArrowTopRightOnSquareIcon = hugeicon(
   ArrowUpRight03Icon,
   "ArrowTopRightOnSquareIcon"
 );
+
+export interface ConnectionFormProps {
+  def: ConnectorDef;
+  orgId: string | null;
+  onSaved?: (conn: ConnectionSummary) => void;
+  onCancel?: () => void;
+}
 
 /**
  * Paste-in credentials for one connector, or the OAuth hand-off for the ones
@@ -34,12 +38,7 @@ export function ConnectionForm({
   orgId,
   onSaved,
   onCancel,
-}: {
-  def: ConnectorDef;
-  orgId: string | null;
-  onSaved?: (conn: ConnectionSummary) => void;
-  onCancel?: () => void;
-}) {
+}: ConnectionFormProps) {
   const formId = useId();
   const { save } = useConnectionMutations();
   const [values, setValues] = useState<Record<string, string>>({});

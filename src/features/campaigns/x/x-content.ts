@@ -43,14 +43,16 @@ export function xContent(
   };
 }
 
-/** The toast for a post or thread, including one that stopped partway. */
-export function xPostOutcome(r: {
+export interface XPostOutcomeParams {
   ok?: boolean;
   reason?: string;
   message?: string;
   posted?: number;
   total?: number;
-}): SendOutcome {
+}
+
+/** The toast for a post or thread, including one that stopped partway. */
+export function xPostOutcome(r: XPostOutcomeParams): SendOutcome {
   const posted = r.posted ?? 0;
   const total = r.total ?? 1;
   if (r.ok === false) {

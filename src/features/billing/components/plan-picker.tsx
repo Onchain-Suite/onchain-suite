@@ -177,6 +177,19 @@ function IncludedRows({ rows }: { rows: [string, string][] }) {
   );
 }
 
+export interface PlanPickerProps {
+  /** Slug/name pre-selected on mount. */
+  initialPlan?: string;
+  /** The org's current plan name (marks it and disables re-buying it). */
+  currentPlan?: string;
+  submitLabel?: string;
+  /** The size paid for now, so a different size in the same tier can be bought. */
+  current?: CurrentPlanSize;
+  /** Fired after PAYG start / checkout launch. */
+  onCompleted?: (planSlug: string) => void;
+  onBack?: () => void;
+}
+
 /**
  * The canonical plan picker, shared by onboarding and Settings > Billing. It is
  * slider-first per docs/pricing.md v4.2: one slider per line, and the contact
@@ -192,18 +205,7 @@ export function PlanPicker({
   current,
   onCompleted,
   onBack,
-}: {
-  /** Slug/name pre-selected on mount. */
-  initialPlan?: string;
-  /** The org's current plan name (marks it and disables re-buying it). */
-  currentPlan?: string;
-  submitLabel?: string;
-  /** The size paid for now, so a different size in the same tier can be bought. */
-  current?: CurrentPlanSize;
-  /** Fired after PAYG start / checkout launch. */
-  onCompleted?: (planSlug: string) => void;
-  onBack?: () => void;
-}) {
+}: PlanPickerProps) {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
   const [selection, setSelection] = useState<Selection>(() => {
     const p = (initialPlan ?? "").trim().toLowerCase();

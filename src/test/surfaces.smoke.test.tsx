@@ -39,15 +39,16 @@ import { CommandPaletteProvider } from "@/components/common/command-palette";
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 import type * as LibUtils from "@/lib/utils";
 
-import { AnalyticsDashboard } from "@/features/analytics/analytics-dashboard";
-import { AudiencePages } from "@/features/audience/pages";
-import { AutomationsPage } from "@/features/automation/pages";
-import { CampaignsListsView } from "@/features/campaigns/pages";
-import { MainDashboard } from "@/features/dashboard/page";
-import { FormsPage } from "@/features/forms/pages";
-import { InboxPages } from "@/features/inbox/pages";
-import IntelligencePage from "@/features/intelligence/components/intelligence.page";
-import SettingsPage from "@/features/settings/pages/page";
+import { AnalyticsDashboard } from "@/analytics/analytics-dashboard";
+import { AudiencePages } from "@/audience/pages";
+import { AutomationsPage } from "@/automation/pages";
+import { CampaignsListsView } from "@/campaigns/pages";
+import { MainDashboard } from "@/dashboard/page";
+import { FormsPage } from "@/forms/pages";
+import { InboxPages } from "@/inbox/pages";
+import IntelligencePage from "@/intelligence/components/intelligence.page";
+import SettingsPage from "@/settings/pages/page";
+import type { NextLinkMockProps } from "@/test/mocks/next-link";
 
 // --- next/navigation: inert router, empty params ---------------------------
 vi.mock("next/navigation", () => ({
@@ -97,8 +98,18 @@ vi.mock("@/lib/utils", async (importOriginal) => {
 });
 
 // --- Presentational third-party stubs --------------------------------------
+interface ImageStubProps {
+  src: unknown;
+  alt: unknown;
+}
+
+interface TabCase {
+  nav: RegExp;
+  content: RegExp;
+}
+
 vi.mock("next/image", () => ({
-  default: ({ src, alt }: { src: unknown; alt: unknown }) => (
+  default: ({ src, alt }: ImageStubProps) => (
     <div
       data-testid="next-image"
       data-src={String(src)}
@@ -108,14 +119,7 @@ vi.mock("next/image", () => ({
 }));
 
 vi.mock("next/link", () => ({
-  default: ({
-    href,
-    children,
-    ...rest
-  }: {
-    href: unknown;
-    children: React.ReactNode;
-  }) => (
+  default: ({ href, children, ...rest }: NextLinkMockProps) => (
     <a href={String(href)} {...rest}>
       {children}
     </a>
@@ -275,7 +279,7 @@ describe("settings tabs smoke", () => {
   // Each entry: nav button label -> a stable string that only appears inside
   // that tab's own content (never a nav label), so a passing assertion proves
   // the tab's real component subtree mounted, not just that the nav re-rendered.
-  const tabCases: Array<{ nav: RegExp; content: RegExp }> = [
+  const tabCases: TabCase[] = [
     { nav: /^profile$/i, content: /profile details/i },
     { nav: /^account$/i, content: /token ticker/i },
     { nav: /privacy/i, content: /zero-knowledge identity/i },

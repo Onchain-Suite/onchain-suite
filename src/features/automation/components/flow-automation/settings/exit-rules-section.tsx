@@ -5,23 +5,30 @@ import { useState } from "react";
 
 import { Icon } from "@/components/common";
 
-import { ConditionEditor } from "@/features/automation/components/conditions/condition-editor";
-import { ConditionIssueList } from "@/features/automation/components/conditions/condition-issue-list";
-import { Field } from "@/features/automation/components/flow-automation/step-panel/panel-ui";
-import type { ConditionNode } from "@/features/automation/contracts/conditions";
-import type { ConditionCatalog } from "@/features/automation/types/condition-catalog";
-import { nextDraftId } from "@/features/automation/utils/conditions/condition-draft";
-import type { ExitRuleIssues } from "@/features/automation/utils/conditions/condition-issues";
+import { ConditionEditor } from "@/automation/components/conditions/condition-editor";
+import { ConditionIssueList } from "@/automation/components/conditions/condition-issue-list";
+import { Field } from "@/automation/components/flow-automation/step-panel/panel-ui";
+import type { ConditionNode } from "@/automation/contracts";
+import type { ConditionCatalog } from "@/automation/types/condition-catalog";
+import { nextDraftId } from "@/automation/utils/conditions/condition-draft";
+import type { ExitRuleIssues } from "@/automation/utils/conditions/condition-issues";
 import {
   MAX_EXIT_RULES,
   readExitRules,
   writeExitRules,
-} from "@/features/automation/utils/conditions/goal-settings";
+} from "@/automation/utils/conditions/goal-settings";
 
 const freshRule = (catalog: ConditionCatalog): ConditionNode =>
   catalog.fields !== null && catalog.fields.length > 0
     ? { kind: "field", key: "", op: "eq" }
     : { kind: "event", event: "", op: "happened", since: "entry" };
+
+export interface ExitRulesSectionProps {
+  settings: Record<string, unknown>;
+  onChange: (next: Record<string, unknown>) => void;
+  catalog: ConditionCatalog;
+  issues: ExitRuleIssues;
+}
 
 /**
  * Exit rules: each one ends the journey for a contact the moment it is true.
@@ -32,12 +39,7 @@ export function ExitRulesSection({
   onChange,
   catalog,
   issues,
-}: {
-  settings: Record<string, unknown>;
-  onChange: (next: Record<string, unknown>) => void;
-  catalog: ConditionCatalog;
-  issues: ExitRuleIssues;
-}) {
+}: ExitRulesSectionProps) {
   const rules = readExitRules(settings);
 
   // Stable keys per rule, so removing one does not hand its editor (and the

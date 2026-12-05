@@ -30,8 +30,8 @@ import { toQueryHistoryItems } from "../utils/query-history";
 import { QueryTab } from "./query";
 import { RefreshExceedsCreditsDialog } from "./refresh-exceeds-credits-dialog";
 import { SegmentsView } from "./segments/segments-view";
-import { useWorkspaceMode } from "@/features/onboarding";
-import { ContractAddressNudge } from "@/features/settings/client";
+import { useWorkspaceMode } from "@/onboarding";
+import { ContractAddressNudge } from "@/settings/client";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ArrowUpTrayIcon = hugeicon(Upload04Icon, "ArrowUpTrayIcon");

@@ -24,8 +24,8 @@ import { formatCount } from "@/utils/number-format";
 import {
   dropFormattedSiblingColumns,
   preferFormattedCell,
-} from "@/features/intelligence/utils";
-import { formatNumericCell } from "@/features/intelligence/utils/result-format";
+} from "@/intelligence/utils";
+import { formatNumericCell } from "@/intelligence/utils/result-format";
 
 const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");
 const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");

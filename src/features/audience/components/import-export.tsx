@@ -36,9 +36,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 import { cn } from "@/lib/utils";
 
+import type { EstimateImportInput } from "../contracts";
 import { isChainRequired } from "../imports/chain-requirement";
 import { uploadImportFile } from "../imports/upload-import-file";
 import {
@@ -61,8 +63,8 @@ import {
   type AudienceImportJobStatus,
   type AudienceImportPreset,
   audienceService,
-} from "@/features/audience/audience.service";
-import { projectSettingsService } from "@/features/settings";
+} from "@/audience/audience.service";
+import { projectSettingsQueries } from "@/settings";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
@@ -209,6 +211,10 @@ const readFileSnippetText = async (file: File, bytes: number) => {
   });
 };
 
+type EstimateImportVars = Required<
+  Pick<EstimateImportInput, "file" | "format">
+>;
+
 interface PreviewTable {
   headers: string[];
   rows: string[][];
@@ -350,6 +356,12 @@ a@x.io,Ada,0xAbC…,vip`}
   );
 }
 
+interface PlatformPresetSelectProps {
+  presets: AudienceImportPreset[];
+  value: string;
+  onChange: (platform: string) => void;
+}
+
 /**
  * "Import from platform" preset picker (`GET /audience/imports/presets`).
  * Defaults to none/custom; when a platform is chosen the import POST carries
@@ -361,11 +373,7 @@ function PlatformPresetSelect({
   presets,
   value,
   onChange,
-}: {
-  presets: AudienceImportPreset[];
-  value: string;
-  onChange: (platform: string) => void;
-}) {
+}: PlatformPresetSelectProps) {
   if (presets.length === 0) return null;
   return (
     <div className="flex items-center gap-2">
@@ -518,10 +526,10 @@ export default function ImportExportPage() {
   const [gateEstimate, setGateEstimate] =
     useState<AudienceImportEstimate | null>(null);
 
+  const { organizationId } = useAccountOrg();
   const chainsQuery = useQuery({
-    queryKey: ["audience", "import", "supported-chains"],
-    queryFn: () => projectSettingsService.getSupportedChains(),
-    staleTime: 30 * 60 * 1000,
+    ...projectSettingsQueries.supportedChains(organizationId),
+    enabled: Boolean(organizationId),
   });
   const supportedChains = useMemo(
     () => chainsQuery.data ?? [],
@@ -1233,7 +1241,7 @@ export default function ImportExportPage() {
   };
 
   const estimateMutation = useMutation({
-    mutationFn: (input: { file: File; format: AudienceImportExportFormat }) =>
+    mutationFn: (input: EstimateImportVars) =>
       audienceService.estimateImport({
         file: input.file,
         format: input.format,

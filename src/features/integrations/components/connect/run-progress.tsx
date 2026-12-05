@@ -5,7 +5,7 @@ import { RefreshIcon, StopIcon as StopGlyph } from "@hugeicons/core-free-icons";
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
-import type { RunStatus } from "@/features/integrations/hooks/use-paged-run";
+import type { RunStatus } from "@/integrations/hooks/use-paged-run";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const StopIcon = hugeicon(StopGlyph, "StopIcon");
@@ -16,6 +16,18 @@ export interface RunStat {
 }
 
 const fmt = new Intl.NumberFormat("en-US");
+
+export interface RunProgressProps {
+  status: RunStatus;
+  stats: RunStat[];
+  /** e.g. "Importing from Mailchimp…" */
+  running: string;
+  /** e.g. "Done. Contacts landed in "Imported from Mailchimp"." */
+  done: string;
+  error: string | null;
+  notes?: string[];
+  onStop?: () => void;
+}
 
 /**
  * The running tally of a long operation (migration, sync, member import) with
@@ -29,17 +41,7 @@ export function RunProgress({
   error,
   notes,
   onStop,
-}: {
-  status: RunStatus;
-  stats: RunStat[];
-  /** e.g. "Importing from Mailchimp…" */
-  running: string;
-  /** e.g. "Done. Contacts landed in "Imported from Mailchimp"." */
-  done: string;
-  error: string | null;
-  notes?: string[];
-  onStop?: () => void;
-}) {
+}: RunProgressProps) {
   if (status === "idle") return null;
   return (
     <div

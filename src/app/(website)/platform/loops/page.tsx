@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { NsStandalone } from "@/features/website/onchain-suite/components/site/ns-standalone";
-import { LoopsPage } from "@/features/website/onchain-suite/components/site/site-bundle";
-import { pageMeta } from "@/features/website/onchain-suite/config/page-meta";
+import { NsStandalone } from "@/website/components/site/ns-standalone";
+import { LoopsPage } from "@/website/components/site/site-bundle";
+import { pageMeta } from "@/website/config/page-meta";
 
 export const metadata: Metadata = pageMeta("/platform/loops", {
   title: "Loops: win-back emails triggered by on-chain events",

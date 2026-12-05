@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ResolvedContractFound } from "../contracts/resolve-contract";
+import type { ResolvedContractFound } from "../contracts";
 import {
   chainList,
   describeContract,

@@ -25,6 +25,7 @@ import { LiftRow } from "../components/campaign-detail/lift-row";
 import { CHANNEL_DISPLAY, channelKeysFor } from "../data/channels";
 import { ChannelReportSection } from "../report/channel-report-section";
 import type { Campaign, CampaignStatus } from "../types/campaign";
+import type { CampaignStatusMeta } from "../types/status-meta";
 import {
   formatOpenRange,
   formatRate,
@@ -50,10 +51,7 @@ const TYPE_LABEL: Record<string, string> = {
   automation: "Automation",
 };
 
-const STATUS_META: Record<
-  string,
-  { label: string; dot: string; text: string; bg: string }
-> = {
+const STATUS_META: Record<string, CampaignStatusMeta> = {
   sent: {
     label: "Sent",
     dot: "bg-success",
@@ -533,15 +531,13 @@ export function CampaignDetailPage({ id }: { id: string }) {
   );
 }
 
-function Stat({
-  label,
-  value,
-  delta,
-}: {
+interface StatProps {
   label: string;
   value: string;
   delta?: number;
-}) {
+}
+
+function Stat({ label, value, delta }: StatProps) {
   return (
     <div className="bg-card px-5 py-4">
       <p className="text-sm text-muted-foreground">{label}</p>
@@ -619,15 +615,13 @@ function normalizeEvent(raw: unknown, index: number): ActivityRow | null {
   return { id, who: who ? shorten(who) : null, type, channel, when };
 }
 
-function RecentActivity({
-  events,
-  loading,
-  error,
-}: {
+interface RecentActivityProps {
   events: unknown;
   loading: boolean;
   error: boolean;
-}) {
+}
+
+function RecentActivity({ events, loading, error }: RecentActivityProps) {
   const rows = useMemo(() => {
     const list = Array.isArray(events) ? events : [];
     return list
@@ -690,15 +684,17 @@ function RecentActivity({
   );
 }
 
+interface ComparedWithPreviousProps {
+  current: Campaign;
+  currentRates: { open?: number; click?: number };
+  all: Campaign[];
+}
+
 function ComparedWithPrevious({
   current,
   currentRates,
   all,
-}: {
-  current: Campaign;
-  currentRates: { open?: number; click?: number };
-  all: Campaign[];
-}) {
+}: ComparedWithPreviousProps) {
   const mix = channelMixKey(current);
   const rows = useMemo(() => {
     const others = all
@@ -825,17 +821,14 @@ function ComparedWithPrevious({
   );
 }
 
-function RateCell({
-  rate,
-  delta,
-  sameMix,
-  isCurrent,
-}: {
+interface RateCellProps {
   rate?: number;
   delta?: number;
   sameMix: boolean;
   isCurrent: boolean;
-}) {
+}
+
+function RateCell({ rate, delta, sameMix, isCurrent }: RateCellProps) {
   return (
     <span className="flex items-center gap-2">
       <span className="font-medium text-foreground">{fmtPct(rate)}</span>

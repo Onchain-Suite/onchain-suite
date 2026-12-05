@@ -13,10 +13,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import type { DeveloperKey } from "@/features/integrations/contracts/developer";
-import { developerService } from "@/features/integrations/developer.service";
+import type { DeveloperKey } from "@/integrations/contracts";
+import { developerService } from "@/integrations/developer.service";
 
 const DEVELOPER_KEYS = ["developer", "keys"] as const;
+
+export interface RevokeKeyDialogProps {
+  keyRow: DeveloperKey | null;
+  onOpenChange: (open: boolean) => void;
+}
 
 /**
  * Revoking is destructive and immediate, so it goes through a confirm dialog -
@@ -26,10 +31,7 @@ const DEVELOPER_KEYS = ["developer", "keys"] as const;
 export function RevokeKeyDialog({
   keyRow,
   onOpenChange,
-}: {
-  keyRow: DeveloperKey | null;
-  onOpenChange: (open: boolean) => void;
-}) {
+}: RevokeKeyDialogProps) {
   const queryClient = useQueryClient();
 
   const mutation = useMutation({

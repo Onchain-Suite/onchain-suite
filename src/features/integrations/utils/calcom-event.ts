@@ -17,7 +17,7 @@ import type {
   CalcomBookingPayload,
   CalcomEventIngest,
   CalcomResponseValue,
-} from "../contracts/calcom";
+} from "../contracts";
 
 /** The list a booking joins, and the event name, unless overridden by env. */
 export const DEFAULT_TARGET_LIST = "Booked a Demo/Walkthrough";
@@ -84,6 +84,13 @@ const putIf = (
 const orNull = (value: string): string | null =>
   value.length > 0 ? value : null;
 
+export interface MapCalcomBookingToEventParams {
+  trigger?: string;
+  occurredAt?: string;
+  listName?: string;
+  eventName?: string;
+}
+
 /**
  * Map a Cal.com booking to the Custom Events ingest body. `email` comes from the
  * first attendee (falling back to the `email` response); when none is present
@@ -91,12 +98,7 @@ const orNull = (value: string): string | null =>
  */
 export function mapCalcomBookingToEvent(
   payload: CalcomBookingPayload | undefined,
-  opts?: {
-    trigger?: string;
-    occurredAt?: string;
-    listName?: string;
-    eventName?: string;
-  }
+  opts?: MapCalcomBookingToEventParams
 ): CalcomEventIngest {
   const booking = payload ?? {};
   const attendee = booking.attendees?.[0] ?? {};

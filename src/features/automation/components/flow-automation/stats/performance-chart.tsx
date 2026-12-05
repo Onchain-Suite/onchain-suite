@@ -20,12 +20,18 @@ import {
   type DayWindow,
   windowDayRange,
   windowFromIndices,
-} from "@/features/automation/utils/chart-window";
+} from "@/automation/utils/chart-window";
 
 export interface PerformancePoint {
   date: string;
   entries: number;
   completed: number;
+}
+
+export interface PerformanceChartProps {
+  data: PerformancePoint[];
+  selected: { from: string | null; to: string | null };
+  onSelectWindow: (window: DayWindow) => void;
 }
 
 /**
@@ -37,11 +43,7 @@ export function PerformanceChart({
   data,
   selected,
   onSelectWindow,
-}: {
-  data: PerformancePoint[];
-  selected: { from: string | null; to: string | null };
-  onSelectWindow: (window: DayWindow) => void;
-}) {
+}: PerformanceChartProps) {
   const reduceMotion = useReducedMotion() ?? false;
   const hintId = useId();
   const [drag, setDrag] = useState<{ anchor: number; current: number } | null>(

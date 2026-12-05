@@ -2,11 +2,14 @@
 
 import { cn } from "@/lib/utils";
 
-import type { StartPath } from "@/features/onboarding-flow/constants/guided";
-import {
-  type GoalOption,
-  goalsFor,
-} from "@/features/onboarding-flow/data/goals";
+import type { StartPath } from "@/onboarding-flow/constants/guided";
+import { type GoalOption, goalsFor } from "@/onboarding-flow/data/goals";
+
+export interface StepGoalProps {
+  start: StartPath | "";
+  value: string;
+  onChange: (goal: string) => void;
+}
 
 /**
  * Step 2 - the goal (2.7, 7 Nov 2026): the one thing this workspace wants
@@ -14,15 +17,7 @@ import {
  * from what the team has today, then the rest. It was a dropdown at the foot
  * of a long first step and people went past it.
  */
-export function StepGoal({
-  start,
-  value,
-  onChange,
-}: {
-  start: StartPath | "";
-  value: string;
-  onChange: (goal: string) => void;
-}) {
+export function StepGoal({ start, value, onChange }: StepGoalProps) {
   const { suggested, more } = goalsFor(start);
   return (
     <>
@@ -55,19 +50,21 @@ export function StepGoal({
   );
 }
 
+interface GoalGridProps {
+  heading?: string;
+  goals: GoalOption[];
+  value: string;
+  onChange: (goal: string) => void;
+  quiet?: boolean;
+}
+
 function GoalGrid({
   heading,
   goals,
   value,
   onChange,
   quiet = false,
-}: {
-  heading?: string;
-  goals: GoalOption[];
-  value: string;
-  onChange: (goal: string) => void;
-  quiet?: boolean;
-}) {
+}: GoalGridProps) {
   return (
     <div className="space-y-2">
       {heading ? (

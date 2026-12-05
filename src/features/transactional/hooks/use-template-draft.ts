@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import type { EmailTemplate } from "../contracts/templates";
+import type { EmailTemplate } from "../contracts";
 import { toEmailFailure } from "../emails.service";
 import {
   draftErrors,

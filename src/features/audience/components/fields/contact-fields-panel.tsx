@@ -8,33 +8,38 @@ import { Label } from "@/components/ui/label";
 
 import { ContactFieldValueText } from "./contact-field-value";
 import { ContactFieldValueInput } from "./contact-field-value-input";
-import { ContactFieldsError } from "@/features/audience/contact-fields.service";
+import { ContactFieldsError } from "@/audience/contact-fields.service";
 import type {
   ContactFieldDefinition,
   ContactFieldValues,
-} from "@/features/audience/contracts/contact-fields";
+} from "@/audience/contracts";
 import {
   useCanEditContactFields,
   useContactFields,
-} from "@/features/audience/hooks/use-contact-fields";
-import { useSaveProfileFields } from "@/features/audience/hooks/use-save-profile-fields";
-import { contactFieldErrorMessage } from "@/features/audience/utils/contact-field-errors";
+} from "@/audience/hooks/use-contact-fields";
+import { useSaveProfileFields } from "@/audience/hooks/use-save-profile-fields";
+import { contactFieldErrorMessage } from "@/audience/utils/contact-field-errors";
 import {
   coerceFieldDraft,
   draftFromValue,
   type FieldDraft,
   sameFieldValue,
-} from "@/features/audience/utils/contact-fields";
+} from "@/audience/utils/contact-fields";
 
 type Drafts = Record<string, FieldDraft>;
 type Errors = Record<string, string>;
+
+interface CollectPatchResult {
+  patch: ContactFieldValues;
+  errors: Errors;
+}
 
 /** The keys whose draft differs from the saved value, coerced, or the errors. */
 function collectPatch(
   fields: ContactFieldDefinition[],
   drafts: Drafts,
   saved: ContactFieldValues
-): { patch: ContactFieldValues; errors: Errors } {
+): CollectPatchResult {
   const patch: ContactFieldValues = {};
   const errors: Errors = {};
   for (const f of fields) {
@@ -44,6 +49,11 @@ function collectPatch(
     else if (!sameFieldValue(r.value, saved[f.key])) patch[f.key] = r.value;
   }
   return { patch, errors };
+}
+
+export interface ContactFieldsPanelProps {
+  profileId: string;
+  initialValues: ContactFieldValues | undefined;
 }
 
 /**
@@ -57,10 +67,7 @@ function collectPatch(
 export function ContactFieldsPanel({
   profileId,
   initialValues,
-}: {
-  profileId: string;
-  initialValues: ContactFieldValues | undefined;
-}) {
+}: ContactFieldsPanelProps) {
   const { fields, supported } = useContactFields();
   const canEdit = useCanEditContactFields();
   const save = useSaveProfileFields(profileId);

@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import DangerZone from "./danger-zone";
 import PersonalDetails from "./personal-details";
 import Security from "./security";
-import { fadeInUp } from "@/features/settings/utils";
+import { fadeInUp } from "@/settings/utils";
 
 export default function ProfileSettings() {
   return (

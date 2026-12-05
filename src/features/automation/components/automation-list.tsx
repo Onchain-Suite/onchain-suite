@@ -32,19 +32,15 @@ import {
   buildProtocolAutomation,
   type ProtocolTemplate,
   protocolTemplates,
-} from "@/features/automation/data/protocol-templates";
-import {
-  type Automation,
-  type Draft,
-  type Template,
-} from "@/features/automation/types";
-import { asNullableNumber } from "@/features/automation/utils/coerce";
+} from "@/automation/data/protocol-templates";
+import { type Automation, type Draft, type Template } from "@/automation/types";
+import { asNullableNumber } from "@/automation/utils/coerce";
 import {
   isPresendStopped,
   requestErrorMessage,
   usePresendGate,
-} from "@/features/presend";
-import { PresendDialog } from "@/features/presend/client";
+} from "@/presend";
+import { PresendDialog } from "@/presend/client";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
@@ -135,6 +131,11 @@ const toTemplate = (input: unknown): Template | null => {
   };
 };
 
+interface DeleteModalState {
+  show: boolean;
+  automation: Automation | null;
+}
+
 export const AutomationList = () => {
   const [activeTab, setActiveTab] = useState("active");
   const [searchQuery, setSearchQuery] = useState("");
@@ -143,10 +144,10 @@ export const AutomationList = () => {
 
   const queryClient = useQueryClient();
   const presendGate = usePresendGate();
-  const [deleteModal, setDeleteModal] = useState<{
-    show: boolean;
-    automation: Automation | null;
-  }>({ show: false, automation: null });
+  const [deleteModal, setDeleteModal] = useState<DeleteModalState>({
+    show: false,
+    automation: null,
+  });
   const [toast, setToast] = useState<{
     show: boolean;
     message: string;

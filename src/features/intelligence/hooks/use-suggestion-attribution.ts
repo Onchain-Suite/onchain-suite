@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from "react";
 import {
   type IntelligenceQuerySuggestionTrackRequest,
   intelligenceService,
-} from "@/features/intelligence/intelligence.service";
+} from "@/intelligence/intelligence.service";
 
 export interface SuggestionAttribution {
   /** The suggestion loaded in the editor now, if any. */

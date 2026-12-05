@@ -4,20 +4,22 @@ import type { Editor } from "@tiptap/react";
 import { memo, useEffect, useState } from "react";
 
 import { EditorIcon } from "../editor-icon";
-import { BLOCKS } from "@/features/email-editor/editor/blocks";
+import { BLOCKS } from "@/email-editor/editor/blocks";
 
 const isMacPlatform = () =>
   typeof navigator !== "undefined" &&
   /Mac|iPhone|iPad/.test(navigator.userAgent);
 
+export interface InsertPanelProps {
+  editor: Editor | null;
+  disabled: boolean;
+}
+
 /** The left column: every block as a button, and the shortcuts that do the same from the keyboard. */
 export const InsertPanel = memo(function InsertPanel({
   editor,
   disabled,
-}: {
-  editor: Editor | null;
-  disabled: boolean;
-}) {
+}: InsertPanelProps) {
   // Platform detection is client-only, so render a stable "Ctrl" on the server
   // and first paint, then swap in the Mac symbol after mount to avoid a
   // hydration mismatch (⌘ vs Ctrl).

@@ -1,5 +1,5 @@
-import type { OtpPurpose, SendOtpInput } from "../contracts/otp";
-import { API_BASE_URL } from "@/features/integrations";
+import type { OtpPurpose, SendOtpInput } from "../contracts";
+import { API_BASE_URL } from "@/integrations";
 
 /*
  * One-time codes (brief NEW 2): the shape that gives Gmail's "Copy code" card
@@ -81,15 +81,17 @@ export const GMAIL_RULES: string[] = [
   "Sent from a verified domain with SPF, DKIM and aligned DMARC, from the same sender every time.",
 ];
 
-/** The request every snippet makes. */
-export function otpRequest(input: {
+export interface OtpRequestParams {
   from: string;
   to: string;
   brand: string;
   code: string;
   expiresInMinutes: number;
   purpose: OtpPurpose;
-}): SendOtpInput {
+}
+
+/** The request every snippet makes. */
+export function otpRequest(input: OtpRequestParams): SendOtpInput {
   return {
     from: input.from,
     to: input.to,

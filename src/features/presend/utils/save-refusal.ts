@@ -1,5 +1,4 @@
-import type { EditorSaveBlockCheck } from "../contracts/editor-messages";
-import type { PresendCheck } from "../contracts/presend";
+import type { EditorSaveBlockCheck, PresendCheck } from "../contracts";
 import type { EmailSaveBlock } from "./email-save-block";
 import { parsePresendError, PRESEND_BLOCKED } from "./presend-errors";
 
@@ -28,6 +27,11 @@ const toBlockCheck = (check: PresendCheck): EditorSaveBlockCheck => {
   };
 };
 
+export interface SaveBlockFromErrorParams {
+  campaignId?: string;
+  designId?: string;
+}
+
 /**
  * The save block an error carries, or null for any other error (those keep
  * their ordinary "Not saved" handling). Only the blocking checks are kept:
@@ -35,7 +39,7 @@ const toBlockCheck = (check: PresendCheck): EditorSaveBlockCheck => {
  */
 export function saveBlockFromError(
   error: unknown,
-  ids: { campaignId?: string; designId?: string },
+  ids: SaveBlockFromErrorParams,
   source: EmailSaveBlock["source"]
 ): EmailSaveBlock | null {
   const parsed = parsePresendError(error);

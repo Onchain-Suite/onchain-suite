@@ -7,9 +7,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EventsApiPanel } from "../sources/events-api-panel";
 import { EventsPane } from "./events-pane";
 import { EventsEmpty, EventsRow, EventsTable } from "./events-table";
-import type { EventsCatalog } from "@/features/integrations/contracts/connections";
+import type { EventsCatalog } from "@/integrations/contracts";
 
 const fmt = new Intl.NumberFormat("en-US");
+
+export interface ProductEventsProps {
+  catalog: EventsCatalog | undefined;
+  isLoading: boolean;
+  error: string | null;
+}
 
 /**
  * Product events seen in the catalog's window, busiest first (the server caps
@@ -20,11 +26,7 @@ export function ProductEvents({
   catalog,
   isLoading,
   error,
-}: {
-  catalog: EventsCatalog | undefined;
-  isLoading: boolean;
-  error: string | null;
-}) {
+}: ProductEventsProps) {
   const days = catalog?.windowDays ?? 30;
   const events = catalog?.events ?? [];
   return (

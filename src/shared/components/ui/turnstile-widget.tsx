@@ -25,18 +25,18 @@ const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 /** True when a site key is configured, so callers know to require a token. */
 export const isTurnstileConfigured = (): boolean => SITE_KEY.length > 0;
 
+// A type alias, not an interface: the test stub types it as Record<string, unknown>, which needs an implicit index signature.
+type TurnstileRenderOptions = {
+  sitekey: string;
+  action?: string;
+  theme?: "auto" | "light" | "dark";
+  callback?: (token: string) => void;
+  "error-callback"?: () => void;
+  "expired-callback"?: () => void;
+};
+
 interface TurnstileApi {
-  render: (
-    el: HTMLElement,
-    opts: {
-      sitekey: string;
-      action?: string;
-      theme?: "auto" | "light" | "dark";
-      callback?: (token: string) => void;
-      "error-callback"?: () => void;
-      "expired-callback"?: () => void;
-    }
-  ) => string;
+  render: (el: HTMLElement, opts: TurnstileRenderOptions) => string;
   reset: (id?: string) => void;
   remove: (id?: string) => void;
 }

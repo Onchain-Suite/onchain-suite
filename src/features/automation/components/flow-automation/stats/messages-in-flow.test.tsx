@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { MessagesInFlow } from "./messages-in-flow";
-import { buildMessageRows } from "@/features/automation/utils/message-stats";
+import { buildMessageRows } from "@/automation/utils/message-stats";
 
 const nodes = [{ id: "e1", type: "send_email", data: { subject: "Welcome" } }];
 

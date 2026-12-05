@@ -13,6 +13,12 @@ const DevicePhoneMobileIcon = hugeicon(
 );
 const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
 
+interface ReachDot {
+  key: string;
+  label: string;
+  Icon: typeof EnvelopeIcon;
+}
+
 /**
  * Compact reachable-channel glyphs shown next to a contact's name (2.7 layout):
  * which channels this contact can actually be reached on right now. The full
@@ -23,11 +29,7 @@ export function ChannelDots({
 }: {
   reach: { email: boolean; push: boolean; x: boolean };
 }) {
-  const items: Array<{
-    key: string;
-    label: string;
-    Icon: typeof EnvelopeIcon;
-  }> = [];
+  const items: ReachDot[] = [];
   if (reach.email)
     items.push({
       key: "email",

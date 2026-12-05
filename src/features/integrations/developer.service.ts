@@ -35,7 +35,7 @@ import type {
   WebhookEndpointWithSecret,
   WebhookStatus,
   WebhookTestResult,
-} from "./contracts/developer";
+} from "./contracts";
 
 export type {
   CreateKeyInput,
@@ -63,6 +63,13 @@ const extractData = <T>(payload: unknown): T => {
   return payload as T;
 };
 
+interface DeveloperApiErrorOptions {
+  code?: string;
+  status?: number;
+  details?: Record<string, unknown>;
+  cause?: unknown;
+}
+
 /**
  * Structured error carrying the backend `code` (e.g. `KEY_ALREADY_REVOKED`) so
  * callers can branch instead of string-matching a message.
@@ -72,15 +79,7 @@ export class DeveloperApiError extends Error {
   readonly status?: number;
   /** The error's `details` (e.g. `{ reason }` on `SENDING_SUSPENDED`). */
   readonly details?: Record<string, unknown>;
-  constructor(
-    message: string,
-    opts?: {
-      code?: string;
-      status?: number;
-      details?: Record<string, unknown>;
-      cause?: unknown;
-    }
-  ) {
+  constructor(message: string, opts?: DeveloperApiErrorOptions) {
     super(message, opts?.cause ? { cause: opts.cause } : undefined);
     this.name = "DeveloperApiError";
     this.code = opts?.code;

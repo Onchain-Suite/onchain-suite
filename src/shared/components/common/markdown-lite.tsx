@@ -204,9 +204,14 @@ function renderMarkdownLines(
   });
 }
 
+interface CodeBlockProps {
+  lang: string;
+  code: string;
+}
+
 /** A fenced code block (e.g. campaign HTML) with a language tag and a copy
  * button, scrollable horizontally so long lines never break the layout. */
-function CodeBlock({ lang, code }: { lang: string; code: string }) {
+function CodeBlock({ lang, code }: CodeBlockProps) {
   const label = lang ? lang.toUpperCase() : "CODE";
   return (
     <div className="overflow-hidden rounded-xl border border-border/70 bg-muted/40">
@@ -225,19 +230,21 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
   );
 }
 
-export function MarkdownLite({
-  text,
-  className,
-  citations,
-  copyable = false,
-}: {
+export interface MarkdownLiteProps {
   text: string;
   className?: string;
   citations?: MarkdownCitation[];
   /** Adds a one-click "copy the whole answer" affordance - for long-form
    * article answers the user wants to lift wholesale. Off by default. */
   copyable?: boolean;
-}) {
+}
+
+export function MarkdownLite({
+  text,
+  className,
+  citations,
+  copyable = false,
+}: MarkdownLiteProps) {
   // Bake a stable key per block in the memo (not the render) so the ordered,
   // non-reordering block list keys off identity without an inline array index.
   const blocks = useMemo(

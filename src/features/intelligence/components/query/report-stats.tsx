@@ -6,7 +6,7 @@ import {
   numberKindForColumn,
 } from "@/utils/number-format";
 
-import type { IntelligenceQueryReportStat } from "@/features/intelligence/intelligence.service";
+import type { IntelligenceQueryReportStat } from "@/intelligence/intelligence.service";
 
 const prettifyLabel = (value: string) =>
   value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
@@ -41,13 +41,12 @@ export const statDetail = (stat: IntelligenceQueryReportStat): string =>
     stat.count
   )} row${stat.count === 1 ? "" : "s"}`;
 
-export function ReportStats({
-  stats,
-  compact,
-}: {
+export interface ReportStatsProps {
   stats: IntelligenceQueryReportStat[];
   compact: boolean;
-}) {
+}
+
+export function ReportStats({ stats, compact }: ReportStatsProps) {
   if (stats.length === 0) return null;
   if (compact) {
     return (

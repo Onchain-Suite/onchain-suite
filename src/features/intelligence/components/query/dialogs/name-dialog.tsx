@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 
-import type { ConversionKind } from "@/features/intelligence/types/query";
+import type { ConversionKind } from "@/intelligence/types/query";
 
 interface NameDialogProps {
   open: boolean;

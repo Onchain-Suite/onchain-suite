@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { getSelectedOrganizationId } from "@/lib/utils";
 
 import { SettingsCard } from "../settings-card";
-import { renewalService } from "@/features/billing";
-import { renewalNotice } from "@/features/settings/utils/renewal-notice";
+import { renewalService } from "@/billing";
+import { renewalNotice } from "@/settings/utils/renewal-notice";
 
 /**
  * Shown only to a workspace that still renews through our own invoices: the

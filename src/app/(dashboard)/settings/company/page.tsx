@@ -1,4 +1,4 @@
-import CompanySettingsView from "@/features/settings/pages/company-settings-view";
+import CompanySettingsView from "@/settings/pages/company-settings-view";
 
 export const dynamic = "force-dynamic";
 

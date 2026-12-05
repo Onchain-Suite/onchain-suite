@@ -1,8 +1,9 @@
 import { Badge } from "@/components/ui/badge";
 
 import type { ChannelReadinessStatus } from "../types/channel";
+import type { StatusBadgeStyle } from "../types/status-badge";
 
-const STATUS: Record<ChannelReadinessStatus, { label: string; cls: string }> = {
+const STATUS: Record<ChannelReadinessStatus, StatusBadgeStyle> = {
   connected: {
     label: "Connected",
     cls: "border-success/30 text-success",

@@ -1,10 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { UsageMeter } from "../settings-card";
-import type {
-  UsageBlockState,
-  UsageRow,
-} from "@/features/settings/utils/usage-rows";
+import type { UsageBlockState, UsageRow } from "@/settings/utils/usage-rows";
 
 const NOTICE: Partial<Record<UsageBlockState, string>> = {
   free: "You're on the Free plan. Upgrade to unlock usage tracking.",
@@ -15,18 +12,17 @@ const NOTICE: Partial<Record<UsageBlockState, string>> = {
 const GRID = "mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3";
 const SKELETON_KEYS = ["a", "b", "c"] as const;
 
+export interface UsageRowsProps {
+  state: UsageBlockState;
+  rows: readonly UsageRow[];
+}
+
 /**
  * The usage meters under the plan tiles. A meter with a limit draws a bar; one
  * the plan does not cap (a limit below zero) or has no known limit for shows
  * the amount alone.
  */
-export function UsageRows({
-  state,
-  rows,
-}: {
-  state: UsageBlockState;
-  rows: readonly UsageRow[];
-}) {
+export function UsageRows({ state, rows }: UsageRowsProps) {
   if (state === "loading") {
     return (
       <div className={GRID}>

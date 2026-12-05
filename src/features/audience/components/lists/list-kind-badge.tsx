@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 
-import { isRuleSegment } from "@/features/audience/utils/segment-rules";
+import { isRuleSegment } from "@/audience/utils/segment-rules";
 
 /**
  * "Rules" beside a list whose members are picked by its rules, so it reads

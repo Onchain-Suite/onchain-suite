@@ -52,7 +52,9 @@ axios · react-hook-form + zod.
    map it in `@theme` as `--color-<name>`), don't inline the value. For an
    alpha tint use `color-mix(in srgb, var(--token) N%, transparent)` or the
    utility's `/N` modifier. Text must pass WCAG AA contrast (4.5:1 body,
-   3:1 large) in **both** themes.
+   3:1 large) in **both** themes. Lint enforces the color rules
+   (`onchain/no-raw-colors`, `tools/oxlint-plugin-onchain/`; its allowlist is
+   in `.oxlintrc.json`).
 8. **Every interactive element shows a pointer cursor.** Buttons, links,
    dropdown and menu items, tabs, options, toggles, chips and clickable
    cards/rows. `globals.css` handles semantic elements and ARIA roles
@@ -179,6 +181,19 @@ Where things run (so links, env and DNS land in the right place):
   - `enabled` to gate dependent queries; never fire with missing inputs.
   - Mutations: `onSuccess` invalidates the minimal set of keys. Use optimistic
     updates for snappy UX, with rollback in `onError`.
+- **One endpoint = one `queryOptions` = one key.** Each service exports a key
+  factory (`xKeys`, `as const` tuples) and `xQueries` (`queryOptions`) next to
+  it; every reader uses `useQuery({ ...xQueries.detail(orgId), enabled })`, and
+  `setQueryData` / `invalidateQueries` use `xQueries.detail(orgId).queryKey`.
+  A derived view (a boolean, a count) uses `select`, never a different key:
+  a second key for the same endpoint is a second request. Include the org id the
+  request is made for. Reference: `project-settings.service.ts`,
+  `audience.service.ts` (`audienceQueries.overview`).
+- **Keys are typed globally.** `src/lib/query/query-keys.ts` registers
+  `queryKey`/`mutationKey` as `[QueryDomain, ...unknown[]]` through TanStack's
+  `Register`, so a key whose first segment is not a listed domain fails `tsc`
+  (and `data` loses its type when a key is a plain `string[]`). Adding a domain
+  is an explicit edit to `QUERY_DOMAINS` there. Build keys with `as const`.
 - **One service layer per domain** (`*.service.ts`). It owns URLs, headers
   (`x-org-id`), envelope unwrapping, and typed responses. Example pattern:
   `features/intelligence/intelligence.service.ts`. Components never call axios
@@ -220,7 +235,7 @@ Where things run (so links, env and DNS land in the right place):
 - **Hugeicons is the icon set** (since 2026-11-10): `@hugeicons/core-free-icons`
   for the glyphs, `@hugeicons/react` to render them. Heroicons, Phosphor and
   lucide were removed on 2026-12-05 and their imports are a lint error
-  (`no-restricted-imports`). Files migrated then define module-level
+  (`no-restricted-imports` in `.oxlintrc.json`). Files migrated then define module-level
   `const XIcon = hugeicon(...)` aliases under the old names; new code renders
   `<Icon icon={...} />` directly.
 - **Per-icon named imports only**, rendered through the shared wrapper:
@@ -326,8 +341,21 @@ Where things run (so links, env and DNS land in the right place):
   `typescript.ignoreBuildErrors: true` - that hides real breakage. Treat type
   errors as build failures: run `npx tsc --noEmit` and keep it green; the goal
   is to remove that flag.
-- **Lint** (`eslint`) clean - unused imports/vars inflate bundles and signal
-  dead code.
+- **Lint** clean - unused imports/vars inflate bundles and signal dead code.
+  `bun run lint` = `oxlint` (config: `.oxlintrc.json`, ~5s including type-aware
+  rules) then `prettier --check` (`lint:format`); it fails on any error. There is
+  no ESLint. oxlint runs the native react, react-hooks, jsx-a11y, nextjs,
+  typescript (incl. type-aware via `oxlint-tsgolint`), import and
+  `no-restricted-imports` rules, plus `simple-import-sort`, `check-file` and
+  `unused-imports` as JS plugins. Our own rules are a local JS plugin,
+  `tools/oxlint-plugin-onchain/` (one rule per file, unit-tested with vitest):
+  `onchain/no-raw-colors` (color guard; its file allowlist is an override in
+  `.oxlintrc.json`), `onchain/feature-boundaries` (Section 15.9),
+  `onchain/no-extraneous-dependencies` and `onchain/no-relative-packages`. To
+  change a rule, edit `.oxlintrc.json`. Run `bun run lint:ox` (oxlint only),
+  `bun run lint:format` (prettier check) or `bun run lint:fix`. `eslint-disable`
+  comments are still honoured by oxlint. Per-file exceptions to a rule are
+  `overrides` entries at the end of `.oxlintrc.json`, each commented.
 - **Measure:** React DevTools Profiler for re-renders; Lighthouse / Web Vitals
   (LCP, INP, CLS) for the route; `@next/bundle-analyzer` for chunk size.
 - **Targets:** LCP < 2.5s, INP < 200ms, CLS < 0.1 on key dashboard routes.
@@ -411,8 +439,13 @@ Every request/response type that mirrors `docs/backend.md` belongs in
 - **Comment the field, not the type.** Note what the backend actually does
   (`"unavailable" means the READ failed, not that nothing is subscribed`), and
   cite the doc date when the contract changed.
+- **`contracts/index.ts` is a types-only barrel**: one named
+  `export type { ... } from "./<family>"` per file (never `export *`). Import
+  contracts as `@/<f>/contracts` (or `./contracts` / `../contracts` inside
+  the feature), never `@/<f>/contracts/<family>`; add a new file's types to
+  the barrel when you add the file. Being types only, it costs no bundle.
 - The service **imports and may re-export** them
-  (`export type { BuilderGraph } from "./contracts/builder"`) so moving types
+  (`export type { BuilderGraph } from "./contracts"`) so moving types
   never churns call sites.
 - **Never `any` at the boundary**, and unwrap the `{ success, data }` envelope
   once, in the service (Section 1).
@@ -450,7 +483,6 @@ Every request/response type that mirrors `docs/backend.md` belongs in
   in a file this size.
 - Current offenders, in order, so nobody has to guess:
   `automation/components/flow-automation/create-automations.tsx` (~5.6k),
-  `intelligence/components/query/index.tsx` (~3.6k),
   `campaigns/pages/form.tsx` (~2.5k),
   `audience/components/import-export.tsx` (~2.5k).
 
@@ -471,18 +503,23 @@ Every request/response type that mirrors `docs/backend.md` belongs in
 ### 15.8 Import paths and aliases
 
 Aliases are defined once in `tsconfig.json` (Vitest reads them from there) and
-enforced by `no-restricted-imports`.
+enforced by `no-restricted-imports` in `.oxlintrc.json`.
 
 | Alias              | Points at                     |
 | ------------------ | ----------------------------- |
 | `@/components/*`   | `src/shared/components/*` (shadcn `ui/` included: `@/components/ui/button`) |
 | `@/hooks/*`, `@/layout/*` (the dashboard shell), `@/types/*`, `@/config/*`, `@/utils/*`, `@/services/*`, `@/providers`, `@/emails/*`, `@/fonts/*` | the same folder under `src/shared/` |
 | `@/lib/*`          | `src/lib/*`                   |
-| `@/features/*`, `@/app/*`, ... | anything else under `src/` |
+| `@/<feature>`, `@/<feature>/*` | `src/features/<feature>` (one pair per feature: `@/audience`, `@/audience/contracts`, `@/auth/...`, `@/website/...`) |
+| `@/*`, `@/app/*`, ... | anything else under `src/` |
 
 - **Relative imports go up at most one level** (`./x`, `../x`). Anything
   further uses an alias; `../../` is a lint error.
-- **Never** `@/shared/...`, `@/ui/...`, `@/auth/...` or other retired aliases.
+- **Never** `@/features/...` (write `@/<feature>/...`), `@/shared/...`,
+  `@/ui/...` or other retired aliases.
+- **A new feature folder needs its alias pair** in `tsconfig.json`
+  (`"@/<f>"` and `"@/<f>/*"`, above the `@/*` catch-all); without it `@/<f>`
+  resolves to `src/<f>` and fails.
 - **Barrels**: an `index.ts` may re-export its own folder when the members are
   light and server-safe. `@/components/common` is the example: icons
   (`Icon`, `hugeicon`), chain logos, empty states and `MarkdownLite` come from
@@ -498,13 +535,13 @@ enforced by `no-restricted-imports`.
 - **Services, contracts and components stay in the feature that owns them.**
   Moving a service to `src/shared` because a second feature calls it is the
   wrong fix: it still owns that feature's endpoint and data.
-- **Other features import only from `@/features/<f>`** (for `core` and
-  `website`: `@/features/core/<x>`). That entry is
+- **Other features import only from `@/<f>`, `@/<f>/client` or
+  `@/<f>/contracts`.** The main entry is
   `src/features/<f>/index.ts`: named re-exports of exactly what other features
-  use (`export { a } from "./x.service";`, `export type { T } from
-  "./contracts/x";`), never `export *`. Do not add things nobody outside uses;
+  use (`export { a } from "./x.service";`), never `export *`. Contract types
+  come from the `@/<f>/contracts` barrel (Section 15.2). Do not add things nobody outside uses;
   add a line when a new cross-feature need appears. Client components are
-  re-exported from a second entry, `@/features/<f>/client` (`client.ts`), so a
+  re-exported from a second entry, `@/<f>/client` (`client.ts`), so a
   service or hook import never drags a feature's component tree into a chunk
   (and a marketing-route import graph stays free of dashboard UI). It is
   deliberately not named `components`, which is the feature's own folder.
@@ -514,9 +551,10 @@ enforced by `no-restricted-imports`.
   localStorage hook, a pager, a formatter, a brand logo). If it carries a
   feature's endpoint, data or copy, it is not domain-free: it stays, and other
   features reach it through the owner's `index.ts`.
-- **Lint enforces it**: `eslint.config.mjs` generates one
-  `no-restricted-imports` block per feature that bans
-  `@/features/<other>/<deep path>`. Mutual imports between two features are
+- **Lint enforces it**: the `onchain/feature-boundaries` rule
+  (`tools/oxlint-plugin-onchain/`) derives the importing file's feature from its
+  path and bans a deep path into any other feature (the bare entry, `client`
+  and `contracts` stay allowed), and bans `@/features/...` everywhere. Mutual imports between two features are
   allowed through the entries but are a smell; break them by moving the shared
   piece to the owner or to `src/shared`.
 
@@ -562,10 +600,20 @@ description of the UI, not a program.
 - **No inline object types** for props, hook params or return values. Declare
   a named `interface` (`interface CampaignRowProps { ... }`) so it can be
   reused, extended and read at a glance. Inline is fine only for a trivial
-  one-field callback parameter.
+  one-field callback parameter. The same goes for generic arguments
+  (`useState<{ ... }>`, `Promise<{ ... }>`, `Array<{ ... }>`). Lint enforces
+  it: `onchain/no-inline-object-types` flags any 2+ member literal in those
+  positions.
 - Types used by one component sit above it in the same file; types shared by
   2+ files go in `<feature>/types/` (UI/domain) or `<feature>/contracts/`
-  (wire). Never redeclare a type that already exists - import it.
+  (wire).
+- **No duplicate declarations.** Never redeclare a type that already exists:
+  import it, or derive it (`extends`, `Pick<>`, `Omit<>`,
+  `Contract["items"][number]`). Two components with the same props shape share
+  one interface. A prop that mirrors a backend field uses the contract type.
+- Use `type X = { ... }` instead of an interface only where the value must be
+  assignable to `Record<string, unknown>` (interfaces have no implicit index
+  signature), with a comment saying so.
 
 ### 16.3 Avoid `useEffect`
 

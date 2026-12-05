@@ -1,6 +1,11 @@
 import { memo } from "react";
 
-import type { OtpPreview } from "@/features/transactional/utils/otp";
+import type { OtpPreview } from "@/transactional/utils/otp";
+
+export interface OtpPreviewCardProps {
+  preview: OtpPreview;
+  from: string;
+}
 
 /**
  * The built-in one-time code email as it reads in an inbox, and an
@@ -10,10 +15,7 @@ import type { OtpPreview } from "@/features/transactional/utils/otp";
 export const OtpPreviewCard = memo(function OtpPreviewCard({
   preview,
   from,
-}: {
-  preview: OtpPreview;
-  from: string;
-}) {
+}: OtpPreviewCardProps) {
   return (
     <div className="flex flex-col gap-3">
       <div

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DnsRecordsTable } from "./dns-records-table";
-import type { DnsRecordRow } from "@/features/channels/utils/domain-dns";
+import type { DnsRecordRow } from "@/channels/utils/domain-dns";
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
@@ -40,9 +40,13 @@ const records: DnsRecordRow[] = [
   },
 ];
 
-function renderTable(
-  over: { full?: boolean; checked?: boolean; zone?: string | null } = {}
-) {
+interface RenderTableParams {
+  full?: boolean;
+  checked?: boolean;
+  zone?: string | null;
+}
+
+function renderTable(over: RenderTableParams = {}) {
   const onFullChange = vi.fn();
   render(
     <DnsRecordsTable

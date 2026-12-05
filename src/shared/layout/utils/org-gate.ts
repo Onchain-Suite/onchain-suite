@@ -1,3 +1,14 @@
+export interface HasActiveOrgParams {
+  /** Cookie and session agreed at render time. */
+  confirmedBySession: boolean;
+  /** The selection cookie as last sampled by the shell (mount, or an org event). */
+  selectedOrgId: string | null;
+  /** The switcher's confirmed org: cookie and active org agree. Reactive. */
+  confirmedOrgId: string | null;
+  /** A switch is in flight: the old org's pages must not render against it. */
+  isSwitchingOrg: boolean;
+}
+
 /**
  * Whether the dashboard shell has an organization to render pages for.
  *
@@ -9,16 +20,7 @@
  * to re-render it: a tab switch, a reload. `confirmedOrgId` is the switcher's
  * own reactive view of the same fact, so the shell follows it.
  */
-export function hasActiveOrg(input: {
-  /** Cookie and session agreed at render time. */
-  confirmedBySession: boolean;
-  /** The selection cookie as last sampled by the shell (mount, or an org event). */
-  selectedOrgId: string | null;
-  /** The switcher's confirmed org: cookie and active org agree. Reactive. */
-  confirmedOrgId: string | null;
-  /** A switch is in flight: the old org's pages must not render against it. */
-  isSwitchingOrg: boolean;
-}): boolean {
+export function hasActiveOrg(input: HasActiveOrgParams): boolean {
   if (input.confirmedBySession) return true;
   if (input.isSwitchingOrg) return false;
   return Boolean(input.selectedOrgId) || Boolean(input.confirmedOrgId);

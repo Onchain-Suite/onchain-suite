@@ -1,4 +1,4 @@
-import type { ChartKind, MetricId } from "../contracts/dashboards";
+import type { ChartKind, MetricId } from "../contracts";
 import type { SourceId } from "../hooks/use-analytics-source";
 
 /**

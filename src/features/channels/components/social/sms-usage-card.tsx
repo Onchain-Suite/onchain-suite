@@ -4,10 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import {
-  CONNECTIONS_PREFIX,
-  connectionsService,
-} from "@/features/integrations";
+import { CONNECTIONS_PREFIX, connectionsService } from "@/integrations";
 
 const usd = (n: number) =>
   n.toLocaleString("en-US", { style: "currency", currency: "USD" });

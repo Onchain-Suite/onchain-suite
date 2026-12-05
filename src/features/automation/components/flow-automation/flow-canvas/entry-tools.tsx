@@ -1,3 +1,15 @@
+export interface EntryToolsProps {
+  /** How many ways in the Loop has. */
+  count: number;
+  /** Each way in has its own first steps. */
+  split: boolean;
+  /** The per-way-in steps are empty, so they can be merged back. */
+  canUnsplit: boolean;
+  onSetSplit: (split: boolean) => void;
+  /** The "Add another way in" button and its menu, or null at the limit. */
+  addMenu: React.ReactNode;
+}
+
 /**
  * The line above the ways in (2.7): what starts the Loop, the button to add
  * another way in, and, once there are two, whether everyone takes the same
@@ -10,17 +22,7 @@ export function EntryTools({
   canUnsplit,
   onSetSplit,
   addMenu,
-}: {
-  /** How many ways in the Loop has. */
-  count: number;
-  /** Each way in has its own first steps. */
-  split: boolean;
-  /** The per-way-in steps are empty, so they can be merged back. */
-  canUnsplit: boolean;
-  onSetSplit: (split: boolean) => void;
-  /** The "Add another way in" button and its menu, or null at the limit. */
-  addMenu: React.ReactNode;
-}) {
+}: EntryToolsProps) {
   const many = count > 1;
   return (
     <div className="ab-entrytools">

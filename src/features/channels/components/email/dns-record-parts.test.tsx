@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ConflictBox } from "./dns-record-parts";
-import { parseDomainDns } from "@/features/channels/utils/domain-dns";
+import { parseDomainDns } from "@/channels/utils/domain-dns";
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 

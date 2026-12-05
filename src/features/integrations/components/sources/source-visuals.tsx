@@ -16,11 +16,8 @@ import { Icon, type IconSvgElement } from "@/components/common";
 
 import { cn } from "@/lib/utils";
 
-import { FRESHNESS } from "@/features/integrations/data/sources";
-import type {
-  Freshness,
-  SourceKindIcon,
-} from "@/features/integrations/types/sources";
+import { FRESHNESS } from "@/integrations/data/sources";
+import type { Freshness, SourceKindIcon } from "@/integrations/types/sources";
 
 /** SourceKindIcon (data-layer key) -> icon, so the data stays React-free. */
 export const KIND_ICON: Record<SourceKindIcon, IconSvgElement> = {
@@ -37,6 +34,12 @@ const FRESH_ICON: Record<Freshness, IconSvgElement> = {
   "one-off": Upload04Icon,
 };
 
+export interface SourceMarkProps {
+  /** Anything with a name and, when it is a vendor's, their domain. */
+  source: { name: string; domain?: string };
+  className?: string;
+}
+
 /**
  * The vendor's own icon over a monogram fallback. Fetched from the vendor's
  * domain rather than drawn by us (a hand-made approximation of someone's logo is
@@ -45,14 +48,7 @@ const FRESH_ICON: Record<Freshness, IconSvgElement> = {
  * card looks finished either way. Anything we build ourselves has no domain and
  * makes no request.
  */
-export function SourceMark({
-  source,
-  className,
-}: {
-  /** Anything with a name and, when it is a vendor's, their domain. */
-  source: { name: string; domain?: string };
-  className?: string;
-}) {
+export function SourceMark({ source, className }: SourceMarkProps) {
   const [failed, setFailed] = useState(false);
   const show = Boolean(source.domain) && !failed;
   return (

@@ -7,14 +7,14 @@ import { Icon } from "@/components/common";
 import { ConditionIssueList } from "./condition-issue-list";
 import { EventLeafFields } from "./event-leaf-fields";
 import { FieldLeafFields } from "./field-leaf-fields";
-import type { ConditionCatalog } from "@/features/automation/types/condition-catalog";
+import type { ConditionCatalog } from "@/automation/types/condition-catalog";
 import {
   emptyEventLeaf,
   emptyFieldLeaf,
   type LeafDraft,
   type LeafKind,
-} from "@/features/automation/utils/conditions/condition-draft";
-import type { ConditionIssue } from "@/features/automation/utils/conditions/condition-issues";
+} from "@/automation/utils/conditions/condition-draft";
+import type { ConditionIssue } from "@/automation/utils/conditions/condition-issues";
 
 const KIND_LABELS: Record<LeafKind, string> = {
   event: "An event",
@@ -29,6 +29,14 @@ export interface LeafRowOptions {
   allowNotHappened: boolean;
 }
 
+export interface ConditionLeafRowProps {
+  leaf: LeafDraft;
+  onChange: (next: LeafDraft) => void;
+  onRemove: () => void;
+  issues: readonly ConditionIssue[] | undefined;
+  options: LeafRowOptions;
+}
+
 /** One rule: what kind it is, its fields, its issues, and a remove button. */
 export function ConditionLeafRow({
   leaf,
@@ -36,13 +44,7 @@ export function ConditionLeafRow({
   onRemove,
   issues,
   options,
-}: {
-  leaf: LeafDraft;
-  onChange: (next: LeafDraft) => void;
-  onRemove: () => void;
-  issues: readonly ConditionIssue[] | undefined;
-  options: LeafRowOptions;
-}) {
+}: ConditionLeafRowProps) {
   const { catalog, kinds } = options;
   const showKinds = kinds.length > 1;
 

@@ -2,6 +2,18 @@ import { Icon, type IconSvgElement } from "@/components/common";
 
 import { cn } from "@/lib/utils";
 
+export interface LoopStartCardProps {
+  icon: IconSvgElement;
+  title: string;
+  description: string;
+  onClick: () => void;
+  disabled?: boolean;
+  /** This card's Loop is being created. */
+  busy?: boolean;
+  tone?: "default" | "feature" | "muted";
+  size?: "default" | "large";
+}
+
 /**
  * One way to start a Loop on the New Loop page (2.7): an icon, a name and one
  * line, side by side. `feature` marks the one we would start with; `muted`
@@ -16,17 +28,7 @@ export function LoopStartCard({
   busy = false,
   tone = "default",
   size = "default",
-}: {
-  icon: IconSvgElement;
-  title: string;
-  description: string;
-  onClick: () => void;
-  disabled?: boolean;
-  /** This card's Loop is being created. */
-  busy?: boolean;
-  tone?: "default" | "feature" | "muted";
-  size?: "default" | "large";
-}) {
+}: LoopStartCardProps) {
   return (
     <button
       type="button"

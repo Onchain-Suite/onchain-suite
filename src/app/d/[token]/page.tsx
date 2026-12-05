@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { PublishedFooter } from "@/components/branding/published-footer";
 
-import { PublicDashboard } from "@/features/analytics/components/dashboards/public-dashboard";
+import { PublicDashboard } from "@/analytics/components/dashboards/public-dashboard";
 
 export const dynamic = "force-dynamic";
 

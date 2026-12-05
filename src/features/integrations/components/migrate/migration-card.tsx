@@ -9,13 +9,16 @@ import {
 import { Icon } from "@/components/common";
 
 import { SourceMark } from "../sources/source-visuals";
-import type { Migration } from "@/features/integrations/types/sources";
-import type { MigrationCoverage } from "@/features/integrations/utils/sources";
+import type { Migration } from "@/integrations/types/sources";
+import type { MigrationCoverage } from "@/integrations/utils/sources";
 
-const COVERAGE: Record<
-  MigrationCoverage,
-  { label: string; icon: typeof File01Icon; tone: string }
-> = {
+interface CoverageDisplay {
+  label: string;
+  icon: typeof File01Icon;
+  tone: string;
+}
+
+const COVERAGE: Record<MigrationCoverage, CoverageDisplay> = {
   full: {
     label: "Everything comes across",
     icon: CheckmarkCircle02Icon,
@@ -33,6 +36,14 @@ const COVERAGE: Record<
   },
 };
 
+export interface MigrationCardProps {
+  migration: Migration;
+  categoryLabel: string;
+  coverage: MigrationCoverage;
+  connected: boolean;
+  onOpen: (migration: Migration) => void;
+}
+
 /**
  * One tool you can migrate from, laid out like a source card next door. It
  * says what comes across, and whether anything stays behind, before anything
@@ -45,13 +56,7 @@ export function MigrationCard({
   coverage,
   connected,
   onOpen,
-}: {
-  migration: Migration;
-  categoryLabel: string;
-  coverage: MigrationCoverage;
-  connected: boolean;
-  onOpen: (migration: Migration) => void;
-}) {
+}: MigrationCardProps) {
   const c = COVERAGE[coverage];
   return (
     <button

@@ -1,7 +1,4 @@
-import type {
-  ConsentView,
-  ImportConsentDeclaration,
-} from "../contracts/consent";
+import type { ConsentView, ImportConsentDeclaration } from "../contracts";
 
 /**
  * The opt-in sources an importer can pick. A bought, rented or scraped list

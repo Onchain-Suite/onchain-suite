@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { hugeicon } from "@/components/common";
 import { SendConfirmDialog } from "@/components/common/send-confirm-dialog";
 
+import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { cn, isJsonObject } from "@/lib/utils";
 import { subscribeEmailDesignSaved } from "@/utils/email-design-channel";
 
@@ -48,25 +49,26 @@ import { ActionBox, PickField } from "./step-panel/pick-field";
 import { SchemaFields } from "./step-panel/schema-fields";
 import { SplitStepFields } from "./step-panel/split-step-fields";
 import { WaitStepFields } from "./step-panel/wait-step-fields";
-import { audienceService } from "@/features/audience";
+import { audienceService } from "@/audience";
 import {
   automationService,
   type AutomationWatchTrigger,
   type OnchainCatalogDefinition,
-} from "@/features/automation/automation.service";
-import type { WaitMode } from "@/features/automation/contracts/data-steps";
+} from "@/automation/automation.service";
+import type { FlowAnalyticsNode, WaitMode } from "@/automation/contracts";
 import {
   emailTemplates as fallbackEmailTemplates,
   eventTypes,
   mockContracts,
-} from "@/features/automation/data";
-import { useAutomationStats } from "@/features/automation/hooks/use-automation-stats";
-import { useBuilderTab } from "@/features/automation/hooks/use-builder-tab";
+} from "@/automation/data";
+import { useAutomationStats } from "@/automation/hooks/use-automation-stats";
+import { useBuilderTab } from "@/automation/hooks/use-builder-tab";
+import type { EmailTemplateOption } from "@/automation/types";
 import {
   getAutomationData,
   getInitialEdges,
   getInitialNodes,
-} from "@/features/automation/utils";
+} from "@/automation/utils";
 import {
   buildCatalog,
   type CatalogEntry,
@@ -84,14 +86,14 @@ import {
   type SvmSupport,
   TRIGGER_NODE_TYPES,
   TRIGGER_TO_GOAL_EVENT,
-} from "@/features/automation/utils/builder-catalog";
+} from "@/automation/utils/builder-catalog";
 import {
   canonicalNodeType,
   fromWireNodes,
   KNOWN_ACTION_TYPES,
   KNOWN_TRIGGER_TYPES,
   toWireGraph,
-} from "@/features/automation/utils/builder-graph";
+} from "@/automation/utils/builder-graph";
 import {
   type BuilderIssue,
   buildLocalIssues,
@@ -99,28 +101,28 @@ import {
   type NodeSetupIssue,
   nodeSetupIssue,
   summarizeIssues,
-} from "@/features/automation/utils/builder-issues";
+} from "@/automation/utils/builder-issues";
 import {
   type BuilderSchemaField,
   normalizeSchemaFields,
-} from "@/features/automation/utils/builder-schema";
+} from "@/automation/utils/builder-schema";
 import {
   asNumber,
   asString,
   pickArray,
   pickText,
-} from "@/features/automation/utils/coerce";
-import { resolveContractCatalog } from "@/features/automation/utils/contracts";
-import { releaseBranchTargets } from "@/features/automation/utils/data-steps/branch-rules";
-import { issuesForNode } from "@/features/automation/utils/data-steps/step-issues";
+} from "@/automation/utils/coerce";
+import { resolveContractCatalog } from "@/automation/utils/contracts";
+import { releaseBranchTargets } from "@/automation/utils/data-steps/branch-rules";
+import { issuesForNode } from "@/automation/utils/data-steps/step-issues";
 import {
   waitOutlets,
   writeWaitMode,
-} from "@/features/automation/utils/data-steps/wait-config";
+} from "@/automation/utils/data-steps/wait-config";
 import {
   emailNodePatch,
   hasEmailPatch,
-} from "@/features/automation/utils/email-node-sync";
+} from "@/automation/utils/email-node-sync";
 import {
   canNudge,
   insertStep,
@@ -128,41 +130,35 @@ import {
   nudgeStep,
   removeStep,
   setWaitMode,
-} from "@/features/automation/utils/flow-edit";
+} from "@/automation/utils/flow-edit";
 import {
   buildFlowTree,
   canUnsplit,
   MAX_TRIGGERS,
   type Slot,
-} from "@/features/automation/utils/flow-tree";
-import { canRunLendingHealthFactorNow } from "@/features/automation/utils/run-now";
+} from "@/automation/utils/flow-tree";
+import { canRunLendingHealthFactorNow } from "@/automation/utils/run-now";
 import {
   isBuilderInvalidError,
   parseBuilderErrorIssues,
   parseValidationIssues,
   parseWatchesSkipped,
   parseWatchState,
-} from "@/features/automation/utils/server-issues";
-import { stepKindLabel } from "@/features/automation/utils/step-summary";
-import { nodeTriggerType } from "@/features/automation/utils/trigger-type";
-import { campaignsService } from "@/features/campaigns";
-import { useFormsList } from "@/features/forms";
+} from "@/automation/utils/server-issues";
+import { stepKindLabel } from "@/automation/utils/step-summary";
+import { nodeTriggerType } from "@/automation/utils/trigger-type";
+import { campaignsService } from "@/campaigns";
+import { useFormsList } from "@/forms";
 import {
   EMAIL_SAVE_BLOCKED_REASON,
   isPresendStopped,
   requestErrorMessage,
   useEmailSaveBlock,
-} from "@/features/presend";
-import { type PresendSteps, usePresendGate } from "@/features/presend";
-import {
-  EmailSaveBlockedBanner,
-  PresendDialog,
-} from "@/features/presend/client";
-import {
-  projectSettingsService,
-  senderIdentitiesService,
-} from "@/features/settings";
-import { ContractAddressNudge } from "@/features/settings/client";
+} from "@/presend";
+import { type PresendSteps, usePresendGate } from "@/presend";
+import { EmailSaveBlockedBanner, PresendDialog } from "@/presend/client";
+import { projectSettingsQueries, senderIdentitiesService } from "@/settings";
+import { ContractAddressNudge } from "@/settings/client";
 
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
 
@@ -647,17 +643,7 @@ const CreateAutomationContent = () => {
     ].filter((g) => g.items.length > 0);
   }, [actionCatalog]);
 
-  const emailTemplateOptions = useMemo<
-    Array<{
-      id: string;
-      name: string;
-      subject: string;
-      category: string;
-      previewText: string;
-      body: string;
-      source?: string;
-    }>
-  >(() => {
+  const emailTemplateOptions = useMemo<EmailTemplateOption[]>(() => {
     const fetched = emailTemplatesQuery.data ?? [];
     if (fetched.length === 0) {
       return fallbackEmailTemplates.map((template) => ({
@@ -688,18 +674,8 @@ const CreateAutomationContent = () => {
           source: pickText(record.source, record.provider),
         };
       })
-      .filter(
-        (
-          template
-        ): template is {
-          id: string;
-          name: string;
-          subject: string;
-          category: string;
-          previewText: string;
-          body: string;
-          source: string;
-        } => Boolean(template)
+      .filter((template): template is Required<EmailTemplateOption> =>
+        Boolean(template)
       );
 
     return normalized.length > 0
@@ -710,11 +686,10 @@ const CreateAutomationContent = () => {
         }));
   }, [emailTemplatesQuery.data]);
 
+  const { organizationId: accountOrgId } = useAccountOrg();
   const projectSettingsQuery = useQuery({
-    queryKey: ["project-settings", "automations"],
-    queryFn: () => projectSettingsService.getProjectSettings(),
-    retry: false,
-    refetchOnWindowFocus: false,
+    ...projectSettingsQueries.detail(accountOrgId),
+    enabled: Boolean(accountOrgId),
   });
 
   // Verified sender identities feed the send_email node's "Sender" picker.
@@ -1986,7 +1961,7 @@ const CreateAutomationContent = () => {
   const nodeStatsById = useMemo(() => {
     const map = new Map<
       string,
-      { reached: number; dropped: number; completed: number }
+      Pick<FlowAnalyticsNode, "reached" | "dropped" | "completed">
     >();
     for (const n of flowAnalyticsQuery.data?.nodes ?? []) {
       map.set(n.nodeId, {

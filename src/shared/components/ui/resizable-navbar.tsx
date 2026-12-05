@@ -223,13 +223,12 @@ export const MobileNavMenu = ({
   );
 };
 
-export const MobileNavToggle = ({
-  isOpen,
-  onClick,
-}: {
+export interface MobileNavToggleProps {
   isOpen: boolean;
   onClick: () => void;
-}) => {
+}
+
+export const MobileNavToggle = ({ isOpen, onClick }: MobileNavToggleProps) => {
   return isOpen ? (
     <XMarkIcon
       className="text-foreground"

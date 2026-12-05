@@ -4,14 +4,14 @@ import type {
   SegmentRuleErrorWire,
   SegmentRules,
   SegmentRulesErrorCode,
-} from "../contracts/segment-rules";
+} from "../contracts";
 import type {
   ConditionIssue,
   ConditionNode,
   ContactCondition,
   ContactFieldDefinition,
-} from "@/features/automation";
-import { FIELD_OP_LABELS, isValuelessFieldOp } from "@/features/automation";
+} from "@/automation";
+import { FIELD_OP_LABELS, isValuelessFieldOp } from "@/automation";
 
 /*
  * Pure helpers for rule-based lists: reading `criteria.rules` off a list,

@@ -35,19 +35,14 @@ import { cn } from "@/lib/utils";
 import { DefinitionGrid, SettingsCard } from "../settings-card";
 import {
   type ProjectSettingsFormData,
+  projectSettingsQueries,
   projectSettingsService,
-} from "@/features/settings/project-settings.service";
+} from "@/settings/project-settings.service";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ChevronUpDownIcon = hugeicon(UnfoldMoreIcon, "ChevronUpDownIcon");
 const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
-
-/** Shared query keys so Project + Contracts read one cached fetch. */
-export const projectSettingsKey = (orgId: string | null) =>
-  ["account", "project-settings", orgId] as const;
-export const supportedChainsKey = (orgId: string | null) =>
-  ["account", "supported-chains", orgId] as const;
 
 export function ProjectCard() {
   const { organizationId } = useAccountOrg();
@@ -55,20 +50,13 @@ export function ProjectCard() {
   const [editing, setEditing] = useState(false);
 
   const settingsQuery = useQuery({
-    queryKey: projectSettingsKey(organizationId),
+    ...projectSettingsQueries.detail(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    queryFn: () =>
-      projectSettingsService.getProjectSettings(organizationId ?? undefined),
   });
 
   const chainsQuery = useQuery({
-    queryKey: supportedChainsKey(organizationId),
+    ...projectSettingsQueries.supportedChains(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    staleTime: 30 * 60 * 1000,
-    queryFn: () =>
-      projectSettingsService.getSupportedChains(organizationId ?? undefined),
   });
 
   const settings = settingsQuery.data;
@@ -124,7 +112,10 @@ export function ProjectCard() {
       );
     },
     onSuccess: (saved) => {
-      queryClient.setQueryData(projectSettingsKey(organizationId), saved);
+      queryClient.setQueryData(
+        projectSettingsQueries.detail(organizationId).queryKey,
+        saved
+      );
       setEditing(false);
       toast.success("Project settings saved");
     },

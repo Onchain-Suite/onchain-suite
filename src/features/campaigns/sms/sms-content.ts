@@ -29,10 +29,15 @@ export function withTrackedLinks(text: string): string {
   });
 }
 
+export interface SmsContentResult {
+  body: string;
+  trackLinks: boolean;
+}
+
 /** What `channelsContent.sms` holds for this form state. */
 export function smsContent(
   data: Pick<CampaignFormData, "smsBody" | "smsTrackLinks">
-): { body: string; trackLinks: boolean } {
+): SmsContentResult {
   return {
     body: (data.smsBody ?? "").trim(),
     trackLinks: data.smsTrackLinks === true,

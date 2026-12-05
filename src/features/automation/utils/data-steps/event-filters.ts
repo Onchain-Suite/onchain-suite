@@ -1,9 +1,9 @@
 import type {
+  CustomEventTriggerFilter,
   EventWhere,
   EventWhereOp,
-} from "@/features/automation/contracts/conditions";
-import type { CustomEventTriggerFilter } from "@/features/automation/contracts/data-steps";
-import { WHERE_OPS } from "@/features/automation/utils/conditions/field-operators";
+} from "@/automation/contracts";
+import { WHERE_OPS } from "@/automation/utils/conditions/field-operators";
 
 /*
  * Event property filters in their two stored spellings. A custom-event

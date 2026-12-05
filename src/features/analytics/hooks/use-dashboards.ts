@@ -4,34 +4,40 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getSelectedOrganizationId } from "@/lib/utils";
 
-import type {
-  ChartSpec,
-  Dashboard,
-  UpdateDashboardBody,
-} from "../contracts/dashboards";
+import type { ChartSpec, Dashboard, UpdateDashboardBody } from "../contracts";
 import { dashboardsApi } from "../dashboards.service";
 import { composeCharts } from "../utils/compose-charts";
+
+interface UpdateDashboardVars {
+  id: string;
+  body: UpdateDashboardBody;
+}
+
+interface PublishDashboardVars {
+  dashboard: Dashboard;
+  title: string;
+}
 
 const root = () =>
   ["analytics", "dashboards", getSelectedOrganizationId() ?? ""] as const;
 
 export function useDashboardList() {
   return useQuery({
-    queryKey: [...root(), "list"],
+    queryKey: [...root(), "list"] as const,
     queryFn: () => dashboardsApi.list(),
   });
 }
 
 export function useDashboard(id: string) {
   return useQuery({
-    queryKey: [...root(), "one", id],
+    queryKey: [...root(), "one", id] as const,
     queryFn: () => dashboardsApi.get(id),
   });
 }
 
 export function useDashboardLinks(id: string, enabled: boolean) {
   return useQuery({
-    queryKey: [...root(), "links", id],
+    queryKey: [...root(), "links", id] as const,
     queryFn: () => dashboardsApi.links(id),
     enabled,
   });
@@ -47,11 +53,11 @@ export function useDashboardActions() {
     onSuccess: refresh,
   });
   const update = useMutation({
-    mutationFn: ({ id, body }: { id: string; body: UpdateDashboardBody }) =>
+    mutationFn: ({ id, body }: UpdateDashboardVars) =>
       dashboardsApi.update(id, body),
     // The open dashboard updates at once, so a chart appears as it is saved.
     onMutate: async ({ id, body }) => {
-      const key = [...root(), "one", id];
+      const key = [...root(), "one", id] as const;
       await qc.cancelQueries({ queryKey: key });
       const previous = qc.getQueryData<Dashboard | null>(key);
       if (previous)
@@ -79,13 +85,7 @@ export function useDashboardActions() {
     // In server mode, publish the specs + period; the backend computes each
     // chart live for anyone who opens the link (no org access needed). Local
     // links just draw live in this browser.
-    mutationFn: ({
-      dashboard,
-      title,
-    }: {
-      dashboard: Dashboard;
-      title: string;
-    }) =>
+    mutationFn: ({ dashboard, title }: PublishDashboardVars) =>
       dashboardsApi.publish(
         dashboard.id,
         title,

@@ -4,13 +4,13 @@ import { StructuredRowsTable } from "./structured-rows-table";
 import type {
   StructuredColumns,
   StructuredResultRow,
-} from "@/features/intelligence/types/query";
-import { createStructuredRowKey } from "@/features/intelligence/utils/query/row-cells";
+} from "@/intelligence/types/query";
+import { createStructuredRowKey } from "@/intelligence/utils/query/row-cells";
 import {
   asDisplayText,
   asNumber,
   formatUsdValue,
-} from "@/features/intelligence/utils/result-format";
+} from "@/intelligence/utils/result-format";
 
 interface BalancesResultProps {
   rows: StructuredResultRow[];

@@ -92,11 +92,14 @@ function normalizeEntry(raw: unknown): AuditEntry | null {
   };
 }
 
+export interface AuditListParams {
+  area?: string;
+  cursor?: string;
+  limit?: number;
+}
+
 export const auditService = {
-  async list(
-    params: { area?: string; cursor?: string; limit?: number } = {},
-    orgId?: string
-  ): Promise<AuditPage> {
+  async list(params: AuditListParams = {}, orgId?: string): Promise<AuditPage> {
     const payload = await request<unknown>(
       {
         method: "GET",

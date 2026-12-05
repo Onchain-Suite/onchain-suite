@@ -5,10 +5,7 @@ import { memo } from "react";
 
 import { EditorIcon } from "../editor-icon";
 import type { EditorDevice } from "./top-bar";
-import {
-  findMergeTag,
-  TAG_TOKEN,
-} from "@/features/email-editor/data/merge-tags";
+import { findMergeTag, TAG_TOKEN } from "@/email-editor/data/merge-tags";
 
 /** One footer line with its merge tags shown as chips, as they look in the body. */
 const FooterLine = memo(function FooterLine({ line }: { line: string }) {
@@ -39,6 +36,14 @@ const FooterLine = memo(function FooterLine({ line }: { line: string }) {
   );
 });
 
+export interface EmailCanvasProps {
+  editor: Editor;
+  device: EditorDevice;
+  footer: string;
+  footerSelected: boolean;
+  onSelectFooter: () => void;
+}
+
 /*
  * The body you type into, and under it the compliance footer. The footer is
  * not part of the document: it is the one thing nobody may delete, and keeping
@@ -51,13 +56,7 @@ export function EmailCanvas({
   footer,
   footerSelected,
   onSelectFooter,
-}: {
-  editor: Editor;
-  device: EditorDevice;
-  footer: string;
-  footerSelected: boolean;
-  onSelectFooter: () => void;
-}) {
+}: EmailCanvasProps) {
   return (
     <div
       className="eed-canvas"

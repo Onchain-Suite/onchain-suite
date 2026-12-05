@@ -9,7 +9,7 @@ import {
   CLIP_WARN_BYTES,
   GMAIL_CLIP_BYTES,
   kb,
-} from "@/features/email-editor/utils/render-email";
+} from "@/email-editor/utils/render-email";
 
 export type EditorMode = "edit" | "preview";
 export type EditorDevice = "desktop" | "mobile";

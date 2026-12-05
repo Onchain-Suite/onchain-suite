@@ -8,32 +8,31 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 import { SourceMark } from "./source-visuals";
-import { connectorFor } from "@/features/integrations/data/connectors";
+import { connectorFor } from "@/integrations/data/connectors";
 import {
   FRESHNESS,
   LANE_LABEL,
   SOURCE_KINDS,
-} from "@/features/integrations/data/sources";
-import type {
-  DataSource,
-  SourceStatus,
-} from "@/features/integrations/types/sources";
-import { setupDocUrl } from "@/features/integrations/utils/sources";
+} from "@/integrations/data/sources";
+import type { DataSource, SourceStatus } from "@/integrations/types/sources";
+import { setupDocUrl } from "@/integrations/utils/sources";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
+
+export interface SourceDetailProps {
+  source: DataSource;
+  status?: SourceStatus;
+  onBack: () => void;
+  onConnect: (source: DataSource) => void;
+}
 
 export function SourceDetail({
   source,
   status,
   onBack,
   onConnect,
-}: {
-  source: DataSource;
-  status?: SourceStatus;
-  onBack: () => void;
-  onConnect: (source: DataSource) => void;
-}) {
+}: SourceDetailProps) {
   const kindLabel = SOURCE_KINDS.find((k) => k.id === source.kind)?.label;
   const effective = status ?? source.status;
 
@@ -150,7 +149,12 @@ export function SourceDetail({
   );
 }
 
-function MetaRow({ label, value }: { label: string; value?: string }) {
+interface MetaRowProps {
+  label: string;
+  value?: string;
+}
+
+function MetaRow({ label, value }: MetaRowProps) {
   return (
     <div className="space-y-0.5">
       <div className="text-xs text-muted-foreground">{label}</div>

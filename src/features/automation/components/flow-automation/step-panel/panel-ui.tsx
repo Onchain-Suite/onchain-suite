@@ -22,6 +22,14 @@ const ExclamationCircleIcon = hugeicon(
 const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 
+export interface PanelHeadProps {
+  icon: ReactNode;
+  eyebrow: string;
+  title: string;
+  entry?: boolean;
+  onClose?: () => void;
+}
+
 /*
  * The pieces every settings panel is built from, after the reference Loop
  * builder: a header naming the step, what is still missing said once under
@@ -35,13 +43,7 @@ export function PanelHead({
   title,
   entry = false,
   onClose,
-}: {
-  icon: ReactNode;
-  eyebrow: string;
-  title: string;
-  entry?: boolean;
-  onClose?: () => void;
-}) {
+}: PanelHeadProps) {
   return (
     <header className="abp-head">
       <span className={`abp-ic${entry ? " abp-ic--entry" : ""}`}>{icon}</span>
@@ -72,21 +74,17 @@ export function PanelTodo({ children }: { children: ReactNode }) {
   );
 }
 
-/** A label, the control, and an optional hint, stacked. */
-export function Field({
-  label,
-  optional,
-  hint,
-  action,
-  children,
-}: {
+export interface FieldProps {
   label: ReactNode;
   optional?: boolean;
   hint?: ReactNode;
   /** A small link on the label's row, e.g. "Change". */
   action?: ReactNode;
   children: ReactNode;
-}) {
+}
+
+/** A label, the control, and an optional hint, stacked. */
+export function Field({ label, optional, hint, action, children }: FieldProps) {
   return (
     <div className="abp-field">
       {action ? (
@@ -109,6 +107,17 @@ export function Field({
   );
 }
 
+export interface TextFieldProps {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  optional?: boolean;
+  hint?: ReactNode;
+  multiline?: boolean;
+  type?: "text" | "url" | "number";
+}
+
 /** A text field with its label wired up. */
 export function TextField({
   label,
@@ -119,16 +128,7 @@ export function TextField({
   hint,
   multiline,
   type = "text",
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder?: string;
-  optional?: boolean;
-  hint?: ReactNode;
-  multiline?: boolean;
-  type?: "text" | "url" | "number";
-}) {
+}: TextFieldProps) {
   const id = useId();
   return (
     <div className="abp-field">
@@ -160,18 +160,20 @@ export function TextField({
   );
 }
 
+export interface SegProps<T extends string> {
+  label: string;
+  value: T;
+  options: { v: T; label: string }[];
+  onChange: (v: T) => void;
+}
+
 /** Two to four mutually exclusive choices, side by side. */
 export function Seg<T extends string>({
   label,
   value,
   options,
   onChange,
-}: {
-  label: string;
-  value: T;
-  options: { v: T; label: string }[];
-  onChange: (v: T) => void;
-}) {
+}: SegProps<T>) {
   return (
     <div className="abp-field">
       <span className="abp-label">{label}</span>
@@ -192,16 +194,14 @@ export function Seg<T extends string>({
   );
 }
 
-/** A switch on a row with its label. */
-export function Toggle({
-  label,
-  checked,
-  onChange,
-}: {
+export interface ToggleProps {
   label: string;
   checked: boolean;
   onChange: (v: boolean) => void;
-}) {
+}
+
+/** A switch on a row with its label. */
+export function Toggle({ label, checked, onChange }: ToggleProps) {
   return (
     <div className="abp-toggle">
       <span>{label}</span>
@@ -219,20 +219,22 @@ export function Toggle({
   );
 }
 
-export function PanelFoot({
-  removeLabel,
-  onRemove,
-  onMove,
-  canMoveUp = false,
-  canMoveDown = false,
-}: {
+export interface PanelFootProps {
   removeLabel: string;
   onRemove: () => void;
   /** Moves the step one place along its path; omitted for a trigger. */
   onMove?: (dir: -1 | 1) => void;
   canMoveUp?: boolean;
   canMoveDown?: boolean;
-}) {
+}
+
+export function PanelFoot({
+  removeLabel,
+  onRemove,
+  onMove,
+  canMoveUp = false,
+  canMoveDown = false,
+}: PanelFootProps) {
   return (
     <div className="abp-foot">
       {onMove && (

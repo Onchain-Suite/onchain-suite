@@ -7,8 +7,8 @@ import { hugeicon } from "@/components/common";
 
 import FloatingSparkles from "./floating-sparkles";
 import RewardsContent from "./rewards-content";
-import SettingsSectionCard from "@/features/settings/components/settings-section-card";
-import { fadeInUp } from "@/features/settings/utils";
+import SettingsSectionCard from "@/settings/components/settings-section-card";
+import { fadeInUp } from "@/settings/utils";
 
 const GiftIcon = hugeicon(GiftGlyph, "GiftIcon");
 

@@ -12,7 +12,7 @@ import {
   capabilityFrom,
   type TransactionalPart,
 } from "./utils/capabilities";
-import { DeveloperApiError, developerRequest } from "@/features/integrations";
+import { DeveloperApiError, developerRequest } from "@/integrations";
 
 const PROBES: Record<
   TransactionalPart,

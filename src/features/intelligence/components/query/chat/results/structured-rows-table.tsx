@@ -1,17 +1,17 @@
 import { useState } from "react";
 
-import { ROWS_PER_PAGE } from "@/features/intelligence/constants/query";
-import type { StructuredResultRow } from "@/features/intelligence/types/query";
-import { preferFormattedCell } from "@/features/intelligence/utils";
+import { ROWS_PER_PAGE } from "@/intelligence/constants/query";
+import type { StructuredResultRow } from "@/intelligence/types/query";
+import { preferFormattedCell } from "@/intelligence/utils";
 import {
   createStructuredRowKey,
   prettifyColumnLabel,
   selectVisibleColumns,
-} from "@/features/intelligence/utils/query/row-cells";
+} from "@/intelligence/utils/query/row-cells";
 import {
   asDisplayText,
   asIdentifierText,
-} from "@/features/intelligence/utils/result-format";
+} from "@/intelligence/utils/result-format";
 
 /**
  * Structured result table with client-side pagination, so a large SQL result

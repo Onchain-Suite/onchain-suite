@@ -1,4 +1,4 @@
-import type { ConnectionSummary } from "../contracts/connections";
+import type { ConnectionSummary } from "../contracts";
 import { connectorFor } from "../data/connectors";
 import { MIGRATIONS } from "../data/migrations";
 import { FALLBACK_IDS, SETUP_DOC_BASE, SOURCES } from "../data/sources";

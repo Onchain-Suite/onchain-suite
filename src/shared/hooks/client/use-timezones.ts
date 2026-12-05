@@ -75,11 +75,13 @@ const pickNonEmptyString = (...values: unknown[]) => {
   return undefined;
 };
 
-export function useActiveTimezone(): {
+export interface UseActiveTimezoneResult {
   timezone: string;
   loading: boolean;
   source: "user" | "organization" | "browser" | "default";
-} {
+}
+
+export function useActiveTimezone(): UseActiveTimezoneResult {
   const { data: session } = authClient.useSession();
 
   const organizationId = useMemo(() => {

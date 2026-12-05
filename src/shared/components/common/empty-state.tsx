@@ -4,6 +4,15 @@ import { cn } from "@/lib/utils";
 
 import { Icon, type IconSvgElement } from "./hugeicon";
 
+export interface EmptyStateProps {
+  icon: IconSvgElement;
+  title: string;
+  description: ReactNode;
+  /** One button or link that fills it, when there is one. */
+  action?: ReactNode;
+  className?: string;
+}
+
 /**
  * The quiet empty state for a tab, a list or a pane inside a page (2.7
  * reference `EmptyState`): an icon, what is missing, and what fills it. A
@@ -19,14 +28,7 @@ export function EmptyState({
   description,
   action,
   className,
-}: {
-  icon: IconSvgElement;
-  title: string;
-  description: ReactNode;
-  /** One button or link that fills it, when there is one. */
-  action?: ReactNode;
-  className?: string;
-}) {
+}: EmptyStateProps) {
   return (
     <div
       className={cn(

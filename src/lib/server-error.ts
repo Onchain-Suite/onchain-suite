@@ -16,6 +16,17 @@ interface ServerResponse<TData = unknown, TField extends string = string> {
   };
 }
 
+export interface HandleServerResponseParams<
+  TData,
+  TField extends string = string,
+> {
+  onSuccess?: (data: TData) => void;
+  setFieldError?: (field: TField, message: string) => void;
+  successToast?: boolean;
+  errorToast?: boolean;
+  focusFirstError?: boolean;
+}
+
 /**
  * Handles a server response returned by safeExecute.
  * - Shows toast notifications
@@ -23,13 +34,7 @@ interface ServerResponse<TData = unknown, TField extends string = string> {
  */
 export function handleServerResponse<TData, TField extends string = string>(
   response: ServerResponse<TData, TField>,
-  options?: {
-    onSuccess?: (data: TData) => void;
-    setFieldError?: (field: TField, message: string) => void;
-    successToast?: boolean;
-    errorToast?: boolean;
-    focusFirstError?: boolean;
-  }
+  options?: HandleServerResponseParams<TData, TField>
 ): void {
   const {
     onSuccess,

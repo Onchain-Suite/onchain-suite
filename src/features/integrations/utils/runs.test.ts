@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ConnectorRunStatus } from "../contracts/runs";
+import type { ConnectorRunStatus } from "../contracts";
 import {
   isRunLive,
   migrationTotals,

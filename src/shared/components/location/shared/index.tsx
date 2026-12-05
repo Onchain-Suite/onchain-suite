@@ -13,14 +13,13 @@ export const LoadingSpinner = ({ text }: { text: string }) => (
   </div>
 );
 
-// Error display component
-export const ErrorDisplay = ({
-  onRetry,
-  isFetching,
-}: {
+export interface ErrorDisplayProps {
   onRetry: () => void;
   isFetching: boolean;
-}) => (
+}
+
+// Error display component
+export const ErrorDisplay = ({ onRetry, isFetching }: ErrorDisplayProps) => (
   <div className="flex items-center gap-2">
     <ArrowPathIcon
       className={cn("h-4 w-4 cursor-pointer", isFetching && "animate-spin")}

@@ -1,7 +1,7 @@
 import { isJsonObject } from "@/lib/utils";
 
-import type { EmailDomainSummary } from "@/features/audience";
-import type { EmailKindCounts } from "@/features/automation/contracts/stats";
+import type { EmailDomainSummary } from "@/audience";
+import type { EmailKindCounts } from "@/automation/contracts";
 
 const KIND_KEYS = [
   "company",

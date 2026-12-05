@@ -3,10 +3,7 @@ import type { AxiosError } from "axios";
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
-import type {
-  SendingApproval,
-  UpdateSendingProfileBody,
-} from "./contracts/sending-approval";
+import type { SendingApproval, UpdateSendingProfileBody } from "./contracts";
 
 export type {
   SendingApproval,

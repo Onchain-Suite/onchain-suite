@@ -1,6 +1,6 @@
 import { ONBOARDING_COMPLETE_COOKIE } from "@/lib/onboarding-cookie";
 
-import type { CompleteOnboardingBody } from "../contracts/completion";
+import type { CompleteOnboardingBody } from "../contracts";
 
 /*
  * Whether someone has finished onboarding, as this device knows it.

@@ -1,21 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { intelligenceService } from "./intelligence.service";
+import {
+  type IntelligenceAgentStreamEvent,
+  intelligenceService,
+} from "./intelligence.service";
+
+interface MockEventSource {
+  url: string;
+  options?: EventSourceInit;
+  addEventListener: ReturnType<typeof vi.fn>;
+  removeEventListener: ReturnType<typeof vi.fn>;
+  close: ReturnType<typeof vi.fn>;
+  onerror: ((event: Event) => void) | null;
+  emit: (type: string, payload: unknown) => void;
+}
 
 const mocks = vi.hoisted(() => ({
   apiClient: {
     request: vi.fn(),
   },
   fetch: vi.fn(),
-  eventSourceInstances: [] as Array<{
-    url: string;
-    options?: EventSourceInit;
-    addEventListener: ReturnType<typeof vi.fn>;
-    removeEventListener: ReturnType<typeof vi.fn>;
-    close: ReturnType<typeof vi.fn>;
-    onerror: ((event: Event) => void) | null;
-    emit: (type: string, payload: unknown) => void;
-  }>,
+  eventSourceInstances: [] as MockEventSource[],
 }));
 
 vi.mock("@/lib/api-client", () => ({
@@ -399,7 +404,7 @@ describe("intelligenceService", () => {
       text: vi.fn().mockResolvedValue(""),
     });
 
-    const events: Array<{ type?: string; data?: unknown }> = [];
+    const events: IntelligenceAgentStreamEvent[] = [];
     await intelligenceService.streamAgentQuery(
       {
         prompt: "Find cross-chain holders",
@@ -436,7 +441,7 @@ describe("intelligenceService", () => {
   });
 
   it("uses native EventSource for simple GET SSE requests when preferred", async () => {
-    const events: Array<{ type?: string; data?: unknown }> = [];
+    const events: IntelligenceAgentStreamEvent[] = [];
 
     const streamPromise = intelligenceService.streamAgentQuery(
       {

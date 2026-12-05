@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ConsentView } from "../contracts/consent";
+import type { ConsentView } from "../contracts";
 import {
   CONSENT_SOURCE_OPTIONS,
   consentDateLabel,

@@ -71,7 +71,7 @@ vi.mock("./chat-result-card", () => ({
   },
 }));
 
-vi.mock("@/features/intelligence/intelligence.service", () => ({
+vi.mock("@/intelligence/intelligence.service", () => ({
   intelligenceService: mocks.intelligenceService,
 }));
 

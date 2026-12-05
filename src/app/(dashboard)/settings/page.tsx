@@ -1,4 +1,4 @@
-import SettingsPage from "@/features/settings/pages/page";
+import SettingsPage from "@/settings/pages/page";
 
 export const dynamic = "force-dynamic";
 

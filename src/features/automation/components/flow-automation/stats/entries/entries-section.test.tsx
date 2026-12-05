@@ -2,11 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { EntriesSection } from "./entries-section";
-import { EMPTY_ENTRY_FILTERS } from "@/features/automation/utils/entry-filters";
-import {
-  EMPTY_FACETS,
-  readEntryPage,
-} from "@/features/automation/utils/entry-rows";
+import { EMPTY_ENTRY_FILTERS } from "@/automation/utils/entry-filters";
+import { EMPTY_FACETS, readEntryPage } from "@/automation/utils/entry-rows";
 
 const base = {
   facets: EMPTY_FACETS,

@@ -80,13 +80,12 @@ export interface SectionEmptyProps {
   className?: string;
 }
 
-function ActionButton({
-  action,
-  variant = "default",
-}: {
+interface ActionButtonProps {
   action: SectionEmptyAction;
   variant?: "default" | "outline";
-}) {
+}
+
+function ActionButton({ action, variant = "default" }: ActionButtonProps) {
   const Icon = action.icon ?? (action.href ? ArrowRightIcon : undefined);
   const inner = (
     <>

@@ -10,12 +10,12 @@ import { StructuredResult } from "./structured-result";
 import type {
   ChatMessage as ChatMessageData,
   ConversionBindings,
-} from "@/features/intelligence/types/query";
-import { extractWalletsFromMessage } from "@/features/intelligence/utils/query/next-steps";
+} from "@/intelligence/types/query";
+import { extractWalletsFromMessage } from "@/intelligence/utils/query/next-steps";
 import {
   deriveChatChartSeries,
   describeStructuredAnswer,
-} from "@/features/intelligence/utils/query/result-shaping";
+} from "@/intelligence/utils/query/result-shaping";
 
 interface ChatMessageProps {
   message: ChatMessageData;

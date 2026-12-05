@@ -31,6 +31,15 @@ export function previewAudiences(sectionTags: string[]): PreviewAudience[] {
   ];
 }
 
+export interface EmailPreviewProps {
+  html: string;
+  device: EditorDevice;
+  audiences: PreviewAudience[];
+  audience: PreviewAudience;
+  hiddenSections: string[];
+  onAudience: (value: string) => void;
+}
+
 /** The real inbox HTML, rendered in a sandboxed frame at the chosen width. */
 export function EmailPreview({
   html,
@@ -39,14 +48,7 @@ export function EmailPreview({
   audience,
   hiddenSections,
   onAudience,
-}: {
-  html: string;
-  device: EditorDevice;
-  audiences: PreviewAudience[];
-  audience: PreviewAudience;
-  hiddenSections: string[];
-  onAudience: (value: string) => void;
-}) {
+}: EmailPreviewProps) {
   const note = !audience.tags
     ? audiences.length > 1
       ? "Every section shows with sample values. Pick a contact to see exactly what they get."

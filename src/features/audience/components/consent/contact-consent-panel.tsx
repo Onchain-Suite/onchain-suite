@@ -2,12 +2,9 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { consentService } from "@/features/audience/consent.service";
-import type { ConsentView } from "@/features/audience/contracts/consent";
-import {
-  consentDateLabel,
-  consentSourceLabel,
-} from "@/features/audience/utils/consent";
+import { consentService } from "@/audience/consent.service";
+import type { ConsentView } from "@/audience/contracts";
+import { consentDateLabel, consentSourceLabel } from "@/audience/utils/consent";
 
 const isUrl = (v: string) => /^https?:\/\//i.test(v);
 
@@ -52,6 +49,11 @@ function Current({ v }: { v: ConsentView }) {
   );
 }
 
+export interface ContactConsentPanelProps {
+  profileId: string;
+  open: boolean;
+}
+
 /**
  * How and when this contact opted in, from
  * `GET /audience/profiles/:id/consent`: the strongest current record, then
@@ -61,10 +63,7 @@ function Current({ v }: { v: ConsentView }) {
 export function ContactConsentPanel({
   profileId,
   open,
-}: {
-  profileId: string;
-  open: boolean;
-}) {
+}: ContactConsentPanelProps) {
   const query = useQuery({
     queryKey: ["audience", "profile-consent", profileId],
     queryFn: () => consentService.getProfileConsent(profileId),

@@ -16,24 +16,23 @@ import { CreateKeyDialog } from "./create-key-dialog";
 import { RevokeKeyDialog } from "./revoke-key-dialog";
 import { RollKeyDialog } from "./roll-key-dialog";
 import { ToneBadge } from "./tone-badge";
-import type {
-  DeveloperKey,
-  KeyStatus,
-} from "@/features/integrations/contracts/developer";
-import {
-  API_BASE_URL,
-  AUTH_HEADER,
-} from "@/features/integrations/data/api-reference";
+import type { DeveloperKey, KeyStatus } from "@/integrations/contracts";
+import { API_BASE_URL, AUTH_HEADER } from "@/integrations/data/api-reference";
 import {
   DeveloperApiError,
   developerService,
-} from "@/features/integrations/developer.service";
-import { developerKeys } from "@/features/integrations/utils/developer";
+} from "@/integrations/developer.service";
+import { developerKeys } from "@/integrations/utils/developer";
 
 const ROW = "rounded-lg border border-line-subtle bg-card px-3 py-2.5 text-sm";
 
+interface ConfigRowProps {
+  label: string;
+  value: string;
+}
+
 /** A value someone copies into their server config, shown whole. */
-function ConfigRow({ label, value }: { label: string; value: string }) {
+function ConfigRow({ label, value }: ConfigRowProps) {
   return (
     <div className={`${ROW} flex items-center gap-3`}>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -51,23 +50,23 @@ function ConfigRow({ label, value }: { label: string; value: string }) {
  * Row state follows `status`, never `revokedAt` being set: a rolled key has a
  * future `revokedAt` and still serves traffic while it is "expiring".
  */
-const STATUS: Record<
-  Exclude<KeyStatus, "revoked">,
-  { tone: "success" | "warning"; label: string }
-> = {
+interface KeyStatusDisplay {
+  tone: "success" | "warning";
+  label: string;
+}
+
+const STATUS: Record<Exclude<KeyStatus, "revoked">, KeyStatusDisplay> = {
   active: { tone: "success", label: "Active" },
   expiring: { tone: "warning", label: "Expiring" },
 };
 
-function KeyRow({
-  keyRow,
-  onRoll,
-  onRevoke,
-}: {
+interface KeyRowProps {
   keyRow: DeveloperKey & { status: Exclude<KeyStatus, "revoked"> };
   onRoll: (key: DeveloperKey) => void;
   onRevoke: (key: DeveloperKey) => void;
-}) {
+}
+
+function KeyRow({ keyRow, onRoll, onRevoke }: KeyRowProps) {
   const status = STATUS[keyRow.status];
   return (
     <li className={`${ROW} flex flex-col gap-2`}>

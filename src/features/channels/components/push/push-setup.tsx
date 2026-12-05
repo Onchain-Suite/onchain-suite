@@ -1,16 +1,10 @@
 "use client";
 
 import { StepFlow } from "../setup/step-flow";
-import { SETUP_GUIDES } from "@/features/channels/data/setup-guides";
-import type { ReadinessInputs } from "@/features/channels/utils/readiness";
-import {
-  mobilePushFlow,
-  webPushFlow,
-} from "@/features/channels/utils/setup-flow";
-import {
-  InAppIntegration,
-  PushCredentialsCard,
-} from "@/features/settings/client";
+import { SETUP_GUIDES } from "@/channels/data/setup-guides";
+import type { ReadinessInputs } from "@/channels/utils/readiness";
+import { mobilePushFlow, webPushFlow } from "@/channels/utils/setup-flow";
+import { InAppIntegration, PushCredentialsCard } from "@/settings/client";
 
 const PART =
   "text-xs font-semibold uppercase tracking-wider text-muted-foreground";

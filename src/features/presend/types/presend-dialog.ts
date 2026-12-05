@@ -1,4 +1,4 @@
-import type { PresendCheck } from "../contracts/presend";
+import type { PresendCheck } from "../contracts";
 
 export type PresendAction = "send" | "activate" | "save";
 

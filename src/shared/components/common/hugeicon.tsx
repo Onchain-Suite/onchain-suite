@@ -31,16 +31,14 @@ export function hugeicon(icon: IconSvgElement, name: string) {
   return Glyph;
 }
 
-/** Inline use: `<Icon icon={Search01Icon} className="size-4" />`. Decorative by default. */
-export function Icon({
-  icon,
-  className,
-  size,
-}: {
+export interface IconProps {
   icon: IconSvgElement;
   className?: string;
   size?: number;
-}) {
+}
+
+/** Inline use: `<Icon icon={Search01Icon} className="size-4" />`. Decorative by default. */
+export function Icon({ icon, className, size }: IconProps) {
   return (
     <HugeiconsIcon
       icon={icon}

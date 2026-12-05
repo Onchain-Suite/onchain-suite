@@ -12,7 +12,7 @@ import {
   type AcceptInviteResult,
   OrganizationMembersError,
   organizationMembersService,
-} from "@/features/settings/organization-members.service";
+} from "@/settings/organization-members.service";
 
 type AcceptState =
   | { phase: "checking" }

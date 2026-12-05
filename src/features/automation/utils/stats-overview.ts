@@ -1,13 +1,13 @@
 import { isJsonObject } from "@/lib/utils";
 
-import type { ConditionNode } from "@/features/automation/contracts/conditions";
 import type {
   AutomationGoalReport,
   AutomationStatsOverview,
-} from "@/features/automation/contracts/stats";
-import { asNullableNumber } from "@/features/automation/utils/coerce";
-import { readEmailKinds } from "@/features/automation/utils/email-kinds";
-import { readSplitReports } from "@/features/automation/utils/split-report";
+  ConditionNode,
+} from "@/automation/contracts";
+import { asNullableNumber } from "@/automation/utils/coerce";
+import { readEmailKinds } from "@/automation/utils/email-kinds";
+import { readSplitReports } from "@/automation/utils/split-report";
 
 const num = (value: unknown): number => {
   if (typeof value === "number" && Number.isFinite(value)) return value;
@@ -21,13 +21,19 @@ const num = (value: unknown): number => {
 const finiteMs = (v: unknown): number | null =>
   typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null;
 
+interface ReadGoalReportParams {
+  entries: number;
+  reached: number;
+  rate: number;
+}
+
 /**
  * The v2.5 `goal` block. Absent (an older backend) stays absent, so the card
  * can tell "no median yet" (null) from "this backend has no median".
  */
 const readGoalReport = (
   raw: unknown,
-  fallback: { entries: number; reached: number; rate: number }
+  fallback: ReadGoalReportParams
 ): AutomationGoalReport | undefined => {
   if (!isJsonObject(raw)) return undefined;
   return {

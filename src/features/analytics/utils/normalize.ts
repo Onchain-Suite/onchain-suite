@@ -2,19 +2,17 @@ import { isJsonObject } from "@/lib/utils";
 
 import type {
   AnalyticsPeriod,
+  AudienceReport,
+  EngagementBySegmentReport,
+  HolderDistributionReport,
   KpiValue,
   OrgAnalyticsOverview,
   OrgAnalyticsTimeseries,
   OrgAttribution,
   OrgOnchainActivity,
   OrgPushDelivery,
-} from "../contracts/org-analytics";
-import type {
-  AudienceReport,
-  EngagementBySegmentReport,
-  HolderDistributionReport,
   RetentionCohortsReport,
-} from "../contracts/reports";
+} from "../contracts";
 
 /*
  * Coercion for analytics responses, so a missing or malformed field becomes

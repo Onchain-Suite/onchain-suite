@@ -2,16 +2,16 @@
 
 import { useId, useMemo } from "react";
 
-import { ConditionIssueList } from "@/features/automation/components/conditions/condition-issue-list";
-import { PropertySelect } from "@/features/automation/components/flow-automation/property-select";
-import { EventFilterFields } from "@/features/automation/components/flow-automation/step-panel/event-filter-fields";
-import { EventNameField } from "@/features/automation/components/flow-automation/step-panel/event-name-field";
-import { Field } from "@/features/automation/components/flow-automation/step-panel/panel-ui";
-import type { WaitMode } from "@/features/automation/contracts/data-steps";
-import { useAppEventNames } from "@/features/automation/hooks/use-app-event-names";
-import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
-import { readWhereList } from "@/features/automation/utils/data-steps/event-filters";
-import { sortIssuesByField } from "@/features/automation/utils/data-steps/step-issues";
+import { ConditionIssueList } from "@/automation/components/conditions/condition-issue-list";
+import { PropertySelect } from "@/automation/components/flow-automation/property-select";
+import { EventFilterFields } from "@/automation/components/flow-automation/step-panel/event-filter-fields";
+import { EventNameField } from "@/automation/components/flow-automation/step-panel/event-name-field";
+import { Field } from "@/automation/components/flow-automation/step-panel/panel-ui";
+import type { WaitMode } from "@/automation/contracts";
+import { useAppEventNames } from "@/automation/hooks/use-app-event-names";
+import type { BuilderIssue } from "@/automation/utils/builder-issues";
+import { readWhereList } from "@/automation/utils/data-steps/event-filters";
+import { sortIssuesByField } from "@/automation/utils/data-steps/step-issues";
 import {
   BUILT_IN_WAIT_EVENTS,
   isBuiltInWaitEvent,
@@ -21,17 +21,27 @@ import {
   UNTIL_EVENT_UNITS,
   waitIssueField,
   waitTooLong,
-} from "@/features/automation/utils/data-steps/wait-config";
+} from "@/automation/utils/data-steps/wait-config";
 import {
   WAIT_UNITS,
   type WaitUnit,
   writeWait,
-} from "@/features/automation/utils/wait-duration";
+} from "@/automation/utils/wait-duration";
 
 const MODES: { v: WaitMode; label: string }[] = [
   { v: "duration", label: "A fixed time" },
   { v: "until_event", label: "Until an event happens" },
 ];
+
+export interface WaitStepFieldsProps {
+  data: Record<string, unknown>;
+  /** This step's issues. */
+  issues: readonly BuilderIssue[];
+  /** Which of the two paths have something on them (until-event only). */
+  outlets: { matched: boolean; timeout: boolean };
+  onChange: (patch: Record<string, unknown>) => void;
+  onMode: (mode: WaitMode) => void;
+}
 
 /**
  * Wait: a fixed time, or until the contact does something. Waiting for an
@@ -45,15 +55,7 @@ export function WaitStepFields({
   outlets,
   onChange,
   onMode,
-}: {
-  data: Record<string, unknown>;
-  /** This step's issues. */
-  issues: readonly BuilderIssue[];
-  /** Which of the two paths have something on them (until-event only). */
-  outlets: { matched: boolean; timeout: boolean };
-  onChange: (patch: Record<string, unknown>) => void;
-  onMode: (mode: WaitMode) => void;
-}) {
+}: WaitStepFieldsProps) {
   const id = useId();
   const mode = readWaitMode(data);
   const untilEvent = mode === "until_event";

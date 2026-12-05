@@ -51,18 +51,15 @@ import {
   isJsonObject,
 } from "@/lib/utils";
 
-import type { CampaignFormData } from "@/features/campaigns/validations";
+import type { CampaignFormData } from "@/campaigns/validations";
 import {
   buildTemplateSeedPayload,
   LIBRARY_EMAIL_TEMPLATES,
   type LibraryEmailTemplate,
   type TemplateItem,
   templatesService,
-} from "@/features/templates";
-import {
-  ONCHAIN_VARIABLE_SAMPLES,
-  renderMergeTags,
-} from "@/features/templates";
+} from "@/templates";
+import { ONCHAIN_VARIABLE_SAMPLES, renderMergeTags } from "@/templates";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
@@ -75,6 +72,11 @@ const PencilIcon = hugeicon(Edit02Icon, "PencilIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 const Squares2X2Icon = hugeicon(GridViewIcon, "Squares2X2Icon");
 const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
+
+interface TemplateRenamePayload {
+  id: string;
+  name: string;
+}
 
 interface TemplateSelectorProps {
   form: UseFormReturn<CampaignFormData>;
@@ -130,13 +132,18 @@ const writeRecents = (recents: Record<string, number>) => {
   window.dispatchEvent(new Event("onchain:templates-recents"));
 };
 
+interface TemplateThumbProps {
+  html: string;
+  title: string;
+}
+
 /**
  * Renders an email's HTML as a thumbnail that always fills its card. The email
  * is laid out at a fixed 600px design width inside an iframe, then scaled by
  * (container width / 600) via a ResizeObserver - so the preview fits any card
  * size instead of overflowing/underflowing a hard-coded scale.
  */
-function TemplateThumb({ html, title }: { html: string; title: string }) {
+function TemplateThumb({ html, title }: TemplateThumbProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.3);
   useEffect(() => {
@@ -172,15 +179,17 @@ function TemplateThumb({ html, title }: { html: string; title: string }) {
   );
 }
 
+interface TemplatesEmptyStateProps {
+  title: string;
+  description: string;
+  onCreate?: () => void;
+}
+
 function TemplatesEmptyState({
   title,
   description,
   onCreate,
-}: {
-  title: string;
-  description: string;
-  onCreate?: () => void;
-}) {
+}: TemplatesEmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center">
       <PaperClipIcon
@@ -205,6 +214,21 @@ function TemplatesEmptyState({
       ) : null}
     </div>
   );
+}
+
+export interface OpenLibraryPreviewParams {
+  title: string;
+  html: string;
+}
+
+export interface OpenPreviewParams {
+  id: string;
+  title: string;
+}
+
+export interface EnsureHtmlCachedParams {
+  id: string;
+  raw: unknown;
 }
 
 export function TemplateSelector({
@@ -395,7 +419,7 @@ export function TemplateSelector({
   };
 
   const renameMutation = useMutation({
-    mutationFn: async (payload: { id: string; name: string }) => {
+    mutationFn: async (payload: TemplateRenamePayload) => {
       return templatesService.update(
         payload.id,
         { name: payload.name },
@@ -472,14 +496,14 @@ export function TemplateSelector({
     },
   });
 
-  const openLibraryPreview = (template: { title: string; html: string }) => {
+  const openLibraryPreview = (template: OpenLibraryPreviewParams) => {
     setPreviewTitle(template.title);
     setPreviewHtml(renderMergeTags(template.html, ONCHAIN_VARIABLE_SAMPLES));
     setPreviewLoading(false);
     setPreviewOpen(true);
   };
 
-  const openPreview = async (template: { id: string; title: string }) => {
+  const openPreview = async (template: OpenPreviewParams) => {
     setPreviewTitle(template.title);
     setPreviewHtml("");
     setPreviewOpen(true);
@@ -498,7 +522,7 @@ export function TemplateSelector({
     }
   };
 
-  const ensureHtmlCached = async (template: { id: string; raw: unknown }) => {
+  const ensureHtmlCached = async (template: EnsureHtmlCachedParams) => {
     if (htmlCache[template.id]) return;
     const fromRaw = extractHtmlFromTemplate(template.raw);
     if (fromRaw.trim().length > 0) {

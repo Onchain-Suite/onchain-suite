@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { SETUP_STEPS, setupStepsFor } from "../data/setup-steps";
 import { hasSynced, hasVerifiedDomain, isVerifiedStatus } from "./setup";
-import type { DomainAuthMap } from "@/features/settings";
+import type { DomainAuthMap } from "@/settings";
 
 describe("SETUP_STEPS", () => {
   it("runs contacts, channels, then on-chain, ending with a dashboard", () => {

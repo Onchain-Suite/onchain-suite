@@ -5,6 +5,11 @@ import { useQuery } from "@tanstack/react-query";
 import { audienceService } from "../audience.service";
 import { formatRelativeTime } from "../utils";
 
+export interface ContactActivityPanelProps {
+  profileId: string;
+  open: boolean;
+}
+
 /**
  * Recent activity for the contact, from `GET /audience/profiles/:id/activity`.
  * A compact timeline (latest first). Renders nothing when there is no activity
@@ -13,10 +18,7 @@ import { formatRelativeTime } from "../utils";
 export function ContactActivityPanel({
   profileId,
   open,
-}: {
-  profileId: string;
-  open: boolean;
-}) {
+}: ContactActivityPanelProps) {
   const query = useQuery({
     queryKey: ["audience", "profile-activity", profileId],
     queryFn: () => audienceService.getProfileActivity(profileId, { limit: 8 }),

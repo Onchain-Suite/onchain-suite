@@ -76,17 +76,19 @@ const unwrapEnvelope = (payload: unknown): unknown => {
   return payload;
 };
 
+interface FetchAuthJsonParams {
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  body?: unknown;
+  signal?: AbortSignal;
+  fallbackError?: string;
+  /** Treat a 404 as "resource doesn't exist" (resolves to `null`) instead
+   * of throwing - e.g. listing passkeys when none are registered. */
+  notFoundIsEmpty?: boolean;
+}
+
 const fetchAuthJson = async (
   path: string,
-  init?: {
-    method?: "GET" | "POST" | "PATCH" | "DELETE";
-    body?: unknown;
-    signal?: AbortSignal;
-    fallbackError?: string;
-    /** Treat a 404 as "resource doesn't exist" (resolves to `null`) instead
-     * of throwing - e.g. listing passkeys when none are registered. */
-    notFoundIsEmpty?: boolean;
-  }
+  init?: FetchAuthJsonParams
 ): Promise<unknown> => {
   const controller = new AbortController();
   const timeoutId = window.setTimeout(

@@ -1,6 +1,6 @@
 import { isJsonObject } from "@/lib/utils";
 
-import type { PresendCheck, PresendResult } from "../contracts/presend";
+import type { PresendCheck, PresendResult } from "../contracts";
 
 export const PRESEND_ACK_REQUIRED = "PRESEND_ACK_REQUIRED";
 export const PRESEND_BLOCKED = "PRESEND_BLOCKED";

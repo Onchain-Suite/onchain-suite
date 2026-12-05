@@ -12,8 +12,8 @@ import { Icon } from "@/components/common";
 
 import { ChainIconCluster } from "../icon-cluster";
 import { useContactRowActions } from "./row-actions";
-import { resolveChainLabel } from "@/features/audience/utils";
-import type { ContactRow } from "@/features/audience/utils/contact-row";
+import { resolveChainLabel } from "@/audience/utils";
+import type { ContactRow } from "@/audience/utils/contact-row";
 
 /** Up to two letters from a name, for the tile; null when there are none. */
 function initialsOf(name: string): string | null {

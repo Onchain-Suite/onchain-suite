@@ -59,6 +59,89 @@ type InboxDraft = {
   createdAt: string;
 };
 
+export interface ListThreadsParams {
+  folder?: InboxFolder;
+  unread?: boolean;
+  starred?: boolean;
+  labelId?: string;
+  q?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface ThreadMessagesParams {
+  cursor?: string;
+  limit?: number;
+}
+
+export interface ThreadMessagesResponse {
+  items: InboxMessage[];
+  nextCursor: string | null;
+}
+
+export interface SendReplyBody {
+  content: string;
+  to?: string;
+  fromEmail?: string;
+  attachments?: unknown;
+}
+
+export interface SendReplyResult {
+  ok: true;
+  messageId: string;
+}
+
+export interface SendNewMessageBody {
+  to: string[] | string;
+  subject: string;
+  content: string;
+  fromEmail?: string;
+  attachments?: unknown;
+}
+
+export interface SendNewMessageResult extends SendReplyResult {
+  threadId: string;
+}
+
+export interface ToggleStarResult {
+  ok: true;
+  starred: boolean;
+}
+
+export interface UpdateLabelsBody {
+  add?: string[];
+  remove?: string[];
+}
+
+export interface UpdateLabelsResult {
+  ok: true;
+  labels: InboxLabel[];
+}
+
+export interface CreateLabelBody {
+  name: string;
+  color?: string;
+}
+
+export interface GlobalSearchParams {
+  q: string;
+  limit?: number;
+}
+
+export interface GlobalSearchResult {
+  threads: unknown[];
+  messages: unknown[];
+}
+
+export interface CreateDraftBody {
+  to?: string[];
+  subject?: string;
+  content: string;
+  attachments?: unknown;
+}
+
+export type UpdateDraftBody = Partial<CreateDraftBody>;
+
 const pickOrgId = (orgId?: string) =>
   orgId ?? getSelectedOrganizationId() ?? null;
 
@@ -99,18 +182,7 @@ const request = async <T>(
 };
 
 export const inboxService = {
-  listThreads(
-    params?: {
-      folder?: InboxFolder;
-      unread?: boolean;
-      starred?: boolean;
-      labelId?: string;
-      q?: string;
-      page?: number;
-      limit?: number;
-    },
-    orgId?: string
-  ) {
+  listThreads(params?: ListThreadsParams, orgId?: string) {
     return request<InboxThreadsListResponse>(
       { method: "GET", url: "/inbox/threads", params },
       orgId
@@ -133,26 +205,17 @@ export const inboxService = {
 
   listThreadMessages(
     threadId: string,
-    params?: { cursor?: string; limit?: number },
+    params?: ThreadMessagesParams,
     orgId?: string
   ) {
-    return request<{ items: InboxMessage[]; nextCursor: string | null }>(
+    return request<ThreadMessagesResponse>(
       { method: "GET", url: `/inbox/threads/${threadId}/messages`, params },
       orgId
     );
   },
 
-  sendReply(
-    threadId: string,
-    body: {
-      content: string;
-      to?: string;
-      fromEmail?: string;
-      attachments?: unknown;
-    },
-    orgId?: string
-  ) {
-    return request<{ ok: true; messageId: string }>(
+  sendReply(threadId: string, body: SendReplyBody, orgId?: string) {
+    return request<SendReplyResult>(
       {
         method: "POST",
         url: `/inbox/threads/${threadId}/messages`,
@@ -162,17 +225,8 @@ export const inboxService = {
     );
   },
 
-  sendNewMessage(
-    body: {
-      to: string[] | string;
-      subject: string;
-      content: string;
-      fromEmail?: string;
-      attachments?: unknown;
-    },
-    orgId?: string
-  ) {
-    return request<{ ok: true; threadId: string; messageId: string }>(
+  sendNewMessage(body: SendNewMessageBody, orgId?: string) {
+    return request<SendNewMessageResult>(
       { method: "POST", url: "/inbox/messages", data: body },
       orgId
     );
@@ -197,7 +251,7 @@ export const inboxService = {
     body?: { starred?: boolean },
     orgId?: string
   ) {
-    return request<{ ok: true; starred: boolean }>(
+    return request<ToggleStarResult>(
       {
         method: "PUT",
         url: `/inbox/threads/${threadId}/star`,
@@ -207,12 +261,8 @@ export const inboxService = {
     );
   },
 
-  updateThreadLabels(
-    threadId: string,
-    body: { add?: string[]; remove?: string[] },
-    orgId?: string
-  ) {
-    return request<{ ok: true; labels: InboxLabel[] }>(
+  updateThreadLabels(threadId: string, body: UpdateLabelsBody, orgId?: string) {
+    return request<UpdateLabelsResult>(
       { method: "PUT", url: `/inbox/threads/${threadId}/label`, data: body },
       orgId
     );
@@ -225,15 +275,15 @@ export const inboxService = {
     );
   },
 
-  createLabel(body: { name: string; color?: string }, orgId?: string) {
+  createLabel(body: CreateLabelBody, orgId?: string) {
     return request<InboxLabel>(
       { method: "POST", url: "/inbox/labels", data: body },
       orgId
     );
   },
 
-  globalSearch(params: { q: string; limit?: number }, orgId?: string) {
-    return request<{ threads: unknown[]; messages: unknown[] }>(
+  globalSearch(params: GlobalSearchParams, orgId?: string) {
+    return request<GlobalSearchResult>(
       { method: "GET", url: "/inbox/search", params },
       orgId
     );
@@ -246,31 +296,14 @@ export const inboxService = {
     );
   },
 
-  createDraft(
-    body: {
-      to?: string[];
-      subject?: string;
-      content: string;
-      attachments?: unknown;
-    },
-    orgId?: string
-  ) {
+  createDraft(body: CreateDraftBody, orgId?: string) {
     return request<InboxDraft>(
       { method: "POST", url: "/inbox/drafts", data: body },
       orgId
     );
   },
 
-  updateDraft(
-    draftId: string,
-    body: {
-      to?: string[];
-      subject?: string;
-      content?: string;
-      attachments?: unknown;
-    },
-    orgId?: string
-  ) {
+  updateDraft(draftId: string, body: UpdateDraftBody, orgId?: string) {
     return request<InboxDraft>(
       { method: "PUT", url: `/inbox/drafts/${draftId}`, data: body },
       orgId

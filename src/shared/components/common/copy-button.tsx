@@ -9,6 +9,12 @@ import { hugeicon } from "@/components/common/hugeicon";
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");
 
+export interface CopyButtonProps {
+  value: string;
+  label?: string;
+  className?: string;
+}
+
 /**
  * Small icon button that copies `value` to the clipboard and shows a
  * checkmark "copied" state for a moment. Reusable wherever a code/value
@@ -18,11 +24,7 @@ export function CopyButton({
   value,
   label = "Copy",
   className,
-}: {
-  value: string;
-  label?: string;
-  className?: string;
-}) {
+}: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
   const timeoutRef = useRef<number | null>(null);
 

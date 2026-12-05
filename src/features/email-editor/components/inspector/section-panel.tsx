@@ -5,7 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 
 import { EditorIcon } from "../editor-icon";
-import { audienceService } from "@/features/audience";
+import { audienceService } from "@/audience";
+import type { SectionRule } from "@/email-editor/utils/doc-text";
 
 /** Tag names from GET /audience/tags; the backend tests sections against contact tag names. */
 function useTagNames(orgId?: string) {
@@ -19,6 +20,14 @@ function useTagNames(orgId?: string) {
   });
 }
 
+export interface SectionPanelProps {
+  tag: string;
+  mode: "only" | "except";
+  orgId?: string;
+  onChange: (attrs: Partial<SectionRule>) => void;
+  onUnwrap: () => void;
+}
+
 /** A tag section: who sees it, and the way back to "everyone". */
 export function SectionPanel({
   tag,
@@ -26,13 +35,7 @@ export function SectionPanel({
   orgId,
   onChange,
   onUnwrap,
-}: {
-  tag: string;
-  mode: "only" | "except";
-  orgId?: string;
-  onChange: (attrs: { tag?: string; mode?: "only" | "except" }) => void;
-  onUnwrap: () => void;
-}) {
+}: SectionPanelProps) {
   const tags = useTagNames(orgId);
   const names = tags.data ?? [];
   const options = tag && !names.includes(tag) ? [tag, ...names] : names;

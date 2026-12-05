@@ -3,18 +3,19 @@ import type { AxiosError, AxiosRequestConfig } from "axios";
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
-import type { ConnectionSummary } from "./contracts/connections";
 import type {
   CampaignGoal,
+  CampaignLiftResult,
+  ConnectionSummary,
   CreateGoalPayload,
   GoalMeasurement,
-} from "./contracts/goals";
-import type { HumanEngagement } from "./contracts/human-engagement";
-import type { CampaignLiftResult } from "./contracts/lift";
-import type { SendPreflight } from "./contracts/send-preflight";
+  HumanEngagement,
+  SendPreflight,
+} from "./contracts";
 import { withApiErrorFields } from "./lib/launch-errors";
+import type { SmsContentResult } from "./sms/sms-content";
 import type { Campaign, CampaignSendProgress } from "./types/campaign";
-import type { PresendResult } from "@/features/presend";
+import type { PresendResult } from "@/presend";
 
 export interface ListCampaignsParams {
   page?: number;
@@ -168,6 +169,37 @@ export interface CampaignSendInAppResult {
   /** ISO send time (event-derived); present once the campaign is `SENT`. */
   sentAt?: string | null;
   [key: string]: unknown;
+}
+
+/** Response of `POST /campaigns/:id/send-test`. */
+export interface CampaignSendTestResult {
+  success?: boolean;
+  messageId?: string;
+  renderedAt?: string;
+  htmlLength?: number;
+  textLength?: number;
+}
+
+/** Page query of `GET /campaigns/:id/activity`. */
+export interface CampaignActivityParams {
+  page?: number;
+  limit?: number;
+}
+
+/** Response of `POST /campaigns/:id/send-discord`. */
+export interface DiscordSendResult {
+  ok: boolean;
+  messageId: string | null;
+  channelId: string;
+  reason?: string;
+  crossposted?: boolean | null;
+  crosspostReason?: string;
+}
+
+/** `channelsContent.whatsapp`: a pre-approved template and its language. */
+export interface WhatsappContent {
+  templateName: string;
+  languageCode: string;
 }
 
 /**
@@ -1067,13 +1099,7 @@ export const campaignsService = {
     body: CampaignRenderRequest & { to: string },
     orgId?: string
   ) {
-    return request<{
-      success?: boolean;
-      messageId?: string;
-      renderedAt?: string;
-      htmlLength?: number;
-      textLength?: number;
-    }>(
+    return request<CampaignSendTestResult>(
       { method: "POST", url: `/campaigns/${id}/send-test`, data: body },
       orgId
     );
@@ -1138,11 +1164,7 @@ export const campaignsService = {
    * Swallows errors (returns []) so the feed shows an empty state until it
    * ships rather than surfacing a 404.
    */
-  getActivity(
-    id: string,
-    params?: { page?: number; limit?: number },
-    orgId?: string
-  ) {
+  getActivity(id: string, params?: CampaignActivityParams, orgId?: string) {
     return request<unknown>(
       { method: "GET", url: `/campaigns/${id}/activity`, params },
       orgId
@@ -1287,14 +1309,7 @@ export const campaignsService = {
 
   // One channel post through the org's bot; see discord/discord-send.
   sendDiscord(id: string, orgId?: string) {
-    return request<{
-      ok: boolean;
-      messageId: string | null;
-      channelId: string;
-      reason?: string;
-      crossposted?: boolean | null;
-      crosspostReason?: string;
-    }>(
+    return request<DiscordSendResult>(
       { method: "POST", url: `/campaigns/${id}/send-discord`, data: {} },
       orgId
     );
@@ -1302,11 +1317,7 @@ export const campaignsService = {
 
   // WhatsApp: a pre-approved template (+ language), persisted via the generic
   // per-channel content route; sent per-contact to wallets with a bound number.
-  setWhatsappContent(
-    id: string,
-    content: { templateName: string; languageCode: string },
-    orgId?: string
-  ) {
+  setWhatsappContent(id: string, content: WhatsappContent, orgId?: string) {
     return request<unknown>(
       {
         method: "PUT",
@@ -1325,11 +1336,7 @@ export const campaignsService = {
 
   // SMS: a single free-text body, persisted via the generic per-channel content
   // route; sent per-contact to wallets with an opted-in number.
-  setSmsContent(
-    id: string,
-    content: { body: string; trackLinks: boolean },
-    orgId?: string
-  ) {
+  setSmsContent(id: string, content: SmsContentResult, orgId?: string) {
     return request<unknown>(
       {
         method: "PUT",

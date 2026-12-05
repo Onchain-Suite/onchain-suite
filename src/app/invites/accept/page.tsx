@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import InviteAcceptView from "@/features/settings/components/invite-accept-view";
+import InviteAcceptView from "@/settings/components/invite-accept-view";
 
 export const dynamic = "force-dynamic";
 

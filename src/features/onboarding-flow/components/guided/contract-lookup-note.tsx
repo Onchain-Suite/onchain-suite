@@ -1,14 +1,25 @@
 "use client";
 
-import type { ChainRef } from "@/features/onboarding-flow/contracts/resolve-contract";
+import type { ChainRef } from "@/onboarding-flow/contracts";
 import {
   chainList,
   describeContract,
   type LookupState,
-} from "@/features/onboarding-flow/utils/contract-lookup";
+} from "@/onboarding-flow/utils/contract-lookup";
 
 const LINK =
   "text-link font-medium underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none";
+
+export interface ContractLookupNoteProps {
+  state: LookupState;
+  /** How many chains we index, for "looking on N chains". */
+  chainCount: number;
+  /** Read the address on one of the other chains it is deployed on. */
+  onPickChain: (chain: ChainRef) => void;
+  /** Open "which chain is it on?". */
+  onOtherChain: () => void;
+  onRetry: () => void;
+}
 
 /**
  * What the lookup found, in a line under the address field. It never claims
@@ -22,16 +33,7 @@ export function ContractLookupNote({
   onPickChain,
   onOtherChain,
   onRetry,
-}: {
-  state: LookupState;
-  /** How many chains we index, for "looking on N chains". */
-  chainCount: number;
-  /** Read the address on one of the other chains it is deployed on. */
-  onPickChain: (chain: ChainRef) => void;
-  /** Open "which chain is it on?". */
-  onOtherChain: () => void;
-  onRetry: () => void;
-}) {
+}: ContractLookupNoteProps) {
   if (state.kind === "idle") return null;
 
   if (state.kind === "invalid") {

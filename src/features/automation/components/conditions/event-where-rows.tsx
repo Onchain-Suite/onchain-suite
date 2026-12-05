@@ -7,17 +7,17 @@ import { Icon } from "@/components/common";
 import {
   PropertySelect,
   type PropertySelectOption,
-} from "@/features/automation/components/flow-automation/property-select";
-import type { EventWhereOp } from "@/features/automation/contracts/conditions";
+} from "@/automation/components/flow-automation/property-select";
+import type { EventWhereOp } from "@/automation/contracts";
 import {
   emptyWhere,
   type WhereDraft,
-} from "@/features/automation/utils/conditions/condition-draft";
+} from "@/automation/utils/conditions/condition-draft";
 import {
   isListWhereOp,
   WHERE_OP_LABELS,
   WHERE_OPS,
-} from "@/features/automation/utils/conditions/field-operators";
+} from "@/automation/utils/conditions/field-operators";
 
 /** The backend's cap on payload filters per event rule. */
 const MAX_WHERE_FILTERS = 10;
@@ -26,6 +26,12 @@ const WHERE_OP_OPTIONS: PropertySelectOption[] = WHERE_OPS.map((op) => ({
   value: op,
   label: WHERE_OP_LABELS[op],
 }));
+
+export interface EventWhereRowsProps {
+  rows: WhereDraft[];
+  onChange: (next: WhereDraft[]) => void;
+  addLabel?: string;
+}
 
 /**
  * "where stamp.tier is gold" rows: filters on an event's properties. Shared
@@ -36,11 +42,7 @@ export function EventWhereRows({
   rows,
   onChange,
   addLabel = "Add a filter on the event",
-}: {
-  rows: WhereDraft[];
-  onChange: (next: WhereDraft[]) => void;
-  addLabel?: string;
-}) {
+}: EventWhereRowsProps) {
   const setWhere = (id: string, patch: Partial<WhereDraft>) =>
     onChange(rows.map((w) => (w.id === id ? { ...w, ...patch } : w)));
 

@@ -35,9 +35,9 @@ import {
   type AudienceProfileEmailEvent,
   type AudienceProfileTransaction,
   audienceService,
-} from "@/features/audience/audience.service";
-import { ApplyTagsPopover } from "@/features/audience/components/apply-tags-popover";
-import { ComposeEmailDialog } from "@/features/audience/components/compose-email-dialog";
+} from "@/audience/audience.service";
+import { ApplyTagsPopover } from "@/audience/components/apply-tags-popover";
+import { ComposeEmailDialog } from "@/audience/components/compose-email-dialog";
 import {
   deriveDisplayName,
   extractWalletFields,
@@ -50,7 +50,7 @@ import {
   normalizeTags,
   prettifyKey,
   shortenWallet,
-} from "@/features/audience/utils";
+} from "@/audience/utils";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowsRightLeftIcon = hugeicon(
@@ -104,13 +104,12 @@ const activityIconForType = (type: string) => {
   return ArrowsRightLeftIcon;
 };
 
-const RegionHeading = ({
-  title,
-  description,
-}: {
+interface RegionHeadingProps {
   title: string;
   description: string;
-}) => (
+}
+
+const RegionHeading = ({ title, description }: RegionHeadingProps) => (
   <div className="mb-4">
     <h2 className="text-sm font-medium text-foreground">{title}</h2>
     <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>

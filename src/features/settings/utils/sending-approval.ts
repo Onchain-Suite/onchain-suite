@@ -2,7 +2,7 @@ import type {
   SendingApproval,
   SendingProjectType,
   UpdateSendingProfileBody,
-} from "../contracts/sending-approval";
+} from "../contracts";
 
 export const SENDING_APPROVAL_HREF = "/settings?tab=sending";
 

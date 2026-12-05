@@ -10,8 +10,8 @@ import {
   heldFromEligible,
   holdoutActive,
   isMeasurable,
-} from "@/features/campaigns/utils/holdout";
-import { holdoutService } from "@/features/settings";
+} from "@/campaigns/utils/holdout";
+import { holdoutService } from "@/settings";
 
 const BeakerIcon = hugeicon(BeakerGlyph, "BeakerIcon");
 

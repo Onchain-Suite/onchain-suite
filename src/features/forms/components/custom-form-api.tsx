@@ -33,6 +33,16 @@ function CodeArea({ code }: { code: string }) {
   );
 }
 
+interface CodeBlockProps {
+  id: string;
+  label: string;
+  code: string;
+  /** What the copy button writes; defaults to `code`. */
+  copyValue?: string;
+  copied: string | null;
+  onCopy: (id: string, value: string) => void;
+}
+
 /** A labeled code block with a copy button, matching the embed-snippet style. */
 function CodeBlock({
   id,
@@ -41,15 +51,7 @@ function CodeBlock({
   copyValue,
   copied,
   onCopy,
-}: {
-  id: string;
-  label: string;
-  code: string;
-  /** What the copy button writes; defaults to `code`. */
-  copyValue?: string;
-  copied: string | null;
-  onCopy: (id: string, value: string) => void;
-}) {
+}: CodeBlockProps) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
@@ -72,6 +74,12 @@ function CodeBlock({
   );
 }
 
+export interface CustomFormApiProps {
+  submitUrl: string;
+  fields: CaptureFieldSpec[];
+  allowedOrigins: string[];
+}
+
 /**
  * "Post from your own form" - the public submit endpoint, its field contract,
  * and copy-paste fetch/curl examples, for people wiring a hand-built HTML form
@@ -82,11 +90,7 @@ export function CustomFormApi({
   submitUrl,
   fields,
   allowedOrigins,
-}: {
-  submitUrl: string;
-  fields: CaptureFieldSpec[];
-  allowedOrigins: string[];
-}) {
+}: CustomFormApiProps) {
   const [copied, setCopied] = useState<string | null>(null);
   const [lang, setLang] = useState<"fetch" | "curl">("fetch");
   const copy = (id: string, value: string) => {

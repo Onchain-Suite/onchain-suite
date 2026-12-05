@@ -3,14 +3,14 @@ import { ChainLogo } from "@/components/common";
 import type {
   StructuredColumns,
   StructuredResultRow,
-} from "@/features/intelligence/types/query";
-import { createStructuredRowKey } from "@/features/intelligence/utils/query/row-cells";
+} from "@/intelligence/types/query";
+import { createStructuredRowKey } from "@/intelligence/utils/query/row-cells";
 import {
   asDisplayText,
   asIdentifierText,
   formatTimestamp,
   formatUsdValue,
-} from "@/features/intelligence/utils/result-format";
+} from "@/intelligence/utils/result-format";
 
 interface TransactionsResultProps {
   rows: StructuredResultRow[];

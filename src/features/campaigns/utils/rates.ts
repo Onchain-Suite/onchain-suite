@@ -65,11 +65,16 @@ const pickRate = (
   return undefined;
 };
 
+export interface CampaignRatesResult {
+  open: number | undefined;
+  click: number | undefined;
+}
+
 /** One campaign's open + click rate (percent), or undefined per metric. */
 export const campaignRates = (
   campaign: Campaign,
   analytics: CampaignAnalytics | undefined
-): { open: number | undefined; click: number | undefined } => {
+): CampaignRatesResult => {
   const preferEmail = campaignUsesEmail(campaign, analytics);
   return {
     // Of-delivered first. An open rate measured against people who never
@@ -128,6 +133,11 @@ export const campaignRateWeight = (
   );
 };
 
+export interface WeightedRateEntry {
+  rate: number | undefined;
+  weight: number | undefined;
+}
+
 /**
  * Recipient-weighted mean of per-campaign rates: Σ(rate·weight) / Σweight. Since
  * rate = opens/delivered, weighting by delivered recovers the true pooled rate
@@ -136,7 +146,7 @@ export const campaignRateWeight = (
  * [0, 100]; undefined when no campaign has a rate.
  */
 export const weightedAverageRate = (
-  entries: Array<{ rate: number | undefined; weight: number | undefined }>
+  entries: WeightedRateEntry[]
 ): number | undefined => {
   let weightedSum = 0;
   let totalWeight = 0;

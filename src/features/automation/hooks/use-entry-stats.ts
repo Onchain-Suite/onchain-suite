@@ -3,17 +3,21 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import { automationService } from "@/features/automation/automation.service";
+import { automationService } from "@/automation/automation.service";
 import {
   type EntryFilters,
   toEntryListQuery,
-} from "@/features/automation/utils/entry-filters";
-import {
-  readEntryFacets,
-  readEntryPage,
-} from "@/features/automation/utils/entry-rows";
+} from "@/automation/utils/entry-filters";
+import { readEntryFacets, readEntryPage } from "@/automation/utils/entry-rows";
 
 export const ENTRIES_PAGE_SIZE = 25;
+
+export interface UseEntryStatsParams {
+  automationId: string;
+  enabled: boolean;
+  filters: EntryFilters;
+  page: number;
+}
 
 /**
  * One page of filtered entries plus the facet counts that label the filter
@@ -25,12 +29,7 @@ export function useEntryStats({
   enabled,
   filters,
   page,
-}: {
-  automationId: string;
-  enabled: boolean;
-  filters: EntryFilters;
-  page: number;
-}) {
+}: UseEntryStatsParams) {
   const query = useMemo(
     () => toEntryListQuery(filters, page, ENTRIES_PAGE_SIZE),
     [filters, page]

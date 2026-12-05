@@ -45,6 +45,7 @@ import { Input } from "@/components/ui/input";
 
 import type { AudienceProfile, AudienceTag } from "../audience.service";
 import { audienceService, TagBacksListsError } from "../audience.service";
+import type { RenameVars } from "../types/mutations";
 import { TagsEmpty } from "./audience-empty-states";
 import { MemberTable, toDetailMemberFromProfile } from "./member-table";
 import { TablePager } from "./table-pager";
@@ -151,6 +152,23 @@ function formatUpdated(iso?: string): string | null {
   return asDate();
 }
 
+/** Contact count and last-updated time read off a tag object. */
+interface TagMeta {
+  count: number | null;
+  updatedAt?: string;
+}
+
+interface DeleteTagVars {
+  id: string;
+  force?: boolean;
+}
+
+export interface AudienceTagsTabProps {
+  tags: string[];
+  creating: boolean;
+  onCancelCreate: () => void;
+}
+
 /**
  * Tags tab: a table of tags with per-tag contact counts and last-updated time.
  * Counts and timestamps come from the tag objects when the API supplies them,
@@ -161,11 +179,7 @@ export function AudienceTagsTab({
   tags,
   creating,
   onCancelCreate,
-}: {
-  tags: string[];
-  creating: boolean;
-  onCancelCreate: () => void;
-}) {
+}: AudienceTagsTabProps) {
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
   // A tag selected from the table opens its in-page member detail.
@@ -215,7 +229,7 @@ export function AudienceTagsTab({
 
   // Contact count + last-updated time carried on each tag object (when present).
   const tagMetaByName = useMemo(() => {
-    const map = new Map<string, { count: number | null; updatedAt?: string }>();
+    const map = new Map<string, TagMeta>();
     for (const t of tagObjectsQuery.data ?? []) {
       if (typeof t.name !== "string") continue;
       const obj = t as Record<string, unknown>;
@@ -255,7 +269,7 @@ export function AudienceTagsTab({
   };
 
   const renameMutation = useMutation({
-    mutationFn: (input: { id: string; name: string }) =>
+    mutationFn: (input: RenameVars) =>
       audienceService.renameTag(input.id, input.name),
     onSuccess: () => {
       setRenameTarget(null);
@@ -274,7 +288,7 @@ export function AudienceTagsTab({
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (input: { id: string; force?: boolean }) =>
+    mutationFn: (input: DeleteTagVars) =>
       audienceService.deleteTag(
         input.id,
         input.force ? { force: true } : undefined

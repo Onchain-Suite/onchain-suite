@@ -156,15 +156,13 @@ export const CHAIN_LOGO: Record<
   governance: GovernanceLogo,
 };
 
-export function ChainLogo({
-  chain,
-  size = 18,
-  className,
-}: {
+export interface ChainLogoProps {
   chain: ChainKey;
   size?: number;
   className?: string;
-}) {
+}
+
+export function ChainLogo({ chain, size = 18, className }: ChainLogoProps) {
   const C = CHAIN_LOGO[chain];
   return <C size={size} className={className} />;
 }

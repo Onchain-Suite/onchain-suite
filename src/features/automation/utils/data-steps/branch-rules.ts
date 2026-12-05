@@ -1,19 +1,13 @@
 import { isJsonObject } from "@/lib/utils";
 
-import type {
-  ConditionNode,
-  FieldOp,
-} from "@/features/automation/contracts/conditions";
-import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
+import type { ConditionNode, FieldOp } from "@/automation/contracts";
+import type { BuilderIssue } from "@/automation/utils/builder-issues";
 import {
   type ConditionIssue,
   pathUnder,
-} from "@/features/automation/utils/conditions/condition-issues";
-import { toConditionIssue } from "@/features/automation/utils/data-steps/step-issues";
-import {
-  type FlowEdgeLike,
-  forkTargets,
-} from "@/features/automation/utils/flow-tree";
+} from "@/automation/utils/conditions/condition-issues";
+import { toConditionIssue } from "@/automation/utils/data-steps/step-issues";
+import { type FlowEdgeLike, forkTargets } from "@/automation/utils/flow-tree";
 
 /*
  * An If / else's paths as the panel edits them, and their wire shape

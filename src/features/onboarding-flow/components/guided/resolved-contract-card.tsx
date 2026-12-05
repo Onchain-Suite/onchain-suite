@@ -5,7 +5,7 @@ import { Icon } from "@/components/common";
 import type {
   ChainRef,
   ResolvedContractFound,
-} from "@/features/onboarding-flow/contracts/resolve-contract";
+} from "@/onboarding-flow/contracts";
 
 const STANDARD_LABEL: Record<string, string> = {
   erc20: "ERC-20 token",
@@ -14,15 +14,17 @@ const STANDARD_LABEL: Record<string, string> = {
   unknown: "Contract",
 };
 
+export interface ResolvedContractCardProps {
+  contract: ResolvedContractFound;
+  /** Read the address on another chain it is also deployed on. */
+  onPickChain: (chain: ChainRef) => void;
+}
+
 /** A confirmed, on-chain contract: the honest result, verified against the chain. */
 export function ResolvedContractCard({
   contract,
   onPickChain,
-}: {
-  contract: ResolvedContractFound;
-  /** Read the address on another chain it is also deployed on. */
-  onPickChain: (chain: ChainRef) => void;
-}) {
+}: ResolvedContractCardProps) {
   const title =
     contract.name ??
     (contract.symbol ? `$${contract.symbol}` : "Verified contract");

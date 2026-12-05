@@ -1,8 +1,8 @@
 import { SqlBlockchainLoader } from "../sql-blockchain-loader";
 import { SqlResultsTable } from "../sql-results-table";
-import { SQL_STATUS_POLL_TIMEOUT_MS } from "@/features/intelligence/constants/query";
-import type { UseQueryConversionsResult } from "@/features/intelligence/hooks/use-query-conversions";
-import type { UseSqlRunResult } from "@/features/intelligence/hooks/use-sql-run";
+import { SQL_STATUS_POLL_TIMEOUT_MS } from "@/intelligence/constants/query";
+import type { UseQueryConversionsResult } from "@/intelligence/hooks/use-query-conversions";
+import type { UseSqlRunResult } from "@/intelligence/hooks/use-sql-run";
 
 interface SqlOutcomeProps {
   sql: UseSqlRunResult;

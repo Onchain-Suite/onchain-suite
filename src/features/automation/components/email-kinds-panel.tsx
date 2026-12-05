@@ -1,9 +1,15 @@
-import { NoValue } from "@/features/automation/components/no-value";
-import type { EmailKindCounts } from "@/features/automation/contracts/stats";
+import { NoValue } from "@/automation/components/no-value";
+import type { EmailKindCounts } from "@/automation/contracts";
 import {
   primaryEmailKindFigures,
   secondaryEmailKindFigures,
-} from "@/features/automation/utils/email-kinds";
+} from "@/automation/utils/email-kinds";
+
+export interface EmailKindsPanelProps {
+  kinds: EmailKindCounts | null;
+  /** What was counted, e.g. "Distinct contacts ever enrolled". */
+  scope: string;
+}
 
 /**
  * Company vs personal email, counted in distinct contacts. Company and
@@ -11,14 +17,7 @@ import {
  * other kinds are shown small so the two big ones are not mistaken for the
  * whole population. `kinds` null reads " - " throughout, never 0.
  */
-export function EmailKindsPanel({
-  kinds,
-  scope,
-}: {
-  kinds: EmailKindCounts | null;
-  /** What was counted, e.g. "Distinct contacts ever enrolled". */
-  scope: string;
-}) {
+export function EmailKindsPanel({ kinds, scope }: EmailKindsPanelProps) {
   return (
     <section
       aria-label="Contacts by email type"

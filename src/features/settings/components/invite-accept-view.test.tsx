@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 vi.mock("@/lib/auth-client", () => ({
   useSession: () => ({ data: { user: { id: "u1" } }, isPending: false }),
 }));
-vi.mock("@/features/settings/organization-members.service", () => ({
+vi.mock("@/settings/organization-members.service", () => ({
   OrganizationMembersError: class extends Error {
     status = 0;
   },

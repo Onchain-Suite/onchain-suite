@@ -3,23 +3,23 @@
 import Link from "next/link";
 import { useMemo } from "react";
 
-import "@/features/automation/components/conditions/condition-editor.css";
-import { ConditionIssueList } from "@/features/automation/components/conditions/condition-issue-list";
+import "@/automation/components/conditions/condition-editor.css";
+import { ConditionIssueList } from "@/automation/components/conditions/condition-issue-list";
 import {
   PropertySelect,
   type PropertySelectOption,
-} from "@/features/automation/components/flow-automation/property-select";
-import { Field } from "@/features/automation/components/flow-automation/step-panel/panel-ui";
-import type { ContactFieldDefinition } from "@/features/automation/contracts/contact-fields";
-import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
+} from "@/automation/components/flow-automation/property-select";
+import { Field } from "@/automation/components/flow-automation/step-panel/panel-ui";
+import type { ContactFieldDefinition } from "@/automation/contracts";
+import type { BuilderIssue } from "@/automation/utils/builder-issues";
 import {
   fieldTriggerChoices,
   fieldTriggerSummary,
   parseTriggerNumber,
   readFieldTriggerChoice,
   writeFieldTriggerChoice,
-} from "@/features/automation/utils/data-steps/field-trigger";
-import { sortIssuesByField } from "@/features/automation/utils/data-steps/step-issues";
+} from "@/automation/utils/data-steps/field-trigger";
+import { sortIssuesByField } from "@/automation/utils/data-steps/step-issues";
 
 const FIELD_OF: Record<string, string> = {
   key: "key",
@@ -38,6 +38,15 @@ const fieldForCode = (code: string): string | null => {
 const listText = (value: unknown): string[] =>
   Array.isArray(value) ? value.map((v) => String(v)) : [];
 
+export interface FieldChangedTriggerFieldsProps {
+  data: Record<string, unknown>;
+  /** Defined contact fields; null when this backend cannot list them. */
+  fields: ContactFieldDefinition[] | null;
+  /** This trigger's issues. */
+  issues: readonly BuilderIssue[];
+  onChange: (patch: Record<string, unknown>) => void;
+}
+
 /**
  * "Contact field changes": pick a field, how it changes, and the value the
  * change is about when it needs one. The choices follow the field's type, so
@@ -48,14 +57,7 @@ export function FieldChangedTriggerFields({
   fields,
   issues,
   onChange,
-}: {
-  data: Record<string, unknown>;
-  /** Defined contact fields; null when this backend cannot list them. */
-  fields: ContactFieldDefinition[] | null;
-  /** This trigger's issues. */
-  issues: readonly BuilderIssue[];
-  onChange: (patch: Record<string, unknown>) => void;
-}) {
+}: FieldChangedTriggerFieldsProps) {
   const key = typeof data.key === "string" ? data.key : "";
   const field = fields?.find((f) => f.key === key);
   const type = field?.type;

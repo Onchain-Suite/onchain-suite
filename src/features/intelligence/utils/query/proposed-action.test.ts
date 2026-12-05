@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { toProposedAction } from "./proposed-action";
-import type { IntelligenceAgentStructuredResult } from "@/features/intelligence/intelligence.service";
+import type { IntelligenceAgentStructuredResult } from "@/intelligence/intelligence.service";
 
 const result = (
   overrides: Partial<IntelligenceAgentStructuredResult>

@@ -8,13 +8,15 @@ interface FbLoginResponse {
   status?: string;
 }
 
+interface FbInitParams {
+  appId: string;
+  autoLogAppEvents: boolean;
+  xfbml: boolean;
+  version: string;
+}
+
 export interface FacebookSdk {
-  init(params: {
-    appId: string;
-    autoLogAppEvents: boolean;
-    xfbml: boolean;
-    version: string;
-  }): void;
+  init(params: FbInitParams): void;
   login(
     callback: (r: FbLoginResponse) => void,
     options: Record<string, unknown>

@@ -1,4 +1,4 @@
-import type { ChannelReadinessStatus } from "@/features/channels";
+import type { ChannelReadinessStatus } from "@/channels";
 
 export interface IntegrationsAnswer {
   /** "3 contracts indexed", or "No contracts indexed yet". */
@@ -15,16 +15,20 @@ const EMAIL: Record<ChannelReadinessStatus, string> = {
   none: "has no verified sending domain yet",
 };
 
+export interface IntegrationsAnswerParams {
+  contracts: number;
+  email: ChannelReadinessStatus;
+  push: ChannelReadinessStatus;
+}
+
 /**
  * The Integrations page's one sentence (2.7): what is connected, the way every
  * list page answers. Null for a workspace with nothing connected at all, where
  * the page says what it is for instead of listing three things that are off.
  */
-export function integrationsAnswer(input: {
-  contracts: number;
-  email: ChannelReadinessStatus;
-  push: ChannelReadinessStatus;
-}): IntegrationsAnswer | null {
+export function integrationsAnswer(
+  input: IntegrationsAnswerParams
+): IntegrationsAnswer | null {
   const { contracts, email, push } = input;
   if (contracts === 0 && email === "none" && push === "none") return null;
   return {

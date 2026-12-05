@@ -3,10 +3,7 @@ import type { AxiosError, AxiosRequestConfig } from "axios";
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
-import type {
-  FormAnalyticsFunnel,
-  FormAnalyticsRange,
-} from "./contracts/analytics";
+import type { FormAnalyticsFunnel, FormAnalyticsRange } from "./contracts";
 import type {
   FormCaptureType,
   FormStyleId,
@@ -229,6 +226,12 @@ const normalizeSubmission = (
 };
 
 /** Typed client for the Email-to-Wallet capture-forms API. */
+/** Paging for the Submissions tab. */
+export interface SubmissionsPageParams {
+  page?: number;
+  limit?: number;
+}
+
 export const formsService = {
   listForms(orgId?: string) {
     return request<unknown>({ method: "GET", url: "/forms" }, orgId).then((r) =>
@@ -272,7 +275,7 @@ export const formsService = {
   /** Paginated submissions for the Submissions tab. */
   listSubmissions(
     id: string,
-    { page = 1, limit = 25 }: { page?: number; limit?: number } = {},
+    { page = 1, limit = 25 }: SubmissionsPageParams = {},
     orgId?: string
   ) {
     return request<unknown>(

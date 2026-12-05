@@ -8,7 +8,7 @@ import { HomeFirstRun } from "../components/home-first-run";
 import { OnboardingResumeBanner } from "../components/onboarding-resume-banner";
 import { SETUP_DEADLINE_MS, useElapsed } from "../hooks/use-setup-steps";
 import { nonEmpty } from "../utils/text";
-import { useTimeToValue, useWorkspaceMode } from "@/features/onboarding";
+import { useTimeToValue, useWorkspaceMode } from "@/onboarding";
 
 interface MainDashboardProps {
   /** Who to greet. Falls back to a neutral word when the session has no name. */

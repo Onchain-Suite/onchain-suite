@@ -15,7 +15,7 @@ import {
   protocolTemplateFamilies,
   type ProtocolTemplateFamily,
   protocolTemplates,
-} from "@/features/automation/data/protocol-templates";
+} from "@/automation/data/protocol-templates";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
@@ -28,10 +28,13 @@ interface ProtocolTemplatesListProps {
 
 // Per-family accent - thin accents only (dot, active chip), never a fill
 // behind icons. Literal classes keep Tailwind's purge happy.
-const ACCENT: Record<
-  ProtocolTemplateFamily,
-  { dot: string; chip: string; ring: string }
-> = {
+interface FamilyAccent {
+  dot: string;
+  chip: string;
+  ring: string;
+}
+
+const ACCENT: Record<ProtocolTemplateFamily, FamilyAccent> = {
   "welcome-onboard": {
     dot: "bg-success",
     chip: "border-success/40 bg-success-bg text-success",
@@ -96,15 +99,13 @@ const stepSummary = (template: ProtocolTemplate) => {
   return parts.join(" · ");
 };
 
-function TemplateCard({
-  template,
-  isApplying,
-  onApply,
-}: {
+interface TemplateCardProps {
   template: ProtocolTemplate;
   isApplying: boolean;
   onApply: (template: ProtocolTemplate) => void;
-}) {
+}
+
+function TemplateCard({ template, isApplying, onApply }: TemplateCardProps) {
   const accent = ACCENT[template.family];
   return (
     <motion.div

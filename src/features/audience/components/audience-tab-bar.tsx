@@ -10,6 +10,13 @@ const TABS: { key: AudienceTab; label: string }[] = [
   { key: "lists", label: "Lists and tags" },
 ];
 
+export interface AudienceTabBarProps {
+  value: AudienceTab;
+  counts: Record<AudienceTab, number | undefined>;
+  onChange: (tab: AudienceTab) => void;
+  children?: React.ReactNode;
+}
+
 /**
  * Audience's three equal tabs (2.7): Contacts, Segments, Lists and tags.
  * Suppressed is a filter on Contacts, since suppressed people are contacts in
@@ -20,12 +27,7 @@ export function AudienceTabBar({
   counts,
   onChange,
   children,
-}: {
-  value: AudienceTab;
-  counts: Record<AudienceTab, number | undefined>;
-  onChange: (tab: AudienceTab) => void;
-  children?: React.ReactNode;
-}) {
+}: AudienceTabBarProps) {
   const tabs = TABS.map((tab) => ({ ...tab, count: counts[tab.key] }));
   return (
     <PillTabs

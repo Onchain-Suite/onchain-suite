@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { NsStandalone } from "@/features/website/onchain-suite/components/site/ns-standalone";
-import { CpaPage } from "@/features/website/onchain-suite/components/site/site-bundle";
-import { pageMeta } from "@/features/website/onchain-suite/config/page-meta";
+import { NsStandalone } from "@/website/components/site/ns-standalone";
+import { CpaPage } from "@/website/components/site/site-bundle";
+import { pageMeta } from "@/website/config/page-meta";
 
 export const metadata: Metadata = pageMeta("/tools/cost-per-acquisition", {
   title: "Cost per acquisition calculator",

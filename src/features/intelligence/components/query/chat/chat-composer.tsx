@@ -13,11 +13,8 @@ import { Button } from "@/components/ui/button";
 
 import { useVoiceInput } from "@/hooks/use-voice-input";
 
-import { useChatPromptStore } from "@/features/intelligence/stores/chat-prompt.store";
-import type {
-  ChatAttachment,
-  NextStep,
-} from "@/features/intelligence/types/query";
+import { useChatPromptStore } from "@/intelligence/stores/chat-prompt.store";
+import type { ChatAttachment, NextStep } from "@/intelligence/types/query";
 
 interface ChatComposerProps {
   agentPending: boolean;

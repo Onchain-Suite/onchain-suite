@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { getChainCoverageLabel } from "./chain-coverage";
-import { DEFAULT_QUERY_SCOPE } from "@/features/intelligence/constants/query";
+import { DEFAULT_QUERY_SCOPE } from "@/intelligence/constants/query";
 
 describe("getChainCoverageLabel", () => {
   it("names the chain families covered", () => {

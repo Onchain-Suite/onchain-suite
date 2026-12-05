@@ -8,15 +8,21 @@ import {
 
 import { Icon, type IconSvgElement } from "@/components/common";
 
-import { START_OPTIONS } from "@/features/dashboard/data/start-options";
-import type { StartPath } from "@/features/onboarding";
-import { startTour } from "@/features/onboarding";
+import { START_OPTIONS } from "@/dashboard/data/start-options";
+import type { StartPath } from "@/onboarding";
+import { startTour } from "@/onboarding";
 
 const GLYPH: Record<StartPath, IconSvgElement> = {
   people: UserListIcon,
   site: Globe02Icon,
   chain: ContractsIcon,
 };
+
+export interface FirstRunQuestionProps {
+  heading: string;
+  workspaceName: string;
+  onAnswer: (path: StartPath) => void;
+}
 
 /**
  * The first-run Home before the question is answered (2.7, 7 Nov 2026): what
@@ -28,11 +34,7 @@ export function FirstRunQuestion({
   heading,
   workspaceName,
   onAnswer,
-}: {
-  heading: string;
-  workspaceName: string;
-  onAnswer: (path: StartPath) => void;
-}) {
+}: FirstRunQuestionProps) {
   return (
     <div className="mx-auto w-full max-w-7xl">
       <header className="mb-[22px]">

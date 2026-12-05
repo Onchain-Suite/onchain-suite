@@ -33,10 +33,10 @@ import {
   useOrgSwitcherContext,
 } from "./org-switcher-context";
 import { OrganizationStatusBanner } from "./organization-status-banner";
-import { PendingCheckoutBanner } from "@/features/billing/components/pending-checkout-banner";
-import { ProductTour } from "@/features/onboarding/components/product-tour";
-import { useOnboardingCompletion } from "@/features/onboarding/hooks/use-onboarding-completion";
-import { SendingApprovalAppBanner } from "@/features/settings/components/sending-approval/sending-approval-app-banner";
+import { PendingCheckoutBanner } from "@/billing/components/pending-checkout-banner";
+import { ProductTour } from "@/onboarding/components/product-tour";
+import { useOnboardingCompletion } from "@/onboarding/hooks/use-onboarding-completion";
+import { SendingApprovalAppBanner } from "@/settings/components/sending-approval/sending-approval-app-banner";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -190,6 +190,13 @@ function DashboardLayoutInner({
   );
 }
 
+interface ShellContentProps {
+  hasActiveOrganization: boolean;
+  isSwitchingOrg: boolean;
+  wipSection: WipSection | null;
+  children: React.ReactNode;
+}
+
 /**
  * Gates the content region on org resolution. While the org list is still
  * loading (or an org is being auto-selected) we mirror the page layout with a
@@ -201,12 +208,7 @@ function ShellContent({
   isSwitchingOrg,
   wipSection,
   children,
-}: {
-  hasActiveOrganization: boolean;
-  isSwitchingOrg: boolean;
-  wipSection: WipSection | null;
-  children: React.ReactNode;
-}) {
+}: ShellContentProps) {
   const { hasResolved, organizations, isMounted } = useOrgSwitcherContext();
 
   if (hasActiveOrganization) {

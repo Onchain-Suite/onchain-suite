@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { EventLeafFields } from "./event-leaf-fields";
-import type { EventLeafDraft } from "@/features/automation/utils/conditions/condition-draft";
+import type { EventLeafDraft } from "@/automation/utils/conditions/condition-draft";
 
 const leaf = (since: "entry" | "days"): EventLeafDraft => ({
   id: "l1",

@@ -8,7 +8,7 @@ import dynamic from "next/dynamic";
 // onboarding and pulls in React Query + the records table, so it is code-split and only loads
 // when the step is reached.
 const SenderDomains = dynamic(
-  () => import("@/features/channels/client").then((m) => m.SenderDomains),
+  () => import("@/channels/client").then((m) => m.SenderDomains),
   {
     ssr: false,
     loading: () => (
@@ -17,20 +17,18 @@ const SenderDomains = dynamic(
   }
 );
 
+export interface StepDnsProps {
+  handingOver: boolean;
+  handoffSent: boolean;
+  website: string;
+}
+
 /**
  * The sending domain. The email channel's generate-and-verify panel, dropped into the step so
  * the records can be set up here and now. Nothing blocks: the records resolve on their own
  * schedule and can be added whenever the account owner can reach their DNS, so Continue is a skip.
  */
-export function StepDns({
-  handingOver,
-  handoffSent,
-  website,
-}: {
-  handingOver: boolean;
-  handoffSent: boolean;
-  website: string;
-}) {
+export function StepDns({ handingOver, handoffSent, website }: StepDnsProps) {
   const domain = website
     .trim()
     .replace(/^https?:\/\//i, "")

@@ -25,23 +25,25 @@ import { apiClient } from "@/lib/api-client";
 
 import { SettingsCard } from "../settings-card";
 import { BILLING_HREF, TeamSeats } from "./team-seats";
-import {
-  billingService,
-  includedSeatsForPlan,
-  seatUsage,
-} from "@/features/billing";
+import { billingService, includedSeatsForPlan, seatUsage } from "@/billing";
 import {
   type AssignableRole,
+  type CreateInviteBody,
   isSeatLimitError,
   organizationMembersService,
   SEATS_FULL_MESSAGE,
-} from "@/features/settings/organization-members.service";
+} from "@/settings/organization-members.service";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
 const ROLES: AssignableRole[] = ["ADMIN", "EDITOR", "VIEWER"];
 
 const TEAM_PER_PAGE = 5;
+
+interface MemberRoleChange {
+  userId: string;
+  role: AssignableRole;
+}
 
 const membersKey = (orgId: string | null) =>
   ["account", "members", orgId] as const;
@@ -50,7 +52,7 @@ export function TeamCard() {
   const { organizationId } = useAccountOrg();
   const queryClient = useQueryClient();
   const [inviting, setInviting] = useState(false);
-  const [draft, setDraft] = useState<{ email: string; role: AssignableRole }>({
+  const [draft, setDraft] = useState<CreateInviteBody>({
     email: "",
     role: "EDITOR",
   });
@@ -124,7 +126,7 @@ export function TeamCard() {
   });
 
   const roleMutation = useMutation({
-    mutationFn: (input: { userId: string; role: AssignableRole }) => {
+    mutationFn: (input: MemberRoleChange) => {
       if (!organizationId) throw new Error("No organization selected");
       return organizationMembersService.updateMember(
         organizationId,

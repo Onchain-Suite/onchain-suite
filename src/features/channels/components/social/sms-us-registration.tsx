@@ -27,11 +27,8 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import type { SmsA2pStatus, SmsA2pSubmission } from "@/features/integrations";
-import {
-  CONNECTIONS_PREFIX,
-  connectionsService,
-} from "@/features/integrations";
+import type { SmsA2pStatus, SmsA2pSubmission } from "@/integrations";
+import { CONNECTIONS_PREFIX, connectionsService } from "@/integrations";
 
 const BUSINESS_TYPES = [
   "Corporation",
@@ -245,17 +242,19 @@ export function SmsUsRegistration() {
   );
 }
 
+interface RegistrationDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  organizationId: string | null;
+  onSubmitted: (s: SmsA2pStatus) => void;
+}
+
 function RegistrationDialog({
   open,
   onOpenChange,
   organizationId,
   onSubmitted,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  organizationId: string | null;
-  onSubmitted: (s: SmsA2pStatus) => void;
-}) {
+}: RegistrationDialogProps) {
   const [form, setForm] = useState<SmsA2pSubmission>(EMPTY);
   const [shown, setShown] = useState<string[]>([]);
 
@@ -632,13 +631,12 @@ function RegistrationDialog({
   );
 }
 
-function Section({
-  title,
-  children,
-}: {
+interface SectionProps {
   title: string;
   children: React.ReactNode;
-}) {
+}
+
+function Section({ title, children }: SectionProps) {
   return (
     <section className="space-y-3">
       <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -649,17 +647,14 @@ function Section({
   );
 }
 
-function Field({
-  label,
-  id,
-  wide,
-  children,
-}: {
+interface FieldProps {
   label: string;
   id: string;
   wide?: boolean;
   children: React.ReactNode;
-}) {
+}
+
+function Field({ label, id, wide, children }: FieldProps) {
   return (
     <div className={`space-y-1.5 ${wide ? "sm:col-span-2" : ""}`}>
       <Label htmlFor={id}>{label}</Label>
@@ -668,17 +663,14 @@ function Field({
   );
 }
 
-function Pick({
-  id,
-  value,
-  onChange,
-  options,
-}: {
+interface PickProps {
   id: string;
   value: string;
   onChange: (v: string) => void;
   options: ReadonlyArray<readonly [string, string]>;
-}) {
+}
+
+function Pick({ id, value, onChange, options }: PickProps) {
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger id={id} className="h-9">

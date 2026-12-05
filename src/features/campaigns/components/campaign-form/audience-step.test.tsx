@@ -2,7 +2,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type React from "react";
 import { useForm } from "react-hook-form";
 import { describe, expect, it, vi } from "vitest";
 
@@ -11,19 +10,12 @@ import { Form } from "@/components/ui/form";
 import { PRIVATE_ROUTES } from "@/config/app-routes";
 
 import { AudienceStep } from "./audience-step";
-import type { List, Segment } from "@/features/campaigns/types";
-import type { CampaignFormData } from "@/features/campaigns/validations";
+import type { List, Segment } from "@/campaigns/types";
+import type { CampaignFormData } from "@/campaigns/validations";
+import type { NextLinkMockProps } from "@/test/mocks/next-link";
 
 vi.mock("next/link", () => ({
-  default: ({
-    href,
-    children,
-    className,
-  }: {
-    href: string;
-    children?: React.ReactNode;
-    className?: string;
-  }) => (
+  default: ({ href, children, className }: NextLinkMockProps) => (
     <a href={href} className={className}>
       {children}
     </a>

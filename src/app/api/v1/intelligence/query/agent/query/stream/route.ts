@@ -200,13 +200,15 @@ const buildStreamHeaders = (req: NextRequest) => {
   return headers;
 };
 
-const forwardStreamRequest = async (args: {
+interface ForwardStreamRequestParams {
   req: NextRequest;
   method: "GET" | "POST";
   orgId: string;
   upstreamUrl: string;
   body?: string;
-}) => {
+}
+
+const forwardStreamRequest = async (args: ForwardStreamRequestParams) => {
   const startedAt = Date.now();
   const ip = getClientIp(args.req);
   const rateKey = `intelligence-agent-stream:${args.orgId}:${ip}`;

@@ -39,7 +39,12 @@ type MockedResponse = { status?: number; body?: unknown };
 type RouteHandler = (init?: RequestInit) => MockedResponse;
 
 let routes: Record<string, RouteHandler>;
-let networkLog: Array<{ path: string; init?: RequestInit }>;
+interface NetworkLogEntry {
+  path: string;
+  init?: RequestInit;
+}
+
+let networkLog: NetworkLogEntry[];
 
 const fetchMock = vi.fn(
   async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {

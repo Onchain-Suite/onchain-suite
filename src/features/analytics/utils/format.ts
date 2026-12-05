@@ -1,4 +1,4 @@
-import type { ChartData } from "../contracts/dashboards";
+import type { ChartData } from "../contracts";
 
 /** Formatting for analytics numbers. Pure; one place so every card agrees. */
 

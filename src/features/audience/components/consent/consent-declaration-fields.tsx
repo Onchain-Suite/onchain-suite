@@ -18,7 +18,16 @@ import {
   CONSENT_SOURCE_OPTIONS,
   type ConsentDraft,
   type ConsentSourceChoice,
-} from "@/features/audience/utils/consent";
+} from "@/audience/utils/consent";
+
+export interface ConsentDeclarationFieldsProps {
+  value: ConsentDraft;
+  onChange: (next: ConsentDraft) => void;
+  /** Shown under the fields once the importer tries to continue. */
+  error?: string | null;
+  /** CSV imports read per-row opt-in dates; migrations do not have columns. */
+  showRowDateNote?: boolean;
+}
 
 /**
  * "How did these contacts opt in?" - the declaration every CSV import and
@@ -31,14 +40,7 @@ export function ConsentDeclarationFields({
   onChange,
   error,
   showRowDateNote = true,
-}: {
-  value: ConsentDraft;
-  onChange: (next: ConsentDraft) => void;
-  /** Shown under the fields once the importer tries to continue. */
-  error?: string | null;
-  /** CSV imports read per-row opt-in dates; migrations do not have columns. */
-  showRowDateNote?: boolean;
-}) {
+}: ConsentDeclarationFieldsProps) {
   const id = useId();
   const set = <K extends keyof ConsentDraft>(key: K, v: ConsentDraft[K]) =>
     onChange({ ...value, [key]: v });

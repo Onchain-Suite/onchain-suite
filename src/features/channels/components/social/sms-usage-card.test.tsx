@@ -3,9 +3,9 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { monthName, SmsUsageCard } from "./sms-usage-card";
-import { connectionsService } from "@/features/integrations";
+import { connectionsService } from "@/integrations";
 
-vi.mock("@/features/integrations/connections.service", () => ({
+vi.mock("@/integrations/connections.service", () => ({
   connectionsService: { smsManagedUsage: vi.fn() },
 }));
 vi.mock("@/hooks/client/use-account-org", () => ({

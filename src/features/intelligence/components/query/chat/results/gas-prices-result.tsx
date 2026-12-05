@@ -1,9 +1,9 @@
 import type {
   StructuredColumns,
   StructuredResultRow,
-} from "@/features/intelligence/types/query";
-import { createStructuredRowKey } from "@/features/intelligence/utils/query/row-cells";
-import { asDisplayText } from "@/features/intelligence/utils/result-format";
+} from "@/intelligence/types/query";
+import { createStructuredRowKey } from "@/intelligence/utils/query/row-cells";
+import { asDisplayText } from "@/intelligence/utils/result-format";
 
 interface GasPricesResultProps {
   rows: StructuredResultRow[];

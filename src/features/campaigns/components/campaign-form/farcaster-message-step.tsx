@@ -9,8 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-import { DeliveryChoice } from "@/features/campaigns/dm-send/delivery-choice";
-import type { CampaignFormData } from "@/features/campaigns/validations";
+import { DeliveryChoice } from "@/campaigns/dm-send/delivery-choice";
+import type { CampaignFormData } from "@/campaigns/validations";
 
 const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 
@@ -143,6 +143,16 @@ export function FarcasterMessageStep({
   );
 }
 
+interface FieldProps {
+  id: string;
+  label: string;
+  value: string;
+  max: number;
+  onChange: (v: string) => void;
+  placeholder: string;
+  multiline?: boolean;
+}
+
 function Field({
   id,
   label,
@@ -151,15 +161,7 @@ function Field({
   onChange,
   placeholder,
   multiline,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  max: number;
-  onChange: (v: string) => void;
-  placeholder: string;
-  multiline?: boolean;
-}) {
+}: FieldProps) {
   const over = value.length > max;
   const change = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     onChange(e.target.value);

@@ -7,11 +7,8 @@ import { toast } from "sonner";
 import {
   type IntelligenceQuerySuggestionTrackRequest,
   intelligenceService,
-} from "@/features/intelligence/intelligence.service";
-import type {
-  ConversionKind,
-  SegmentResult,
-} from "@/features/intelligence/types/query";
+} from "@/intelligence/intelligence.service";
+import type { ConversionKind, SegmentResult } from "@/intelligence/types/query";
 
 export interface UseQueryConversionsParams {
   /** The stored query the result actions point at. */

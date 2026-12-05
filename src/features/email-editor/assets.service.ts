@@ -1,12 +1,18 @@
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
-import type { AssetKind, UploadedAsset } from "./contracts/assets";
+import type { AssetKind, UploadedAsset } from "./contracts";
 
 export type { AssetKind, UploadedAsset } from "./contracts/assets";
 
 /** Uploads are small images; anything slower than this has stalled. */
 const UPLOAD_TIMEOUT_MS = 60_000;
+
+interface UploadAssetOptions {
+  kind?: AssetKind;
+  orgId?: string;
+  signal?: AbortSignal;
+}
 
 const unwrap = (payload: unknown): unknown =>
   isJsonObject(payload) && "data" in payload ? payload.data : payload;
@@ -15,11 +21,7 @@ export const assetsService = {
   /** Hosts an image so a sent email can reference it by URL (inboxes block data: images). */
   async upload(
     file: File,
-    {
-      kind = "image",
-      orgId,
-      signal,
-    }: { kind?: AssetKind; orgId?: string; signal?: AbortSignal } = {}
+    { kind = "image", orgId, signal }: UploadAssetOptions = {}
   ): Promise<UploadedAsset> {
     const form = new FormData();
     form.append("file", file);

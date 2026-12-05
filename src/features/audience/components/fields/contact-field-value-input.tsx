@@ -11,12 +11,12 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 
-import type { ContactFieldDefinition } from "@/features/audience/contracts/contact-fields";
+import type { ContactFieldDefinition } from "@/audience/contracts";
 import {
   type FieldDraft,
   parseFieldDate,
   toFieldDate,
-} from "@/features/audience/utils/contact-fields";
+} from "@/audience/utils/contact-fields";
 
 /** Radix Select reserves "" for "no selection", so "no value" needs a token. */
 const NONE = "__none__";
@@ -35,6 +35,16 @@ function ClearButton({ onClear }: { onClear: () => void }) {
   );
 }
 
+export interface ContactFieldValueInputProps {
+  id: string;
+  field: InputField;
+  draft: FieldDraft;
+  onChange: (next: FieldDraft) => void;
+  disabled?: boolean;
+  invalid?: boolean;
+  describedBy?: string;
+}
+
 /**
  * One typed input for a contact field value: number, switch, date picker,
  * select for `enum`, text otherwise. Used for a contact's value and for a
@@ -48,15 +58,7 @@ export function ContactFieldValueInput({
   disabled,
   invalid,
   describedBy,
-}: {
-  id: string;
-  field: InputField;
-  draft: FieldDraft;
-  onChange: (next: FieldDraft) => void;
-  disabled?: boolean;
-  invalid?: boolean;
-  describedBy?: string;
-}) {
+}: ContactFieldValueInputProps) {
   const aria = {
     "aria-invalid": invalid ? true : undefined,
     "aria-describedby": describedBy,

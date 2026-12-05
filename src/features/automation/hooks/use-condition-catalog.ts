@@ -3,10 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import { automationService } from "@/features/automation/automation.service";
-import { contactFieldsService } from "@/features/automation/contact-fields.service";
-import { BUILT_IN_CONDITION_EVENTS } from "@/features/automation/data/condition-events";
-import type { ConditionCatalog } from "@/features/automation/types/condition-catalog";
+import { automationService } from "@/automation/automation.service";
+import { contactFieldsService } from "@/automation/contact-fields.service";
+import { BUILT_IN_CONDITION_EVENTS } from "@/automation/data/condition-events";
+import type { ConditionCatalog } from "@/automation/types/condition-catalog";
 
 /**
  * What a condition can be about: event names and contact fields. The events

@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { hugeicon } from "@/components/common";
 
-import type { PresendCheck } from "../contracts/presend";
+import type { PresendCheck } from "../contracts";
 import { presendCopy } from "../utils/presend-copy";
 import { stepsOf } from "../utils/presend-errors";
 
@@ -25,20 +25,18 @@ interface CheckRowProps {
   onGoToStep?: (nodeId: string) => void;
 }
 
+interface CheckStepsProps {
+  nodeIds: string[];
+  stepName?: CheckRowProps["stepName"];
+  onGoToStep?: CheckRowProps["onGoToStep"];
+}
+
 /**
  * Which Send Email steps an automation check applies to. A step the page can
  * name gets a "Go to step"; one it can't is still listed (as "Email step") so
  * the count is honest, but has nowhere to go.
  */
-function CheckSteps({
-  nodeIds,
-  stepName,
-  onGoToStep,
-}: {
-  nodeIds: string[];
-  stepName?: CheckRowProps["stepName"];
-  onGoToStep?: CheckRowProps["onGoToStep"];
-}) {
+function CheckSteps({ nodeIds, stepName, onGoToStep }: CheckStepsProps) {
   return (
     <div className="space-y-1">
       <p className="text-xs font-medium text-muted-foreground">

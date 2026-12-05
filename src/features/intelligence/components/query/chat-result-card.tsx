@@ -14,7 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 import { formatPercent, MISSING } from "@/utils/number-format";
 
-import { formatCompactNumber } from "@/features/intelligence/utils/result-format";
+import { formatCompactNumber } from "@/intelligence/utils/result-format";
 
 const ChartPieIcon = hugeicon(PieChartIcon, "ChartPieIcon");
 const TableCellsIcon = hugeicon(Table01Icon, "TableCellsIcon");
@@ -42,18 +42,17 @@ const TABS: { id: ResultTab; label: string; icon: typeof TableCellsIcon }[] = [
   { id: "chart", label: "Chart", icon: ChartPieIcon },
 ];
 
+export interface ChatResultCardProps {
+  tableContent: ReactNode;
+  series: ChartSeriesPoint[];
+}
+
 /**
  * Tabbed result surface for a chat answer: Table (the paginated structured
  * render, passed in) and a single donut Chart derived from the rows. The Chart
  * tab is hidden when there's no numeric series to plot.
  */
-export function ChatResultCard({
-  tableContent,
-  series,
-}: {
-  tableContent: ReactNode;
-  series: ChartSeriesPoint[];
-}) {
+export function ChatResultCard({ tableContent, series }: ChatResultCardProps) {
   const hasChart = series.length > 0;
   const [tab, setTab] = useState<ResultTab>("table");
 

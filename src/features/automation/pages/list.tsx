@@ -45,7 +45,7 @@ import {
   readTotal,
   toLoopRow,
 } from "../utils/loop-rows";
-import { ContractAddressNudge } from "@/features/settings/client";
+import { ContractAddressNudge } from "@/settings/client";
 
 type Filter = "all" | LoopStatus;
 const FILTERS: Filter[] = ["all", "active", "paused", "draft"];
@@ -351,12 +351,14 @@ export function AutomationsListView() {
   );
 }
 
-function LoopsAnswerLine(props: {
+interface LoopsAnswerLineProps {
   live: number;
   entries: number;
   conversions: number;
   paused: number;
-}) {
+}
+
+function LoopsAnswerLine(props: LoopsAnswerLineProps) {
   const a = loopsAnswer(props);
   return (
     <>

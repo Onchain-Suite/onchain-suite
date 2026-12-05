@@ -3,7 +3,7 @@
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { OptInLinkCard } from "./opt-in-link-card";
-import { connectionsService } from "@/features/integrations";
+import { connectionsService } from "@/integrations";
 
 /**
  * WhatsApp opt-in: a wa.me link that opens WhatsApp with the opt-in message

@@ -10,8 +10,7 @@ import Link from "next/link";
 
 import { hugeicon } from "@/components/common";
 
-import type { Dashboard } from "../contracts/dashboards";
-import type { AnalyticsPeriod } from "../contracts/org-analytics";
+import type { AnalyticsPeriod, Dashboard } from "../contracts";
 import { defaultFor } from "../utils/gallery";
 
 const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
@@ -19,11 +18,28 @@ const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 const Squares2X2Icon = hugeicon(GridViewIcon, "Squares2X2Icon");
 const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
 
-const PERIODS: Array<{ id: AnalyticsPeriod; label: string }> = [
+interface PeriodOption {
+  id: AnalyticsPeriod;
+  label: string;
+}
+
+const PERIODS: PeriodOption[] = [
   { id: "7d", label: "Last 7 days" },
   { id: "30d", label: "Last 30 days" },
   { id: "90d", label: "Last 90 days" },
 ];
+
+export interface TabBarProps {
+  /** The open dashboard; null on the index. */
+  current: Dashboard | null;
+  period: AnalyticsPeriod;
+  dashboardCount: number;
+  onPeriod: (p: AnalyticsPeriod) => void;
+  onAddChart: (() => void) | null;
+  onNewDashboard: () => void;
+  onRename: () => void;
+  onDelete: () => void;
+}
 
 /** The built-in tabs (or a custom dashboard's name), the period, and the dashboard actions. */
 export function TabBar({
@@ -35,17 +51,7 @@ export function TabBar({
   onNewDashboard,
   onRename,
   onDelete,
-}: {
-  /** The open dashboard; null on the index. */
-  current: Dashboard | null;
-  period: AnalyticsPeriod;
-  dashboardCount: number;
-  onPeriod: (p: AnalyticsPeriod) => void;
-  onAddChart: (() => void) | null;
-  onNewDashboard: () => void;
-  onRename: () => void;
-  onDelete: () => void;
-}) {
+}: TabBarProps) {
   const custom = current && !current.builtIn;
   return (
     <nav className="an-tabs" aria-label="Analytics views">

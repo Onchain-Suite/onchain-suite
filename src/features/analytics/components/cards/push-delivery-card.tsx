@@ -7,10 +7,10 @@ import {
   CardLoading,
 } from "../analytics-card";
 import { MetricChart } from "../metric-chart";
-import type { AnalyticsPeriod } from "@/features/analytics/contracts/org-analytics";
-import { useAnalyticsSource } from "@/features/analytics/hooks/use-analytics-source";
-import { formatCount, formatDuration } from "@/features/analytics/utils/format";
-import { resolveMetric } from "@/features/analytics/utils/resolve-metric";
+import type { AnalyticsPeriod } from "@/analytics/contracts";
+import { useAnalyticsSource } from "@/analytics/hooks/use-analytics-source";
+import { formatCount, formatDuration } from "@/analytics/utils/format";
+import { resolveMetric } from "@/analytics/utils/resolve-metric";
 
 /** Queued to clicked, plus what is still waiting and what expired unseen. */
 export function PushDeliveryCard({ period }: { period: AnalyticsPeriod }) {

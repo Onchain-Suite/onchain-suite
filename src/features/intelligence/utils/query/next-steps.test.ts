@@ -6,7 +6,7 @@ import {
   extractWalletsFromMessage,
   isWalletAddress,
 } from "./next-steps";
-import type { ChatMessage } from "@/features/intelligence/types/query";
+import type { ChatMessage } from "@/intelligence/types/query";
 
 const EVM = "0x1111111111111111111111111111111111111111";
 const SOL = "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU";

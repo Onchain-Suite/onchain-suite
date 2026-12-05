@@ -23,22 +23,21 @@ import { SecretReveal } from "./secret-reveal";
 import type {
   DeveloperKey,
   DeveloperKeyWithToken,
-} from "@/features/integrations/contracts/developer";
-import { developerService } from "@/features/integrations/developer.service";
+} from "@/integrations/contracts";
+import { developerService } from "@/integrations/developer.service";
 
 const DEVELOPER_KEYS = ["developer", "keys"] as const;
+
+export interface RollKeyDialogProps {
+  keyRow: DeveloperKey | null;
+  onOpenChange: (open: boolean) => void;
+}
 
 /**
  * Issue a replacement key. A leak stops the old key now; a planned rotation
  * keeps it working for a grace period so servers can be redeployed first.
  */
-export function RollKeyDialog({
-  keyRow,
-  onOpenChange,
-}: {
-  keyRow: DeveloperKey | null;
-  onOpenChange: (open: boolean) => void;
-}) {
+export function RollKeyDialog({ keyRow, onOpenChange }: RollKeyDialogProps) {
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<"leaked" | "planned">("leaked");
   const [hours, setHours] = useState(24);

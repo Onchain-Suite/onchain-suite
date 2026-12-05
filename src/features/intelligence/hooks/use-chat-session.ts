@@ -15,15 +15,15 @@ import { toast } from "sonner";
 import {
   ALLOWED_UPLOAD_RE,
   MAX_UPLOAD_BYTES,
-} from "@/features/intelligence/constants/query";
-import { intelligenceService } from "@/features/intelligence/intelligence.service";
-import { useChatPromptStore } from "@/features/intelligence/stores/chat-prompt.store";
+} from "@/intelligence/constants/query";
+import { intelligenceService } from "@/intelligence/intelligence.service";
+import { useChatPromptStore } from "@/intelligence/stores/chat-prompt.store";
 import type {
   ChatAttachment,
   ChatMessage,
   NextStep,
-} from "@/features/intelligence/types/query";
-import { buildNextSteps } from "@/features/intelligence/utils/query/next-steps";
+} from "@/intelligence/types/query";
+import { buildNextSteps } from "@/intelligence/utils/query/next-steps";
 
 export interface UseChatSessionParams {
   /** Seeds the composer draft on mount (Reports tab "Open"). */

@@ -54,7 +54,7 @@ import {
   stampPendingStartPath,
   useOnboardingAbandonment,
   WIZARD_STARTED_KEY,
-} from "@/features/onboarding";
+} from "@/onboarding";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 

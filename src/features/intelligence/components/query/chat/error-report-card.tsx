@@ -3,8 +3,8 @@ import { toast } from "sonner";
 
 import { Icon } from "@/components/common";
 
-import type { AgentFailureReport } from "@/features/intelligence/types/query";
-import { formatAgentFailureReport } from "@/features/intelligence/utils/query/agent-failure";
+import type { AgentFailureReport } from "@/intelligence/types/query";
+import { formatAgentFailureReport } from "@/intelligence/utils/query/agent-failure";
 
 interface ErrorReportCardProps {
   report: AgentFailureReport;

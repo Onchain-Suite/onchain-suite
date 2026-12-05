@@ -18,7 +18,7 @@ import { hugeicon } from "@/components/common";
 
 import { cn } from "@/lib/utils";
 
-import type { CampaignChannel } from "@/features/campaigns/validations";
+import type { CampaignChannel } from "@/campaigns/validations";
 
 const ArrowTopRightOnSquareIcon = hugeicon(
   ArrowUpRight03Icon,

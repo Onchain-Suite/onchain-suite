@@ -9,12 +9,12 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EndpointDialog } from "./endpoint-dialog";
-import { developerService } from "@/features/integrations/developer.service";
+import { developerService } from "@/integrations/developer.service";
 
-vi.mock("@/features/integrations/developer.service", () => ({
+vi.mock("@/integrations/developer.service", () => ({
   developerService: { createWebhook: vi.fn(), updateWebhook: vi.fn() },
 }));
-vi.mock("@/features/integrations/hooks/use-webhooks", () => ({
+vi.mock("@/integrations/hooks/use-webhooks", () => ({
   useWebhookTopics: () => ({
     data: ["contact.created", "message.delivered"],
     isPending: false,

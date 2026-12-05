@@ -1,4 +1,4 @@
-import { CreateCampaignPage } from "@/features/campaigns/pages";
+import { CreateCampaignPage } from "@/campaigns/pages";
 
 export const dynamic = "force-dynamic";
 

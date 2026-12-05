@@ -1,10 +1,10 @@
 import { SqlAssistant } from "./sql-assistant";
 import { SqlEditor } from "./sql-editor";
 import { SqlOutcome } from "./sql-outcome";
-import type { UseQueryConversionsResult } from "@/features/intelligence/hooks/use-query-conversions";
-import { useSqlAssistant } from "@/features/intelligence/hooks/use-sql-assistant";
-import type { UseSqlRunResult } from "@/features/intelligence/hooks/use-sql-run";
-import type { QueryScope } from "@/features/intelligence/types/query";
+import type { UseQueryConversionsResult } from "@/intelligence/hooks/use-query-conversions";
+import { useSqlAssistant } from "@/intelligence/hooks/use-sql-assistant";
+import type { UseSqlRunResult } from "@/intelligence/hooks/use-sql-run";
+import type { QueryScope } from "@/intelligence/types/query";
 
 interface SqlSurfaceProps {
   scope: QueryScope;

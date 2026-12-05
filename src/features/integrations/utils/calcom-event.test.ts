@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { CalcomBookingPayload } from "../contracts/calcom";
+import type { CalcomBookingPayload } from "../contracts";
 import {
   DEFAULT_EVENT_NAME,
   DEFAULT_TARGET_LIST,

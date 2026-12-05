@@ -8,13 +8,15 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import type { Crumb } from "../utils/breadcrumbs";
 import { Breadcrumbs } from "./breadcrumbs";
 
+export interface DashboardHeaderProps {
+  breadcrumbs: Crumb[];
+  hasActiveOrganization?: boolean;
+}
+
 export const DashboardHeader = ({
   breadcrumbs,
   hasActiveOrganization = true,
-}: {
-  breadcrumbs: Crumb[];
-  hasActiveOrganization?: boolean;
-}) => {
+}: DashboardHeaderProps) => {
   const palette = useCommandPalette();
   return (
     // 52px bar inside the raised workspace panel, as in the 2.7 reference.

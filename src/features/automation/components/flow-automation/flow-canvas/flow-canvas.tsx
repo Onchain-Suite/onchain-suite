@@ -26,7 +26,7 @@ import {
   type FlowTree,
   MAX_TRIGGERS,
   type Slot,
-} from "@/features/automation/utils/flow-tree";
+} from "@/automation/utils/flow-tree";
 
 const ArrowsPointingInIcon = hugeicon(MinimizeIcon, "ArrowsPointingInIcon");
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
@@ -67,16 +67,14 @@ interface Ctx extends FlowCanvasProps {
 const slotKey = (slots: Slot[]) =>
   slots.map((s) => `${s.source}:${s.handle ?? ""}>${s.target ?? ""}`).join("|");
 
-/** A line between two steps: the "+" to insert there, and a drop target while dragging. */
-function SlotLine({
-  slots,
-  ctx,
-  end,
-}: {
+interface SlotLineProps {
   slots: Slot[];
   ctx: Ctx;
   end?: boolean;
-}) {
+}
+
+/** A line between two steps: the "+" to insert there, and a drop target while dragging. */
+function SlotLine({ slots, ctx, end }: SlotLineProps) {
   const key = slotKey(slots);
   const open = ctx.menuAt === key;
   return (
@@ -112,15 +110,13 @@ function SlotLine({
   );
 }
 
-function Card({
-  id,
-  ctx,
-  trigger,
-}: {
+interface CardProps {
   id: string;
   ctx: Ctx;
   trigger?: boolean;
-}) {
+}
+
+function Card({ id, ctx, trigger }: CardProps) {
   const node = ctx.nodes.get(id);
   if (!node) return null;
   return (
@@ -159,7 +155,12 @@ function EndMark() {
   );
 }
 
-function Path({ path, ctx }: { path: FlowPath; ctx: Ctx }) {
+interface PathProps {
+  path: FlowPath;
+  ctx: Ctx;
+}
+
+function Path({ path, ctx }: PathProps) {
   const last = path.steps[path.steps.length - 1]?.item;
   // After paths that never meet, each path ends on its own, with its own "+".
   const endsInOpenFork = last?.kind === "branch" && forkOpen(last.paths);

@@ -10,6 +10,11 @@ export function chosenSize(contacts: unknown): number | undefined {
     : undefined;
 }
 
+export interface SubscribeRequestForParams {
+  contacts?: number;
+  extraSeats?: number;
+}
+
 /**
  * The body for `POST /billing/subscribe` (the card path).
  *
@@ -22,7 +27,7 @@ export function chosenSize(contacts: unknown): number | undefined {
 export function subscribeRequestFor(
   plan: string,
   organizationId: string,
-  options?: { contacts?: number; extraSeats?: number }
+  options?: SubscribeRequestForParams
 ): SubscribeRequest {
   const contacts = chosenSize(options?.contacts);
   const seats = clampExtraSeats(options?.extraSeats);

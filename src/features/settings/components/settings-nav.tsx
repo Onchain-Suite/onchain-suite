@@ -10,6 +10,13 @@ export interface SettingsNavItem {
   icon?: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
+export interface SettingsNavProps {
+  items: SettingsNavItem[];
+  value: string;
+  onValueChange: (id: string) => void;
+  className?: string;
+}
+
 /**
  * Vertical settings sub-nav (Profile / Account / Privacy & Identity / …). The
  * "Settings" title sits above it so the whole left column reads as one unit,
@@ -20,12 +27,7 @@ export function SettingsNav({
   value,
   onValueChange,
   className,
-}: {
-  items: SettingsNavItem[];
-  value: string;
-  onValueChange: (id: string) => void;
-  className?: string;
-}) {
+}: SettingsNavProps) {
   return (
     <nav aria-label="Settings sections" className={className}>
       <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">

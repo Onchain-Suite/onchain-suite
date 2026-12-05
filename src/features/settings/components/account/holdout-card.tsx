@@ -12,15 +12,15 @@ import { Switch } from "@/components/ui/switch";
 
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
-import { SettingsCard } from "@/features/settings/components/settings-card";
+import { SettingsCard } from "@/settings/components/settings-card";
 import {
   type HoldoutPolicy,
   holdoutService,
   SUGGESTED_CAMPAIGN_PCT,
   SUGGESTED_GLOBAL_PCT,
-} from "@/features/settings/holdout.service";
+} from "@/settings/holdout.service";
 
-const HOLDOUT_QUERY_KEY = ["organization", "settings", "holdout"];
+const HOLDOUT_QUERY_KEY = ["organization", "settings", "holdout"] as const;
 
 const pctIsValid = (raw: string) => {
   const n = Number(raw);

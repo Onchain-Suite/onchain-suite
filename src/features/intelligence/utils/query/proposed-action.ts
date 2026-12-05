@@ -3,7 +3,7 @@ import { isJsonObject } from "@/lib/utils";
 import type {
   IntelligenceAgentStructuredResult,
   IntelligenceProposedAction,
-} from "@/features/intelligence/intelligence.service";
+} from "@/intelligence/intelligence.service";
 
 /**
  * A confirm-gated action the agent proposed but did NOT run. A proposal is a

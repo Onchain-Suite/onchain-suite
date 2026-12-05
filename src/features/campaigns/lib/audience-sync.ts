@@ -47,6 +47,14 @@ export interface SyncAudienceSettingsResult {
   estimate: CampaignAudienceEstimate | null;
 }
 
+export interface SyncAudienceSettingsParams {
+  audience: CampaignAudienceSelection;
+  tracking: CampaignTrackingSettings;
+  forceEstimate?: boolean;
+  /** Skip the estimate entirely (e.g. the wizard's Continue save). */
+  skipEstimate?: boolean;
+}
+
 /**
  * Persist audience + tracking settings, sending only the requests whose
  * payload differs from the last successful sync. A recipient estimate is
@@ -55,13 +63,7 @@ export interface SyncAudienceSettingsResult {
  */
 export async function syncAudienceSettings(
   campaignId: string,
-  options: {
-    audience: CampaignAudienceSelection;
-    tracking: CampaignTrackingSettings;
-    forceEstimate?: boolean;
-    /** Skip the estimate entirely (e.g. the wizard's Continue save). */
-    skipEstimate?: boolean;
-  }
+  options: SyncAudienceSettingsParams
 ): Promise<SyncAudienceSettingsResult> {
   const aKey = audienceKey(campaignId);
   const tKey = trackingKey(campaignId);

@@ -1,16 +1,15 @@
 import { Button } from "@/components/ui/button";
 
+export interface RunStatusErrorProps {
+  message: string;
+  onRetry: () => void;
+}
+
 /**
  * Shown in place of a run's controls when its status could not be read. A run
  * may be going on the server, so this offers a second look, not a Start.
  */
-export function RunStatusError({
-  message,
-  onRetry,
-}: {
-  message: string;
-  onRetry: () => void;
-}) {
+export function RunStatusError({ message, onRetry }: RunStatusErrorProps) {
   return (
     <div className="space-y-2" role="alert">
       <p className="text-sm text-foreground">

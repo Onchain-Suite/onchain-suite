@@ -15,26 +15,25 @@ import {
 
 import { ConnectorPanel } from "../connect/connector-panel";
 import { MigrationRun } from "./migration-run";
-import { connectorFor } from "@/features/integrations/data/connectors";
-import { MIGRATION_CONSENT } from "@/features/integrations/data/migrations";
-import type { Migration } from "@/features/integrations/types/sources";
+import { connectorFor } from "@/integrations/data/connectors";
+import { MIGRATION_CONSENT } from "@/integrations/data/migrations";
+import type { Migration } from "@/integrations/types/sources";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,
   "ExclamationTriangleIcon"
 );
 
+export interface MigrateDialogProps {
+  migration: Migration | null;
+  onOpenChange: (open: boolean) => void;
+}
+
 /**
  * Migrating from one tool: what comes across and what does not, then connect
  * and run. Tools with no importer yet get the CSV route, said plainly.
  */
-export function MigrateDialog({
-  migration,
-  onOpenChange,
-}: {
-  migration: Migration | null;
-  onOpenChange: (open: boolean) => void;
-}) {
+export function MigrateDialog({ migration, onOpenChange }: MigrateDialogProps) {
   const def = migration ? connectorFor(migration.id) : null;
   const isFile = migration?.category === "file";
 

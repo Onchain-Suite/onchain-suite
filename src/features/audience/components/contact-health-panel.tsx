@@ -16,6 +16,11 @@ const bandLabel = (score: number): string => {
   return "At risk";
 };
 
+export interface ContactHealthPanelProps {
+  profileId: string;
+  open: boolean;
+}
+
 /**
  * The contact's health score, band and the signals behind it, from
  * `GET /audience/profiles/:id/health`. Renders nothing when the backend has no
@@ -24,10 +29,7 @@ const bandLabel = (score: number): string => {
 export function ContactHealthPanel({
   profileId,
   open,
-}: {
-  profileId: string;
-  open: boolean;
-}) {
+}: ContactHealthPanelProps) {
   const query = useQuery({
     queryKey: ["audience", "profile-health", profileId],
     queryFn: () => audienceService.getProfileHealth(profileId),

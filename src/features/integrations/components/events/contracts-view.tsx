@@ -8,8 +8,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { EventsPane } from "./events-pane";
 import { EventsEmpty, EventsRow, EventsTable } from "./events-table";
-import { shortAddress } from "@/features/integrations/utils/events";
-import type { ProjectSettingsAddressRow } from "@/features/settings";
+import { shortAddress } from "@/integrations/utils/events";
+import type { ProjectSettingsAddressRow } from "@/settings";
+
+export interface ContractsViewProps {
+  contracts: ProjectSettingsAddressRow[];
+  isLoading: boolean;
+  /** A chain's name from its key. */
+  chainLabel: (slug?: string) => string;
+  onAdd: () => void;
+}
 
 /** The contracts we index: where every on-chain trigger comes from. */
 export function ContractsView({
@@ -17,13 +25,7 @@ export function ContractsView({
   isLoading,
   chainLabel,
   onAdd,
-}: {
-  contracts: ProjectSettingsAddressRow[];
-  isLoading: boolean;
-  /** A chain's name from its key. */
-  chainLabel: (slug?: string) => string;
-  onAdd: () => void;
-}) {
+}: ContractsViewProps) {
   return (
     <EventsPane
       icon={FlashIcon}

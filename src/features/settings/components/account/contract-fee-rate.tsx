@@ -5,13 +5,17 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-import {
-  bpsToPercent,
-  percentToBps,
-} from "@/features/settings/utils/project-value";
+import { bpsToPercent, percentToBps } from "@/settings/utils/project-value";
 
 export const FEE_RATE_HELP =
   "Share of each transfer to this contract that the project keeps. A mint keeps 100%, a 0.3% swap pool keeps 0.3. Leave empty if it earns the project nothing.";
+
+export interface FeeRateInputProps {
+  id: string;
+  value: string;
+  onChange: (next: string) => void;
+  error?: string;
+}
 
 /**
  * Percent input for a contract's fee rate. People think in percent, the API
@@ -23,12 +27,7 @@ export function FeeRateInput({
   value,
   onChange,
   error,
-}: {
-  id: string;
-  value: string;
-  onChange: (next: string) => void;
-  error?: string;
-}) {
+}: FeeRateInputProps) {
   return (
     <div className="flex flex-col gap-1">
       <div className="relative">
@@ -58,6 +57,13 @@ export function FeeRateInput({
   );
 }
 
+export interface ContractFeeRateProps {
+  feeBps?: number;
+  rowId: string;
+  saving: boolean;
+  onSave: (next: number | undefined) => Promise<unknown>;
+}
+
 /**
  * The fee rate on a saved contract row: a read-only chip until "Edit", then an
  * inline input. Saving sends integer bps, or `undefined` to clear it.
@@ -67,12 +73,7 @@ export function ContractFeeRate({
   rowId,
   saving,
   onSave,
-}: {
-  feeBps?: number;
-  rowId: string;
-  saving: boolean;
-  onSave: (next: number | undefined) => Promise<unknown>;
-}) {
+}: ContractFeeRateProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | undefined>();

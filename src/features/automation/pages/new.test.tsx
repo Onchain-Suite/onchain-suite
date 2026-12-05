@@ -5,18 +5,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { automationService } from "../automation.service";
 import { protocolTemplates } from "../data/protocol-templates";
 import { NewAutomationPage } from "./new";
+import type { NextLinkMockProps } from "@/test/mocks/next-link";
 
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("next/link", () => ({
-  default: ({
-    href,
-    children,
-    ...rest
-  }: {
-    href: unknown;
-    children: React.ReactNode;
-  }) => (
+  default: ({ href, children, ...rest }: NextLinkMockProps) => (
     <a href={String(href)} {...rest}>
       {children}
     </a>

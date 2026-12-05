@@ -1,7 +1,7 @@
 import { isJsonObject } from "@/lib/utils";
 
 import type { List, ReachableCounts, Segment } from "../types";
-import { audienceService } from "@/features/audience";
+import { audienceService } from "@/audience";
 
 /**
  * Audience tags are selectable in the campaign picker as `tag:<name>` ids -
@@ -129,12 +129,19 @@ const isRateLimitedError = (error: unknown) => {
   return msg.includes("429") || msg.toLowerCase().includes("rate limit");
 };
 
+interface TagPageProgress {
+  tag: string;
+  page: number;
+}
+
+interface ListTagProfileIdsParams {
+  signal?: AbortSignal;
+  onProgress?: (value: TagPageProgress) => void;
+}
+
 const listTagProfileIds = async (
   tag: string,
-  options?: {
-    signal?: AbortSignal;
-    onProgress?: (value: { tag: string; page: number }) => void;
-  }
+  options?: ListTagProfileIdsParams
 ) => {
   const limit = 200;
   const ids: string[] = [];
@@ -169,6 +176,16 @@ const listTagProfileIds = async (
   return ids;
 };
 
+interface ResolveTagsProgress extends TagPageProgress {
+  current: number;
+  total: number;
+}
+
+export interface ResolveTagsToProfileIdsParams {
+  signal?: AbortSignal;
+  onProgress?: (value: ResolveTagsProgress) => void;
+}
+
 /**
  * Expand selected tag names into the tagged contacts' profile ids
  * (GET /audience/profiles?tag=). Failures per tag resolve to an empty set
@@ -176,15 +193,7 @@ const listTagProfileIds = async (
  */
 export async function resolveTagsToProfileIds(
   tagNames: string[],
-  options?: {
-    signal?: AbortSignal;
-    onProgress?: (value: {
-      current: number;
-      total: number;
-      tag: string;
-      page: number;
-    }) => void;
-  }
+  options?: ResolveTagsToProfileIdsParams
 ): Promise<string[]> {
   if (tagNames.length === 0) return [];
   const seen = new Set<string>();
@@ -227,6 +236,11 @@ export const getEstimatedRecipientsFromSelection = (
   );
 };
 
+export interface ReachabilityGateResult {
+  disabled?: boolean;
+  disabledHint?: string;
+}
+
 /**
  * Gate a group row (segment/list/tag) by the campaign's current channel.
  *
@@ -250,7 +264,7 @@ export const getEstimatedRecipientsFromSelection = (
 export const reachabilityGate = (
   reachableVia: ("email" | "push")[] | undefined,
   isPush: boolean
-): { disabled?: boolean; disabledHint?: string } => {
+): ReachabilityGateResult => {
   // Only gate PUSH. `reachableVia`'s "push" entry is wallet presence - a hard,
   // reliable signal - so a group with no wallet really can't receive an in-app
   // push. Its "email" entry, however, has the SAME server-side under-count as

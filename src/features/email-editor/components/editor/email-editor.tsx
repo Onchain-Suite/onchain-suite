@@ -21,19 +21,16 @@ import { ImportHtmlDialog, ViewHtmlDialog } from "./html-dialogs";
 import { InsertPanel } from "./insert-panel";
 import { SuggestionList } from "./suggestion-list";
 import { type EditorDevice, type EditorMode, TopBar } from "./top-bar";
-import { selectedParts } from "@/features/email-editor/editor/selection";
-import { useEmailTiptap } from "@/features/email-editor/hooks/use-email-tiptap";
-import type { DocNode } from "@/features/email-editor/types/email-doc";
+import { selectedParts } from "@/email-editor/editor/selection";
+import { useEmailTiptap } from "@/email-editor/hooks/use-email-tiptap";
+import type { DocNode } from "@/email-editor/types/email-doc";
 import {
   hiddenSections,
   missingRequiredTags,
   recipientTags,
   sectionTags,
-} from "@/features/email-editor/utils/doc-text";
-import {
-  emailBytes,
-  renderEmailHtml,
-} from "@/features/email-editor/utils/render-email";
+} from "@/email-editor/utils/doc-text";
+import { emailBytes, renderEmailHtml } from "@/email-editor/utils/render-email";
 
 export interface EmailEditorProps {
   name: string;

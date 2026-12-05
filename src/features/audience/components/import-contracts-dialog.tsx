@@ -21,7 +21,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { projectSettingsService } from "@/features/settings";
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
+import { projectSettingsQueries, projectSettingsService } from "@/settings";
 
 const EVM_RE = /^0x[0-9a-fA-F]{40}$/;
 const SOL_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -29,6 +31,11 @@ const SOL_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 interface ParsedContract {
   address: string;
   chain: string;
+}
+
+export interface ParseContractLinesResult {
+  rows: ParsedContract[];
+  skipped: number;
 }
 
 /**
@@ -39,7 +46,7 @@ interface ParsedContract {
 export function parseContractLines(
   text: string,
   defaultChain: string
-): { rows: ParsedContract[]; skipped: number } {
+): ParseContractLinesResult {
   const rows: ParsedContract[] = [];
   const seen = new Set<string>();
   let skipped = 0;
@@ -61,6 +68,12 @@ export function parseContractLines(
   return { rows, skipped };
 }
 
+export interface ImportContractsDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onImported?: () => void;
+}
+
 /**
  * Bulk-import tracked contract addresses (+ chain) into the org's project
  * settings - the same store the Settings → Contracts card writes to. Once saved,
@@ -72,20 +85,15 @@ export function ImportContractsDialog({
   open,
   onOpenChange,
   onImported,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onImported?: () => void;
-}) {
+}: ImportContractsDialogProps) {
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
   const [defaultChain, setDefaultChain] = useState("");
 
+  const { organizationId } = useAccountOrg();
   const chainsQuery = useQuery({
-    queryKey: ["project-supported-chains"],
-    queryFn: () => projectSettingsService.getSupportedChains(),
-    enabled: open,
-    staleTime: 5 * 60 * 1000,
+    ...projectSettingsQueries.supportedChains(organizationId),
+    enabled: open && Boolean(organizationId),
   });
   // Holder discovery only has an EVM data plane - hide chains with no plane
   // (e.g. Solana) so a user can't add contracts that would return no holders.

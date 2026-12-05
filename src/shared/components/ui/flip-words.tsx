@@ -6,15 +6,17 @@ import { v7 } from "uuid";
 
 import { cn } from "@/lib/utils";
 
+export interface FlipWordsProps {
+  words: string[];
+  duration?: number;
+  className?: string;
+}
+
 export const FlipWords = ({
   words,
   duration = 3000,
   className,
-}: {
-  words: string[];
-  duration?: number;
-  className?: string;
-}) => {
+}: FlipWordsProps) => {
   const [currentWord, setCurrentWord] = useState(words[0]);
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
 

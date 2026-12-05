@@ -1,8 +1,4 @@
-import type {
-  BuiltInDashboardId,
-  ChartKind,
-  MetricId,
-} from "../contracts/dashboards";
+import type { BuiltInDashboardId, ChartKind, MetricId } from "../contracts";
 
 /**
  * What each built-in tab shows, in the reference dashboard's order. Measures
@@ -184,10 +180,14 @@ export const BUILT_IN_LAYOUTS: Record<BuiltInDashboardId, LayoutCard[]> = {
   ],
 };
 
+/** One measure a built-in tab draws: its card title and the metric behind it. */
+export interface LayoutMetric {
+  title: string;
+  metric: MetricId;
+}
+
 /** Every measure a built-in tab draws, for its CSV export. */
-export const layoutMetrics = (
-  tab: BuiltInDashboardId
-): Array<{ title: string; metric: MetricId }> =>
+export const layoutMetrics = (tab: BuiltInDashboardId): LayoutMetric[] =>
   BUILT_IN_LAYOUTS[tab].flatMap((c) =>
     c.kind === "metric" ? [{ title: c.title, metric: c.metric }] : []
   );

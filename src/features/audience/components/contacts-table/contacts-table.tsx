@@ -34,10 +34,10 @@ import {
   type ContactRowActions,
   ContactRowActionsProvider,
 } from "./row-actions";
-import type { AudienceOverview } from "@/features/audience/audience.service";
-import type { ContactFieldDefinition } from "@/features/audience/contracts/contact-fields";
-import { useContactsGridLayout } from "@/features/audience/hooks/use-contacts-grid-layout";
-import type { ContactRow } from "@/features/audience/utils/contact-row";
+import type { AudienceOverview } from "@/audience/audience.service";
+import type { ContactFieldDefinition } from "@/audience/contracts";
+import { useContactsGridLayout } from "@/audience/hooks/use-contacts-grid-layout";
+import type { ContactRow } from "@/audience/utils/contact-row";
 
 const whole = new Intl.NumberFormat("en-US");
 const contactsLabel = (n: number) =>
@@ -64,6 +64,21 @@ export interface ContactsPage {
   onPageSizeChange: (pageSize: number) => void;
 }
 
+export interface ContactsTableProps {
+  rows: ContactRow[];
+  overview: AudienceOverview | undefined;
+  selectedIds: string[];
+  onSelectionChange: (ids: string[]) => void;
+  selectionActions?: ReactNode;
+  sortDir: "asc" | "desc" | null;
+  onCycleSort: () => void;
+  copiedId: string | null;
+  onOpen: (id: string) => void;
+  onCopy: (row: ContactRow) => void;
+  fieldColumns: ContactFieldDefinition[];
+  paging: ContactsPage;
+}
+
 /**
  * The Contacts tab: workspace KPIs, then one server page of contacts on the
  * ReUI data grid, with drag-and-drop columns (order, hidden columns and
@@ -87,20 +102,7 @@ export function ContactsTable({
   onCopy,
   fieldColumns,
   paging,
-}: {
-  rows: ContactRow[];
-  overview: AudienceOverview | undefined;
-  selectedIds: string[];
-  onSelectionChange: (ids: string[]) => void;
-  selectionActions?: ReactNode;
-  sortDir: "asc" | "desc" | null;
-  onCycleSort: () => void;
-  copiedId: string | null;
-  onOpen: (id: string) => void;
-  onCopy: (row: ContactRow) => void;
-  fieldColumns: ContactFieldDefinition[];
-  paging: ContactsPage;
-}) {
+}: ContactsTableProps) {
   const columns = useMemo(
     () => buildContactColumns({ fieldColumns, sortDir, onCycleSort }),
     [fieldColumns, sortDir, onCycleSort]

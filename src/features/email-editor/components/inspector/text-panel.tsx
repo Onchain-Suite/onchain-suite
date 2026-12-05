@@ -3,8 +3,8 @@
 import type { Editor } from "@tiptap/react";
 
 import { ContactFieldTags } from "./contact-field-tags";
-import { MERGE_TAGS } from "@/features/email-editor/data/merge-tags";
-import { insertTag } from "@/features/email-editor/editor/extensions";
+import { MERGE_TAGS } from "@/email-editor/data/merge-tags";
+import { insertTag } from "@/email-editor/editor/extensions";
 
 const BODY_TAGS = MERGE_TAGS.filter((t) => t.group !== "Compliance");
 

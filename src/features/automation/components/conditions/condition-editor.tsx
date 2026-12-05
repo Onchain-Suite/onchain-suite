@@ -9,8 +9,8 @@ import "../flow-automation/step-panel/step-panel.css";
 import "./condition-editor.css";
 import { ConditionIssueList } from "./condition-issue-list";
 import { ConditionLeafRow, type LeafRowOptions } from "./condition-leaf-row";
-import type { ConditionNode } from "@/features/automation/contracts/conditions";
-import type { ConditionCatalog } from "@/features/automation/types/condition-catalog";
+import type { ConditionNode } from "@/automation/contracts";
+import type { ConditionCatalog } from "@/automation/types/condition-catalog";
 import {
   type ConditionDraft,
   conditionToDraft,
@@ -25,11 +25,11 @@ import {
   MAX_CONDITION_LEAVES,
   nextDraftId,
   type RowDraft,
-} from "@/features/automation/utils/conditions/condition-draft";
+} from "@/automation/utils/conditions/condition-draft";
 import {
   assignIssuesToRows,
   type ConditionIssue,
-} from "@/features/automation/utils/conditions/condition-issues";
+} from "@/automation/utils/conditions/condition-issues";
 
 export interface ConditionEditorProps {
   /** The condition in its wire shape; null when there is none yet. */

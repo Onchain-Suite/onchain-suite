@@ -49,10 +49,12 @@ export function formatDate(value: unknown): string {
   }
 }
 
-const RELATIVE_UNITS: Array<{
+interface RelativeUnit {
   unit: Intl.RelativeTimeFormatUnit;
   seconds: number;
-}> = [
+}
+
+const RELATIVE_UNITS: RelativeUnit[] = [
   { unit: "year", seconds: 31_536_000 },
   { unit: "month", seconds: 2_592_000 },
   { unit: "week", seconds: 604_800 },
@@ -81,16 +83,20 @@ export function formatRelativeTime(value: unknown): string {
   }
 }
 
+export interface FormatTimestampPartsResult {
+  label: string;
+  title: string;
+}
+
 /**
  * Recency-first label with the exact timestamp for the `title` attribute:
  * `{ label: "3 hours ago", title: "Jul 22, 2026, 8:37 AM" }`. Use for
  * "Saved …" / "Last edited …" style text, where the reader wants "how long
  * ago" at a glance but occasionally needs the precise time.
  */
-export function formatTimestampParts(value: unknown): {
-  label: string;
-  title: string;
-} {
+export function formatTimestampParts(
+  value: unknown
+): FormatTimestampPartsResult {
   return {
     label: formatRelativeTime(value),
     title: formatDateTime(value),

@@ -4,6 +4,17 @@ const n = (v: number) => v.toLocaleString("en-US");
 const s = (v: number, one: string, many = `${one}s`) =>
   `${n(v)} ${v === 1 ? one : many}`;
 
+export interface AudienceAnswerLineProps {
+  tab: AudienceTab;
+  total: number;
+  withWallet: number;
+  emailReachable?: number;
+  pushReachable?: number;
+  segments?: number;
+  lists: number;
+  tags: number;
+}
+
 /**
  * The Audience header's one sentence, per tab (2.7): what is here and what to
  * know about it. It replaced four stat cards. Reachability is per channel, so
@@ -18,16 +29,7 @@ export function AudienceAnswerLine({
   segments,
   lists,
   tags,
-}: {
-  tab: AudienceTab;
-  total: number;
-  withWallet: number;
-  emailReachable?: number;
-  pushReachable?: number;
-  segments?: number;
-  lists: number;
-  tags: number;
-}) {
+}: AudienceAnswerLineProps) {
   if (tab === "segments") {
     if (segments === undefined)
       return "Groups defined by rules, kept up to date as people start and stop matching.";

@@ -3,7 +3,7 @@
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { OptInLinkCard } from "./opt-in-link-card";
-import { connectionsService } from "@/features/integrations";
+import { connectionsService } from "@/integrations";
 
 /**
  * SMS opt-in: an `sms:` link (or the number + message) the contact texts back.

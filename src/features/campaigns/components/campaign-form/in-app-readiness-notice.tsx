@@ -9,7 +9,7 @@ import Link from "next/link";
 
 import { hugeicon } from "@/components/common";
 
-import type { InAppReadiness } from "@/features/campaigns/utils/inapp-readiness";
+import type { InAppReadiness } from "@/campaigns/utils/inapp-readiness";
 
 const ArrowTopRightOnSquareIcon = hugeicon(
   ArrowUpRight03Icon,

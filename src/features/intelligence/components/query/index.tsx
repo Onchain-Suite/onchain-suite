@@ -6,11 +6,11 @@ import { ChatSurface } from "./chat/chat-surface";
 import { NameDialog } from "./dialogs/name-dialog";
 import { SegmentResultDialog } from "./dialogs/segment-result-dialog";
 import { SqlSurface } from "./sql/sql-surface";
-import { DEFAULT_QUERY_SCOPE } from "@/features/intelligence/constants/query";
-import { useQueryConversions } from "@/features/intelligence/hooks/use-query-conversions";
-import { useQuerySurface } from "@/features/intelligence/hooks/use-query-surface";
-import { useSqlRun } from "@/features/intelligence/hooks/use-sql-run";
-import { getChainCoverageLabel } from "@/features/intelligence/utils/query/chain-coverage";
+import { DEFAULT_QUERY_SCOPE } from "@/intelligence/constants/query";
+import { useQueryConversions } from "@/intelligence/hooks/use-query-conversions";
+import { useQuerySurface } from "@/intelligence/hooks/use-query-surface";
+import { useSqlRun } from "@/intelligence/hooks/use-sql-run";
+import { getChainCoverageLabel } from "@/intelligence/utils/query/chain-coverage";
 
 const CHAIN_COVERAGE_LABEL = getChainCoverageLabel(DEFAULT_QUERY_SCOPE.chains);
 

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { AnimatedLoading } from "@/components/loading";
 
-import { PaymentThankYou } from "@/features/billing/components/payment-thank-you";
+import { PaymentThankYou } from "@/billing/components/payment-thank-you";
 
 export const dynamic = "force-dynamic";
 

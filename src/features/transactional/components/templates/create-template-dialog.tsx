@@ -15,16 +15,18 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { useTemplateActions } from "@/features/transactional/hooks/use-templates";
-import { TRANSACTIONAL_ROUTES } from "@/features/transactional/utils/routes";
-import {
-  isValidAlias,
-  suggestAlias,
-} from "@/features/transactional/utils/templates";
+import { useTemplateActions } from "@/transactional/hooks/use-templates";
+import { TRANSACTIONAL_ROUTES } from "@/transactional/utils/routes";
+import { isValidAlias, suggestAlias } from "@/transactional/utils/templates";
 
 /** What a new template starts with, so the editor opens on something that renders. */
 const STARTER_HTML = `<p>Hi {{ name }},</p>\n<p>Thanks for signing up.</p>`;
 const STARTER_TEXT = `Hi {{ name }},\n\nThanks for signing up.`;
+
+export interface CreateTemplateDialogProps {
+  open: boolean;
+  onClose: () => void;
+}
 
 /**
  * Name, alias and subject, then straight into the editor. The alias follows
@@ -33,10 +35,7 @@ const STARTER_TEXT = `Hi {{ name }},\n\nThanks for signing up.`;
 export function CreateTemplateDialog({
   open,
   onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
+}: CreateTemplateDialogProps) {
   const router = useRouter();
   const { create } = useTemplateActions();
   const [name, setName] = useState("");

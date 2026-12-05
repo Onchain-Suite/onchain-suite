@@ -275,6 +275,13 @@ export async function resolveCheckoutOrgId(
   }
 }
 
+export interface StartPlanCheckoutParams {
+  paymentMethod?: "crypto" | "card";
+  contacts?: number;
+  /** Seats above the tier's included count (a delta, 0-50). */
+  extraSeats?: number;
+}
+
 /**
  * Start a plan checkout for a display plan name ("Growth", "Pro", …) - crypto
  * (Blockradar, default) or card (Stripe-hosted). Persists the pending
@@ -284,12 +291,7 @@ export async function resolveCheckoutOrgId(
 export async function startPlanCheckout(
   planName: string,
   organizationId?: string,
-  options?: {
-    paymentMethod?: "crypto" | "card";
-    contacts?: number;
-    /** Seats above the tier's included count (a delta, 0-50). */
-    extraSeats?: number;
-  }
+  options?: StartPlanCheckoutParams
 ): Promise<StartPlanCheckoutResult | null> {
   const slug = planCheckoutSlug(planName);
   if (!slug) return null;

@@ -6,7 +6,7 @@ import { ConsentDeclarationFields } from "./consent-declaration-fields";
 import {
   type ConsentDraft,
   EMPTY_CONSENT_DRAFT,
-} from "@/features/audience/utils/consent";
+} from "@/audience/utils/consent";
 
 function Harness({ onDraft }: { onDraft: (d: ConsentDraft) => void }) {
   const [d, setD] = useState<ConsentDraft>({

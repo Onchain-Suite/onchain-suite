@@ -89,14 +89,16 @@ const SUGGESTED: Record<StartPath, string[]> = {
   chain: ["deposit", "mint", "swap", "stake"],
 };
 
+export interface GoalsForResult {
+  suggested: GoalOption[];
+  more: GoalOption[];
+}
+
 /**
  * The goal cards for a start answer: the suggested ones first, then the rest.
  * Without an answer, every goal in catalogue order.
  */
-export function goalsFor(start: StartPath | ""): {
-  suggested: GoalOption[];
-  more: GoalOption[];
-} {
+export function goalsFor(start: StartPath | ""): GoalsForResult {
   if (!start) return { suggested: [], more: GOALS };
   const ids = SUGGESTED[start];
   const suggested = ids

@@ -10,14 +10,14 @@ import { StartPathPicker } from "./start-path-picker";
 import {
   profileReady,
   type ProjectProfile,
-} from "@/features/onboarding-flow/constants/guided";
+} from "@/onboarding-flow/constants/guided";
 import {
   KNOWN_SECTOR_LABELS,
   sectorGroupOf,
   shortSectorLabel,
   WEB2_SECTOR_OPTIONS,
   WEB3_SECTOR_OPTIONS,
-} from "@/features/onboarding-flow/utils/sector";
+} from "@/onboarding-flow/utils/sector";
 
 type SectorTab = "web3" | "web2";
 
@@ -28,21 +28,19 @@ const chipClass = (on: boolean) =>
       : "border-border text-foreground hover:border-primary/40 hover:bg-muted/50"
   }`;
 
+export interface StepProjectProps {
+  value: ProjectProfile;
+  onChange: (p: ProjectProfile) => void;
+  onEnter: () => void;
+}
+
 /**
  * Step 1 - the project. Name, website and sector qualify the account; the website is what the
  * indexer looks the project up by when no address is given. Sector is a Web3 / Web2 tag picker so
  * the options are visible at a glance. The contract is optional: see ProjectContractField for how
  * its chain is found.
  */
-export function StepProject({
-  value,
-  onChange,
-  onEnter,
-}: {
-  value: ProjectProfile;
-  onChange: (p: ProjectProfile) => void;
-  onEnter: () => void;
-}) {
+export function StepProject({ value, onChange, onEnter }: StepProjectProps) {
   const [sectorOther, setSectorOther] = useState<boolean>(
     Boolean(value.sector) && !KNOWN_SECTOR_LABELS.has(value.sector)
   );

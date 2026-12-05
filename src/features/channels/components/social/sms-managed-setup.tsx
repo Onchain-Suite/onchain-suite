@@ -23,18 +23,25 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import type {
-  AvailableSmsNumber,
-  SmsNumberType,
-} from "@/features/integrations";
+import type { AvailableSmsNumber, SmsNumberType } from "@/integrations";
 import {
   CONNECTIONS_PREFIX,
   connectionsService,
   useConnection,
-} from "@/features/integrations";
+} from "@/integrations";
+
+interface CountryOption {
+  code: string;
+  name: string;
+}
+
+interface NumberTypeOption {
+  value: SmsNumberType;
+  label: string;
+}
 
 /** Countries offered first. Twilio sells in more; the server checks each one. */
-const COUNTRIES: ReadonlyArray<{ code: string; name: string }> = [
+const COUNTRIES: ReadonlyArray<CountryOption> = [
   { code: "US", name: "United States" },
   { code: "CA", name: "Canada" },
   { code: "GB", name: "United Kingdom" },
@@ -53,7 +60,7 @@ const COUNTRIES: ReadonlyArray<{ code: string; name: string }> = [
   { code: "HK", name: "Hong Kong" },
 ];
 
-const TYPES: ReadonlyArray<{ value: SmsNumberType; label: string }> = [
+const TYPES: ReadonlyArray<NumberTypeOption> = [
   { value: "local", label: "Local" },
   { value: "mobile", label: "Mobile" },
   { value: "tollfree", label: "Toll-free" },
@@ -109,15 +116,17 @@ export function SmsManagedSetup() {
   );
 }
 
+interface SmsNumberDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  organizationId: string | null;
+}
+
 function SmsNumberDialog({
   open,
   onOpenChange,
   organizationId,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  organizationId: string | null;
-}) {
+}: SmsNumberDialogProps) {
   const qc = useQueryClient();
   const [country, setCountry] = useState("US");
   const [type, setType] = useState<SmsNumberType>("local");

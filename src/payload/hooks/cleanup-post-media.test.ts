@@ -22,6 +22,12 @@ const post = (id: number, coverImage?: number, bodyMedia: number[] = []) => ({
   id,
 });
 
+interface MockPayloadParams {
+  deleteImpl?: (args: { id: number | string }) => Promise<unknown>;
+  pages?: number;
+  survivingPosts?: unknown[];
+}
+
 /**
  * Minimal Payload stand-in. Only `find` (to enumerate surviving posts), `delete`
  * and the logger are exercised.
@@ -30,11 +36,7 @@ function mockPayload({
   survivingPosts = [] as unknown[],
   deleteImpl,
   pages = 1,
-}: {
-  deleteImpl?: (args: { id: number | string }) => Promise<unknown>;
-  pages?: number;
-  survivingPosts?: unknown[];
-} = {}) {
+}: MockPayloadParams = {}) {
   const deleted: Array<number | string> = [];
   let pageCalls = 0;
 
@@ -59,13 +61,16 @@ function mockPayload({
   return { deleted, payload };
 }
 
+interface CleanupHookArgs {
+  doc: unknown;
+  req: { payload: unknown };
+}
+
 const run = (doc: unknown, payload: unknown, req: object = {}) =>
-  (
-    cleanupPostMedia as unknown as (args: {
-      doc: unknown;
-      req: { payload: unknown };
-    }) => Promise<unknown>
-  )({ doc, req: { payload, ...req } });
+  (cleanupPostMedia as unknown as (args: CleanupHookArgs) => Promise<unknown>)({
+    doc,
+    req: { payload, ...req },
+  });
 
 describe("cleanupPostMedia", () => {
   it("deletes media no surviving post references", async () => {

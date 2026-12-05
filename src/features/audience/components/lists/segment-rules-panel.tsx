@@ -19,27 +19,31 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { SegmentRulesEditor } from "./segment-rules-editor";
-import type {
-  PutSegmentRulesResult,
-  SegmentRules,
-} from "@/features/audience/contracts/segment-rules";
+import type { PutSegmentRulesResult, SegmentRules } from "@/audience/contracts";
 import {
   SegmentRulesError,
   segmentRulesService,
-} from "@/features/audience/segment-rules.service";
+} from "@/audience/segment-rules.service";
 import {
   describeRules,
   isRulesComplete,
   ruleIssuesOf,
   segmentRulesErrorMessage,
-} from "@/features/audience/utils/segment-rules";
-import type { ConditionIssue } from "@/features/automation";
-import { useConditionCatalog } from "@/features/automation";
+} from "@/audience/utils/segment-rules";
+import type { ConditionIssue } from "@/automation";
+import { useConditionCatalog } from "@/automation";
 
 const NO_ISSUES: ConditionIssue[] = [];
 
 /** Indent per group level; the backend allows two. */
 const DEPTH_PADDING = ["", "pl-4", "pl-8"] as const;
+
+export interface SegmentRulesPanelProps {
+  segmentId: string;
+  segmentName: string;
+  rules: SegmentRules;
+  onSaved: (result: PutSegmentRulesResult) => void;
+}
 
 /**
  * A rule list's rules on its detail page: read-only, with an edit action
@@ -51,12 +55,7 @@ export function SegmentRulesPanel({
   segmentName,
   rules,
   onSaved,
-}: {
-  segmentId: string;
-  segmentName: string;
-  rules: SegmentRules;
-  onSaved: (result: PutSegmentRulesResult) => void;
-}) {
+}: SegmentRulesPanelProps) {
   const queryClient = useQueryClient();
   const catalog = useConditionCatalog();
   const [draft, setDraft] = useState<SegmentRules | null>(null);

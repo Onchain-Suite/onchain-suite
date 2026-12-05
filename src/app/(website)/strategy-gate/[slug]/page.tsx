@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { StrategyGatePage } from "@/features/website/onchain-suite/components/retention-playbook/strategy-gate-page";
-import { SITE_CONFIG_META } from "@/features/website/onchain-suite/config";
-import { clientStrategy } from "@/features/website/onchain-suite/data/clients";
-import { isGatedStrategy } from "@/features/website/onchain-suite/utils/strategy-gate";
+import { StrategyGatePage } from "@/website/components/retention-playbook/strategy-gate-page";
+import { SITE_CONFIG_META } from "@/website/config";
+import { clientStrategy } from "@/website/data/clients";
+import { isGatedStrategy } from "@/website/utils/strategy-gate";
 
 /* src/proxy.ts rewrites a gated strategy's address here until its passcode is
    entered, so a link preview shows the title and nothing of the strategy. */

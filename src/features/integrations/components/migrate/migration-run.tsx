@@ -17,18 +17,18 @@ import {
   EMPTY_CONSENT_DRAFT,
   type ImportConsentDeclaration,
   toConsentDeclaration,
-} from "@/features/audience";
-import { ConsentDeclarationFields } from "@/features/audience/client";
-import { connectionsService } from "@/features/integrations/connections.service";
-import type { MigrationResult } from "@/features/integrations/contracts/connections";
-import { usePagedRun } from "@/features/integrations/hooks/use-paged-run";
-import type { ConnectorDef } from "@/features/integrations/types/connectors";
+} from "@/audience";
+import { ConsentDeclarationFields } from "@/audience/client";
+import { connectionsService } from "@/integrations/connections.service";
+import type { MigrationResult } from "@/integrations/contracts";
+import { usePagedRun } from "@/integrations/hooks/use-paged-run";
+import type { ConnectorDef } from "@/integrations/types/connectors";
 import {
   EMPTY_MIGRATION,
   madeProgress,
   mergeMigration,
   nextMigrationBody,
-} from "@/features/integrations/utils/connections";
+} from "@/integrations/utils/connections";
 
 const ArrowsRightLeftIcon = hugeicon(
   ArrowDataTransferHorizontalIcon,
@@ -86,6 +86,13 @@ export function MigrationRun({ def }: { def: ConnectorDef }) {
   );
 }
 
+interface PagedMigrationProps {
+  def: ConnectorDef;
+  consent: ReactNode;
+  agreed: boolean;
+  declaration?: ImportConsentDeclaration;
+}
+
 /**
  * The migration looped from this tab, one slice per request. Only for a
  * server that has no background runs yet: it stops when the tab closes, and a
@@ -96,12 +103,7 @@ function PagedMigration({
   consent,
   agreed,
   declaration,
-}: {
-  def: ConnectorDef;
-  consent: ReactNode;
-  agreed: boolean;
-  declaration?: ImportConsentDeclaration;
-}) {
+}: PagedMigrationProps) {
   const qc = useQueryClient();
   const run = usePagedRun<MigrationResult>({
     step: (body, signal) =>

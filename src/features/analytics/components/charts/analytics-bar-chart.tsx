@@ -14,6 +14,14 @@ import { cn } from "@/lib/utils";
 
 import { type ChartRow, type ChartSeries, seriesConfig } from "./chart-series";
 
+export interface AnalyticsBarChartProps {
+  data: ChartRow[];
+  categoryKey: string;
+  series: ChartSeries[];
+  stacked?: boolean;
+  className?: string;
+}
+
 /**
  * A categorical bar chart - one or more series over a category axis. Pass
  * `stacked` for stacked bars (e.g. messages by channel, direct-vs-influenced
@@ -25,13 +33,7 @@ export function AnalyticsBarChart({
   series,
   stacked = false,
   className,
-}: {
-  data: ChartRow[];
-  categoryKey: string;
-  series: ChartSeries[];
-  stacked?: boolean;
-  className?: string;
-}) {
+}: AnalyticsBarChartProps) {
   const config = seriesConfig(series);
   return (
     <ChartContainer

@@ -2,7 +2,7 @@ import type {
   HumanEngagement,
   HumanOpenCounts,
   HumanOpens,
-} from "../contracts/human-engagement";
+} from "../contracts";
 
 const num = (v: unknown): number | null =>
   typeof v === "number" && Number.isFinite(v) ? v : null;

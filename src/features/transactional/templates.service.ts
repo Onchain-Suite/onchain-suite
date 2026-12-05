@@ -24,9 +24,9 @@ import type {
   TemplateWarning,
   UpdateTemplateInput,
   ValidateTemplateInput,
-} from "./contracts/templates";
+} from "./contracts";
 import { TEMPLATE_PAGE_SIZE } from "./utils/templates";
-import { developerRequest } from "@/features/integrations";
+import { developerRequest } from "@/integrations";
 
 export type {
   CreateTemplateInput,

@@ -3,9 +3,9 @@
 import type { Editor } from "@tiptap/react";
 import { useMemo } from "react";
 
-import { useContactFields } from "@/features/audience";
-import { personMergeTag } from "@/features/email-editor/data/merge-tags";
-import { insertTag } from "@/features/email-editor/editor/extensions";
+import { useContactFields } from "@/audience";
+import { personMergeTag } from "@/email-editor/data/merge-tags";
+import { insertTag } from "@/email-editor/editor/extensions";
 
 /**
  * The workspace's contact fields as `{{ person.<key> }}` tags. Hidden on a

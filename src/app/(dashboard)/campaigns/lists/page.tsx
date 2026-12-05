@@ -1,4 +1,4 @@
-import { CampaignsListsView } from "@/features/campaigns/pages";
+import { CampaignsListsView } from "@/campaigns/pages";
 
 export const dynamic = "force-dynamic";
 

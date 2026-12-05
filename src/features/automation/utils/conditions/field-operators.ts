@@ -1,8 +1,8 @@
 import type {
+  ContactFieldType,
   EventWhereOp,
   FieldOp,
-} from "@/features/automation/contracts/conditions";
-import type { ContactFieldType } from "@/features/automation/contracts/contact-fields";
+} from "@/automation/contracts";
 
 /*
  * Which operators a field offers, by its declared type. The backend compares

@@ -1,7 +1,10 @@
 import { isJsonObject } from "@/lib/utils";
 
-import type { MigrationHeld } from "../contracts/connections";
-import type { ConnectorRunState, ConnectorRunStatus } from "../contracts/runs";
+import type {
+  ConnectorRunState,
+  ConnectorRunStatus,
+  MigrationHeld,
+} from "../contracts";
 
 /*
  * Pure reading of a background run: coercing the wire shape, and turning the
@@ -71,10 +74,15 @@ export function runPanelStatus(
   }
 }
 
+export interface RunStartLabelParams {
+  start: string;
+  again: string;
+}
+
 /** What the start button does next, in the words on it. */
 export function runStartLabel(
   run: ConnectorRunStatus | null | undefined,
-  verbs: { start: string; again: string }
+  verbs: RunStartLabelParams
 ): string {
   if (!run || run.state === "idle") return verbs.start;
   if (run.resumable) return "Continue";

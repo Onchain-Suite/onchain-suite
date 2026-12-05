@@ -3,14 +3,21 @@
 import { useMemo } from "react";
 
 import { SegmentPreviewSummary } from "./segment-preview-summary";
-import type { SegmentRules } from "@/features/audience/contracts/segment-rules";
-import { useSegmentPreview } from "@/features/audience/hooks/use-segment-preview";
-import { pointsNotInDiscordExample } from "@/features/audience/utils/segment-rules";
-import type { ConditionIssue } from "@/features/automation";
-import { useConditionCatalog } from "@/features/automation";
-import { ConditionEditor } from "@/features/automation/client";
+import type { SegmentRules } from "@/audience/contracts";
+import { useSegmentPreview } from "@/audience/hooks/use-segment-preview";
+import { pointsNotInDiscordExample } from "@/audience/utils/segment-rules";
+import type { ConditionIssue } from "@/automation";
+import { useConditionCatalog } from "@/automation";
+import { ConditionEditor } from "@/automation/client";
 
 const KINDS = ["field", "event"] as const;
+
+export interface SegmentRulesEditorProps {
+  value: SegmentRules | null;
+  onChange: (next: SegmentRules | null) => void;
+  /** From the last create or save (`SEGMENT_RULES_INVALID`). */
+  saveIssues?: readonly ConditionIssue[];
+}
 
 /**
  * The rules of a list, with the live count under them. Controlled by the wire
@@ -21,12 +28,7 @@ export function SegmentRulesEditor({
   value,
   onChange,
   saveIssues,
-}: {
-  value: SegmentRules | null;
-  onChange: (next: SegmentRules | null) => void;
-  /** From the last create or save (`SEGMENT_RULES_INVALID`). */
-  saveIssues?: readonly ConditionIssue[];
-}) {
+}: SegmentRulesEditorProps) {
   const catalog = useConditionCatalog();
   const preview = useSegmentPreview(value);
   const issues = useMemo(

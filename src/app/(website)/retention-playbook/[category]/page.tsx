@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { PlaybookChapterPage } from "@/features/website/onchain-suite/components/retention-playbook/playbook-chapter-page";
-import { SITE_CONFIG_META } from "@/features/website/onchain-suite/config";
-import { pageMeta } from "@/features/website/onchain-suite/config/page-meta";
-import { CLIENT_STRATEGIES } from "@/features/website/onchain-suite/data/clients";
-import { PLAYBOOK_CHAPTERS } from "@/features/website/onchain-suite/data/playbooks";
-import type { Chapter } from "@/features/website/onchain-suite/types/retention-playbook";
+import { PlaybookChapterPage } from "@/website/components/retention-playbook/playbook-chapter-page";
+import { SITE_CONFIG_META } from "@/website/config";
+import { pageMeta } from "@/website/config/page-meta";
+import { CLIENT_STRATEGIES } from "@/website/data/clients";
+import { PLAYBOOK_CHAPTERS } from "@/website/data/playbooks";
+import type { Chapter } from "@/website/types/retention-playbook";
 import {
   categoryOfSlug,
   playbookPath,
   strategyPathForSlug,
-} from "@/features/website/onchain-suite/utils/retention-playbook-params";
+} from "@/website/utils/retention-playbook-params";
 
 /** A slug names a sector strategy, or a client's, or nothing. */
 function chapterFor(slug: string): Chapter | undefined {

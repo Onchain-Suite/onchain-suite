@@ -16,8 +16,8 @@ import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { usePagination } from "@/hooks/client/use-pagination";
 
 import { SettingsCard, StatusPill } from "../settings-card";
-import { channelSetupHref } from "@/features/channels";
-import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
+import { channelSetupHref } from "@/channels";
+import { senderIdentitiesService } from "@/settings/sender-identities.service";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
@@ -25,6 +25,11 @@ const sendersKey = (orgId: string | null) =>
   ["account", "senders", orgId] as const;
 
 const SENDERS_PER_PAGE = 5;
+
+interface RenameIdentityVars {
+  id: string;
+  name: string;
+}
 
 export function SenderIdentitiesCard() {
   const { organizationId } = useAccountOrg();
@@ -84,7 +89,7 @@ export function SenderIdentitiesCard() {
   });
 
   const renameMutation = useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) =>
+    mutationFn: ({ id, name }: RenameIdentityVars) =>
       senderIdentitiesService.renameSenderIdentity(
         id,
         name,

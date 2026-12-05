@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { computeInAppReadiness, placementDeliverable } from "./inapp-readiness";
-import type { InAppStatus, PushCredential } from "@/features/settings";
+import type { InAppStatus, PushCredential } from "@/settings";
 
 const status = (over: Partial<InAppStatus> = {}): InAppStatus => ({
   publishableKeys: {},

@@ -12,12 +12,22 @@ import { hugeicon } from "@/components/common";
 import { formatCount } from "@/utils/number-format";
 
 import { SegmentRuleExplanation } from "./segment-rule-explanation";
-import type { IntelligenceSegmentPreview } from "@/features/intelligence/segment-rules.service";
-import { truncateMiddle } from "@/features/intelligence/utils/segment-builder";
+import type { IntelligenceSegmentPreview } from "@/intelligence/segment-rules.service";
+import { truncateMiddle } from "@/intelligence/utils/segment-builder";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");
 const MegaphoneIcon = hugeicon(Megaphone01Icon, "MegaphoneIcon");
+
+export interface SegmentPreviewCardProps {
+  preview: IntelligenceSegmentPreview | null;
+  isFetching: boolean;
+  isError: boolean;
+  /** Why the draft cannot be previewed yet (an incomplete rule), or null. */
+  draftProblem: string | null;
+  onCreateCampaign: () => void;
+  creatingCampaign: boolean;
+}
 
 /**
  * Live preview of the draft segment: members, reachable per channel, the
@@ -31,15 +41,7 @@ export function SegmentPreviewCard({
   draftProblem,
   onCreateCampaign,
   creatingCampaign,
-}: {
-  preview: IntelligenceSegmentPreview | null;
-  isFetching: boolean;
-  isError: boolean;
-  /** Why the draft cannot be previewed yet (an incomplete rule), or null. */
-  draftProblem: string | null;
-  onCreateCampaign: () => void;
-  creatingCampaign: boolean;
-}) {
+}: SegmentPreviewCardProps) {
   const previewCount = draftProblem ? null : (preview?.matchCount ?? null);
   const sampleWallets =
     previewCount !== null ? (preview?.sampleWallets ?? []) : [];

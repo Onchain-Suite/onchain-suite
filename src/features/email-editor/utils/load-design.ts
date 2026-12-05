@@ -67,10 +67,12 @@ const isDesign = (json: unknown): json is SavedEmailDesign =>
   isJsonObject(json.doc) &&
   json.doc.type === "doc";
 
-export function loadDesign(content: {
+export interface LoadDesignParams {
   json?: unknown;
   html?: unknown;
-}): LoadedDesign {
+}
+
+export function loadDesign(content: LoadDesignParams): LoadedDesign {
   const { json } = content;
   if (isDesign(json)) {
     return {

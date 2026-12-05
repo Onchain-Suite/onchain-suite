@@ -9,6 +9,13 @@ export interface DeliveryOption<T extends string> {
   hint: string;
 }
 
+export interface DeliveryChoiceProps<T extends string> {
+  id: string;
+  value: T;
+  onChange: (value: T) => void;
+  options: readonly DeliveryOption<T>[];
+}
+
 /**
  * How a social campaign goes out: one public post, or a message to each
  * person (a DM, a Mini App notification). Each option's hint says up front who
@@ -19,12 +26,7 @@ export function DeliveryChoice<T extends string>({
   value,
   onChange,
   options,
-}: {
-  id: string;
-  value: T;
-  onChange: (value: T) => void;
-  options: readonly DeliveryOption<T>[];
-}) {
+}: DeliveryChoiceProps<T>) {
   return (
     <RadioGroup
       value={value}

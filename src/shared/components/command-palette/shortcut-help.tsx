@@ -9,19 +9,18 @@ import {
 
 import { GO_TO } from "./palette-data";
 
+export interface ShortcutHelpProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
 /*
  * Keyboard shortcuts (2.7, 7 Nov 2026). A small set that follows the tools
  * people already use (Linear, Gmail, GitHub): G then a letter jumps to a
  * section, J and K walk a list, Enter opens the row, ⌘K finds anything and ?
  * shows this list. None of them fire while you are typing in a field.
  */
-export function ShortcutHelp({
-  open,
-  onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+export function ShortcutHelp({ open, onOpenChange }: ShortcutHelpProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg" aria-describedby={undefined}>
@@ -62,7 +61,12 @@ export function ShortcutHelp({
   );
 }
 
-function Group({ title, rows }: { title: string; rows: [string, string[]][] }) {
+interface GroupProps {
+  title: string;
+  rows: [string, string[]][];
+}
+
+function Group({ title, rows }: GroupProps) {
   return (
     <div>
       <h3 className="mb-1.5 text-xs font-medium text-ink-tertiary">{title}</h3>

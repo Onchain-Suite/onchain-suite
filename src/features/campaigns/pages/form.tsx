@@ -46,7 +46,7 @@ import {
   isJsonObject,
 } from "@/lib/utils";
 
-import { audienceService, type AudienceTag } from "@/features/audience";
+import { audienceService, type AudienceTag } from "@/audience";
 import {
   type CampaignPushContent,
   campaignsService,
@@ -56,73 +56,64 @@ import {
   type PushMaxPerSession,
   type PushPlacement,
   type PushTrigger,
-} from "@/features/campaigns/campaigns.service";
-import { AudienceStep } from "@/features/campaigns/components/campaign-form/audience-step";
-import { ConfirmationPage } from "@/features/campaigns/components/campaign-form/campaign-confirmation";
-import { DiscordMessageStep } from "@/features/campaigns/components/campaign-form/discord-message-step";
-import { FarcasterMessageStep } from "@/features/campaigns/components/campaign-form/farcaster-message-step";
-import { GoalPicker } from "@/features/campaigns/components/campaign-form/goal-picker";
+} from "@/campaigns/campaigns.service";
+import { AudienceStep } from "@/campaigns/components/campaign-form/audience-step";
+import { ConfirmationPage } from "@/campaigns/components/campaign-form/campaign-confirmation";
+import { DiscordMessageStep } from "@/campaigns/components/campaign-form/discord-message-step";
+import { FarcasterMessageStep } from "@/campaigns/components/campaign-form/farcaster-message-step";
+import { GoalPicker } from "@/campaigns/components/campaign-form/goal-picker";
 import {
   InAppMessageStep,
   InAppPreview,
-} from "@/features/campaigns/components/campaign-form/in-app-message-step";
-import { InlineSchedule } from "@/features/campaigns/components/campaign-form/inline-schedule";
-import { SendPreflightNote } from "@/features/campaigns/components/campaign-form/send-preflight-note";
-import { SmsMessageStep } from "@/features/campaigns/components/campaign-form/sms-message-step";
-import { TelegramMessageStep } from "@/features/campaigns/components/campaign-form/telegram-message-step";
-import { TemplateStep } from "@/features/campaigns/components/campaign-form/template-step";
-import { WhatsAppMessageStep } from "@/features/campaigns/components/campaign-form/whatsapp-message-step";
-import { WizardStepRail } from "@/features/campaigns/components/campaign-form/wizard-step-rail";
-import { WizardSummary } from "@/features/campaigns/components/campaign-form/wizard-summary";
-import { XMessageStep } from "@/features/campaigns/components/campaign-form/x-message-step";
+} from "@/campaigns/components/campaign-form/in-app-message-step";
+import { InlineSchedule } from "@/campaigns/components/campaign-form/inline-schedule";
+import { SendPreflightNote } from "@/campaigns/components/campaign-form/send-preflight-note";
+import { SmsMessageStep } from "@/campaigns/components/campaign-form/sms-message-step";
+import { TelegramMessageStep } from "@/campaigns/components/campaign-form/telegram-message-step";
+import { TemplateStep } from "@/campaigns/components/campaign-form/template-step";
+import { WhatsAppMessageStep } from "@/campaigns/components/campaign-form/whatsapp-message-step";
+import { WizardStepRail } from "@/campaigns/components/campaign-form/wizard-step-rail";
+import { WizardSummary } from "@/campaigns/components/campaign-form/wizard-summary";
+import { XMessageStep } from "@/campaigns/components/campaign-form/x-message-step";
 import {
   discordContent,
   restoreDiscord,
-} from "@/features/campaigns/discord/discord-content";
-import {
-  dmChannelFor,
-  useDmSend,
-} from "@/features/campaigns/dm-send/use-dm-send";
-import { farcasterContent } from "@/features/campaigns/farcaster/farcaster-send";
-import { useCampaignGoal } from "@/features/campaigns/hooks/use-campaign-goal";
-import { useInAppReadiness } from "@/features/campaigns/hooks/use-inapp-readiness";
+} from "@/campaigns/discord/discord-content";
+import { dmChannelFor, useDmSend } from "@/campaigns/dm-send/use-dm-send";
+import { farcasterContent } from "@/campaigns/farcaster/farcaster-send";
+import { useCampaignGoal } from "@/campaigns/hooks/use-campaign-goal";
+import { useInAppReadiness } from "@/campaigns/hooks/use-inapp-readiness";
 import {
   ALL_CONTACTS_SELECTION_ID,
   parseReachable,
   partitionAudienceSelection,
   resolveTagsToProfileIds,
   tagSelectionId,
-} from "@/features/campaigns/lib/audience";
+} from "@/campaigns/lib/audience";
 import {
   isRateLimitError,
   syncAudienceSettings,
-} from "@/features/campaigns/lib/audience-sync";
-import { parseSenderNotVerified } from "@/features/campaigns/lib/launch-errors";
-import {
-  smsContent,
-  smsFormValues,
-} from "@/features/campaigns/sms/sms-content";
-import { socialSender } from "@/features/campaigns/social-send";
+} from "@/campaigns/lib/audience-sync";
+import { parseSenderNotVerified } from "@/campaigns/lib/launch-errors";
+import { smsContent, smsFormValues } from "@/campaigns/sms/sms-content";
+import { socialSender } from "@/campaigns/social-send";
 import {
   restoreTelegram,
   telegramContent,
-} from "@/features/campaigns/telegram/telegram-content";
-import type { List, Segment } from "@/features/campaigns/types";
-import { placementDeliverable } from "@/features/campaigns/utils/inapp-readiness";
+} from "@/campaigns/telegram/telegram-content";
+import type { List, Segment } from "@/campaigns/types";
+import { placementDeliverable } from "@/campaigns/utils/inapp-readiness";
 import {
   buildTrackingPayload,
   trackingToFormValues,
-} from "@/features/campaigns/utils/tracking-payload";
+} from "@/campaigns/utils/tracking-payload";
 import {
   type CampaignFormData,
   campaignFormSchema,
-} from "@/features/campaigns/validations";
-import { xContent } from "@/features/campaigns/x/x-content";
-import { channelSetupHref } from "@/features/channels";
-import {
-  type IntelligenceSegment,
-  intelligenceService,
-} from "@/features/intelligence";
+} from "@/campaigns/validations";
+import { xContent } from "@/campaigns/x/x-content";
+import { channelSetupHref } from "@/channels";
+import { type IntelligenceSegment, intelligenceService } from "@/intelligence";
 import {
   EMAIL_SAVE_BLOCKED_REASON,
   isPresendStopped,
@@ -131,17 +122,14 @@ import {
   toPresendResult,
   useEmailSaveBlock,
   usePresendGate,
-} from "@/features/presend";
+} from "@/presend";
 import {
   EmailSaveBlockedBanner,
   PresendDialog,
   SaveBlockedReason,
-} from "@/features/presend/client";
-import { senderIdentitiesService } from "@/features/settings";
-import {
-  LIBRARY_EMAIL_TEMPLATES,
-  templatesService,
-} from "@/features/templates";
+} from "@/presend/client";
+import { senderIdentitiesService } from "@/settings";
+import { LIBRARY_EMAIL_TEMPLATES, templatesService } from "@/templates";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
@@ -612,17 +600,15 @@ function EmailPreviewFrame({ html }: { html: string }) {
   );
 }
 
-/** One line of the review checklist: a satisfied check, a label/value, and an
- *  optional jump-back-to-edit link. */
-function ReviewRow({
-  label,
-  value,
-  onEdit,
-}: {
+interface ReviewRowProps {
   label: string;
   value: string;
   onEdit?: () => void;
-}) {
+}
+
+/** One line of the review checklist: a satisfied check, a label/value, and an
+ *  optional jump-back-to-edit link. */
+function ReviewRow({ label, value, onEdit }: ReviewRowProps) {
   return (
     <div className="flex items-start justify-between gap-3 px-4 py-2.5">
       <div className="flex min-w-0 items-start gap-2.5">
@@ -650,15 +636,7 @@ function ReviewRow({
   );
 }
 
-function CampaignPreviewStep({
-  form,
-  campaignId,
-  canLaunch,
-  onEditStep,
-  estimatedRecipients,
-  appDomain,
-  brandMark,
-}: {
+interface CampaignPreviewStepProps {
   form: UseFormReturn<CampaignFormData>;
   campaignId?: string;
   canLaunch: boolean;
@@ -670,7 +648,17 @@ function CampaignPreviewStep({
   appDomain?: string;
   /** Org initials for the in-app notification badge. */
   brandMark?: string;
-}) {
+}
+
+function CampaignPreviewStep({
+  form,
+  campaignId,
+  canLaunch,
+  onEditStep,
+  estimatedRecipients,
+  appDomain,
+  brandMark,
+}: CampaignPreviewStepProps) {
   const [testRecipient, setTestRecipient] = useState("");
   const [isSendingTest, setIsSendingTest] = useState(false);
   const [showTestField, setShowTestField] = useState(false);

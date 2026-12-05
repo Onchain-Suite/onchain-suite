@@ -4,9 +4,9 @@ import { memo } from "react";
 
 import { formatDateTime, formatRelativeTime } from "@/lib/date";
 
-import { ToneBadge } from "@/features/integrations/client";
-import type { EmailSummary } from "@/features/transactional/contracts/emails";
-import { emailStatusBadge } from "@/features/transactional/utils/email-log";
+import { ToneBadge } from "@/integrations/client";
+import type { EmailSummary } from "@/transactional/contracts";
+import { emailStatusBadge } from "@/transactional/utils/email-log";
 
 /* Status, subject, from, recipients, environment, time. */
 const COLUMNS =
@@ -33,13 +33,12 @@ function When({ email }: { email: EmailSummary }) {
   );
 }
 
-const EmailRow = memo(function EmailRow({
-  email,
-  onOpen,
-}: {
+interface EmailRowProps {
   email: EmailSummary;
   onOpen: (id: string) => void;
-}) {
+}
+
+const EmailRow = memo(function EmailRow({ email, onOpen }: EmailRowProps) {
   const status = emailStatusBadge(email.status);
   const n = email.recipient_count;
   return (
@@ -66,20 +65,18 @@ const EmailRow = memo(function EmailRow({
   );
 });
 
+export interface EmailLogTableProps {
+  emails: EmailSummary[];
+  onOpen: (id: string) => void;
+  footer?: React.ReactNode;
+}
+
 /**
  * The log as a table that scrolls inside its own box from md up, header
  * held. Narrower, it scrolls sideways rather than squeezing six columns.
  * Each row opens the email.
  */
-export function EmailLogTable({
-  emails,
-  onOpen,
-  footer,
-}: {
-  emails: EmailSummary[];
-  onOpen: (id: string) => void;
-  footer?: React.ReactNode;
-}) {
+export function EmailLogTable({ emails, onOpen, footer }: EmailLogTableProps) {
   return (
     <div className="min-h-0 flex-1 overflow-x-auto rounded-xl border border-line-subtle bg-card md:overflow-y-auto">
       <div className="min-w-[760px]">

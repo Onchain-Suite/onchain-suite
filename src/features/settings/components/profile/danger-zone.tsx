@@ -23,7 +23,7 @@ import { apiClient } from "@/lib/api-client";
 import { signOut } from "@/lib/auth-client";
 import { isJsonObject } from "@/lib/utils";
 
-import { SettingsCard } from "@/features/settings/components/settings-card";
+import { SettingsCard } from "@/settings/components/settings-card";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

@@ -9,16 +9,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-import { NoValue } from "@/features/automation/components/no-value";
-import {
-  type MessageRow,
-  opensNoteOf,
-} from "@/features/automation/utils/message-stats";
+import { NoValue } from "@/automation/components/no-value";
+import { type MessageRow, opensNoteOf } from "@/automation/utils/message-stats";
 import {
   formatOpenRange,
   formatRate,
   OPEN_RANGE_EXPLANATION,
-} from "@/features/campaigns";
+} from "@/campaigns";
 
 function ClickedCell({ row }: { row: MessageRow }) {
   const c = row.counts;
@@ -86,6 +83,12 @@ function OpensHeader({ note }: { note: string | null }) {
   );
 }
 
+export interface MessagesInFlowProps {
+  rows: MessageRow[];
+  /** Show the goal conversions column (the journey has a goal). */
+  hasGoal?: boolean;
+}
+
 /**
  * The automation Stats tab's per-message table. Clicks and goal conversions
  * come first and count people (scanner clicks taken out); opens sit last and
@@ -93,14 +96,7 @@ function OpensHeader({ note }: { note: string | null }) {
  * them. Older data without the human fields shows the plain counts it
  * always did.
  */
-export function MessagesInFlow({
-  rows,
-  hasGoal = false,
-}: {
-  rows: MessageRow[];
-  /** Show the goal conversions column (the journey has a goal). */
-  hasGoal?: boolean;
-}) {
+export function MessagesInFlow({ rows, hasGoal = false }: MessagesInFlowProps) {
   const hasCounts = rows.some((r) => r.counts !== null);
   const showGoal =
     hasGoal || rows.some((r) => (r.counts?.goalConversions ?? 0) > 0);

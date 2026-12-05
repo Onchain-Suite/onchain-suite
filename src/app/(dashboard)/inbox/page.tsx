@@ -1,4 +1,4 @@
-import { InboxPages } from "@/features/inbox/pages";
+import { InboxPages } from "@/inbox/pages";
 
 export const dynamic = "force-dynamic";
 

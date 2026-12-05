@@ -13,16 +13,16 @@ import { GoalSection } from "./settings/goal-section";
 import { PanelHead, Toggle } from "./step-panel/panel-ui";
 import { PickField } from "./step-panel/pick-field";
 import { UnengagedSetting } from "./unengaged-setting";
-import { useConditionCatalog } from "@/features/automation/hooks/use-condition-catalog";
-import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
+import { useConditionCatalog } from "@/automation/hooks/use-condition-catalog";
+import type { BuilderIssue } from "@/automation/utils/builder-issues";
 import {
   exitRuleIssuesOf,
   goalIssuesOf,
-} from "@/features/automation/utils/conditions/condition-issues";
+} from "@/automation/utils/conditions/condition-issues";
 import {
   reentryConfigToUi,
   reentryUiToConfig,
-} from "@/features/automation/utils/reentry";
+} from "@/automation/utils/reentry";
 
 const AdjustmentsHorizontalIcon = hugeicon(
   SlidersHorizontalIcon,
@@ -36,21 +36,7 @@ const REENTRY_OPTIONS: PropertySelectOption[] = [
   { value: "always", label: "Yes, every time" },
 ];
 
-/**
- * Right-panel flow-level guardrails, shown when no node is selected. Controlled
- * by the parent's `flowSettings` (persisted in the graph's `settings` and read
- * by the runtime): re-entry policy (onchain-backend #307) + per-contact
- * frequency cap (#309), and the journey goal and exit rules. Only guardrails
- * the runtime actually enforces are shown.
- */
-export function FlowSettingsPanel({
-  value,
-  onChange,
-  className,
-  triggerEventType,
-  automationId,
-  issues,
-}: {
+export interface FlowSettingsPanelProps {
   /** The saved automation's id; undefined for a new, unsaved one. */
   automationId?: string;
   value: Record<string, unknown>;
@@ -67,7 +53,23 @@ export function FlowSettingsPanel({
   className?: string;
   /** The builder's current issues; the goal/exit-rule ones are shown inline. */
   issues?: readonly BuilderIssue[];
-}) {
+}
+
+/**
+ * Right-panel flow-level guardrails, shown when no node is selected. Controlled
+ * by the parent's `flowSettings` (persisted in the graph's `settings` and read
+ * by the runtime): re-entry policy (onchain-backend #307) + per-contact
+ * frequency cap (#309), and the journey goal and exit rules. Only guardrails
+ * the runtime actually enforces are shown.
+ */
+export function FlowSettingsPanel({
+  value,
+  onChange,
+  className,
+  triggerEventType,
+  automationId,
+  issues,
+}: FlowSettingsPanelProps) {
   const catalog = useConditionCatalog();
   const goalIssues = useMemo(() => goalIssuesOf(issues ?? []), [issues]);
   const exitIssues = useMemo(() => exitRuleIssuesOf(issues ?? []), [issues]);

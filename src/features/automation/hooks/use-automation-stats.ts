@@ -5,25 +5,22 @@ import { useMemo } from "react";
 
 import { isJsonObject } from "@/lib/utils";
 
-import { automationService } from "@/features/automation/automation.service";
-import { useEntryFilters } from "@/features/automation/hooks/use-entry-filters";
+import { automationService } from "@/automation/automation.service";
+import { useEntryFilters } from "@/automation/hooks/use-entry-filters";
 import {
   asNullableNumber,
   asNumber,
   asString,
   pickArray,
-} from "@/features/automation/utils/coerce";
-import { readGoal } from "@/features/automation/utils/conditions/goal-settings";
-import { toEntryListQuery } from "@/features/automation/utils/entry-filters";
+} from "@/automation/utils/coerce";
+import { readGoal } from "@/automation/utils/conditions/goal-settings";
+import { toEntryListQuery } from "@/automation/utils/entry-filters";
 import {
   buildMessageRows,
   type MessageNodeLike,
-} from "@/features/automation/utils/message-stats";
-import { splitTitles } from "@/features/automation/utils/split-report";
-import {
-  goalName,
-  readStatsOverview,
-} from "@/features/automation/utils/stats-overview";
+} from "@/automation/utils/message-stats";
+import { splitTitles } from "@/automation/utils/split-report";
+import { goalName, readStatsOverview } from "@/automation/utils/stats-overview";
 
 export type PathPerformanceRow = {
   path: string;
@@ -35,6 +32,14 @@ export type PathPerformanceRow = {
 
 export type AutomationStats = ReturnType<typeof useAutomationStats>;
 
+export interface UseAutomationStatsParams {
+  automationId: string;
+  /** The Stats tab is open on a saved automation. */
+  enabled: boolean;
+  nodes: MessageNodeLike[];
+  flowSettings: Record<string, unknown>;
+}
+
 /**
  * Everything the automation Stats tab reads: one query per stats endpoint,
  * fetched only while the tab is open, and the rows each section renders.
@@ -44,13 +49,7 @@ export function useAutomationStats({
   enabled,
   nodes,
   flowSettings,
-}: {
-  automationId: string;
-  /** The Stats tab is open on a saved automation. */
-  enabled: boolean;
-  nodes: MessageNodeLike[];
-  flowSettings: Record<string, unknown>;
-}) {
+}: UseAutomationStatsParams) {
   const on =
     enabled && typeof automationId === "string" && automationId.length > 0;
 

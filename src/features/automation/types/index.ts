@@ -120,3 +120,14 @@ export interface Template {
   category: string;
   uses: number;
 }
+
+/** One Send Email template choice in the builder: fetched or the library fallback. */
+export interface EmailTemplateOption {
+  id: string;
+  name: string;
+  subject: string;
+  category: string;
+  previewText: string;
+  body: string;
+  source?: string;
+}

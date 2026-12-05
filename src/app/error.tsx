@@ -2,12 +2,14 @@
 
 import { ErrorPage } from "@/components/meta-components";
 
+export interface ErrorPageComponentProps {
+  error: Error & { digest?: string };
+  reset: () => void;
+}
+
 export default function ErrorPageComponent({
   error,
   reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+}: ErrorPageComponentProps) {
   return <ErrorPage error={error} reset={reset} />;
 }

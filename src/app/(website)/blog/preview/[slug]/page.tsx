@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { getPreviewPostDocBySlug } from "@/features/website/onchain-suite/blog/blog.service";
-import { LivePreviewPost } from "@/features/website/onchain-suite/blog/components/live-preview-post";
+import { getPreviewPostDocBySlug } from "@/website/blog/blog.service";
+import { LivePreviewPost } from "@/website/blog/components/live-preview-post";
 
 /**
  * Draft preview target for the Payload admin's live-preview pane and the
@@ -17,13 +17,15 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
+export interface BlogPreviewPageProps {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ secret?: string }>;
+}
+
 export default async function BlogPreviewPage({
   params,
   searchParams,
-}: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ secret?: string }>;
-}) {
+}: BlogPreviewPageProps) {
   const [{ slug }, { secret }] = await Promise.all([params, searchParams]);
 
   const expected = process.env.PAYLOAD_PREVIEW_SECRET;

@@ -3,15 +3,15 @@ import { notFound } from "next/navigation";
 import type { FC } from "react";
 
 import { isToolSlug, TOOL_SLUGS, type ToolSlug } from "./tool-slugs";
-import { NsStandalone } from "@/features/website/onchain-suite/components/site/ns-standalone";
+import { NsStandalone } from "@/website/components/site/ns-standalone";
 import {
   ChurnCalculatorPage,
   DormantPage,
   LtvCalculatorPage,
   ReachabilityPage,
   WalletChurnRatePage,
-} from "@/features/website/onchain-suite/components/site/site-bundle";
-import { pageMeta } from "@/features/website/onchain-suite/config/page-meta";
+} from "@/website/components/site/site-bundle";
+import { pageMeta } from "@/website/config/page-meta";
 
 export const dynamicParams = false;
 

@@ -1,5 +1,4 @@
-import type { ChartData } from "../contracts/dashboards";
-import type { OrgAnalyticsOverview } from "../contracts/org-analytics";
+import type { ChartData, OrgAnalyticsOverview } from "../contracts";
 import { formatValue } from "./format";
 
 /** CSV export of what a dashboard shows. Pure. */

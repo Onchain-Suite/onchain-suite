@@ -10,8 +10,10 @@ import type {
   ConnectionCredentials,
   ConnectionKind,
   ConnectionSummary,
+  ConsentImportBody,
   ConsentImportResult,
   DataSyncResult,
+  DiscordImportBody,
   DiscordImportResult,
   EventsCatalog,
   IdentitySyncResult,
@@ -21,14 +23,15 @@ import type {
   SmsManagedSetup,
   SmsManagedStatus,
   SmsManagedUsage,
-  SmsNumberType,
+  SmsNumberSearchQuery,
   SmsOptInLink,
   SmsWebhookSetup,
+  WhatsAppEmbeddedCompleteBody,
   WhatsAppEmbeddedResult,
   WhatsAppEmbeddedSettings,
   WhatsAppOptInLink,
   WhatsAppWebhookSetup,
-} from "./contracts/connections";
+} from "./contracts";
 import {
   toAvailableSmsNumbers,
   toConnection,
@@ -336,7 +339,7 @@ export const connectionsService = {
   },
 
   async whatsappEmbeddedComplete(
-    body: { code: string; wabaId: string; phoneNumberId: string },
+    body: WhatsAppEmbeddedCompleteBody,
     orgId?: string
   ): Promise<WhatsAppEmbeddedResult> {
     const data = await request(
@@ -367,7 +370,7 @@ export const connectionsService = {
   },
 
   async smsManagedNumbers(
-    query: { country: string; type: SmsNumberType; areaCode?: string },
+    query: SmsNumberSearchQuery,
     orgId?: string
   ): Promise<AvailableSmsNumber[]> {
     const data = await request(
@@ -402,12 +405,7 @@ export const connectionsService = {
 
   async consentImport(
     channel: "sms" | "whatsapp",
-    body: {
-      consentText: string;
-      source: string;
-      defaultCountry?: string;
-      rows: Array<Record<string, string>>;
-    },
+    body: ConsentImportBody,
     signal?: AbortSignal,
     orgId?: string
   ): Promise<ConsentImportResult> {
@@ -424,7 +422,7 @@ export const connectionsService = {
   },
 
   async discordImportMembers(
-    body: { guildId?: string; cursor?: string },
+    body: DiscordImportBody,
     signal?: AbortSignal,
     orgId?: string
   ): Promise<DiscordImportResult> {

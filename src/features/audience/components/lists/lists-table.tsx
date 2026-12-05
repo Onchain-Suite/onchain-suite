@@ -21,9 +21,9 @@ import {
 import { isJsonObject } from "@/lib/utils";
 
 import { ListKindBadge } from "./list-kind-badge";
-import type { AudienceSegment } from "@/features/audience/audience.service";
-import { formatRelativeTime } from "@/features/audience/utils";
-import { isRuleSegment } from "@/features/audience/utils/segment-rules";
+import type { AudienceSegment } from "@/audience/audience.service";
+import { formatRelativeTime } from "@/audience/utils";
+import { isRuleSegment } from "@/audience/utils/segment-rules";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");
@@ -39,14 +39,16 @@ const EnvelopeIcon = hugeicon(Mail01Icon, "EnvelopeIcon");
 const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
 const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
 
+interface ListMetaResult {
+  source: string;
+  reachable: string[];
+}
+
 /**
  * Read a list's display metadata (`source`/`reachableVia`), falling back to
  * sensible defaults. A list has no static/growing type: a list is just a list.
  */
-function listMeta(seg: AudienceSegment): {
-  source: string;
-  reachable: string[];
-} {
+function listMeta(seg: AudienceSegment): ListMetaResult {
   const sourceObj = isJsonObject(seg.source) ? seg.source : null;
   const source = isRuleSegment(seg)
     ? "Matches rules"
@@ -61,6 +63,15 @@ function listMeta(seg: AudienceSegment): {
   return { source, reachable };
 }
 
+export interface ListsTableProps {
+  segments: AudienceSegment[];
+  copiedId: string | null;
+  onOpen: (seg: AudienceSegment) => void;
+  onCopyId: (id: string) => void;
+  onRename: (seg: AudienceSegment) => void;
+  onDelete: (seg: AudienceSegment) => void;
+}
+
 /** One page of the Lists table: a row per list, with its row actions. */
 export function ListsTable({
   segments,
@@ -69,14 +80,7 @@ export function ListsTable({
   onCopyId,
   onRename,
   onDelete,
-}: {
-  segments: AudienceSegment[];
-  copiedId: string | null;
-  onOpen: (seg: AudienceSegment) => void;
-  onCopyId: (id: string) => void;
-  onRename: (seg: AudienceSegment) => void;
-  onDelete: (seg: AudienceSegment) => void;
-}) {
+}: ListsTableProps) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-border bg-card">
       <table className="w-full min-w-[720px] text-sm">

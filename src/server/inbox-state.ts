@@ -108,10 +108,12 @@ export const getInboxStore = (orgId: string, userKey: string): InboxStore => {
   return created;
 };
 
-export const createLabel = (
-  store: InboxStore,
-  input: { name: string; color?: string }
-) => {
+export interface CreateLabelParams {
+  name: string;
+  color?: string;
+}
+
+export const createLabel = (store: InboxStore, input: CreateLabelParams) => {
   const id = randomId();
   const color =
     input.color && input.color.trim().length > 0 ? input.color : "#64748b";

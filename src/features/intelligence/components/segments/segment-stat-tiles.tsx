@@ -24,14 +24,13 @@ export const readReachable = (
   return email === null || push === null ? null : { email, push };
 };
 
-/** Headline tiles on the segment detail page: explicit members and reach. */
-export function SegmentStatTiles({
-  size,
-  reachable,
-}: {
+export interface SegmentStatTilesProps {
   size: number | null;
   reachable: { email: number; push: number } | null;
-}) {
+}
+
+/** Headline tiles on the segment detail page: explicit members and reach. */
+export function SegmentStatTiles({ size, reachable }: SegmentStatTilesProps) {
   return (
     <div className="grid gap-6 md:grid-cols-3">
       <div className="rounded-xl border border-border bg-card p-6">

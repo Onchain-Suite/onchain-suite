@@ -8,13 +8,17 @@ const CROSSPOST_REASON: Record<string, string> = {
   already_crossposted: "it was already crossposted",
 };
 
-/** The toast for a Discord channel post, including a refused crosspost. */
-export function discordPostOutcome(result: {
+export interface DiscordPostOutcomeParams {
   ok?: boolean;
   reason?: string;
   crossposted?: boolean | null;
   crosspostReason?: string;
-}): SendOutcome {
+}
+
+/** The toast for a Discord channel post, including a refused crosspost. */
+export function discordPostOutcome(
+  result: DiscordPostOutcomeParams
+): SendOutcome {
   if (!result.ok) {
     return {
       level: "error",

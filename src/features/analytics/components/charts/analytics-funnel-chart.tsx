@@ -10,8 +10,8 @@ import {
 
 import { cn } from "@/lib/utils";
 
-import type { FunnelStep } from "@/features/analytics/utils/funnel";
-import { funnelSankey } from "@/features/analytics/utils/funnel";
+import type { FunnelStep } from "@/analytics/utils/funnel";
+import { funnelSankey } from "@/analytics/utils/funnel";
 
 interface NodeProps {
   x: number;
@@ -54,14 +54,16 @@ function FunnelNode({ x, y, width, height, payload }: NodeProps) {
   );
 }
 
+export interface AnalyticsFunnelChartProps {
+  steps: FunnelStep[];
+  className?: string;
+}
+
 /** Each step of a funnel, with the people lost after each one peeling away. */
 export function AnalyticsFunnelChart({
   steps,
   className,
-}: {
-  steps: FunnelStep[];
-  className?: string;
-}) {
+}: AnalyticsFunnelChartProps) {
   const data = funnelSankey(steps);
   return (
     <div className={cn("h-[240px] w-full", className)}>

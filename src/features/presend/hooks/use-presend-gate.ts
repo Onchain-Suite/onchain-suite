@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 
-import type { PresendCheck, PresendResult } from "../contracts/presend";
+import type { PresendCheck, PresendResult } from "../contracts";
 import type {
   PresendAction,
   PresendDialogProps,

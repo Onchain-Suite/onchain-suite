@@ -92,6 +92,11 @@ export interface EmailTiptapOptions {
   onOpenLink: () => void;
 }
 
+export interface UseEmailTiptapResult {
+  editor: Editor | null;
+  menu: MenuState | null;
+}
+
 /**
  * The Tiptap editor behind the email body, with the email nodes, markdown
  * shortcuts, the "/" and "{{" menus, Google Docs paste cleanup and image
@@ -104,10 +109,7 @@ export function useEmailTiptap({
   onReady,
   onFocus,
   onOpenLink,
-}: EmailTiptapOptions): {
-  editor: Editor | null;
-  menu: MenuState | null;
-} {
+}: EmailTiptapOptions): UseEmailTiptapResult {
   const [menu, setMenu] = useState<MenuState | null>(null);
   // Handlers read the latest props without re-creating the editor.
   const latest = useRef({ onChange, onReady, onFocus, onOpenLink, orgId });

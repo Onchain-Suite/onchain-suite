@@ -53,6 +53,7 @@ import {
 import { Input } from "@/components/ui/input";
 
 import { PRIVATE_ROUTES } from "@/config/app-routes";
+import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { cn, isJsonObject } from "@/lib/utils";
 
 import type {
@@ -61,7 +62,7 @@ import type {
   AudienceProfile,
   AudienceSegment,
 } from "../audience.service";
-import { audienceService } from "../audience.service";
+import { audienceQueries, audienceService } from "../audience.service";
 import { ApplyTagsPopover } from "../components/apply-tags-popover";
 import {
   AudienceAnswerLine,
@@ -91,11 +92,13 @@ import { ListsTable } from "../components/lists/lists-table";
 import { NewListForm } from "../components/lists/new-list-form";
 import { SuppressedTab } from "../components/suppressed-tab";
 import { TablePager } from "../components/table-pager";
+import type { DeleteSegmentOptions } from "../contracts";
 import { useContactFields } from "../hooks/use-contact-fields";
+import type { RenameVars } from "../types/mutations";
 import { type ContactRow, toContactRow } from "../utils/contact-row";
 import { isRuleSegment } from "../utils/segment-rules";
-import { intelligenceService } from "@/features/intelligence";
-import { EnrichmentControl } from "@/features/intelligence/client";
+import { intelligenceService } from "@/intelligence";
+import { EnrichmentControl } from "@/intelligence/client";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
@@ -126,8 +129,23 @@ const isSuppressionSegment = (seg: AudienceSegment): boolean => {
   return seg.name.trim().toLowerCase() === "suppressed emails";
 };
 
+interface DeleteSegmentVars extends DeleteSegmentOptions {
+  id: string;
+}
+
+interface SlideTagVars {
+  profileId: string;
+  tags: string[];
+}
+
+interface AddToSegmentVars {
+  segmentId: string;
+  profileId: string;
+}
+
 export function AudiencePages() {
   const queryClient = useQueryClient();
+  const { organizationId } = useAccountOrg();
 
   const [activeTab, setActiveTab] = useState<AudienceTab>("contacts");
   // Suppressed is a filter on Contacts (2.7), not a tab of its own.
@@ -206,10 +224,8 @@ export function AudiencePages() {
   const [syncJobId, setSyncJobId] = useState<string | null>(null);
 
   const overviewQuery = useQuery({
-    queryKey: ["audience", "overview"],
-    queryFn: () => audienceService.getOverview(),
-    retry: false,
-    refetchOnWindowFocus: false,
+    ...audienceQueries.overview(organizationId),
+    enabled: Boolean(organizationId),
   });
 
   const profilesQuery = useQuery({
@@ -347,19 +363,16 @@ export function AudiencePages() {
     // completes, then invalidate to let the (accurate, recomputed-on-read)
     // overview confirm. Only `total` is safe to bump from the job's createdCount.
     if (importCreatedCount > 0) {
-      queryClient.setQueryData(["audience", "overview"], (old: unknown) =>
-        old && typeof old === "object"
-          ? {
-              ...(old as Record<string, unknown>),
-              total:
-                (num((old as { total?: unknown }).total) ?? 0) +
-                importCreatedCount,
-            }
-          : old
+      queryClient.setQueryData(
+        audienceQueries.overview(organizationId).queryKey,
+        (old) =>
+          old
+            ? { ...old, total: (num(old.total) ?? 0) + importCreatedCount }
+            : old
       );
     }
     queryClient.invalidateQueries({ queryKey: ["audience"] });
-  }, [importStatus?.state, importCreatedCount, queryClient]);
+  }, [importStatus?.state, importCreatedCount, queryClient, organizationId]);
 
   // Live progress for an export that redirected here; polls until the file is
   // ready, then the banner offers a download.
@@ -559,7 +572,7 @@ export function AudiencePages() {
   });
 
   const renameListMutation = useMutation({
-    mutationFn: (input: { id: string; name: string }) =>
+    mutationFn: (input: RenameVars) =>
       audienceService.renameSegment(input.id, input.name),
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: ["audience", "segments"] });
@@ -576,11 +589,7 @@ export function AudiencePages() {
   });
 
   const deleteListMutation = useMutation({
-    mutationFn: (vars: {
-      id: string;
-      deleteContacts?: boolean;
-      confirmCount?: number;
-    }) =>
+    mutationFn: (vars: DeleteSegmentVars) =>
       audienceService.deleteSegment(
         vars.id,
         vars.deleteContacts
@@ -667,7 +676,7 @@ export function AudiencePages() {
 
   // Apply tags to a single profile (from the slide-in panel).
   const slideTagMutation = useMutation({
-    mutationFn: async (input: { profileId: string; tags: string[] }) => {
+    mutationFn: async (input: SlideTagVars) => {
       const existing = new Set(availableTags);
       await Promise.all(
         input.tags
@@ -707,7 +716,7 @@ export function AudiencePages() {
 
   // Add a single contact to a list/segment from the slide-in panel.
   const addToSegmentMutation = useMutation({
-    mutationFn: (input: { segmentId: string; profileId: string }) =>
+    mutationFn: (input: AddToSegmentVars) =>
       audienceService.addSegmentMembers(input.segmentId, [input.profileId]),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["audience", "segments"] });
@@ -1353,14 +1362,16 @@ export function AudiencePages() {
   );
 }
 
+interface ImportProgressBannerProps {
+  status: AudienceImportJobStatus;
+  onDismiss: () => void;
+}
+
 /** Live progress banner for an import that redirected to the audience page. */
 function ImportProgressBanner({
   status,
   onDismiss,
-}: {
-  status: AudienceImportJobStatus;
-  onDismiss: () => void;
-}) {
+}: ImportProgressBannerProps) {
   const state = String(status.state ?? "queued");
   const done = state === "completed";
   const failed = state === "failed" || state === "cancelled";
@@ -1481,6 +1492,13 @@ function ImportProgressBanner({
   );
 }
 
+interface ExportProgressBannerProps {
+  status: AudienceExportJobStatus;
+  downloading: boolean;
+  onDownload: () => void;
+  onDismiss: () => void;
+}
+
 /** Live progress banner for an export that redirected here; offers the download
  *  once the file is ready. */
 function ExportProgressBanner({
@@ -1488,12 +1506,7 @@ function ExportProgressBanner({
   downloading,
   onDownload,
   onDismiss,
-}: {
-  status: AudienceExportJobStatus;
-  downloading: boolean;
-  onDownload: () => void;
-  onDismiss: () => void;
-}) {
+}: ExportProgressBannerProps) {
   const state = String(status.state ?? "queued");
   const done = state === "completed";
   const failed = state === "failed" || state === "cancelled";

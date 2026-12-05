@@ -15,11 +15,11 @@ import type {
   CreateTemplateInput,
   EmailTemplate,
   UpdateTemplateInput,
-} from "../contracts/templates";
+} from "../contracts";
 import { toEmailFailure } from "../emails.service";
 import { templatesService } from "../templates.service";
 import { templateErrorCopy, templateKeys } from "../utils/templates";
-import { DeveloperApiError } from "@/features/integrations";
+import { DeveloperApiError } from "@/integrations";
 
 /** 401, 403 and 404 will not change on a retry. */
 const retryUnlessRefused = (count: number, err: unknown) =>
@@ -79,18 +79,20 @@ export function useTemplateVersions(idOrAlias: string | null) {
   });
 }
 
+export interface UseTemplateRenderParams {
+  idOrAlias: string | null;
+  revision: string;
+  version: number | null;
+  variables: Record<string, string>;
+}
+
 /**
  * A render of the saved draft (or a version) with the preview's values.
  * `revision` is the draft's `updated_at`, so each save re-renders once and an
  * unchanged draft is never asked twice. The last render stays on screen while
  * the next one loads.
  */
-export function useTemplateRender(input: {
-  idOrAlias: string | null;
-  revision: string;
-  version: number | null;
-  variables: Record<string, string>;
-}) {
+export function useTemplateRender(input: UseTemplateRenderParams) {
   const { organizationId } = useAccountOrg();
   const { idOrAlias, revision, version, variables } = input;
   return useQuery({
@@ -112,6 +114,11 @@ export function useTemplateRender(input: {
     placeholderData: keepPreviousData,
     retry: false,
   });
+}
+
+interface SaveTemplateInput {
+  key: string;
+  body: UpdateTemplateInput;
 }
 
 /** Create, save the draft, publish and archive, each refreshing what it changed. */
@@ -138,7 +145,7 @@ export function useTemplateActions() {
 
   /** The editor saves quietly; it shows its own "Saved" state and errors. */
   const save = useMutation({
-    mutationFn: (input: { key: string; body: UpdateTemplateInput }) =>
+    mutationFn: (input: SaveTemplateInput) =>
       templatesService.update(input.key, input.body, orgId),
     onSuccess: (t, input) => {
       store(t, input.key);

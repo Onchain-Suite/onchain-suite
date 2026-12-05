@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QueryTab } from "./index";
+import type { IntelligenceAgentStreamEvent } from "@/intelligence/intelligence.service";
 
 const mocks = vi.hoisted(() => ({
   intelligenceService: {
@@ -48,14 +49,33 @@ const mocks = vi.hoisted(() => ({
 // height, so @tanstack/react-virtual computes an empty range and renders no
 // rows at all - every assertion about row content would fail for reasons that
 // have nothing to do with the component. Render the full set instead.
+interface MockVirtualizerOptions {
+  count: number;
+  estimateSize?: () => number;
+}
+
+interface MockSlotProps {
+  children?: ReactNode;
+  asChild?: boolean;
+}
+
+interface MockTooltipContentProps {
+  children?: ReactNode;
+  sideOffset?: number;
+}
+
+interface MockDialogProps {
+  open?: boolean;
+  children?: ReactNode;
+  onOpenChange?: (open: boolean) => void;
+}
+
+interface StreamAgentQueryOptions {
+  onEvent?: (event: IntelligenceAgentStreamEvent) => void;
+}
+
 vi.mock("@tanstack/react-virtual", () => ({
-  useVirtualizer: ({
-    count,
-    estimateSize,
-  }: {
-    count: number;
-    estimateSize?: () => number;
-  }) => {
+  useVirtualizer: ({ count, estimateSize }: MockVirtualizerOptions) => {
     const size = estimateSize?.() ?? 48;
     const items = Array.from({ length: count }, (_, index) => ({
       index,
@@ -122,12 +142,7 @@ vi.mock("@/components/ui/input", () => ({
 
 vi.mock("@/components/ui/popover", () => ({
   Popover: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
-  PopoverTrigger: ({
-    children,
-  }: {
-    children?: ReactNode;
-    asChild?: boolean;
-  }) => <div>{children}</div>,
+  PopoverTrigger: ({ children }: MockSlotProps) => <div>{children}</div>,
   PopoverContent: ({ children }: { children?: ReactNode }) => (
     <div>{children}</div>
   ),
@@ -135,29 +150,15 @@ vi.mock("@/components/ui/popover", () => ({
 
 vi.mock("@/components/ui/tooltip", () => ({
   Tooltip: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
-  TooltipTrigger: ({
-    children,
-  }: {
-    children?: ReactNode;
-    asChild?: boolean;
-  }) => <div>{children}</div>,
-  TooltipContent: ({
-    children,
-  }: {
-    children?: ReactNode;
-    sideOffset?: number;
-  }) => <div>{children}</div>,
+  TooltipTrigger: ({ children }: MockSlotProps) => <div>{children}</div>,
+  TooltipContent: ({ children }: MockTooltipContentProps) => (
+    <div>{children}</div>
+  ),
 }));
 
 vi.mock("@/components/ui/dialog", () => ({
-  Dialog: ({
-    open,
-    children,
-  }: {
-    open?: boolean;
-    children?: ReactNode;
-    onOpenChange?: (open: boolean) => void;
-  }) => (open ? <div>{children}</div> : null),
+  Dialog: ({ open, children }: MockDialogProps) =>
+    open ? <div>{children}</div> : null,
   DialogContent: ({ children }: { children?: ReactNode }) => (
     <div>{children}</div>
   ),
@@ -169,7 +170,7 @@ vi.mock("@/components/ui/dialog", () => ({
   ),
 }));
 
-vi.mock("@/features/intelligence/intelligence.service", () => ({
+vi.mock("@/intelligence/intelligence.service", () => ({
   intelligenceService: mocks.intelligenceService,
 }));
 
@@ -515,12 +516,7 @@ describe("QueryTab", () => {
 
   it("submits the current prompt and falls back to the durable agent query when streaming times out", async () => {
     mocks.intelligenceService.streamAgentQuery.mockImplementationOnce(
-      async (
-        _body: { prompt?: string },
-        options?: {
-          onEvent?: (event: { type?: string; data?: unknown }) => void;
-        }
-      ) => {
+      async (_body: { prompt?: string }, options?: StreamAgentQueryOptions) => {
         options?.onEvent?.({
           type: "started",
           data: {
@@ -588,12 +584,7 @@ describe("QueryTab", () => {
 
   it("shows a copyable bug report when the agent query fails", async () => {
     mocks.intelligenceService.streamAgentQuery.mockImplementationOnce(
-      async (
-        _body: { prompt?: string },
-        options?: {
-          onEvent?: (event: { type?: string; data?: unknown }) => void;
-        }
-      ) => {
+      async (_body: { prompt?: string }, options?: StreamAgentQueryOptions) => {
         options?.onEvent?.({
           type: "started",
           data: {
@@ -679,12 +670,7 @@ describe("QueryTab", () => {
       })
     );
     mocks.intelligenceService.streamAgentQuery.mockImplementationOnce(
-      async (
-        _body: { prompt?: string },
-        options?: {
-          onEvent?: (event: { type?: string; data?: unknown }) => void;
-        }
-      ) => {
+      async (_body: { prompt?: string }, options?: StreamAgentQueryOptions) => {
         options?.onEvent?.({ type: "answer_token", data: { token: "Top " } });
         options?.onEvent?.({
           type: "answer_token",

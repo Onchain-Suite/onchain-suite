@@ -20,6 +20,20 @@ function useDebounced<T>(value: T, delayMs = 400): T {
   return debounced;
 }
 
+export interface UseContractLookupParams {
+  /** What is in the address field, as typed. */
+  raw: string;
+  /** The chain the person picked by hand, or null to look everywhere. */
+  chain: string | null;
+  /** The project's chains, preferred when the address is on several. */
+  preferred?: string[];
+}
+
+export interface UseContractLookupResult {
+  state: LookupState;
+  retry: () => void;
+}
+
 /**
  * Looks a pasted address up on the chain, shared by the project step and the
  * contract step so both say the same thing about the same address.
@@ -30,14 +44,9 @@ function useDebounced<T>(value: T, delayMs = 400): T {
  * theirs. With a `chain` (they picked one by hand) only that chain is read.
  * The read is debounced, abortable and bounded by the service's timeout.
  */
-export function useContractLookup(input: {
-  /** What is in the address field, as typed. */
-  raw: string;
-  /** The chain the person picked by hand, or null to look everywhere. */
-  chain: string | null;
-  /** The project's chains, preferred when the address is on several. */
-  preferred?: string[];
-}): { state: LookupState; retry: () => void } {
+export function useContractLookup(
+  input: UseContractLookupParams
+): UseContractLookupResult {
   const address = toAddress(input.raw);
   const debounced = useDebounced(address);
   const preferred = input.preferred ?? [];

@@ -16,6 +16,14 @@ import { buttonVariants } from "@/components/ui/button";
 
 const BILLING_HREF = "/settings?tab=billing";
 
+export interface RefreshExceedsCreditsDialogProps {
+  /** The backend's message; the dialog is open while this is set. */
+  message: string | null;
+  pending: boolean;
+  onRefreshWhatFits: () => void;
+  onClose: () => void;
+}
+
 /**
  * Asks before a refresh that may not fit in the Onchain credits left. Shows the
  * backend's message as sent (it carries the wallet count and credit numbers),
@@ -26,13 +34,7 @@ export function RefreshExceedsCreditsDialog({
   pending,
   onRefreshWhatFits,
   onClose,
-}: {
-  /** The backend's message; the dialog is open while this is set. */
-  message: string | null;
-  pending: boolean;
-  onRefreshWhatFits: () => void;
-  onClose: () => void;
-}) {
+}: RefreshExceedsCreditsDialogProps) {
   return (
     <AlertDialog
       open={message !== null}

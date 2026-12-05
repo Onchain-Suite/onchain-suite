@@ -1,9 +1,6 @@
 import { isJsonObject } from "@/lib/utils";
 
-import type {
-  ConditionNode,
-  GoalSettings,
-} from "@/features/automation/contracts/conditions";
+import type { ConditionNode, GoalSettings } from "@/automation/contracts";
 
 /*
  * Reading and writing `settings.goal` / `settings.exitRules` on the builder

@@ -4,7 +4,41 @@ import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
 import { AGENT_STREAM_IDLE_TIMEOUT_MS } from "./constants/query";
-import type { IntelligenceQueryReportDataResponse } from "./contracts/query-report";
+import type {
+  IntelligenceAssistantBody,
+  IntelligenceBugReportBody,
+  IntelligenceCampaignFromQueryBody,
+  IntelligenceChatAttachment,
+  IntelligenceContactsEnrichmentBody,
+  IntelligenceContractRef,
+  IntelligenceCsvDownload,
+  IntelligenceEnrichedContract,
+  IntelligenceEnrichProtocolBody,
+  IntelligenceGenerateSqlBody,
+  IntelligenceNftAutoDetectResult,
+  IntelligencePageParams,
+  IntelligenceProtocolListParams,
+  IntelligenceProtocolUpsertBody,
+  IntelligenceQueryCacheDeleteResult,
+  IntelligenceQueryCacheParams,
+  IntelligenceQueryReportDataResponse,
+  IntelligenceRunQueryBody,
+  IntelligenceRunToolBody,
+  IntelligenceSearchParams,
+  IntelligenceSegmentCreateBody,
+  IntelligenceSegmentCreated,
+  IntelligenceSegmentFromQueryBody,
+  IntelligenceSegmentFromWalletsBody,
+  IntelligenceSegmentImportBody,
+  IntelligenceSegmentImportResult,
+  IntelligenceSegmentListParams,
+  IntelligenceSegmentUpdateBody,
+  IntelligenceUploadSyncData,
+  IntelligenceWalletBatchEnrichmentBody,
+  IntelligenceWalletEnrichAndWaitBody,
+  IntelligenceWalletEnrichAndWaitResult,
+  IntelligenceWalletEnrichmentBody,
+} from "./contracts";
 import { normalizeSegmentProfiles } from "./utils/segment-profiles";
 import { runWithStreamIdleTimeout } from "./utils/stream-idle-timeout";
 
@@ -23,6 +57,14 @@ export interface AssistantReply {
   proposedActions?: unknown[];
 }
 
+/** One result column; `name` is kept for older responses. */
+export interface IntelligenceQueryResultColumn {
+  key?: string;
+  name?: string;
+  label?: string;
+  type?: string;
+}
+
 export interface IntelligenceQueryRunResponse {
   queryId: string;
   status: IntelligenceQueryStatus;
@@ -30,12 +72,7 @@ export interface IntelligenceQueryRunResponse {
   provider?: string;
   // Backend contract: columns are { key, label?, type? }. `name` kept for
   // backward-compat with older responses.
-  columns?: Array<{
-    key?: string;
-    name?: string;
-    label?: string;
-    type?: string;
-  }>;
+  columns?: IntelligenceQueryResultColumn[];
   rows?: Array<Record<string, unknown>> | unknown[];
   totalRows?: number;
   cache?: Record<string, unknown>;
@@ -87,7 +124,7 @@ export interface IntelligenceAgentQueryBody {
   chains?: string[];
   contractAddress?: string;
   contractAddresses?: string[];
-  contracts?: Array<{ chain?: string; address: string; label?: string }>;
+  contracts?: IntelligenceContractRef[];
   walletAddress?: string;
   walletAddresses?: string[];
   mode?: "fast" | "best" | "auto";
@@ -525,7 +562,7 @@ export interface IntelligenceEnrichmentStatus {
 
 /** Result of seeding enrichment from saved contracts. */
 export interface IntelligenceEnrichProtocolResponse {
-  contracts: Array<{ chain: string; address: string; holdersEnqueued: number }>;
+  contracts: IntelligenceEnrichedContract[];
   walletsEnqueued: number;
   contactsEnqueued: number;
 }
@@ -536,6 +573,36 @@ export interface IntelligenceAgentStreamEvent {
 }
 
 export type IntelligenceAgentStreamTransport = "get" | "post";
+
+/** Org override and cancellation for a single call. */
+export interface IntelligenceRequestOptions {
+  orgId?: string;
+  signal?: AbortSignal;
+}
+
+/** Cancellation and a hard ceiling for the agent query/plan calls. */
+export interface IntelligenceAgentCallOptions {
+  signal?: AbortSignal;
+  timeoutMs?: number;
+}
+
+/** Options every agent stream transport accepts. */
+export interface IntelligenceStreamOptionsBase extends IntelligenceRequestOptions {
+  onEvent?: (event: IntelligenceAgentStreamEvent) => void;
+}
+
+/** Options of the fetch-based stream, which can use either transport. */
+export interface IntelligenceFetchStreamOptions extends IntelligenceStreamOptionsBase {
+  transport?: IntelligenceAgentStreamTransport;
+}
+
+/** Options of `streamAgentQuery`, which picks a transport itself. */
+export interface IntelligenceStreamOptions extends IntelligenceStreamOptionsBase {
+  transport?: "auto" | IntelligenceAgentStreamTransport;
+  preferNativeEventSource?: boolean;
+  /** Abort when no event arrives for this long. Defaults to 60s. */
+  idleTimeoutMs?: number;
+}
 
 const pickOrgId = (orgId?: string) =>
   orgId ?? getSelectedOrganizationId() ?? null;
@@ -702,7 +769,7 @@ export const intelligenceService = {
   async uploadAttachment(
     file: File,
     orgId?: string
-  ): Promise<{ id: string; name: string }> {
+  ): Promise<IntelligenceChatAttachment> {
     const form = new FormData();
     form.append("file", file);
     form.append("folder", "chat-attachments");
@@ -718,13 +785,13 @@ export const intelligenceService = {
         "x-onchain-silent-error": "1",
       },
     });
-    const data = extractData<{ fileId?: string; url?: string }>(res.data);
+    const data = extractData<IntelligenceUploadSyncData>(res.data);
     const id = typeof data?.fileId === "string" ? data.fileId : "";
     if (!id) throw new Error("Upload failed");
     return { id, name: file.name };
   },
 
-  runQuery(body: { query: string }, orgId?: string) {
+  runQuery(body: IntelligenceRunQueryBody, orgId?: string) {
     return request<IntelligenceQueryRunResponse>(
       { method: "POST", url: "/intelligence/query/run", data: body },
       orgId
@@ -740,12 +807,8 @@ export const intelligenceService = {
    * follow-ups within one session.
    */
   askAssistant(
-    body: {
-      prompt: string;
-      conversationId?: string;
-      attachmentFileId?: string;
-    },
-    opts?: { orgId?: string; signal?: AbortSignal }
+    body: IntelligenceAssistantBody,
+    opts?: IntelligenceRequestOptions
   ) {
     return request<AssistantReply>(
       {
@@ -764,10 +827,7 @@ export const intelligenceService = {
    * `uploadAttachment`) and only their ids are sent; the backend emails the team
    * the note plus download links.
    */
-  reportBug(
-    body: { message: string; attachmentFileIds?: string[] },
-    orgId?: string
-  ) {
+  reportBug(body: IntelligenceBugReportBody, orgId?: string) {
     return request<{ ok: boolean }>(
       { method: "POST", url: "/support/bug-report", data: body },
       orgId
@@ -791,27 +851,14 @@ export const intelligenceService = {
     );
   },
 
-  listQueryProtocols(
-    params?: { search?: string; sector?: string; chain?: string },
-    orgId?: string
-  ) {
+  listQueryProtocols(params?: IntelligenceProtocolListParams, orgId?: string) {
     return request<IntelligenceProtocolRegistryListResponse>(
       { method: "GET", url: "/intelligence/query/protocols", params },
       orgId
     );
   },
 
-  upsertQueryProtocol(
-    body: {
-      name: string;
-      sector: string;
-      chain?: string;
-      contractAddresses?: string[];
-      aliases?: string[];
-      metadata?: Record<string, unknown>;
-    },
-    orgId?: string
-  ) {
+  upsertQueryProtocol(body: IntelligenceProtocolUpsertBody, orgId?: string) {
     return request<IntelligenceProtocolRegistryEntry>(
       { method: "POST", url: "/intelligence/query/protocols", data: body },
       orgId
@@ -840,10 +887,7 @@ export const intelligenceService = {
     );
   },
 
-  generateSql(
-    body: { prompt: string; mode?: "fast" | "best" },
-    orgId?: string
-  ) {
+  generateSql(body: IntelligenceGenerateSqlBody, orgId?: string) {
     return request<IntelligenceGenerateSqlResponse>(
       { method: "POST", url: "/intelligence/query/generate-sql", data: body },
       orgId
@@ -864,7 +908,7 @@ export const intelligenceService = {
   queryAgent(
     body: IntelligenceAgentQueryBody,
     orgId?: string,
-    options?: { signal?: AbortSignal; timeoutMs?: number }
+    options?: IntelligenceAgentCallOptions
   ) {
     return request<IntelligenceAgentQueryResponse>(
       {
@@ -887,10 +931,7 @@ export const intelligenceService = {
    * tools run immediately; action tools without `confirm: true` come back as a
    * fresh proposal instead of executing.
    */
-  runIntelligenceTool(
-    body: { tool: string; args?: Record<string, unknown> },
-    orgId?: string
-  ) {
+  runIntelligenceTool(body: IntelligenceRunToolBody, orgId?: string) {
     return request<IntelligenceRunToolResponse>(
       { method: "POST", url: "/intelligence/tools/run", data: body },
       orgId
@@ -952,7 +993,7 @@ export const intelligenceService = {
   planAgent(
     body: IntelligenceAgentQueryBody,
     orgId?: string,
-    options?: { signal?: AbortSignal; timeoutMs?: number }
+    options?: IntelligenceAgentCallOptions
   ) {
     return request<IntelligenceAgentPlanResponse>(
       {
@@ -998,12 +1039,7 @@ export const intelligenceService = {
 
   async streamAgentQueryViaFetch(
     body: IntelligenceAgentQueryBody,
-    options?: {
-      orgId?: string;
-      signal?: AbortSignal;
-      onEvent?: (event: IntelligenceAgentStreamEvent) => void;
-      transport?: IntelligenceAgentStreamTransport;
-    }
+    options?: IntelligenceFetchStreamOptions
   ) {
     const orgId = pickOrgId(options?.orgId) ?? undefined;
     const transport =
@@ -1077,11 +1113,7 @@ export const intelligenceService = {
 
   async streamAgentQueryViaEventSource(
     body: IntelligenceAgentQueryBody,
-    options?: {
-      orgId?: string;
-      signal?: AbortSignal;
-      onEvent?: (event: IntelligenceAgentStreamEvent) => void;
-    }
+    options?: IntelligenceStreamOptionsBase
   ) {
     const EventSourceCtor = globalThis.EventSource;
     if (!EventSourceCtor) {
@@ -1161,15 +1193,7 @@ export const intelligenceService = {
 
   async streamAgentQuery(
     body: IntelligenceAgentQueryBody,
-    options?: {
-      orgId?: string;
-      signal?: AbortSignal;
-      onEvent?: (event: IntelligenceAgentStreamEvent) => void;
-      transport?: "auto" | IntelligenceAgentStreamTransport;
-      preferNativeEventSource?: boolean;
-      /** Abort when no event arrives for this long. Defaults to 60s. */
-      idleTimeoutMs?: number;
-    }
+    options?: IntelligenceStreamOptions
   ) {
     const transport =
       options?.transport && options.transport !== "auto"
@@ -1223,7 +1247,7 @@ export const intelligenceService = {
 
   getQueryResults(
     queryId: string,
-    params?: { page?: number; limit?: number },
+    params?: IntelligencePageParams,
     orgId?: string
   ) {
     return request<IntelligenceQueryResultsResponse>(
@@ -1262,7 +1286,7 @@ export const intelligenceService = {
   async downloadQueryCsv(
     queryId: string,
     orgId?: string
-  ): Promise<{ blob: Blob; filename: string }> {
+  ): Promise<IntelligenceCsvDownload> {
     const resolvedOrgId = pickOrgId(orgId);
     const res = await apiClient.request<Blob>({
       method: "GET",
@@ -1281,16 +1305,7 @@ export const intelligenceService = {
     };
   },
 
-  listQueryCache(
-    params?: {
-      chain?: string;
-      resourceType?: string;
-      subjectAddress?: string;
-      page?: number;
-      limit?: number;
-    },
-    orgId?: string
-  ) {
+  listQueryCache(params?: IntelligenceQueryCacheParams, orgId?: string) {
     return request<IntelligenceQueryCacheListResponse>(
       { method: "GET", url: "/intelligence/query/cache", params },
       orgId
@@ -1305,14 +1320,14 @@ export const intelligenceService = {
   },
 
   deleteQueryCacheEntry(cacheId: string, orgId?: string) {
-    return request<{ deleted?: boolean; cacheId?: string }>(
+    return request<IntelligenceQueryCacheDeleteResult>(
       { method: "DELETE", url: `/intelligence/query/cache/${cacheId}` },
       orgId
     );
   },
 
   enqueueWalletEnrichment(
-    body: { walletAddress: string; chain: string; forceRefresh?: boolean },
+    body: IntelligenceWalletEnrichmentBody,
     orgId?: string
   ) {
     return request<IntelligenceWalletEnrichmentEnqueueResponse>(
@@ -1326,7 +1341,7 @@ export const intelligenceService = {
   },
 
   enqueueContactsEnrichment(
-    body: { chain: string; limit?: number; forceRefresh?: boolean },
+    body: IntelligenceContactsEnrichmentBody,
     orgId?: string
   ) {
     return request<IntelligenceContactsEnrichmentEnqueueResponse>(
@@ -1343,11 +1358,7 @@ export const intelligenceService = {
   // enrich on adi-mainnet). Targeted counterpart to enqueueContactsEnrichment,
   // which enriches the whole audience on one blanket chain.
   enqueueWalletBatchEnrichment(
-    body: {
-      walletAddresses: string[];
-      chain: string;
-      forceRefresh?: boolean;
-    },
+    body: IntelligenceWalletBatchEnrichmentBody,
     orgId?: string
   ) {
     return request<IntelligenceWalletBatchEnrichmentResponse>(
@@ -1409,12 +1420,7 @@ export const intelligenceService = {
   // Scan the org's tracked contracts and auto-enable NFT if an ERC-1155/721
   // (vault) token is found.
   autoDetectNftEnrichment(orgId?: string) {
-    return request<{
-      contractsScanned: number;
-      nftStandardFound: "erc1155" | "erc721" | null;
-      includeNfts: boolean | null;
-      changed: boolean;
-    }>(
+    return request<IntelligenceNftAutoDetectResult>(
       { method: "POST", url: "/intelligence/query/enrichment/nft/auto-detect" },
       orgId
     );
@@ -1425,16 +1431,7 @@ export const intelligenceService = {
   // Refused up front with 402 REFRESH_EXCEEDS_CREDITS when re-enriching every
   // wallet could cost more Onchain credits than are left; `allowPartial: true`
   // runs it anyway, enriching wallets until the credits run out.
-  enrichProtocol(
-    body?: {
-      contracts?: Array<{ chain?: string; address: string }>;
-      includeContacts?: boolean;
-      limitPerContract?: number;
-      forceRefresh?: boolean;
-      allowPartial?: boolean;
-    },
-    orgId?: string
-  ) {
+  enrichProtocol(body?: IntelligenceEnrichProtocolBody, orgId?: string) {
     return request<IntelligenceEnrichProtocolResponse>(
       {
         method: "POST",
@@ -1447,22 +1444,10 @@ export const intelligenceService = {
 
   // Enrich one wallet and briefly wait for the row to land (button flow).
   enrichWalletAndWait(
-    body: {
-      walletAddress: string;
-      chain: string;
-      forceRefresh?: boolean;
-      timeoutMs?: number;
-      pollMs?: number;
-    },
+    body: IntelligenceWalletEnrichAndWaitBody,
     orgId?: string
   ) {
-    return request<{
-      ready: boolean;
-      jobId?: string;
-      walletAddress: string;
-      chain: string;
-      metric?: Record<string, unknown> | null;
-    }>(
+    return request<IntelligenceWalletEnrichAndWaitResult>(
       {
         method: "POST",
         url: "/intelligence/query/enrichment/wallets/enqueue-and-wait",
@@ -1484,7 +1469,7 @@ export const intelligenceService = {
   },
 
   createSegmentFromQuery(
-    body: { queryId: string; name: string; tags?: string[] },
+    body: IntelligenceSegmentFromQueryBody,
     orgId?: string
   ) {
     return request<IntelligenceSegmentFromQueryResponse>(
@@ -1503,7 +1488,7 @@ export const intelligenceService = {
    * own wallet rows. Same response shape as createSegmentFromQuery.
    */
   createSegmentFromWallets(
-    body: { wallets: string[]; name: string; tags?: string[] },
+    body: IntelligenceSegmentFromWalletsBody,
     orgId?: string
   ) {
     return request<IntelligenceSegmentFromQueryResponse>(
@@ -1517,7 +1502,7 @@ export const intelligenceService = {
   },
 
   createCampaignFromQuery(
-    body: { queryId: string; subject?: string; templateId?: unknown },
+    body: IntelligenceCampaignFromQueryBody,
     orgId?: string
   ) {
     return request<IntelligenceCampaignFromQueryResponse>(
@@ -1544,10 +1529,7 @@ export const intelligenceService = {
     );
   },
 
-  listSegments(
-    params?: { search?: string; page?: number; limit?: number; sort?: string },
-    orgId?: string
-  ) {
+  listSegments(params?: IntelligenceSegmentListParams, orgId?: string) {
     return request<
       | IntelligenceSegmentsListResponse
       | { items?: IntelligenceSegment[] }
@@ -1569,26 +1551,15 @@ export const intelligenceService = {
     );
   },
 
-  createSegment(
-    body: { name: string; rules?: unknown; tags?: string[] },
-    orgId?: string
-  ) {
-    return request<{ segmentId: string; size?: number }>(
+  createSegment(body: IntelligenceSegmentCreateBody, orgId?: string) {
+    return request<IntelligenceSegmentCreated>(
       { method: "POST", url: "/intelligence/segments", data: body },
       orgId
     );
   },
 
-  importSegmentFromQuery(
-    body: { queryId: string; name: string },
-    orgId?: string
-  ) {
-    return request<{
-      segmentId: string;
-      size?: number;
-      emailMatch?: number;
-      revenue?: number;
-    }>(
+  importSegmentFromQuery(body: IntelligenceSegmentImportBody, orgId?: string) {
+    return request<IntelligenceSegmentImportResult>(
       {
         method: "POST",
         url: "/intelligence/segments/import-from-query",
@@ -1600,7 +1571,7 @@ export const intelligenceService = {
 
   updateSegment(
     segmentId: string,
-    body: { name?: string; rules?: unknown; tags?: string[] },
+    body: IntelligenceSegmentUpdateBody,
     orgId?: string
   ) {
     return request<{ success?: boolean }>(
@@ -1636,7 +1607,7 @@ export const intelligenceService = {
    */
   async getSegmentProfiles(
     segmentId: string,
-    params?: { page?: number; limit?: number },
+    params?: IntelligencePageParams,
     orgId?: string
   ): Promise<IntelligenceSegmentProfilesResponse> {
     const envelope = await requestEnvelope(
@@ -1657,10 +1628,7 @@ export const intelligenceService = {
     );
   },
 
-  listReports(
-    params?: { search?: string; page?: number; limit?: number },
-    orgId?: string
-  ) {
+  listReports(params?: IntelligenceSearchParams, orgId?: string) {
     return request<
       IntelligenceReportsListResponse | { items?: unknown[] } | unknown[]
     >({ method: "GET", url: "/intelligence/reports", params }, orgId);

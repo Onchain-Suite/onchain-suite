@@ -1,9 +1,6 @@
-import { getSiteUrl } from "@/features/website/onchain-suite/blog/blog.seo";
-import {
-  listPosts,
-  POSTS_PER_PAGE,
-} from "@/features/website/onchain-suite/blog/blog.service";
-import { SITE_CONFIG } from "@/features/website/onchain-suite/config/site";
+import { getSiteUrl } from "@/website/blog/blog.seo";
+import { listPosts, POSTS_PER_PAGE } from "@/website/blog/blog.service";
+import { SITE_CONFIG } from "@/website/config/site";
 
 /**
  * RSS 2.0 feed. Hand-built rather than pulling in a feed library - the format is

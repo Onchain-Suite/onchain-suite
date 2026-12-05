@@ -10,7 +10,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import type { WebhookEndpoint } from "@/features/integrations/contracts/developer";
+import type { WebhookEndpoint } from "@/integrations/contracts";
+
+export interface RemoveEndpointDialogProps {
+  webhook: WebhookEndpoint | null;
+  pending: boolean;
+  onConfirm: (webhook: WebhookEndpoint) => void;
+  onClose: () => void;
+}
 
 /**
  * Removing an endpoint cannot be undone and its signing secret goes with it,
@@ -21,12 +28,7 @@ export function RemoveEndpointDialog({
   pending,
   onConfirm,
   onClose,
-}: {
-  webhook: WebhookEndpoint | null;
-  pending: boolean;
-  onConfirm: (webhook: WebhookEndpoint) => void;
-  onClose: () => void;
-}) {
+}: RemoveEndpointDialogProps) {
   return (
     <Dialog
       open={webhook !== null}

@@ -2,13 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import { importErrorMessage } from "./import-error";
 
-/** Build an Error the way audience.service.ts does: message + status + code. */
-const apiError = (opts: {
+interface ApiErrorParams {
   message?: string;
   status?: number;
   code?: string;
   cause?: unknown;
-}): Error & { status?: number; code?: string } => {
+}
+
+/** Build an Error the way audience.service.ts does: message + status + code. */
+const apiError = (
+  opts: ApiErrorParams
+): Error & { status?: number; code?: string } => {
   const e = new Error(opts.message ?? "request failed", {
     cause: opts.cause,
   }) as Error & { status?: number; code?: string };

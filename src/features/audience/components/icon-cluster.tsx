@@ -163,17 +163,19 @@ function dedupeByLabel(visuals: IconVisual[]): IconVisual[] {
   return out;
 }
 
+export interface ChainIconClusterProps {
+  chains: string[];
+  max?: number;
+  className?: string;
+}
+
 /** Chains column: curated chain chips (initials fallback), deduped by label so
  *  "eth" and "eth-mainnet" collapse to one Ethereum chip. */
 export function ChainIconCluster({
   chains,
   max,
   className,
-}: {
-  chains: string[];
-  max?: number;
-  className?: string;
-}) {
+}: ChainIconClusterProps) {
   return (
     <IconCluster
       visuals={resolveDistinct(chains, chainVisual)}
@@ -207,6 +209,13 @@ function protocolChipVisual(chip: WalletProtocolChip): IconVisual | null {
   return protocolVisual(chip.slug);
 }
 
+export interface AppIconClusterProps {
+  protocols: string[];
+  chips?: WalletProtocolChip[];
+  max?: number;
+  className?: string;
+}
+
 /** Apps column. Prefers catalogue-resolved chips (name + logo for the whole
  *  DefiLlama set); falls back to raw slugs → protocolVisual on older backends.
  *  Deduped by label so a protocol's markets collapse to one chip. */
@@ -215,12 +224,7 @@ export function AppIconCluster({
   chips,
   max,
   className,
-}: {
-  protocols: string[];
-  chips?: WalletProtocolChip[];
-  max?: number;
-  className?: string;
-}) {
+}: AppIconClusterProps) {
   const visuals =
     chips && chips.length > 0
       ? dedupeByLabel(
@@ -268,17 +272,19 @@ function tokenVisual(token: WalletTokenChip): IconVisual | null {
   };
 }
 
+export interface TokenIconClusterProps {
+  tokens: WalletTokenChip[];
+  max?: number;
+  className?: string;
+}
+
 /** Tokens column: token chips (logo image, colored-ticker fallback), kept in
  *  the backend's value-desc order and deduped by label. */
 export function TokenIconCluster({
   tokens,
   max,
   className,
-}: {
-  tokens: WalletTokenChip[];
-  max?: number;
-  className?: string;
-}) {
+}: TokenIconClusterProps) {
   const seen = new Set<string>();
   const visuals: IconVisual[] = [];
   for (const token of tokens) {

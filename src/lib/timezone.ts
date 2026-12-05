@@ -148,15 +148,17 @@ export function getTimeZoneOffsetMs(timeZone: string, date: Date): number {
   return asUtc - date.getTime();
 }
 
+export interface ZonedWallTimeToUtcDateParams {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second?: number;
+}
+
 export function zonedWallTimeToUtcDate(
-  input: {
-    year: number;
-    month: number;
-    day: number;
-    hour: number;
-    minute: number;
-    second?: number;
-  },
+  input: ZonedWallTimeToUtcDateParams,
   timeZone: string
 ): Date {
   const utcGuess = new Date(
@@ -184,14 +186,7 @@ export function zonedWallTimeToUtcDate(
 export function utcDateToZonedWallTime(
   date: Date,
   timeZone: string
-): {
-  year: number;
-  month: number;
-  day: number;
-  hour: number;
-  minute: number;
-  second: number;
-} {
+): ZonedDateTimeParts {
   const parts = getZonedDateTimeParts(date, timeZone);
   return {
     year: parts.year,
@@ -203,10 +198,12 @@ export function utcDateToZonedWallTime(
   };
 }
 
-export function parseTimeOfDay(value: string): {
+export interface ParseTimeOfDayResult {
   hour: number;
   minute: number;
-} {
+}
+
+export function parseTimeOfDay(value: string): ParseTimeOfDayResult {
   const trimmed = value.trim();
   const m = /^(\d{1,2}):(\d{2})$/.exec(trimmed);
   if (!m) return { hour: 0, minute: 0 };

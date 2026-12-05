@@ -21,27 +21,26 @@ import { ConnectSourceDialog } from "./connect-source-dialog";
 import { SourceCard } from "./source-card";
 import { SourceDetail } from "./source-detail";
 import { KIND_ICON } from "./source-visuals";
-import { ImportContractsDialog } from "@/features/audience/client";
-import { SOURCE_KINDS, SOURCES } from "@/features/integrations/data/sources";
-import { useConnections } from "@/features/integrations/hooks/use-connections";
+import { ImportContractsDialog } from "@/audience/client";
+import { SOURCE_KINDS, SOURCES } from "@/integrations/data/sources";
+import { useConnections } from "@/integrations/hooks/use-connections";
 import {
   requestSource,
   useRequestedSources,
-} from "@/features/integrations/hooks/use-requested-sources";
+} from "@/integrations/hooks/use-requested-sources";
 import type {
   DataSource,
   SourceKind,
   SourceStatus,
-} from "@/features/integrations/types/sources";
+} from "@/integrations/types/sources";
 import {
   fallbackSources,
   searchSources,
   sourceCount,
   sourcesOfKind,
   sourceStatus,
-} from "@/features/integrations/utils/sources";
-import { projectSettingsService } from "@/features/settings";
-import { projectSettingsKey } from "@/features/settings/client";
+} from "@/integrations/utils/sources";
+import { projectSettingsQueries } from "@/settings";
 
 const RAIL_ICON = "size-[15px] shrink-0";
 
@@ -82,11 +81,8 @@ export function SourceDirectory() {
   // Live status: contracts from project settings, connectors from the saved
   // connections; anything with no backend reads as "soon".
   const settingsQuery = useQuery({
-    queryKey: projectSettingsKey(organizationId),
+    ...projectSettingsQueries.detail(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    queryFn: () =>
-      projectSettingsService.getProjectSettings(organizationId ?? undefined),
   });
   const contractCount = settingsQuery.data?.contractAddresses?.length ?? 0;
   const { connections } = useConnections();
@@ -122,7 +118,7 @@ export function SourceDirectory() {
       onOpenChange={setContractsOpen}
       onImported={() => {
         queryClient.invalidateQueries({
-          queryKey: projectSettingsKey(organizationId),
+          queryKey: projectSettingsQueries.detail(organizationId).queryKey,
         });
       }}
     />

@@ -20,16 +20,16 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { ConnectionForm } from "./connection-form";
-import type { ConnectionSummary } from "@/features/integrations/contracts/connections";
+import type { ConnectionSummary } from "@/integrations/contracts";
 import {
   useConnection,
   useConnectionMutations,
-} from "@/features/integrations/hooks/use-connections";
-import type { ConnectorDef } from "@/features/integrations/types/connectors";
+} from "@/integrations/hooks/use-connections";
+import type { ConnectorDef } from "@/integrations/types/connectors";
 import {
   connectionLabel,
   connectionState,
-} from "@/features/integrations/utils/connections";
+} from "@/integrations/utils/connections";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const ExclamationTriangleIcon = hugeicon(
@@ -45,18 +45,17 @@ const when = (iso: string | null) => {
     : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 };
 
+export interface ConnectorPanelProps {
+  def: ConnectorDef;
+  children?: (conn: ConnectionSummary) => ReactNode;
+}
+
 /**
  * The whole connect lifecycle for one connector: role gate, the form, the
  * verified or rejected state, replace and disconnect. What a connected
  * connector can then do (sync, migrate, opt-in) comes in as `children`.
  */
-export function ConnectorPanel({
-  def,
-  children,
-}: {
-  def: ConnectorDef;
-  children?: (conn: ConnectionSummary) => ReactNode;
-}) {
+export function ConnectorPanel({ def, children }: ConnectorPanelProps) {
   const { connection, canManage, isLoading, error, organizationId } =
     useConnection(def.id);
   const { remove } = useConnectionMutations();

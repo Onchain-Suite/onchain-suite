@@ -14,6 +14,14 @@ interface RefreshVariables {
   allowPartial: boolean;
 }
 
+export interface UseProtocolRefreshParams {
+  onStarted: (
+    res: IntelligenceEnrichProtocolResponse,
+    vars: RefreshVariables
+  ) => void;
+  failureMessage?: string;
+}
+
 /**
  * The "Refresh data" action: re-enrich every wallet from saved contracts and
  * contacts (`POST /intelligence/query/enrichment/protocol`).
@@ -25,13 +33,7 @@ interface RefreshVariables {
  * sentence, with the numbers) so the caller can ask before spending: refresh
  * what fits (`allowPartial`) or go to billing.
  */
-export function useProtocolRefresh(options: {
-  onStarted: (
-    res: IntelligenceEnrichProtocolResponse,
-    vars: RefreshVariables
-  ) => void;
-  failureMessage?: string;
-}) {
+export function useProtocolRefresh(options: UseProtocolRefreshParams) {
   const queryClient = useQueryClient();
   const [overCreditsMessage, setOverCreditsMessage] = useState<string | null>(
     null

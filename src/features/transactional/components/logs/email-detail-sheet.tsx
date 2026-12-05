@@ -17,23 +17,20 @@ import { formatDateTime } from "@/lib/date";
 
 import { CancelEmailDialog } from "./cancel-email-dialog";
 import { RescheduleEmailDialog } from "./reschedule-email-dialog";
-import { ToneBadge } from "@/features/integrations/client";
-import type {
-  EmailDetail,
-  EmailRecipient,
-} from "@/features/transactional/contracts/emails";
-import { toEmailFailure } from "@/features/transactional/emails.service";
+import { ToneBadge } from "@/integrations/client";
+import type { EmailDetail, EmailRecipient } from "@/transactional/contracts";
+import { toEmailFailure } from "@/transactional/emails.service";
 import {
   useEmailActions,
   useEmailDetail,
-} from "@/features/transactional/hooks/use-email-log";
+} from "@/transactional/hooks/use-email-log";
 import {
   emailErrorCopy,
   emailStatusBadge,
   eventLabel,
   isActionable,
   recipientStatusBadge,
-} from "@/features/transactional/utils/email-log";
+} from "@/transactional/utils/email-log";
 
 const SECTION =
   "text-[11px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase";
@@ -49,13 +46,12 @@ const closesDialog = (err: unknown): boolean => {
   return f?.code === "EMAIL_NOT_SCHEDULED" || f?.status === 404;
 };
 
-function Meta({
-  label,
-  children,
-}: {
+interface MetaProps {
   label: string;
   children: React.ReactNode;
-}) {
+}
+
+function Meta({ label, children }: MetaProps) {
   return (
     <div className="flex flex-col gap-0.5">
       <dt className="text-[11.5px] text-ink-tertiary">{label}</dt>
@@ -139,17 +135,16 @@ function Timeline({ email }: { email: EmailDetail }) {
   );
 }
 
+export interface EmailDetailSheetProps {
+  emailId: string | null;
+  onClose: () => void;
+}
+
 /**
  * One email: who it went to and how each fared, what happened in order, and
  * for a scheduled send, Reschedule and Cancel. The body is never returned.
  */
-export function EmailDetailSheet({
-  emailId,
-  onClose,
-}: {
-  emailId: string | null;
-  onClose: () => void;
-}) {
+export function EmailDetailSheet({ emailId, onClose }: EmailDetailSheetProps) {
   const query = useEmailDetail(emailId);
   const { reschedule, cancel } = useEmailActions();
   const [dialog, setDialog] = useState<"reschedule" | "cancel" | null>(null);

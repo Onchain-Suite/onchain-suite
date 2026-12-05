@@ -14,11 +14,11 @@ import {
   PER_GROUP,
   statusLabel,
 } from "./palette-model";
-import { aiSearchService } from "@/features/ai-search/ai-search.service";
-import { audienceService } from "@/features/audience/audience.service";
-import { automationService } from "@/features/automation/automation.service";
-import { campaignsService } from "@/features/campaigns/campaigns.service";
-import { formsService } from "@/features/forms/forms.service";
+import { aiSearchService } from "@/ai-search/ai-search.service";
+import { audienceService } from "@/audience/audience.service";
+import { automationService } from "@/automation/automation.service";
+import { campaignsService } from "@/campaigns/campaigns.service";
+import { formsService } from "@/forms/forms.service";
 
 /** Typing pause before the server searches run. */
 const DEBOUNCE_MS = 250;

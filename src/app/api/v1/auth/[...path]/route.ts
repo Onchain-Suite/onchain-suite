@@ -288,13 +288,17 @@ const withSessionMiss = (res: NextResponse, reason: string) => {
   return res;
 };
 
-const buildFallbackSessionResponse = async (args: {
+interface BuildFallbackSessionResponseParams {
   backendBase: string;
   cookieHeader: string;
   onchainToken: string | null;
   onchainUser: unknown | null;
   cacheKey: string;
-}) => {
+}
+
+const buildFallbackSessionResponse = async (
+  args: BuildFallbackSessionResponseParams
+) => {
   const profileTry = await fetch(`${args.backendBase}/user/profile`, {
     method: "GET",
     headers: withAuthHeaders(

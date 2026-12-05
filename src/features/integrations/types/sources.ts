@@ -19,6 +19,12 @@ export type SourceStatus = "connected" | "available" | "soon";
  */
 export type Freshness = "live" | "scheduled" | "one-off";
 
+/** Copy for one freshness level: its label and what it can do. */
+export interface FreshnessMeta {
+  label: string;
+  can: string;
+}
+
 /** What a source contributes to the join - the thing that decides whether it is
  *  worth connecting at all. */
 export type Lane = "identity" | "product" | "chain" | "list";

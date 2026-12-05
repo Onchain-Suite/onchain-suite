@@ -7,9 +7,9 @@ import type {
   CardOnFile,
   CustomerInvoice,
   InvoiceStatus,
-} from "./contracts/billing-records";
-import type { PlanUsageResponse } from "./contracts/plan-usage";
-import type { OrgSubscriptionResponse } from "./contracts/subscription";
+  OrgSubscriptionResponse,
+  PlanUsageResponse,
+} from "./contracts";
 import { clampExtraSeats, SEAT_PRICE_USD } from "./seat-pricing";
 
 export type {
@@ -39,15 +39,17 @@ export interface BillingUsageSummary {
   [key: string]: unknown;
 }
 
+export interface BillingUsageItem {
+  key: string;
+  used: number;
+  limit?: number;
+  unit?: string;
+  [key: string]: unknown;
+}
+
 export interface BillingUsage {
   period?: BillingPeriod;
-  items?: Array<{
-    key: string;
-    used: number;
-    limit?: number;
-    unit?: string;
-    [key: string]: unknown;
-  }>;
+  items?: BillingUsageItem[];
   [key: string]: unknown;
 }
 
@@ -620,24 +622,32 @@ export interface PaygWallet {
   balanceUsd: number;
   rates?: Record<string, number | string>;
   /** Lifetime spend grouped by meter (email, AI, enrichment, imports, …). */
-  spendByMeter?: Array<{ meter: string; spentUsd: number; quantity: number }>;
-  ledger?: Array<{
-    id?: string;
-    /** Signed micro-USD (÷1e6 = USD); negative = debit, positive = top-up/grant. */
-    deltaMicroUsd?: number;
-    /** 'topup' | 'grant' | 'debit' | 'adjustment'. */
-    kind?: string;
-    /**
-     * Which meter a debit charged (aiCredits, messages, goldrushCredits, …).
-     * `goldrushCredits` is the on-chain meter, shown as "Onchain credits".
-     */
-    meter?: string | null;
-    /** Units billed on a debit. */
-    quantity?: number | null;
-    reference?: string | null;
-    createdAt?: string;
-    [key: string]: unknown;
-  }>;
+  spendByMeter?: PaygMeterSpend[];
+  ledger?: PaygLedgerEntry[];
+  [key: string]: unknown;
+}
+
+export interface PaygMeterSpend {
+  meter: string;
+  spentUsd: number;
+  quantity: number;
+}
+
+export interface PaygLedgerEntry {
+  id?: string;
+  /** Signed micro-USD (÷1e6 = USD); negative = debit, positive = top-up/grant. */
+  deltaMicroUsd?: number;
+  /** 'topup' | 'grant' | 'debit' | 'adjustment'. */
+  kind?: string;
+  /**
+   * Which meter a debit charged (aiCredits, messages, goldrushCredits, …).
+   * `goldrushCredits` is the on-chain meter, shown as "Onchain credits".
+   */
+  meter?: string | null;
+  /** Units billed on a debit. */
+  quantity?: number | null;
+  reference?: string | null;
+  createdAt?: string;
   [key: string]: unknown;
 }
 
@@ -683,6 +693,31 @@ export interface CardSetupResponse {
   clientSecret?: string;
   customerId?: string;
   [key: string]: unknown;
+}
+
+/** Request body of `POST /billing/checkout/credits`. */
+export interface CheckoutCreditsBody {
+  organizationId: string;
+  amountUsd: number;
+}
+
+export interface ListInvoicesParams {
+  page?: number;
+  limit?: number;
+  status?: InvoiceStatus;
+}
+
+/** Optional redirect overrides for {@link billingService.startCardSetup}. */
+export interface CardSetupArgs {
+  successUrl?: string;
+  cancelUrl?: string;
+  organizationId?: string;
+}
+
+/** The normalised card-setup result: a hosted `url` to redirect to, or a `clientSecret` for Elements. */
+export interface CardSetupLink {
+  url: string | null;
+  clientSecret: string | null;
 }
 
 export type PaymentMethodType = "card" | "crypto";
@@ -808,9 +843,14 @@ const shouldRetry = (error: unknown): boolean => {
   return status === 429 || status >= 500;
 };
 
+interface RequestWithRetryParams {
+  retries?: number;
+  retryBaseDelayMs?: number;
+}
+
 const requestWithRetry = async <T>(
   config: AxiosRequestConfig,
-  opts?: { retries?: number; retryBaseDelayMs?: number }
+  opts?: RequestWithRetryParams
 ): Promise<AxiosResponse<T>> => {
   const retries = opts?.retries ?? 2;
   const retryBaseDelayMs = opts?.retryBaseDelayMs ?? 400;
@@ -1150,10 +1190,7 @@ export const billingService = {
    * `POST /billing/checkout/credits` - Blockradar checkout that tops up the
    * PAYG wallet on webhook confirmation ($10–$1000).
    */
-  checkoutCredits(
-    body: { organizationId: string; amountUsd: number },
-    options?: BillingServiceOptions
-  ) {
+  checkoutCredits(body: CheckoutCreditsBody, options?: BillingServiceOptions) {
     return billingRequest<PlanCheckoutResponse>(
       { method: "POST", url: "/billing/checkout/credits", data: body },
       options
@@ -1197,10 +1234,7 @@ export const billingService = {
   /**
    * List invoices.
    */
-  listInvoices(
-    params?: { page?: number; limit?: number; status?: InvoiceStatus },
-    options?: BillingServiceOptions
-  ) {
+  listInvoices(params?: ListInvoicesParams, options?: BillingServiceOptions) {
     return billingRequest<InvoiceListResponse>(
       { method: "GET", url: "/billing/invoices", params },
       options
@@ -1285,9 +1319,9 @@ export const billingService = {
    * org's `CardOnFile`, which is what lets auto-charge-on-expiry fire.
    */
   async startCardSetup(
-    args?: { successUrl?: string; cancelUrl?: string; organizationId?: string },
+    args?: CardSetupArgs,
     options?: BillingServiceOptions
-  ): Promise<{ url: string | null; clientSecret: string | null }> {
+  ): Promise<CardSetupLink> {
     const orgId = args?.organizationId ?? pickOrgId(options);
     // successUrl/cancelUrl override Stripe's default redirect so the user lands
     // back on our billing tab (?tab=billing) rather than /settings/billing.

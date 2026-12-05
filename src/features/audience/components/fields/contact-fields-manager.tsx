@@ -25,20 +25,28 @@ import { Button } from "@/components/ui/button";
 
 import { ContactFieldDialog } from "./contact-field-dialog";
 import { ContactFieldValueText } from "./contact-field-value";
-import { ContactFieldsError } from "@/features/audience/contact-fields.service";
-import type { ContactFieldDefinition } from "@/features/audience/contracts/contact-fields";
+import { ContactFieldsError } from "@/audience/contact-fields.service";
+import type { ContactFieldDefinition } from "@/audience/contracts";
 import {
   useCanEditContactFields,
   useContactFieldMutations,
   useContactFields,
-} from "@/features/audience/hooks/use-contact-fields";
-import { contactFieldErrorMessage } from "@/features/audience/utils/contact-field-errors";
-import { FIELD_TYPE_LABEL } from "@/features/audience/utils/contact-fields";
+} from "@/audience/hooks/use-contact-fields";
+import { contactFieldErrorMessage } from "@/audience/utils/contact-field-errors";
+import { FIELD_TYPE_LABEL } from "@/audience/utils/contact-fields";
 
 const errorText = (e: unknown) =>
   e instanceof ContactFieldsError
     ? contactFieldErrorMessage(e.info)
     : "Something went wrong. Try again.";
+
+interface IconButtonProps {
+  label: string;
+  icon: typeof Add01Icon;
+  onClick: () => void;
+  disabled?: boolean;
+  destructive?: boolean;
+}
 
 function IconButton({
   label,
@@ -46,13 +54,7 @@ function IconButton({
   onClick,
   disabled,
   destructive,
-}: {
-  label: string;
-  icon: typeof Add01Icon;
-  onClick: () => void;
-  disabled?: boolean;
-  destructive?: boolean;
-}) {
+}: IconButtonProps) {
   return (
     <button
       type="button"
@@ -71,6 +73,17 @@ function IconButton({
   );
 }
 
+interface FieldRowProps {
+  field: ContactFieldDefinition;
+  index: number;
+  total: number;
+  canEdit: boolean;
+  busy: boolean;
+  onMove: (from: number, to: number) => void;
+  onEdit: (field: ContactFieldDefinition) => void;
+  onDelete: (field: ContactFieldDefinition) => void;
+}
+
 function FieldRow({
   field,
   index,
@@ -80,16 +93,7 @@ function FieldRow({
   onMove,
   onEdit,
   onDelete,
-}: {
-  field: ContactFieldDefinition;
-  index: number;
-  total: number;
-  canEdit: boolean;
-  busy: boolean;
-  onMove: (from: number, to: number) => void;
-  onEdit: (field: ContactFieldDefinition) => void;
-  onDelete: (field: ContactFieldDefinition) => void;
-}) {
+}: FieldRowProps) {
   return (
     <li className="flex flex-wrap items-start justify-between gap-3 py-3">
       <div className="min-w-0 space-y-1 text-sm">

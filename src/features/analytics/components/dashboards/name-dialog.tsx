@@ -12,6 +12,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+export interface NameDialogProps {
+  open: boolean;
+  title: string;
+  description: string;
+  initial: string;
+  confirmLabel: string;
+  busy: boolean;
+  onClose: () => void;
+  onConfirm: (name: string) => void;
+}
+
 /** Name a new dashboard, or rename one. */
 export function NameDialog({
   open,
@@ -22,16 +33,7 @@ export function NameDialog({
   busy,
   onClose,
   onConfirm,
-}: {
-  open: boolean;
-  title: string;
-  description: string;
-  initial: string;
-  confirmLabel: string;
-  busy: boolean;
-  onClose: () => void;
-  onConfirm: (name: string) => void;
-}) {
+}: NameDialogProps) {
   const [name, setName] = useState(initial);
   useEffect(() => {
     if (open) setName(initial);

@@ -1,8 +1,8 @@
-import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
+import type { BuilderIssue } from "@/automation/utils/builder-issues";
 import {
   type ConditionIssue,
   pathUnder,
-} from "@/features/automation/utils/conditions/condition-issues";
+} from "@/automation/utils/conditions/condition-issues";
 
 /*
  * A step's issues, placed on the field they are about. The backend names the

@@ -3,7 +3,7 @@
 import { createPortal } from "react-dom";
 
 import { EditorIcon } from "../editor-icon";
-import type { MenuState } from "@/features/email-editor/editor/extensions";
+import type { MenuState } from "@/email-editor/editor/extensions";
 
 /** The "/" or "{{" menu, under the cursor (or above it near the bottom of the screen). */
 export function SuggestionList({ menu }: { menu: MenuState }) {

@@ -21,14 +21,17 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-import {
-  classifyEnrichmentError,
-  intelligenceService,
-} from "@/features/intelligence";
-import { projectSettingsService } from "@/features/settings";
+import { classifyEnrichmentError, intelligenceService } from "@/intelligence";
+import { projectSettingsQueries } from "@/settings";
 
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
+
+export interface EnrichSelectedControlProps {
+  walletAddresses: string[];
+  orgId?: string | null;
+  onEnqueued?: () => void;
+}
 
 /**
  * "Enrich N selected on <chain>" - the targeted, per-chain enrichment action for
@@ -42,21 +45,12 @@ export function EnrichSelectedControl({
   walletAddresses,
   orgId,
   onEnqueued,
-}: {
-  walletAddresses: string[];
-  orgId?: string | null;
-  onEnqueued?: () => void;
-}) {
+}: EnrichSelectedControlProps) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
 
   const chainsQuery = useQuery({
-    queryKey: ["intelligence", "supported-chains", orgId ?? null],
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 30 * 60 * 1000,
-    queryFn: () =>
-      projectSettingsService.getSupportedChains(orgId ?? undefined),
+    ...projectSettingsQueries.supportedChains(orgId),
   });
   const chains = useMemo(() => chainsQuery.data ?? [], [chainsQuery.data]);
   const mainnetChains = useMemo(

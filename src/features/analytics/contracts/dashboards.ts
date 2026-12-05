@@ -106,6 +106,26 @@ export interface PublishedLink {
   views?: number;
 }
 
+/** One chart of the backend `PublicDashboard` read: its spec plus the data the server computed. */
+export interface PublicDashboardChart {
+  spec: ChartSpec;
+  data: ChartData;
+}
+
+/** One chart of `PublicDashboardView`: `data` is null in local mode; `meta` is a plain-language caption. */
+export interface PublicDashboardViewChart {
+  spec: ChartSpec;
+  data: ChartData | null;
+  meta?: string;
+}
+
+/** One plotted series of a `ChartData`. */
+export interface ChartSeries {
+  key: string;
+  label: string;
+  color?: string;
+}
+
 /**
  * `GET /public/dashboards/:token`: what an anonymous viewer gets. The server
  * computes each chart live for the token's org, so the page needs no org
@@ -117,7 +137,7 @@ export interface PublicDashboard {
   workspaceName: string;
   period: AnalyticsPeriod;
   computedAt: string;
-  charts: Array<{ spec: ChartSpec; data: ChartData }>;
+  charts: PublicDashboardChart[];
 }
 
 /**
@@ -133,14 +153,14 @@ export interface PublicDashboardView {
   period: AnalyticsPeriod;
   /** When the server computed it, or null in local mode. */
   computedAt: string | null;
-  charts: Array<{ spec: ChartSpec; data: ChartData | null; meta?: string }>;
+  charts: PublicDashboardViewChart[];
 }
 
 /** Chart-ready data: rows keyed by a category plus one key per series. */
 export interface ChartData {
   categoryKey: string;
   rows: Array<Record<string, string | number | null>>;
-  series: Array<{ key: string; label: string; color?: string }>;
+  series: ChartSeries[];
   /** How values read: a count, a percentage, or seconds. */
   unit: "count" | "percent" | "seconds";
   /** The single headline number for `number` charts; null when unknown. */

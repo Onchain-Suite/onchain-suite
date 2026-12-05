@@ -1,7 +1,6 @@
 "use client";
 
-import type { BuiltInDashboardId } from "../contracts/dashboards";
-import type { AnalyticsPeriod } from "../contracts/org-analytics";
+import type { AnalyticsPeriod, BuiltInDashboardId } from "../contracts";
 import { BUILT_IN_LAYOUTS, type LayoutCard } from "../data/builtin-layouts";
 import { AttributionWindowCard } from "./cards/attribution-window-card";
 import { CampaignFunnelCard } from "./cards/campaign-funnel-card";
@@ -13,7 +12,12 @@ import { NotMeasuredCard } from "./cards/not-measured-card";
 import { PushDeliveryCard } from "./cards/push-delivery-card";
 import { MetricCard } from "./metric-card";
 
-function Card({ card, period }: { card: LayoutCard; period: AnalyticsPeriod }) {
+interface CardProps {
+  card: LayoutCard;
+  period: AnalyticsPeriod;
+}
+
+function Card({ card, period }: CardProps) {
   if (card.kind === "metric") {
     return (
       <MetricCard
@@ -56,14 +60,13 @@ function Card({ card, period }: { card: LayoutCard; period: AnalyticsPeriod }) {
   }
 }
 
-/** A built-in tab's cards, in the reference layout. */
-export function BuiltInCards({
-  tab,
-  period,
-}: {
+export interface BuiltInCardsProps {
   tab: BuiltInDashboardId;
   period: AnalyticsPeriod;
-}) {
+}
+
+/** A built-in tab's cards, in the reference layout. */
+export function BuiltInCards({ tab, period }: BuiltInCardsProps) {
   return (
     <>
       {BUILT_IN_LAYOUTS[tab].map((card) => (

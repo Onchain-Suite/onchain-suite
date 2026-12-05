@@ -8,7 +8,7 @@ import type {
   CreateContactFieldInput,
   UpdateContactFieldInput,
   UpdateProfileFieldsResult,
-} from "./contracts/contact-fields";
+} from "./contracts";
 import {
   type ContactFieldErrorInfo,
   readContactFieldError,

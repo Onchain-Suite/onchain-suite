@@ -27,6 +27,11 @@ export interface ChannelReportRow {
   };
 }
 
+export interface FakeReasonCount {
+  reason: string;
+  count: number;
+}
+
 export interface RealAccounts {
   channel: string;
   total: number;
@@ -35,7 +40,7 @@ export interface RealAccounts {
   likelyReal: number;
   unclear: number;
   likelyFake: number;
-  fakeReasons: Array<{ reason: string; count: number }>;
+  fakeReasons: FakeReasonCount[];
 }
 
 const num = (v: unknown) =>

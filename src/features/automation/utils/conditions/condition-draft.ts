@@ -8,14 +8,14 @@ import type {
   ConditionNode,
   ConditionValue,
   ContactCondition,
+  ContactFieldType,
   EventCondition,
   EventOp,
   EventWhere,
   EventWhereOp,
   FieldCondition,
   FieldOp,
-} from "@/features/automation/contracts/conditions";
-import type { ContactFieldType } from "@/features/automation/contracts/contact-fields";
+} from "@/automation/contracts";
 
 /*
  * The condition editor's own state, and its mapping to and from the wire
@@ -130,9 +130,14 @@ const isGroup = (
 ): node is { all: ConditionNode[] } | { any: ConditionNode[] } =>
   "all" in node || "any" in node;
 
+interface GroupOfResult {
+  mode: GroupMode;
+  children: ConditionNode[];
+}
+
 const groupOf = (
   node: { all: ConditionNode[] } | { any: ConditionNode[] }
-): { mode: GroupMode; children: ConditionNode[] } =>
+): GroupOfResult =>
   "all" in node
     ? { mode: "all", children: node.all }
     : { mode: "any", children: node.any };

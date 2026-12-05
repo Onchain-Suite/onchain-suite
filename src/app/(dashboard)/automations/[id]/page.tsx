@@ -1,4 +1,4 @@
-import { CreateAutomation } from "@/features/automation/components";
+import { CreateAutomation } from "@/automation/components";
 
 export default function NewAutomationPage() {
   return <CreateAutomation />;

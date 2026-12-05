@@ -3,8 +3,8 @@ import type {
   EmailListFilters,
   EmailStatus,
   SuspensionReason,
-} from "../contracts/emails";
-import type { HealthTone } from "@/features/integrations";
+} from "../contracts";
+import type { HealthTone } from "@/integrations";
 
 /* Pure rules behind the Email logs tab: query building, status words, errors. */
 
@@ -118,7 +118,12 @@ export function buildEmailListQuery(
   return params;
 }
 
-const EMAIL_STATUS: Record<EmailStatus, { tone: Tone; label: string }> = {
+export interface EmailStatusBadgeResult {
+  tone: Tone;
+  label: string;
+}
+
+const EMAIL_STATUS: Record<EmailStatus, EmailStatusBadgeResult> = {
   scheduled: { tone: "info", label: "Scheduled" },
   queued: { tone: "neutral", label: "Queued" },
   sending: { tone: "info", label: "Sending" },
@@ -129,7 +134,7 @@ const EMAIL_STATUS: Record<EmailStatus, { tone: Tone; label: string }> = {
   canceled: { tone: "neutral", label: "Canceled" },
 };
 
-const RECIPIENT_STATUS: Record<string, { tone: Tone; label: string }> = {
+const RECIPIENT_STATUS: Record<string, EmailStatusBadgeResult> = {
   queued: { tone: "neutral", label: "Queued" },
   sent: { tone: "info", label: "Sent" },
   delivered: { tone: "success", label: "Delivered" },
@@ -147,10 +152,7 @@ const humanize = (s: string): string => {
 };
 
 /** An email's status as a coloured word. Unknown statuses render neutral, as sent. */
-export function emailStatusBadge(status: string): {
-  tone: Tone;
-  label: string;
-} {
+export function emailStatusBadge(status: string): EmailStatusBadgeResult {
   return (
     EMAIL_STATUS[status as EmailStatus] ?? {
       tone: "neutral",
@@ -160,10 +162,7 @@ export function emailStatusBadge(status: string): {
 }
 
 /** A recipient's status as a coloured word. */
-export function recipientStatusBadge(status: string): {
-  tone: Tone;
-  label: string;
-} {
+export function recipientStatusBadge(status: string): EmailStatusBadgeResult {
   return (
     RECIPIENT_STATUS[status] ?? { tone: "neutral", label: humanize(status) }
   );
@@ -185,11 +184,13 @@ const BOUNCE_LABEL: Record<string, string> = {
   undetermined: "undetermined",
 };
 
-/** One timeline line: "Bounced (permanent, NoEmail)". */
-export function eventLabel(event: {
+export interface EventLabelParams {
   type: string;
   bounce?: { type: string; subtype: string | null };
-}): string {
+}
+
+/** One timeline line: "Bounced (permanent, NoEmail)". */
+export function eventLabel(event: EventLabelParams): string {
   const base = EVENT_LABEL[event.type] ?? humanize(event.type);
   if (event.type !== "bounced" || !event.bounce) return base;
   const kind = BOUNCE_LABEL[event.bounce.type] ?? event.bounce.type;
@@ -263,14 +264,18 @@ export interface EmailApiFailure {
   message?: string;
 }
 
+export interface EmailErrorCopyResult {
+  title: string;
+  body: string;
+}
+
 /**
  * What to tell someone when an Email API call failed, by code first and
  * status second. Never echoes an address: the API puts none in errors.
  */
-export function emailErrorCopy(err: EmailApiFailure | null | undefined): {
-  title: string;
-  body: string;
-} {
+export function emailErrorCopy(
+  err: EmailApiFailure | null | undefined
+): EmailErrorCopyResult {
   const code = err?.code;
   if (code === "SENDING_SUSPENDED") {
     const reason =

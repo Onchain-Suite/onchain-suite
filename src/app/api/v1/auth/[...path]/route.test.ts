@@ -22,11 +22,13 @@ afterAll(() => {
   global.fetch = originalFetch;
 });
 
-const createUpstreamResponse = (opts: {
+interface CreateUpstreamResponseParams {
   status: number;
   headers?: Record<string, string>;
   body?: string;
-}) => {
+}
+
+const createUpstreamResponse = (opts: CreateUpstreamResponseParams) => {
   const headers = new Headers(opts.headers ?? {});
   const body = typeof opts.body === "string" ? opts.body : "";
   return {

@@ -9,7 +9,10 @@ import { hugeicon } from "@/components/common";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { cn } from "@/lib/utils";
 
-import { projectSettingsService } from "../project-settings.service";
+import {
+  projectSettingsQueries,
+  projectSettingsSelectors,
+} from "../project-settings.service";
 
 const CubeTransparentIcon = hugeicon(CubeIcon, "CubeTransparentIcon");
 
@@ -19,7 +22,12 @@ export const SETTINGS_CONTRACTS_HREF =
 
 export type ContractNudgeContext = "intelligence" | "automation";
 
-const COPY: Record<ContractNudgeContext, { title: string; body: string }> = {
+interface NudgeCopy {
+  title: string;
+  body: string;
+}
+
+const COPY: Record<ContractNudgeContext, NudgeCopy> = {
   intelligence: {
     title: "Add a contract address to enrich your data",
     body: "The AI agent and SQL queries return real onchain metrics once we've indexed your protocol's contracts and enriched the holder wallets.",
@@ -29,6 +37,12 @@ const COPY: Record<ContractNudgeContext, { title: string; body: string }> = {
     body: "Onchain triggers fire from wallet activity we enrich off your protocol's contracts. Add at least one so these steps have data to run on.",
   },
 };
+
+export interface ContractAddressNudgeProps {
+  context: ContractNudgeContext;
+  hasContracts?: boolean;
+  className?: string;
+}
 
 /**
  * Nudge shown in the enrichment-dependent surfaces (Intelligence agent/SQL and the
@@ -43,27 +57,17 @@ export function ContractAddressNudge({
   context,
   hasContracts,
   className,
-}: {
-  context: ContractNudgeContext;
-  hasContracts?: boolean;
-  className?: string;
-}) {
+}: ContractAddressNudgeProps) {
   const provided = typeof hasContracts === "boolean";
   const { organizationId } = useAccountOrg();
 
   const query = useQuery({
-    queryKey: ["contract-nudge", "project-settings", organizationId],
+    ...projectSettingsQueries.detail(organizationId),
     enabled: !provided && Boolean(organizationId),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
-    queryFn: () =>
-      projectSettingsService.getProjectSettings(organizationId ?? undefined),
+    select: projectSettingsSelectors.hasContracts,
   });
 
-  const resolvedHasContracts = provided
-    ? hasContracts
-    : (query.data?.contractAddresses?.length ?? 0) > 0;
+  const resolvedHasContracts = provided ? hasContracts : query.data === true;
   const loading = provided ? false : query.isLoading;
 
   // Never nag while loading or once at least one contract is saved.

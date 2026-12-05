@@ -8,18 +8,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { SegmentRulesEditor } from "./segment-rules-editor";
-import type { SegmentRules } from "@/features/audience/contracts/segment-rules";
-import { useSegmentRulesSupported } from "@/features/audience/hooks/use-segment-preview";
+import type { SegmentRules } from "@/audience/contracts";
+import { useSegmentRulesSupported } from "@/audience/hooks/use-segment-preview";
 import {
   SegmentRulesError,
   segmentRulesService,
-} from "@/features/audience/segment-rules.service";
+} from "@/audience/segment-rules.service";
 import {
   isRulesComplete,
   ruleIssuesOf,
   segmentRulesErrorMessage,
-} from "@/features/audience/utils/segment-rules";
-import type { ConditionIssue } from "@/features/automation";
+} from "@/audience/utils/segment-rules";
+import type { ConditionIssue } from "@/automation";
 
 type ListKind = "picked" | "rules";
 
@@ -38,15 +38,7 @@ const KIND_OPTIONS: { value: ListKind; label: string; hint: string }[] = [
 
 const NO_ISSUES: ConditionIssue[] = [];
 
-/** The inline "New list" form on the Lists tab (no modal, per convention). */
-export function NewListForm({
-  name,
-  onNameChange,
-  pending,
-  onCancel,
-  onCreate,
-  onRuleListCreated,
-}: {
+export interface NewListFormProps {
   name: string;
   onNameChange: (name: string) => void;
   pending: boolean;
@@ -55,7 +47,22 @@ export function NewListForm({
   onCreate: (name: string) => void;
   /** A rule-based list was created (this form saved it itself). */
   onRuleListCreated: () => void;
-}) {
+}
+
+interface CreateRuleListVars {
+  name: string;
+  rules: SegmentRules;
+}
+
+/** The inline "New list" form on the Lists tab (no modal, per convention). */
+export function NewListForm({
+  name,
+  onNameChange,
+  pending,
+  onCancel,
+  onCreate,
+  onRuleListCreated,
+}: NewListFormProps) {
   const queryClient = useQueryClient();
   const rulesSupported = useSegmentRulesSupported();
   const [kind, setKind] = useState<ListKind>("picked");
@@ -63,7 +70,7 @@ export function NewListForm({
   const [saveIssues, setSaveIssues] = useState<ConditionIssue[]>(NO_ISSUES);
 
   const createRules = useMutation({
-    mutationFn: (input: { name: string; rules: SegmentRules }) =>
+    mutationFn: (input: CreateRuleListVars) =>
       segmentRulesService.createRuleSegment(input.name, input.rules),
     onSuccess: (_seg, input) => {
       queryClient.invalidateQueries({ queryKey: ["audience", "segments"] });

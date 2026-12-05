@@ -20,9 +20,9 @@ import {
   StopIcon as StopGlyph,
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
 import { ChainLogo, hugeicon, MarkdownLite } from "@/components/common";
@@ -40,7 +40,6 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-import { useVoiceInput } from "@/hooks/use-voice-input";
 import { cn, isJsonObject } from "@/lib/utils";
 
 import { ChatResultCard } from "./chat-result-card";
@@ -50,55 +49,30 @@ import { SqlBlockchainLoader } from "./sql-blockchain-loader";
 import { SqlResultsTable } from "./sql-results-table";
 import { ThinkingTimeline } from "./thinking-timeline";
 import {
-  ALLOWED_UPLOAD_RE,
-  DEFAULT_MCP_CHAINS,
-  DEFAULT_SQL_QUERY,
-  MAX_UPLOAD_BYTES,
   ROWS_PER_PAGE,
-  SQL_STATUS_POLL_INTERVAL_MS,
   SQL_STATUS_POLL_TIMEOUT_MS,
-  THINKING_NOISE_EVENTS,
 } from "@/features/intelligence/constants/query";
+import { useAgentRun } from "@/features/intelligence/hooks/use-agent-run";
 import { useAutoAsk } from "@/features/intelligence/hooks/use-auto-ask";
+import { useChatSession } from "@/features/intelligence/hooks/use-chat-session";
+import { useProtocolScope } from "@/features/intelligence/hooks/use-protocol-scope";
+import { useQueryConversions } from "@/features/intelligence/hooks/use-query-conversions";
+import { useSqlAssistant } from "@/features/intelligence/hooks/use-sql-assistant";
+import { useSqlRun } from "@/features/intelligence/hooks/use-sql-run";
 import {
-  type IntelligenceAgentQueryResponse,
-  type IntelligenceAgentStep,
   type IntelligenceAgentStructuredResult,
   type IntelligenceProposedAction,
   intelligenceService,
 } from "@/features/intelligence/intelligence.service";
-import type {
-  ChatMessage,
-  NextStep,
-  StreamActivityEntry,
-  StructuredResultRow,
-  SuggestionSector,
-} from "@/features/intelligence/types/query";
+import type { StructuredResultRow } from "@/features/intelligence/types/query";
 import { preferFormattedCell } from "@/features/intelligence/utils";
-import { toExecutableSql } from "@/features/intelligence/utils/executable-sql";
-import {
-  formatAgentFailureReport,
-  toAgentFailureReport,
-} from "@/features/intelligence/utils/query/agent-failure";
-import {
-  extractAnswerToken,
-  extractConversationId,
-  getFallbackReasoningActivity,
-  isAbortError,
-  toStreamActivityEntry,
-  toStreamFinalResponse,
-  toStreamStep,
-} from "@/features/intelligence/utils/query/agent-stream";
-import {
-  buildNextSteps,
-  extractWalletsFromMessage,
-} from "@/features/intelligence/utils/query/next-steps";
+import { formatAgentFailureReport } from "@/features/intelligence/utils/query/agent-failure";
+import { extractWalletsFromMessage } from "@/features/intelligence/utils/query/next-steps";
 import {
   deriveChatChartSeries,
   describeStructuredAnswer,
   emptyResultMessage,
   findPreferredColumn,
-  isStructuredResult,
   meaningfulStructuredRows,
   normalizeStructuredRows,
 } from "@/features/intelligence/utils/query/result-shaping";
@@ -106,9 +80,6 @@ import {
   createStructuredRowKey,
   prettifyColumnLabel,
   selectVisibleColumns,
-  toRunColumnKeys,
-  toRunColumnLabels,
-  toRunRows,
 } from "@/features/intelligence/utils/query/row-cells";
 import { toQueryHistoryItems } from "@/features/intelligence/utils/query-history";
 import {
@@ -275,114 +246,114 @@ export function QueryTab({
   autoAsk,
   className,
 }: QueryTabProps) {
-  const queryClient = useQueryClient();
   const router = useRouter();
-  const [sqlQuery, setSqlQuery] = useState(initialSql ?? DEFAULT_SQL_QUERY);
-  // Transient "Copied" feedback on the SQL copy button (repo idiom: small
-  // state + timeout, cleared on unmount so it never fires after teardown).
-  const [sqlCopied, setSqlCopied] = useState(false);
-  const sqlCopiedTimeoutRef = useRef<number | null>(null);
-  const [queryId, setQueryId] = useState<string | null>(initialQueryId ?? null);
-  // Wallets to seed a segment from when the targeted answer has no stored query
-  // (agentic/onchain answers) - set alongside/instead of queryId by an action.
-  const [segmentWallets, setSegmentWallets] = useState<string[]>([]);
-  const [hasRunQuery, setHasRunQuery] = useState(Boolean(initialQueryId));
-  // Bounded status polling: once the poll exceeds SQL_STATUS_POLL_TIMEOUT_MS
-  // we stop and show an explicit timeout error (with a retry) in the results
-  // area - a run must never end with nothing visible.
-  const [sqlPollTimedOut, setSqlPollTimedOut] = useState(false);
-  const sqlPollStartedAtRef = useRef<number | null>(null);
-  const [page, setPage] = useState(1);
-  const limit = 50;
-  const [selectedRows, setSelectedRows] = useState<string[]>([]);
-  const [nameDialogOpen, setNameDialogOpen] = useState(false);
-  const [nameDialogKind, setNameDialogKind] = useState<
-    "report" | "segment" | "campaign"
-  >("report");
-  const [nameDialogValue, setNameDialogValue] = useState("");
-  // Result of a successful "Create segment" - drives the confirmation dialog
-  // (profile/contact counts + links) instead of navigating away immediately.
-  const [segmentResult, setSegmentResult] = useState<{
-    segmentId: string;
-    profileCount?: number;
-    contactsCreated?: number;
-  } | null>(null);
-  const [chatPrompt, setChatPrompt] = useState(initialChatPrompt ?? "");
-  const voice = useVoiceInput(
-    (text) =>
-      setChatPrompt((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text)),
-    (message) => toast.error(message)
-  );
-  const [attachment, setAttachment] = useState<{
-    id: string;
-    name: string;
-  } | null>(null);
-  const [attachmentUploading, setAttachmentUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [historyOpenLocal, setHistoryOpenLocal] = useState(false);
-  // Controlled when the page drives it from the tab-bar icon, else self-owned.
-  const historyOpen = controlledHistoryOpen ?? historyOpenLocal;
-  const setHistoryOpen = (next: boolean) => {
-    setHistoryOpenLocal(next);
-    onHistoryOpenChange?.(next);
-  };
-  const [assistantPrompt, setAssistantPrompt] = useState("");
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-  const chatThreadEndRef = useRef<HTMLDivElement | null>(null);
-  const agentAbortRef = useRef<AbortController | null>(null);
-  const [protocolSearch] = useState("");
-  const [selectedProtocolId] = useState("");
-  const [activeConversationId, setActiveConversationId] = useState<
-    string | null
-  >(null);
-  const [lastSubmittedChatPrompt, setLastSubmittedChatPrompt] = useState("");
-  const [selectedSector] = useState<SuggestionSector>("general");
-  const [selectedChains] = useState<string[]>([...DEFAULT_MCP_CHAINS]);
-  const [streamActivity, setStreamActivity] = useState<StreamActivityEntry[]>(
-    []
-  );
-  // Answer text streamed token-by-token off the SSE `answer_token` events, shown
-  // in the thinking bubble so the answer visibly forms before the durable query
-  // resolves. Purely additive UI over the authoritative blocking result - if the
-  // backend never streams tokens this stays "" and behavior is unchanged.
-  const [streamingAnswer, setStreamingAnswer] = useState("");
-  const [streamFallbackUsed, setStreamFallbackUsed] = useState(false);
-  const [activeSuggestionId, setActiveSuggestionId] = useState<string | null>(
-    null
-  );
-  const handleCopySql = useCallback(() => {
-    navigator.clipboard
-      .writeText(sqlQuery)
-      .then(() => {
-        setSqlCopied(true);
-        if (sqlCopiedTimeoutRef.current !== null) {
-          window.clearTimeout(sqlCopiedTimeoutRef.current);
-        }
-        sqlCopiedTimeoutRef.current = window.setTimeout(() => {
-          setSqlCopied(false);
-          sqlCopiedTimeoutRef.current = null;
-        }, 2000);
-      })
-      .catch(() => {
-        toast.error("Failed to copy SQL to clipboard");
-      });
-  }, [sqlQuery]);
+  const { scope, chainCoverageLabel } = useProtocolScope();
+  const sql = useSqlRun({ initialSql, initialQueryId, activeSurface });
+  const {
+    sqlQuery,
+    setSqlQuery,
+    sqlCopied,
+    handleCopySql,
+    queryId,
+    setQueryId,
+    hasRunQuery,
+    setHasRunQuery,
+    validateMutation,
+    runMutation,
+    statusQuery,
+    resultsQuery,
+    summaryQuery,
+    status,
+    sqlStatusSettled,
+    sqlPollTimedOut,
+    retryStatusPoll,
+    sqlRunError,
+    statusFailureDetail,
+    validationIssue,
+    rows,
+    columns,
+    columnLabels,
+    totalRows,
+    page,
+    pageCount,
+    goPrevPage,
+    goNextPage,
+    selectedRows,
+    toggleRowSelection,
+    toggleAllRows,
+    clearSelection,
+    openQueryResult,
+    trackSuggestionInteraction,
+  } = sql;
+  const {
+    assistantPrompt,
+    setAssistantPrompt,
+    trimmedAssistantPrompt,
+    generateSqlMutation,
+    suggestionsMutation,
+    starters,
+    suggestionItems,
+  } = useSqlAssistant(scope);
+  const agent = useAgentRun({ scope, onQueryResolved: openQueryResult });
+  const {
+    chatMessages,
+    streamingAnswer,
+    streamFallbackUsed,
+    reasoningTimeline,
+    submit: submitAgent,
+    stop: stopAgentRun,
+  } = agent;
+  const agentPending = agent.isPending;
+  const chat = useChatSession({
+    activeSurface,
+    initialChatPrompt,
+    controlledHistoryOpen,
+    onHistoryOpenChange,
+    chatMessages,
+    agentPending,
+    submitAgent,
+  });
+  const {
+    chatPrompt,
+    setChatPrompt,
+    voice,
+    attachment,
+    attachmentUploading,
+    clearAttachment,
+    fileInputRef,
+    handleFileSelected,
+    chatThreadEndRef,
+    submitChatPrompt,
+    suggestedNext,
+    historyOpen,
+    setHistoryOpen,
+    historyQuery,
+  } = chat;
+  const conversions = useQueryConversions({
+    queryId,
+    trackSuggestionInteraction,
+    setActiveTab,
+  });
+  const {
+    setSegmentWallets,
+    saveReportMutation,
+    createSegmentMutation,
+    createCampaignMutation,
+    nameDialogOpen,
+    setNameDialogOpen,
+    nameDialogKind,
+    nameDialogValue,
+    setNameDialogValue,
+    openNameDialog,
+    submitNameDialog,
+    segmentResult,
+    setSegmentResult,
+    handleSaveReport,
+    handleCreateSegment,
+    handleCreateCampaign,
+  } = conversions;
 
-  useEffect(
-    () => () => {
-      if (sqlCopiedTimeoutRef.current !== null) {
-        window.clearTimeout(sqlCopiedTimeoutRef.current);
-      }
-    },
-    []
-  );
-
-  // What we actually send to validate/run - leading comments stripped so the
-  // backend sees a query that starts with SELECT/WITH.
-  const executableSql = toExecutableSql(sqlQuery);
-  const trimmedAssistantPrompt = assistantPrompt.trim();
-  const normalizedProtocolSearch = protocolSearch.trim();
-  const [primaryChain] = selectedChains;
+  useAutoAsk(autoAsk, submitChatPrompt);
 
   // Warms the schema cache for the SQL editor; result read elsewhere via cache.
   const _schemaQuery = useQuery({
@@ -392,823 +363,26 @@ export function QueryTab({
     refetchOnWindowFocus: false,
   });
 
-  const historyQuery = useQuery({
-    queryKey: ["intelligence", "query", "history"],
-    queryFn: async () => {
-      const res = await intelligenceService.getQueryHistory();
-      const items = Array.isArray(res)
-        ? res
-        : ((res as { items?: unknown[] }).items ?? []);
-      return Array.isArray(items) ? items : [];
-    },
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const startersQuery = useQuery({
-    queryKey: ["intelligence", "query", "starters"],
-    queryFn: () => intelligenceService.getQueryStarters(),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const protocolsQuery = useQuery({
-    queryKey: [
-      "intelligence",
-      "query",
-      "protocols",
-      {
-        search: normalizedProtocolSearch,
-        sector: selectedSector,
-        chains: selectedChains,
-      },
-    ],
-    queryFn: () =>
-      intelligenceService.listQueryProtocols({
-        search:
-          normalizedProtocolSearch.length > 0
-            ? normalizedProtocolSearch
-            : undefined,
-        sector: selectedSector === "general" ? undefined : selectedSector,
-        chain: selectedChains.length === 1 ? primaryChain : undefined,
-      }),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const protocols = useMemo(
-    () => protocolsQuery.data?.items ?? [],
-    [protocolsQuery.data?.items]
-  );
-
-  const selectedProtocol = useMemo(
-    () => protocols.find((protocol) => protocol.id === selectedProtocolId),
-    [protocols, selectedProtocolId]
-  );
-  const chainCoverageLabel = useMemo(() => {
-    if (selectedChains.length === 0) return "Auto / multichain";
-    const families = new Set(
-      selectedChains.map((chain) =>
-        chain.includes("solana") ? "Solana" : "EVM"
-      )
-    );
-    if (families.size === 2) return "EVM + Solana";
-    return families.has("Solana") ? "Solana" : "EVM";
-  }, [selectedChains]);
-
-  const trackSuggestionInteraction = useCallback(
-    async (payload: {
-      selected?: boolean;
-      executed?: boolean;
-      saved?: boolean;
-      convertedToSegment?: boolean;
-      convertedToCampaign?: boolean;
-      metadata?: Record<string, unknown>;
-    }) => {
-      if (!activeSuggestionId) return;
-      try {
-        await intelligenceService.trackQuerySuggestion(
-          activeSuggestionId,
-          payload
-        );
-      } catch {
-        // Analytics should never block the main query flow.
-      }
-    },
-    [activeSuggestionId]
-  );
-  const buildAgentRequest = useCallback(
-    (prompt: string, attachmentFileId?: string) => ({
-      conversationId: activeConversationId ?? undefined,
-      message: prompt,
-      prompt,
-      attachmentFileId,
-      protocol: selectedProtocol?.name,
-      chain: selectedChains.length === 1 ? primaryChain : undefined,
-      chains: selectedChains.length > 0 ? selectedChains : undefined,
-      contractAddresses:
-        Array.isArray(selectedProtocol?.contractAddresses) &&
-        selectedProtocol.contractAddresses.length > 0
-          ? selectedProtocol.contractAddresses
-          : undefined,
-      // "fast" runs the agent's decision loop on the chat model (Claude Sonnet)
-      // rather than escalating every step to the slow reasoning model, which was
-      // making interactive answers take ~2 minutes. Sonnet answers these
-      // tool-using questions correctly and in a fraction of the time; reserve
-      // "best" for offline/deep analysis, not the live chat.
-      mode: "auto" as const,
-      useProjectSettings: true,
-      useProtocolRegistry: true,
-    }),
-    [
-      activeConversationId,
-      primaryChain,
-      selectedChains,
-      selectedProtocol?.contractAddresses,
-      selectedProtocol?.name,
-    ]
-  );
-
-  const validateMutation = useMutation({
-    mutationFn: async () => {
-      if (executableSql.length === 0) {
-        throw new Error("Write a SQL query first");
-      }
-      return intelligenceService.validateQuery({ query: executableSql });
-    },
-    onSuccess: (res) => {
-      // Inline check-mark on the button signals success; surface problems
-      // (invalid SQL) in the toaster instead of a standalone panel.
-      if (!res.valid) {
-        const detail = Array.isArray(res.suggestions)
-          ? res.suggestions.filter((s) => s.trim().length > 0).join(" ")
-          : "";
-        toast.error(
-          detail.length > 0 ? detail : "Query needs a tweak before it can run."
-        );
-      }
-    },
-    onError: (err) => {
-      const message =
-        err instanceof Error ? err.message : "Failed to validate query";
-      toast.error(message);
-    },
-  });
-
-  const runMutation = useMutation({
-    mutationFn: async () => {
-      if (executableSql.length === 0) {
-        throw new Error("Write a SQL query first");
-      }
-      return intelligenceService.runQuery({ query: executableSql });
-    },
-    onSuccess: (res) => {
-      setQueryId(res.queryId);
-      setHasRunQuery(true);
-      setPage(1);
-      setSelectedRows([]);
-      trackSuggestionInteraction({
-        executed: true,
-        metadata: { source: "sql-run" },
-      });
-    },
-    onError: (err) => {
-      const message =
-        err instanceof Error ? err.message : "Failed to run query";
-      toast.error(message);
-    },
-  });
-
-  const agentMutation = useMutation<
-    IntelligenceAgentQueryResponse,
-    Error,
-    { prompt: string; attachmentFileId?: string }
-  >({
-    mutationFn: async ({ prompt, attachmentFileId }) => {
-      const trimmedPrompt = prompt.trim();
-      if (trimmedPrompt.length === 0 && !attachmentFileId) {
-        throw new Error("Write a message first");
-      }
-      const request = buildAgentRequest(trimmedPrompt, attachmentFileId);
-      setStreamActivity([]);
-      setStreamingAnswer("");
-      setStreamFallbackUsed(false);
-
-      const collectedSteps: IntelligenceAgentStep[] = [];
-      let streamFinalResponse: IntelligenceAgentQueryResponse | undefined;
-      const streamAbortController = new AbortController();
-      // Lets the user stop a long-running agent; also tears down the SSE stream.
-      const runAbort = new AbortController();
-      agentAbortRef.current = runAbort;
-      runAbort.signal.addEventListener("abort", () =>
-        streamAbortController.abort()
-      );
-
-      const streamPromise = intelligenceService
-        .streamAgentQuery(request, {
-          signal: streamAbortController.signal,
-          onEvent: (event) => {
-            const eventConversationId = extractConversationId(event.data);
-            if (eventConversationId) {
-              setActiveConversationId(eventConversationId);
-            }
-
-            // Answer tokens stream into the live preview, not the step timeline.
-            const answerToken = extractAnswerToken(event);
-            if (answerToken !== null) {
-              setStreamingAnswer((prev) => prev + answerToken);
-              return;
-            }
-
-            // Skip the agent's internal scaffolding events (booting, loading the
-            // resource/tool catalogs, generic "next step"). They are the same on
-            // every run and add noise, not insight - the timeline should show the
-            // decisions and tool calls that are specific to THIS question.
-            if (THINKING_NOISE_EVENTS.has(event.type ?? "")) return;
-
-            const activityEntry = toStreamActivityEntry(event);
-            setStreamActivity((prev) =>
-              [
-                ...prev.filter(
-                  (entry) =>
-                    !(
-                      entry.label === activityEntry.label &&
-                      entry.detail === activityEntry.detail &&
-                      entry.tone === activityEntry.tone
-                    )
-                ),
-                {
-                  id: `${event.type ?? "event"}-${prev.length}-${Date.now()}`,
-                  ...activityEntry,
-                },
-              ].slice(-12)
-            );
-
-            const nextStep = toStreamStep(event);
-            if (
-              nextStep &&
-              !collectedSteps.some(
-                (step) =>
-                  step.toolName === nextStep.toolName &&
-                  step.description === nextStep.description
-              )
-            ) {
-              collectedSteps.push(nextStep);
-            }
-
-            const maybeResponse = toStreamFinalResponse(event, collectedSteps);
-            if (maybeResponse) {
-              streamFinalResponse = maybeResponse;
-            }
-          },
-        })
-        .catch((error) => {
-          if (isAbortError(error)) return;
-          setStreamFallbackUsed(true);
-        });
-
-      // The SSE stream is the single source of truth. It drives the live
-      // progress UI and emits the final answer - with plan, structuredResult and
-      // steps - on its `final` event, so awaiting it is ONE agent run per
-      // message. The parallel blocking queryAgent + deterministic planAgent that
-      // used to run alongside it were a second and third execution of the SAME
-      // turn; the stream already carries everything they returned.
-      await streamPromise;
-
-      if (streamFinalResponse) {
-        if (typeof streamFinalResponse.conversationId === "string") {
-          setActiveConversationId(streamFinalResponse.conversationId);
-        }
-        return streamFinalResponse;
-      }
-
-      // The stream failed or ended without a final answer - fall back to a
-      // SINGLE blocking run rather than leave the user empty-handed.
-      setStreamFallbackUsed(true);
-      const fallback = await intelligenceService.queryAgent(
-        request,
-        undefined,
-        {
-          signal: runAbort.signal,
-        }
-      );
-      if (typeof fallback.conversationId === "string") {
-        setActiveConversationId(fallback.conversationId);
-      }
-      return fallback;
-    },
-    onSuccess: (res: IntelligenceAgentQueryResponse) => {
-      if (
-        typeof res.conversationId === "string" &&
-        res.conversationId.length > 0
-      ) {
-        setActiveConversationId(res.conversationId);
-      }
-      const assistantToolSteps = Array.isArray(res.steps)
-        ? res.steps
-            .map((step) => ({
-              toolName:
-                typeof step.toolName === "string" ? step.toolName : undefined,
-              title: typeof step.title === "string" ? step.title : undefined,
-              description:
-                typeof step.description === "string"
-                  ? step.description
-                  : undefined,
-            }))
-            // Steps with no content render as bare "Step N" boxes - drop them.
-            .filter(
-              (step) => step.title ?? step.toolName ?? step.description ?? false
-            )
-            .slice(0, 4)
-        : undefined;
-      const structuredResult = isStructuredResult(res.structuredResult)
-        ? {
-            ...res.structuredResult,
-            rows: normalizeStructuredRows(res.structuredResult.rows),
-          }
-        : null;
-      const assistantMessage =
-        res.status === "needs_clarification" &&
-        typeof res.question === "string" &&
-        res.question.trim().length > 0
-          ? {
-              id: `assistant-${Date.now()}`,
-              role: "assistant" as const,
-              content: res.question,
-              kind: "question" as const,
-              rationale:
-                typeof res.rationale === "string" ? res.rationale : undefined,
-              confidence:
-                typeof res.confidence === "number" ? res.confidence : undefined,
-              queryReady: false,
-              toolSteps: assistantToolSteps,
-              mode: res.mode,
-              conversationId: res.conversationId,
-              structuredResult: null,
-            }
-          : res.status === "answered" &&
-              (structuredResult ||
-                (typeof res.answer === "string" &&
-                  res.answer.trim().length > 0))
-            ? {
-                id: `assistant-${Date.now()}`,
-                role: "assistant" as const,
-                content: typeof res.answer === "string" ? res.answer : "",
-                kind: "answer" as const,
-                rationale:
-                  typeof res.rationale === "string" ? res.rationale : undefined,
-                confidence:
-                  typeof res.confidence === "number"
-                    ? res.confidence
-                    : undefined,
-                queryReady:
-                  typeof res.queryId === "string" && res.queryId.length > 0,
-                queryId:
-                  typeof res.queryId === "string" && res.queryId.length > 0
-                    ? res.queryId
-                    : undefined,
-                toolSteps: assistantToolSteps,
-                mode: res.mode,
-                conversationId: res.conversationId,
-                structuredResult,
-              }
-            : null;
-
-      if (assistantMessage) {
-        setChatMessages((prev) => [...prev, assistantMessage]);
-      }
-
-      if (typeof res.queryId === "string" && res.queryId.length > 0) {
-        setQueryId(res.queryId);
-        setHasRunQuery(true);
-        setPage(1);
-        setSelectedRows([]);
-      } else {
-        setQueryId(null);
-        setHasRunQuery(false);
-      }
-
-      // Agent runs spend on-chain data credits - refresh the meter.
-      queryClient
-        .invalidateQueries({ queryKey: ["intelligence", "credits"] })
-        .catch(() => undefined);
-    },
-    onError: (err) => {
-      // User pressed Stop (or the run was aborted) - exit quietly.
-      const msg = err instanceof Error ? err.message.toLowerCase() : "";
-      if (
-        isAbortError(err) ||
-        msg.includes("canceled") ||
-        msg.includes("cancelled") ||
-        msg.includes("aborted")
-      ) {
-        setStreamActivity((prev) => [
-          ...prev.slice(-3),
-          {
-            id: `stream-stopped-${Date.now()}`,
-            label: "Stopped",
-            detail: "Run cancelled.",
-            tone: "warning",
-          },
-        ]);
-        return;
-      }
-      const errorReport = toAgentFailureReport(err, {
-        prompt: lastSubmittedChatPrompt,
-        conversationId: activeConversationId,
-      });
-      const { message } = errorReport;
-      console.error("[intelligence] agent chat failure", errorReport, err);
-      setStreamActivity((prev) => [
-        ...prev.slice(-3),
-        {
-          id: `stream-error-${Date.now()}`,
-          label: "Error",
-          detail: message,
-          tone: "error",
-        },
-      ]);
-      setChatMessages((prev) => [
-        ...prev,
-        {
-          id: `assistant-error-${Date.now()}`,
-          role: "assistant",
-          kind: "error",
-          // Lead with actionable guidance for known failures (agent not
-          // configured, out of credits, rate-limited); fall back to a generic,
-          // de-branded line. The raw backend message stays in the bug report.
-          content:
-            errorReport.guidance ??
-            "I couldn't complete that request. Please try again or refine the prompt.",
-          rationale: message,
-          errorReport,
-          queryReady: false,
-        },
-      ]);
-      toast.error(
-        errorReport.guidance
-          ? "The on-chain agent isn't available right now."
-          : "I couldn't complete that request."
-      );
-    },
-    onSettled: () => {
-      agentAbortRef.current = null;
-      // The committed message now owns the answer; drop the live preview.
-      setStreamingAnswer("");
-    },
-  });
-
-  const stopAgentRun = useCallback(() => {
-    agentAbortRef.current?.abort();
-    agentAbortRef.current = null;
-  }, []);
-
-  const handleFileSelected = useCallback(async (file: File | null) => {
-    if (!file) return;
-    if (!ALLOWED_UPLOAD_RE.test(file.name)) {
-      toast.error("Supported files: .csv, .tsv, .txt, .md, .json, .pdf.");
-      return;
-    }
-    if (file.size > MAX_UPLOAD_BYTES) {
-      toast.error("That file is over the 5 MB limit.");
-      return;
-    }
-    setAttachmentUploading(true);
-    try {
-      const uploaded = await intelligenceService.uploadAttachment(file);
-      setAttachment(uploaded);
-    } catch {
-      toast.error("Could not upload that file. Please try again.");
-    } finally {
-      setAttachmentUploading(false);
-    }
-  }, []);
-
-  const submitChatPrompt = useCallback(
-    (prompt: string) => {
-      const trimmedPrompt = prompt.trim();
-      if (trimmedPrompt.length === 0 && !attachment) return;
-
-      // The user sees their own words plus a file chip; the agent receives the
-      // file id, which the server resolves to text and folds in as data. The raw
-      // content never rides the client request.
-      const displayText =
-        trimmedPrompt.length > 0
-          ? trimmedPrompt
-          : `Take a look at ${attachment?.name ?? "the attached file"}.`;
-
-      setChatMessages((prev) => [
-        ...prev,
-        {
-          id: `user-${Date.now()}`,
-          role: "user",
-          content: displayText,
-          attachmentName: attachment?.name,
-        },
-      ]);
-      setLastSubmittedChatPrompt(displayText);
-      setChatPrompt("");
-      const attachmentFileId = attachment?.id;
-      setAttachment(null);
-      agentMutation.mutate({ prompt: displayText, attachmentFileId });
-    },
-    [agentMutation, attachment]
-  );
-
-  useAutoAsk(autoAsk, submitChatPrompt);
-
-  useEffect(() => {
-    if (activeSurface !== "chat") return;
-    const node = chatThreadEndRef.current;
-    if (!node || typeof node.scrollIntoView !== "function") return;
-    node.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [activeSurface, chatMessages.length, agentMutation.isPending]);
-
-  const suggestionsMutation = useMutation({
-    mutationFn: async () => {
-      if (trimmedAssistantPrompt.length === 0) {
-        throw new Error("Write a prompt first");
-      }
-      return intelligenceService.getQuerySuggestions({
-        prompt: trimmedAssistantPrompt,
-        protocol: selectedProtocol?.name,
-        sector: selectedSector,
-        chain: selectedChains.length === 1 ? primaryChain : undefined,
-        contractAddresses:
-          Array.isArray(selectedProtocol?.contractAddresses) &&
-          selectedProtocol.contractAddresses.length > 0
-            ? selectedProtocol.contractAddresses
-            : undefined,
-        includeSql: true,
-        limit: 3,
-        mode: "best",
-      });
-    },
-    onError: (err) => {
-      const message =
-        err instanceof Error ? err.message : "Failed to load query ideas";
-      toast.error(message);
-    },
-  });
-
-  const generateSqlMutation = useMutation({
-    mutationFn: async () => {
-      if (trimmedAssistantPrompt.length === 0) {
-        throw new Error("Write a prompt first");
-      }
-      return intelligenceService.generateSql({
-        prompt: trimmedAssistantPrompt,
-        mode: "best",
-      });
-    },
-    onError: (err) => {
-      const message =
-        err instanceof Error ? err.message : "Failed to generate SQL";
-      toast.error(message);
-    },
-  });
-
-  const statusQuery = useQuery({
-    queryKey: ["intelligence", "query", queryId, "status"],
-    queryFn: async () =>
-      queryId ? intelligenceService.getQueryStatus(queryId) : null,
-    enabled: !!queryId,
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchInterval: (q) => {
-      const s = (q.state.data as { status?: string } | null)?.status;
-      if (s === "completed" || s === "failed") return false;
-      const startedAt = sqlPollStartedAtRef.current;
-      if (
-        startedAt !== null &&
-        Date.now() - startedAt >= SQL_STATUS_POLL_TIMEOUT_MS
-      ) {
-        // Bounded polling: give up and surface an explicit timeout state.
-        setSqlPollTimedOut(true);
-        return false;
-      }
-      return SQL_STATUS_POLL_INTERVAL_MS;
-    },
-  });
-
-  // Every new run restarts the polling clock and clears a previous timeout.
-  useEffect(() => {
-    sqlPollStartedAtRef.current = queryId ? Date.now() : null;
-    setSqlPollTimedOut(false);
-  }, [queryId]);
-
-  const resultsQuery = useQuery({
-    queryKey: ["intelligence", "query", queryId, "results", { page, limit }],
-    queryFn: async () =>
-      queryId
-        ? intelligenceService.getQueryResults(queryId, { page, limit })
-        : null,
-    // The SQL `run` returns rows + a "completed" status inline, so don't make
-    // the results fetch depend solely on the separate status poll (the backend
-    // surfaces results directly; status may resolve later or not at all).
-    enabled:
-      !!queryId &&
-      (statusQuery.data?.status === "completed" ||
-        runMutation.data?.status === "completed"),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const summaryQuery = useQuery({
-    queryKey: ["intelligence", "query", queryId, "summary"],
-    queryFn: async () =>
-      queryId ? intelligenceService.getQuerySummary(queryId) : null,
-    enabled: !!queryId && statusQuery.data?.status === "completed",
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const saveReportMutation = useMutation({
-    mutationFn: async (name: string) => {
-      if (!queryId) throw new Error("No query to save");
-      return intelligenceService.saveQuery(queryId, { name });
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "reports"],
-      });
-      await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "reports", "metrics"],
-      });
-      await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "reports", "summary"],
-      });
-      toast.success("Report saved");
-      trackSuggestionInteraction({
-        saved: true,
-        metadata: { destination: "report" },
-      });
-      setActiveTab("reports");
-    },
-    onError: (err) => {
-      const message =
-        err instanceof Error ? err.message : "Failed to save report";
-      toast.error(message);
-    },
-  });
-
-  const createSegmentMutation = useMutation({
-    mutationFn: async (name: string) => {
-      // A stored query is preferred; an agentic/onchain answer has none, so seed
-      // the segment from the answer's own wallet rows instead.
-      if (queryId) {
-        return intelligenceService.createSegmentFromQuery({ queryId, name });
-      }
-      if (segmentWallets.length > 0) {
-        return intelligenceService.createSegmentFromWallets({
-          wallets: segmentWallets,
-          name,
-        });
-      }
-      throw new Error("No wallets in this result to build a segment from");
-    },
-    onSuccess: async (res) => {
-      await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "segments"],
-      });
-      await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "segments", "metrics"],
-      });
-      trackSuggestionInteraction({
-        convertedToSegment: true,
-        metadata: { destination: "segment" },
-      });
-      // Confirmation dialog (profileCount + contactsCreated) instead of an
-      // immediate redirect - the user chooses where to go next.
-      setSegmentResult({
-        segmentId: res.segmentId,
-        profileCount:
-          typeof res.profileCount === "number" ? res.profileCount : undefined,
-        contactsCreated:
-          typeof res.contactsCreated === "number"
-            ? res.contactsCreated
-            : undefined,
-      });
-    },
-    onError: (err) => {
-      const message =
-        err instanceof Error ? err.message : "Failed to create segment";
-      toast.error(message);
-    },
-  });
-
-  const createCampaignMutation = useMutation({
-    mutationFn: async (subject: string) => {
-      if (!queryId) throw new Error("No query to use");
-      return intelligenceService.createCampaignFromQuery({ queryId, subject });
-    },
-    onSuccess: (res) => {
-      trackSuggestionInteraction({
-        convertedToCampaign: true,
-        metadata: { destination: "campaign" },
-      });
-      window.location.href = `/campaigns/editor?campaign=${encodeURIComponent(
-        res.campaignId
-      )}`;
-    },
-    onError: (err) => {
-      const message =
-        err instanceof Error ? err.message : "Failed to create campaign";
-      toast.error(message);
-    },
-  });
-
-  const latestRunData = runMutation.data;
-  const status = statusQuery.data?.status ?? latestRunData?.status ?? "";
-  // A run is settled only at a terminal status (or once the bounded poll gave
-  // up). Anything else - "running", "queued", a status endpoint that errors
-  // between polls - keeps the loader up instead of a silent blank area.
-  const sqlStatusSettled =
-    status === "completed" || status === "failed" || sqlPollTimedOut;
   const isQueryRunning =
-    runMutation.isPending ||
-    agentMutation.isPending ||
-    (!!queryId && !sqlStatusSettled);
+    runMutation.isPending || agentPending || (!!queryId && !sqlStatusSettled);
 
   const isSqlRunning =
-    runMutation.isPending ||
-    (!agentMutation.isPending && !!queryId && !sqlStatusSettled);
+    runMutation.isPending || (!agentPending && !!queryId && !sqlStatusSettled);
 
-  // Backend message for a rejected run (4xx/5xx, e.g. "Only SELECT queries
-  // are allowed") - rendered as an explicit panel in the results area, not
-  // just a toast. Scoped to the SQL surface; the chat surface reports agent
-  // failures inline in the thread.
-  const sqlRunError =
-    activeSurface === "sql" && runMutation.isError
-      ? runMutation.error instanceof Error
-        ? runMutation.error.message
-        : "Failed to run query"
-      : null;
-
-  // The backend's `error` field from GET /intelligence/query/{id}/status when
-  // the run reaches `failed` - shown verbatim.
-  const statusFailureDetail =
-    typeof statusQuery.data?.error === "string" &&
-    statusQuery.data.error.trim().length > 0
-      ? statusQuery.data.error
-      : null;
-
-  // Inline validation feedback for the SQL editor (invalid SQL or a rejected
-  // validate call) - the toast alone disappears too quickly.
-  const validationIssue = validateMutation.isError
-    ? validateMutation.error instanceof Error
-      ? validateMutation.error.message
-      : "Failed to validate query"
-    : validateMutation.data && validateMutation.data.valid !== true
-      ? (Array.isArray(validateMutation.data.suggestions)
-          ? validateMutation.data.suggestions
-              .filter((s) => s.trim().length > 0)
-              .join(" ")
-          : "") || "Query needs a tweak before it can run."
-      : null;
-
-  const rows = useMemo(
-    () => toRunRows(resultsQuery.data?.rows, latestRunData?.rows),
-    [latestRunData?.rows, resultsQuery.data?.rows]
+  const { resetRun: resetAgentRun } = agent;
+  const { loadSqlIntoEditor: loadSql } = sql;
+  const loadSqlIntoEditor = useCallback(
+    (nextQuery: string, suggestionId?: string) => {
+      loadSql(nextQuery, suggestionId);
+      resetAgentRun();
+    },
+    [loadSql, resetAgentRun]
   );
 
-  const columns = useMemo(
-    () => toRunColumnKeys(latestRunData?.columns, rows),
-    [latestRunData?.columns, rows]
+  const handleEmailRow = useCallback(
+    (email: string) => openEmailComposer({ email }),
+    [openEmailComposer]
   );
-
-  // Map column key → friendly header label from the backend column metadata.
-  const columnLabels = useMemo(
-    () => toRunColumnLabels(latestRunData?.columns),
-    [latestRunData?.columns]
-  );
-
-  const totalRows =
-    typeof resultsQuery.data?.total === "number"
-      ? resultsQuery.data.total
-      : typeof latestRunData?.totalRows === "number"
-        ? latestRunData.totalRows
-        : 0;
-
-  const pageCount = Math.max(1, Math.ceil(Math.max(0, totalRows) / limit));
-
-  const starters = useMemo(
-    () => startersQuery.data?.items ?? [],
-    [startersQuery.data?.items]
-  );
-  const suggestionItems = useMemo(
-    () => suggestionsMutation.data?.suggestions ?? [],
-    [suggestionsMutation.data?.suggestions]
-  );
-  const reasoningTimeline = useMemo(() => {
-    // Live steps from the agent stream take precedence.
-    if (streamActivity.length > 0) return streamActivity.slice(-12);
-    // No live events. Only show the generic scripted progress once we've
-    // actually fallen back to the durable query (stream failed). At the very
-    // start of a run, show nothing and let the "Thinking" pulse convey activity
-    // until the agent's real steps stream in - so the thinking never looks
-    // canned or pre-baked.
-    return streamFallbackUsed
-      ? getFallbackReasoningActivity(true, lastSubmittedChatPrompt)
-      : [];
-  }, [streamActivity, streamFallbackUsed, lastSubmittedChatPrompt]);
-
-  // The recommended follow-up attaches only to the most recent answer, so the
-  // thread does not accumulate stale suggestions on every past turn.
-  const lastAssistantMessage = useMemo(() => {
-    for (let i = chatMessages.length - 1; i >= 0; i -= 1) {
-      if (chatMessages[i].role === "assistant") return chatMessages[i];
-    }
-    return undefined;
-  }, [chatMessages]);
-
-  // A single suggested follow-up for the latest answer, shown as grey ghost text
-  // in the input that Tab fills in. Null while a run is in flight or on an error.
-  const suggestedNext = useMemo<NextStep | null>(() => {
-    if (!lastAssistantMessage || agentMutation.isPending) return null;
-    if (lastAssistantMessage.kind === "error") return null;
-    return buildNextSteps(lastAssistantMessage)[0] ?? null;
-  }, [lastAssistantMessage, agentMutation.isPending]);
 
   const renderConversionActions = (opts: {
     forQueryId?: string;
@@ -1777,107 +951,6 @@ export function QueryTab({
     }
   };
 
-  useEffect(() => {
-    if (!queryId) return;
-    setSelectedRows([]);
-  }, [queryId]);
-
-  const toggleRowSelection = useCallback((id: string) => {
-    setSelectedRows((prev) =>
-      prev.includes(id) ? prev.filter((r) => r !== id) : [...prev, id]
-    );
-  }, []);
-
-  const toggleAllRows = useCallback(() => {
-    if (selectedRows.length === rows.length) {
-      setSelectedRows([]);
-    } else {
-      setSelectedRows(rows.map((_r, i) => String(i)));
-    }
-  }, [rows, selectedRows.length]);
-
-  const openNameDialog = useCallback(
-    (kind: "report" | "segment" | "campaign") => {
-      setNameDialogKind(kind);
-      setNameDialogValue("");
-      setNameDialogOpen(true);
-    },
-    []
-  );
-
-  // Stable handlers for the (memoized) results table so editor keystrokes
-  // don't re-render it.
-  const clearSelection = useCallback(() => setSelectedRows([]), []);
-  const goPrevPage = useCallback(() => setPage((p) => Math.max(1, p - 1)), []);
-  const goNextPage = useCallback(
-    () => setPage((p) => Math.min(pageCount, p + 1)),
-    [pageCount]
-  );
-  const handleSaveReport = useCallback(
-    () => openNameDialog("report"),
-    [openNameDialog]
-  );
-  const handleCreateSegment = useCallback(
-    () => openNameDialog("segment"),
-    [openNameDialog]
-  );
-  const handleCreateCampaign = useCallback(
-    () => openNameDialog("campaign"),
-    [openNameDialog]
-  );
-  const handleEmailRow = useCallback(
-    (email: string) => openEmailComposer({ email }),
-    [openEmailComposer]
-  );
-
-  const submitNameDialog = useCallback(() => {
-    if (nameDialogKind === "campaign") {
-      setNameDialogOpen(false);
-      createCampaignMutation.mutate(nameDialogValue.trim());
-      return;
-    }
-    const trimmed = nameDialogValue.trim();
-    if (trimmed.length === 0) {
-      toast.error("Name is required");
-      return;
-    }
-    setNameDialogOpen(false);
-    if (nameDialogKind === "report") {
-      saveReportMutation.mutate(trimmed);
-      return;
-    }
-    createSegmentMutation.mutate(trimmed);
-  }, [
-    createCampaignMutation,
-    createSegmentMutation,
-    nameDialogKind,
-    nameDialogValue,
-    saveReportMutation,
-  ]);
-
-  const loadSqlIntoEditor = useCallback(
-    (nextQuery: string, suggestionId?: string) => {
-      if (suggestionId) {
-        setActiveSuggestionId(suggestionId);
-        intelligenceService.trackQuerySuggestion(suggestionId, {
-          selected: true,
-          metadata: { source: "query-helper" },
-        });
-      }
-      setSqlQuery(nextQuery);
-      setQueryId(null);
-      setHasRunQuery(false);
-      setPage(1);
-      setSelectedRows([]);
-      validateMutation.reset();
-      runMutation.reset();
-      agentMutation.reset();
-      setStreamActivity([]);
-      setStreamFallbackUsed(false);
-    },
-    [agentMutation, runMutation, validateMutation]
-  );
-
   // When the host passes a fill className (chat surface), the card stretches to
   // its parent and the message list scrolls inside a fixed viewport - ChatGPT
   // style - instead of growing the page. Without it (tests, SQL), it keeps a
@@ -1938,11 +1011,7 @@ export function QueryTab({
         <div className="mt-4 flex items-center gap-2">
           <button
             type="button"
-            onClick={() => {
-              sqlPollStartedAtRef.current = Date.now();
-              setSqlPollTimedOut(false);
-              statusQuery.refetch().catch(() => undefined);
-            }}
+            onClick={retryStatusPoll}
             className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted/40"
           >
             Check again
@@ -2291,7 +1360,7 @@ export function QueryTab({
                           </div>
                         )
                       )}
-                      {agentMutation.isPending ? (
+                      {agentPending ? (
                         <ThinkingTimeline
                           steps={reasoningTimeline}
                           recovering={streamFallbackUsed}
@@ -2394,7 +1463,7 @@ export function QueryTab({
                       <button
                         type="button"
                         aria-label="Remove attachment"
-                        onClick={() => setAttachment(null)}
+                        onClick={clearAttachment}
                         className="text-muted-foreground hover:text-foreground"
                       >
                         <XMarkIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2443,7 +1512,7 @@ export function QueryTab({
                         }
                         if (e.key === "Enter" && !e.shiftKey) {
                           e.preventDefault();
-                          if (agentMutation.isPending) return;
+                          if (agentPending) return;
                           submitChatPrompt(chatPrompt);
                         }
                       }}
@@ -2478,25 +1547,25 @@ export function QueryTab({
                     ) : null}
                     <Button
                       type="button"
-                      aria-label={agentMutation.isPending ? "Stop" : "Send"}
-                      title={agentMutation.isPending ? "Stop" : "Send"}
+                      aria-label={agentPending ? "Stop" : "Send"}
+                      title={agentPending ? "Stop" : "Send"}
                       onClick={() =>
-                        agentMutation.isPending
+                        agentPending
                           ? stopAgentRun()
                           : submitChatPrompt(chatPrompt)
                       }
                       disabled={
-                        !agentMutation.isPending &&
+                        !agentPending &&
                         chatPrompt.trim().length === 0 &&
                         !attachment
                       }
                       className={
-                        agentMutation.isPending
+                        agentPending
                           ? "h-11 w-11 shrink-0 rounded-full bg-foreground/10 p-0 text-foreground transition-all hover:bg-foreground/20"
                           : "h-11 w-11 shrink-0 rounded-full bg-primary text-primary-foreground p-0 shadow-[0_14px_34px_-16px_color-mix(in_srgb,var(--primary)_90%,transparent)] transition-all hover:shadow-[0_18px_40px_-14px_var(--primary)]"
                       }
                     >
-                      {agentMutation.isPending ? (
+                      {agentPending ? (
                         <StopIcon className="h-4 w-4" aria-hidden="true" />
                       ) : (
                         <ChevronUpIcon className="h-4 w-4" aria-hidden="true" />

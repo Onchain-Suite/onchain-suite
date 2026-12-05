@@ -13,6 +13,9 @@ export const SQL_STATUS_POLL_INTERVAL_MS = 1_000;
 
 export const ROWS_PER_PAGE = 8;
 
+/** Rows requested per page of a SQL run's results. */
+export const SQL_RESULTS_PAGE_SIZE = 50;
+
 /** Columns shown in the structured result table before "show more". */
 export const STRUCTURED_TABLE_COLUMN_LIMIT = 5;
 

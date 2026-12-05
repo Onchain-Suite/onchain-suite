@@ -70,3 +70,29 @@ export type SuggestionSector =
   | "dao"
   | "payments"
   | "infrastructure";
+
+/** The protocol / chain / sector scope that narrows an agent run or SQL suggestions. */
+export interface QueryScope {
+  protocolName?: string;
+  contractAddresses?: string[];
+  chains: string[];
+  /** First selected chain; sent as `chain` only when exactly one is selected. */
+  primaryChain?: string;
+  sector: SuggestionSector;
+}
+
+/** A file uploaded for the next chat turn. */
+export interface ChatAttachment {
+  id: string;
+  name: string;
+}
+
+/** What a query result can be turned into. */
+export type ConversionKind = "report" | "segment" | "campaign";
+
+/** A created segment, shown in the confirmation dialog. */
+export interface SegmentResult {
+  segmentId: string;
+  profileCount?: number;
+  contactsCreated?: number;
+}

@@ -29,9 +29,19 @@ export type {
   PendingExportStart,
 } from "./export-requests";
 export type {
+  AudienceExportJobCreated,
+  AudienceExportJobStatus,
   AudienceImportEstimate,
   AudienceImportExportFormat,
+  AudienceImportIssue,
+  AudienceImportJobCreated,
+  AudienceImportJobStatus,
   AudienceImportPlatform,
+  AudienceImportPreset,
+  AudienceImportReport,
+  AudienceImportReportBucket,
+  AudienceJobCancelResult,
+  AudienceJobState,
   CreateExportJobBody,
   CreateImportJobInput,
   EstimateImportInput,
@@ -39,8 +49,32 @@ export type {
   ImportUpgradeCheckoutInput,
   ImportUploadInput,
 } from "./imports";
+export type { AudienceOverview, EmailDomainSummary } from "./overview";
 export type {
+  AudienceHealthFactor,
+  AudienceProfileActivityEvent,
+  AudienceProfileActivityPage,
+  AudienceProfileChurn,
+  AudienceProfileContractActivity,
+  AudienceProfileContractActivityResponse,
+  AudienceProfileDappStats,
+  AudienceProfileEmailEvent,
+  AudienceProfileEmailPage,
+  AudienceProfileHealth,
+  AudienceProfileTransaction,
+  AudienceProfileTransactionPage,
+} from "./profile-insights";
+export type {
+  AudienceChannels,
+  AudienceOnchain,
+  AudienceProfile,
+  AudienceProfileWallet,
+  AudienceSuccessResult,
+  DeleteAllProfilesResult,
   EnrichProfileBody,
+  ListProfilesPage,
+  ListProfilesParams,
+  ListProfilesResponse,
   ProfileActivityParams,
   ProfileContractActivityParams,
   ProfileEmailParams,
@@ -61,9 +95,35 @@ export type {
 export type {
   AudiencePageParams,
   AudienceSearchParams,
+  AudienceSegment,
+  AudienceSegmentDetail,
+  AudienceSegmentMember,
   AudienceSuppressionsParams,
   CreateSegmentBody,
   DeleteSegmentOptions,
+  DeleteSegmentResult,
   SegmentMemberRemoveResult,
   SegmentMembersAddResult,
 } from "./segments";
+export type {
+  AudienceSuppression,
+  AudienceSuppressionsResponse,
+  SuppressionReason,
+} from "./suppressions";
+export type { AudienceSyncStatus } from "./sync";
+export type {
+  AddProfileTagsBody,
+  AudienceAttributeKey,
+  AudienceAttributeValue,
+  AudienceAttributeValuesResponse,
+  AudienceTag,
+  CreateTagBody,
+  DeleteTagResult,
+  TagBackedList,
+} from "./tags";
+export type {
+  WalletOnchainSummaryEntry,
+  WalletOnchainSummaryMap,
+  WalletProtocolChip,
+  WalletTokenChip,
+} from "./wallet-summary";

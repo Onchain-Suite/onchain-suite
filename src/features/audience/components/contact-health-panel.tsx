@@ -3,12 +3,13 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { audienceService } from "../audience.service";
-import { getHealthColor, HealthBar, prettifyKey } from "../utils";
+import { getHealthColor, prettifyKey } from "../utils";
 import {
   formatHealthFactorValue,
   healthFactorIsLow,
   healthFactorRank,
 } from "../utils/health-factor";
+import { HealthBar } from "./health-bar";
 
 const bandLabel = (score: number): string => {
   if (score >= 70) return "Strong";

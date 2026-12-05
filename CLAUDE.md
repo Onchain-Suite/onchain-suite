@@ -481,13 +481,14 @@ Every request/response type that mirrors `docs/backend.md` belongs in
 - **When you edit a file already over budget, extract the part you touched**
   rather than growing it. Leaving it larger than you found it is not acceptable
   in a file this size.
-- Current offenders, in order, so nobody has to guess (generated files and
-  vendored `reui/` excluded): `intelligence/intelligence.service.ts` (~1.7k),
-  `audience/audience.service.ts` (~1.55k), `billing/billing.service.ts`
-  (~1.4k), `audience/components/profile-detail.tsx` (~1.15k),
-  `website/components/landing/v2/shared.tsx` (~1.1k),
-  `audience/utils/index.tsx` (~1.05k), then a tail of ~20 files at 600-820
-  lines (`find src -name '*.ts*' | xargs wc -l | sort -rn`).
+- Current offenders, in order, so nobody has to guess (generated files,
+  vendored `reui/` and shadcn `ui/` excluded):
+  `settings/components/integrations/inapp.tsx` (~820),
+  `website/components/retention-playbook/sketch/diagrams.tsx` (~810),
+  `audience/components/audience-tags-tab.tsx` (~810),
+  `app/api/v1/auth/[...path]/route.ts` (~770),
+  `billing/components/plan-picker.tsx` (~700), then a tail of files at
+  500-690 lines (`find src -name '*.ts*' | xargs wc -l | sort -rn`).
   The split references: components `campaigns/components/campaign-form/`
   (`audience-step.tsx`, `template-selector.tsx`), pages
   `campaigns/pages/form.tsx` and `audience/pages/index.tsx`, the builder

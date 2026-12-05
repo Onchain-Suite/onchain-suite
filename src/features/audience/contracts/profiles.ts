@@ -44,3 +44,86 @@ export interface EnrichProfileBody {
   chains?: string[];
   force?: boolean;
 }
+
+/**
+ * Per-channel reachability flags on a profile row (docs/backend.md 2026-08-12).
+ * Booleans set only from real signals (email/wallet presence, verified ZK
+ * social bindings) - never a heuristic.
+ */
+export interface AudienceChannels {
+  email?: boolean;
+  inapp?: boolean;
+  farcaster?: boolean;
+  x?: boolean;
+  telegram?: boolean;
+  discord?: boolean;
+}
+
+/**
+ * On-chain summary on a profile row. `portfolioValueUsd` is a cached USD value
+ * (no live fetch); `lifetimeEth` is always null server-side today (no native
+ * ETH balance is persisted). `lifetimeValueUsd` is accepted as an alias some
+ * responses use for the USD lifetime figure.
+ */
+export interface AudienceOnchain {
+  lifetimeEth?: number | null;
+  portfolioValueUsd?: number | null;
+  lifetimeValueUsd?: number | null;
+}
+
+export interface AudienceProfileWallet {
+  address: string;
+  chain?: string;
+  isPrimary?: boolean;
+}
+
+export interface AudienceProfile {
+  id: string;
+  name?: string;
+  email?: string;
+  wallet?: string;
+  walletAddress?: string;
+  wallets?: AudienceProfileWallet[];
+  status?: string;
+  healthScore?: number;
+  engagement?: string;
+  tags?: string[] | Array<Record<string, unknown>>;
+  attributes?: Record<string, unknown>;
+  lastAction?: Record<string, unknown>;
+  channels?: AudienceChannels;
+  zkProtected?: boolean;
+  onchain?: AudienceOnchain;
+  [key: string]: unknown;
+}
+
+export interface ListProfilesParams {
+  page?: number;
+  limit?: number;
+  q?: string;
+  status?: "verified" | "pending" | "unverified" | string;
+  tag?: string;
+  engagement?: "active" | "cooling" | "cold" | string;
+  hasWallet?: boolean;
+  sort?: "name" | "healthScore" | "lastActionAt" | string;
+  direction?: "asc" | "desc" | string;
+  include?: string;
+}
+
+/** `GET /audience/profiles`: array, `{ items }`, or `{ data, meta }` envelopes. */
+export interface ListProfilesPage {
+  items?: AudienceProfile[];
+  data?: AudienceProfile[];
+  meta?: unknown;
+}
+
+export type ListProfilesResponse = ListProfilesPage | AudienceProfile[];
+
+/** `DELETE /audience/profiles` result. */
+export interface DeleteAllProfilesResult {
+  deleted?: number;
+}
+
+/** Bare `{ success }` result of the small profile mutations. */
+export interface AudienceSuccessResult {
+  success?: boolean;
+}

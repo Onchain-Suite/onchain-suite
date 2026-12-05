@@ -52,3 +52,10 @@ export interface IntelligenceQueryReportDataResponse {
   charts: IntelligenceQueryReportChart[];
   stats: IntelligenceQueryReportStat[];
 }
+
+export interface IntelligenceReportsListResponse {
+  items: Array<Record<string, unknown>>;
+  total?: number;
+  page?: number;
+  limit?: number;
+}

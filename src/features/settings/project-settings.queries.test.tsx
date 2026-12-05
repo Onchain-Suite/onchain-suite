@@ -8,7 +8,7 @@ import {
   projectSettingsKeys,
   projectSettingsQueries,
 } from "./project-settings.service";
-import { useWorkspaceMode } from "@/features/onboarding";
+import { useWorkspaceMode } from "@/onboarding";
 
 /*
  * One endpoint, one key: every reader of project settings shares a cache
@@ -21,7 +21,7 @@ vi.mock("@/lib/api-client", () => ({
 vi.mock("@/hooks/client/use-account-org", () => ({
   useAccountOrg: () => ({ organizationId: "org_1" }),
 }));
-vi.mock("@/features/dashboard", () => ({
+vi.mock("@/dashboard", () => ({
   useOrganizationId: () => ({ organizationId: "org_1", isSynced: true }),
 }));
 

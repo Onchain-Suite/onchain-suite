@@ -11,7 +11,7 @@ vi.mock("../hooks/use-setup-steps", () => ({
 }));
 
 const mockMode = vi.fn();
-vi.mock("@/features/onboarding/hooks/use-workspace-mode", () => ({
+vi.mock("@/onboarding/hooks/use-workspace-mode", () => ({
   useWorkspaceMode: () => mockMode(),
 }));
 

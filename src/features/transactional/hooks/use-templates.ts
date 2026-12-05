@@ -15,11 +15,11 @@ import type {
   CreateTemplateInput,
   EmailTemplate,
   UpdateTemplateInput,
-} from "../contracts/templates";
+} from "../contracts";
 import { toEmailFailure } from "../emails.service";
 import { templatesService } from "../templates.service";
 import { templateErrorCopy, templateKeys } from "../utils/templates";
-import { DeveloperApiError } from "@/features/integrations";
+import { DeveloperApiError } from "@/integrations";
 
 /** 401, 403 and 404 will not change on a retry. */
 const retryUnlessRefused = (count: number, err: unknown) =>

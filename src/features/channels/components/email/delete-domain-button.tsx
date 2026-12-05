@@ -15,7 +15,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-import type { DomainStatus } from "@/features/channels/utils/domain-status";
+import type { DomainStatus } from "@/channels/utils/domain-status";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

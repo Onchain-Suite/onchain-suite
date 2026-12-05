@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-import type { DraftFields } from "@/features/transactional/utils/templates";
+import type { DraftFields } from "@/transactional/utils/templates";
 
 type Body = "html" | "text";
 

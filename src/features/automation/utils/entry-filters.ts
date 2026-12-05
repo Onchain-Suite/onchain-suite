@@ -8,7 +8,7 @@ import type {
   EntryEventScope,
   EntryGroupBy,
   EntryListQuery,
-} from "@/features/automation/contracts/stats";
+} from "@/automation/contracts";
 
 /** Classifier order: the two kinds people ask about first. */
 export const EMAIL_KINDS: readonly EmailKind[] = [

@@ -9,9 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import type { DiscordImportResult } from "@/features/integrations";
-import { connectionsService, usePagedRun } from "@/features/integrations";
-import { RunProgress } from "@/features/integrations/client";
+import type { DiscordImportResult } from "@/integrations";
+import { connectionsService, usePagedRun } from "@/integrations";
+import { RunProgress } from "@/integrations/client";
 
 const UserGroupIcon = hugeicon(UserGroupGlyph, "UserGroupIcon");
 

@@ -6,8 +6,8 @@ import type {
   SplitReport,
   SplitVariantReport,
   SplitWinnerMetric,
-} from "@/features/automation/contracts/stats";
-import { asNumber, asString } from "@/features/automation/utils/coerce";
+} from "@/automation/contracts";
+import { asNumber, asString } from "@/automation/utils/coerce";
 
 /*
  * The A/B split section of the journey report: `splits[]` on

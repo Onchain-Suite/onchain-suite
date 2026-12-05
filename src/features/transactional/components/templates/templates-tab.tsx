@@ -17,12 +17,12 @@ import { formatDateTime, formatRelativeTime } from "@/lib/date";
 
 import { Notice } from "../shell/notice";
 import { CreateTemplateDialog } from "./create-template-dialog";
-import { EventsPane, ToneBadge } from "@/features/integrations/client";
-import type { TemplateSummary } from "@/features/transactional/contracts/templates";
-import { toEmailFailure } from "@/features/transactional/emails.service";
-import { useTemplateList } from "@/features/transactional/hooks/use-templates";
-import { TRANSACTIONAL_ROUTES } from "@/features/transactional/utils/routes";
-import { templateErrorCopy } from "@/features/transactional/utils/templates";
+import { EventsPane, ToneBadge } from "@/integrations/client";
+import type { TemplateSummary } from "@/transactional/contracts";
+import { toEmailFailure } from "@/transactional/emails.service";
+import { useTemplateList } from "@/transactional/hooks/use-templates";
+import { TRANSACTIONAL_ROUTES } from "@/transactional/utils/routes";
+import { templateErrorCopy } from "@/transactional/utils/templates";
 
 /* Name and alias, subject, published version, last edit. */
 const COLUMNS =

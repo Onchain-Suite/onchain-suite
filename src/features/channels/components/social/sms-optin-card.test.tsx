@@ -9,9 +9,9 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SmsOptInCard } from "./sms-optin-card";
-import { connectionsService } from "@/features/integrations";
+import { connectionsService } from "@/integrations";
 
-vi.mock("@/features/integrations/connections.service", () => ({
+vi.mock("@/integrations/connections.service", () => ({
   connectionsService: { smsOptInLink: vi.fn() },
 }));
 vi.mock("@/hooks/client/use-account-org", () => ({

@@ -11,7 +11,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-import type { UseSqlAssistantResult } from "@/features/intelligence/hooks/use-sql-assistant";
+import type { UseSqlAssistantResult } from "@/intelligence/hooks/use-sql-assistant";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");

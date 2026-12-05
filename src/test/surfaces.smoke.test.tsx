@@ -39,15 +39,15 @@ import { CommandPaletteProvider } from "@/components/common/command-palette";
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 import type * as LibUtils from "@/lib/utils";
 
-import { AnalyticsDashboard } from "@/features/analytics/analytics-dashboard";
-import { AudiencePages } from "@/features/audience/pages";
-import { AutomationsPage } from "@/features/automation/pages";
-import { CampaignsListsView } from "@/features/campaigns/pages";
-import { MainDashboard } from "@/features/dashboard/page";
-import { FormsPage } from "@/features/forms/pages";
-import { InboxPages } from "@/features/inbox/pages";
-import IntelligencePage from "@/features/intelligence/components/intelligence.page";
-import SettingsPage from "@/features/settings/pages/page";
+import { AnalyticsDashboard } from "@/analytics/analytics-dashboard";
+import { AudiencePages } from "@/audience/pages";
+import { AutomationsPage } from "@/automation/pages";
+import { CampaignsListsView } from "@/campaigns/pages";
+import { MainDashboard } from "@/dashboard/page";
+import { FormsPage } from "@/forms/pages";
+import { InboxPages } from "@/inbox/pages";
+import IntelligencePage from "@/intelligence/components/intelligence.page";
+import SettingsPage from "@/settings/pages/page";
 
 // --- next/navigation: inert router, empty params ---------------------------
 vi.mock("next/navigation", () => ({

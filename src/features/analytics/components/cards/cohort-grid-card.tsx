@@ -6,9 +6,9 @@ import {
   CardError,
   CardLoading,
 } from "../analytics-card";
-import { useAnalyticsSource } from "@/features/analytics/hooks/use-analytics-source";
-import { cohortGrid } from "@/features/analytics/utils/cohorts";
-import { formatCount } from "@/features/analytics/utils/format";
+import { useAnalyticsSource } from "@/analytics/hooks/use-analytics-source";
+import { cohortGrid } from "@/analytics/utils/cohorts";
+import { formatCount } from "@/analytics/utils/format";
 
 const WEEKS = 8;
 

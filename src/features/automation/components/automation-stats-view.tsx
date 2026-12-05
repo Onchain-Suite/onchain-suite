@@ -40,8 +40,8 @@ import {
 } from "./automation-report-charts";
 import { AutomationStatsSkeleton } from "./automation-stats-skeleton";
 import { EmailKindsPanel } from "./email-kinds-panel";
-import { NoValue } from "@/features/automation/components/no-value";
-import { domainSummaryExclusions } from "@/features/automation/utils/email-kinds";
+import { NoValue } from "@/automation/components/no-value";
+import { domainSummaryExclusions } from "@/automation/utils/email-kinds";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ArrowTopRightOnSquareIcon = hugeicon(

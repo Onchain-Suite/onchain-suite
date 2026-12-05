@@ -19,8 +19,8 @@ import {
   parseCsv,
   REQUIRED_COLUMNS,
   toRows,
-} from "@/features/channels/utils/consent-csv";
-import { connectionsService } from "@/features/integrations";
+} from "@/channels/utils/consent-csv";
+import { connectionsService } from "@/integrations";
 
 /** The API takes 500 rows per request. */
 const CHUNK = 500;

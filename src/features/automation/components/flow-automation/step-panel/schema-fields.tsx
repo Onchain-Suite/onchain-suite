@@ -8,8 +8,8 @@ import { hugeicon } from "@/components/common";
 import { AutoGrowTextarea } from "../auto-grow-textarea";
 import { PropertySelect } from "../property-select";
 import { Field, Toggle } from "./panel-ui";
-import type { BuilderSchemaField } from "@/features/automation/utils/builder-schema";
-import { asBoolean, pickText } from "@/features/automation/utils/coerce";
+import type { BuilderSchemaField } from "@/automation/utils/builder-schema";
+import { asBoolean, pickText } from "@/automation/utils/coerce";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 

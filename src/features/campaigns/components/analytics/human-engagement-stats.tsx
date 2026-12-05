@@ -14,7 +14,7 @@ import {
   formatRate,
   type HumanStats,
   OPEN_RANGE_EXPLANATION,
-} from "@/features/campaigns/utils/human-engagement";
+} from "@/campaigns/utils/human-engagement";
 
 const count = (v: number | null) => (v === null ? "-" : v.toLocaleString());
 

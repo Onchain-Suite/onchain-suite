@@ -14,10 +14,10 @@ import { TelegramActivate } from "./telegram-activate";
 import { WhatsAppEmbeddedSignup } from "./whatsapp-embedded-signup";
 import { WhatsAppOptInCard } from "./whatsapp-optin-card";
 import { WhatsAppWebhook } from "./whatsapp-webhook";
-import { CHANNEL_META } from "@/features/channels/data/channels";
-import type { SocialChannelId } from "@/features/channels/types/channel";
-import { CONNECTORS } from "@/features/integrations";
-import { ConnectorPanel } from "@/features/integrations/client";
+import { CHANNEL_META } from "@/channels/data/channels";
+import type { SocialChannelId } from "@/channels/types/channel";
+import { CONNECTORS } from "@/integrations";
+import { ConnectorPanel } from "@/integrations/client";
 
 const KIND_NOTE: Record<"dm" | "post", string> = {
   dm: "A per-recipient direct message: it needs the recipient's handle or number and their opt-in, and its own template rules.",

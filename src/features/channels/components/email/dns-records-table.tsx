@@ -14,11 +14,8 @@ import {
   recordName,
   recordValue,
   relativeHost,
-} from "@/features/channels/utils/dns-view";
-import {
-  type DnsRecordRow,
-  dnsRecordStage,
-} from "@/features/channels/utils/domain-dns";
+} from "@/channels/utils/dns-view";
+import { type DnsRecordRow, dnsRecordStage } from "@/channels/utils/domain-dns";
 
 const COLUMNS = "@2xl:grid-cols-[56px_minmax(0,1fr)_minmax(0,1.3fr)_112px]";
 const ROW = cn(

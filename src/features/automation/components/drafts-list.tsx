@@ -17,7 +17,7 @@ import {
 
 import { formatDateTime, formatRelativeTime } from "@/lib/date";
 
-import { type Draft } from "@/features/automation/types";
+import { type Draft } from "@/automation/types";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");

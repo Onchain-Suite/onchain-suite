@@ -7,13 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { Notice } from "../shell/notice";
-import type { TemplateVariable } from "@/features/transactional/contracts/templates";
-import { toEmailFailure } from "@/features/transactional/emails.service";
-import { useTemplateRender } from "@/features/transactional/hooks/use-templates";
+import type { TemplateVariable } from "@/transactional/contracts";
+import { toEmailFailure } from "@/transactional/emails.service";
+import { useTemplateRender } from "@/transactional/hooks/use-templates";
 import {
   previewVariables,
   templateErrorCopy,
-} from "@/features/transactional/utils/templates";
+} from "@/transactional/utils/templates";
 
 type View = "html" | "text";
 

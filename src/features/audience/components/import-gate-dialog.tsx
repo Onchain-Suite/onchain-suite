@@ -14,7 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import type { AudienceImportEstimate } from "../contracts/imports";
+import type { AudienceImportEstimate } from "../contracts";
 
 const BanknotesIcon = hugeicon(Money01Icon, "BanknotesIcon");
 const ExclamationTriangleIcon = hugeicon(

@@ -1,4 +1,4 @@
-import { TransactionalTemplatePage } from "@/features/transactional/pages";
+import { TransactionalTemplatePage } from "@/transactional/pages";
 
 /** `/transactional/templates/<id or alias>`: one template's editor. */
 export default async function Page({

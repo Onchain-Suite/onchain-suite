@@ -14,7 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 import { formatPercent, MISSING } from "@/utils/number-format";
 
-import { formatCompactNumber } from "@/features/intelligence/utils/result-format";
+import { formatCompactNumber } from "@/intelligence/utils/result-format";
 
 const ChartPieIcon = hugeicon(PieChartIcon, "ChartPieIcon");
 const TableCellsIcon = hugeicon(Table01Icon, "TableCellsIcon");

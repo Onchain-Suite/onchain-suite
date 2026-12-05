@@ -6,8 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 
 import { ChannelDots } from "./channel-dots";
-import { formatAsOf, formatUsd } from "@/features/audience/utils";
-import type { ContactRow } from "@/features/audience/utils/contact-row";
+import { formatAsOf, formatUsd } from "@/audience/utils";
+import type { ContactRow } from "@/audience/utils/contact-row";
 
 /** A cell with nothing to show yet. */
 const DASH = <span className="text-muted-foreground">-</span>;

@@ -14,9 +14,9 @@ import { Switch } from "@/components/ui/switch";
 import { formatDate, formatRelativeTime } from "@/lib/date";
 
 import { ToneBadge } from "./tone-badge";
-import type { WebhookEndpoint } from "@/features/integrations/contracts/developer";
-import { SIGNATURE_HEADER } from "@/features/integrations/data/api-reference";
-import { TOPIC_DESCRIPTIONS } from "@/features/integrations/data/webhook-topics";
+import type { WebhookEndpoint } from "@/integrations/contracts";
+import { SIGNATURE_HEADER } from "@/integrations/data/api-reference";
+import { TOPIC_DESCRIPTIONS } from "@/integrations/data/webhook-topics";
 
 const LABEL =
   "text-[11.5px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase";

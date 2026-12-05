@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { NsPricing } from "@/features/website/onchain-suite/components/site/ns-pricing";
-import { pageMeta } from "@/features/website/onchain-suite/config/page-meta";
+import { NsPricing } from "@/website/components/site/ns-pricing";
+import { pageMeta } from "@/website/config/page-meta";
 
 export const metadata: Metadata = pageMeta("/pricing", {
   title: "Pricing",

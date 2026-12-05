@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { SegmentRules } from "../contracts/segment-rules";
+import type { SegmentRules } from "../contracts";
 import { PREVIEW_DEBOUNCE_MS, useSegmentPreview } from "./use-segment-preview";
 
 const { preview, SegmentRulesError } = vi.hoisted(() => {

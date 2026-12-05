@@ -12,7 +12,7 @@ import {
   zonedWallTimeToUtcDate,
 } from "@/lib/timezone";
 
-import type { CampaignFormData } from "@/features/campaigns/validations";
+import type { CampaignFormData } from "@/campaigns/validations";
 
 /**
  * Inline date/time picker for the "Schedule" delivery option - a calendar +

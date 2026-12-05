@@ -27,7 +27,7 @@ import {
   type UserProfilePreferenceField,
   useUserProfile,
 } from "./use-user-profile";
-import { fadeInUp } from "@/features/settings/utils";
+import { fadeInUp } from "@/settings/utils";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const PencilIcon = hugeicon(Edit02Icon, "PencilIcon");

@@ -27,18 +27,18 @@ import { usePagination } from "@/hooks/client/use-pagination";
 
 import { SettingsCard } from "../settings-card";
 import { ContractFeeRate, FeeRateInput } from "./contract-fee-rate";
-import { automationService } from "@/features/automation";
+import { automationService } from "@/automation";
 import {
   ContractInterfaceDialog,
   InterfaceSubmittedBadge,
-} from "@/features/automation/client";
+} from "@/automation/client";
 import {
   type ProjectSettingsAddressRow,
   type ProjectSettingsFormData,
   projectSettingsQueries,
   projectSettingsService,
-} from "@/features/settings/project-settings.service";
-import { percentToBps } from "@/features/settings/utils/project-value";
+} from "@/settings/project-settings.service";
+import { percentToBps } from "@/settings/utils/project-value";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 

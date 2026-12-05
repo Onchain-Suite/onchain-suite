@@ -8,7 +8,7 @@ import {
 
 import type { AudienceProfile } from "../audience.service";
 import { contactFieldsService } from "../contact-fields.service";
-import type { ContactFieldValues } from "../contracts/contact-fields";
+import type { ContactFieldValues } from "../contracts";
 import { readFieldValues } from "../utils/contact-fields";
 import { AUDIENCE_PROFILES_KEY } from "./use-contact-fields";
 

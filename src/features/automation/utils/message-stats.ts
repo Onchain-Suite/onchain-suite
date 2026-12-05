@@ -1,6 +1,6 @@
 import { isJsonObject } from "@/lib/utils";
 
-import { type HumanStats, readHumanStats } from "@/features/campaigns";
+import { type HumanStats, readHumanStats } from "@/campaigns";
 
 /** The builder node fields the table reads. */
 export interface MessageNodeLike {

@@ -1,9 +1,6 @@
-import { channelSetupHref } from "@/features/channels";
-import { SENDING_APPROVAL_HREF } from "@/features/settings";
-import {
-  SETTINGS_ACCOUNT_HREF,
-  SETTINGS_SENDER_HREF,
-} from "@/features/templates";
+import { channelSetupHref } from "@/channels";
+import { SENDING_APPROVAL_HREF } from "@/settings";
+import { SETTINGS_ACCOUNT_HREF, SETTINGS_SENDER_HREF } from "@/templates";
 
 /**
  * Short titles and "where to fix it" links per code. The explanation and the

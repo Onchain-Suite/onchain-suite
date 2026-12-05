@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type {
-  ConnectionSummary,
-  MigrationResult,
-} from "../contracts/connections";
+import type { ConnectionSummary, MigrationResult } from "../contracts";
 import { connectorFor, CONNECTORS } from "../data/connectors";
 import {
   connectionLabel,

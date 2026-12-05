@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-import { DashboardTodaySkeleton } from "@/features/dashboard/components/dashboard-skeletons";
+import { DashboardTodaySkeleton } from "@/dashboard/components/dashboard-skeletons";
 
 /**
  * Group-level loading state (effectively only /dashboard, since section routes

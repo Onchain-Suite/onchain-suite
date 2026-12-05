@@ -4,20 +4,20 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { THINKING_NOISE_EVENTS } from "@/features/intelligence/constants/query";
+import { THINKING_NOISE_EVENTS } from "@/intelligence/constants/query";
 import {
   type IntelligenceAgentQueryBody,
   type IntelligenceAgentQueryResponse,
   type IntelligenceAgentStep,
   intelligenceService,
-} from "@/features/intelligence/intelligence.service";
+} from "@/intelligence/intelligence.service";
 import type {
   ChatAttachment,
   ChatMessage,
   QueryScope,
   StreamActivityEntry,
-} from "@/features/intelligence/types/query";
-import { toAgentFailureReport } from "@/features/intelligence/utils/query/agent-failure";
+} from "@/intelligence/types/query";
+import { toAgentFailureReport } from "@/intelligence/utils/query/agent-failure";
 import {
   extractAnswerToken,
   extractConversationId,
@@ -26,9 +26,9 @@ import {
   toStreamActivityEntry,
   toStreamFinalResponse,
   toStreamStep,
-} from "@/features/intelligence/utils/query/agent-stream";
-import { buildAssistantMessage } from "@/features/intelligence/utils/query/assistant-message";
-import { isStreamIdleTimeoutError } from "@/features/intelligence/utils/stream-idle-timeout";
+} from "@/intelligence/utils/query/agent-stream";
+import { buildAssistantMessage } from "@/intelligence/utils/query/assistant-message";
+import { isStreamIdleTimeoutError } from "@/intelligence/utils/stream-idle-timeout";
 
 interface AgentRunVariables {
   prompt: string;

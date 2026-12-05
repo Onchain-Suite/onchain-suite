@@ -1,4 +1,4 @@
-import { formatWindowLabel } from "@/features/automation/utils/chart-window";
+import { formatWindowLabel } from "@/automation/utils/chart-window";
 
 /**
  * "Showing 3–5 Dec · Clear": the date window picked on the chart or in the

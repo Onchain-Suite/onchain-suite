@@ -26,13 +26,13 @@ import type {
   EmailSummary,
   EmailTag,
   RescheduleResult,
-} from "./contracts/emails";
+} from "./contracts";
 import {
   buildEmailListQuery,
   EMAIL_PAGE_SIZE,
   type EmailApiFailure,
 } from "./utils/email-log";
-import { DeveloperApiError, developerRequest } from "@/features/integrations";
+import { DeveloperApiError, developerRequest } from "@/integrations";
 
 export type {
   CancelResult,

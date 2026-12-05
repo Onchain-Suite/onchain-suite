@@ -7,9 +7,9 @@ import { hugeicon } from "@/components/common";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-import { DiscordPostTarget } from "@/features/campaigns/discord/discord-post-target";
-import { DeliveryChoice } from "@/features/campaigns/dm-send/delivery-choice";
-import type { CampaignFormData } from "@/features/campaigns/validations";
+import { DiscordPostTarget } from "@/campaigns/discord/discord-post-target";
+import { DeliveryChoice } from "@/campaigns/dm-send/delivery-choice";
+import type { CampaignFormData } from "@/campaigns/validations";
 
 const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 

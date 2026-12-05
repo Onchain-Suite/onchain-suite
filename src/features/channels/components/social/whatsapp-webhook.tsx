@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import { connectionsService } from "@/features/integrations";
+import { connectionsService } from "@/integrations";
 
 /**
  * The callback URL and verify token to paste into Meta, so replies and

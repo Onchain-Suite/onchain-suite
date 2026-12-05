@@ -5,7 +5,7 @@ import { Icon } from "@/components/common";
 import type {
   ChainRef,
   ResolvedContractFound,
-} from "@/features/onboarding-flow/contracts/resolve-contract";
+} from "@/onboarding-flow/contracts";
 
 const STANDARD_LABEL: Record<string, string> = {
   erc20: "ERC-20 token",

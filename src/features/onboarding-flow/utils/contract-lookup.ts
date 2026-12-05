@@ -1,7 +1,4 @@
-import type {
-  ResolvedContract,
-  ResolvedContractFound,
-} from "../contracts/resolve-contract";
+import type { ResolvedContract, ResolvedContractFound } from "../contracts";
 
 /* Pure rules for the address lookup on the project and contract steps. */
 

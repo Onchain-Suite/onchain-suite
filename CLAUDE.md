@@ -439,8 +439,13 @@ Every request/response type that mirrors `docs/backend.md` belongs in
 - **Comment the field, not the type.** Note what the backend actually does
   (`"unavailable" means the READ failed, not that nothing is subscribed`), and
   cite the doc date when the contract changed.
+- **`contracts/index.ts` is a types-only barrel**: one named
+  `export type { ... } from "./<family>"` per file (never `export *`). Import
+  contracts as `@/<f>/contracts` (or `./contracts` / `../contracts` inside
+  the feature), never `@/<f>/contracts/<family>`; add a new file's types to
+  the barrel when you add the file. Being types only, it costs no bundle.
 - The service **imports and may re-export** them
-  (`export type { BuilderGraph } from "./contracts/builder"`) so moving types
+  (`export type { BuilderGraph } from "./contracts"`) so moving types
   never churns call sites.
 - **Never `any` at the boundary**, and unwrap the `{ success, data }` envelope
   once, in the service (Section 1).
@@ -478,7 +483,6 @@ Every request/response type that mirrors `docs/backend.md` belongs in
   in a file this size.
 - Current offenders, in order, so nobody has to guess:
   `automation/components/flow-automation/create-automations.tsx` (~5.6k),
-  `intelligence/components/query/index.tsx` (~3.6k),
   `campaigns/pages/form.tsx` (~2.5k),
   `audience/components/import-export.tsx` (~2.5k).
 
@@ -506,11 +510,16 @@ enforced by `no-restricted-imports` in `.oxlintrc.json`.
 | `@/components/*`   | `src/shared/components/*` (shadcn `ui/` included: `@/components/ui/button`) |
 | `@/hooks/*`, `@/layout/*` (the dashboard shell), `@/types/*`, `@/config/*`, `@/utils/*`, `@/services/*`, `@/providers`, `@/emails/*`, `@/fonts/*` | the same folder under `src/shared/` |
 | `@/lib/*`          | `src/lib/*`                   |
-| `@/features/*`, `@/app/*`, ... | anything else under `src/` |
+| `@/<feature>`, `@/<feature>/*` | `src/features/<feature>` (one pair per feature: `@/audience`, `@/audience/contracts`, `@/auth/...`, `@/website/...`) |
+| `@/*`, `@/app/*`, ... | anything else under `src/` |
 
 - **Relative imports go up at most one level** (`./x`, `../x`). Anything
   further uses an alias; `../../` is a lint error.
-- **Never** `@/shared/...`, `@/ui/...`, `@/auth/...` or other retired aliases.
+- **Never** `@/features/...` (write `@/<feature>/...`), `@/shared/...`,
+  `@/ui/...` or other retired aliases.
+- **A new feature folder needs its alias pair** in `tsconfig.json`
+  (`"@/<f>"` and `"@/<f>/*"`, above the `@/*` catch-all); without it `@/<f>`
+  resolves to `src/<f>` and fails.
 - **Barrels**: an `index.ts` may re-export its own folder when the members are
   light and server-safe. `@/components/common` is the example: icons
   (`Icon`, `hugeicon`), chain logos, empty states and `MarkdownLite` come from
@@ -526,13 +535,13 @@ enforced by `no-restricted-imports` in `.oxlintrc.json`.
 - **Services, contracts and components stay in the feature that owns them.**
   Moving a service to `src/shared` because a second feature calls it is the
   wrong fix: it still owns that feature's endpoint and data.
-- **Other features import only from `@/features/<f>`** (for `core` and
-  `website`: `@/features/core/<x>`). That entry is
+- **Other features import only from `@/<f>`, `@/<f>/client` or
+  `@/<f>/contracts`.** The main entry is
   `src/features/<f>/index.ts`: named re-exports of exactly what other features
-  use (`export { a } from "./x.service";`, `export type { T } from
-  "./contracts/x";`), never `export *`. Do not add things nobody outside uses;
+  use (`export { a } from "./x.service";`), never `export *`. Contract types
+  come from the `@/<f>/contracts` barrel (Section 15.2). Do not add things nobody outside uses;
   add a line when a new cross-feature need appears. Client components are
-  re-exported from a second entry, `@/features/<f>/client` (`client.ts`), so a
+  re-exported from a second entry, `@/<f>/client` (`client.ts`), so a
   service or hook import never drags a feature's component tree into a chunk
   (and a marketing-route import graph stays free of dashboard UI). It is
   deliberately not named `components`, which is the feature's own folder.
@@ -544,8 +553,8 @@ enforced by `no-restricted-imports` in `.oxlintrc.json`.
   features reach it through the owner's `index.ts`.
 - **Lint enforces it**: the `onchain/feature-boundaries` rule
   (`tools/oxlint-plugin-onchain/`) derives the importing file's feature from its
-  path and bans a deep path into any other feature (the bare entry and
-  `client` stay allowed). Mutual imports between two features are
+  path and bans a deep path into any other feature (the bare entry, `client`
+  and `contracts` stay allowed), and bans `@/features/...` everywhere. Mutual imports between two features are
   allowed through the entries but are a smell; break them by moving the shared
   piece to the owner or to `src/shared`.
 

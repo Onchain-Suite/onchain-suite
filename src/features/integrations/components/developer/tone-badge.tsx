@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-import type { HealthTone } from "@/features/integrations/utils/developer";
+import type { HealthTone } from "@/integrations/utils/developer";
 
 const TONE: Record<HealthTone | "info", string> = {
   success: "bg-success-bg text-success",

@@ -14,7 +14,7 @@ const service = vi.hoisted(() => ({
   getOffer: vi.fn(),
   subscribe: vi.fn(),
 }));
-vi.mock("@/features/billing/renewal.service", () => ({
+vi.mock("@/billing/renewal.service", () => ({
   renewalService: service,
 }));
 

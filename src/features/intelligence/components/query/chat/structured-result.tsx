@@ -6,14 +6,14 @@ import { GasPricesResult } from "./results/gas-prices-result";
 import { StructuredRowsTable } from "./results/structured-rows-table";
 import { TokenHoldersResult } from "./results/token-holders-result";
 import { TransactionsResult } from "./results/transactions-result";
-import type { IntelligenceAgentStructuredResult } from "@/features/intelligence/intelligence.service";
-import { toProposedAction } from "@/features/intelligence/utils/query/proposed-action";
+import type { IntelligenceAgentStructuredResult } from "@/intelligence/intelligence.service";
+import { toProposedAction } from "@/intelligence/utils/query/proposed-action";
 import {
   emptyResultMessage,
   meaningfulStructuredRows,
   normalizeStructuredRows,
-} from "@/features/intelligence/utils/query/result-shaping";
-import { resolveStructuredColumns } from "@/features/intelligence/utils/query/structured-columns";
+} from "@/intelligence/utils/query/result-shaping";
+import { resolveStructuredColumns } from "@/intelligence/utils/query/structured-columns";
 
 interface StructuredResultProps {
   result: IntelligenceAgentStructuredResult;

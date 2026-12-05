@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { automationService } from "@/features/automation/automation.service";
+import { automationService } from "@/automation/automation.service";
 
 /**
  * The org's own app-event names (`GET /events/catalog`, the last 30 days).

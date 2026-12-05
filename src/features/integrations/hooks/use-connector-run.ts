@@ -7,9 +7,9 @@ import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { ConnectionsError } from "../connections.service";
 import { connectorRunsService } from "../connector-runs.service";
-import type { ConnectorRunStatus } from "../contracts/runs";
+import type { ConnectorRunStatus } from "../contracts";
 import { isRunLive } from "../utils/runs";
-import type { ImportConsentDeclaration } from "@/features/audience";
+import type { ImportConsentDeclaration } from "@/audience";
 
 /** While a run is live. One cheap read; the server does not throttle it. */
 const POLL_MS = 3_000;

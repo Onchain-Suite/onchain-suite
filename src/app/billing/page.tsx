@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { billingRedirectTarget } from "@/features/billing/utils/billing-redirect";
+import { billingRedirectTarget } from "@/billing/utils/billing-redirect";
 
 export const metadata: Metadata = {
   title: "Billing - Onchain Suite",

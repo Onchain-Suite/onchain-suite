@@ -4,18 +4,18 @@ import { Cancel01Icon } from "@hugeicons/core-free-icons";
 
 import { Icon } from "@/components/common";
 
-import { ConditionEditor } from "@/features/automation/components/conditions/condition-editor";
-import { ConditionIssueList } from "@/features/automation/components/conditions/condition-issue-list";
+import { ConditionEditor } from "@/automation/components/conditions/condition-editor";
+import { ConditionIssueList } from "@/automation/components/conditions/condition-issue-list";
 import {
   PropertySelect,
   type PropertySelectOption,
-} from "@/features/automation/components/flow-automation/property-select";
-import type { ConditionCatalog } from "@/features/automation/types/condition-catalog";
+} from "@/automation/components/flow-automation/property-select";
+import type { ConditionCatalog } from "@/automation/types/condition-catalog";
 import type {
   BranchPathIssues,
   ConditionPath,
   LegacyPath,
-} from "@/features/automation/utils/data-steps/branch-rules";
+} from "@/automation/utils/data-steps/branch-rules";
 
 function RemoveButton({
   index,

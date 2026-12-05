@@ -1,4 +1,4 @@
-import AuthContainer from "@/features/core/auth/pages";
+import AuthContainer from "@/auth/pages";
 
 export const dynamic = "force-dynamic";
 

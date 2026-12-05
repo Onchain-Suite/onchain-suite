@@ -1,7 +1,7 @@
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
-import type { AutomationSunsetSetting } from "./contracts/sunset";
+import type { AutomationSunsetSetting } from "./contracts";
 
 export type { AutomationSunsetSetting } from "./contracts/sunset";
 

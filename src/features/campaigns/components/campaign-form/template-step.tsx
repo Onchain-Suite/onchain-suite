@@ -9,12 +9,9 @@ import { extractEmailContent } from "@/lib/utils";
 
 import { EmailMessageForm } from "./email-message-form";
 import { TemplateSelector } from "./template-selector";
-import { campaignsService } from "@/features/campaigns/campaigns.service";
-import type { CampaignFormData } from "@/features/campaigns/validations";
-import {
-  extractTemplatePushContent,
-  templatesService,
-} from "@/features/templates";
+import { campaignsService } from "@/campaigns/campaigns.service";
+import type { CampaignFormData } from "@/campaigns/validations";
+import { extractTemplatePushContent, templatesService } from "@/templates";
 
 export interface TemplateStepProps {
   form: UseFormReturn<CampaignFormData>;

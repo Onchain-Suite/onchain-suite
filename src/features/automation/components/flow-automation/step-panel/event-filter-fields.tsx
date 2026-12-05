@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 
-import "@/features/automation/components/conditions/condition-editor.css";
-import { EventWhereRows } from "@/features/automation/components/conditions/event-where-rows";
-import type { EventWhere } from "@/features/automation/contracts/conditions";
+import "@/automation/components/conditions/condition-editor.css";
+import { EventWhereRows } from "@/automation/components/conditions/event-where-rows";
+import type { EventWhere } from "@/automation/contracts";
 import {
   type WhereDraft,
   whereToDraft,
   whereToNode,
-} from "@/features/automation/utils/conditions/condition-draft";
+} from "@/automation/utils/conditions/condition-draft";
 
 /** Rows left completely blank are an unfinished click, not a filter. */
 const toWire = (rows: WhereDraft[]): EventWhere[] =>

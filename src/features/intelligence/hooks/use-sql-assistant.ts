@@ -8,8 +8,8 @@ import {
   type IntelligenceQueryStartersResponse,
   type IntelligenceQuerySuggestionsResponse,
   intelligenceService,
-} from "@/features/intelligence/intelligence.service";
-import type { QueryScope } from "@/features/intelligence/types/query";
+} from "@/intelligence/intelligence.service";
+import type { QueryScope } from "@/intelligence/types/query";
 
 export interface UseSqlAssistantResult {
   assistantPrompt: string;

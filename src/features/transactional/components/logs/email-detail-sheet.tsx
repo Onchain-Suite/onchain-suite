@@ -17,23 +17,20 @@ import { formatDateTime } from "@/lib/date";
 
 import { CancelEmailDialog } from "./cancel-email-dialog";
 import { RescheduleEmailDialog } from "./reschedule-email-dialog";
-import { ToneBadge } from "@/features/integrations/client";
-import type {
-  EmailDetail,
-  EmailRecipient,
-} from "@/features/transactional/contracts/emails";
-import { toEmailFailure } from "@/features/transactional/emails.service";
+import { ToneBadge } from "@/integrations/client";
+import type { EmailDetail, EmailRecipient } from "@/transactional/contracts";
+import { toEmailFailure } from "@/transactional/emails.service";
 import {
   useEmailActions,
   useEmailDetail,
-} from "@/features/transactional/hooks/use-email-log";
+} from "@/transactional/hooks/use-email-log";
 import {
   emailErrorCopy,
   emailStatusBadge,
   eventLabel,
   isActionable,
   recipientStatusBadge,
-} from "@/features/transactional/utils/email-log";
+} from "@/transactional/utils/email-log";
 
 const SECTION =
   "text-[11px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase";

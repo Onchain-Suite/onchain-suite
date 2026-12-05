@@ -10,7 +10,7 @@ import {
 } from "@/components/common/unengaged-contacts";
 
 import { Toggle } from "./step-panel/panel-ui";
-import { automationSunsetService } from "@/features/automation/automation-sunset.service";
+import { automationSunsetService } from "@/automation/automation-sunset.service";
 
 /**
  * "Include unengaged contacts" for an automation's email steps.

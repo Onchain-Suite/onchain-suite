@@ -1,6 +1,6 @@
 "use client";
 
-import type { ChartData, ChartKind } from "../contracts/dashboards";
+import type { ChartData, ChartKind } from "../contracts";
 import { formatValue } from "../utils/format";
 import {
   AnalyticsAreaChart,

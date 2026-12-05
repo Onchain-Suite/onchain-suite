@@ -3,7 +3,7 @@ import type {
   ConnectionSummary,
   IdentitySyncResult,
   MigrationResult,
-} from "../contracts/connections";
+} from "../contracts";
 import type { ConnectorDef, MigrationPaging } from "../types/connectors";
 
 /*

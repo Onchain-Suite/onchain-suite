@@ -7,7 +7,7 @@ import {
   type EntryFilters,
   readEntryFilters,
   writeEntryFilters,
-} from "@/features/automation/utils/entry-filters";
+} from "@/automation/utils/entry-filters";
 
 /**
  * The entries-table filters, stored in the URL. The URL is the only copy, so

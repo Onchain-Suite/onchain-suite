@@ -1,14 +1,11 @@
-import type { WaitMode } from "@/features/automation/contracts/data-steps";
-import { readWhereList } from "@/features/automation/utils/data-steps/event-filters";
-import {
-  type FlowEdgeLike,
-  isTimeoutEdge,
-} from "@/features/automation/utils/flow-tree";
+import type { WaitMode } from "@/automation/contracts";
+import { readWhereList } from "@/automation/utils/data-steps/event-filters";
+import { type FlowEdgeLike, isTimeoutEdge } from "@/automation/utils/flow-tree";
 import {
   parseDurationToSeconds,
   readWait,
   type WaitUnit,
-} from "@/features/automation/utils/wait-duration";
+} from "@/automation/utils/wait-duration";
 
 /*
  * A wait's mode, its ceiling and its "wait for" event, as the panel edits

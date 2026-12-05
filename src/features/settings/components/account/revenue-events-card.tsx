@@ -12,17 +12,17 @@ import { Input } from "@/components/ui/input";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { SettingsCard } from "../settings-card";
-import { connectionsService } from "@/features/integrations";
+import { connectionsService } from "@/integrations";
 import {
   projectSettingsQueries,
   projectSettingsService,
-} from "@/features/settings/project-settings.service";
+} from "@/settings/project-settings.service";
 import {
   DEFAULT_REVENUE_AMOUNT_FIELD,
   MAX_REVENUE_EVENTS,
   sanitizeRevenueEvents,
   validateRevenueEvents,
-} from "@/features/settings/utils/project-value";
+} from "@/settings/utils/project-value";
 
 interface Row {
   id: string;

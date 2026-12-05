@@ -25,13 +25,13 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 
 import { ContactFieldValueInput } from "./contact-field-value-input";
-import { ContactFieldsError } from "@/features/audience/contact-fields.service";
+import { ContactFieldsError } from "@/audience/contact-fields.service";
 import type {
   ContactFieldDefinition,
   ContactFieldType,
-} from "@/features/audience/contracts/contact-fields";
-import { useContactFieldMutations } from "@/features/audience/hooks/use-contact-fields";
-import { contactFieldErrorMessage } from "@/features/audience/utils/contact-field-errors";
+} from "@/audience/contracts";
+import { useContactFieldMutations } from "@/audience/hooks/use-contact-fields";
+import { contactFieldErrorMessage } from "@/audience/utils/contact-field-errors";
 import {
   coerceFieldDraft,
   draftFromValue,
@@ -41,7 +41,7 @@ import {
   parseFieldOptions,
   sameFieldValue,
   suggestFieldKey,
-} from "@/features/audience/utils/contact-fields";
+} from "@/audience/utils/contact-fields";
 
 const TYPES = Object.keys(FIELD_TYPE_LABEL) as ContactFieldType[];
 const KEY_CODES = new Set([

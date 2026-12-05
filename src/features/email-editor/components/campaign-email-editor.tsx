@@ -16,13 +16,10 @@ import { useEmailSource } from "../hooks/use-email-source";
 import type { DocNode } from "../types/email-doc";
 import { buildEmailPayload } from "../utils/email-payload";
 import { linkHighlightCss } from "../utils/link-highlight";
-import { campaignsService } from "@/features/campaigns";
-import { requestErrorMessage, saveBlockLinks } from "@/features/presend";
-import {
-  EmailSaveBlockedBanner,
-  SaveBlockedDialog,
-} from "@/features/presend/client";
-import { templatesService } from "@/features/templates";
+import { campaignsService } from "@/campaigns";
+import { requestErrorMessage, saveBlockLinks } from "@/presend";
+import { EmailSaveBlockedBanner, SaveBlockedDialog } from "@/presend/client";
+import { templatesService } from "@/templates";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 

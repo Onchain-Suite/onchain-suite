@@ -3,10 +3,7 @@ import type { AxiosError, AxiosRequestConfig } from "axios";
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
-import type {
-  FormAnalyticsFunnel,
-  FormAnalyticsRange,
-} from "./contracts/analytics";
+import type { FormAnalyticsFunnel, FormAnalyticsRange } from "./contracts";
 import type {
   FormCaptureType,
   FormStyleId,

@@ -11,17 +11,14 @@ import type {
   EmailKind,
   EmailKindCounts,
   EntryFacets,
-} from "@/features/automation/contracts/stats";
-import { formatWindowLabel } from "@/features/automation/utils/chart-window";
+} from "@/automation/contracts";
+import { formatWindowLabel } from "@/automation/utils/chart-window";
 import {
   asNullableNumber,
   asString,
   pickArray,
-} from "@/features/automation/utils/coerce";
-import {
-  EMAIL_KINDS,
-  isEmailKind,
-} from "@/features/automation/utils/entry-filters";
+} from "@/automation/utils/coerce";
+import { EMAIL_KINDS, isEmailKind } from "@/automation/utils/entry-filters";
 
 export interface EntryRow {
   id: string;

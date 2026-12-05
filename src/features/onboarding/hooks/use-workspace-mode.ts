@@ -7,12 +7,9 @@ import {
   type WorkspaceMode,
   type WorkspaceSignals,
 } from "../utils/workspace";
-import { audienceQueries } from "@/features/audience";
-import { useOrganizationId } from "@/features/dashboard";
-import {
-  projectSettingsQueries,
-  projectSettingsSelectors,
-} from "@/features/settings";
+import { audienceQueries } from "@/audience";
+import { useOrganizationId } from "@/dashboard";
+import { projectSettingsQueries, projectSettingsSelectors } from "@/settings";
 
 export interface UseWorkspaceModeResult {
   /** Derived mode. Defaults to "live" until the reads resolve (see `isLoading`). */

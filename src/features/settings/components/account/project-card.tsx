@@ -37,7 +37,7 @@ import {
   type ProjectSettingsFormData,
   projectSettingsQueries,
   projectSettingsService,
-} from "@/features/settings/project-settings.service";
+} from "@/settings/project-settings.service";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ChevronUpDownIcon = hugeicon(UnfoldMoreIcon, "ChevronUpDownIcon");

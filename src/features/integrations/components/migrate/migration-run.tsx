@@ -17,18 +17,18 @@ import {
   EMPTY_CONSENT_DRAFT,
   type ImportConsentDeclaration,
   toConsentDeclaration,
-} from "@/features/audience";
-import { ConsentDeclarationFields } from "@/features/audience/client";
-import { connectionsService } from "@/features/integrations/connections.service";
-import type { MigrationResult } from "@/features/integrations/contracts/connections";
-import { usePagedRun } from "@/features/integrations/hooks/use-paged-run";
-import type { ConnectorDef } from "@/features/integrations/types/connectors";
+} from "@/audience";
+import { ConsentDeclarationFields } from "@/audience/client";
+import { connectionsService } from "@/integrations/connections.service";
+import type { MigrationResult } from "@/integrations/contracts";
+import { usePagedRun } from "@/integrations/hooks/use-paged-run";
+import type { ConnectorDef } from "@/integrations/types/connectors";
 import {
   EMPTY_MIGRATION,
   madeProgress,
   mergeMigration,
   nextMigrationBody,
-} from "@/features/integrations/utils/connections";
+} from "@/integrations/utils/connections";
 
 const ArrowsRightLeftIcon = hugeicon(
   ArrowDataTransferHorizontalIcon,

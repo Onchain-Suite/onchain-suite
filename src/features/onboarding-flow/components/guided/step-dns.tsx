@@ -8,7 +8,7 @@ import dynamic from "next/dynamic";
 // onboarding and pulls in React Query + the records table, so it is code-split and only loads
 // when the step is reached.
 const SenderDomains = dynamic(
-  () => import("@/features/channels/client").then((m) => m.SenderDomains),
+  () => import("@/channels/client").then((m) => m.SenderDomains),
   {
     ssr: false,
     loading: () => (

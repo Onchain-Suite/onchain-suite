@@ -15,7 +15,7 @@
 
 ## 1. Abandoned onboarding feature (~45 files) — highest value
 
-The live route `src/app/onboarding/page.tsx` imports `@/features/onboarding-flow/onboarding-flow`.
+The live route `src/app/onboarding/page.tsx` imports `@/onboarding-flow/onboarding-flow`.
 The **entire** `src/features/core/onboarding/` tree is unreferenced — a superseded implementation.
 
 **Location:** `src/features/core/onboarding/` (whole directory)
@@ -120,8 +120,8 @@ The only **live** file here is `email.service.ts` (used by `src/features/audienc
 - `src/features/settings/components/change-password.tsx`
 - `src/features/settings/components/color-picker.tsx`
 - `src/features/settings/components/header.tsx`
-- `src/features/website/onchain-suite/page/index.tsx`
-- `src/features/website/onchain-suite/components/meta/index.ts`
+- `src/features/website/page/index.tsx`
+- `src/features/website/components/meta/index.ts`
 - `src/features/audience/types/index.ts`
 - `src/data/campaign.ts`
 - `src/data/notifications.ts`
@@ -170,7 +170,7 @@ Knip also found, inside otherwise-live files:
 - **~63 unused types**
 
 Top offenders by unused-export count:
-- `src/features/website/onchain-suite/components/landing/content.ts` (9)
+- `src/features/website/components/landing/content.ts` (9)
 - `src/features/settings/utils/index.ts` (7)
 - `src/features/onboarding-flow/validation/index.ts` (7)
 - `src/shared/components/ui/dropdown-menu.tsx` (5)

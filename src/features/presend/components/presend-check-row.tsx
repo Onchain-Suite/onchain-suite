@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { hugeicon } from "@/components/common";
 
-import type { PresendCheck } from "../contracts/presend";
+import type { PresendCheck } from "../contracts";
 import { presendCopy } from "../utils/presend-copy";
 import { stepsOf } from "../utils/presend-errors";
 

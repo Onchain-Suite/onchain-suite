@@ -5,12 +5,9 @@ import { useMemo } from "react";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import { projectSettingsQueries } from "@/features/settings/project-settings.service";
-import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
-import {
-  SETTINGS_ACCOUNT_HREF,
-  SETTINGS_SENDER_HREF,
-} from "@/features/templates";
+import { projectSettingsQueries } from "@/settings/project-settings.service";
+import { senderIdentitiesService } from "@/settings/sender-identities.service";
+import { SETTINGS_ACCOUNT_HREF, SETTINGS_SENDER_HREF } from "@/templates";
 
 export interface CompletenessItem {
   id: string;

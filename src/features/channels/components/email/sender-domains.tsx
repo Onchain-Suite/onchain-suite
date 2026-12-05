@@ -18,9 +18,9 @@ import { SenderDomainPanel } from "./sender-domain-panel";
 import {
   senderDomainsKey,
   useSenderDomains,
-} from "@/features/channels/hooks/use-sender-domains";
-import { cleanDomain, isDomain } from "@/features/channels/utils/dns-view";
-import { senderIdentitiesService } from "@/features/settings";
+} from "@/channels/hooks/use-sender-domains";
+import { cleanDomain, isDomain } from "@/channels/utils/dns-view";
+import { senderIdentitiesService } from "@/settings";
 
 const DOMAINS_PER_PAGE = 5;
 

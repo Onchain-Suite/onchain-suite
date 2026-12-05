@@ -1,4 +1,4 @@
-import type { RetentionCohortsReport } from "../contracts/reports";
+import type { RetentionCohortsReport } from "../contracts";
 
 /** The cohort grid's rows: share of each cohort still active, by week since joining. Pure. */
 

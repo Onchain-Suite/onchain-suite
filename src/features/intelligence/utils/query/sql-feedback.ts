@@ -1,4 +1,4 @@
-import type { IntelligenceQueryValidateResponse } from "@/features/intelligence/intelligence.service";
+import type { IntelligenceQueryValidateResponse } from "@/intelligence/intelligence.service";
 
 const NEEDS_TWEAK = "Query needs a tweak before it can run.";
 

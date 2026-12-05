@@ -18,8 +18,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 import { InAppReadinessNotice } from "./in-app-readiness-notice";
-import type { InAppReadiness } from "@/features/campaigns/utils/inapp-readiness";
-import type { CampaignFormData } from "@/features/campaigns/validations";
+import type { InAppReadiness } from "@/campaigns/utils/inapp-readiness";
+import type { CampaignFormData } from "@/campaigns/validations";
 
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 

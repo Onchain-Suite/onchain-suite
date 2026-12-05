@@ -1,9 +1,9 @@
 import { formatDateTime, formatRelativeTime } from "@/lib/date";
 
-import { NoValue } from "@/features/automation/components/no-value";
-import type { EntryGroupBy } from "@/features/automation/contracts/stats";
-import { EMAIL_KIND_LABELS } from "@/features/automation/utils/entry-filters";
-import type { EntryRow } from "@/features/automation/utils/entry-rows";
+import { NoValue } from "@/automation/components/no-value";
+import type { EntryGroupBy } from "@/automation/contracts";
+import { EMAIL_KIND_LABELS } from "@/automation/utils/entry-filters";
+import type { EntryRow } from "@/automation/utils/entry-rows";
 
 /** Unknown revenue is not $0 (the backend sends null when it cannot value it). */
 const formatRevenue = (value: number | null) =>

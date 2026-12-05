@@ -13,11 +13,11 @@ import { usePagination } from "@/hooks/client/use-pagination";
 import { isJsonObject } from "@/lib/utils";
 
 import { SettingsCard, StatusPill } from "../settings-card";
-import { billingService, type CustomerInvoice } from "@/features/billing";
+import { billingService, type CustomerInvoice } from "@/billing";
 import {
   invoiceRowAction,
   isPaidInvoice,
-} from "@/features/settings/utils/invoice-row-action";
+} from "@/settings/utils/invoice-row-action";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 const ArrowTopRightOnSquareIcon = hugeicon(

@@ -1,4 +1,4 @@
-import type { ChartSpec, Dashboard } from "../contracts/dashboards";
+import type { ChartSpec, Dashboard } from "../contracts";
 import { BUILT_IN_LAYOUTS } from "../data/builtin-layouts";
 import { isBuiltIn } from "./dashboards";
 

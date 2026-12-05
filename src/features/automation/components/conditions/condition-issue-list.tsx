@@ -1,6 +1,6 @@
 "use client";
 
-import type { ConditionIssue } from "@/features/automation/utils/conditions/condition-issues";
+import type { ConditionIssue } from "@/automation/utils/conditions/condition-issues";
 
 /**
  * The backend's verdict on one row (or a whole condition), said where the

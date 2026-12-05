@@ -23,15 +23,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import type {
-  AvailableSmsNumber,
-  SmsNumberType,
-} from "@/features/integrations";
+import type { AvailableSmsNumber, SmsNumberType } from "@/integrations";
 import {
   CONNECTIONS_PREFIX,
   connectionsService,
   useConnection,
-} from "@/features/integrations";
+} from "@/integrations";
 
 /** Countries offered first. Twilio sells in more; the server checks each one. */
 const COUNTRIES: ReadonlyArray<{ code: string; name: string }> = [

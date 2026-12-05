@@ -4,11 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getSelectedOrganizationId } from "@/lib/utils";
 
-import type {
-  ChartSpec,
-  Dashboard,
-  UpdateDashboardBody,
-} from "../contracts/dashboards";
+import type { ChartSpec, Dashboard, UpdateDashboardBody } from "../contracts";
 import { dashboardsApi } from "../dashboards.service";
 import { composeCharts } from "../utils/compose-charts";
 

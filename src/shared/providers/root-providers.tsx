@@ -11,7 +11,7 @@ import { BackToTop } from "@/components/ui/back-to-top";
 import { Toaster } from "@/components/ui/sonner";
 
 import { useSession } from "@/lib/auth-client";
-import { getQueryClient } from "@/lib/query/get-query-client";
+import { getQueryClient } from "@/lib/query";
 
 import { ThemeProvider } from "./theme-provider";
 

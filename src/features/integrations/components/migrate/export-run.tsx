@@ -9,12 +9,12 @@ import { Icon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
 import { MigrationSummary } from "./migration-summary";
-import type { ImportConsentDeclaration } from "@/features/audience";
-import { connectorRunsService } from "@/features/integrations/connector-runs.service";
-import type { IterableJobStatus } from "@/features/integrations/contracts/connections";
-import type { RunStatus } from "@/features/integrations/hooks/use-paged-run";
-import type { ConnectorDef } from "@/features/integrations/types/connectors";
-import { EMPTY_MIGRATION } from "@/features/integrations/utils/connections";
+import type { ImportConsentDeclaration } from "@/audience";
+import { connectorRunsService } from "@/integrations/connector-runs.service";
+import type { IterableJobStatus } from "@/integrations/contracts";
+import type { RunStatus } from "@/integrations/hooks/use-paged-run";
+import type { ConnectorDef } from "@/integrations/types/connectors";
+import { EMPTY_MIGRATION } from "@/integrations/utils/connections";
 
 const POLL_MS = 5_000;
 /** Stop watching after an hour; the job carries on server-side regardless. */

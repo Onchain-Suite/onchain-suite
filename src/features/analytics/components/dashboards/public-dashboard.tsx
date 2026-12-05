@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import "../analytics.css";
 import { MetricCard } from "../metric-card";
-import { dashboardsApi } from "@/features/analytics/dashboards.service";
+import { dashboardsApi } from "@/analytics/dashboards.service";
 
 /**
  * A published dashboard, read-only and without the app shell. Each chart is

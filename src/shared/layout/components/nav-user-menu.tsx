@@ -48,8 +48,8 @@ import { getAvatarColor, getInitials, isValidImageUrl } from "@/lib/user-utils";
 import { cn } from "@/lib/utils";
 
 import { useOrgSwitcherContext } from "./org-switcher-context";
-import { CerebraBugReport } from "@/features/intelligence/components/cerebra/cerebra-bug-report";
-import { startTour } from "@/features/onboarding/hooks/use-tour";
+import { CerebraBugReport } from "@/intelligence/components/cerebra/cerebra-bug-report";
+import { startTour } from "@/onboarding/hooks/use-tour";
 
 const MENU_ICON = "mr-2 size-4";
 

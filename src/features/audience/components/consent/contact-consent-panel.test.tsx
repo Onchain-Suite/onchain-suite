@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ContactConsentPanel } from "./contact-consent-panel";
 
 const getProfileConsent = vi.fn();
-vi.mock("@/features/audience/consent.service", () => ({
+vi.mock("@/audience/consent.service", () => ({
   consentService: {
     getProfileConsent: (...a: unknown[]) => getProfileConsent(...a),
   },

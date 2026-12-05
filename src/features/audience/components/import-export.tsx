@@ -62,8 +62,8 @@ import {
   type AudienceImportJobStatus,
   type AudienceImportPreset,
   audienceService,
-} from "@/features/audience/audience.service";
-import { projectSettingsQueries } from "@/features/settings";
+} from "@/audience/audience.service";
+import { projectSettingsQueries } from "@/settings";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");

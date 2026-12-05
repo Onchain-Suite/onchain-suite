@@ -21,7 +21,7 @@ import {
   projectSettingsQueries,
   projectSettingsSelectors,
   projectSettingsService,
-} from "@/features/settings/project-settings.service";
+} from "@/settings/project-settings.service";
 
 /**
  * Privacy & Identity settings - how wallets link to email/socials, how the

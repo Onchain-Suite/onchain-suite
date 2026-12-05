@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DnsRecordsTable } from "./dns-records-table";
-import type { DnsRecordRow } from "@/features/channels/utils/domain-dns";
+import type { DnsRecordRow } from "@/channels/utils/domain-dns";
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 

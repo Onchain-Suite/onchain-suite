@@ -14,7 +14,7 @@ import type {
   ContactFieldDefinition,
   CreateContactFieldInput,
   UpdateContactFieldInput,
-} from "../contracts/contact-fields";
+} from "../contracts";
 
 /** One stable empty list, so `fields` is a safe memo/effect dependency. */
 const NO_FIELDS: ContactFieldDefinition[] = [];

@@ -14,9 +14,9 @@ import {
   SQL_RESULTS_PAGE_SIZE,
   SQL_STATUS_POLL_INTERVAL_MS,
   SQL_STATUS_POLL_TIMEOUT_MS,
-} from "@/features/intelligence/constants/query";
-import { useSqlCopy } from "@/features/intelligence/hooks/use-sql-copy";
-import { useSuggestionAttribution } from "@/features/intelligence/hooks/use-suggestion-attribution";
+} from "@/intelligence/constants/query";
+import { useSqlCopy } from "@/intelligence/hooks/use-sql-copy";
+import { useSuggestionAttribution } from "@/intelligence/hooks/use-suggestion-attribution";
 import {
   type IntelligenceQueryResultsResponse,
   type IntelligenceQueryRunResponse,
@@ -25,21 +25,21 @@ import {
   type IntelligenceQuerySummaryResponse,
   type IntelligenceQueryValidateResponse,
   intelligenceService,
-} from "@/features/intelligence/intelligence.service";
-import { toExecutableSql } from "@/features/intelligence/utils/executable-sql";
+} from "@/intelligence/intelligence.service";
+import { toExecutableSql } from "@/intelligence/utils/executable-sql";
 import {
   toRunColumnKeys,
   toRunColumnLabels,
   toRunRows,
-} from "@/features/intelligence/utils/query/row-cells";
+} from "@/intelligence/utils/query/row-cells";
 import {
   invalidQueryToast,
   toValidationIssue,
-} from "@/features/intelligence/utils/query/sql-feedback";
+} from "@/intelligence/utils/query/sql-feedback";
 import {
   isSqlPollTimedOut,
   isSqlStatusTerminal,
-} from "@/features/intelligence/utils/query/sql-poll";
+} from "@/intelligence/utils/query/sql-poll";
 
 export interface UseSqlRunParams {
   initialSql?: string;

@@ -6,7 +6,7 @@
  * here: the plan step reuses the app's existing billing `PlanPicker`.
  */
 
-import type { StartPath } from "@/features/onboarding";
+import type { StartPath } from "@/onboarding";
 
 /**
  * Who is wiring up the contracts, DNS and SDK. Most account creators are not, so the answer
@@ -102,7 +102,7 @@ export interface ManualContractDraft {
  * or a smart contract. Asked once, on step 1. Only a team that starts from a
  * smart contract is asked for an address or gets the contract step.
  */
-export type { StartPath } from "@/features/onboarding";
+export type { StartPath } from "@/onboarding";
 
 export const START_PATHS: Array<{
   id: StartPath;
@@ -126,7 +126,7 @@ export const START_PATHS: Array<{
   },
 ];
 
-export { isStartPath } from "@/features/onboarding";
+export { isStartPath } from "@/onboarding";
 
 /** Enough to qualify the account: a first name, a project name, a website that looks like a domain, what they have, and the kind of business. */
 export const profileReady = (p: ProjectProfile): boolean =>

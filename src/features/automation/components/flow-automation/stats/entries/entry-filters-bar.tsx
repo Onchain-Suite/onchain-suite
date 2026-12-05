@@ -13,13 +13,13 @@ import {
 
 import { cn } from "@/lib/utils";
 
-import { NoValue } from "@/features/automation/components/no-value";
+import { NoValue } from "@/automation/components/no-value";
 import {
   isoToPickedDay,
   isoToPickedLastDay,
   pickedDayToIso,
   pickedLastDayToIso,
-} from "@/features/automation/utils/chart-window";
+} from "@/automation/utils/chart-window";
 import {
   clearEntryFilters,
   EMAIL_KIND_LABELS,
@@ -27,11 +27,11 @@ import {
   type EntryFilters,
   hasActiveEntryFilters,
   toggleEmailKind,
-} from "@/features/automation/utils/entry-filters";
+} from "@/automation/utils/entry-filters";
 import {
   type FacetsView,
   formatFacetCount,
-} from "@/features/automation/utils/entry-rows";
+} from "@/automation/utils/entry-rows";
 
 /** Radix Select reserves "" for "no value", so "any event" needs a token. */
 const ANY_EVENT = "__any__";

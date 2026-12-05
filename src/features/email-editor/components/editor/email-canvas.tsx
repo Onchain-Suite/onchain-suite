@@ -5,10 +5,7 @@ import { memo } from "react";
 
 import { EditorIcon } from "../editor-icon";
 import type { EditorDevice } from "./top-bar";
-import {
-  findMergeTag,
-  TAG_TOKEN,
-} from "@/features/email-editor/data/merge-tags";
+import { findMergeTag, TAG_TOKEN } from "@/email-editor/data/merge-tags";
 
 /** One footer line with its merge tags shown as chips, as they look in the body. */
 const FooterLine = memo(function FooterLine({ line }: { line: string }) {

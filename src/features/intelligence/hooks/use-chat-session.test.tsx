@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useChatSession } from "./use-chat-session";
-import { useChatPromptStore } from "@/features/intelligence/stores/chat-prompt.store";
-import type { ChatAttachment } from "@/features/intelligence/types/query";
+import { useChatPromptStore } from "@/intelligence/stores/chat-prompt.store";
+import type { ChatAttachment } from "@/intelligence/types/query";
 
 const mocks = vi.hoisted(() => ({
   intelligenceService: {
@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("sonner", () => ({ toast: mocks.toast }));
-vi.mock("@/features/intelligence/intelligence.service", () => ({
+vi.mock("@/intelligence/intelligence.service", () => ({
   intelligenceService: mocks.intelligenceService,
 }));
 

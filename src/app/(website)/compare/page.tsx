@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { NsCompareHub } from "@/features/website/onchain-suite/components/site/ns-compare-hub";
-import { pageMeta } from "@/features/website/onchain-suite/config/page-meta";
+import { NsCompareHub } from "@/website/components/site/ns-compare-hub";
+import { pageMeta } from "@/website/config/page-meta";
 
 export const metadata: Metadata = pageMeta("/compare", {
   // OP-04: name the tools people search for. Absolute, because the title

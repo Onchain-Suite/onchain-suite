@@ -21,9 +21,9 @@ import {
 import { isJsonObject } from "@/lib/utils";
 
 import { ListKindBadge } from "./list-kind-badge";
-import type { AudienceSegment } from "@/features/audience/audience.service";
-import { formatRelativeTime } from "@/features/audience/utils";
-import { isRuleSegment } from "@/features/audience/utils/segment-rules";
+import type { AudienceSegment } from "@/audience/audience.service";
+import { formatRelativeTime } from "@/audience/utils";
+import { isRuleSegment } from "@/audience/utils/segment-rules";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");

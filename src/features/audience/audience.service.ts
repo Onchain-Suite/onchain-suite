@@ -7,7 +7,7 @@ import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 import type {
   AudienceImportEstimate,
   ImportUpgradeCheckout,
-} from "./contracts/imports";
+} from "./contracts";
 
 export type {
   AudienceImportEstimate,

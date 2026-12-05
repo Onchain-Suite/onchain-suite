@@ -13,16 +13,16 @@ import { GoalSection } from "./settings/goal-section";
 import { PanelHead, Toggle } from "./step-panel/panel-ui";
 import { PickField } from "./step-panel/pick-field";
 import { UnengagedSetting } from "./unengaged-setting";
-import { useConditionCatalog } from "@/features/automation/hooks/use-condition-catalog";
-import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
+import { useConditionCatalog } from "@/automation/hooks/use-condition-catalog";
+import type { BuilderIssue } from "@/automation/utils/builder-issues";
 import {
   exitRuleIssuesOf,
   goalIssuesOf,
-} from "@/features/automation/utils/conditions/condition-issues";
+} from "@/automation/utils/conditions/condition-issues";
 import {
   reentryConfigToUi,
   reentryUiToConfig,
-} from "@/features/automation/utils/reentry";
+} from "@/automation/utils/reentry";
 
 const AdjustmentsHorizontalIcon = hugeicon(
   SlidersHorizontalIcon,

@@ -6,24 +6,19 @@ import { getSelectedOrganizationId } from "@/lib/utils";
 
 import type {
   AnalyticsPeriod,
+  AudienceReport,
+  EngagementBySegmentReport,
+  HolderDistributionReport,
   OrgAnalyticsOverview,
   OrgAnalyticsTimeseries,
   OrgAttribution,
   OrgOnchainActivity,
   OrgPushDelivery,
-} from "../contracts/org-analytics";
-import type {
-  AudienceReport,
-  EngagementBySegmentReport,
-  HolderDistributionReport,
   RetentionCohortsReport,
-} from "../contracts/reports";
+} from "../contracts";
 import { orgAnalyticsService } from "../org-analytics.service";
-import { type AudienceOverview, audienceService } from "@/features/audience";
-import {
-  type CampaignAnalyticsOverview,
-  campaignsService,
-} from "@/features/campaigns";
+import { type AudienceOverview, audienceService } from "@/audience";
+import { type CampaignAnalyticsOverview, campaignsService } from "@/campaigns";
 
 /**
  * Every endpoint the Analytics tabs read, as one registry, so a built-in card

@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 
 import { hugeicon } from "@/components/common";
 
-import { type Automation } from "@/features/automation/types";
+import { type Automation } from "@/automation/types";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ExclamationTriangleIcon = hugeicon(

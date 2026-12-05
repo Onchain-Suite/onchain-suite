@@ -23,10 +23,7 @@ import {
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import {
-  projectSettingsQueries,
-  projectSettingsService,
-} from "@/features/settings";
+import { projectSettingsQueries, projectSettingsService } from "@/settings";
 
 const EVM_RE = /^0x[0-9a-fA-F]{40}$/;
 const SOL_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;

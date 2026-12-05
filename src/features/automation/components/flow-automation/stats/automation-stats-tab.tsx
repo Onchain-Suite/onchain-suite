@@ -8,11 +8,11 @@ import { MessagesInFlow } from "./messages-in-flow";
 import { PerformanceChart } from "./performance-chart";
 import { SplitReports } from "./split-reports";
 import { StatsOverviewCards } from "./stats-overview-cards";
-import { EmailKindsPanel } from "@/features/automation/components/email-kinds-panel";
-import type { AutomationStats } from "@/features/automation/hooks/use-automation-stats";
-import { useEntryStats } from "@/features/automation/hooks/use-entry-stats";
-import type { DayWindow } from "@/features/automation/utils/chart-window";
-import { windowEmailKinds } from "@/features/automation/utils/entry-rows";
+import { EmailKindsPanel } from "@/automation/components/email-kinds-panel";
+import type { AutomationStats } from "@/automation/hooks/use-automation-stats";
+import { useEntryStats } from "@/automation/hooks/use-entry-stats";
+import type { DayWindow } from "@/automation/utils/chart-window";
+import { windowEmailKinds } from "@/automation/utils/entry-rows";
 
 /**
  * The automation builder's Stats tab: headline cards, trend, entries,

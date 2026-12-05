@@ -17,7 +17,7 @@ import type {
   CalcomBookingPayload,
   CalcomEventIngest,
   CalcomResponseValue,
-} from "../contracts/calcom";
+} from "../contracts";
 
 /** The list a booking joins, and the event name, unless overridden by env. */
 export const DEFAULT_TARGET_LIST = "Booked a Demo/Walkthrough";

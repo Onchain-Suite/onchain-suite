@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 
 import { EditorIcon } from "../editor-icon";
-import { findMergeTag } from "@/features/email-editor/data/merge-tags";
+import { findMergeTag } from "@/email-editor/data/merge-tags";
 
 /** Beside the preview: what it shows, and the fallback for each recipient tag. */
 export function PreviewPanel({

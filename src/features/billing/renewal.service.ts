@@ -1,8 +1,5 @@
 import { billingRequest, type BillingServiceOptions } from "./billing.service";
-import type {
-  RenewalOffer,
-  RenewalSubscribeResponse,
-} from "./contracts/renewal";
+import type { RenewalOffer, RenewalSubscribeResponse } from "./contracts";
 
 export type { RenewalOffer } from "./contracts/renewal";
 

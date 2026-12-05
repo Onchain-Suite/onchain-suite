@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DocNode } from "../types/email-doc";
 import { CampaignEmailEditor } from "./campaign-email-editor";
-import { campaignsService } from "@/features/campaigns";
-import { findEmailSaveBlock, resetEmailSaveBlocks } from "@/features/presend";
+import { campaignsService } from "@/campaigns";
+import { findEmailSaveBlock, resetEmailSaveBlocks } from "@/presend";
 
 const block = (code: string) => ({
   code,
@@ -92,10 +92,10 @@ vi.mock("../hooks/use-email-source", () => ({
   }),
 }));
 
-vi.mock("@/features/campaigns/campaigns.service", () => ({
+vi.mock("@/campaigns/campaigns.service", () => ({
   campaignsService: { editorSaved: vi.fn(), setTemplate: vi.fn() },
 }));
-vi.mock("@/features/templates/templates.service", () => ({
+vi.mock("@/templates/templates.service", () => ({
   templatesService: { update: vi.fn(), create: vi.fn() },
 }));
 

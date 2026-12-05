@@ -35,7 +35,7 @@ import {
   type InAppEnvironment,
   normalizeInAppOrigins,
   normalizeInAppStatus,
-} from "@/features/settings/utils/inapp-status";
+} from "@/settings/utils/inapp-status";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");

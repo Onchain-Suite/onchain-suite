@@ -1,4 +1,4 @@
-import type { SegmentPreviewResult } from "../contracts/segment-rules";
+import type { SegmentPreviewResult } from "../contracts";
 
 const plural = (n: number, one: string, many: string) =>
   `${n.toLocaleString()} ${n === 1 ? one : many}`;

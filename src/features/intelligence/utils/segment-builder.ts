@@ -7,7 +7,7 @@ import type {
   SegmentReachable,
   SegmentRuleLeaf,
   SegmentRules,
-} from "../contracts/segment-rules";
+} from "../contracts";
 
 /**
  * Pure helpers for the Intelligence segment builder and saved-segment list.

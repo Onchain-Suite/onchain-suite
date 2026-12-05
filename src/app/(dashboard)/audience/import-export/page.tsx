@@ -1,4 +1,4 @@
-import { ImportExportPage } from "@/features/audience/components";
+import { ImportExportPage } from "@/audience/components";
 
 export const dynamic = "force-dynamic";
 

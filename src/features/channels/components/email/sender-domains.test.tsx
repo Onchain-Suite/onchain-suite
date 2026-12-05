@@ -21,7 +21,7 @@ const service = vi.hoisted(() => ({
   provisionDomain: vi.fn(),
   recheckDomain: vi.fn(),
 }));
-vi.mock("@/features/settings/sender-identities.service", () => ({
+vi.mock("@/settings/sender-identities.service", () => ({
   senderIdentitiesService: service,
 }));
 

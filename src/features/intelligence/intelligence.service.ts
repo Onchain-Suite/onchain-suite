@@ -4,7 +4,7 @@ import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
 import { AGENT_STREAM_IDLE_TIMEOUT_MS } from "./constants/query";
-import type { IntelligenceQueryReportDataResponse } from "./contracts/query-report";
+import type { IntelligenceQueryReportDataResponse } from "./contracts";
 import { normalizeSegmentProfiles } from "./utils/segment-profiles";
 import { runWithStreamIdleTimeout } from "./utils/stream-idle-timeout";
 

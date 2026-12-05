@@ -3,7 +3,7 @@ import type {
   ContactFieldType,
   ContactFieldValue,
   ContactFieldValues,
-} from "../contracts/contact-fields";
+} from "../contracts";
 
 /** Pure helpers for contact fields: keys, display, and input coercion. */
 

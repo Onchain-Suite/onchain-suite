@@ -27,11 +27,8 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import type { SmsA2pStatus, SmsA2pSubmission } from "@/features/integrations";
-import {
-  CONNECTIONS_PREFIX,
-  connectionsService,
-} from "@/features/integrations";
+import type { SmsA2pStatus, SmsA2pSubmission } from "@/integrations";
+import { CONNECTIONS_PREFIX, connectionsService } from "@/integrations";
 
 const BUSINESS_TYPES = [
   "Corporation",

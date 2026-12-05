@@ -95,8 +95,8 @@ import { TablePager } from "../components/table-pager";
 import { useContactFields } from "../hooks/use-contact-fields";
 import { type ContactRow, toContactRow } from "../utils/contact-row";
 import { isRuleSegment } from "../utils/segment-rules";
-import { intelligenceService } from "@/features/intelligence";
-import { EnrichmentControl } from "@/features/intelligence/client";
+import { intelligenceService } from "@/intelligence";
+import { EnrichmentControl } from "@/intelligence/client";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");

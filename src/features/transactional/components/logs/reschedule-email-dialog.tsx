@@ -17,7 +17,7 @@ import {
   MAX_SCHEDULE_AHEAD_MS,
   toLocalInputValue,
   validateReschedule,
-} from "@/features/transactional/utils/email-log";
+} from "@/transactional/utils/email-log";
 
 /** The current send time if it can still be picked, else an hour from now. */
 function initialValue(scheduledAt: string | null, now: Date): string {

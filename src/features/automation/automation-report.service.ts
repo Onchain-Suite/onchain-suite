@@ -20,7 +20,7 @@ import type {
   AutomationTimeSeriesPoint,
 } from "./automation.service";
 import { automationService } from "./automation.service";
-import type { EmailKindCounts } from "./contracts/stats";
+import type { EmailKindCounts } from "./contracts";
 import { readEmailKinds } from "./utils/email-kinds";
 import { readMessageStatsPayload } from "./utils/message-stats";
 import {
@@ -28,8 +28,8 @@ import {
   pooledEngagementRates,
   ratePercent,
 } from "./utils/report-rates";
-import type { EmailDomainSummary } from "@/features/audience";
-import { audienceService } from "@/features/audience";
+import type { EmailDomainSummary } from "@/audience";
+import { audienceService } from "@/audience";
 
 /* ------------------------------------------------------------------ */
 /* Shared helpers                                                      */

@@ -18,7 +18,7 @@ import {
   CONSENT_SOURCE_OPTIONS,
   type ConsentDraft,
   type ConsentSourceChoice,
-} from "@/features/audience/utils/consent";
+} from "@/audience/utils/consent";
 
 /**
  * "How did these contacts opt in?" - the declaration every CSV import and

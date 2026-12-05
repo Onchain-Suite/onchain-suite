@@ -1,6 +1,6 @@
 import { memo } from "react";
 
-import type { OtpPreview } from "@/features/transactional/utils/otp";
+import type { OtpPreview } from "@/transactional/utils/otp";
 
 /**
  * The built-in one-time code email as it reads in an inbox, and an

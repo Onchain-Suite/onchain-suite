@@ -10,15 +10,15 @@ import { Button } from "@/components/ui/button";
 
 import { RunStatusError } from "../connect/run-status-error";
 import { MigrationSummary } from "./migration-summary";
-import type { ImportConsentDeclaration } from "@/features/audience";
-import { useConnectorRun } from "@/features/integrations/hooks/use-connector-run";
-import type { ConnectorDef } from "@/features/integrations/types/connectors";
+import type { ImportConsentDeclaration } from "@/audience";
+import { useConnectorRun } from "@/integrations/hooks/use-connector-run";
+import type { ConnectorDef } from "@/integrations/types/connectors";
 import {
   isRunLive,
   migrationTotals,
   runPanelStatus,
   runStartLabel,
-} from "@/features/integrations/utils/runs";
+} from "@/integrations/utils/runs";
 
 const VERBS = { start: "Start migration", again: "Run again" };
 

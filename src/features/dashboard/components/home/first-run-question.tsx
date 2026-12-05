@@ -8,9 +8,9 @@ import {
 
 import { Icon, type IconSvgElement } from "@/components/common";
 
-import { START_OPTIONS } from "@/features/dashboard/data/start-options";
-import type { StartPath } from "@/features/onboarding";
-import { startTour } from "@/features/onboarding";
+import { START_OPTIONS } from "@/dashboard/data/start-options";
+import type { StartPath } from "@/onboarding";
+import { startTour } from "@/onboarding";
 
 const GLYPH: Record<StartPath, IconSvgElement> = {
   people: UserListIcon,

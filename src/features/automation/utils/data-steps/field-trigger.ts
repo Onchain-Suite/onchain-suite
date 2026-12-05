@@ -1,8 +1,8 @@
-import type { ContactFieldType } from "@/features/automation/contracts/contact-fields";
 import type {
+  ContactFieldType,
   FieldChangedTriggerData,
   FieldTriggerOp,
-} from "@/features/automation/contracts/data-steps";
+} from "@/automation/contracts";
 
 /*
  * The "Contact field changes" trigger as the panel edits it. The backend

@@ -4,9 +4,9 @@ import { memo } from "react";
 
 import { formatDateTime, formatRelativeTime } from "@/lib/date";
 
-import { ToneBadge } from "@/features/integrations/client";
-import type { EmailSummary } from "@/features/transactional/contracts/emails";
-import { emailStatusBadge } from "@/features/transactional/utils/email-log";
+import { ToneBadge } from "@/integrations/client";
+import type { EmailSummary } from "@/transactional/contracts";
+import { emailStatusBadge } from "@/transactional/utils/email-log";
 
 /* Status, subject, from, recipients, environment, time. */
 const COLUMNS =

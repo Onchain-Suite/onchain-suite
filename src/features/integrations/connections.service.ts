@@ -28,7 +28,7 @@ import type {
   WhatsAppEmbeddedSettings,
   WhatsAppOptInLink,
   WhatsAppWebhookSetup,
-} from "./contracts/connections";
+} from "./contracts";
 import {
   toAvailableSmsNumbers,
   toConnection,

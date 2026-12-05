@@ -21,8 +21,8 @@ import {
 
 import { CodeBlock } from "../shell/code-block";
 import { OtpPreviewCard } from "./otp-preview-card";
-import { EventsPane } from "@/features/integrations/client";
-import type { OtpPurpose } from "@/features/transactional/contracts/otp";
+import { EventsPane } from "@/integrations/client";
+import type { OtpPurpose } from "@/transactional/contracts";
 import {
   GMAIL_RULES,
   isValidOtpCode,
@@ -33,11 +33,11 @@ import {
   otpSnippet,
   SNIPPET_TABS,
   type SnippetKind,
-} from "@/features/transactional/utils/otp";
+} from "@/transactional/utils/otp";
 import {
   API_KEYS_HREF,
   TRANSACTIONAL_ROUTES,
-} from "@/features/transactional/utils/routes";
+} from "@/transactional/utils/routes";
 
 const CARD = "rounded-xl border border-line-subtle bg-card p-4 sm:p-5";
 const LINK = "text-link hover:text-link-hover";

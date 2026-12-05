@@ -12,16 +12,16 @@ import { ContractLookupNote } from "./contract-lookup-note";
 import { ContractManualEntry } from "./contract-manual-entry";
 import { ObSelect } from "./ob-select";
 import { ResolvedContractCard } from "./resolved-contract-card";
-import { type ManualContractDraft } from "@/features/onboarding-flow/constants/guided";
-import { useContractLookup } from "@/features/onboarding-flow/hooks/use-contract-lookup";
-import { useSupportedChains } from "@/features/onboarding-flow/hooks/use-supported-chains";
+import { type ManualContractDraft } from "@/onboarding-flow/constants/guided";
+import { useContractLookup } from "@/onboarding-flow/hooks/use-contract-lookup";
+import { useSupportedChains } from "@/onboarding-flow/hooks/use-supported-chains";
 import {
   ANY_CHAIN,
   isElsewhere,
   markElsewhere,
   OTHER_CHAIN,
   toAddress,
-} from "@/features/onboarding-flow/utils/contract-lookup";
+} from "@/onboarding-flow/utils/contract-lookup";
 
 const EMPTY_MANUAL: ManualContractDraft = {
   name: "",

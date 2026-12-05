@@ -1,4 +1,4 @@
-import { AnalyticsSkeleton } from "@/features/analytics/analytics-skeleton";
+import { AnalyticsSkeleton } from "@/analytics/analytics-skeleton";
 
 export default function Loading() {
   return <AnalyticsSkeleton />;

@@ -3,9 +3,9 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { WhatsAppOptInCard } from "./whatsapp-optin-card";
-import { connectionsService } from "@/features/integrations";
+import { connectionsService } from "@/integrations";
 
-vi.mock("@/features/integrations/connections.service", () => ({
+vi.mock("@/integrations/connections.service", () => ({
   connectionsService: { whatsappOptInLink: vi.fn() },
 }));
 vi.mock("@/hooks/client/use-account-org", () => ({

@@ -11,13 +11,10 @@ import {
   CardLoading,
 } from "../analytics-card";
 import { AnalyticsFunnelChart } from "../charts";
-import type { AnalyticsPeriod } from "@/features/analytics/contracts/org-analytics";
-import { useAnalyticsSources } from "@/features/analytics/hooks/use-analytics-source";
-import { formatCount } from "@/features/analytics/utils/format";
-import {
-  campaignFunnelSteps,
-  worstDrop,
-} from "@/features/analytics/utils/funnel";
+import type { AnalyticsPeriod } from "@/analytics/contracts";
+import { useAnalyticsSources } from "@/analytics/hooks/use-analytics-source";
+import { formatCount } from "@/analytics/utils/format";
+import { campaignFunnelSteps, worstDrop } from "@/analytics/utils/funnel";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

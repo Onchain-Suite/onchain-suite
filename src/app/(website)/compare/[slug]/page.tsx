@@ -4,9 +4,9 @@ import { notFound } from "next/navigation";
 import {
   COMPARE_BY_SLUG,
   COMPARE_SLUGS,
-} from "@/features/website/onchain-suite/components/site/compare-meta";
-import { NsComparePage } from "@/features/website/onchain-suite/components/site/ns-compare-page";
-import { pageMeta } from "@/features/website/onchain-suite/config/page-meta";
+} from "@/website/components/site/compare-meta";
+import { NsComparePage } from "@/website/components/site/ns-compare-page";
+import { pageMeta } from "@/website/config/page-meta";
 
 // Only the known competitors render; any other slug 404s.
 export const dynamicParams = false;

@@ -9,19 +9,19 @@ import { ChatEmptyState } from "./chat-empty-state";
 import { ChatThread } from "./chat-thread";
 import { HistoryResultPanel } from "./history-result-panel";
 import { StreamingPanel } from "./streaming-panel";
-import { useAgentRun } from "@/features/intelligence/hooks/use-agent-run";
-import { useAutoAsk } from "@/features/intelligence/hooks/use-auto-ask";
-import { useChatSession } from "@/features/intelligence/hooks/use-chat-session";
-import type { UseQueryConversionsResult } from "@/features/intelligence/hooks/use-query-conversions";
-import type { UseSqlRunResult } from "@/features/intelligence/hooks/use-sql-run";
-import { useChatPromptStore } from "@/features/intelligence/stores/chat-prompt.store";
+import { useAgentRun } from "@/intelligence/hooks/use-agent-run";
+import { useAutoAsk } from "@/intelligence/hooks/use-auto-ask";
+import { useChatSession } from "@/intelligence/hooks/use-chat-session";
+import type { UseQueryConversionsResult } from "@/intelligence/hooks/use-query-conversions";
+import type { UseSqlRunResult } from "@/intelligence/hooks/use-sql-run";
+import { useChatPromptStore } from "@/intelligence/stores/chat-prompt.store";
 import type {
   ConversionBindings,
   ConversionKind,
   QueryScope,
-} from "@/features/intelligence/types/query";
-import type { QueryHistoryItem } from "@/features/intelligence/utils/query-history";
-import { toQueryHistoryItems } from "@/features/intelligence/utils/query-history";
+} from "@/intelligence/types/query";
+import type { QueryHistoryItem } from "@/intelligence/utils/query-history";
+import { toQueryHistoryItems } from "@/intelligence/utils/query-history";
 
 interface ChatSurfaceProps {
   scope: QueryScope;

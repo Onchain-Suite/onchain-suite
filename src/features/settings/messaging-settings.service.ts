@@ -8,13 +8,13 @@ import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 import type {
   FrequencyCapSettings,
   UpdateFrequencyCapBody,
-} from "@/features/settings/contracts/frequency-cap";
-import { readFrequencyCap } from "@/features/settings/utils/frequency-cap";
+} from "@/settings/contracts";
+import { readFrequencyCap } from "@/settings/utils/frequency-cap";
 
 export type {
   FrequencyCapSettings,
   UpdateFrequencyCapBody,
-} from "@/features/settings/contracts/frequency-cap";
+} from "@/settings/contracts";
 
 /**
  * Typed service for two org-wide messaging settings, both stored in

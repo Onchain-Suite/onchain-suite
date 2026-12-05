@@ -16,10 +16,8 @@ import { useState } from "react";
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
-import {
-  FORM_ANALYTICS_RANGES,
-  type FormAnalyticsRange,
-} from "../contracts/analytics";
+import { FORM_ANALYTICS_RANGES } from "../constants/analytics";
+import type { FormAnalyticsRange } from "../contracts";
 import { useFormAnalytics } from "../hooks/use-forms";
 import { computeFunnel } from "../utils/funnel";
 

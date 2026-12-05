@@ -11,8 +11,7 @@ import {
   type FieldTypeOf,
   nextDraftId,
 } from "./condition-draft";
-import type { ConditionNode } from "@/features/automation/contracts/conditions";
-import type { ContactFieldType } from "@/features/automation/contracts/contact-fields";
+import type { ConditionNode, ContactFieldType } from "@/automation/contracts";
 
 const TYPES: Record<string, ContactFieldType> = {
   tier: "enum",

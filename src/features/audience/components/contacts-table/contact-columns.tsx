@@ -29,8 +29,8 @@ import {
   ValueCell,
 } from "./contact-cells";
 import { ActionsCell, RowSelectCell } from "./row-actions";
-import type { ContactFieldDefinition } from "@/features/audience/contracts/contact-fields";
-import type { ContactRow } from "@/features/audience/utils/contact-row";
+import type { ContactFieldDefinition } from "@/audience/contracts";
+import type { ContactRow } from "@/audience/utils/contact-row";
 
 export type ContactColumn = ColumnDef<DataGridFeatures, ContactRow>;
 type HeaderColumn = Column<DataGridFeatures, ContactRow, unknown>;

@@ -1,6 +1,6 @@
 import { isJsonObject } from "@/lib/utils";
 
-import type { EditorSaveBlockCheck } from "../contracts/editor-messages";
+import type { EditorSaveBlockCheck } from "../contracts";
 import { GENERIC_ERROR_MESSAGE } from "./presend-errors";
 
 /**

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PresendDialog } from "../components/presend-dialog";
-import type { PresendCheck } from "../contracts/presend";
+import type { PresendCheck } from "../contracts";
 import { block, pass, result, warn } from "../test/fixtures";
 import { isPresendStopped } from "../utils/presend-errors";
 import {
@@ -10,7 +10,7 @@ import {
   type PresendSteps,
   usePresendGate,
 } from "./use-presend-gate";
-import { automationService } from "@/features/automation";
+import { automationService } from "@/automation";
 
 const requestMock = vi.hoisted(() => vi.fn());
 

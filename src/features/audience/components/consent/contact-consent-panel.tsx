@@ -2,12 +2,9 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { consentService } from "@/features/audience/consent.service";
-import type { ConsentView } from "@/features/audience/contracts/consent";
-import {
-  consentDateLabel,
-  consentSourceLabel,
-} from "@/features/audience/utils/consent";
+import { consentService } from "@/audience/consent.service";
+import type { ConsentView } from "@/audience/contracts";
+import { consentDateLabel, consentSourceLabel } from "@/audience/utils/consent";
 
 const isUrl = (v: string) => /^https?:\/\//i.test(v);
 

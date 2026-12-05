@@ -22,14 +22,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { SecretReveal } from "./secret-reveal";
-import type { WebhookEndpoint } from "@/features/integrations/contracts/developer";
-import { developerService } from "@/features/integrations/developer.service";
-import { useWebhookTopics } from "@/features/integrations/hooks/use-webhooks";
+import type { WebhookEndpoint } from "@/integrations/contracts";
+import { developerService } from "@/integrations/developer.service";
+import { useWebhookTopics } from "@/integrations/hooks/use-webhooks";
 import {
   groupTopics,
   isHttpsUrl,
   sameTopics,
-} from "@/features/integrations/utils/developer";
+} from "@/integrations/utils/developer";
 
 /** Every webhook list, whichever workspace it was read for. */
 const DEVELOPER_WEBHOOKS = ["developer", "webhooks"] as const;

@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TemplateStep } from "./template-step";
-import type { CampaignFormData } from "@/features/campaigns/validations";
+import type { CampaignFormData } from "@/campaigns/validations";
 
 const pushMock = vi.fn();
 vi.mock("next/navigation", () => ({
@@ -28,7 +28,7 @@ vi.mock("./template-selector", () => ({
 }));
 
 const updateContentMock = vi.fn().mockResolvedValue({});
-vi.mock("@/features/campaigns/campaigns.service", () => ({
+vi.mock("@/campaigns/campaigns.service", () => ({
   campaignsService: {
     updateContent: (...args: unknown[]) => updateContentMock(...args),
     setTemplate: vi.fn().mockResolvedValue({}),
@@ -37,7 +37,7 @@ vi.mock("@/features/campaigns/campaigns.service", () => ({
     get: vi.fn().mockResolvedValue({}),
   },
 }));
-vi.mock("@/features/templates/templates.service", () => ({
+vi.mock("@/templates/templates.service", () => ({
   templatesService: { get: vi.fn().mockResolvedValue({}) },
   extractTemplatePushContent: vi.fn(),
 }));

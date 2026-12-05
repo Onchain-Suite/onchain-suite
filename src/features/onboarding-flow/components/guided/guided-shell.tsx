@@ -10,10 +10,7 @@ import { Logo } from "@/components/common/logo";
 import { PRIVATE_ROUTES } from "@/config/app-routes";
 
 import { ObIllustration } from "./ob-illustration";
-import {
-  STEP_LABEL,
-  type StepId,
-} from "@/features/onboarding-flow/constants/guided";
+import { STEP_LABEL, type StepId } from "@/onboarding-flow/constants/guided";
 
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 

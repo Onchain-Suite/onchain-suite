@@ -9,12 +9,12 @@ import { getSelectedOrganizationId } from "@/lib/utils";
 
 import { LatelyPanel, ReportLine, RunningPanel } from "./home-side";
 import { TodoRow } from "./todo-row";
-import { useToday } from "@/features/dashboard/hooks/use-today";
+import { useToday } from "@/dashboard/hooks/use-today";
 import {
   dismissForToday,
   readDismissed,
   todaySummary,
-} from "@/features/dashboard/utils/today";
+} from "@/dashboard/utils/today";
 
 /*
  * Home for a workspace in use (2.7, 7 Nov 2026): what needs you today, most

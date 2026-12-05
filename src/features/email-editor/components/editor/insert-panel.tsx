@@ -4,7 +4,7 @@ import type { Editor } from "@tiptap/react";
 import { memo, useEffect, useState } from "react";
 
 import { EditorIcon } from "../editor-icon";
-import { BLOCKS } from "@/features/email-editor/editor/blocks";
+import { BLOCKS } from "@/email-editor/editor/blocks";
 
 const isMacPlatform = () =>
   typeof navigator !== "undefined" &&

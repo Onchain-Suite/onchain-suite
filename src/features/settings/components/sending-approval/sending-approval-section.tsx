@@ -4,12 +4,12 @@ import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
 import { ApprovalStatusBanner } from "./approval-status-banner";
 import { SendingProfileForm } from "./sending-profile-form";
-import { useSendingApproval } from "@/features/settings/hooks/use-sending-approval";
+import { useSendingApproval } from "@/settings/hooks/use-sending-approval";
 import {
   approvalApplies,
   approvalBanner,
   missingFieldLabel,
-} from "@/features/settings/utils/sending-approval";
+} from "@/settings/utils/sending-approval";
 
 /**
  * Settings → Sending approval. Hidden entirely for a workspace the gate does

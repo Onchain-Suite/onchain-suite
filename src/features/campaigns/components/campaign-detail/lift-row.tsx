@@ -7,8 +7,8 @@ import { hugeicon } from "@/components/common";
 
 import { cn } from "@/lib/utils";
 
-import { campaignsService } from "@/features/campaigns/campaigns.service";
-import { fmtPts, liftTone } from "@/features/campaigns/utils/holdout";
+import { campaignsService } from "@/campaigns/campaigns.service";
+import { fmtPts, liftTone } from "@/campaigns/utils/holdout";
 
 const BeakerIcon = hugeicon(BeakerGlyph, "BeakerIcon");
 

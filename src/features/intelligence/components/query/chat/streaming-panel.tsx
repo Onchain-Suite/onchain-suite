@@ -1,5 +1,5 @@
 import { ThinkingTimeline } from "../thinking-timeline";
-import type { StreamActivityEntry } from "@/features/intelligence/types/query";
+import type { StreamActivityEntry } from "@/intelligence/types/query";
 
 interface StreamingPanelProps {
   pending: boolean;

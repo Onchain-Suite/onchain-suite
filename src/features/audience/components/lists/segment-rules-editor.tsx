@@ -3,12 +3,12 @@
 import { useMemo } from "react";
 
 import { SegmentPreviewSummary } from "./segment-preview-summary";
-import type { SegmentRules } from "@/features/audience/contracts/segment-rules";
-import { useSegmentPreview } from "@/features/audience/hooks/use-segment-preview";
-import { pointsNotInDiscordExample } from "@/features/audience/utils/segment-rules";
-import type { ConditionIssue } from "@/features/automation";
-import { useConditionCatalog } from "@/features/automation";
-import { ConditionEditor } from "@/features/automation/client";
+import type { SegmentRules } from "@/audience/contracts";
+import { useSegmentPreview } from "@/audience/hooks/use-segment-preview";
+import { pointsNotInDiscordExample } from "@/audience/utils/segment-rules";
+import type { ConditionIssue } from "@/automation";
+import { useConditionCatalog } from "@/automation";
+import { ConditionEditor } from "@/automation/client";
 
 const KINDS = ["field", "event"] as const;
 

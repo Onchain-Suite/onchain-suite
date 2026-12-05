@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { SettingsCard } from "../settings-card";
-import { intelligenceService } from "@/features/intelligence";
+import { intelligenceService } from "@/intelligence";
 
 const nftEnrichmentKey = (orgId: string | null) =>
   ["intelligence", "enrichment", "nft", orgId] as const;

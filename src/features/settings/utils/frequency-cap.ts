@@ -1,6 +1,6 @@
 import { isJsonObject } from "@/lib/utils";
 
-import type { FrequencyCapSettings } from "@/features/settings/contracts/frequency-cap";
+import type { FrequencyCapSettings } from "@/settings/contracts";
 
 /*
  * The workspace message limit (`/organization/settings/frequency-cap`):

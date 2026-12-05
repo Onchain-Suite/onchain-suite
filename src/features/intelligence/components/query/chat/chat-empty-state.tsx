@@ -3,7 +3,7 @@ import { memo } from "react";
 
 import { Icon } from "@/components/common";
 
-import { CHAT_STARTER_CHIPS } from "@/features/intelligence/constants/chat";
+import { CHAT_STARTER_CHIPS } from "@/intelligence/constants/chat";
 
 interface ChatEmptyStateProps {
   onPick: (prompt: string) => void;

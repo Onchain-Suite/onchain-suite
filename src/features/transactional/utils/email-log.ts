@@ -3,8 +3,8 @@ import type {
   EmailListFilters,
   EmailStatus,
   SuspensionReason,
-} from "../contracts/emails";
-import type { HealthTone } from "@/features/integrations";
+} from "../contracts";
+import type { HealthTone } from "@/integrations";
 
 /* Pure rules behind the Email logs tab: query building, status words, errors. */
 

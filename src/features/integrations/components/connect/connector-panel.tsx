@@ -20,16 +20,16 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { ConnectionForm } from "./connection-form";
-import type { ConnectionSummary } from "@/features/integrations/contracts/connections";
+import type { ConnectionSummary } from "@/integrations/contracts";
 import {
   useConnection,
   useConnectionMutations,
-} from "@/features/integrations/hooks/use-connections";
-import type { ConnectorDef } from "@/features/integrations/types/connectors";
+} from "@/integrations/hooks/use-connections";
+import type { ConnectorDef } from "@/integrations/types/connectors";
 import {
   connectionLabel,
   connectionState,
-} from "@/features/integrations/utils/connections";
+} from "@/integrations/utils/connections";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const ExclamationTriangleIcon = hugeicon(

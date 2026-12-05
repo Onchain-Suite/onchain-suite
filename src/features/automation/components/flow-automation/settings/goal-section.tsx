@@ -1,13 +1,13 @@
 "use client";
 
-import { ConditionEditor } from "@/features/automation/components/conditions/condition-editor";
-import { ConditionIssueList } from "@/features/automation/components/conditions/condition-issue-list";
-import type { PropertySelectOption } from "@/features/automation/components/flow-automation/property-select";
-import { Toggle } from "@/features/automation/components/flow-automation/step-panel/panel-ui";
-import { PickField } from "@/features/automation/components/flow-automation/step-panel/pick-field";
-import type { ConditionNode } from "@/features/automation/contracts/conditions";
-import type { ConditionCatalog } from "@/features/automation/types/condition-catalog";
-import type { GoalIssues } from "@/features/automation/utils/conditions/condition-issues";
+import { ConditionEditor } from "@/automation/components/conditions/condition-editor";
+import { ConditionIssueList } from "@/automation/components/conditions/condition-issue-list";
+import type { PropertySelectOption } from "@/automation/components/flow-automation/property-select";
+import { Toggle } from "@/automation/components/flow-automation/step-panel/panel-ui";
+import { PickField } from "@/automation/components/flow-automation/step-panel/pick-field";
+import type { ConditionNode } from "@/automation/contracts";
+import type { ConditionCatalog } from "@/automation/types/condition-catalog";
+import type { GoalIssues } from "@/automation/utils/conditions/condition-issues";
 import {
   clampWindowDays,
   DEFAULT_GOAL_WINDOW_DAYS,
@@ -15,7 +15,7 @@ import {
   MAX_GOAL_WINDOW_DAYS,
   readGoal,
   writeGoal,
-} from "@/features/automation/utils/conditions/goal-settings";
+} from "@/automation/utils/conditions/goal-settings";
 
 type GoalType = "" | "event" | "field" | "group";
 

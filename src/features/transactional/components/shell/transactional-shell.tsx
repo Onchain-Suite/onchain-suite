@@ -13,16 +13,16 @@ import { useCallback, useMemo } from "react";
 import { PageHeader } from "@/components/page/page-header";
 import { type PillTab, pillTabId, PillTabs } from "@/components/page/pill-tabs";
 
-import { useTransactionalCapabilities } from "@/features/transactional/hooks/use-capabilities";
+import { useTransactionalCapabilities } from "@/transactional/hooks/use-capabilities";
 import {
   isShown,
   type TransactionalPart,
-} from "@/features/transactional/utils/capabilities";
+} from "@/transactional/utils/capabilities";
 import {
   SECTION_HREF,
   sectionForPath,
   type TransactionalSection,
-} from "@/features/transactional/utils/routes";
+} from "@/transactional/utils/routes";
 
 const TABS: (PillTab<TransactionalSection> & { part?: TransactionalPart })[] = [
   { key: "overview", label: "Overview", icon: DashboardSquare01Icon },

@@ -2,8 +2,8 @@ import { Alert02Icon } from "@hugeicons/core-free-icons";
 
 import { Icon } from "@/components/common";
 
-import { SETUP_GUIDES } from "@/features/channels/data/setup-guides";
-import type { ChannelId } from "@/features/channels/types/channel";
+import { SETUP_GUIDES } from "@/channels/data/setup-guides";
+import type { ChannelId } from "@/channels/types/channel";
 
 /**
  * What to do to turn a channel on, in order, with the thing people get wrong

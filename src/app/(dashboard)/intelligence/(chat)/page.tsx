@@ -1,4 +1,4 @@
-import IntelligencePage from "@/features/intelligence/components/intelligence.page";
+import IntelligencePage from "@/intelligence/components/intelligence.page";
 
 export const dynamic = "force-dynamic";
 

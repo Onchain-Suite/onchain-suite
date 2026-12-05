@@ -13,9 +13,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { EditorIcon, type EditorIconName } from "../editor-icon";
-import { TAG_ITEMS } from "@/features/email-editor/editor/extensions";
-import { rewriteSelection } from "@/features/email-editor/editor/rewrite-selection";
-import { REWRITES } from "@/features/email-editor/utils/rewrite";
+import { TAG_ITEMS } from "@/email-editor/editor/extensions";
+import { rewriteSelection } from "@/email-editor/editor/rewrite-selection";
+import { REWRITES } from "@/email-editor/utils/rewrite";
 
 const keepFocus = (e: React.MouseEvent) => e.preventDefault();
 

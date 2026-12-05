@@ -23,8 +23,8 @@ import { SecretReveal } from "./secret-reveal";
 import type {
   DeveloperKey,
   DeveloperKeyWithToken,
-} from "@/features/integrations/contracts/developer";
-import { developerService } from "@/features/integrations/developer.service";
+} from "@/integrations/contracts";
+import { developerService } from "@/integrations/developer.service";
 
 const DEVELOPER_KEYS = ["developer", "keys"] as const;
 

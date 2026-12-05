@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { RetentionPlaybookPage } from "@/features/website/onchain-suite/components/retention-playbook/retention-playbook-page";
-import { SITE_CONFIG_META } from "@/features/website/onchain-suite/config";
-import { pageMeta } from "@/features/website/onchain-suite/config/page-meta";
-import {
-  HERO,
-  META,
-} from "@/features/website/onchain-suite/data/retention-playbook";
+import { RetentionPlaybookPage } from "@/website/components/retention-playbook/retention-playbook-page";
+import { SITE_CONFIG_META } from "@/website/config";
+import { pageMeta } from "@/website/config/page-meta";
+import { HERO, META } from "@/website/data/retention-playbook";
 import {
   parseCategory,
   playbookPath,
-} from "@/features/website/onchain-suite/utils/retention-playbook-params";
+} from "@/website/utils/retention-playbook-params";
 
 // Sales collateral sent to prospects by link: keep it out of search results,
 // but give the link a proper preview card when it is pasted into a chat.

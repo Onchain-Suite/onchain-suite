@@ -8,14 +8,14 @@ import type {
   ConditionNode,
   ConditionValue,
   ContactCondition,
+  ContactFieldType,
   EventCondition,
   EventOp,
   EventWhere,
   EventWhereOp,
   FieldCondition,
   FieldOp,
-} from "@/features/automation/contracts/conditions";
-import type { ContactFieldType } from "@/features/automation/contracts/contact-fields";
+} from "@/automation/contracts";
 
 /*
  * The condition editor's own state, and its mapping to and from the wire

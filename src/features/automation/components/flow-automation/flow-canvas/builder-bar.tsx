@@ -14,7 +14,7 @@ import Link from "next/link";
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
-import { SaveBlockedReason } from "@/features/presend/client";
+import { SaveBlockedReason } from "@/presend/client";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");

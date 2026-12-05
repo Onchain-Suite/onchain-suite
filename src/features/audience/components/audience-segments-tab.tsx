@@ -16,10 +16,7 @@ import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { formatRelativeTime } from "@/lib/date";
 
 import { AudienceTableSkeleton } from "./audience-table-skeleton";
-import {
-  type IntelligenceSegment,
-  intelligenceService,
-} from "@/features/intelligence";
+import { type IntelligenceSegment, intelligenceService } from "@/intelligence";
 
 const ChevronRightIcon = hugeicon(ArrowRight01Icon, "ChevronRightIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");

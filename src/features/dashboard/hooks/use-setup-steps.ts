@@ -8,23 +8,23 @@ import { getSelectedOrganizationId } from "@/lib/utils";
 
 import { type SetupStepDef, setupStepsFor } from "../data/setup-steps";
 import { hasSynced, hasVerifiedDomain } from "../utils/setup";
-import { dashboardsApi } from "@/features/analytics";
-import { audienceQueries, audienceService } from "@/features/audience";
-import { mobilePushStatus, webPushStatus } from "@/features/channels";
-import { FORMS_KEY, formsService } from "@/features/forms";
-import type { StartPath } from "@/features/onboarding";
-import { useStartPath } from "@/features/onboarding";
+import { dashboardsApi } from "@/analytics";
+import { audienceQueries, audienceService } from "@/audience";
+import { mobilePushStatus, webPushStatus } from "@/channels";
+import { FORMS_KEY, formsService } from "@/forms";
+import type { StartPath } from "@/onboarding";
+import { useStartPath } from "@/onboarding";
 import {
   inAppService,
   projectSettingsQueries,
   projectSettingsSelectors,
   pushCredentialsService,
-} from "@/features/settings";
+} from "@/settings";
 import {
   type DomainAuthMap,
   type SenderDomainRecord,
   senderIdentitiesService,
-} from "@/features/settings";
+} from "@/settings";
 
 /**
  * Resolves the active organization the same way the settings views do:

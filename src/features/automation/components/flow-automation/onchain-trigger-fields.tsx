@@ -15,14 +15,14 @@ import {
   PROPERTY_LABEL_CLASS,
   PropertySelect,
 } from "./property-select";
-import type { OnchainCatalogDefinition } from "@/features/automation/automation.service";
-import { automationService } from "@/features/automation/automation.service";
-import { ContractInterfaceDialog } from "@/features/automation/components/contract-interface-dialog";
+import type { OnchainCatalogDefinition } from "@/automation/automation.service";
+import { automationService } from "@/automation/automation.service";
+import { ContractInterfaceDialog } from "@/automation/components/contract-interface-dialog";
 import {
   solanaVerdict,
   type SvmSupport,
-} from "@/features/automation/utils/builder-catalog";
-import { buildTriggerContractPatch } from "@/features/automation/utils/contracts";
+} from "@/automation/utils/builder-catalog";
+import { buildTriggerContractPatch } from "@/automation/utils/contracts";
 
 /**
  * The contract / event / chain fields of an ON-CHAIN trigger's property panel.

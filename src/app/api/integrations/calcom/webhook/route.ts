@@ -2,10 +2,10 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { backendBaseUrl } from "@/lib/public-forms-backend";
 
-import type { CalcomWebhookEnvelope } from "@/features/integrations/contracts/calcom";
-import { mapCalcomBookingToEvent } from "@/features/integrations/utils/calcom-event";
-import { bookingMatchesEventTypes } from "@/features/integrations/utils/calcom-event-filter";
-import { verifyCalcomSignature } from "@/features/integrations/utils/calcom-signature";
+import type { CalcomWebhookEnvelope } from "@/integrations/contracts";
+import { mapCalcomBookingToEvent } from "@/integrations/utils/calcom-event";
+import { bookingMatchesEventTypes } from "@/integrations/utils/calcom-event-filter";
+import { verifyCalcomSignature } from "@/integrations/utils/calcom-signature";
 
 // Needs Node crypto (HMAC) and must read the raw body for signature checking,
 // so pin the Node runtime (not Edge) and opt out of any caching.

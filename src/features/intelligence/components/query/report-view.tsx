@@ -39,12 +39,12 @@ import {
   type IntelligenceQueryReportChart,
   type IntelligenceQueryReportDataResponse,
   intelligenceService,
-} from "@/features/intelligence/intelligence.service";
+} from "@/intelligence/intelligence.service";
 import {
   dropFormattedSiblingColumns,
   preferFormattedCell,
-} from "@/features/intelligence/utils";
-import { formatNumericCell } from "@/features/intelligence/utils/result-format";
+} from "@/intelligence/utils";
+import { formatNumericCell } from "@/intelligence/utils/result-format";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");

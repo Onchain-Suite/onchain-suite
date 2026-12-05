@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { getSelectedOrganizationId } from "@/lib/utils";
 
-import { billingService } from "@/features/billing";
+import { billingService } from "@/billing";
 
 const formatUsd = (value: number) =>
   (Number.isFinite(value) ? value : 0).toLocaleString("en-US", {

@@ -10,14 +10,14 @@ import { Button } from "@/components/ui/button";
 
 import { RunProgress } from "../connect/run-progress";
 import { RunStatusError } from "../connect/run-status-error";
-import { useConnectorRun } from "@/features/integrations/hooks/use-connector-run";
-import type { ConnectorDef } from "@/features/integrations/types/connectors";
+import { useConnectorRun } from "@/integrations/hooks/use-connector-run";
+import type { ConnectorDef } from "@/integrations/types/connectors";
 import {
   isRunLive,
   runPanelStatus,
   runStartLabel,
   syncTotals,
-} from "@/features/integrations/utils/runs";
+} from "@/integrations/utils/runs";
 
 const VERBS = { start: "Sync now", again: "Sync again" };
 

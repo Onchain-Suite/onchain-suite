@@ -9,16 +9,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-import { NoValue } from "@/features/automation/components/no-value";
-import {
-  type MessageRow,
-  opensNoteOf,
-} from "@/features/automation/utils/message-stats";
+import { NoValue } from "@/automation/components/no-value";
+import { type MessageRow, opensNoteOf } from "@/automation/utils/message-stats";
 import {
   formatOpenRange,
   formatRate,
   OPEN_RANGE_EXPLANATION,
-} from "@/features/campaigns";
+} from "@/campaigns";
 
 function ClickedCell({ row }: { row: MessageRow }) {
   const c = row.counts;

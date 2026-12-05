@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import type { ChainRef } from "@/features/onboarding-flow/contracts/resolve-contract";
-import { onboardingService } from "@/features/onboarding-flow/onboarding.service";
+import type { ChainRef } from "@/onboarding-flow/contracts";
+import { onboardingService } from "@/onboarding-flow/onboarding.service";
 
 /**
  * "My contract is on a chain that is not in your list." The person says which,

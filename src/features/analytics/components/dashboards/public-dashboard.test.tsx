@@ -8,7 +8,7 @@ import { PublicDashboard } from "./public-dashboard";
 const { recordView } = vi.hoisted(() => ({
   recordView: vi.fn(() => Promise.resolve()),
 }));
-vi.mock("@/features/analytics/dashboards.service", () => ({
+vi.mock("@/analytics/dashboards.service", () => ({
   dashboardsApi: {
     published: vi.fn(() => Promise.resolve(null)),
     recordView,

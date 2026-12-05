@@ -7,7 +7,7 @@ import {
   PROPERTY_LABEL_CLASS,
   PropertySelect,
 } from "./property-select";
-import { parseHealthFactorThreshold } from "@/features/automation/utils/builder-issues";
+import { parseHealthFactorThreshold } from "@/automation/utils/builder-issues";
 
 /**
  * The pool / threshold / chain fields of the DeFi Health Factor trigger.

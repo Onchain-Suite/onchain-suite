@@ -5,7 +5,7 @@ import type {
   CompleteOnboardingBody,
   OnboardingState,
   OnboardingStatus,
-} from "./contracts/completion";
+} from "./contracts";
 
 export type {
   CompleteOnboardingBody,

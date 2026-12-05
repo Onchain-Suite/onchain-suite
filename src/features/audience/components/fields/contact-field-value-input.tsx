@@ -11,12 +11,12 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 
-import type { ContactFieldDefinition } from "@/features/audience/contracts/contact-fields";
+import type { ContactFieldDefinition } from "@/audience/contracts";
 import {
   type FieldDraft,
   parseFieldDate,
   toFieldDate,
-} from "@/features/audience/utils/contact-fields";
+} from "@/audience/utils/contact-fields";
 
 /** Radix Select reserves "" for "no selection", so "no value" needs a token. */
 const NONE = "__none__";

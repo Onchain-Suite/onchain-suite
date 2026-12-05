@@ -1,5 +1,5 @@
-import { AuthLayout } from "@/features/core/auth/components/shared/auth-layout";
-import { VerifyAccountView } from "@/features/core/auth/components/verify-account-view";
+import { AuthLayout } from "@/auth/components/shared/auth-layout";
+import { VerifyAccountView } from "@/auth/components/verify-account-view";
 
 export const dynamic = "force-dynamic";
 

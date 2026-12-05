@@ -1,7 +1,11 @@
 "use client";
 
-import type { ChartData, ChartKind, MetricId } from "../contracts/dashboards";
-import type { AnalyticsPeriod } from "../contracts/org-analytics";
+import type {
+  AnalyticsPeriod,
+  ChartData,
+  ChartKind,
+  MetricId,
+} from "../contracts";
 import { metricDef } from "../data/metric-catalog";
 import { useAnalyticsSources } from "../hooks/use-analytics-source";
 import { resolveMetric } from "../utils/resolve-metric";

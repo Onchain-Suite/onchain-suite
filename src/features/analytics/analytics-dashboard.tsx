@@ -27,11 +27,11 @@ import { PublishDialog } from "./components/dashboards/publish-dialog";
 import { MetricCard } from "./components/metric-card";
 import { TabBar } from "./components/tab-bar";
 import type {
+  AnalyticsPeriod,
   ChartSpec,
   Dashboard,
   DashboardSummary,
-} from "./contracts/dashboards";
-import type { AnalyticsPeriod } from "./contracts/org-analytics";
+} from "./contracts";
 import { useAnalyticsExport } from "./hooks/use-analytics-export";
 import {
   useDashboard,
@@ -40,7 +40,7 @@ import {
 } from "./hooks/use-dashboards";
 import { describeChart, isBuiltIn, newChartSpec } from "./utils/dashboards";
 import { DEFAULT_DASHBOARDS, defaultFor } from "./utils/gallery";
-import { useWorkspaceMode } from "@/features/onboarding";
+import { useWorkspaceMode } from "@/onboarding";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 const ChartBarIcon = hugeicon(ChartLineData01Icon, "ChartBarIcon");

@@ -8,7 +8,7 @@ import {
   SegmentRuleExplanation,
   SegmentRulesProblem,
 } from "./segment-rule-explanation";
-import { segmentRulesService } from "@/features/intelligence/segment-rules.service";
+import { segmentRulesService } from "@/intelligence/segment-rules.service";
 
 /**
  * "Why these members": the saved segment's rules, each with how many

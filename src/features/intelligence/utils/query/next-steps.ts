@@ -6,12 +6,9 @@ import {
   BASE58_ADDRESS_RE,
   EVM_ADDRESS_RE,
   WALLET_COLUMN_HINTS,
-} from "@/features/intelligence/constants/query";
-import type { IntelligenceAgentStructuredResult } from "@/features/intelligence/intelligence.service";
-import type {
-  ChatMessage,
-  NextStep,
-} from "@/features/intelligence/types/query";
+} from "@/intelligence/constants/query";
+import type { IntelligenceAgentStructuredResult } from "@/intelligence/intelligence.service";
+import type { ChatMessage, NextStep } from "@/intelligence/types/query";
 
 const SOLANA_PUBKEY_BYTES = 32;
 

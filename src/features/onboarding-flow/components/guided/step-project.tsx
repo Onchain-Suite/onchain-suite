@@ -10,14 +10,14 @@ import { StartPathPicker } from "./start-path-picker";
 import {
   profileReady,
   type ProjectProfile,
-} from "@/features/onboarding-flow/constants/guided";
+} from "@/onboarding-flow/constants/guided";
 import {
   KNOWN_SECTOR_LABELS,
   sectorGroupOf,
   shortSectorLabel,
   WEB2_SECTOR_OPTIONS,
   WEB3_SECTOR_OPTIONS,
-} from "@/features/onboarding-flow/utils/sector";
+} from "@/onboarding-flow/utils/sector";
 
 type SectorTab = "web3" | "web2";
 

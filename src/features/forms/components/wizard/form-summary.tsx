@@ -14,8 +14,8 @@ import {
   type FormTemplateId,
   getStyle,
   getTemplate,
-} from "@/features/forms/forms.catalog";
-import type { CaptureFieldSpec } from "@/features/forms/forms.service";
+} from "@/forms/forms.catalog";
+import type { CaptureFieldSpec } from "@/forms/forms.service";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardDocumentListIcon = hugeicon(

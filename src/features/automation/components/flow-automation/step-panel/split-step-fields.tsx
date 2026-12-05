@@ -12,7 +12,7 @@ import {
   winnerMetricChoice,
   winnerMetricOptions,
   winnerMetricPatch,
-} from "@/features/automation/utils/split-report";
+} from "@/automation/utils/split-report";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");

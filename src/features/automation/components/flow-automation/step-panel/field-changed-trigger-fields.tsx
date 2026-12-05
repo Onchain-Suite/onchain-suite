@@ -3,23 +3,23 @@
 import Link from "next/link";
 import { useMemo } from "react";
 
-import "@/features/automation/components/conditions/condition-editor.css";
-import { ConditionIssueList } from "@/features/automation/components/conditions/condition-issue-list";
+import "@/automation/components/conditions/condition-editor.css";
+import { ConditionIssueList } from "@/automation/components/conditions/condition-issue-list";
 import {
   PropertySelect,
   type PropertySelectOption,
-} from "@/features/automation/components/flow-automation/property-select";
-import { Field } from "@/features/automation/components/flow-automation/step-panel/panel-ui";
-import type { ContactFieldDefinition } from "@/features/automation/contracts/contact-fields";
-import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
+} from "@/automation/components/flow-automation/property-select";
+import { Field } from "@/automation/components/flow-automation/step-panel/panel-ui";
+import type { ContactFieldDefinition } from "@/automation/contracts";
+import type { BuilderIssue } from "@/automation/utils/builder-issues";
 import {
   fieldTriggerChoices,
   fieldTriggerSummary,
   parseTriggerNumber,
   readFieldTriggerChoice,
   writeFieldTriggerChoice,
-} from "@/features/automation/utils/data-steps/field-trigger";
-import { sortIssuesByField } from "@/features/automation/utils/data-steps/step-issues";
+} from "@/automation/utils/data-steps/field-trigger";
+import { sortIssuesByField } from "@/automation/utils/data-steps/step-issues";
 
 const FIELD_OF: Record<string, string> = {
   key: "key",

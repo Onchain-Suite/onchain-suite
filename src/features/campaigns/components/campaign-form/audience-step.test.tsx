@@ -11,8 +11,8 @@ import { Form } from "@/components/ui/form";
 import { PRIVATE_ROUTES } from "@/config/app-routes";
 
 import { AudienceStep } from "./audience-step";
-import type { List, Segment } from "@/features/campaigns/types";
-import type { CampaignFormData } from "@/features/campaigns/validations";
+import type { List, Segment } from "@/campaigns/types";
+import type { CampaignFormData } from "@/campaigns/validations";
 
 vi.mock("next/link", () => ({
   default: ({

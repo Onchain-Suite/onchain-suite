@@ -1,8 +1,4 @@
-import type {
-  BuiltInDashboardId,
-  ChartKind,
-  MetricId,
-} from "../contracts/dashboards";
+import type { BuiltInDashboardId, ChartKind, MetricId } from "../contracts";
 
 /**
  * What each built-in tab shows, in the reference dashboard's order. Measures

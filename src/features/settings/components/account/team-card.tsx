@@ -25,17 +25,13 @@ import { apiClient } from "@/lib/api-client";
 
 import { SettingsCard } from "../settings-card";
 import { BILLING_HREF, TeamSeats } from "./team-seats";
-import {
-  billingService,
-  includedSeatsForPlan,
-  seatUsage,
-} from "@/features/billing";
+import { billingService, includedSeatsForPlan, seatUsage } from "@/billing";
 import {
   type AssignableRole,
   isSeatLimitError,
   organizationMembersService,
   SEATS_FULL_MESSAGE,
-} from "@/features/settings/organization-members.service";
+} from "@/settings/organization-members.service";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 

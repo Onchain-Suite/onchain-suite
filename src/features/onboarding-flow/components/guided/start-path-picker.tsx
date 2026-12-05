@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import {
   START_PATHS,
   type StartPath,
-} from "@/features/onboarding-flow/constants/guided";
+} from "@/onboarding-flow/constants/guided";
 
 const GLYPH: Record<StartPath, IconSvgElement> = {
   people: UserListIcon,

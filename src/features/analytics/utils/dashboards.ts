@@ -6,7 +6,7 @@ import type {
   DashboardSummary,
   MetricId,
   PublishedLink,
-} from "../contracts/dashboards";
+} from "../contracts";
 import { metricDef } from "../data/metric-catalog";
 
 /**

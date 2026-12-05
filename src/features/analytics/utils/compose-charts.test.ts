@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { Dashboard } from "../contracts/dashboards";
+import type { Dashboard } from "../contracts";
 import { composeCharts } from "./compose-charts";
 
 const base = (over: Partial<Dashboard>): Dashboard => ({

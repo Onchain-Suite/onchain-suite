@@ -23,8 +23,8 @@ import {
 } from "@/components/ui/select";
 
 import { SubjectLineInput } from "./subject-line-input";
-import type { CampaignFormData } from "@/features/campaigns/validations";
-import { channelSetupHref } from "@/features/channels";
+import type { CampaignFormData } from "@/campaigns/validations";
+import { channelSetupHref } from "@/channels";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

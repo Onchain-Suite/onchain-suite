@@ -12,7 +12,7 @@ import {
   startOfLocalDay,
   summarizeToday,
 } from "../utils/overview";
-import { DeveloperApiError } from "@/features/integrations";
+import { DeveloperApiError } from "@/integrations";
 
 /**
  * Today's sends, from one page of the log created since the viewer's

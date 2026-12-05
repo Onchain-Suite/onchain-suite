@@ -2,9 +2,9 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EmailDetailSheet } from "./email-detail-sheet";
-import { DeveloperApiError } from "@/features/integrations";
-import type { EmailDetail } from "@/features/transactional/contracts/emails";
-import { toLocalInputValue } from "@/features/transactional/utils/email-log";
+import { DeveloperApiError } from "@/integrations";
+import type { EmailDetail } from "@/transactional/contracts";
+import { toLocalInputValue } from "@/transactional/utils/email-log";
 
 type Callbacks = { onSuccess?: () => void; onError?: (e: unknown) => void };
 
@@ -14,7 +14,7 @@ const state = vi.hoisted(() => ({
   cancel: vi.fn(),
 }));
 
-vi.mock("@/features/transactional/hooks/use-email-log", () => ({
+vi.mock("@/transactional/hooks/use-email-log", () => ({
   useEmailDetail: () => state.detail,
   useEmailActions: () => ({
     reschedule: { mutate: state.reschedule, isPending: false },

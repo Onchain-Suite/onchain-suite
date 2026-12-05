@@ -44,7 +44,7 @@ vi.mock("../connections.service", () => ({
     })),
   },
 }));
-vi.mock("@/features/audience/components/import-contracts-dialog", () => ({
+vi.mock("@/audience/components/import-contracts-dialog", () => ({
   ImportContractsDialog: ({ open }: { open: boolean }) =>
     open ? <div role="dialog">Add a contract</div> : null,
 }));

@@ -12,8 +12,8 @@ import { hugeicon } from "@/components/common";
 import { formatCount } from "@/utils/number-format";
 
 import { SegmentRuleExplanation } from "./segment-rule-explanation";
-import type { IntelligenceSegmentPreview } from "@/features/intelligence/segment-rules.service";
-import { truncateMiddle } from "@/features/intelligence/utils/segment-builder";
+import type { IntelligenceSegmentPreview } from "@/intelligence/segment-rules.service";
+import { truncateMiddle } from "@/intelligence/utils/segment-builder";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ClipboardDocumentIcon = hugeicon(Copy01Icon, "ClipboardDocumentIcon");

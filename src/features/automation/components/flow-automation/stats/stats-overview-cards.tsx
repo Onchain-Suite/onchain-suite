@@ -4,11 +4,11 @@ import { motion } from "framer-motion";
 
 import { formatRelativeTime } from "@/lib/date";
 
-import type { AutomationStatsOverview } from "@/features/automation/contracts/stats";
+import type { AutomationStatsOverview } from "@/automation/contracts";
 import {
   completionDetails,
   medianTimeToGoalText,
-} from "@/features/automation/utils/stats-overview";
+} from "@/automation/utils/stats-overview";
 
 const CARD_MOTION = {
   initial: { opacity: 0, y: 20 },

@@ -16,19 +16,13 @@ import { CreateKeyDialog } from "./create-key-dialog";
 import { RevokeKeyDialog } from "./revoke-key-dialog";
 import { RollKeyDialog } from "./roll-key-dialog";
 import { ToneBadge } from "./tone-badge";
-import type {
-  DeveloperKey,
-  KeyStatus,
-} from "@/features/integrations/contracts/developer";
-import {
-  API_BASE_URL,
-  AUTH_HEADER,
-} from "@/features/integrations/data/api-reference";
+import type { DeveloperKey, KeyStatus } from "@/integrations/contracts";
+import { API_BASE_URL, AUTH_HEADER } from "@/integrations/data/api-reference";
 import {
   DeveloperApiError,
   developerService,
-} from "@/features/integrations/developer.service";
-import { developerKeys } from "@/features/integrations/utils/developer";
+} from "@/integrations/developer.service";
+import { developerKeys } from "@/integrations/utils/developer";
 
 const ROW = "rounded-lg border border-line-subtle bg-card px-3 py-2.5 text-sm";
 

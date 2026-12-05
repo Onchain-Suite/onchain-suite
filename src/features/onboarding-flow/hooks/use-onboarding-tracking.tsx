@@ -11,7 +11,7 @@ import {
   completionService,
   markServerConfirmed,
   savePendingCompletion,
-} from "@/features/onboarding";
+} from "@/onboarding";
 
 type OnboardingStep =
   | "welcome"

@@ -21,27 +21,27 @@ import { DirectoryRail, type RailItem } from "../directory/directory-rail";
 import { DirectorySearch } from "../directory/directory-search";
 import { MigrateDialog } from "./migrate-dialog";
 import { MigrationCard } from "./migration-card";
-import { connectorFor } from "@/features/integrations/data/connectors";
+import { connectorFor } from "@/integrations/data/connectors";
 import {
   MIGRATION_CATEGORIES,
   MIGRATION_CONSENT,
   MIGRATIONS,
-} from "@/features/integrations/data/migrations";
-import { useConnections } from "@/features/integrations/hooks/use-connections";
+} from "@/integrations/data/migrations";
+import { useConnections } from "@/integrations/hooks/use-connections";
 import {
   requestSource,
   useRequestedSources,
-} from "@/features/integrations/hooks/use-requested-sources";
+} from "@/integrations/hooks/use-requested-sources";
 import type {
   Migration,
   MigrationCategory,
-} from "@/features/integrations/types/sources";
-import { findConnection } from "@/features/integrations/utils/connections";
+} from "@/integrations/types/sources";
+import { findConnection } from "@/integrations/utils/connections";
 import {
   migrationCoverage,
   migrationsOfCategory,
   searchMigrations,
-} from "@/features/integrations/utils/sources";
+} from "@/integrations/utils/sources";
 
 const CATEGORY_ICON: Record<MigrationCategory, IconSvgElement> = {
   email: Mail01Icon,

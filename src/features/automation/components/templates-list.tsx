@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 
 import { hugeicon } from "@/components/common";
 
-import { type Template } from "@/features/automation/types";
+import { type Template } from "@/automation/types";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 const Squares2X2Icon = hugeicon(GridViewIcon, "Squares2X2Icon");

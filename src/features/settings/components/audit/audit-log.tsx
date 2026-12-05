@@ -8,11 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { cn } from "@/lib/utils";
 
-import {
-  type AuditEntry,
-  auditService,
-} from "@/features/settings/audit.service";
-import { SettingsCard } from "@/features/settings/components/settings-card";
+import { type AuditEntry, auditService } from "@/settings/audit.service";
+import { SettingsCard } from "@/settings/components/settings-card";
 
 /** Human labels for the area filter chips (ids come from the backend). */
 const AREA_LABEL: Record<string, string> = {

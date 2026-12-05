@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
-vi.mock("@/features/intelligence/intelligence.service", () => ({
+vi.mock("@/intelligence/intelligence.service", () => ({
   intelligenceService: mocks.intelligenceService,
 }));
 

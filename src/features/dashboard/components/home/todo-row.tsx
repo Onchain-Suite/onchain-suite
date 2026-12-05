@@ -15,11 +15,7 @@ import { Button } from "@/components/ui/button";
 
 import { cn } from "@/lib/utils";
 
-import type {
-  TodayIcon,
-  TodayItem,
-  Urgency,
-} from "@/features/dashboard/utils/today";
+import type { TodayIcon, TodayItem, Urgency } from "@/dashboard/utils/today";
 
 const GLYPH: Record<TodayIcon, IconSvgElement> = {
   inbox: InboxIcon,

@@ -9,15 +9,12 @@ import { Input } from "@/components/ui/input";
 
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
-import type {
-  ExportRequest,
-  ExportRequestFilter,
-} from "@/features/audience/contracts/export-requests";
-import { exportRequestsService } from "@/features/audience/export-requests.service";
+import type { ExportRequest, ExportRequestFilter } from "@/audience/contracts";
+import { exportRequestsService } from "@/audience/export-requests.service";
 import {
   EXPORT_STATUS_LABEL,
   exportDecisionError,
-} from "@/features/audience/utils/export-requests";
+} from "@/audience/utils/export-requests";
 
 const FILTERS: { value: ExportRequestFilter; label: string }[] = [
   { value: "pending", label: "Waiting" },

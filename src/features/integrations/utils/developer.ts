@@ -1,4 +1,4 @@
-import type { WebhookEndpoint } from "../contracts/developer";
+import type { WebhookEndpoint } from "../contracts";
 import { API_ENDPOINTS, type ApiEndpoint } from "../data/api-reference";
 import { TOPIC_DESCRIPTIONS, TOPIC_GROUPS } from "../data/webhook-topics";
 

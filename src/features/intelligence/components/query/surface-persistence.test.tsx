@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QueryTab } from "./index";
-import { useQuerySurface } from "@/features/intelligence/hooks/use-query-surface";
+import { useQuerySurface } from "@/intelligence/hooks/use-query-surface";
 
 const mocks = vi.hoisted(() => ({
   intelligenceService: {
@@ -32,7 +32,7 @@ vi.mock("framer-motion", () => ({
     ),
   },
 }));
-vi.mock("@/features/intelligence/intelligence.service", () => ({
+vi.mock("@/intelligence/intelligence.service", () => ({
   intelligenceService: mocks.intelligenceService,
 }));
 

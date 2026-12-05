@@ -14,7 +14,7 @@
  *
  * Pure: no env reads, no network. The route passes the env value in.
  */
-import type { CalcomBookingPayload } from "../contracts/calcom";
+import type { CalcomBookingPayload } from "../contracts";
 
 /** Parse `CALCOM_EVENT_TYPES` ("15min, Demo | OnchainSuite, 123") to a set. */
 export function parseEventTypeFilter(raw: string | undefined): Set<string> {

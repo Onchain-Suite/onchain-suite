@@ -2,11 +2,8 @@
 
 import { cn } from "@/lib/utils";
 
-import type { StartPath } from "@/features/onboarding-flow/constants/guided";
-import {
-  type GoalOption,
-  goalsFor,
-} from "@/features/onboarding-flow/data/goals";
+import type { StartPath } from "@/onboarding-flow/constants/guided";
+import { type GoalOption, goalsFor } from "@/onboarding-flow/data/goals";
 
 /**
  * Step 2 - the goal (2.7, 7 Nov 2026): the one thing this workspace wants

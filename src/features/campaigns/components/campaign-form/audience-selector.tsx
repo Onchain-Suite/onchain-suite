@@ -33,8 +33,8 @@ import { cn } from "@/lib/utils";
 import {
   ALL_CONTACTS_SELECTION_ID,
   isAllContactsSelected,
-} from "@/features/campaigns/lib/audience";
-import type { List as CampaignList, Segment } from "@/features/campaigns/types";
+} from "@/campaigns/lib/audience";
+import type { List as CampaignList, Segment } from "@/campaigns/types";
 
 const ArrowsUpDownIcon = hugeicon(UnfoldMoreIcon, "ArrowsUpDownIcon");
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");

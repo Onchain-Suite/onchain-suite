@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SendingApprovalAppBanner } from "./sending-approval-app-banner";
-import { toSendingApproval } from "@/features/settings/sending-approval.service";
+import { toSendingApproval } from "@/settings/sending-approval.service";
 
 vi.mock("next/link", () => ({
   default: ({
@@ -15,7 +15,7 @@ vi.mock("next/link", () => ({
   }) => <a href={href}>{children}</a>,
 }));
 const get = vi.fn();
-vi.mock("@/features/settings/sending-approval.service", async (orig) => ({
+vi.mock("@/settings/sending-approval.service", async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
   sendingApprovalService: { get: () => get(), update: vi.fn() },
 }));

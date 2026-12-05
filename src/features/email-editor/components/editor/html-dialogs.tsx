@@ -11,8 +11,8 @@ import { HtmlScreen, SizeMeter } from "./html-screen";
 import {
   cleanGoogleDocsHtml,
   sanitizeEmailHtml,
-} from "@/features/email-editor/utils/email-safety";
-import { emailBytes } from "@/features/email-editor/utils/render-email";
+} from "@/email-editor/utils/email-safety";
+import { emailBytes } from "@/email-editor/utils/render-email";
 
 /**
  * Replace the body with pasted HTML: headings, text, lists, links and images

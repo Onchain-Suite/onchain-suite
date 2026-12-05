@@ -5,7 +5,7 @@ import { EventLeafFields } from "./event-leaf-fields";
 import {
   draftToCondition,
   type EventLeafDraft,
-} from "@/features/automation/utils/conditions/condition-draft";
+} from "@/automation/utils/conditions/condition-draft";
 
 /*
  * Regression: the event rule only offered built-ins plus events the workspace

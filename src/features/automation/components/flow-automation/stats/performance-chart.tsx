@@ -20,7 +20,7 @@ import {
   type DayWindow,
   windowDayRange,
   windowFromIndices,
-} from "@/features/automation/utils/chart-window";
+} from "@/automation/utils/chart-window";
 
 export interface PerformancePoint {
   date: string;

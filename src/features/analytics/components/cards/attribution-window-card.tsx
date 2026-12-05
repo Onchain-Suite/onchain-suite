@@ -6,9 +6,9 @@ import {
   CardError,
   CardLoading,
 } from "../analytics-card";
-import type { AnalyticsPeriod } from "@/features/analytics/contracts/org-analytics";
-import { useAnalyticsSource } from "@/features/analytics/hooks/use-analytics-source";
-import { formatCount } from "@/features/analytics/utils/format";
+import type { AnalyticsPeriod } from "@/analytics/contracts";
+import { useAnalyticsSource } from "@/analytics/hooks/use-analytics-source";
+import { formatCount } from "@/analytics/utils/format";
 
 /**
  * How conversions are credited: last touch, within a window. The reference's

@@ -21,8 +21,8 @@ import { cn, isJsonObject } from "@/lib/utils";
 import {
   NOTIFICATION_TONE_TILE,
   resolveNotificationMeta,
-} from "@/features/notifications/notification-meta";
-import { notificationsService } from "@/features/notifications/notifications.service";
+} from "@/notifications/notification-meta";
+import { notificationsService } from "@/notifications/notifications.service";
 
 const BellIcon = hugeicon(Notification03Icon, "BellIcon");
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");

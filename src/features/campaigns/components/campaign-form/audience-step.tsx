@@ -28,16 +28,16 @@ import {
   type AudienceProfile,
   audienceQueries,
   audienceService,
-} from "@/features/audience";
+} from "@/audience";
 import {
   deriveDisplayName,
   extractWalletFields,
   isSyntheticWalletEmail,
   normalizeTags,
   profileReach,
-} from "@/features/audience";
-import { type CampaignAudienceEstimate } from "@/features/campaigns/campaigns.service";
-import { useChannelConnections } from "@/features/campaigns/hooks/use-channel-connections";
+} from "@/audience";
+import { type CampaignAudienceEstimate } from "@/campaigns/campaigns.service";
+import { useChannelConnections } from "@/campaigns/hooks/use-channel-connections";
 import {
   ALL_CONTACTS_SELECTION_ID,
   getEstimatedRecipientsFromSelection,
@@ -46,19 +46,19 @@ import {
   reachabilityGate,
   reachChannelCount,
   resolveTagsToProfileIds,
-} from "@/features/campaigns/lib/audience";
+} from "@/campaigns/lib/audience";
 import {
   isRateLimitError,
   seedAudienceSyncCache,
   syncAudienceSettings,
-} from "@/features/campaigns/lib/audience-sync";
-import type { List, Segment } from "@/features/campaigns/types";
-import { buildTrackingPayload } from "@/features/campaigns/utils/tracking-payload";
+} from "@/campaigns/lib/audience-sync";
+import type { List, Segment } from "@/campaigns/types";
+import { buildTrackingPayload } from "@/campaigns/utils/tracking-payload";
 import type {
   CampaignChannel,
   CampaignFormData,
-} from "@/features/campaigns/validations";
-import { smartSendingService } from "@/features/settings";
+} from "@/campaigns/validations";
+import { smartSendingService } from "@/settings";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");

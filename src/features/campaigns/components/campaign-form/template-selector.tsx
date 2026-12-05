@@ -51,18 +51,15 @@ import {
   isJsonObject,
 } from "@/lib/utils";
 
-import type { CampaignFormData } from "@/features/campaigns/validations";
+import type { CampaignFormData } from "@/campaigns/validations";
 import {
   buildTemplateSeedPayload,
   LIBRARY_EMAIL_TEMPLATES,
   type LibraryEmailTemplate,
   type TemplateItem,
   templatesService,
-} from "@/features/templates";
-import {
-  ONCHAIN_VARIABLE_SAMPLES,
-  renderMergeTags,
-} from "@/features/templates";
+} from "@/templates";
+import { ONCHAIN_VARIABLE_SAMPLES, renderMergeTags } from "@/templates";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");

@@ -34,10 +34,10 @@ import {
   type ContactRowActions,
   ContactRowActionsProvider,
 } from "./row-actions";
-import type { AudienceOverview } from "@/features/audience/audience.service";
-import type { ContactFieldDefinition } from "@/features/audience/contracts/contact-fields";
-import { useContactsGridLayout } from "@/features/audience/hooks/use-contacts-grid-layout";
-import type { ContactRow } from "@/features/audience/utils/contact-row";
+import type { AudienceOverview } from "@/audience/audience.service";
+import type { ContactFieldDefinition } from "@/audience/contracts";
+import { useContactsGridLayout } from "@/audience/hooks/use-contacts-grid-layout";
+import type { ContactRow } from "@/audience/utils/contact-row";
 
 const whole = new Intl.NumberFormat("en-US");
 const contactsLabel = (n: number) =>

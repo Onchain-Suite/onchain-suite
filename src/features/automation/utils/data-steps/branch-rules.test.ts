@@ -10,7 +10,7 @@ import {
   releaseBranchTargets,
   writeBranchPaths,
 } from "./branch-rules";
-import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
+import type { BuilderIssue } from "@/automation/utils/builder-issues";
 
 const vip = { kind: "field", key: "points", op: "gte", value: 1000 } as const;
 

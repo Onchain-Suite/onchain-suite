@@ -5,12 +5,12 @@ import { toast } from "sonner";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import type { UpdateEmailSettingsInput } from "../contracts/settings";
+import type { UpdateEmailSettingsInput } from "../contracts";
 import { toEmailFailure } from "../emails.service";
 import { emailSettingsService } from "../settings.service";
 import { emailErrorCopy } from "../utils/email-log";
 import { settingsKeys } from "../utils/settings";
-import { DeveloperApiError } from "@/features/integrations";
+import { DeveloperApiError } from "@/integrations";
 
 export function useEmailSettings() {
   const { organizationId } = useAccountOrg();

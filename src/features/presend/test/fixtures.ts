@@ -1,4 +1,4 @@
-import type { PresendCheck, PresendResult } from "../contracts/presend";
+import type { PresendCheck, PresendResult } from "../contracts";
 
 export const warn = (
   code: string,

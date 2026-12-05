@@ -6,9 +6,9 @@ import { describe, expect, it, vi } from "vitest";
 import { BranchStepFields } from "./branch-step-fields";
 import { FieldChangedTriggerFields } from "./field-changed-trigger-fields";
 import { WaitStepFields } from "./wait-step-fields";
-import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
+import type { BuilderIssue } from "@/automation/utils/builder-issues";
 
-vi.mock("@/features/automation/automation.service", () => ({
+vi.mock("@/automation/automation.service", () => ({
   automationService: {
     getEventsCatalog: () => Promise.resolve(["passport_completed"]),
   },

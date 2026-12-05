@@ -9,7 +9,7 @@ let completion = {
   isChecking: false,
   completionPercentage: 50 as number | null,
 };
-vi.mock("@/features/onboarding/hooks/use-onboarding-completion", () => ({
+vi.mock("@/onboarding/hooks/use-onboarding-completion", () => ({
   useOnboardingCompletion: () => completion,
 }));
 

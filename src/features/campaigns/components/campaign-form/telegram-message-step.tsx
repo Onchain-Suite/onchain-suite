@@ -10,9 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-import { DeliveryChoice } from "@/features/campaigns/dm-send/delivery-choice";
-import { checkTelegramChannel } from "@/features/campaigns/telegram/telegram-content";
-import type { CampaignFormData } from "@/features/campaigns/validations";
+import { DeliveryChoice } from "@/campaigns/dm-send/delivery-choice";
+import { checkTelegramChannel } from "@/campaigns/telegram/telegram-content";
+import type { CampaignFormData } from "@/campaigns/validations";
 
 const PaperAirplaneIcon = hugeicon(SentIcon, "PaperAirplaneIcon");
 

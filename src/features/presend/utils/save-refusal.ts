@@ -1,5 +1,4 @@
-import type { EditorSaveBlockCheck } from "../contracts/editor-messages";
-import type { PresendCheck } from "../contracts/presend";
+import type { EditorSaveBlockCheck, PresendCheck } from "../contracts";
 import type { EmailSaveBlock } from "./email-save-block";
 import { parsePresendError, PRESEND_BLOCKED } from "./presend-errors";
 

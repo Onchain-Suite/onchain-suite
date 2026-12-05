@@ -3,9 +3,9 @@ import { isJsonObject } from "@/lib/utils";
 import {
   NOISE_COLUMNS,
   STRUCTURED_TABLE_COLUMN_LIMIT,
-} from "@/features/intelligence/constants/query";
-import type { StructuredResultRow } from "@/features/intelligence/types/query";
-import { dropFormattedSiblingColumns } from "@/features/intelligence/utils";
+} from "@/intelligence/constants/query";
+import type { StructuredResultRow } from "@/intelligence/types/query";
+import { dropFormattedSiblingColumns } from "@/intelligence/utils";
 
 export const asRecord = (row: unknown): Record<string, unknown> =>
   isJsonObject(row) ? (row as Record<string, unknown>) : { value: row };

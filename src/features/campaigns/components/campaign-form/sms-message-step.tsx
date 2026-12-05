@@ -8,12 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 
-import {
-  smsLinks,
-  withTrackedLinks,
-} from "@/features/campaigns/sms/sms-content";
-import { countSmsSegments } from "@/features/campaigns/utils/sms-segments";
-import type { CampaignFormData } from "@/features/campaigns/validations";
+import { smsLinks, withTrackedLinks } from "@/campaigns/sms/sms-content";
+import { countSmsSegments } from "@/campaigns/utils/sms-segments";
+import type { CampaignFormData } from "@/campaigns/validations";
 
 const ChatBubbleLeftEllipsisIcon = hugeicon(
   Message01Icon,

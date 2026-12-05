@@ -28,11 +28,11 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 
-import type { ContactRow } from "@/features/audience/utils/contact-row";
+import type { ContactRow } from "@/audience/utils/contact-row";
 import type {
   ContactsGridSettings,
   GridDensity,
-} from "@/features/audience/utils/contacts-grid-layout";
+} from "@/audience/utils/contacts-grid-layout";
 
 function SwitchRow({
   id,

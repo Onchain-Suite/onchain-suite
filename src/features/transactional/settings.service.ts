@@ -8,12 +8,9 @@ import { isJsonObject } from "@/lib/utils";
  * NEW 4 (2 Dec 2026). Out-of-range or missing values read as the defaults,
  * so the form always holds something it can save.
  */
-import type {
-  EmailSettings,
-  UpdateEmailSettingsInput,
-} from "./contracts/settings";
+import type { EmailSettings, UpdateEmailSettingsInput } from "./contracts";
 import { clampRetention } from "./utils/settings";
-import { developerRequest } from "@/features/integrations";
+import { developerRequest } from "@/integrations";
 
 export type {
   EmailSettings,

@@ -2,15 +2,12 @@
 
 import { cn } from "@/lib/utils";
 
-import type {
-  SplitReport,
-  SplitVariantReport,
-} from "@/features/automation/contracts/stats";
+import type { SplitReport, SplitVariantReport } from "@/automation/contracts";
 import {
   describeRecommendation,
   describeWinnerMetric,
-} from "@/features/automation/utils/split-report";
-import { formatRate } from "@/features/campaigns";
+} from "@/automation/utils/split-report";
+import { formatRate } from "@/campaigns";
 
 function CountCell({
   count,

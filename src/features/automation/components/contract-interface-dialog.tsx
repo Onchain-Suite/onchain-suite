@@ -16,8 +16,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import { automationService } from "@/features/automation/automation.service";
-import { parseJsonish } from "@/features/automation/utils/interface-paste";
+import { automationService } from "@/automation/automation.service";
+import { parseJsonish } from "@/automation/utils/interface-paste";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 

@@ -1,11 +1,14 @@
 "use client";
 
 import { integration, request } from "./connections.service";
-import type { IterableJobStatus } from "./contracts/connections";
-import type { ConnectorRunStatus, ExportJob } from "./contracts/runs";
+import type {
+  ConnectorRunStatus,
+  ExportJob,
+  IterableJobStatus,
+} from "./contracts";
 import { toIterableJob, toIterableStatus } from "./utils/normalize-connections";
 import { toRunStatus } from "./utils/runs";
-import type { ImportConsentDeclaration } from "@/features/audience";
+import type { ImportConsentDeclaration } from "@/audience";
 
 export type { ConnectorRunStatus, ExportJob } from "./contracts/runs";
 

@@ -15,11 +15,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import type { Dashboard } from "@/features/analytics/contracts/dashboards";
+import type { Dashboard } from "@/analytics/contracts";
 import {
   useDashboardActions,
   useDashboardLinks,
-} from "@/features/analytics/hooks/use-dashboards";
+} from "@/analytics/hooks/use-dashboards";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

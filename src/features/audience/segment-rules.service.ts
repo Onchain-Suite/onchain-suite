@@ -11,7 +11,7 @@ import type {
   SegmentReachableCounts,
   SegmentRules,
   SegmentRulesCriteria,
-} from "./contracts/segment-rules";
+} from "./contracts";
 import {
   readSegmentRulesError,
   type SegmentRulesErrorInfo,

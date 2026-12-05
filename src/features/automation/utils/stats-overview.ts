@@ -1,13 +1,13 @@
 import { isJsonObject } from "@/lib/utils";
 
-import type { ConditionNode } from "@/features/automation/contracts/conditions";
 import type {
   AutomationGoalReport,
   AutomationStatsOverview,
-} from "@/features/automation/contracts/stats";
-import { asNullableNumber } from "@/features/automation/utils/coerce";
-import { readEmailKinds } from "@/features/automation/utils/email-kinds";
-import { readSplitReports } from "@/features/automation/utils/split-report";
+  ConditionNode,
+} from "@/automation/contracts";
+import { asNullableNumber } from "@/automation/utils/coerce";
+import { readEmailKinds } from "@/automation/utils/email-kinds";
+import { readSplitReports } from "@/automation/utils/split-report";
 
 const num = (value: unknown): number => {
   if (typeof value === "number" && Number.isFinite(value)) return value;

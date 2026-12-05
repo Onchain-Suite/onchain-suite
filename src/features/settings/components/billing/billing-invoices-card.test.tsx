@@ -8,7 +8,7 @@ const service = vi.hoisted(() => ({
   getBillingInvoices: vi.fn(),
   getInvoiceDownloadUrl: vi.fn(),
 }));
-vi.mock("@/features/billing/billing.service", () => ({
+vi.mock("@/billing/billing.service", () => ({
   billingService: service,
 }));
 

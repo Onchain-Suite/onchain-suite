@@ -10,18 +10,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmailDetailSheet } from "./email-detail-sheet";
 import { EmailLogFilters } from "./email-log-filters";
 import { EmailLogTable } from "./email-log-table";
-import { EventsPane } from "@/features/integrations/client";
-import type { EmailSummary } from "@/features/transactional/contracts/emails";
-import { toEmailFailure } from "@/features/transactional/emails.service";
-import { useEmailLog } from "@/features/transactional/hooks/use-email-log";
+import { EventsPane } from "@/integrations/client";
+import type { EmailSummary } from "@/transactional/contracts";
+import { toEmailFailure } from "@/transactional/emails.service";
+import { useEmailLog } from "@/transactional/hooks/use-email-log";
 import {
   emailErrorCopy,
   type EmailLogFilterInput,
   EMPTY_FILTERS,
   hasFilters,
   toListFilters,
-} from "@/features/transactional/utils/email-log";
-import { API_KEYS_HREF } from "@/features/transactional/utils/routes";
+} from "@/transactional/utils/email-log";
+import { API_KEYS_HREF } from "@/transactional/utils/routes";
 
 const BOX =
   "rounded-xl border border-dashed border-border px-6 py-10 text-center text-[13px] leading-relaxed text-ink-secondary";

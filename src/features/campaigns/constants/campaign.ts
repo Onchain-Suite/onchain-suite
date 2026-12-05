@@ -4,8 +4,8 @@ import type {
   MergeTag,
   Segment,
   Timezone,
-} from "@/features/campaigns/types";
-import { ALL_VARIABLES } from "@/features/templates";
+} from "@/campaigns/types";
+import { ALL_VARIABLES } from "@/templates";
 
 export const CAMPAIGN_LISTS: List[] = [
   { id: "newsletter", name: "Newsletter", count: 1, starred: true },

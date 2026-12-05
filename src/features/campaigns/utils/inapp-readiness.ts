@@ -2,7 +2,7 @@ import {
   inAppHasPublishableKey,
   type InAppStatus,
   type PushCredential,
-} from "@/features/settings";
+} from "@/settings";
 
 /**
  * "unknown" means we couldn't read the setup (e.g. a non-admin sender gets a 403

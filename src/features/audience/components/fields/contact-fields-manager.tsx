@@ -25,15 +25,15 @@ import { Button } from "@/components/ui/button";
 
 import { ContactFieldDialog } from "./contact-field-dialog";
 import { ContactFieldValueText } from "./contact-field-value";
-import { ContactFieldsError } from "@/features/audience/contact-fields.service";
-import type { ContactFieldDefinition } from "@/features/audience/contracts/contact-fields";
+import { ContactFieldsError } from "@/audience/contact-fields.service";
+import type { ContactFieldDefinition } from "@/audience/contracts";
 import {
   useCanEditContactFields,
   useContactFieldMutations,
   useContactFields,
-} from "@/features/audience/hooks/use-contact-fields";
-import { contactFieldErrorMessage } from "@/features/audience/utils/contact-field-errors";
-import { FIELD_TYPE_LABEL } from "@/features/audience/utils/contact-fields";
+} from "@/audience/hooks/use-contact-fields";
+import { contactFieldErrorMessage } from "@/audience/utils/contact-field-errors";
+import { FIELD_TYPE_LABEL } from "@/audience/utils/contact-fields";
 
 const errorText = (e: unknown) =>
   e instanceof ContactFieldsError

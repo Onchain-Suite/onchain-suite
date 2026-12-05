@@ -1,5 +1,5 @@
 import type { AudienceProfile } from "../audience.service";
-import type { ContactFieldValues } from "../contracts/contact-fields";
+import type { ContactFieldValues } from "../contracts";
 import { readFieldValues } from "./contact-fields";
 import {
   deriveDisplayName,

@@ -8,7 +8,7 @@ import {
   MERGE_TAGS,
   REQUIRED_TAGS,
   tagToken,
-} from "@/features/email-editor/data/merge-tags";
+} from "@/email-editor/data/merge-tags";
 
 const REQUIRED = new Set<string>(REQUIRED_TAGS);
 

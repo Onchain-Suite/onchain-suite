@@ -2,8 +2,8 @@ import { isStructuredResult, normalizeStructuredRows } from "./result-shaping";
 import type {
   IntelligenceAgentQueryResponse,
   IntelligenceAgentStep,
-} from "@/features/intelligence/intelligence.service";
-import type { ChatMessage } from "@/features/intelligence/types/query";
+} from "@/intelligence/intelligence.service";
+import type { ChatMessage } from "@/intelligence/types/query";
 
 type ToolStep = NonNullable<ChatMessage["toolSteps"]>[number];
 

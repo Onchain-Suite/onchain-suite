@@ -38,7 +38,7 @@ import {
   type PushCredential,
   pushCredentialsService,
   type PushProvider,
-} from "@/features/settings/push-credentials.service";
+} from "@/settings/push-credentials.service";
 
 const ArrowTopRightOnSquareIcon = hugeicon(
   ArrowUpRight03Icon,

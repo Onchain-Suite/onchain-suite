@@ -16,11 +16,8 @@ import { Icon, type IconSvgElement } from "@/components/common";
 
 import { cn } from "@/lib/utils";
 
-import { FRESHNESS } from "@/features/integrations/data/sources";
-import type {
-  Freshness,
-  SourceKindIcon,
-} from "@/features/integrations/types/sources";
+import { FRESHNESS } from "@/integrations/data/sources";
+import type { Freshness, SourceKindIcon } from "@/integrations/types/sources";
 
 /** SourceKindIcon (data-layer key) -> icon, so the data stays React-free. */
 export const KIND_ICON: Record<SourceKindIcon, IconSvgElement> = {

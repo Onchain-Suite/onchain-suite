@@ -8,13 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 
-import type { TemplateVariable } from "@/features/transactional/contracts/templates";
+import type { TemplateVariable } from "@/transactional/contracts";
 import {
   type DraftFields,
   syncVariables,
   undeclaredVariables,
   usedVariables,
-} from "@/features/transactional/utils/templates";
+} from "@/transactional/utils/templates";
 
 /**
  * The variables a send passes. Required ones refuse a send without them

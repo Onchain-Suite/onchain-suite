@@ -6,11 +6,11 @@ import { useEffect, useState } from "react";
 
 import { Icon } from "@/components/common";
 
-import { useSendingApproval } from "@/features/settings/hooks/use-sending-approval";
+import { useSendingApproval } from "@/settings/hooks/use-sending-approval";
 import {
   approvalApplies,
   SENDING_APPROVAL_HREF,
-} from "@/features/settings/utils/sending-approval";
+} from "@/settings/utils/sending-approval";
 
 const DISMISS_KEY = "onchain.sending-approval-banner.dismissed";
 

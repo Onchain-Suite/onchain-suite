@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
-import { IntegrationsPage } from "@/features/integrations/pages";
-import { legacyEmailLogRedirect } from "@/features/transactional/utils/routes";
+import { IntegrationsPage } from "@/integrations/pages";
+import { legacyEmailLogRedirect } from "@/transactional/utils/routes";
 
 export const dynamic = "force-dynamic";
 

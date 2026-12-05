@@ -1,7 +1,6 @@
 "use client";
 
-import type { BuiltInDashboardId } from "../contracts/dashboards";
-import type { AnalyticsPeriod } from "../contracts/org-analytics";
+import type { AnalyticsPeriod, BuiltInDashboardId } from "../contracts";
 import { BUILT_IN_LAYOUTS, type LayoutCard } from "../data/builtin-layouts";
 import { AttributionWindowCard } from "./cards/attribution-window-card";
 import { CampaignFunnelCard } from "./cards/campaign-funnel-card";

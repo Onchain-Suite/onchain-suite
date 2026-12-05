@@ -9,8 +9,8 @@ import {
 import { Icon } from "@/components/common";
 
 import { SourceMark } from "../sources/source-visuals";
-import type { Migration } from "@/features/integrations/types/sources";
-import type { MigrationCoverage } from "@/features/integrations/utils/sources";
+import type { Migration } from "@/integrations/types/sources";
+import type { MigrationCoverage } from "@/integrations/utils/sources";
 
 const COVERAGE: Record<
   MigrationCoverage,

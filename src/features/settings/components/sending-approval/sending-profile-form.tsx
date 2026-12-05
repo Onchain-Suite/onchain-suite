@@ -18,19 +18,16 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { getSelectedOrganizationId } from "@/lib/utils";
 
-import type {
-  SendingApproval,
-  SendingProjectType,
-} from "@/features/settings/contracts/sending-approval";
-import { sendingApprovalKey } from "@/features/settings/hooks/use-sending-approval";
-import { sendingApprovalService } from "@/features/settings/sending-approval.service";
+import type { SendingApproval, SendingProjectType } from "@/settings/contracts";
+import { sendingApprovalKey } from "@/settings/hooks/use-sending-approval";
+import { sendingApprovalService } from "@/settings/sending-approval.service";
 import {
   draftFromApproval,
   profileDraftErrors,
   profileDraftToBody,
   PROJECT_TYPE_OPTIONS,
   type SendingProfileDraft,
-} from "@/features/settings/utils/sending-approval";
+} from "@/settings/utils/sending-approval";
 
 function FieldError({ text }: { text?: string }) {
   return text ? <p className="text-xs text-destructive">{text}</p> : null;

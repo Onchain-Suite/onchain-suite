@@ -16,8 +16,8 @@ import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { usePagination } from "@/hooks/client/use-pagination";
 
 import { SettingsCard, StatusPill } from "../settings-card";
-import { channelSetupHref } from "@/features/channels";
-import { senderIdentitiesService } from "@/features/settings/sender-identities.service";
+import { channelSetupHref } from "@/channels";
+import { senderIdentitiesService } from "@/settings/sender-identities.service";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 

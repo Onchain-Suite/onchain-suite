@@ -25,9 +25,9 @@ import { useOrgSwitcherContextOptional } from "@/layout/components/org-switcher-
 import { cn } from "@/lib/utils";
 
 import { CHANNEL_ICON } from "../channel-icons";
-import { SETUP_GUIDES } from "@/features/channels/data/setup-guides";
-import type { ChannelId } from "@/features/channels/types/channel";
-import { handoffMinutes, handoffText } from "@/features/channels/utils/handoff";
+import { SETUP_GUIDES } from "@/channels/data/setup-guides";
+import type { ChannelId } from "@/channels/types/channel";
+import { handoffMinutes, handoffText } from "@/channels/utils/handoff";
 
 const TEAM_HREF = "/settings?tab=team";
 

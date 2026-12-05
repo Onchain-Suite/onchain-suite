@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { TeamSeats } from "./team-seats";
-import { seatUsage } from "@/features/billing";
+import { seatUsage } from "@/billing";
 
 const usage = (members: number, pendingInvites: number, limit: number) => {
   const u = seatUsage({ members, pendingInvites, limit });

@@ -2,7 +2,7 @@ import { CopyButton } from "@/components/common/copy-button";
 
 import { cn } from "@/lib/utils";
 
-import type { DnsRecordRow } from "@/features/channels/utils/domain-dns";
+import type { DnsRecordRow } from "@/channels/utils/domain-dns";
 
 /** The edit instructions for a conflicting (or informational) existing record. */
 export function ConflictBox({

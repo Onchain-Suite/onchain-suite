@@ -21,11 +21,11 @@ import { ConnectorPanel } from "../connect/connector-panel";
 import { EventsApiPanel } from "./events-api-panel";
 import { SourceActions } from "./source-actions";
 import { FreshChip } from "./source-visuals";
-import { connectorFor } from "@/features/integrations/data/connectors";
-import { FRESHNESS } from "@/features/integrations/data/sources";
-import { requestSource } from "@/features/integrations/hooks/use-requested-sources";
-import type { DataSource } from "@/features/integrations/types/sources";
-import { setupDocUrl } from "@/features/integrations/utils/sources";
+import { connectorFor } from "@/integrations/data/connectors";
+import { FRESHNESS } from "@/integrations/data/sources";
+import { requestSource } from "@/integrations/hooks/use-requested-sources";
+import type { DataSource } from "@/integrations/types/sources";
+import { setupDocUrl } from "@/integrations/utils/sources";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");

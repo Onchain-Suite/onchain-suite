@@ -12,10 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import type {
-  EmailEnvironment,
-  EmailStatus,
-} from "@/features/transactional/contracts/emails";
+import type { EmailEnvironment, EmailStatus } from "@/transactional/contracts";
 import {
   EMAIL_ENVIRONMENTS,
   EMAIL_STATUSES,
@@ -23,7 +20,7 @@ import {
   emailStatusBadge,
   EMPTY_FILTERS,
   hasFilters,
-} from "@/features/transactional/utils/email-log";
+} from "@/transactional/utils/email-log";
 
 /** Radix Select cannot hold an empty value, so "any" is its own item. */
 const ANY = "any";

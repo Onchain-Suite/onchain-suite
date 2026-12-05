@@ -27,22 +27,22 @@ import { TemplateVersions } from "./template-versions";
 import type {
   TemplateVariable,
   TemplateVersion,
-} from "@/features/transactional/contracts/templates";
-import { toEmailFailure } from "@/features/transactional/emails.service";
+} from "@/transactional/contracts";
+import { toEmailFailure } from "@/transactional/emails.service";
 import {
   type SaveState,
   useTemplateDraft,
-} from "@/features/transactional/hooks/use-template-draft";
+} from "@/transactional/hooks/use-template-draft";
 import {
   useTemplate,
   useTemplateActions,
   useTemplateVersions,
-} from "@/features/transactional/hooks/use-templates";
-import { TRANSACTIONAL_ROUTES } from "@/features/transactional/utils/routes";
+} from "@/transactional/hooks/use-templates";
+import { TRANSACTIONAL_ROUTES } from "@/transactional/utils/routes";
 import {
   hasUnpublishedChanges,
   templateErrorCopy,
-} from "@/features/transactional/utils/templates";
+} from "@/transactional/utils/templates";
 
 const SAVE_LABEL: Record<SaveState["kind"], string> = {
   saved: "Draft saved",

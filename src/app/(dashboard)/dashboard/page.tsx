@@ -1,8 +1,8 @@
 import { getAuthSession } from "@/lib/guard";
 import { getFullName } from "@/lib/utils";
 
-import { MainDashboard } from "@/features/dashboard/page";
-import { nonEmpty } from "@/features/dashboard/utils/text";
+import { MainDashboard } from "@/dashboard/page";
+import { nonEmpty } from "@/dashboard/utils/text";
 
 export const dynamic = "force-dynamic";
 

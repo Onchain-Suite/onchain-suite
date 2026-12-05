@@ -5,7 +5,7 @@ import { SceneContract } from "./illustrations/scene-contract";
 import { SceneDns } from "./illustrations/scene-dns";
 import { SceneProject } from "./illustrations/scene-project";
 import { SceneTechnical } from "./illustrations/scene-technical";
-import { type StepId } from "@/features/onboarding-flow/constants/guided";
+import { type StepId } from "@/onboarding-flow/constants/guided";
 
 /**
  * The product illustration beside the question, tailored to the current step and topped with a

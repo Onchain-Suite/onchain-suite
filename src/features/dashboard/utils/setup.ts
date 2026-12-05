@@ -1,4 +1,4 @@
-import type { DomainAuthMap, SenderDomainRecord } from "@/features/settings";
+import type { DomainAuthMap, SenderDomainRecord } from "@/settings";
 
 /*
  * Pure rules behind the Getting started checklist: what counts as done for

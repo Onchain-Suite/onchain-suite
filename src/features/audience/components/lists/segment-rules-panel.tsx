@@ -19,22 +19,19 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { SegmentRulesEditor } from "./segment-rules-editor";
-import type {
-  PutSegmentRulesResult,
-  SegmentRules,
-} from "@/features/audience/contracts/segment-rules";
+import type { PutSegmentRulesResult, SegmentRules } from "@/audience/contracts";
 import {
   SegmentRulesError,
   segmentRulesService,
-} from "@/features/audience/segment-rules.service";
+} from "@/audience/segment-rules.service";
 import {
   describeRules,
   isRulesComplete,
   ruleIssuesOf,
   segmentRulesErrorMessage,
-} from "@/features/audience/utils/segment-rules";
-import type { ConditionIssue } from "@/features/automation";
-import { useConditionCatalog } from "@/features/automation";
+} from "@/audience/utils/segment-rules";
+import type { ConditionIssue } from "@/automation";
+import { useConditionCatalog } from "@/automation";
 
 const NO_ISSUES: ConditionIssue[] = [];
 

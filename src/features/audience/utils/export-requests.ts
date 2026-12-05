@@ -4,7 +4,7 @@ import type {
   ExportRequest,
   ExportRequestList,
   ExportRequestStatus,
-} from "../contracts/export-requests";
+} from "../contracts";
 
 /** What `POST /audience/exports` started: a download job, or a request waiting for a second admin. */
 export type ExportStart =

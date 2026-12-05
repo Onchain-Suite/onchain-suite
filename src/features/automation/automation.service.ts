@@ -3,10 +3,10 @@ import type { AxiosError, AxiosRequestConfig } from "axios";
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
-import type { EmailKindCounts, EntryListQuery } from "./contracts/stats";
+import type { EmailKindCounts, EntryListQuery } from "./contracts";
 import type { TemplateStep } from "./data/protocol-templates";
 import { withApiErrorFields } from "./utils/builder-issues";
-import type { AutomationPresendGraph, PresendResult } from "@/features/presend";
+import type { AutomationPresendGraph, PresendResult } from "@/presend";
 
 const pickOrgId = (orgId?: string) =>
   orgId ?? getSelectedOrganizationId() ?? null;

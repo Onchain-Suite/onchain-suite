@@ -2,13 +2,13 @@
 
 import { cn } from "@/lib/utils";
 
-import type { useSegmentPreview } from "@/features/audience/hooks/use-segment-preview";
+import type { useSegmentPreview } from "@/audience/hooks/use-segment-preview";
 import {
   PREVIEW_MESSAGES,
   previewHeadline,
   previewReach,
   previewState,
-} from "@/features/audience/utils/segment-preview-text";
+} from "@/audience/utils/segment-preview-text";
 
 /** The live count under a list's rules: who matches, and who can be reached. */
 export function SegmentPreviewSummary({

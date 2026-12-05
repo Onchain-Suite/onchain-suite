@@ -7,7 +7,7 @@ import type {
   ContactFieldDefinition,
   ContactFieldOption,
   ContactFieldType,
-} from "./contracts/contact-fields";
+} from "./contracts";
 
 export type {
   ContactFieldDefinition,

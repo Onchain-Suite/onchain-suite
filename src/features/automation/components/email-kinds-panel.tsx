@@ -1,9 +1,9 @@
-import { NoValue } from "@/features/automation/components/no-value";
-import type { EmailKindCounts } from "@/features/automation/contracts/stats";
+import { NoValue } from "@/automation/components/no-value";
+import type { EmailKindCounts } from "@/automation/contracts";
 import {
   primaryEmailKindFigures,
   secondaryEmailKindFigures,
-} from "@/features/automation/utils/email-kinds";
+} from "@/automation/utils/email-kinds";
 
 /**
  * Company vs personal email, counted in distinct contacts. Company and

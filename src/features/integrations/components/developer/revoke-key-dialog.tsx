@@ -13,8 +13,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import type { DeveloperKey } from "@/features/integrations/contracts/developer";
-import { developerService } from "@/features/integrations/developer.service";
+import type { DeveloperKey } from "@/integrations/contracts";
+import { developerService } from "@/integrations/developer.service";
 
 const DEVELOPER_KEYS = ["developer", "keys"] as const;
 

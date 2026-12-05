@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { getPreviewPostDocBySlug } from "@/features/website/onchain-suite/blog/blog.service";
-import { LivePreviewPost } from "@/features/website/onchain-suite/blog/components/live-preview-post";
+import { getPreviewPostDocBySlug } from "@/website/blog/blog.service";
+import { LivePreviewPost } from "@/website/blog/components/live-preview-post";
 
 /**
  * Draft preview target for the Payload admin's live-preview pane and the

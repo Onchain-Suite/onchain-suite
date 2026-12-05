@@ -1,4 +1,4 @@
-import { TransactionalShell } from "@/features/transactional/pages";
+import { TransactionalShell } from "@/transactional/pages";
 
 export const dynamic = "force-dynamic";
 

@@ -13,16 +13,13 @@ import { EndpointDialog } from "./endpoint-dialog";
 import { RemoveEndpointDialog } from "./remove-endpoint-dialog";
 import { ToneBadge } from "./tone-badge";
 import { WebhookDetail } from "./webhook-detail";
-import type { WebhookEndpoint } from "@/features/integrations/contracts/developer";
-import { DeveloperApiError } from "@/features/integrations/developer.service";
+import type { WebhookEndpoint } from "@/integrations/contracts";
+import { DeveloperApiError } from "@/integrations/developer.service";
 import {
   useWebhookActions,
   useWebhooks,
-} from "@/features/integrations/hooks/use-webhooks";
-import {
-  webhookHealth,
-  webhookSummary,
-} from "@/features/integrations/utils/developer";
+} from "@/integrations/hooks/use-webhooks";
+import { webhookHealth, webhookSummary } from "@/integrations/utils/developer";
 
 const EMPTY = "text-[13px] leading-relaxed text-ink-tertiary";
 

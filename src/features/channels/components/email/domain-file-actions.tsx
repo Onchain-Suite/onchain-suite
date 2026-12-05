@@ -6,16 +6,9 @@ import { toast } from "sonner";
 import { Icon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
-import {
-  buildDnsCsv,
-  dnsCsvFilename,
-} from "@/features/channels/utils/dns-records-csv";
-import {
-  recordName,
-  recordValue,
-  zoneFile,
-} from "@/features/channels/utils/dns-view";
-import type { DnsRecordRow } from "@/features/channels/utils/domain-dns";
+import { buildDnsCsv, dnsCsvFilename } from "@/channels/utils/dns-records-csv";
+import { recordName, recordValue, zoneFile } from "@/channels/utils/dns-view";
+import type { DnsRecordRow } from "@/channels/utils/domain-dns";
 
 function saveText(filename: string, text: string, mime: string) {
   const url = URL.createObjectURL(new Blob([text], { type: mime }));

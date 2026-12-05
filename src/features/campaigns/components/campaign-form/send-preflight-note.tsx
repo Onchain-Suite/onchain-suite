@@ -5,8 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 
 import { Icon } from "@/components/common";
 
-import { campaignsService } from "@/features/campaigns/campaigns.service";
-import { preflightLines } from "@/features/campaigns/utils/send-preflight";
+import { campaignsService } from "@/campaigns/campaigns.service";
+import { preflightLines } from "@/campaigns/utils/send-preflight";
 
 /**
  * The review step's "who actually gets this" line, from

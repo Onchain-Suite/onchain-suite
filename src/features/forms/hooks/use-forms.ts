@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import type { FormAnalyticsRange } from "../contracts/analytics";
+import type { FormAnalyticsRange } from "../contracts";
 import {
   type CaptureForm,
   type CreateFormInput,

@@ -21,26 +21,26 @@ import { ConnectSourceDialog } from "./connect-source-dialog";
 import { SourceCard } from "./source-card";
 import { SourceDetail } from "./source-detail";
 import { KIND_ICON } from "./source-visuals";
-import { ImportContractsDialog } from "@/features/audience/client";
-import { SOURCE_KINDS, SOURCES } from "@/features/integrations/data/sources";
-import { useConnections } from "@/features/integrations/hooks/use-connections";
+import { ImportContractsDialog } from "@/audience/client";
+import { SOURCE_KINDS, SOURCES } from "@/integrations/data/sources";
+import { useConnections } from "@/integrations/hooks/use-connections";
 import {
   requestSource,
   useRequestedSources,
-} from "@/features/integrations/hooks/use-requested-sources";
+} from "@/integrations/hooks/use-requested-sources";
 import type {
   DataSource,
   SourceKind,
   SourceStatus,
-} from "@/features/integrations/types/sources";
+} from "@/integrations/types/sources";
 import {
   fallbackSources,
   searchSources,
   sourceCount,
   sourcesOfKind,
   sourceStatus,
-} from "@/features/integrations/utils/sources";
-import { projectSettingsQueries } from "@/features/settings";
+} from "@/integrations/utils/sources";
+import { projectSettingsQueries } from "@/settings";
 
 const RAIL_ICON = "size-[15px] shrink-0";
 

@@ -19,7 +19,7 @@ import {
   useTour,
 } from "../hooks/use-tour";
 import { useWorkspaceMode } from "../hooks/use-workspace-mode";
-import { CerebraMark } from "@/features/onboarding-flow/client";
+import { CerebraMark } from "@/onboarding-flow/client";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 

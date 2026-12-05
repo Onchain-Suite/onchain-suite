@@ -3,18 +3,18 @@ import type { AxiosError, AxiosRequestConfig } from "axios";
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
-import type { ConnectionSummary } from "./contracts/connections";
 import type {
   CampaignGoal,
+  CampaignLiftResult,
+  ConnectionSummary,
   CreateGoalPayload,
   GoalMeasurement,
-} from "./contracts/goals";
-import type { HumanEngagement } from "./contracts/human-engagement";
-import type { CampaignLiftResult } from "./contracts/lift";
-import type { SendPreflight } from "./contracts/send-preflight";
+  HumanEngagement,
+  SendPreflight,
+} from "./contracts";
 import { withApiErrorFields } from "./lib/launch-errors";
 import type { Campaign, CampaignSendProgress } from "./types/campaign";
-import type { PresendResult } from "@/features/presend";
+import type { PresendResult } from "@/presend";
 
 export interface ListCampaignsParams {
   page?: number;

@@ -2,6 +2,7 @@ import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
 import type {
+  AnalyticsPeriod,
   ChartData,
   ChartSpec,
   CreateDashboardBody,
@@ -10,8 +11,7 @@ import type {
   PublicDashboardView,
   PublishedLink,
   UpdateDashboardBody,
-} from "./contracts/dashboards";
-import type { AnalyticsPeriod } from "./contracts/org-analytics";
+} from "./contracts";
 import { composeCharts } from "./utils/compose-charts";
 import {
   createDashboard,

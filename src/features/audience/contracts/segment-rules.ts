@@ -1,4 +1,4 @@
-import type { ConditionNode } from "@/features/automation";
+import type { ConditionNode } from "@/automation";
 
 /**
  * Rule-based lists (onchain-backend `src/modules/segment-rules/API.md`,

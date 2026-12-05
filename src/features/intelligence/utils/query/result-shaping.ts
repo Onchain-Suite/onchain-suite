@@ -2,18 +2,18 @@ import { isJsonObject } from "@/lib/utils";
 import { parseDisplayNumber } from "@/utils/number-format";
 
 import { asRecord, columnsFromRows, prettifyColumnLabel } from "./row-cells";
-import type { ChartSeriesPoint } from "@/features/intelligence/components/query/chat-result-card";
+import type { ChartSeriesPoint } from "@/intelligence/components/query/chat-result-card";
 import {
   CHART_LABEL_COLUMNS,
   CHART_VALUE_COLUMNS,
   ENVELOPE_COLUMNS,
   GENERIC_RESULT_KINDS,
-} from "@/features/intelligence/constants/query";
+} from "@/intelligence/constants/query";
 import type {
   IntelligenceAgentStructuredResult,
   IntelligenceAgentStructuredResultKind,
-} from "@/features/intelligence/intelligence.service";
-import type { StructuredResultRow } from "@/features/intelligence/types/query";
+} from "@/intelligence/intelligence.service";
+import type { StructuredResultRow } from "@/intelligence/types/query";
 
 export const isStructuredResult = (
   value: unknown

@@ -1,7 +1,4 @@
-import type {
-  FormCaptureType,
-  FormStyleId,
-} from "@/features/forms/forms.catalog";
+import type { FormCaptureType, FormStyleId } from "@/forms/forms.catalog";
 
 /**
  * Schematic thumbnails for the style / template pickers. Pure SVG using

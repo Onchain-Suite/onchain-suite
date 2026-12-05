@@ -8,19 +8,19 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { Notice } from "../shell/notice";
-import type { EmailSettings } from "@/features/transactional/contracts/settings";
-import { toEmailFailure } from "@/features/transactional/emails.service";
+import type { EmailSettings } from "@/transactional/contracts";
+import { toEmailFailure } from "@/transactional/emails.service";
 import {
   useEmailSettings,
   useUpdateEmailSettings,
-} from "@/features/transactional/hooks/use-email-settings";
-import { emailErrorCopy } from "@/features/transactional/utils/email-log";
+} from "@/transactional/hooks/use-email-settings";
+import { emailErrorCopy } from "@/transactional/utils/email-log";
 import {
   parseRetentionForm,
   RETENTION_LIMITS,
   type RetentionField,
   settingsPatch,
-} from "@/features/transactional/utils/settings";
+} from "@/transactional/utils/settings";
 
 const FIELDS: { field: RetentionField; label: string; help: string }[] = [
   {

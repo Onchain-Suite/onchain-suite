@@ -1,4 +1,4 @@
-import { AnalyticsSkeleton } from "@/features/analytics/analytics-skeleton";
+import { AnalyticsSkeleton } from "@/analytics/analytics-skeleton";
 
 /**
  * Route-level skeleton for /intelligence/analytics. Without this, navigation

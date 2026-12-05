@@ -1,7 +1,7 @@
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
-import type { AssetKind, UploadedAsset } from "./contracts/assets";
+import type { AssetKind, UploadedAsset } from "./contracts";
 
 export type { AssetKind, UploadedAsset } from "./contracts/assets";
 

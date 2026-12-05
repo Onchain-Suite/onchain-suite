@@ -14,12 +14,12 @@ import {
   API_ENDPOINTS,
   type ApiEndpoint,
   type ApiMethod,
-} from "@/features/integrations/data/api-reference";
+} from "@/integrations/data/api-reference";
 import {
   curlFor,
   groupEndpoints,
   searchEndpoints,
-} from "@/features/integrations/utils/developer";
+} from "@/integrations/utils/developer";
 
 const LABEL =
   "text-[11.5px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase";

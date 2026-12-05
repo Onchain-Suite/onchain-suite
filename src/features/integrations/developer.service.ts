@@ -35,7 +35,7 @@ import type {
   WebhookEndpointWithSecret,
   WebhookStatus,
   WebhookTestResult,
-} from "./contracts/developer";
+} from "./contracts";
 
 export type {
   CreateKeyInput,

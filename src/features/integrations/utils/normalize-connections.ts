@@ -23,7 +23,7 @@ import type {
   WhatsAppEmbeddedSettings,
   WhatsAppOptInLink,
   WhatsAppWebhookSetup,
-} from "../contracts/connections";
+} from "../contracts";
 
 /*
  * Coercion for connection and integration responses (already unwrapped from

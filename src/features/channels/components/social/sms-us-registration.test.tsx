@@ -3,10 +3,10 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { problems, SmsUsRegistration } from "./sms-us-registration";
-import type { SmsA2pSubmission } from "@/features/integrations";
-import { connectionsService } from "@/features/integrations";
+import type { SmsA2pSubmission } from "@/integrations";
+import { connectionsService } from "@/integrations";
 
-vi.mock("@/features/integrations/connections.service", () => ({
+vi.mock("@/integrations/connections.service", () => ({
   connectionsService: {
     smsA2pStatus: vi.fn(),
     smsA2pSubmit: vi.fn(),

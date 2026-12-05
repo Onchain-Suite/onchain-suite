@@ -21,11 +21,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-import {
-  classifyEnrichmentError,
-  intelligenceService,
-} from "@/features/intelligence";
-import { projectSettingsQueries } from "@/features/settings";
+import { classifyEnrichmentError, intelligenceService } from "@/intelligence";
+import { projectSettingsQueries } from "@/settings";
 
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");

@@ -13,8 +13,6 @@ import {
 import { RootProviders } from "@/providers";
 
 import "@/styles/site.css";
-import { StructuredData } from "@/features/website/onchain-suite/components";
-import { generateMetadata } from "@/features/website/onchain-suite/config";
 import {
   geistMono,
   instrumentSans,
@@ -22,6 +20,8 @@ import {
   jetbrainsMono,
   outfit,
 } from "@/fonts/fonts";
+import { StructuredData } from "@/website/components";
+import { generateMetadata } from "@/website/config";
 
 export const metadata: Metadata = generateMetadata();
 

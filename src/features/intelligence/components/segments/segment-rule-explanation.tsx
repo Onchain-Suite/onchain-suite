@@ -6,8 +6,8 @@ import { hugeicon } from "@/components/common";
 
 import { formatCount } from "@/utils/number-format";
 
-import type { SegmentExplanation } from "@/features/intelligence/contracts/segment-rules";
-import { describeRule } from "@/features/intelligence/utils/segment-builder";
+import type { SegmentExplanation } from "@/intelligence/contracts";
+import { describeRule } from "@/intelligence/utils/segment-builder";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

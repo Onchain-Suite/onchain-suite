@@ -2,7 +2,7 @@ import type {
   TemplateContent,
   TemplateVariable,
   UpdateTemplateInput,
-} from "../contracts/templates";
+} from "../contracts";
 import type { EmailApiFailure } from "./email-log";
 
 /* Pure rules behind the template list and editor. */

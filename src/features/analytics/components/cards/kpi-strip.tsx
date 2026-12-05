@@ -9,17 +9,14 @@ import {
 import { hugeicon } from "@/components/common";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import type {
-  AnalyticsPeriod,
-  KpiValue,
-} from "@/features/analytics/contracts/org-analytics";
-import { useAnalyticsSource } from "@/features/analytics/hooks/use-analytics-source";
+import type { AnalyticsPeriod, KpiValue } from "@/analytics/contracts";
+import { useAnalyticsSource } from "@/analytics/hooks/use-analytics-source";
 import {
   type Delta,
   formatCount,
   formatDelta,
   formatPercent,
-} from "@/features/analytics/utils/format";
+} from "@/analytics/utils/format";
 
 const ArrowTrendingDownIcon = hugeicon(
   ChartDecreaseIcon,

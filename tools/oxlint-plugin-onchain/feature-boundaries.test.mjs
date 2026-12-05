@@ -4,8 +4,6 @@ import {
   boundaryMessage,
   createFeatureBoundaries,
   featureDirOf,
-  LEGACY_FEATURES_ALIAS,
-  legacyFeatureOf,
   listFeatures,
 } from "./feature-boundaries.mjs";
 import { importNode, runRule } from "./run-rule.mjs";
@@ -36,13 +34,14 @@ describe("listFeatures", () => {
 describe("onchain/feature-boundaries (new @/<feature> shape)", () => {
   it("flags a deep import into another feature", () => {
     expect(run(FILE, "@/audience/audience.service")).toHaveLength(1);
-    expect(run(FILE, "@/audience/contracts")).toHaveLength(1);
+    expect(run(FILE, "@/audience/contracts/imports")).toHaveLength(1);
     expect(run(FILE, "@/auth/service/x")).toHaveLength(1);
   });
 
-  it("allows the public entry and the client entry of another feature", () => {
+  it("allows the public, client and contracts entries of another feature", () => {
     expect(run(FILE, "@/audience")).toEqual([]);
     expect(run(FILE, "@/audience/client")).toEqual([]);
+    expect(run(FILE, "@/audience/contracts")).toEqual([]);
   });
 
   it("flags client sub-paths (only the exact client entry is allowed)", () => {
@@ -82,31 +81,12 @@ describe("onchain/feature-boundaries (new @/<feature> shape)", () => {
   });
 });
 
-describe("legacy @/features/<f> shape (delete after the codemod)", () => {
-  const LEGACY = "/r/src/features/campaigns/x.tsx";
-
-  it.runIf(LEGACY_FEATURES_ALIAS)(
-    "keeps the old rule while the flag is on",
-    () => {
-      expect(run(LEGACY, "@/features/audience/audience.service")).toHaveLength(
-        1
-      );
-      expect(run(LEGACY, "@/features/core/auth/service")).toHaveLength(1);
-      expect(run(LEGACY, "@/features/audience")).toEqual([]);
-      expect(run(LEGACY, "@/features/audience/client")).toEqual([]);
-      expect(run(LEGACY, "@/features/campaigns/utils/x")).toEqual([]);
-      expect(
-        run("/r/src/features/core/auth/x.ts", "@/features/core/auth/service")
-      ).toEqual([]);
-      expect(legacyFeatureOf("/r/src/features/core/auth/x.ts")).toBe(
-        "core/auth"
-      );
-    }
-  );
-
-  it.runIf(!LEGACY_FEATURES_ALIAS)("bans @/features/... everywhere", () => {
+describe("@/features/... is retired", () => {
+  it("flags the old @/features/<f> form, even for the own feature", () => {
+    expect(run(FILE, "@/features/audience")).toHaveLength(1);
+    expect(run(FILE, "@/features/campaigns/utils/x")).toHaveLength(1);
     expect(
-      boundaryMessage("@/features/audience", "campaigns", FEATURES, null)
+      boundaryMessage("@/features/audience", "campaigns", FEATURES)
     ).toMatch(/@\/<feature>/);
   });
 });

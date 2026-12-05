@@ -16,7 +16,7 @@ import { cn, isJsonObject } from "@/lib/utils";
 import {
   type IntelligenceProposedAction,
   intelligenceService,
-} from "@/features/intelligence/intelligence.service";
+} from "@/intelligence/intelligence.service";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");

@@ -1,4 +1,4 @@
-import type { ContactFieldDefinition } from "@/features/automation/contracts/contact-fields";
+import type { ContactFieldDefinition } from "@/automation/contracts";
 
 /** The choices a condition editor offers. Built by `useConditionCatalog`. */
 export interface ConditionCatalog {

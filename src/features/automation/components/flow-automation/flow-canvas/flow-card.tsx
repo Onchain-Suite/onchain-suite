@@ -12,7 +12,7 @@ import {
   stepKindLabel,
   stepSummary,
   stepType,
-} from "@/features/automation/utils/step-summary";
+} from "@/automation/utils/step-summary";
 
 const ExclamationCircleIcon = hugeicon(
   AlertCircleIcon,

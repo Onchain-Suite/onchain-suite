@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ReportView } from "./report-view";
-import type { IntelligenceQueryReportDataResponse } from "@/features/intelligence/intelligence.service";
+import type { IntelligenceQueryReportDataResponse } from "@/intelligence/intelligence.service";
 
 const mocks = vi.hoisted(() => ({
   intelligenceService: {
@@ -22,7 +22,7 @@ vi.mock("sonner", () => ({
   toast: mocks.toast,
 }));
 
-vi.mock("@/features/intelligence/intelligence.service", () => ({
+vi.mock("@/intelligence/intelligence.service", () => ({
   intelligenceService: mocks.intelligenceService,
 }));
 

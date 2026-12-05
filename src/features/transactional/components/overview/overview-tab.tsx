@@ -14,20 +14,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { Notice } from "../shell/notice";
 import { StatTile } from "./stat-tile";
-import { toEmailFailure } from "@/features/transactional/emails.service";
-import { useTransactionalCapabilities } from "@/features/transactional/hooks/use-capabilities";
-import { useTodayOverview } from "@/features/transactional/hooks/use-overview";
-import { isShown } from "@/features/transactional/utils/capabilities";
-import { emailErrorCopy } from "@/features/transactional/utils/email-log";
+import { toEmailFailure } from "@/transactional/emails.service";
+import { useTransactionalCapabilities } from "@/transactional/hooks/use-capabilities";
+import { useTodayOverview } from "@/transactional/hooks/use-overview";
+import { isShown } from "@/transactional/utils/capabilities";
+import { emailErrorCopy } from "@/transactional/utils/email-log";
 import {
   deliveredShare,
   OVERVIEW_SAMPLE,
   overviewAnswer,
-} from "@/features/transactional/utils/overview";
+} from "@/transactional/utils/overview";
 import {
   API_KEYS_HREF,
   TRANSACTIONAL_ROUTES,
-} from "@/features/transactional/utils/routes";
+} from "@/transactional/utils/routes";
 
 const n = (v: number) => v.toLocaleString("en-US");
 

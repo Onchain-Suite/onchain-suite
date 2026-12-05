@@ -6,7 +6,7 @@ import type {
   SegmentReachable,
   SegmentRuleExplanation,
   SegmentRules,
-} from "./contracts/segment-rules";
+} from "./contracts";
 import {
   intelligenceRequest,
   intelligenceRequestEnvelope,

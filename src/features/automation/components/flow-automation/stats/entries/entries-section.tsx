@@ -11,11 +11,8 @@ import {
   clearEntryFilters,
   type EntryFilters,
   hasActiveEntryFilters,
-} from "@/features/automation/utils/entry-filters";
-import type {
-  EntryPage,
-  FacetsView,
-} from "@/features/automation/utils/entry-rows";
+} from "@/automation/utils/entry-filters";
+import type { EntryPage, FacetsView } from "@/automation/utils/entry-rows";
 
 function EmptyBox({
   title,

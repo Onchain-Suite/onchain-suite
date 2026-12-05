@@ -19,13 +19,13 @@ import { hugeicon } from "@/components/common";
 import { isJsonObject } from "@/lib/utils";
 
 import { ReportView } from "../query/report-view";
-import { intelligenceService } from "@/features/intelligence/intelligence.service";
+import { intelligenceService } from "@/intelligence/intelligence.service";
 import {
   formatFirstDate,
   formatMoney,
   formatRate,
   formatRecipients,
-} from "@/features/intelligence/utils/report-detail-format";
+} from "@/intelligence/utils/report-detail-format";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");

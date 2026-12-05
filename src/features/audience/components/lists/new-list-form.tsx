@@ -8,18 +8,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { SegmentRulesEditor } from "./segment-rules-editor";
-import type { SegmentRules } from "@/features/audience/contracts/segment-rules";
-import { useSegmentRulesSupported } from "@/features/audience/hooks/use-segment-preview";
+import type { SegmentRules } from "@/audience/contracts";
+import { useSegmentRulesSupported } from "@/audience/hooks/use-segment-preview";
 import {
   SegmentRulesError,
   segmentRulesService,
-} from "@/features/audience/segment-rules.service";
+} from "@/audience/segment-rules.service";
 import {
   isRulesComplete,
   ruleIssuesOf,
   segmentRulesErrorMessage,
-} from "@/features/audience/utils/segment-rules";
-import type { ConditionIssue } from "@/features/automation";
+} from "@/audience/utils/segment-rules";
+import type { ConditionIssue } from "@/automation";
 
 type ListKind = "picked" | "rules";
 

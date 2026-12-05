@@ -26,7 +26,7 @@ import {
   type FlowTree,
   MAX_TRIGGERS,
   type Slot,
-} from "@/features/automation/utils/flow-tree";
+} from "@/automation/utils/flow-tree";
 
 const ArrowsPointingInIcon = hugeicon(MinimizeIcon, "ArrowsPointingInIcon");
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 import { cn } from "@/lib/utils";
 
-import type { ConversionBindings } from "@/features/intelligence/types/query";
+import type { ConversionBindings } from "@/intelligence/types/query";
 
 interface ConversionActionsProps {
   /** The stored query behind this answer, when it has one. */

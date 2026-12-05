@@ -10,8 +10,7 @@ import Link from "next/link";
 
 import { hugeicon } from "@/components/common";
 
-import type { Dashboard } from "../contracts/dashboards";
-import type { AnalyticsPeriod } from "../contracts/org-analytics";
+import type { AnalyticsPeriod, Dashboard } from "../contracts";
 import { defaultFor } from "../utils/gallery";
 
 const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");

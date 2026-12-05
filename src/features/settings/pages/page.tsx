@@ -18,11 +18,8 @@ import { useSendingApproval } from "../hooks/use-sending-approval";
 import { tabs } from "../utils";
 import { approvalApplies } from "../utils/sending-approval";
 import CompanySettingsView from "./company-settings-view";
-import { useContactFields } from "@/features/audience";
-import {
-  ContactFieldsManager,
-  ExportRequestsPanel,
-} from "@/features/audience/client";
+import { useContactFields } from "@/audience";
+import { ContactFieldsManager, ExportRequestsPanel } from "@/audience/client";
 
 export default function SettingsPage() {
   const router = useRouter();

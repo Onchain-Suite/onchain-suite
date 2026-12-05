@@ -1,4 +1,4 @@
-import { NewAutomationPage } from "@/features/automation/pages/new";
+import { NewAutomationPage } from "@/automation/pages/new";
 
 export const dynamic = "force-dynamic";
 

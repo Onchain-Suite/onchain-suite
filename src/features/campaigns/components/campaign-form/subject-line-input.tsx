@@ -25,7 +25,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-import { MERGE_TAGS } from "@/features/campaigns/constants";
+import { MERGE_TAGS } from "@/campaigns/constants";
 
 const FaceSmileIcon = hugeicon(SmileIcon, "FaceSmileIcon");
 const HashtagIcon = hugeicon(HashtagGlyph, "HashtagIcon");

@@ -4,9 +4,9 @@ import { TOOL_SLUGS } from "./(website)/tools/[slug]/tool-slugs";
 import {
   listCategories,
   listPublishedPostRefs,
-} from "@/features/website/onchain-suite/blog/blog.service";
-import { COMPARE_META } from "@/features/website/onchain-suite/components/site/compare-meta";
-import { SITE_CONFIG } from "@/features/website/onchain-suite/config/site";
+} from "@/website/blog/blog.service";
+import { COMPARE_META } from "@/website/components/site/compare-meta";
+import { SITE_CONFIG } from "@/website/config/site";
 
 // Same canonical host the pages' <link rel="canonical"> uses, so the sitemap, the
 // canonical and the served page all agree on ONE host. The old base pointed at

@@ -33,10 +33,10 @@ import {
   useOrgSwitcherContext,
 } from "./org-switcher-context";
 import { OrganizationStatusBanner } from "./organization-status-banner";
-import { PendingCheckoutBanner } from "@/features/billing/components/pending-checkout-banner";
-import { ProductTour } from "@/features/onboarding/components/product-tour";
-import { useOnboardingCompletion } from "@/features/onboarding/hooks/use-onboarding-completion";
-import { SendingApprovalAppBanner } from "@/features/settings/components/sending-approval/sending-approval-app-banner";
+import { PendingCheckoutBanner } from "@/billing/components/pending-checkout-banner";
+import { ProductTour } from "@/onboarding/components/product-tour";
+import { useOnboardingCompletion } from "@/onboarding/hooks/use-onboarding-completion";
+import { SendingApprovalAppBanner } from "@/settings/components/sending-approval/sending-approval-app-banner";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;

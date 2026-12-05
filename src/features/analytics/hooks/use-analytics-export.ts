@@ -4,8 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
-import type { Dashboard } from "../contracts/dashboards";
-import type { AnalyticsPeriod } from "../contracts/org-analytics";
+import type { AnalyticsPeriod, Dashboard } from "../contracts";
 import { layoutMetrics } from "../data/builtin-layouts";
 import { metricDef } from "../data/metric-catalog";
 import { isBuiltIn } from "../utils/dashboards";

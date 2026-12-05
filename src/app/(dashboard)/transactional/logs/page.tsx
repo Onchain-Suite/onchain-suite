@@ -1,4 +1,4 @@
-import { TransactionalLogsPage } from "@/features/transactional/pages";
+import { TransactionalLogsPage } from "@/transactional/pages";
 
 export default function Page() {
   return <TransactionalLogsPage />;

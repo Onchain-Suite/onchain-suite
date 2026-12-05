@@ -3,10 +3,7 @@ import type { AxiosError, AxiosRequestConfig } from "axios";
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
-import type {
-  AnalyticsPeriod,
-  TimeseriesMetric,
-} from "./contracts/org-analytics";
+import type { AnalyticsPeriod, TimeseriesMetric } from "./contracts";
 import {
   toAttribution,
   toAudienceReport,

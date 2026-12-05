@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-import { Field } from "@/features/automation/components/flow-automation/step-panel/panel-ui";
+import { Field } from "@/automation/components/flow-automation/step-panel/panel-ui";
 
 export interface EventNameOption {
   value: string;

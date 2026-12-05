@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EventsApiPanel } from "../sources/events-api-panel";
 import { EventsPane } from "./events-pane";
 import { EventsEmpty, EventsRow, EventsTable } from "./events-table";
-import type { EventsCatalog } from "@/features/integrations/contracts/connections";
+import type { EventsCatalog } from "@/integrations/contracts";
 
 const fmt = new Intl.NumberFormat("en-US");
 

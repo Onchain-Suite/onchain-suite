@@ -3,7 +3,7 @@ import { isJsonObject } from "@/lib/utils";
 import type {
   ContactFieldErrorCode,
   ContactFieldValueError,
-} from "../contracts/contact-fields";
+} from "../contracts";
 
 /** What a failed contact-fields call told us, read off the HTTP error. */
 export interface ContactFieldErrorInfo {

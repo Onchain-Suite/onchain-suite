@@ -18,14 +18,13 @@ import {
 import { nonEmpty } from "../utils/text";
 import { FirstRunQuestion } from "./home/first-run-question";
 import { FirstRunSetup } from "./home/first-run-setup";
-import type { StartPath } from "@/features/onboarding";
-import { projectSettingsKeys } from "@/features/settings";
+import type { StartPath } from "@/onboarding";
+import { projectSettingsKeys } from "@/settings";
 
 // Indexing is a dialog, so it opens in place rather than on another screen; it
 // stays out of the home bundle until someone reaches for it.
 const ImportContractsDialog = dynamic(
-  () =>
-    import("@/features/audience/client").then((m) => m.ImportContractsDialog),
+  () => import("@/audience/client").then((m) => m.ImportContractsDialog),
   { ssr: false }
 );
 

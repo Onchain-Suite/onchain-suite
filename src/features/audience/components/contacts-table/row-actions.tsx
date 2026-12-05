@@ -19,7 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import type { ContactRow } from "@/features/audience/utils/contact-row";
+import type { ContactRow } from "@/audience/utils/contact-row";
 
 /**
  * What a row can do, supplied once by the grid through context so the column

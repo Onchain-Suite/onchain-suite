@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import type { SegmentResult } from "@/features/intelligence/types/query";
+import type { SegmentResult } from "@/intelligence/types/query";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 

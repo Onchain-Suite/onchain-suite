@@ -8,10 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { ObSelect } from "./ob-select";
-import { type ManualContractDraft } from "@/features/onboarding-flow/constants/guided";
-import { DEFAULT_CHAIN } from "@/features/onboarding-flow/data/chains";
-import { useSupportedChains } from "@/features/onboarding-flow/hooks/use-supported-chains";
-import { EVM_ADDRESS_RE } from "@/features/onboarding-flow/utils/contract-lookup";
+import { type ManualContractDraft } from "@/onboarding-flow/constants/guided";
+import { DEFAULT_CHAIN } from "@/onboarding-flow/data/chains";
+import { useSupportedChains } from "@/onboarding-flow/hooks/use-supported-chains";
+import { EVM_ADDRESS_RE } from "@/onboarding-flow/utils/contract-lookup";
 
 /** Contract types offered in the by-hand form (maps loosely to the resolver's standards). */
 const CONTRACT_TYPES: { value: string; label: string }[] = [

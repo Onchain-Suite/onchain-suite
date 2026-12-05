@@ -7,17 +7,17 @@ import { Icon } from "@/components/common";
 import {
   PropertySelect,
   type PropertySelectOption,
-} from "@/features/automation/components/flow-automation/property-select";
-import type { EventWhereOp } from "@/features/automation/contracts/conditions";
+} from "@/automation/components/flow-automation/property-select";
+import type { EventWhereOp } from "@/automation/contracts";
 import {
   emptyWhere,
   type WhereDraft,
-} from "@/features/automation/utils/conditions/condition-draft";
+} from "@/automation/utils/conditions/condition-draft";
 import {
   isListWhereOp,
   WHERE_OP_LABELS,
   WHERE_OPS,
-} from "@/features/automation/utils/conditions/field-operators";
+} from "@/automation/utils/conditions/field-operators";
 
 /** The backend's cap on payload filters per event rule. */
 const MAX_WHERE_FILTERS = 10;

@@ -141,7 +141,7 @@ describe("site.css @source coverage", () => {
   const files = websiteFiles();
 
   it("finds the website routes and the site.css sources", () => {
-    expect(sources).toContain("src/features/website/onchain-suite");
+    expect(sources).toContain("src/features/website");
     expect(files).toContain("src/app/(website)/page.tsx");
     expect(files.length).toBeGreaterThan(100);
   });

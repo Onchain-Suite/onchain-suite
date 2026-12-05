@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { WebhookEndpoint } from "../contracts/developer";
+import type { WebhookEndpoint } from "../contracts";
 import { API_BASE_URL, API_ENDPOINTS } from "../data/api-reference";
 import {
   curlFor,

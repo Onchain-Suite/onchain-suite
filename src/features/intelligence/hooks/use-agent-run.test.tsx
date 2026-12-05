@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useAgentRun } from "./use-agent-run";
-import type { QueryScope } from "@/features/intelligence/types/query";
-import { StreamIdleTimeoutError } from "@/features/intelligence/utils/stream-idle-timeout";
+import type { QueryScope } from "@/intelligence/types/query";
+import { StreamIdleTimeoutError } from "@/intelligence/utils/stream-idle-timeout";
 
 const mocks = vi.hoisted(() => ({
   intelligenceService: {
@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("sonner", () => ({ toast: mocks.toast }));
-vi.mock("@/features/intelligence/intelligence.service", () => ({
+vi.mock("@/intelligence/intelligence.service", () => ({
   intelligenceService: mocks.intelligenceService,
 }));
 

@@ -7,14 +7,14 @@ import { Icon } from "@/components/common";
 import { ConditionIssueList } from "./condition-issue-list";
 import { EventLeafFields } from "./event-leaf-fields";
 import { FieldLeafFields } from "./field-leaf-fields";
-import type { ConditionCatalog } from "@/features/automation/types/condition-catalog";
+import type { ConditionCatalog } from "@/automation/types/condition-catalog";
 import {
   emptyEventLeaf,
   emptyFieldLeaf,
   type LeafDraft,
   type LeafKind,
-} from "@/features/automation/utils/conditions/condition-draft";
-import type { ConditionIssue } from "@/features/automation/utils/conditions/condition-issues";
+} from "@/automation/utils/conditions/condition-draft";
+import type { ConditionIssue } from "@/automation/utils/conditions/condition-issues";
 
 const KIND_LABELS: Record<LeafKind, string> = {
   event: "An event",

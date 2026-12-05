@@ -14,16 +14,16 @@ import {
 
 import { MetricBody } from "../metric-card";
 import type {
+  AnalyticsPeriod,
   ChartKind,
   ChartSpec,
   MetricId,
-} from "@/features/analytics/contracts/dashboards";
-import type { AnalyticsPeriod } from "@/features/analytics/contracts/org-analytics";
+} from "@/analytics/contracts";
 import {
   CHART_LABEL,
   metricDef,
   METRICS,
-} from "@/features/analytics/data/metric-catalog";
+} from "@/analytics/data/metric-catalog";
 
 const GROUPS = Array.from(new Set(METRICS.map((m) => m.group)));
 

@@ -18,20 +18,17 @@ import ChangePlanDialog from "./change-plan-dialog";
 import { PaygWalletCard } from "./payg-wallet-card";
 import { UsageCostBreakdown } from "./usage-cost-breakdown";
 import { UsageRows } from "./usage-rows";
-import { billingService } from "@/features/billing";
+import { billingService } from "@/billing";
 import {
   SettingsCard,
   StatTile,
   StatusPill,
-} from "@/features/settings/components/settings-card";
+} from "@/settings/components/settings-card";
 import {
   subscriptionStatus,
   toTitle,
-} from "@/features/settings/utils/subscription-status";
-import {
-  usageBlockState,
-  usageRows,
-} from "@/features/settings/utils/usage-rows";
+} from "@/settings/utils/subscription-status";
+import { usageBlockState, usageRows } from "@/settings/utils/usage-rows";
 
 const ArrowUpRightIcon = hugeicon(ArrowUpRight01Icon, "ArrowUpRightIcon");
 const CreditCardIcon = hugeicon(CreditCardGlyph, "CreditCardIcon");

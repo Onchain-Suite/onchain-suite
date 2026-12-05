@@ -8,17 +8,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 import { SourceMark } from "./source-visuals";
-import { connectorFor } from "@/features/integrations/data/connectors";
+import { connectorFor } from "@/integrations/data/connectors";
 import {
   FRESHNESS,
   LANE_LABEL,
   SOURCE_KINDS,
-} from "@/features/integrations/data/sources";
-import type {
-  DataSource,
-  SourceStatus,
-} from "@/features/integrations/types/sources";
-import { setupDocUrl } from "@/features/integrations/utils/sources";
+} from "@/integrations/data/sources";
+import type { DataSource, SourceStatus } from "@/integrations/types/sources";
+import { setupDocUrl } from "@/integrations/utils/sources";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");

@@ -32,19 +32,15 @@ import {
   buildProtocolAutomation,
   type ProtocolTemplate,
   protocolTemplates,
-} from "@/features/automation/data/protocol-templates";
-import {
-  type Automation,
-  type Draft,
-  type Template,
-} from "@/features/automation/types";
-import { asNullableNumber } from "@/features/automation/utils/coerce";
+} from "@/automation/data/protocol-templates";
+import { type Automation, type Draft, type Template } from "@/automation/types";
+import { asNullableNumber } from "@/automation/utils/coerce";
 import {
   isPresendStopped,
   requestErrorMessage,
   usePresendGate,
-} from "@/features/presend";
-import { PresendDialog } from "@/features/presend/client";
+} from "@/presend";
+import { PresendDialog } from "@/presend/client";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 

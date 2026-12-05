@@ -25,12 +25,12 @@ import {
   type Role,
   type RoleIcon,
   ROLES,
-} from "@/features/onboarding-flow/constants/guided";
+} from "@/onboarding-flow/constants/guided";
 import {
   type HandoffIcon,
   SETUP_TASKS,
-} from "@/features/onboarding-flow/data/setup-tasks";
-import { useSendHandoff } from "@/features/onboarding-flow/hooks/use-send-handoff";
+} from "@/onboarding-flow/data/setup-tasks";
+import { useSendHandoff } from "@/onboarding-flow/hooks/use-send-handoff";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");

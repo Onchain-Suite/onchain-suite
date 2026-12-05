@@ -12,8 +12,8 @@ import { contractsTile, productEventsTile } from "../utils/events";
 import { ContractsView } from "./events/contracts-view";
 import { EventsHealth } from "./events/events-health";
 import { ProductEvents } from "./events/product-events";
-import { ImportContractsDialog } from "@/features/audience/client";
-import { projectSettingsQueries } from "@/features/settings";
+import { ImportContractsDialog } from "@/audience/client";
+import { projectSettingsQueries } from "@/settings";
 
 type View = "contracts" | "product";
 

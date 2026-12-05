@@ -21,14 +21,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import { analyticsService } from "@/features/analytics/analytics.service";
-import type { DashboardSummary } from "@/features/analytics/contracts/dashboards";
+import { analyticsService } from "@/analytics/analytics.service";
+import type { DashboardSummary } from "@/analytics/contracts";
 import {
   chartsLabel,
   DEFAULT_DASHBOARDS,
   type DefaultDashboard,
   headlineFor,
-} from "@/features/analytics/utils/gallery";
+} from "@/analytics/utils/gallery";
 
 /*
  * All dashboards, as a gallery (2.7, 7 Nov 2026). Analytics opens here, so it

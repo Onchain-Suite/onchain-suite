@@ -11,7 +11,7 @@ import { hugeicon } from "@/components/common";
 
 import { cn } from "@/lib/utils";
 
-import type { QueryHistoryItem } from "@/features/intelligence/utils/query-history";
+import type { QueryHistoryItem } from "@/intelligence/utils/query-history";
 
 const ArrowUturnLeftIcon = hugeicon(Undo02Icon, "ArrowUturnLeftIcon");
 const ClockIcon = hugeicon(Clock01Icon, "ClockIcon");

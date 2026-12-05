@@ -11,11 +11,11 @@ import { Switch } from "@/components/ui/switch";
 
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
-import { SettingsCard } from "@/features/settings/components/settings-card";
+import { SettingsCard } from "@/settings/components/settings-card";
 import {
   type AiSettings,
   messagingSettingsService,
-} from "@/features/settings/messaging-settings.service";
+} from "@/settings/messaging-settings.service";
 
 const AI_QUERY_KEY = ["organization", "settings", "ai"] as const;
 

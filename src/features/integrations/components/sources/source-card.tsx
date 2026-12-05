@@ -8,11 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 import { FreshChip, SourceMark } from "./source-visuals";
-import { LANE_LABEL } from "@/features/integrations/data/sources";
-import type {
-  DataSource,
-  SourceStatus,
-} from "@/features/integrations/types/sources";
+import { LANE_LABEL } from "@/integrations/data/sources";
+import type { DataSource, SourceStatus } from "@/integrations/types/sources";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 

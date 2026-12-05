@@ -12,7 +12,7 @@ import {
   segmentRulesErrorMessage,
   segmentRulesOf,
 } from "./segment-rules";
-import type { ContactFieldDefinition } from "@/features/automation";
+import type { ContactFieldDefinition } from "@/automation";
 
 const field = (
   key: string,

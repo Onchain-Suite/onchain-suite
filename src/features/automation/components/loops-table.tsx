@@ -18,7 +18,7 @@ import {
   type LoopStatus,
   relativeTime,
 } from "../utils/loop-rows";
-import { NoValue } from "@/features/automation/components/no-value";
+import { NoValue } from "@/automation/components/no-value";
 
 const BADGE: Record<LoopStatus, string> = {
   active: "border-success-border bg-success-bg text-success",

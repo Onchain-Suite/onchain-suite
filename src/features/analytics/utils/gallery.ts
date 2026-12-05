@@ -1,4 +1,4 @@
-import type { BuiltInDashboardId } from "../contracts/dashboards";
+import type { BuiltInDashboardId } from "../contracts";
 
 /*
  * The default dashboards, as the 2.7 reference groups them (7 Nov 2026).

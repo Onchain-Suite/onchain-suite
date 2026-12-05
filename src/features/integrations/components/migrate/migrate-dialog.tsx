@@ -15,9 +15,9 @@ import {
 
 import { ConnectorPanel } from "../connect/connector-panel";
 import { MigrationRun } from "./migration-run";
-import { connectorFor } from "@/features/integrations/data/connectors";
-import { MIGRATION_CONSENT } from "@/features/integrations/data/migrations";
-import type { Migration } from "@/features/integrations/types/sources";
+import { connectorFor } from "@/integrations/data/connectors";
+import { MIGRATION_CONSENT } from "@/integrations/data/migrations";
+import type { Migration } from "@/integrations/types/sources";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

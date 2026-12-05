@@ -16,16 +16,16 @@ import { hugeicon } from "@/components/common";
 import { SavedSegmentsList } from "./saved-segments-list";
 import { SegmentPreviewCard } from "./segment-preview-card";
 import { SegmentRuleRow } from "./segment-rule-row";
-import type { SegmentRules } from "@/features/intelligence/contracts/segment-rules";
-import { intelligenceService } from "@/features/intelligence/intelligence.service";
-import { segmentRulesService } from "@/features/intelligence/segment-rules.service";
+import type { SegmentRules } from "@/intelligence/contracts";
+import { intelligenceService } from "@/intelligence/intelligence.service";
+import { segmentRulesService } from "@/intelligence/segment-rules.service";
 import {
   fromCanonicalRules,
   newRule,
   operatorsForField,
   type Rule,
   toCanonicalRules,
-} from "@/features/intelligence/utils/segment-builder";
+} from "@/intelligence/utils/segment-builder";
 
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 const ShieldCheckIcon = hugeicon(ShieldCheckGlyph, "ShieldCheckIcon");

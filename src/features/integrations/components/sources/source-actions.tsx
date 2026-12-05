@@ -8,17 +8,17 @@ import { Button } from "@/components/ui/button";
 
 import { RunProgress } from "../connect/run-progress";
 import { SourceRun } from "./source-run";
-import { connectionsService } from "@/features/integrations/connections.service";
-import type { IdentitySyncResult } from "@/features/integrations/contracts/connections";
-import { usePagedRun } from "@/features/integrations/hooks/use-paged-run";
-import type { ConnectorDef } from "@/features/integrations/types/connectors";
+import { connectionsService } from "@/integrations/connections.service";
+import type { IdentitySyncResult } from "@/integrations/contracts";
+import { usePagedRun } from "@/integrations/hooks/use-paged-run";
+import type { ConnectorDef } from "@/integrations/types/connectors";
 import {
   EMPTY_SYNC,
   madeProgress,
   mergeSync,
   nextSyncBody,
-} from "@/features/integrations/utils/connections";
-import { syncIntro } from "@/features/integrations/utils/sync-intro";
+} from "@/integrations/utils/connections";
+import { syncIntro } from "@/integrations/utils/sync-intro";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 

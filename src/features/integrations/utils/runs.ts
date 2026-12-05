@@ -1,7 +1,10 @@
 import { isJsonObject } from "@/lib/utils";
 
-import type { MigrationHeld } from "../contracts/connections";
-import type { ConnectorRunState, ConnectorRunStatus } from "../contracts/runs";
+import type {
+  ConnectorRunState,
+  ConnectorRunStatus,
+  MigrationHeld,
+} from "../contracts";
 
 /*
  * Pure reading of a background run: coercing the wire shape, and turning the

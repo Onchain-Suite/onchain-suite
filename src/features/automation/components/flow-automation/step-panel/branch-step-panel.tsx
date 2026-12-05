@@ -6,17 +6,17 @@ import type { Node } from "reactflow";
 import { isJsonObject } from "@/lib/utils";
 
 import { BranchStepFields } from "./branch-step-fields";
-import { useConditionCatalog } from "@/features/automation/hooks/use-condition-catalog";
-import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
-import { asString, pickText } from "@/features/automation/utils/coerce";
+import { useConditionCatalog } from "@/automation/hooks/use-condition-catalog";
+import type { BuilderIssue } from "@/automation/utils/builder-issues";
+import { asString, pickText } from "@/automation/utils/coerce";
 import {
   branchIssuesOf,
   type BranchPath,
   newConditionPath,
   readBranchPaths,
   writeBranchPaths,
-} from "@/features/automation/utils/data-steps/branch-rules";
-import { stepKindLabel } from "@/features/automation/utils/step-summary";
+} from "@/automation/utils/data-steps/branch-rules";
+import { stepKindLabel } from "@/automation/utils/step-summary";
 
 /**
  * The If / else step's settings: its paths, read from the node and written

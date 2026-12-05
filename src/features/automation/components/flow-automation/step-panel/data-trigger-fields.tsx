@@ -2,10 +2,10 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { CustomEventTriggerFields } from "@/features/automation/components/flow-automation/step-panel/custom-event-trigger-fields";
-import { FieldChangedTriggerFields } from "@/features/automation/components/flow-automation/step-panel/field-changed-trigger-fields";
-import { contactFieldsService } from "@/features/automation/contact-fields.service";
-import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
+import { CustomEventTriggerFields } from "@/automation/components/flow-automation/step-panel/custom-event-trigger-fields";
+import { FieldChangedTriggerFields } from "@/automation/components/flow-automation/step-panel/field-changed-trigger-fields";
+import { contactFieldsService } from "@/automation/contact-fields.service";
+import type { BuilderIssue } from "@/automation/utils/builder-issues";
 
 /** Triggers on the contact's own data that have a panel of their own. */
 const DATA_TRIGGER_TYPES = new Set(["field_changed", "custom_event"]);

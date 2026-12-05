@@ -12,7 +12,7 @@ import type {
   ResolvedContractKind,
   ResolvedContractStandard,
   ResolveMissReason,
-} from "./contracts/resolve-contract";
+} from "./contracts";
 
 export type {
   ChainRef,

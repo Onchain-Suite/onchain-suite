@@ -21,7 +21,7 @@ import { DefinitionGrid, SettingsCard, StatusPill } from "../settings-card";
 import TwoFactorAuthModal from "../two-factor-auth-modal";
 import PasskeysSection from "./passkeys-section";
 import { useUserProfile } from "./use-user-profile";
-import { fadeInUp } from "@/features/settings/utils";
+import { fadeInUp } from "@/settings/utils";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const PencilIcon = hugeicon(Edit02Icon, "PencilIcon");

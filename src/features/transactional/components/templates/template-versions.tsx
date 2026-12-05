@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime, formatRelativeTime } from "@/lib/date";
 import { cn } from "@/lib/utils";
 
-import type { TemplateVersion } from "@/features/transactional/contracts/templates";
+import type { TemplateVersion } from "@/transactional/contracts";
 
 /**
  * Version history, newest first. A version is frozen: "Preview" renders it,

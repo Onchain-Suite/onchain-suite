@@ -33,7 +33,7 @@
     ".worktrees/**",
     "Onchain Suite Design System v2/**",
     "reference/**",
-    "src/features/website/onchain-suite/components/site/site-bundle.jsx",
+    "src/features/website/components/site/site-bundle.jsx",
     "src/app/(payload)/**",
     "src/payload-types.ts",
     "src/lib/api-types.ts",
@@ -294,10 +294,10 @@
                 "group": [
                   "@/shared/**",
                   "@/ui/**",
-                  "@/auth/**",
+                  "@/features/**",
                   "@/onchain-suite-website/**"
                 ],
-                "message": "Use the canonical alias: @/components, @/hooks, @/layout, @/types, @/config, @/utils, @/services, @/providers or @/features/... - CLAUDE.md Section 15.8."
+                "message": "Use the canonical alias: @/components, @/hooks, @/layout, @/types, @/config, @/utils, @/services, @/providers, @/lib or @/<feature> - CLAUDE.md Section 15.8."
               },
               {
                 "regex": "^@/components/common/(hugeicon|chain-logo|empty-state|section-empty|markdown-lite)$",
@@ -422,10 +422,10 @@
                 "group": [
                   "@/shared/**",
                   "@/ui/**",
-                  "@/auth/**",
+                  "@/features/**",
                   "@/onchain-suite-website/**"
                 ],
-                "message": "Use the canonical alias: @/components, @/hooks, @/layout, @/types, @/config, @/utils, @/services, @/providers or @/features/... - CLAUDE.md Section 15.8."
+                "message": "Use the canonical alias: @/components, @/hooks, @/layout, @/types, @/config, @/utils, @/services, @/providers, @/lib or @/<feature> - CLAUDE.md Section 15.8."
               }
             ]
           }

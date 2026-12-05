@@ -16,7 +16,7 @@ import {
   SEND_MIN_SUBSCRIBERS,
   startPlanCheckout,
   SUITE_TIER_ANCHORS,
-} from "@/features/billing";
+} from "@/billing";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 

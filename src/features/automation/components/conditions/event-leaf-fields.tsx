@@ -6,11 +6,11 @@ import { EventWhereRows } from "./event-where-rows";
 import {
   PropertySelect,
   type PropertySelectOption,
-} from "@/features/automation/components/flow-automation/property-select";
-import { EventNameInput } from "@/features/automation/components/flow-automation/step-panel/event-name-field";
-import type { ConditionCatalog } from "@/features/automation/types/condition-catalog";
-import type { EventLeafDraft } from "@/features/automation/utils/conditions/condition-draft";
-import { checkEventName } from "@/features/automation/utils/conditions/event-name";
+} from "@/automation/components/flow-automation/property-select";
+import { EventNameInput } from "@/automation/components/flow-automation/step-panel/event-name-field";
+import type { ConditionCatalog } from "@/automation/types/condition-catalog";
+import type { EventLeafDraft } from "@/automation/utils/conditions/condition-draft";
+import { checkEventName } from "@/automation/utils/conditions/event-name";
 
 const OP_OPTIONS: PropertySelectOption[] = [
   { value: "happened", label: "happened" },

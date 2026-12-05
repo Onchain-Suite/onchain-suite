@@ -20,11 +20,11 @@ import {
   START_OPTIONS,
   STEP_ACTION,
   STEP_EFFORT,
-} from "@/features/dashboard/data/start-options";
-import type { SetupStep } from "@/features/dashboard/hooks/use-setup-steps";
-import type { StartPath } from "@/features/onboarding";
-import { startTour } from "@/features/onboarding";
-import { CerebraMark } from "@/features/onboarding-flow/client";
+} from "@/dashboard/data/start-options";
+import type { SetupStep } from "@/dashboard/hooks/use-setup-steps";
+import type { StartPath } from "@/onboarding";
+import { startTour } from "@/onboarding";
+import { CerebraMark } from "@/onboarding-flow/client";
 
 const H2 = "mb-3 text-[15px] font-semibold text-foreground";
 const CARD =

@@ -1,4 +1,4 @@
-import { AutomationBuilderSkeleton } from "@/features/automation/components/flow-automation/automation-builder-skeleton";
+import { AutomationBuilderSkeleton } from "@/automation/components/flow-automation/automation-builder-skeleton";
 
 /**
  * Route-level loading for the builder. Uses the shared skeleton so navigation

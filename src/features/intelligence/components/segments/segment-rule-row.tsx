@@ -16,7 +16,7 @@ import {
   isPresenceOperator,
   operatorsForField,
   type Rule,
-} from "@/features/intelligence/utils/segment-builder";
+} from "@/intelligence/utils/segment-builder";
 
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
 

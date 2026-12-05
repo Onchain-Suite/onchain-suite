@@ -6,7 +6,7 @@ import {
   numberKindForColumn,
 } from "@/utils/number-format";
 
-import type { IntelligenceQueryReportStat } from "@/features/intelligence/intelligence.service";
+import type { IntelligenceQueryReportStat } from "@/intelligence/intelligence.service";
 
 const prettifyLabel = (value: string) =>
   value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());

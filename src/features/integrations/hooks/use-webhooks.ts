@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import type { WebhookEndpoint, WebhookStatus } from "../contracts/developer";
+import type { WebhookEndpoint, WebhookStatus } from "../contracts";
 import { developerService } from "../developer.service";
 import { developerKeys } from "../utils/developer";
 

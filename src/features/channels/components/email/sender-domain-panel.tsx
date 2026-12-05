@@ -22,24 +22,24 @@ import { DomainFileActions } from "./domain-file-actions";
 import {
   senderDomainDnsKey,
   senderDomainsKey,
-} from "@/features/channels/hooks/use-sender-domains";
-import { useZoneOf } from "@/features/channels/hooks/use-zone-of";
+} from "@/channels/hooks/use-sender-domains";
+import { useZoneOf } from "@/channels/hooks/use-zone-of";
 import {
   ago,
   dnsProgress,
   progressPercent,
   provisionedRecords,
-} from "@/features/channels/utils/dns-view";
-import { parseDomainDns } from "@/features/channels/utils/domain-dns";
+} from "@/channels/utils/dns-view";
+import { parseDomainDns } from "@/channels/utils/domain-dns";
 import {
   normalizeDomainStatus,
   type SenderDomain,
-} from "@/features/channels/utils/domain-status";
+} from "@/channels/utils/domain-status";
 import {
   isTimeoutError,
   RECHECK_TIMEOUT_MESSAGE,
-} from "@/features/channels/utils/recheck-error";
-import { senderIdentitiesService } from "@/features/settings";
+} from "@/channels/utils/recheck-error";
+import { senderIdentitiesService } from "@/settings";
 
 const STATUS: Record<SenderDomain["status"], { label: string; cls: string }> = {
   verified: {

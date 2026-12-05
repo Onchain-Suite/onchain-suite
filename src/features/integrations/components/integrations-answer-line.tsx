@@ -5,8 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { integrationsAnswer } from "../utils/answer";
-import { useChannelReadiness } from "@/features/channels";
-import { projectSettingsQueries } from "@/features/settings";
+import { useChannelReadiness } from "@/channels";
+import { projectSettingsQueries } from "@/settings";
 
 const PURPOSE =
   "Every connection in and out: where people come from, and how your messages reach them.";

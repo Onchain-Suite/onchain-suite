@@ -7,7 +7,7 @@ import type {
   SetWorkspaceAnswersBody,
   StoredAnswer,
   WorkspaceAnswers,
-} from "./contracts/answers";
+} from "./contracts";
 import { isStartPath, type StartPath } from "./utils/start-path";
 
 export type {

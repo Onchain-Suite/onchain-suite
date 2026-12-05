@@ -15,7 +15,7 @@ import {
   protocolTemplateFamilies,
   type ProtocolTemplateFamily,
   protocolTemplates,
-} from "@/features/automation/data/protocol-templates";
+} from "@/automation/data/protocol-templates";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");

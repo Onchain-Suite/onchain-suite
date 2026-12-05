@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { issuesForNode, sortIssuesByField } from "./step-issues";
-import type { BuilderIssue } from "@/features/automation/utils/builder-issues";
+import type { BuilderIssue } from "@/automation/utils/builder-issues";
 
 const issue = (over: Partial<BuilderIssue>): BuilderIssue => ({
   id: over.code ?? "x",

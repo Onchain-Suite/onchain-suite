@@ -4,17 +4,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { DocNode } from "../types/email-doc";
 import { buildEmailPayload } from "../utils/email-payload";
-import { campaignsService } from "@/features/campaigns";
+import { campaignsService } from "@/campaigns";
 import {
   type EmailSaveBlock,
   findEmailSaveBlock,
   publishEditorSaveMessage,
-} from "@/features/presend";
+} from "@/presend";
 import {
   requestErrorMessage,
   saveBlockFromError,
   saveBlockSignature,
-} from "@/features/presend";
+} from "@/presend";
 
 const DEBOUNCE_MS = 1200;
 

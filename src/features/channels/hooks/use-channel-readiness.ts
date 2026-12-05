@@ -11,8 +11,8 @@ import {
   type ReadinessInputs,
 } from "../utils/readiness";
 import { useSenderDomains } from "./use-sender-domains";
-import { connectionState, useConnections } from "@/features/integrations";
-import { inAppService, pushCredentialsService } from "@/features/settings";
+import { connectionState, useConnections } from "@/integrations";
+import { inAppService, pushCredentialsService } from "@/settings";
 
 /**
  * Derives the readiness of every sending channel from the real email / in-app /

@@ -14,7 +14,7 @@
 @source "../app/error.tsx";
 @source "../app/global-error.tsx";
 @source "../app/not-found.tsx";
-@source "../features/website/onchain-suite";
+@source "../features/website";
 @source "../features/ai-search";
 @source "../shared/components";
 @source "../shared/providers";

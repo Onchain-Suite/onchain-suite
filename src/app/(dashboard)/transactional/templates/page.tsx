@@ -1,4 +1,4 @@
-import { TransactionalTemplatesPage } from "@/features/transactional/pages";
+import { TransactionalTemplatesPage } from "@/transactional/pages";
 
 export default function Page() {
   return <TransactionalTemplatesPage />;

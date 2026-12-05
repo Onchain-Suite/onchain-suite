@@ -7,7 +7,7 @@ import { CardOnFileCard } from "./card-on-file-card";
 import { CheckoutReturnToast } from "./checkout-return-toast";
 import PlanUsage from "./plan-usage";
 import { RenewalNoticeCard } from "./renewal-notice-card";
-import { fadeInUp } from "@/features/settings/utils";
+import { fadeInUp } from "@/settings/utils";
 
 export default function BillingSettings() {
   return (

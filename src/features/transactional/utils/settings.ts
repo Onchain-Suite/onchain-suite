@@ -1,4 +1,4 @@
-import type { EmailSettings } from "../contracts/settings";
+import type { EmailSettings } from "../contracts";
 
 /* Retention limits and the SMTP relay details shown on the Settings tab. Pure. */
 

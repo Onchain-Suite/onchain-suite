@@ -12,12 +12,12 @@ import { hugeicon } from "@/components/common";
 import { formatRelativeTime } from "@/lib/date";
 import { formatCount } from "@/utils/number-format";
 
-import { segmentRulesService } from "@/features/intelligence/segment-rules.service";
+import { segmentRulesService } from "@/intelligence/segment-rules.service";
 import {
   extractSegments,
   extractSegmentsPage,
   type SavedSegment,
-} from "@/features/intelligence/utils/segment-builder";
+} from "@/intelligence/utils/segment-builder";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,

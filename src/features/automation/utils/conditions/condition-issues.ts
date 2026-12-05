@@ -1,7 +1,7 @@
 import type {
   BuilderIssue,
   BuilderIssueSeverity,
-} from "@/features/automation/utils/builder-issues";
+} from "@/automation/utils/builder-issues";
 
 /*
  * Goal and exit-rule issues carry a `path` instead of a `nodeId`

@@ -86,8 +86,8 @@ import { EmbedSnippet } from "./embed-snippet";
 import { FormPreviewStage } from "./form-preview-stage";
 import { FormStepTabs } from "./form-step-tabs";
 import { SubmissionsTab } from "./submissions-tab";
-import { audienceService } from "@/features/audience";
-import { automationService } from "@/features/automation";
+import { audienceService } from "@/audience";
+import { automationService } from "@/automation";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");

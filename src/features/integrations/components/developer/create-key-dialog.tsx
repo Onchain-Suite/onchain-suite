@@ -24,8 +24,8 @@ import type {
   CreateKeyInput,
   DeveloperKeyWithToken,
   KeyScope,
-} from "@/features/integrations/contracts/developer";
-import { developerService } from "@/features/integrations/developer.service";
+} from "@/integrations/contracts";
+import { developerService } from "@/integrations/developer.service";
 
 /** Every key list, whichever workspace: a new key belongs in all of them. */
 const DEVELOPER_KEYS = ["developer", "keys"] as const;

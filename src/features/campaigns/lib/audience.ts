@@ -1,7 +1,7 @@
 import { isJsonObject } from "@/lib/utils";
 
 import type { List, ReachableCounts, Segment } from "../types";
-import { audienceService } from "@/features/audience";
+import { audienceService } from "@/audience";
 
 /**
  * Audience tags are selectable in the campaign picker as `tag:<name>` ids -

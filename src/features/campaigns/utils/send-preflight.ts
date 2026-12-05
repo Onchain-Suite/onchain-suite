@@ -1,4 +1,4 @@
-import type { SendPreflight } from "../contracts/send-preflight";
+import type { SendPreflight } from "../contracts";
 
 const plural = (n: number, one: string, many: string) =>
   `${n.toLocaleString()} ${n === 1 ? one : many}`;

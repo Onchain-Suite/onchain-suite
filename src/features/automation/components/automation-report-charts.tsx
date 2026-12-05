@@ -26,7 +26,7 @@ import type {
   AutomationReportRow,
   AutomationTimeSeriesPoint,
 } from "../automation-report.service";
-import { NoValue } from "@/features/automation/components/no-value";
+import { NoValue } from "@/automation/components/no-value";
 
 /** Bars are grouped in a shared card; the legend is plain HTML below the plot
  *  so it can carry the value as well as the swatch. */

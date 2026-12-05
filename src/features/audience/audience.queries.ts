@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 
 import { getSelectedOrganizationId } from "@/lib/utils";
 
@@ -10,15 +10,27 @@ import { extractItems } from "./audience-request";
 import { audienceSegmentsService } from "./audience-segments.service";
 import { audienceSyncService } from "./audience-sync.service";
 import { audienceTagsService } from "./audience-tags.service";
+import {
+  TAG_COUNTS_CAP,
+  TAG_MEMBERS_INCLUDE,
+  TAG_MEMBERS_PER_PAGE,
+} from "./constants/audience-tags";
 import { contactFieldsService } from "./contact-fields.service";
 import type {
   AudienceSearchParams,
   AudienceTag,
   ProfileActivityParams,
 } from "./contracts";
+import { totalFromMeta } from "./utils/audience-tags";
 
 export const audienceKeys = {
   all: ["audience"] as const,
+  /** Prefix of every per-tag count query, for invalidation. */
+  tagCountsAll: () => [...audienceKeys.all, "tag-counts"] as const,
+  tagCounts: (tags: readonly string[]) =>
+    [...audienceKeys.tagCountsAll(), tags] as const,
+  tagMembers: (tag: string | null, page: number) =>
+    [...audienceKeys.all, "tag-members", tag, page] as const,
   overview: (orgId: string | null) =>
     [...audienceKeys.all, "overview", orgId] as const,
   // Under ["audience", "sync"], so invalidating syncs refreshes it too.
@@ -62,7 +74,48 @@ const resolveOrgId = (organizationId?: string | null) =>
  * follow the same rule: every reader spreads its factory and shapes the data
  * with `select`.
  */
+/** Per-tag contact counts via `listProfiles({ tag }).meta`; null = unknown. */
+async function fetchTagCounts(tags: readonly string[]) {
+  const entries = await Promise.all(
+    tags.slice(0, TAG_COUNTS_CAP).map(async (tag) => {
+      try {
+        const res = await audienceProfilesService.listProfiles({
+          tag,
+          limit: 1,
+        });
+        return [tag, totalFromMeta(res)] as const;
+      } catch {
+        return [tag, null] as const;
+      }
+    })
+  );
+  return Object.fromEntries(entries) as Record<string, number | null>;
+}
+
 export const audienceQueries = {
+  /** Contact counts for the tags table (first TAG_COUNTS_CAP tags). */
+  tagCounts: (tags: readonly string[]) =>
+    queryOptions({
+      queryKey: audienceKeys.tagCounts(tags),
+      queryFn: () => fetchTagCounts(tags),
+      retry: false,
+    }),
+
+  /** One page of the contacts carrying `tag`, paginated at the source. */
+  tagMembers: (tag: string, page: number) =>
+    queryOptions({
+      queryKey: audienceKeys.tagMembers(tag, page),
+      queryFn: () =>
+        audienceProfilesService.listProfiles({
+          tag,
+          page,
+          limit: TAG_MEMBERS_PER_PAGE,
+          include: TAG_MEMBERS_INCLUDE,
+        }),
+      retry: false,
+      placeholderData: keepPreviousData,
+    }),
+
   overview: (organizationId?: string | null) => {
     const orgId = resolveOrgId(organizationId);
     return queryOptions({

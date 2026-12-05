@@ -483,12 +483,11 @@ Every request/response type that mirrors `docs/backend.md` belongs in
   in a file this size.
 - Current offenders, in order, so nobody has to guess (generated files,
   vendored `reui/` and shadcn `ui/` excluded):
-  `settings/components/integrations/inapp.tsx` (~820),
-  `website/components/retention-playbook/sketch/diagrams.tsx` (~810),
-  `audience/components/audience-tags-tab.tsx` (~810),
-  `app/api/v1/auth/[...path]/route.ts` (~770),
-  `billing/components/plan-picker.tsx` (~700), then a tail of files at
-  500-690 lines (`find src -name '*.ts*' | xargs wc -l | sort -rn`).
+  `channels/components/social/sms-us-registration.tsx` (~690),
+  `settings/components/integrations/push-credentials.tsx` (~640),
+  `forms/forms.service.ts` (~630), `automation/components/automation-list.tsx`
+  (~620), `onboarding-flow/onboarding-flow.tsx` (~610), then a tail at 500-600
+  (`find src -name '*.ts*' | xargs wc -l | sort -rn`).
   The split references: components `campaigns/components/campaign-form/`
   (`audience-step.tsx`, `template-selector.tsx`), pages
   `campaigns/pages/form.tsx` and `audience/pages/index.tsx`, the builder

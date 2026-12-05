@@ -182,17 +182,17 @@ export function SourceDirectory() {
       >
         {term && results.length === 0 ? (
           <section className="space-y-3">
-            <h2 className="text-base font-semibold text-(--text-primary)">
+            <h2 className="text-base font-semibold text-foreground">
               No one-click connection for &ldquo;{term}&rdquo; yet
             </h2>
-            <p className="max-w-xl text-sm text-(--text-secondary)">
+            <p className="max-w-xl text-sm text-ink-secondary">
               Tell us and it goes on the list - what people search for here is
               how we choose what to build next. Either way your data can come in
               today: post it to a webhook, or call <code>track()</code> from
               your own app.
             </p>
             {asked ? (
-              <p className="inline-flex items-center gap-1.5 text-sm text-(--status-success-text)">
+              <p className="inline-flex items-center gap-1.5 text-sm text-success">
                 <Icon icon={CheckmarkCircle02Icon} className="size-4" />
                 Asked for. We&rsquo;ll email you when it lands.
               </p>

@@ -43,7 +43,7 @@ export function CommandPaletteDialog({
       <DialogContent
         showCloseButton={false}
         aria-describedby={undefined}
-        className="top-[12vh] max-w-[600px] translate-y-0 gap-0 overflow-hidden rounded-xl border border-(--border-subtle) bg-(--bg-main) p-0 shadow-(--elevation-3) sm:max-w-[600px]"
+        className="top-[12vh] max-w-[600px] translate-y-0 gap-0 overflow-hidden rounded-xl border border-line-subtle bg-main p-0 shadow-(--elevation-3) sm:max-w-[600px]"
       >
         <DialogTitle className="sr-only">Search and commands</DialogTitle>
         {/* Remounted on every open, so the query and selection start fresh. */}
@@ -109,11 +109,11 @@ function PaletteBody({
 
   return (
     <>
-      <div className="flex items-center gap-3 border-b border-(--border-subtle) px-4 py-3">
+      <div className="flex items-center gap-3 border-b border-line-subtle px-4 py-3">
         <Icon
           icon={searching ? Loading03Icon : Search01Icon}
           className={cn(
-            "size-[18px] shrink-0 text-(--text-tertiary)",
+            "size-[18px] shrink-0 text-ink-tertiary",
             searching && "animate-spin"
           )}
         />
@@ -133,9 +133,9 @@ function PaletteBody({
           autoComplete="off"
           spellCheck={false}
           data-palette-input=""
-          className="h-7 flex-1 bg-transparent text-[15px] text-(--text-primary) outline-none placeholder:text-(--text-tertiary)"
+          className="h-7 flex-1 bg-transparent text-[15px] text-foreground outline-none placeholder:text-ink-tertiary"
         />
-        <kbd className="shrink-0 rounded border border-(--border-subtle) px-1.5 py-0.5 font-mono text-[10px] text-(--text-tertiary)">
+        <kbd className="shrink-0 rounded border border-line-subtle px-1.5 py-0.5 font-mono text-[10px] text-ink-tertiary">
           esc
         </kbd>
       </div>
@@ -148,7 +148,7 @@ function PaletteBody({
         className="max-h-[min(60vh,440px)] overflow-y-auto p-1.5"
       >
         {onlyAsk ? (
-          <p className="px-3 pt-2 pb-1 text-xs text-(--text-tertiary)">
+          <p className="px-3 pt-2 pb-1 text-xs text-ink-tertiary">
             Nothing in your workspace is called that.
           </p>
         ) : null}
@@ -161,7 +161,7 @@ function PaletteBody({
               {heading ? (
                 <div
                   aria-hidden="true"
-                  className="px-2.5 pt-2.5 pb-1 text-[11px] font-medium text-(--text-tertiary)"
+                  className="px-2.5 pt-2.5 pb-1 text-[11px] font-medium text-ink-tertiary"
                 >
                   {row.group}
                 </div>
@@ -180,26 +180,26 @@ function PaletteBody({
                 onClick={() => onSelect(row)}
                 className={cn(
                   "flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2",
-                  on ? "bg-(--tint-hover)" : "bg-transparent",
+                  on ? "bg-tint-hover" : "bg-transparent",
                   row.group === "Ask" && "mt-1"
                 )}
               >
                 <span
                   className={cn(
-                    "flex size-8 shrink-0 items-center justify-center rounded-lg border border-(--border-subtle)",
+                    "flex size-8 shrink-0 items-center justify-center rounded-lg border border-line-subtle",
                     row.group === "Ask"
                       ? "bg-primary/10 text-primary"
-                      : "bg-card text-(--text-secondary)"
+                      : "bg-card text-ink-secondary"
                   )}
                 >
                   <Icon icon={row.icon} className="size-4" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-(--text-primary)">
+                  <span className="block truncate text-sm font-medium text-foreground">
                     {row.title}
                   </span>
                   {row.sub ? (
-                    <span className="block truncate text-xs text-(--text-tertiary)">
+                    <span className="block truncate text-xs text-ink-tertiary">
                       {row.sub}
                     </span>
                   ) : null}
@@ -207,7 +207,7 @@ function PaletteBody({
                 {on ? (
                   <Icon
                     icon={ArrowTurnBackwardIcon}
-                    className="size-3.5 shrink-0 text-(--text-tertiary)"
+                    className="size-3.5 shrink-0 text-ink-tertiary"
                   />
                 ) : null}
               </div>
@@ -218,7 +218,7 @@ function PaletteBody({
 
       <div
         aria-hidden="true"
-        className="flex items-center gap-4 border-t border-(--border-subtle) px-4 py-2 text-[11px] text-(--text-tertiary)"
+        className="flex items-center gap-4 border-t border-line-subtle px-4 py-2 text-[11px] text-ink-tertiary"
       >
         <span>
           <Kbd>↑</Kbd>
@@ -237,7 +237,7 @@ function PaletteBody({
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="mr-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded border border-(--border-subtle) px-1 font-mono text-[10px]">
+    <kbd className="mr-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded border border-line-subtle px-1 font-mono text-[10px]">
       {children}
     </kbd>
   );

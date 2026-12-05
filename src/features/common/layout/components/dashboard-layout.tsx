@@ -52,8 +52,8 @@ interface DashboardLayoutProps {
 const SHELL_STYLE = { "--sidebar-width-icon": "3rem" } as React.CSSProperties;
 
 const WORKSPACE = cn(
-  "min-w-0 overflow-hidden bg-(--bg-main)",
-  "md:peer-data-[variant=inset]:rounded-2xl md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-(--border-subtle) md:peer-data-[variant=inset]:shadow-(--elevation-xs)",
+  "min-w-0 overflow-hidden bg-main",
+  "md:peer-data-[variant=inset]:rounded-2xl md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-line-subtle md:peer-data-[variant=inset]:shadow-(--elevation-xs)",
   // The rail's own width already includes the inset gap.
   "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-0"
 );

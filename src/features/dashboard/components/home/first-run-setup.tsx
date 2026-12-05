@@ -26,9 +26,9 @@ import { CerebraMark } from "@/features/onboarding-flow/components/guided/cerebr
 import { Icon } from "@/shared/components/common/hugeicon";
 import { PRIVATE_ROUTES } from "@/shared/config/app-routes";
 
-const H2 = "mb-3 text-[15px] font-semibold text-(--text-primary)";
+const H2 = "mb-3 text-[15px] font-semibold text-foreground";
 const CARD =
-  "flex flex-col gap-1.5 rounded-xl border border-(--border-subtle) bg-card p-4 text-left transition-[border-color,box-shadow] hover:border-(--border-default) hover:shadow-(--elevation-1) focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none";
+  "flex flex-col gap-1.5 rounded-xl border border-line-subtle bg-card p-4 text-left transition-[border-color,box-shadow] hover:border-border hover:shadow-(--elevation-1) focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none";
 
 /**
  * The first-run Home once the question is answered (2.7, 7 Nov 2026), and the
@@ -58,13 +58,13 @@ export function FirstRunSetup({
   return (
     <div className="mx-auto w-full max-w-7xl">
       <header className="mb-[22px]">
-        <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.6px] text-(--text-primary)">
+        <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.6px] text-foreground">
           {heading}
         </h1>
-        <p className="mt-1.5 text-[14.5px] text-(--text-secondary)">
+        <p className="mt-1.5 text-[14.5px] text-ink-secondary">
           Let&apos;s get{" "}
-          <b className="font-semibold text-(--text-primary)">{workspaceName}</b>{" "}
-          live. {done} of {steps.length} set up.
+          <b className="font-semibold text-foreground">{workspaceName}</b> live.{" "}
+          {done} of {steps.length} set up.
         </p>
         <div
           role="progressbar"
@@ -79,15 +79,15 @@ export function FirstRunSetup({
               key={s.id}
               className={cn(
                 "h-1 flex-1 rounded-full",
-                s.done ? "bg-primary" : "bg-(--border-subtle)"
+                s.done ? "bg-primary" : "bg-line-subtle"
               )}
             />
           ))}
         </div>
         {from ? (
-          <p className="mt-3 text-[13px] text-(--text-tertiary)">
+          <p className="mt-3 text-[13px] text-ink-tertiary">
             Starting from{" "}
-            <b className="font-medium text-(--text-secondary)">
+            <b className="font-medium text-ink-secondary">
               {from.title.toLowerCase()}
             </b>
             .{" "}
@@ -105,7 +105,7 @@ export function FirstRunSetup({
       {next ? (
         <section
           aria-labelledby="first-run-next"
-          className="mb-7 grid items-center gap-8 rounded-xl border border-(--border-subtle) bg-card px-[30px] py-7 shadow-(--elevation-1) md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
+          className="mb-7 grid items-center gap-8 rounded-xl border border-line-subtle bg-card px-[30px] py-7 shadow-(--elevation-1) md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
         >
           <div>
             <span className="text-[11.5px] font-semibold tracking-wide text-link uppercase">
@@ -113,11 +113,11 @@ export function FirstRunSetup({
             </span>
             <h2
               id="first-run-next"
-              className="mt-1.5 mb-2 text-[22px] font-semibold tracking-[-0.3px] text-(--text-primary)"
+              className="mt-1.5 mb-2 text-[22px] font-semibold tracking-[-0.3px] text-foreground"
             >
               {next.label}
             </h2>
-            <p className="max-w-[56ch] text-sm leading-relaxed text-(--text-secondary)">
+            <p className="max-w-[56ch] text-sm leading-relaxed text-ink-secondary">
               {next.hint}
             </p>
             <div className="mt-[18px] flex flex-wrap items-center gap-4">
@@ -130,7 +130,7 @@ export function FirstRunSetup({
                   className="ml-1.5 size-4"
                 />
               </Button>
-              <span className="inline-flex items-center gap-1.5 text-[12.5px] text-(--text-tertiary)">
+              <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-tertiary">
                 <Icon icon={Clock01Icon} className="size-[13px]" />
                 {STEP_EFFORT[next.id]}
               </span>
@@ -154,8 +154,8 @@ export function FirstRunSetup({
                   className={cn(
                     "flex h-full w-full items-center gap-3 rounded-xl border px-4 py-3.5 text-left transition-[border-color,box-shadow] focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none",
                     s.done
-                      ? "cursor-default border-(--border-subtle) bg-(--tint-hover)"
-                      : "border-(--border-subtle) bg-card hover:border-(--border-default) hover:shadow-(--elevation-1)",
+                      ? "cursor-default border-line-subtle bg-tint-hover"
+                      : "border-line-subtle bg-card hover:border-border hover:shadow-(--elevation-1)",
                     isNext && "border-primary/40"
                   )}
                 >
@@ -166,7 +166,7 @@ export function FirstRunSetup({
                         ? "border-success bg-success text-on-status"
                         : isNext
                           ? "border-primary text-link"
-                          : "border-(--border-default) text-(--text-secondary)"
+                          : "border-border text-ink-secondary"
                     )}
                   >
                     {s.done ? (
@@ -179,21 +179,19 @@ export function FirstRunSetup({
                     <b
                       className={cn(
                         "text-sm font-semibold",
-                        s.done
-                          ? "text-(--text-secondary)"
-                          : "text-(--text-primary)"
+                        s.done ? "text-ink-secondary" : "text-foreground"
                       )}
                     >
                       {s.label}
                     </b>
-                    <span className="text-[12.5px] leading-snug text-(--text-tertiary)">
+                    <span className="text-[12.5px] leading-snug text-ink-tertiary">
                       {s.done ? "Done" : STEP_EFFORT[s.id]}
                     </span>
                   </span>
                   {!s.done ? (
                     <Icon
                       icon={ArrowRight01Icon}
-                      className="size-[15px] shrink-0 text-(--text-tertiary)"
+                      className="size-[15px] shrink-0 text-ink-tertiary"
                     />
                   ) : null}
                 </button>
@@ -212,10 +210,10 @@ export function FirstRunSetup({
               <CardGlyph>
                 <Icon icon={TaskDaily01Icon} className="size-[17px]" />
               </CardGlyph>
-              <b className="text-sm font-semibold text-(--text-primary)">
+              <b className="text-sm font-semibold text-foreground">
                 Build a sign-up form
               </b>
-              <span className="text-[12.5px] leading-normal text-(--text-secondary)">
+              <span className="text-[12.5px] leading-normal text-ink-secondary">
                 Turn visitors into contacts, with their consent. Needs nothing
                 else set up.
               </span>
@@ -228,10 +226,10 @@ export function FirstRunSetup({
             <CardGlyph>
               <Icon icon={SignalIcon} className="size-[17px]" />
             </CardGlyph>
-            <b className="text-sm font-semibold text-(--text-primary)">
+            <b className="text-sm font-semibold text-foreground">
               Connect a channel
             </b>
-            <span className="text-[12.5px] leading-normal text-(--text-secondary)">
+            <span className="text-[12.5px] leading-normal text-ink-secondary">
               Email, in-app push or X, so the first campaign has somewhere to
               go.
             </span>
@@ -240,10 +238,10 @@ export function FirstRunSetup({
             <CardGlyph>
               <CerebraMark face size={18} track={false} />
             </CardGlyph>
-            <b className="text-sm font-semibold text-(--text-primary)">
+            <b className="text-sm font-semibold text-foreground">
               Take the tour
             </b>
-            <span className="text-[12.5px] leading-normal text-(--text-secondary)">
+            <span className="text-[12.5px] leading-normal text-ink-secondary">
               Two minutes on what each section does and where things live.
             </span>
           </button>
@@ -272,27 +270,27 @@ function HomePeek() {
   return (
     <div
       aria-hidden="true"
-      className="hidden rounded-lg border border-(--border-subtle) bg-(--tint-hover) p-4 [mask-image:linear-gradient(to_bottom,#000_70%,transparent)] md:block"
+      className="hidden rounded-lg border border-line-subtle bg-tint-hover p-4 [mask-image:linear-gradient(to_bottom,#000_70%,transparent)] md:block"
     >
-      <span className="mb-2.5 block text-[11px] font-semibold tracking-wide text-(--text-tertiary) uppercase">
+      <span className="mb-2.5 block text-[11px] font-semibold tracking-wide text-ink-tertiary uppercase">
         Home, once you are live
       </span>
       <ul className="flex flex-col gap-[7px]">
         {PEEK.map((text, i) => (
           <li
             key={text}
-            className="flex items-center gap-[9px] rounded-md border border-(--border-subtle) bg-card px-2.5 py-[9px]"
+            className="flex items-center gap-[9px] rounded-md border border-line-subtle bg-card px-2.5 py-[9px]"
           >
             <span
               className={cn(
                 "size-[22px] shrink-0 rounded-md",
-                i === 0 ? "bg-primary/15" : "bg-(--tint-hover)"
+                i === 0 ? "bg-primary/15" : "bg-tint-hover"
               )}
             />
-            <span className="min-w-0 flex-1 truncate text-xs font-medium text-(--text-secondary)">
+            <span className="min-w-0 flex-1 truncate text-xs font-medium text-ink-secondary">
               {text}
             </span>
-            <span className="h-[18px] w-11 shrink-0 rounded-[5px] bg-(--border-default) opacity-60" />
+            <span className="h-[18px] w-11 shrink-0 rounded-[5px] bg-border opacity-60" />
           </li>
         ))}
       </ul>

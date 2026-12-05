@@ -50,7 +50,7 @@ export function PillTabs<K extends string>({
       <div
         role="tablist"
         aria-label={label}
-        className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-(--tint-hover) p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-tint-hover p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((tab) => {
           const active = value === tab.key;
@@ -65,8 +65,8 @@ export function PillTabs<K extends string>({
               className={cn(
                 "inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none",
                 active
-                  ? "bg-card text-(--text-primary) shadow-(--elevation-xs)"
-                  : "text-(--text-secondary) hover:text-(--text-primary)"
+                  ? "bg-card text-foreground shadow-(--elevation-xs)"
+                  : "text-ink-secondary hover:text-foreground"
               )}
             >
               {tab.icon ? (
@@ -74,7 +74,7 @@ export function PillTabs<K extends string>({
               ) : null}
               {tab.label}
               {typeof tab.count === "number" ? (
-                <span className="text-(--text-tertiary) tabular-nums">
+                <span className="text-ink-tertiary tabular-nums">
                   {tab.count.toLocaleString("en-US")}
                 </span>
               ) : null}

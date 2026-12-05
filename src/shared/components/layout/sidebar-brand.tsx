@@ -83,7 +83,7 @@ function SidebarCollapseToggle({ className }: { className?: string }) {
           aria-label={label}
           aria-expanded={state === "expanded"}
           className={cn(
-            "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-(--text-tertiary) outline-hidden transition-colors hover:bg-(--tint-hover) hover:text-(--text-primary) focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+            "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink-tertiary outline-hidden transition-colors hover:bg-tint-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring",
             className
           )}
         >

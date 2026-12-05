@@ -21,16 +21,15 @@ import { useAccountOrg } from "@/features/settings/components/account/use-accoun
 import { Icon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 
-const ROW =
-  "rounded-lg border border-(--border-subtle) bg-card px-3 py-2.5 text-sm";
+const ROW = "rounded-lg border border-line-subtle bg-card px-3 py-2.5 text-sm";
 
 /** A value someone copies into their server config, shown whole. */
 function ConfigRow({ label, value }: { label: string; value: string }) {
   return (
     <div className={`${ROW} flex items-center gap-3`}>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[11.5px] text-(--text-tertiary)">{label}</span>
-        <code className="font-mono text-[12.5px] break-all text-(--text-primary)">
+        <span className="text-[11.5px] text-ink-tertiary">{label}</span>
+        <code className="font-mono text-[12.5px] break-all text-foreground">
           {value}
         </code>
       </span>
@@ -64,7 +63,7 @@ function KeyRow({
   return (
     <li className={`${ROW} flex flex-col gap-2`}>
       <div className="flex items-center gap-2">
-        <b className="min-w-0 truncate font-medium text-(--text-primary)">
+        <b className="min-w-0 truncate font-medium text-foreground">
           {keyRow.name || "Unnamed key"}
         </b>
         <ToneBadge tone={keyRow.environment === "live" ? "info" : "neutral"}>
@@ -76,7 +75,7 @@ function KeyRow({
           </ToneBadge>
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-(--text-tertiary)">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-ink-tertiary">
         <code className="font-mono">{keyRow.prefix || "sk_••••"}</code>
         <span>
           {keyRow.scope === "read_only" ? "Read only" : "Read and write"}
@@ -87,7 +86,7 @@ function KeyRow({
             : "Never used"}
         </span>
         {keyRow.status === "expiring" && keyRow.revokedAt ? (
-          <span className="text-(--status-warning-text)">
+          <span className="text-warning">
             Stops working {formatRelativeTime(keyRow.revokedAt)}
           </span>
         ) : null}
@@ -151,7 +150,7 @@ export function ApiKeysPanel() {
         <div className="mb-2.5 flex items-center justify-between gap-3">
           <h3
             id="api-keys-heading"
-            className="text-sm font-semibold text-(--text-primary)"
+            className="text-sm font-semibold text-foreground"
           >
             Secret keys
           </h3>
@@ -174,12 +173,12 @@ export function ApiKeysPanel() {
         ) : keysQuery.isError ? (
           <div className={`${ROW} flex flex-wrap items-center gap-3`}>
             {forbidden ? (
-              <span className="text-(--text-secondary)">
+              <span className="text-ink-secondary">
                 Only workspace owners and admins can manage API keys.
               </span>
             ) : (
               <>
-                <span className="text-(--text-secondary)">
+                <span className="text-ink-secondary">
                   Couldn&apos;t load keys.
                 </span>
                 <Button
@@ -193,7 +192,7 @@ export function ApiKeysPanel() {
             )}
           </div>
         ) : keys.length === 0 ? (
-          <p className="text-[13px] text-(--text-tertiary)">
+          <p className="text-[13px] text-ink-tertiary">
             No keys. Create one to call the API from your server.
           </p>
         ) : (

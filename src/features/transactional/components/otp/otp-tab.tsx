@@ -35,8 +35,8 @@ import {
   SelectValue,
 } from "@/shared/components/ui/select";
 
-const CARD = "rounded-xl border border-(--border-subtle) bg-card p-4 sm:p-5";
-const LINK = "text-(--text-link) hover:text-(--text-link-hover)";
+const CARD = "rounded-xl border border-line-subtle bg-card p-4 sm:p-5";
+const LINK = "text-link hover:text-link-hover";
 
 /**
  * One-time codes: why the email is shaped the way it is (Gmail's "Copy code"
@@ -81,10 +81,10 @@ export function OtpTab() {
       <div className="grid gap-4 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4">
           <section className={CARD}>
-            <h3 className="text-sm font-semibold text-(--text-primary)">
+            <h3 className="text-sm font-semibold text-foreground">
               How Gmail shows a code
             </h3>
-            <p className="mt-1 text-[13px] leading-relaxed text-(--text-secondary)">
+            <p className="mt-1 text-[13px] leading-relaxed text-ink-secondary">
               Gmail puts a &ldquo;Code requested&rdquo; card with a Copy code
               button above emails it reads as a verification code. Detection is
               Google&apos;s, undocumented, and can change, so no sender can
@@ -95,17 +95,17 @@ export function OtpTab() {
               {GMAIL_RULES.map((rule) => (
                 <li
                   key={rule}
-                  className="flex gap-2 text-[13px] leading-relaxed text-(--text-secondary)"
+                  className="flex gap-2 text-[13px] leading-relaxed text-ink-secondary"
                 >
                   <Icon
                     icon={CheckmarkCircle02Icon}
-                    className="mt-0.5 size-4 shrink-0 text-(--status-success-text)"
+                    className="mt-0.5 size-4 shrink-0 text-success"
                   />
                   {rule}
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-[12.5px] leading-relaxed text-(--text-tertiary)">
+            <p className="mt-3 text-[12.5px] leading-relaxed text-ink-tertiary">
               Each code email carries{" "}
               <code className="font-mono">Auto-Submitted: auto-generated</code>{" "}
               and the tags <code className="font-mono">kind=otp</code> and{" "}
@@ -126,10 +126,8 @@ export function OtpTab() {
           </section>
 
           <section className={CARD}>
-            <h3 className="text-sm font-semibold text-(--text-primary)">
-              Send one
-            </h3>
-            <p className="mt-1 text-[12.5px] text-(--text-tertiary)">
+            <h3 className="text-sm font-semibold text-foreground">Send one</h3>
+            <p className="mt-1 text-[12.5px] text-ink-tertiary">
               Use a{" "}
               <Link href={API_KEYS_HREF} className={LINK}>
                 send_only key
@@ -172,7 +170,7 @@ export function OtpTab() {
                   onChange={(e) => setCode(e.target.value)}
                 />
                 {!codeOk ? (
-                  <p className="text-[12px] text-(--status-error-text)">
+                  <p className="text-[12px] text-error">
                     4-10 letters or digits. Digits work best.
                   </p>
                 ) : null}
@@ -214,7 +212,7 @@ export function OtpTab() {
               />
               <CodeBlock code={snippet} label="Copy snippet" />
               {kind === "mcp" ? (
-                <p className="text-[12.5px] leading-relaxed text-(--text-tertiary)">
+                <p className="text-[12.5px] leading-relaxed text-ink-tertiary">
                   Add this to your MCP client, then ask: &ldquo;
                   {mcpPrompt(request)}&rdquo; The agent calls{" "}
                   <code className="font-mono">send_otp</code>, a write that
@@ -226,7 +224,7 @@ export function OtpTab() {
         </div>
 
         <section className={CARD}>
-          <h3 className="mb-3 text-sm font-semibold text-(--text-primary)">
+          <h3 className="mb-3 text-sm font-semibold text-foreground">
             Preview of the built-in layout
           </h3>
           <OtpPreviewCard preview={preview} from={from} />

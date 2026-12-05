@@ -65,7 +65,7 @@ export function MainDashboard({ firstName, timezone }: MainDashboardProps) {
     return (
       <div className="mx-auto w-full max-w-7xl" aria-busy="true">
         <header className="mb-[22px]">
-          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.6px] text-(--text-primary)">
+          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.6px] text-foreground">
             {`Good ${greeting}, ${name}.`}
           </h1>
           <Skeleton className="mt-2.5 h-4 w-96 max-w-full" />

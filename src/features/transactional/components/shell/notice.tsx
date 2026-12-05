@@ -23,17 +23,14 @@ export function Notice({
       role={tone === "error" ? "alert" : undefined}
       className={cn(
         tone === "error"
-          ? "rounded-xl border border-(--border-subtle) bg-(--status-error-bg) px-5 py-4 text-[13px] text-(--status-error-text)"
-          : "rounded-xl border border-dashed border-(--border-default) px-6 py-10 text-center text-[13px] leading-relaxed text-(--text-secondary)",
+          ? "rounded-xl border border-line-subtle bg-error-bg px-5 py-4 text-[13px] text-error"
+          : "rounded-xl border border-dashed border-border px-6 py-10 text-center text-[13px] leading-relaxed text-ink-secondary",
         className
       )}
     >
       {title ? (
         <p
-          className={cn(
-            "font-medium",
-            tone === "default" && "text-(--text-primary)"
-          )}
+          className={cn("font-medium", tone === "default" && "text-foreground")}
         >
           {title}
         </p>

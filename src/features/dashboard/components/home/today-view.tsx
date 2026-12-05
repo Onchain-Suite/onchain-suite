@@ -43,10 +43,10 @@ export function TodayView({
   return (
     <div className="mx-auto w-full max-w-7xl">
       <header className="mb-[22px]">
-        <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.6px] text-(--text-primary)">
+        <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.6px] text-foreground">
           {`Good ${greeting}, ${name}.`}
         </h1>
-        <p className="mt-1.5 text-[14.5px] text-(--text-secondary) [&_b]:font-semibold [&_b]:text-(--text-primary)">
+        <p className="mt-1.5 text-[14.5px] text-ink-secondary [&_b]:font-semibold [&_b]:text-foreground">
           {today.isLoading ? (
             "Checking what needs you today…"
           ) : count === 0 ? (
@@ -73,19 +73,17 @@ export function TodayView({
               {[0, 1, 2].map((i) => (
                 <li
                   key={i}
-                  className="h-[76px] animate-pulse rounded-xl border border-(--border-subtle) bg-card"
+                  className="h-[76px] animate-pulse rounded-xl border border-line-subtle bg-card"
                 />
               ))}
             </ol>
           ) : shown.length === 0 ? (
-            <div className="flex flex-col items-center gap-1.5 rounded-xl border border-(--border-subtle) bg-card px-6 py-10 text-center">
-              <span className="mb-1.5 flex size-11 items-center justify-center rounded-full bg-(--status-success-bg) text-(--status-success-text)">
+            <div className="flex flex-col items-center gap-1.5 rounded-xl border border-line-subtle bg-card px-6 py-10 text-center">
+              <span className="mb-1.5 flex size-11 items-center justify-center rounded-full bg-success-bg text-success">
                 <Icon icon={CheckmarkCircle02Icon} className="size-[22px]" />
               </span>
-              <b className="text-sm font-semibold text-(--text-primary)">
-                All clear
-              </b>
-              <span className="max-w-sm text-[13px] text-(--text-tertiary)">
+              <b className="text-sm font-semibold text-foreground">All clear</b>
+              <span className="max-w-sm text-[13px] text-ink-tertiary">
                 Replies, paused Loops and sends waiting for a check show up here
                 as they happen.
               </span>
@@ -106,7 +104,7 @@ export function TodayView({
             <button
               type="button"
               onClick={() => setShowHidden((v) => !v)}
-              className="mt-3 px-1 text-[13px] font-medium text-(--text-tertiary) hover:text-(--text-primary)"
+              className="mt-3 px-1 text-[13px] font-medium text-ink-tertiary hover:text-foreground"
             >
               {showHidden
                 ? "Hide the ones you finished"

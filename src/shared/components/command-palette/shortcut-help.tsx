@@ -65,18 +65,16 @@ export function ShortcutHelp({
 function Group({ title, rows }: { title: string; rows: [string, string[]][] }) {
   return (
     <div>
-      <h3 className="mb-1.5 text-xs font-medium text-(--text-tertiary)">
-        {title}
-      </h3>
+      <h3 className="mb-1.5 text-xs font-medium text-ink-tertiary">{title}</h3>
       <dl className="space-y-1">
         {rows.map(([label, keys]) => (
           <div key={label} className="flex items-center justify-between gap-3">
-            <dt className="text-(--text-secondary)">{label}</dt>
+            <dt className="text-ink-secondary">{label}</dt>
             <dd className="flex gap-1">
               {keys.map((k) => (
                 <kbd
                   key={k}
-                  className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-(--border-subtle) bg-(--tint-hover) px-1 font-mono text-[11px] text-(--text-secondary)"
+                  className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-line-subtle bg-tint-hover px-1 font-mono text-[11px] text-ink-secondary"
                 >
                   {k}
                 </kbd>

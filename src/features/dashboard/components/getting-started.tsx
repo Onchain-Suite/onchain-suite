@@ -39,16 +39,16 @@ export function GettingStarted() {
       href={`${PRIVATE_ROUTES.DASHBOARD}#setup`}
       data-tour="getting-started"
       aria-label={`Setup: ${done} of ${total} done.${next ? ` Next: ${next.label}.` : ""}`}
-      className="flex flex-col gap-1.5 rounded-lg border border-(--border-subtle) bg-card px-3 py-2.5 shadow-(--elevation-xs) transition-colors group-data-[collapsible=icon]:hidden hover:border-(--border-default)"
+      className="flex flex-col gap-1.5 rounded-lg border border-line-subtle bg-card px-3 py-2.5 shadow-(--elevation-xs) transition-colors group-data-[collapsible=icon]:hidden hover:border-border"
     >
       <span className="flex items-center gap-2 text-[13px]">
-        <b className="font-semibold text-(--text-primary)">Setup</b>
-        <span className="text-(--text-tertiary) tabular-nums">
+        <b className="font-semibold text-foreground">Setup</b>
+        <span className="text-ink-tertiary tabular-nums">
           {done} of {total}
         </span>
         <Icon
           icon={ArrowRight01Icon}
-          className="ml-auto size-[13px] text-(--text-tertiary)"
+          className="ml-auto size-[13px] text-ink-tertiary"
         />
       </span>
       {/* One segment per step: the segments are the count. */}
@@ -58,13 +58,13 @@ export function GettingStarted() {
             key={s.id}
             className={cn(
               "h-[3px] flex-1 rounded-full",
-              s.done ? "bg-primary" : "bg-(--border-subtle)"
+              s.done ? "bg-primary" : "bg-line-subtle"
             )}
           />
         ))}
       </span>
       {next ? (
-        <span className="truncate text-[11.5px] text-(--text-tertiary)">
+        <span className="truncate text-[11.5px] text-ink-tertiary">
           Next: {next.label}
         </span>
       ) : null}

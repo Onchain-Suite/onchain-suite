@@ -18,7 +18,7 @@ const BODY_OPTIONS: { key: Body; label: string }[] = [
 function FieldError({ children }: { children?: string }) {
   if (!children) return null;
   return (
-    <p className="text-[12px] text-(--status-error-text)" role="alert">
+    <p className="text-[12px] text-error" role="alert">
       {children}
     </p>
   );
@@ -100,7 +100,7 @@ export const TemplateFields = memo(function TemplateFields({
             onChange={(e) => onChange({ text: e.target.value })}
           />
         )}
-        <p className="text-[12px] text-(--text-tertiary)">
+        <p className="text-[12px] text-ink-tertiary">
           {"{{ name }}"} inserts a variable, HTML-escaped.{" "}
           {"{{ name | default:'there' }}"} falls back when it is blank. Send
           both parts: the plain text is what some clients and screen readers

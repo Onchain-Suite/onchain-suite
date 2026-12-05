@@ -271,13 +271,13 @@ export function AutomationsListView() {
               <span className="sr-only">Search Loops</span>
               <Icon
                 icon={Search01Icon}
-                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-(--text-tertiary)"
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-tertiary"
               />
               <input
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search Loops..."
-                className="h-9 w-64 rounded-lg border border-(--border-subtle) bg-card pr-3 pl-9 text-sm text-(--text-primary) outline-none placeholder:text-(--text-tertiary) focus-visible:ring-2 focus-visible:ring-ring/40"
+                className="h-9 w-64 rounded-lg border border-line-subtle bg-card pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-ink-tertiary focus-visible:ring-2 focus-visible:ring-ring/40"
               />
             </label>
             <FilterChips
@@ -288,7 +288,7 @@ export function AutomationsListView() {
             />
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-(--border-subtle) bg-card">
+          <div className="overflow-hidden rounded-xl border border-line-subtle bg-card">
             {listQuery.isLoading ? (
               <TableSkeleton rows={5} />
             ) : rows.length > 0 ? (
@@ -310,7 +310,7 @@ export function AutomationsListView() {
           </div>
 
           {hasPrev || hasNext ? (
-            <div className="flex items-center justify-between text-sm text-(--text-secondary)">
+            <div className="flex items-center justify-between text-sm text-ink-secondary">
               <span>
                 {total !== undefined ? (
                   <>

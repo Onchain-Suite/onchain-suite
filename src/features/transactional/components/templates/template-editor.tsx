@@ -52,7 +52,7 @@ const SAVE_LABEL: Record<SaveState["kind"], string> = {
   error: "Couldn't save",
 };
 
-const CARD = "rounded-xl border border-(--border-subtle) bg-card p-4 sm:p-5";
+const CARD = "rounded-xl border border-line-subtle bg-card p-4 sm:p-5";
 
 /**
  * One template: the draft on the left (saved as you type), the rendered
@@ -131,14 +131,14 @@ export function TemplateEditor({ idOrAlias }: { idOrAlias: string }) {
           </Link>
         </Button>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-lg font-semibold tracking-[-0.2px] text-(--text-primary)">
+          <h2 className="truncate text-lg font-semibold tracking-[-0.2px] text-foreground">
             {draft.name || "Untitled template"}
           </h2>
           <p
             className={
               state.kind === "error" || state.kind === "invalid"
-                ? "text-[12px] text-(--status-error-text)"
-                : "text-[12px] text-(--text-tertiary)"
+                ? "text-[12px] text-error"
+                : "text-[12px] text-ink-tertiary"
             }
             aria-live="polite"
           >
@@ -213,10 +213,8 @@ export function TemplateEditor({ idOrAlias }: { idOrAlias: string }) {
         <div className="flex flex-col gap-4">
           <section className={CARD}>
             <div className="mb-3 flex items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold text-(--text-primary)">
-                Preview
-              </h3>
-              <span className="text-[12px] text-(--text-tertiary)">
+              <h3 className="text-sm font-semibold text-foreground">Preview</h3>
+              <span className="text-[12px] text-ink-tertiary">
                 {previewVersion === null
                   ? state.kind === "saved"
                     ? "Saved draft"

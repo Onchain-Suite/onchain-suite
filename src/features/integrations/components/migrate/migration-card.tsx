@@ -18,17 +18,17 @@ const COVERAGE: Record<
   full: {
     label: "Everything comes across",
     icon: CheckmarkCircle02Icon,
-    tone: "text-(--status-success-text)",
+    tone: "text-success",
   },
   partial: {
     label: "Some data stays behind",
     icon: InformationCircleIcon,
-    tone: "text-(--text-tertiary)",
+    tone: "text-ink-tertiary",
   },
   file: {
     label: "Comes in as a CSV export",
     icon: File01Icon,
-    tone: "text-(--text-tertiary)",
+    tone: "text-ink-tertiary",
   },
 };
 
@@ -56,30 +56,30 @@ export function MigrationCard({
     <button
       type="button"
       onClick={() => onOpen(migration)}
-      className="flex h-full flex-col gap-2 rounded-xl border border-(--border-subtle) bg-card p-3 text-left transition-[border-color,box-shadow] hover:border-(--border-default) hover:shadow-(--elevation-1) focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none"
+      className="flex h-full flex-col gap-2 rounded-xl border border-line-subtle bg-card p-3 text-left transition-[border-color,box-shadow] hover:border-border hover:shadow-(--elevation-1) focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none"
     >
       <span className="flex items-start gap-3">
         <SourceMark source={migration} />
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1 text-sm font-medium text-(--text-primary)">
+          <span className="flex items-center gap-1 text-sm font-medium text-foreground">
             <span className="truncate">{migration.name}</span>
             {connected ? (
               <span
                 role="img"
                 aria-label="Connected"
-                className="shrink-0 text-(--status-success-text)"
+                className="shrink-0 text-success"
               >
                 <Icon icon={CheckmarkCircle02Icon} className="size-3.5" />
               </span>
             ) : null}
           </span>
-          <span className="block truncate text-xs text-(--text-tertiary)">
+          <span className="block truncate text-xs text-ink-tertiary">
             {categoryLabel}
           </span>
         </span>
       </span>
 
-      <span className="line-clamp-2 text-xs text-(--text-secondary)">
+      <span className="line-clamp-2 text-xs text-ink-secondary">
         {migration.brings}
       </span>
 

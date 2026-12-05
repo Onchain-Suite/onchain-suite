@@ -24,7 +24,7 @@ import {
 /** Radix Select cannot hold an empty value, so "any" is its own item. */
 const ANY = "any";
 
-const LABEL = "text-[11.5px] font-medium text-(--text-tertiary)";
+const LABEL = "text-[11.5px] font-medium text-ink-tertiary";
 
 /**
  * Status, environment, a date range and a wallet. The wallet is typed, so it

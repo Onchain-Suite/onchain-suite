@@ -95,17 +95,17 @@ export function NewAutomationPage() {
     <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-6">
       <Link
         href="/automations"
-        className="inline-flex items-center gap-1.5 self-start rounded-sm text-sm text-(--text-secondary) transition-colors hover:text-(--text-primary) focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none"
+        className="inline-flex items-center gap-1.5 self-start rounded-sm text-sm text-ink-secondary transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none"
       >
         <Icon icon={ArrowLeft02Icon} className="size-4" />
         Loops
       </Link>
 
       <header className="text-center">
-        <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-(--text-primary)">
+        <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-foreground">
           New Loop
         </h1>
-        <p className="mt-1.5 text-[15px] text-(--text-secondary)">
+        <p className="mt-1.5 text-[15px] text-ink-secondary">
           Describe it, start from a standard Loop, or build it step by step.
         </p>
       </header>
@@ -139,7 +139,7 @@ export function NewAutomationPage() {
         >
           <h2
             id={`loops-${group.family.id}`}
-            className="text-xs font-semibold tracking-[0.3px] text-(--text-tertiary) uppercase"
+            className="text-xs font-semibold tracking-[0.3px] text-ink-tertiary uppercase"
           >
             {group.family.label}
           </h2>

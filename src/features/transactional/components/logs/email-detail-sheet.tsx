@@ -30,7 +30,7 @@ import {
 } from "@/shared/components/ui/sheet";
 
 const SECTION =
-  "text-[11px] font-semibold tracking-[0.3px] text-(--text-tertiary) uppercase";
+  "text-[11px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase";
 const KIND: Record<EmailRecipient["kind"], string> = {
   to: "To",
   cc: "Cc",
@@ -52,17 +52,15 @@ function Meta({
 }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-[11.5px] text-(--text-tertiary)">{label}</dt>
-      <dd className="text-[13px] break-all text-(--text-primary)">
-        {children}
-      </dd>
+      <dt className="text-[11.5px] text-ink-tertiary">{label}</dt>
+      <dd className="text-[13px] break-all text-foreground">{children}</dd>
     </div>
   );
 }
 
 function Recipients({ recipients }: { recipients: EmailRecipient[] }) {
   if (recipients.length === 0) {
-    return <p className="text-[13px] text-(--text-tertiary)">No recipients.</p>;
+    return <p className="text-[13px] text-ink-tertiary">No recipients.</p>;
   }
   return (
     <ul className="flex flex-col gap-1.5">
@@ -71,13 +69,13 @@ function Recipients({ recipients }: { recipients: EmailRecipient[] }) {
         return (
           <li
             key={r.id}
-            className="flex flex-wrap items-center gap-2 rounded-lg border border-(--border-subtle) bg-card px-3 py-2"
+            className="flex flex-wrap items-center gap-2 rounded-lg border border-line-subtle bg-card px-3 py-2"
           >
-            <span className="w-8 shrink-0 text-[11.5px] text-(--text-tertiary)">
+            <span className="w-8 shrink-0 text-[11.5px] text-ink-tertiary">
               {KIND[r.kind]}
             </span>
             {/* A wallet recipient's address IS the wallet; the email it resolved to never reaches us. */}
-            <code className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-(--text-primary)">
+            <code className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-foreground">
               {r.address}
             </code>
             {r.type === "wallet" ? (
@@ -100,7 +98,7 @@ function Timeline({ email }: { email: EmailDetail }) {
   );
   if (email.events.length === 0) {
     return (
-      <p className="text-[13px] text-(--text-tertiary)">
+      <p className="text-[13px] text-ink-tertiary">
         {email.status === "scheduled"
           ? "Nothing yet: events start when it is released for sending."
           : email.status === "canceled"
@@ -115,19 +113,17 @@ function Timeline({ email }: { email: EmailDetail }) {
       {email.events.map((ev) => (
         <li
           key={`${ev.recipient_id}-${ev.type}`}
-          className="flex gap-3 border-l border-(--border-subtle) pb-3 pl-3 last:pb-0"
+          className="flex gap-3 border-l border-line-subtle pb-3 pl-3 last:pb-0"
         >
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] text-(--text-primary)">
-              {eventLabel(ev)}
-            </p>
-            <p className="truncate font-mono text-[11.5px] text-(--text-tertiary)">
+            <p className="text-[13px] text-foreground">{eventLabel(ev)}</p>
+            <p className="truncate font-mono text-[11.5px] text-ink-tertiary">
               {byId.get(ev.recipient_id) ?? ev.recipient_id}
             </p>
           </div>
           <time
             dateTime={ev.created_at}
-            className="shrink-0 text-[11.5px] text-(--text-tertiary)"
+            className="shrink-0 text-[11.5px] text-ink-tertiary"
           >
             {formatDateTime(ev.created_at)}
           </time>
@@ -165,7 +161,7 @@ export function EmailDetailSheet({
       }}
     >
       <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-xl">
-        <SheetHeader className="border-b border-(--border-subtle) p-5 pr-12">
+        <SheetHeader className="border-b border-line-subtle p-5 pr-12">
           <SheetTitle className="text-base">
             {email ? email.subject || "(no subject)" : "Email"}
           </SheetTitle>
@@ -192,12 +188,10 @@ export function EmailDetailSheet({
           </div>
         ) : errorCopy ? (
           <div className="flex flex-col items-start gap-2 p-5">
-            <p className="text-sm font-medium text-(--text-primary)">
+            <p className="text-sm font-medium text-foreground">
               {errorCopy.title}
             </p>
-            <p className="text-[13px] text-(--text-secondary)">
-              {errorCopy.body}
-            </p>
+            <p className="text-[13px] text-ink-secondary">{errorCopy.body}</p>
             <Button variant="outline" size="sm" onClick={() => query.refetch()}>
               Retry
             </Button>
@@ -205,7 +199,7 @@ export function EmailDetailSheet({
         ) : email ? (
           <div className="flex flex-col gap-6 p-5">
             {isActionable(email.status) ? (
-              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-(--border-subtle) bg-(--status-info-bg) px-3 py-2.5 text-[13px] text-(--status-info-text)">
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-line-subtle bg-info-bg px-3 py-2.5 text-[13px] text-info">
                 <span className="min-w-0 flex-1">
                   Sends {formatDateTime(email.scheduled_at)}
                 </span>

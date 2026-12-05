@@ -25,10 +25,10 @@ export function EventsPane({
           <Icon icon={icon} className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-base font-semibold tracking-[-0.2px] text-(--text-primary)">
+          <h2 className="text-base font-semibold tracking-[-0.2px] text-foreground">
             {title}
           </h2>
-          <p className="mt-0.5 max-w-[74ch] text-[13px] leading-relaxed text-(--text-tertiary)">
+          <p className="mt-0.5 max-w-[74ch] text-[13px] leading-relaxed text-ink-tertiary">
             {blurb}
           </p>
         </div>

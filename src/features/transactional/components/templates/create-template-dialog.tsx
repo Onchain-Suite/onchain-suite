@@ -123,8 +123,8 @@ export function CreateTemplateDialog({
             <p
               className={
                 aliasError
-                  ? "text-[12px] text-(--status-error-text)"
-                  : "text-[12px] text-(--text-tertiary)"
+                  ? "text-[12px] text-error"
+                  : "text-[12px] text-ink-tertiary"
               }
             >
               {aliasError ??

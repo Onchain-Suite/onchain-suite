@@ -34,9 +34,7 @@ export const TemplateVersions = memo(function TemplateVersions({
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold text-(--text-primary)">
-          Versions
-        </h3>
+        <h3 className="text-sm font-semibold text-foreground">Versions</h3>
         {previewing !== null ? (
           <Button
             type="button"
@@ -51,35 +49,35 @@ export const TemplateVersions = memo(function TemplateVersions({
       {loading ? (
         <Skeleton className="h-16 w-full rounded-lg" />
       ) : failed ? (
-        <p className="text-[12.5px] text-(--text-tertiary)">
+        <p className="text-[12.5px] text-ink-tertiary">
           Couldn&apos;t load the versions.
         </p>
       ) : versions.length === 0 ? (
-        <p className="text-[12.5px] text-(--text-tertiary)">
+        <p className="text-[12.5px] text-ink-tertiary">
           Not published yet. A send by this template is refused (
           <code className="font-mono">TEMPLATE_NOT_PUBLISHED</code>) until you
           publish a version.
         </p>
       ) : (
-        <ul className="flex flex-col divide-y divide-(--border-subtle) rounded-lg border border-(--border-subtle)">
+        <ul className="flex flex-col divide-y divide-line-subtle rounded-lg border border-line-subtle">
           {versions.map((v, i) => (
             <li
               key={v.version}
               className={cn(
                 "flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-[12.5px]",
-                previewing === v.version && "bg-(--bg-selected)"
+                previewing === v.version && "bg-selected"
               )}
             >
-              <span className="font-mono font-semibold text-(--text-primary)">
+              <span className="font-mono font-semibold text-foreground">
                 v{v.version}
               </span>
               {i === 0 ? (
-                <span className="text-[11.5px] text-(--status-success-text)">
+                <span className="text-[11.5px] text-success">
                   Latest, used by default
                 </span>
               ) : null}
               <span
-                className="text-(--text-tertiary)"
+                className="text-ink-tertiary"
                 title={formatDateTime(v.published_at)}
               >
                 {formatRelativeTime(v.published_at)}

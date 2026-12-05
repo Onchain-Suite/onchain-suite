@@ -41,8 +41,8 @@ export function ProductEvents({
       ) : error ? (
         <EventsEmpty>{error}</EventsEmpty>
       ) : events.length === 0 ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-dashed border-(--border-default) p-4 md:overflow-y-auto">
-          <p className="text-sm font-medium text-(--text-primary)">
+        <div className="flex flex-col gap-3 rounded-xl border border-dashed border-border p-4 md:overflow-y-auto">
+          <p className="text-sm font-medium text-foreground">
             No product events in the last {days} days.
           </p>
           <EventsApiPanel />
@@ -59,7 +59,7 @@ export function ProductEvents({
         >
           {events.map((e) => (
             <EventsRow key={e.event}>
-              <code className="truncate font-mono text-[13px] text-(--text-primary)">
+              <code className="truncate font-mono text-[13px] text-foreground">
                 {e.event}
               </code>
               <span className="text-right tabular-nums">

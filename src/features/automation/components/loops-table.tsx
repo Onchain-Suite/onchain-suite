@@ -20,11 +20,9 @@ import { NoValue } from "@/features/automation/components/no-value";
 import { Icon } from "@/shared/components/common/hugeicon";
 
 const BADGE: Record<LoopStatus, string> = {
-  active:
-    "border-(--status-success-border) bg-(--status-success-bg) text-(--status-success-text)",
-  paused:
-    "border-(--status-warning-border) bg-(--status-warning-bg) text-(--status-warning-text)",
-  draft: "border-(--border-subtle) bg-card text-(--text-secondary)",
+  active: "border-success-border bg-success-bg text-success",
+  paused: "border-warning-border bg-warning-bg text-warning",
+  draft: "border-line-subtle bg-card text-ink-secondary",
 };
 
 export function LoopStatusBadge({ status }: { status: LoopStatus }) {
@@ -41,13 +39,13 @@ export function LoopStatusBadge({ status }: { status: LoopStatus }) {
   );
 }
 
-const TH = "px-4 py-3 text-xs font-medium text-(--text-tertiary)";
+const TH = "px-4 py-3 text-xs font-medium text-ink-tertiary";
 const TD = "px-4 py-3.5";
 
 // Hidden until the row is hovered or focused; always shown where there is no
 // hover to reveal them (touch).
 const ROW_ACTION =
-  "rounded-md p-1 text-(--text-tertiary) opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 focus-visible:opacity-100 disabled:cursor-not-allowed [@media(hover:none)]:opacity-100";
+  "rounded-md p-1 text-ink-tertiary opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 focus-visible:opacity-100 disabled:cursor-not-allowed [@media(hover:none)]:opacity-100";
 
 /**
  * The Loops list (2.7 columns). A row opens its Loop: click, or J/K to reach
@@ -72,7 +70,7 @@ export function LoopsTable({
     <div className="overflow-x-auto">
       <table className="w-full min-w-[820px] border-collapse text-sm">
         <thead>
-          <tr className="border-b border-(--border-subtle) bg-(--bg-shell)/40 text-left">
+          <tr className="border-b border-line-subtle bg-sunken/40 text-left">
             <th className={cn(TH, "pl-5")}>Loop</th>
             <th className={TH}>Status</th>
             <th className={cn(TH, "text-right")}>Entered, 30 days</th>
@@ -104,17 +102,17 @@ export function LoopsTable({
                   if (e.key === "Enter" && e.target === e.currentTarget)
                     open(row.id);
                 }}
-                className="group cursor-pointer border-b border-(--border-subtle) transition-colors last:border-0 hover:bg-(--tint-hover) focus-visible:bg-(--tint-hover) focus-visible:outline-none"
+                className="group cursor-pointer border-b border-line-subtle transition-colors last:border-0 hover:bg-tint-hover focus-visible:bg-tint-hover focus-visible:outline-none"
               >
                 <td className={cn(TD, "pl-5")}>
                   <Link
                     href={`/automations/${row.id}`}
                     onClick={(e) => e.stopPropagation()}
-                    className="block font-medium text-(--text-primary)"
+                    className="block font-medium text-foreground"
                   >
                     {row.name}
                   </Link>
-                  <span className="mt-0.5 block text-xs text-(--text-tertiary)">
+                  <span className="mt-0.5 block text-xs text-ink-tertiary">
                     {row.triggerLabel}
                   </span>
                 </td>
@@ -131,7 +129,7 @@ export function LoopsTable({
                 <td className={cn(TD, "text-right tabular-nums")}>
                   {ran ? row.conversions.toLocaleString() : <NoValue />}
                 </td>
-                <td className={cn(TD, "text-right text-(--text-secondary)")}>
+                <td className={cn(TD, "text-right text-ink-secondary")}>
                   {ran ? relativeTime(row.lastTriggered) : "Never"}
                 </td>
                 <td className={cn(TD, "text-right")}>
@@ -147,7 +145,7 @@ export function LoopsTable({
                       title="Duplicate Loop"
                       className={cn(
                         ROW_ACTION,
-                        "hover:bg-(--tint-hover) hover:text-(--text-primary)",
+                        "hover:bg-tint-hover hover:text-foreground",
                         duplicatingId === row.id && "opacity-100"
                       )}
                     >
@@ -170,7 +168,7 @@ export function LoopsTable({
                     </button>
                     <Icon
                       icon={ArrowRight01Icon}
-                      className="size-4 text-(--text-tertiary)"
+                      className="size-4 text-ink-tertiary"
                     />
                   </div>
                 </td>

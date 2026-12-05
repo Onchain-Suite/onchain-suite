@@ -519,6 +519,16 @@
   --color-sunken: var(--bg-sunken);
   --color-brand-subtle: var(--bg-brand-subtle);
   --color-link: var(--text-link);
+  --color-link-hover: var(--text-link-hover);
+  /* Ink scale: foreground (= --text-primary) > ink-secondary > ink-tertiary.
+     ink-secondary is not muted-foreground: in dark it is one step brighter. */
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-tertiary: var(--text-tertiary);
+  --color-line-subtle: var(--border-subtle);
+  --color-tint-hover: var(--tint-hover);
+  --color-main: var(--bg-main);
+  --color-success-border: var(--status-success-border);
+  --color-warning-border: var(--status-warning-border);
   --color-line-strong: var(--border-strong);
   --color-focus: var(--border-focus);
   --color-success: var(--status-success-text);

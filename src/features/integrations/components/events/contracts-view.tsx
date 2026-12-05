@@ -60,11 +60,11 @@ export function ContractsView({
           {contracts.map((c) => (
             <EventsRow key={`${c.chain ?? ""}-${c.address}`}>
               <span className="flex min-w-0 flex-col gap-0.5">
-                <b className="truncate text-[13.5px] font-medium text-(--text-primary)">
+                <b className="truncate text-[13.5px] font-medium text-foreground">
                   {c.label ?? shortAddress(c.address)}
                 </b>
                 {c.label ? (
-                  <span className="truncate font-mono text-[11.5px] text-(--text-tertiary)">
+                  <span className="truncate font-mono text-[11.5px] text-ink-tertiary">
                     {shortAddress(c.address)}
                   </span>
                 ) : null}

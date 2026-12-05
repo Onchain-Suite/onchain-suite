@@ -11,16 +11,16 @@ import { ToneBadge } from "@/features/integrations/components/developer/tone-bad
 /* Status, subject, from, recipients, environment, time. */
 const COLUMNS =
   "[grid-template-columns:128px_minmax(160px,2fr)_minmax(140px,1.3fr)_88px_64px_150px]";
-const HEAD = `sticky top-0 z-[1] grid ${COLUMNS} items-center gap-3.5 border-b border-(--border-subtle) bg-(--bg-shell) px-4 py-2.5 text-[11px] font-semibold tracking-[0.3px] text-(--text-tertiary) uppercase`;
-const ROW = `grid w-full ${COLUMNS} items-center gap-3.5 border-b border-(--border-subtle) px-4 py-3 text-left text-[13px] text-(--text-secondary) transition-colors hover:bg-(--tint-hover) focus-visible:bg-(--tint-hover) focus-visible:outline-none`;
+const HEAD = `sticky top-0 z-[1] grid ${COLUMNS} items-center gap-3.5 border-b border-line-subtle bg-sunken px-4 py-2.5 text-[11px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase`;
+const ROW = `grid w-full ${COLUMNS} items-center gap-3.5 border-b border-line-subtle px-4 py-3 text-left text-[13px] text-ink-secondary transition-colors hover:bg-tint-hover focus-visible:bg-tint-hover focus-visible:outline-none`;
 
 /** A scheduled email shows when it goes; anything else when it was made. */
 function When({ email }: { email: EmailSummary }) {
   if (email.status === "scheduled" && email.scheduled_at) {
     return (
       <span className="flex flex-col leading-tight">
-        <span className="text-[11px] text-(--text-tertiary)">Sends</span>
-        <span className="text-(--text-primary)">
+        <span className="text-[11px] text-ink-tertiary">Sends</span>
+        <span className="text-foreground">
           {formatDateTime(email.scheduled_at)}
         </span>
       </span>
@@ -49,7 +49,7 @@ const EmailRow = memo(function EmailRow({
           {status.label}
         </ToneBadge>
       </span>
-      <span className="truncate font-medium text-(--text-primary)">
+      <span className="truncate font-medium text-foreground">
         {email.subject || "(no subject)"}
       </span>
       <span className="truncate">{email.from}</span>
@@ -81,7 +81,7 @@ export function EmailLogTable({
   footer?: React.ReactNode;
 }) {
   return (
-    <div className="min-h-0 flex-1 overflow-x-auto rounded-xl border border-(--border-subtle) bg-card md:overflow-y-auto">
+    <div className="min-h-0 flex-1 overflow-x-auto rounded-xl border border-line-subtle bg-card md:overflow-y-auto">
       <div className="min-w-[760px]">
         <div className={HEAD}>
           <span>Status</span>

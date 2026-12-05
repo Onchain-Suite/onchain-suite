@@ -47,9 +47,7 @@ export function DirectoryGroup({
 }) {
   return (
     <section>
-      <h2 className="mb-2 text-sm font-semibold text-(--text-primary)">
-        {label}
-      </h2>
+      <h2 className="mb-2 text-sm font-semibold text-foreground">{label}</h2>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{children}</div>
     </section>
   );

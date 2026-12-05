@@ -30,7 +30,7 @@ function Issues({
 }) {
   if (!missing.length && !unknown.length && !warnings.length) {
     return (
-      <p className="text-[12px] text-(--status-success-text)">
+      <p className="text-[12px] text-success">
         Renders cleanly with these values.
       </p>
     );
@@ -38,22 +38,19 @@ function Issues({
   return (
     <ul className="flex flex-col gap-1 text-[12.5px]">
       {missing.length ? (
-        <li className="text-(--status-error-text)">
+        <li className="text-error">
           Missing required:{" "}
           <span className="font-mono">{missing.join(", ")}</span>. A send
           without them is refused.
         </li>
       ) : null}
       {unknown.length ? (
-        <li className="text-(--status-warning-text)">
+        <li className="text-warning">
           Not declared: <span className="font-mono">{unknown.join(", ")}</span>
         </li>
       ) : null}
       {warnings.map((w) => (
-        <li
-          key={`${w.code ?? ""}:${w.message}`}
-          className="text-(--status-warning-text)"
-        >
+        <li key={`${w.code ?? ""}:${w.message}`} className="text-warning">
           {w.message}
         </li>
       ))}
@@ -105,11 +102,11 @@ export const TemplatePreview = memo(function TemplatePreview({
     const r = render.data;
     body = (
       <div className="flex flex-col gap-3">
-        <div className="rounded-lg border border-(--border-subtle) bg-(--bg-sunken) px-3 py-2">
-          <p className="text-[11px] font-semibold tracking-[0.3px] text-(--text-tertiary) uppercase">
+        <div className="rounded-lg border border-line-subtle bg-sunken px-3 py-2">
+          <p className="text-[11px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase">
             Subject
           </p>
-          <p className="mt-0.5 text-sm font-medium break-words text-(--text-primary)">
+          <p className="mt-0.5 text-sm font-medium break-words text-foreground">
             {r.subject || "(empty)"}
           </p>
         </div>
@@ -125,13 +122,13 @@ export const TemplatePreview = memo(function TemplatePreview({
               title="Template preview"
               sandbox=""
               srcDoc={r.html}
-              className="h-[420px] w-full rounded-lg border border-(--border-subtle) bg-white"
+              className="h-[420px] w-full rounded-lg border border-line-subtle bg-white"
             />
           ) : (
             <Notice>No HTML part. Clients show the plain text.</Notice>
           )
         ) : r.text ? (
-          <pre className="max-h-[420px] overflow-auto rounded-lg bg-(--tint-hover) px-3 py-2.5 font-mono text-xs leading-relaxed whitespace-pre-wrap text-(--text-primary)">
+          <pre className="max-h-[420px] overflow-auto rounded-lg bg-tint-hover px-3 py-2.5 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground">
             {r.text}
           </pre>
         ) : (
@@ -152,7 +149,7 @@ export const TemplatePreview = memo(function TemplatePreview({
             .filter((v) => v.name)
             .map((v) => (
               <label key={v.name} className="flex flex-col gap-1">
-                <span className="font-mono text-[11.5px] text-(--text-tertiary)">
+                <span className="font-mono text-[11.5px] text-ink-tertiary">
                   {v.name}
                   {v.required ? " *" : ""}
                 </span>
@@ -169,7 +166,7 @@ export const TemplatePreview = memo(function TemplatePreview({
         </div>
       ) : null}
       {render.isFetching && !render.isPending ? (
-        <p className="text-[11.5px] text-(--text-tertiary)" aria-live="polite">
+        <p className="text-[11.5px] text-ink-tertiary" aria-live="polite">
           Rendering…
         </p>
       ) : null}

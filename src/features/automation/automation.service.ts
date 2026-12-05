@@ -14,11 +14,11 @@ import type {
   SegmentTriggerBody,
   StatsTimeSeriesParams,
 } from "./contracts";
-
-export type { StatsTimeSeriesParams } from "./contracts";
 import type { TemplateStep } from "./data/protocol-templates";
 import { withApiErrorFields } from "./utils/builder-issues";
 import type { AutomationPresendGraph, PresendResult } from "@/presend";
+
+export type { StatsTimeSeriesParams } from "./contracts";
 
 const pickOrgId = (orgId?: string) =>
   orgId ?? getSelectedOrganizationId() ?? null;

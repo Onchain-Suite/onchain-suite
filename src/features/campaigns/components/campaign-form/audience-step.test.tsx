@@ -127,7 +127,15 @@ describe("AudienceStep links", () => {
  * the component reads, and the component renders a number either way.
  */
 describe("the Everyone count reads the right field", () => {
-  const source = readFileSync(join(__dirname, "audience-step.tsx"), "utf8");
+  // The logic moved out of the component into hooks and utils.
+  const source = [
+    "../../utils/audience-step-estimate.ts",
+    "../../utils/audience-step-exclusions.ts",
+    "../../utils/audience-step-sync.ts",
+    "../../hooks/use-audience-step-sync.ts",
+  ]
+    .map((file) => readFileSync(join(__dirname, file), "utf8"))
+    .join("\n");
 
   it("reads emailReachable, not totalWallets, for an email campaign", () => {
     // `totalWallets` is every contact in the selection INCLUDING wallet-only
@@ -141,7 +149,8 @@ describe("the Everyone count reads the right field", () => {
     // The toggle existed for the whole life of the feature while nothing read
     // it, so the exclusion it claimed was not happening. The state is only
     // meaningful if it reaches the audience payload AND the sync deps.
-    expect(source).toContain("excludeInternal: inputs.excludeInternal");
+    expect(source).toContain("excludeInternal,");
+    expect(source).toContain("inputs.excludeInternal");
     expect(source).toContain("setExcludeInternal");
   });
 

@@ -484,12 +484,14 @@ Every request/response type that mirrors `docs/backend.md` belongs in
 - Current offenders, in order, so nobody has to guess:
   `forms/components/form-builder.tsx` (~1.6k),
   `audience/pages/index.tsx` (~1.55k),
-  `campaigns/components/campaign-form/audience-step.tsx` (~1.5k),
-  `campaigns/components/campaign-form/template-selector.tsx` (~1.2k),
-  `campaigns/components/campaign-form/in-app-message-step.tsx` (~700).
+  `campaigns/campaigns.service.ts` (~1.5k),
+  `automation/automation.service.ts` (~1.2k),
+  `campaigns/pages/detail.tsx` (~860).
   The split references are `intelligence/components/query/`,
   `automation/components/flow-automation/create-automations.tsx`,
-  `campaigns/pages/form.tsx` and `audience/components/import-export.tsx`.
+  `campaigns/pages/form.tsx`, `audience/components/import-export.tsx` and
+  `campaigns/components/campaign-form/` (`audience-step.tsx`,
+  `template-selector.tsx`, `in-app-message-step.tsx`).
 
 ### 15.6 Naming
 

@@ -193,8 +193,9 @@ describe("create-campaign wizard render counts", () => {
       `[render-count] ${TYPED_CHARS * 2} keystrokes: ${JSON.stringify(delta)}\n`
     );
 
-    // The composer owns these fields, so it may re-render per keystroke.
-    expect(delta.composer).toBeGreaterThan(0);
+    // The composer shell no longer owns these fields (its leaves subscribe
+    // with useWatch), so it must not re-render per keystroke either.
+    expect(delta.composer).toBe(0);
     // Nothing else may.
     expect(delta.page).toBe(0);
     expect(delta.rail).toBe(0);

@@ -53,7 +53,7 @@ export function ResolvedContractCard({
                 {contract.symbol}
               </span>
             ) : null}
-            <span className="border-primary/30 text-primary inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-medium">
+            <span className="border-primary/30 text-link inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-medium">
               <Icon icon={CheckmarkBadge01Icon} className="size-3" />
               {where}
             </span>
@@ -77,7 +77,7 @@ export function ResolvedContractCard({
                   <button
                     type="button"
                     onClick={() => onPickChain(ref)}
-                    className="text-primary font-medium underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none"
+                    className="text-link font-medium underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none"
                   >
                     {ref.chainLabel}
                   </button>

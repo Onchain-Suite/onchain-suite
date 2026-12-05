@@ -42,7 +42,7 @@ export function DirectoryRail<K extends string>({
               className={cn(
                 "inline-flex shrink-0 items-center gap-2 rounded-lg px-2.5 py-[7px] text-left text-[13.5px] transition-colors focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none",
                 active
-                  ? "bg-(--bg-selected) font-medium text-primary"
+                  ? "bg-(--bg-selected) font-medium text-link"
                   : "text-(--text-secondary) hover:bg-(--tint-hover) hover:text-(--text-primary)"
               )}
             >

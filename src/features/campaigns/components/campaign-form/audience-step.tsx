@@ -894,7 +894,7 @@ export function AudienceStep({
               emptyText={
                 <>
                   No saved segments.{" "}
-                  <Link href={segmentsHref} className="text-primary underline">
+                  <Link href={segmentsHref} className="text-link underline">
                     Create one
                   </Link>
                   .
@@ -933,7 +933,7 @@ export function AudienceStep({
                   No tags yet. Tag a contact in{" "}
                   <Link
                     href={PRIVATE_ROUTES.AUDIENCE}
-                    className="text-primary underline"
+                    className="text-link underline"
                   >
                     Audience
                   </Link>{" "}
@@ -1038,7 +1038,7 @@ export function AudienceStep({
               <button
                 type="button"
                 onClick={clearSelection}
-                className="font-medium text-primary hover:underline"
+                className="font-medium text-link hover:underline"
               >
                 Clear
               </button>
@@ -1122,7 +1122,7 @@ export function AudienceStep({
                   "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm",
                   ex.toggle && "transition-colors hover:border-primary/40",
                   ex.applied
-                    ? "border-primary/40 bg-primary/[0.08] text-primary"
+                    ? "border-primary/40 bg-primary/[0.08] text-link"
                     : "border-border bg-card text-muted-foreground"
                 )}
               >
@@ -1183,7 +1183,7 @@ export function AudienceStep({
                 hours override - blank uses the{" "}
                 <Link
                   href={accountSettingsHref}
-                  className="text-primary hover:underline"
+                  className="text-link hover:underline"
                 >
                   org setting
                 </Link>

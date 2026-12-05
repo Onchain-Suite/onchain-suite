@@ -102,7 +102,7 @@ const EmailListPanel = ({
                 onChange={toggleSelectAll}
                 className="h-3.5 w-3.5 rounded border-border accent-primary"
               />
-              <span className="text-xs font-medium text-primary">
+              <span className="text-xs font-medium text-link">
                 {selectedThreadIds.length}
               </span>
               <div className="mx-1 h-4 w-px bg-border" />
@@ -149,7 +149,7 @@ const EmailListPanel = ({
                     onClick={() => setSelectedFolder(folder.name)}
                     className={`relative flex items-center justify-center rounded-lg p-2 transition-colors ${
                       isActive
-                        ? "bg-primary/10 text-primary"
+                        ? "bg-primary/10 text-link"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground"
                     }`}
                     title={`${folder.name} (${folder.count})`}
@@ -237,7 +237,7 @@ const EmailListPanel = ({
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-medium ${
                         thread.unreadCount > 0
-                          ? "bg-primary/20 text-primary"
+                          ? "bg-primary/20 text-link"
                           : "bg-muted text-muted-foreground"
                       }`}
                     >

@@ -125,7 +125,7 @@ function DefaultCard({
   return (
     <article className="flex flex-col overflow-hidden rounded-xl border border-(--border-subtle) bg-card shadow-(--elevation-xs)">
       <div className="flex flex-1 flex-col gap-2 p-5">
-        <span className="inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+        <span className="inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-link">
           <Icon
             icon={
               dashboard.id === "growth" ? ChartIncreaseIcon : HeartCheckIcon
@@ -169,7 +169,7 @@ function DefaultCard({
               <Link
                 key={t.id}
                 href={`/analytics/${t.id}`}
-                className="inline-flex items-center gap-1 rounded-md border border-(--border-subtle) px-2 py-1 text-xs font-medium text-(--text-secondary) transition-colors hover:border-primary/40 hover:text-primary"
+                className="inline-flex items-center gap-1 rounded-md border border-(--border-subtle) px-2 py-1 text-xs font-medium text-(--text-secondary) transition-colors hover:border-primary/40 hover:text-link"
               >
                 {t.label}
                 <Icon icon={ArrowRight01Icon} className="size-3" />
@@ -179,7 +179,7 @@ function DefaultCard({
         ) : first ? (
           <Link
             href={`/analytics/${first.id}`}
-            className="mt-1 inline-flex w-fit items-center gap-1 text-[13px] font-medium text-primary hover:underline"
+            className="mt-1 inline-flex w-fit items-center gap-1 text-[13px] font-medium text-link hover:underline"
           >
             Open
             <Icon icon={ArrowRight01Icon} className="size-3.5" />

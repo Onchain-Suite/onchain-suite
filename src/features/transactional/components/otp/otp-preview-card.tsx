@@ -27,7 +27,7 @@ export const OtpPreviewCard = memo(function OtpPreviewCard({
           <span className="font-mono text-sm font-semibold tracking-[1px] text-(--text-primary)">
             {preview.code}
           </span>
-          <span className="rounded-md bg-(--bg-brand-subtle) px-2 py-0.5 text-[12px] font-medium text-primary">
+          <span className="rounded-md bg-(--bg-brand-subtle) px-2 py-0.5 text-[12px] font-medium text-link">
             Copy code
           </span>
         </span>

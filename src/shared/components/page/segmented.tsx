@@ -47,7 +47,7 @@ export function Segmented<K extends string>({
             className={cn(
               "shrink-0 rounded-md px-[11px] py-[5px] text-[12.5px] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none",
               on
-                ? "bg-(--bg-selected) font-medium text-primary"
+                ? "bg-(--bg-selected) font-medium text-link"
                 : "text-(--text-secondary) hover:text-(--text-primary)"
             )}
           >

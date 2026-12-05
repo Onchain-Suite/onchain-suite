@@ -26,7 +26,7 @@ const GLYPH: Record<TodayIcon, IconSvgElement> = {
 };
 
 const WHEN: Record<Urgency, { label: string; className: string }> = {
-  now: { label: "Now", className: "bg-primary/10 text-primary" },
+  now: { label: "Now", className: "bg-primary/10 text-link" },
   today: {
     label: "Today",
     className: "bg-(--status-info-bg) text-(--status-info-text)",

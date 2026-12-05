@@ -459,7 +459,7 @@ export function OnchainTriggerFields({
                       {s.reason}
                     </span>
                   </span>
-                  <span className="shrink-0 text-[11px] font-medium text-primary">
+                  <span className="shrink-0 text-[11px] font-medium text-link">
                     Use this
                   </span>
                 </button>
@@ -502,7 +502,7 @@ export function OnchainTriggerFields({
                           : `Emitted it in ${d.transactions} of ${d.sampled} recent transactions checked.`}
                       </span>
                     </span>
-                    <span className="shrink-0 text-[11px] font-medium text-primary">
+                    <span className="shrink-0 text-[11px] font-medium text-link">
                       Use this
                     </span>
                   </button>
@@ -545,7 +545,7 @@ export function OnchainTriggerFields({
               <button
                 type="button"
                 onClick={() => setInterfaceDialogOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/15"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-medium text-link transition-colors hover:bg-primary/15"
               >
                 Paste {isSolana ? "IDL" : "ABI"}
               </button>

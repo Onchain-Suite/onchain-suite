@@ -33,7 +33,7 @@ export function ComingSoonSection({ section }: { section: WipSection }) {
   return (
     <div className="mx-auto flex min-h-[62vh] max-w-2xl items-center justify-center">
       <div className="w-full rounded-2xl border border-border bg-card p-8 md:p-10">
-        <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold tracking-wide text-primary">
+        <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold tracking-wide text-link">
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60 motion-reduce:animate-none" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />

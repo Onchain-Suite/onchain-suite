@@ -50,7 +50,7 @@ const ReplyComposer = ({
               type="button"
               onClick={generateAIReply}
               disabled={isGeneratingReply}
-              className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-primary disabled:opacity-50"
+              className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-link disabled:opacity-50"
             >
               <SparklesIcon className="h-3.5 w-3.5" aria-hidden="true" />
               {isGeneratingReply ? "..." : "Cerebra"}

@@ -40,7 +40,7 @@ function OutcomePill({ outcome }: { outcome: string }) {
           ? "bg-success-bg text-success"
           : outcome === "exited"
             ? "bg-muted text-muted-foreground"
-            : "bg-primary/10 text-primary"
+            : "bg-primary/10 text-link"
       }`}
     >
       {outcome}

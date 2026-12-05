@@ -122,7 +122,7 @@ function renderInline(
             {...(external
               ? { target: "_blank", rel: "noreferrer noopener" }
               : {})}
-            className="font-medium text-primary underline-offset-2 hover:underline"
+            className="font-medium text-link underline-offset-2 hover:underline"
           >
             {label}
           </a>
@@ -141,7 +141,7 @@ function renderInline(
             target="_blank"
             rel="noreferrer noopener"
             title={citation.title ?? citation.url}
-            className="ml-0.5 rounded bg-primary/15 px-1 align-super text-[10px] font-medium text-primary underline-offset-2 hover:underline"
+            className="ml-0.5 rounded bg-primary/15 px-1 align-super text-[10px] font-medium text-link underline-offset-2 hover:underline"
           >
             {n}
           </a>
@@ -173,7 +173,7 @@ function renderMarkdownLines(
     if (numbered) {
       return (
         <div key={key} className="flex items-start gap-3">
-          <span className="mt-0.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-md bg-primary/15 px-1.5 text-xs font-semibold tabular-nums text-primary">
+          <span className="mt-0.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-md bg-primary/15 px-1.5 text-xs font-semibold tabular-nums text-link">
             {numbered[1]}
           </span>
           <span className="min-w-0 flex-1">

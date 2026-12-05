@@ -2592,7 +2592,7 @@ export function QueryTab({
                   Top holders ranked by balance
                 </div>
               </div>
-              <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
+              <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-link">
                 Top {structuredRows.length}
               </span>
             </div>
@@ -2713,7 +2713,7 @@ export function QueryTab({
                     <div className="mt-5 text-2xl font-semibold tracking-tight text-foreground">
                       {amountColumn ? asDisplayText(row[amountColumn]) : "-"}
                     </div>
-                    <div className="mt-2 text-sm text-primary">
+                    <div className="mt-2 text-sm text-link">
                       {usdValueColumn
                         ? formatUsdValue(row[usdValueColumn])
                         : "Value unavailable"}
@@ -2767,7 +2767,7 @@ export function QueryTab({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
+                      <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-link">
                         {transactionTypeColumn
                           ? asDisplayText(row[transactionTypeColumn])
                           : "Transaction"}
@@ -2794,7 +2794,7 @@ export function QueryTab({
                         ? asIdentifierText(row[hashColumn])
                         : `Tx ${index + 1}`}
                     </div>
-                    <div className="text-sm text-primary">
+                    <div className="text-sm text-link">
                       {transactionValueColumn
                         ? formatUsdValue(row[transactionValueColumn])
                         : "Value unavailable"}
@@ -3439,7 +3439,7 @@ export function QueryTab({
 
                               {message.queryReady ? (
                                 <div className="flex flex-wrap items-center gap-2 border-t border-border/70 pt-3 text-[11px] text-muted-foreground">
-                                  <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-primary">
+                                  <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-link">
                                     Turn into report, campaign, or segment below
                                   </span>
                                 </div>
@@ -3683,7 +3683,7 @@ export function QueryTab({
                     className="h-4 w-4 text-primary"
                     aria-hidden="true"
                   />
-                  <span className="font-mono text-xs text-primary/90">
+                  <span className="font-mono text-xs text-link/90">
                     query.sql
                   </span>
                 </div>
@@ -3709,7 +3709,7 @@ export function QueryTab({
                     <button
                       type="button"
                       aria-label="AI SQL assistant"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/15 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/25"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/15 px-3 py-1.5 text-xs font-medium text-link transition-colors hover:bg-primary/25"
                     >
                       <SparklesIcon
                         className="h-3.5 w-3.5"
@@ -3875,7 +3875,7 @@ export function QueryTab({
                       className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
                         isValidated
                           ? "border-success/40 bg-success-bg text-success hover:bg-success/20"
-                          : "border-border bg-muted/50 text-primary hover:bg-muted"
+                          : "border-border bg-muted/50 text-link hover:bg-muted"
                       }`}
                     >
                       {validateMutation.isPending ? (

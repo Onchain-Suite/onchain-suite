@@ -54,7 +54,7 @@ export function StartPathPicker({
                 className={cn(
                   "flex size-7 items-center justify-center rounded-lg",
                   on
-                    ? "bg-primary/10 text-primary"
+                    ? "bg-primary/10 text-link"
                     : "bg-muted text-muted-foreground"
                 )}
               >

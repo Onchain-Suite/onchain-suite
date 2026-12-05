@@ -142,9 +142,7 @@ function SqlResultsTableImpl({
           {winbackPotential ? (
             <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
               Win-back potential:{" "}
-              <span className="font-medium text-primary">
-                {winbackPotential}
-              </span>
+              <span className="font-medium text-link">{winbackPotential}</span>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
@@ -283,7 +281,7 @@ function SqlResultsTableImpl({
                       {email.length > 0 ? (
                         <button
                           type="button"
-                          className="rounded px-2 py-1 text-xs font-medium text-primary hover:bg-primary/10"
+                          className="rounded px-2 py-1 text-xs font-medium text-link hover:bg-primary/10"
                           onClick={() => onEmail(email)}
                         >
                           <EnvelopeIcon
@@ -295,7 +293,7 @@ function SqlResultsTableImpl({
                       ) : null}
                       <button
                         type="button"
-                        className="rounded px-2 py-1 text-xs font-medium text-primary hover:bg-primary/10"
+                        className="rounded px-2 py-1 text-xs font-medium text-link hover:bg-primary/10"
                         onClick={() =>
                           navigator.clipboard.writeText(
                             JSON.stringify(row, null, 2)

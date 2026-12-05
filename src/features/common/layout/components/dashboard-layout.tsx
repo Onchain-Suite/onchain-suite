@@ -296,7 +296,7 @@ function NoOrganizationState() {
   return (
     <div className="mx-auto mt-8 flex min-h-[62vh] max-w-2xl items-center justify-center">
       <div className="w-full rounded-2xl border border-border bg-card p-10 text-center">
-        <div className="mx-auto inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold tracking-wide text-primary">
+        <div className="mx-auto inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold tracking-wide text-link">
           Set up your workspace
         </div>
         <h1 className="mt-5 text-2xl font-semibold text-foreground">

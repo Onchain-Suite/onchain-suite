@@ -79,7 +79,7 @@ export function CerebraGuide({
     <div className="pointer-events-none fixed right-6 bottom-5 z-50 hidden items-end gap-2.5 lg:flex">
       {open && (
         <div className="cg__bubble border-border bg-card text-foreground pointer-events-auto relative mb-6 max-w-[300px] rounded-[16px_16px_4px_16px] border py-3 pr-9 pl-3.5 shadow-xl">
-          <span className="text-primary mb-0.5 block text-[11px] font-semibold tracking-wide uppercase">
+          <span className="text-link mb-0.5 block text-[11px] font-semibold tracking-wide uppercase">
             Cerebra
           </span>
           {/* The untyped rest is laid out but invisible, so the bubble does not grow as it types. */}

@@ -60,7 +60,7 @@ export function SegmentRulesEditor({
       {value === null && example ? (
         <button
           type="button"
-          className="text-xs font-medium text-primary hover:underline"
+          className="text-xs font-medium text-link hover:underline"
           onClick={() => onChange(example)}
         >
           Start from an example: over 500 points and not in Discord

@@ -72,7 +72,7 @@ export function AudienceSegmentsTab() {
         <button
           type="button"
           onClick={() => segmentsQuery.refetch()}
-          className="font-medium text-primary hover:underline"
+          className="font-medium text-link hover:underline"
         >
           Retry
         </button>

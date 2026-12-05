@@ -65,7 +65,7 @@ export function SceneProject() {
               1,842
             </p>
           </div>
-          <span className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-[11px] font-semibold">
+          <span className="bg-primary/10 text-link rounded-full px-2 py-0.5 text-[11px] font-semibold">
             +12% this week
           </span>
         </div>
@@ -81,7 +81,7 @@ export function SceneProject() {
               <span className="text-foreground min-w-0 flex-1 truncate text-sm font-medium">
                 {r.name}
               </span>
-              <span className="border-primary/20 bg-primary/5 text-primary rounded-full border px-2 py-0.5 text-[10px] font-medium">
+              <span className="border-primary/20 bg-primary/5 text-link rounded-full border px-2 py-0.5 text-[10px] font-medium">
                 {r.via}
               </span>
             </div>

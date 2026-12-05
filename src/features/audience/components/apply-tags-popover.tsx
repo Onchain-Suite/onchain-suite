@@ -160,7 +160,7 @@ export function ApplyTagsPopover({
             {selected.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary ring-1 ring-primary/20"
+                className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-link ring-1 ring-primary/20"
               >
                 {tag}
               </span>

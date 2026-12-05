@@ -361,7 +361,7 @@ export default function AnimatedLoading() {
               {phases[loadingPhase]}
             </motion.span>
             <motion.span
-              className="text-primary text-sm font-bold tabular-nums"
+              className="text-link text-sm font-bold tabular-nums"
               animate={{ scale: progress > 0 ? [1, 1.1, 1] : 1 }}
               transition={{ duration: 0.3 }}
             >

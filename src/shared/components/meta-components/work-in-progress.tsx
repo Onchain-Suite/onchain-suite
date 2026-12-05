@@ -358,7 +358,7 @@ export default function WorkInProgressPage({
             >
               <Badge
                 variant="secondary"
-                className="bg-primary/10 text-primary border-primary/20 px-4 py-2 text-sm font-medium"
+                className="bg-primary/10 text-link border-primary/20 px-4 py-2 text-sm font-medium"
               >
                 <BoltIcon className="mr-2 h-4 w-4" aria-hidden="true" />
                 Work in Progress
@@ -412,7 +412,7 @@ export default function WorkInProgressPage({
                   <span className="text-foreground/80 text-sm font-medium">
                     Development Progress
                   </span>
-                  <span className="text-primary text-sm font-bold">
+                  <span className="text-link text-sm font-bold">
                     {progress}%
                   </span>
                 </div>
@@ -443,7 +443,7 @@ export default function WorkInProgressPage({
               <div className="text-center">
                 <p className="text-muted-foreground text-sm">
                   Expected Release:{" "}
-                  <span className="text-primary font-semibold">
+                  <span className="text-link font-semibold">
                     {expectedRelease}
                   </span>
                 </p>

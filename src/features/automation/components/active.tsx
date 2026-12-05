@@ -75,7 +75,7 @@ export const ActiveAutomationsList = ({
                 <td className="px-6 py-4">
                   <Link
                     href={`/automations/${automation.id}`}
-                    className="font-medium text-foreground hover:text-primary transition-colors"
+                    className="font-medium text-foreground hover:text-link transition-colors"
                   >
                     {automation.name}
                   </Link>
@@ -87,7 +87,7 @@ export const ActiveAutomationsList = ({
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
                       automation.trigger.type === "onchain"
-                        ? "bg-primary/10 text-primary"
+                        ? "bg-primary/10 text-link"
                         : "bg-secondary text-secondary-foreground"
                     }`}
                   >
@@ -135,7 +135,7 @@ export const ActiveAutomationsList = ({
                   </span>
                 </td>
                 <td className="px-4 py-4 text-right">
-                  <span className="text-sm font-medium text-primary">
+                  <span className="text-sm font-medium text-link">
                     {automation.revenue === null
                       ? "-"
                       : `+$${(automation.revenue / 1000).toFixed(0)}k`}

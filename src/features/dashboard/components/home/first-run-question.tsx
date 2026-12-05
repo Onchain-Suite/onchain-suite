@@ -89,7 +89,7 @@ export function FirstRunQuestion({
         <button
           type="button"
           onClick={startTour}
-          className="font-medium text-primary hover:underline"
+          className="font-medium text-link hover:underline"
         >
           Take the two-minute tour
         </button>{" "}

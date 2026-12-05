@@ -136,7 +136,7 @@ export function DmConsentDialog({
                     href={p.consent.policyUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-primary underline underline-offset-2"
+                    className="text-xs text-link underline underline-offset-2"
                   >
                     Read {p.consent.platform}&apos;s rule
                   </a>

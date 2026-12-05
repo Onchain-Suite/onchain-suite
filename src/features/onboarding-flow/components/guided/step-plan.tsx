@@ -191,7 +191,7 @@ export function StepPlan({
               <span
                 className={cn(
                   "block text-sm font-semibold",
-                  on ? "text-primary" : "text-foreground"
+                  on ? "text-link" : "text-foreground"
                 )}
               >
                 {l.name}

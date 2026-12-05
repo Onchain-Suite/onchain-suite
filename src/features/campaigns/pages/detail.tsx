@@ -754,7 +754,7 @@ function ComparedWithPrevious({
                       {isCurrent ? null : (
                         <Link
                           href={`${PRIVATE_ROUTES.CAMPAIGNS}/${c.id}`}
-                          className="truncate font-medium text-foreground hover:text-primary"
+                          className="truncate font-medium text-foreground hover:text-link"
                         >
                           {c.name}
                         </Link>
@@ -764,7 +764,7 @@ function ComparedWithPrevious({
                           <span className="truncate font-medium text-foreground">
                             {c.name}
                           </span>
-                          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+                          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-link">
                             This one
                           </span>
                         </>

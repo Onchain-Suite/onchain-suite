@@ -28,7 +28,7 @@ function PanelHead({
       {more ? (
         <Link
           href={more.href}
-          className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline"
+          className="inline-flex items-center gap-1 text-[13px] font-medium text-link hover:underline"
         >
           {more.label}
           <Icon icon={ArrowRight01Icon} className="size-3.5" />
@@ -160,7 +160,7 @@ export function ReportLine({ overview }: { overview?: DashboardOverview }) {
       .{" "}
       <Link
         href={PRIVATE_ROUTES.ANALYTICS}
-        className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+        className="inline-flex items-center gap-1 font-medium text-link hover:underline"
       >
         See how that is trending
         <Icon icon={ArrowRight01Icon} className="size-3.5" />

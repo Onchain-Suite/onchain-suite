@@ -308,7 +308,7 @@ function FormatHelp() {
                 <span className="flex items-center gap-2 text-xs text-muted-foreground">
                   {f.note}
                   {f.required ? (
-                    <span className="rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                    <span className="rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-link">
                       required
                     </span>
                   ) : null}
@@ -1549,7 +1549,7 @@ export default function ImportExportPage() {
                         isCompleted
                           ? "bg-primary text-primary-foreground"
                           : isActive
-                            ? "bg-primary/20 text-primary ring-2 ring-primary/50"
+                            ? "bg-primary/20 text-link ring-2 ring-primary/50"
                             : "bg-(--color-elevated) text-(--color-text-muted)"
                       }`}
                     >
@@ -1562,7 +1562,7 @@ export default function ImportExportPage() {
                     <span
                       className={`text-sm font-medium ${
                         isActive
-                          ? "text-primary"
+                          ? "text-link"
                           : isCompleted
                             ? "hidden text-(--color-text) sm:inline"
                             : "hidden text-(--color-text-muted) sm:inline"
@@ -1842,7 +1842,7 @@ export default function ImportExportPage() {
                                       item.status === "queued"
                                         ? "Queued"
                                         : "Processing",
-                                    className: "bg-primary/10 text-primary",
+                                    className: "bg-primary/10 text-link",
                                   };
                         const notes: string[] = [];
                         if (typeof item.processedRows === "number") {
@@ -1902,7 +1902,7 @@ export default function ImportExportPage() {
                                       fileName: item.fileName,
                                     })
                                   }
-                                  className="text-xs font-medium text-primary hover:underline"
+                                  className="text-xs font-medium text-link hover:underline"
                                 >
                                   View report
                                 </button>
@@ -2252,7 +2252,7 @@ export default function ImportExportPage() {
                             aria-hidden="true"
                           />
                         ) : isPresetMapped ? (
-                          <span className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+                          <span className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-link">
                             Preset
                           </span>
                         ) : (

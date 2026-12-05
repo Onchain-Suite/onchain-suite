@@ -59,7 +59,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
           Still stuck?{" "}
           <a
             href="mailto:support@onchainsuite.com"
-            className="text-primary hover:underline"
+            className="text-link hover:underline"
           >
             Contact support
           </a>

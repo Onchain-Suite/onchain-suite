@@ -77,7 +77,7 @@ export const ContactCell = memo(function ContactCell({
             e.stopPropagation();
             open(row.id);
           }}
-          className={`w-fit max-w-full cursor-pointer truncate rounded-sm text-left font-medium text-foreground underline-offset-2 transition-colors hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none${
+          className={`w-fit max-w-full cursor-pointer truncate rounded-sm text-left font-medium text-foreground underline-offset-2 transition-colors hover:text-link hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none${
             row.walletFull && !row.hasNamedIdentity ? " font-mono" : ""
           }`}
         >
@@ -119,7 +119,7 @@ export const ContactCell = memo(function ContactCell({
               {row.verified ? (
                 <>
                   <Dot />
-                  <span className="font-semibold text-primary">ZK</span>
+                  <span className="font-semibold text-link">ZK</span>
                 </>
               ) : null}
             </>

@@ -82,7 +82,7 @@ export function SegmentPreviewCard({
         <ul className="mt-4 space-y-2">
           {sampleWallets.map((w) => (
             <li key={w.address} className="flex items-center gap-2 text-sm">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-semibold uppercase text-primary">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-semibold uppercase text-link">
                 {(w.ens ?? w.address).slice(0, 2)}
               </span>
               {w.ens ? (
@@ -119,7 +119,7 @@ export function SegmentPreviewCard({
         type="button"
         onClick={onCreateCampaign}
         disabled={creatingCampaign}
-        className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 disabled:opacity-50"
+        className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-link hover:text-link/80 disabled:opacity-50"
       >
         <MegaphoneIcon aria-hidden="true" className="h-4 w-4" />
         {creatingCampaign ? "Creating…" : "Create campaign from segment"}

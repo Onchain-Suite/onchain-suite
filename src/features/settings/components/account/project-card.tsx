@@ -315,7 +315,7 @@ export function ProjectCard() {
                 {form.primaryChains.map((slug) => (
                   <span
                     key={slug}
-                    className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
+                    className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs font-medium text-link"
                   >
                     {chainLabel(slug)}
                     <button

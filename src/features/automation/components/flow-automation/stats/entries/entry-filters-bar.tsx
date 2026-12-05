@@ -40,7 +40,7 @@ const chipClass = (on: boolean) =>
   cn(
     "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
     on
-      ? "border-primary/40 bg-primary/10 text-primary"
+      ? "border-primary/40 bg-primary/10 text-link"
       : "border-border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground"
   );
 
@@ -73,7 +73,7 @@ function Segmented<T extends string>({
             className={cn(
               "rounded-md px-2.5 py-1 text-xs font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
               on
-                ? "bg-primary/10 text-primary"
+                ? "bg-primary/10 text-link"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
@@ -125,7 +125,7 @@ export function EntryFiltersBar({
           <button
             type="button"
             onClick={() => onChange(clearEntryFilters(filters))}
-            className="text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+            className="text-xs font-medium text-link underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
           >
             Clear all filters
           </button>

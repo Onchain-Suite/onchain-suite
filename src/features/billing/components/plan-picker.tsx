@@ -437,7 +437,7 @@ export function PlanPicker({
               <span
                 className={cn(
                   "block text-[15px] font-semibold",
-                  active ? "text-primary" : "text-foreground"
+                  active ? "text-link" : "text-foreground"
                 )}
               >
                 {l.name}
@@ -463,7 +463,7 @@ export function PlanPicker({
                   <span className="text-sm text-muted-foreground">/mo</span>
                 ) : null}
                 {!isEmptySuite && quote ? (
-                  <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                  <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-link">
                     {quote.planLabel}
                   </span>
                 ) : null}

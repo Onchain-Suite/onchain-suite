@@ -237,7 +237,7 @@ export function NotificationBell() {
             <button
               type="button"
               onClick={() => markAllReadMutation.mutate()}
-              className="text-xs font-medium text-primary transition-colors hover:text-primary/80"
+              className="text-xs font-medium text-link transition-colors hover:text-link/80"
             >
               Mark all read
             </button>
@@ -318,7 +318,7 @@ export function NotificationBell() {
                             {count.toLocaleString()} {noun}
                           </span>
                           {groupUnread > 0 ? (
-                            <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                            <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-link">
                               {groupUnread} new
                             </span>
                           ) : null}

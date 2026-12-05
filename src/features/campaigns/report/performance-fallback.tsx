@@ -87,7 +87,7 @@ export function PerformanceByChannel({
           <button
             type="button"
             onClick={onRetry}
-            className="text-sm text-primary hover:underline"
+            className="text-sm text-link hover:underline"
           >
             Couldn&apos;t load analytics - retry
           </button>

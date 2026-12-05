@@ -81,7 +81,7 @@ export function StepTechnical({
               <span
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
                   on
-                    ? "bg-primary/10 text-primary"
+                    ? "bg-primary/10 text-link"
                     : "bg-muted text-muted-foreground"
                 }`}
               >

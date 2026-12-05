@@ -124,7 +124,7 @@ export function SettingsStepper({
                   done
                     ? "border-primary bg-primary text-primary-foreground"
                     : active
-                      ? "border-primary/60 bg-primary/15 text-primary"
+                      ? "border-primary/60 bg-primary/15 text-link"
                       : "border-border text-muted-foreground"
                 )}
               >

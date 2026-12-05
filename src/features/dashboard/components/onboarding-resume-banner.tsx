@@ -26,18 +26,16 @@ export function OnboardingResumeBanner() {
   if (role !== "OWNER" || !inProgress) return null;
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 rounded-xl border border-(--border-subtle) bg-card px-4 py-3">
-      <p className="text-sm text-(--text-secondary)">
-        <b className="font-semibold text-(--text-primary)">
-          You left setup partway.
-        </b>{" "}
+    <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 rounded-xl border border-line-subtle bg-card px-4 py-3">
+      <p className="text-sm text-ink-secondary">
+        <b className="font-semibold text-foreground">You left setup partway.</b>{" "}
         {typeof completionPercentage === "number" && completionPercentage > 0
           ? `${completionPercentage}% done. Pick up where you left off.`
           : "Pick up where you left off, or carry on from the steps below."}
       </p>
       <Link
         href={AUTH_ROUTES.ONBOARDING}
-        className="inline-flex h-8 items-center rounded-lg border border-(--border-default) px-3 text-sm font-medium text-(--text-primary) transition-colors hover:bg-(--tint-hover)"
+        className="inline-flex h-8 items-center rounded-lg border border-border px-3 text-sm font-medium text-foreground transition-colors hover:bg-tint-hover"
       >
         Continue setup
       </Link>

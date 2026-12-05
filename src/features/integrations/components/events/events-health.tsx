@@ -10,15 +10,15 @@ export function EventsHealth({ tiles }: { tiles: HealthTile[] }) {
       {tiles.map((tile) => (
         <div
           key={tile.label}
-          className="flex min-w-0 flex-col gap-[3px] rounded-xl border border-(--border-subtle) bg-card px-3.5 py-3"
+          className="flex min-w-0 flex-col gap-[3px] rounded-xl border border-line-subtle bg-card px-3.5 py-3"
         >
-          <span className="text-[11.5px] font-semibold tracking-[0.3px] text-(--text-tertiary) uppercase">
+          <span className="text-[11.5px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase">
             {tile.label}
           </span>
-          <b className="text-[14.5px] font-semibold text-(--text-primary)">
+          <b className="text-[14.5px] font-semibold text-foreground">
             {tile.headline}
           </b>
-          <small className="text-[12.5px] text-(--text-tertiary)">
+          <small className="text-[12.5px] text-ink-tertiary">
             {tile.detail}
           </small>
         </div>

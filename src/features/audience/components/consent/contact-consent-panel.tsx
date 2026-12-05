@@ -14,7 +14,7 @@ function Proof({ value }: { value: string }) {
       href={value}
       target="_blank"
       rel="noopener noreferrer"
-      className="break-all text-primary hover:underline"
+      className="break-all text-link hover:underline"
     >
       {value}
     </a>

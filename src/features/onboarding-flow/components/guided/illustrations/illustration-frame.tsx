@@ -48,7 +48,7 @@ function SetupStepper({
         <p className="text-muted-foreground text-[11px] font-medium">
           Setup · step {stepIndex + 1} of {flow.length}
         </p>
-        <p className="text-primary text-[11px] font-semibold">
+        <p className="text-link text-[11px] font-semibold">
           {STEP_LABEL[current]}
         </p>
       </div>

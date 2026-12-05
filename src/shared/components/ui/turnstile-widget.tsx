@@ -9,13 +9,13 @@ import {
 } from "react";
 
 /**
- * Cloudflare Turnstile widget — the client half of the backend's bot gate on
+ * Cloudflare Turnstile widget - the client half of the backend's bot gate on
  * sign-in, sign-up and public form submit. Renders the challenge, hands the
  * one-time token to `onVerify`, and exposes `reset()` so a form can request a
  * fresh token after a 400 (tokens are single-use and short-lived).
  *
  * The site key comes from `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. When it's unset the
- * component renders nothing and callers should skip the check — mirroring the
+ * component renders nothing and callers should skip the check - mirroring the
  * backend, which is fail-open until its secret is configured, so nothing breaks
  * before cutover.
  */

@@ -335,6 +335,58 @@ const eslintConfig = [
     },
   },
 
+  // Design tokens only (CLAUDE.md Section 0, directive 7): no raw Tailwind
+  // palette classes, white/black or arbitrary hex colors in components. Use the
+  // semantic tokens from src/styles/globals.css; add a token when none fits.
+  {
+    files: ["src/**/*.tsx"],
+    ignores: [
+      "**/*.test.tsx",
+      // Fixed colors on purpose; each is a surface that must not follow the
+      // app theme.
+      "src/features/website/**", // marketing site, own palette
+      "src/app/f/**", // hosted form pages, always dark
+      "src/features/forms/components/hosted-form.tsx",
+      "src/features/forms/components/form-renderer.tsx", // renders the user's form theme
+      "src/features/forms/components/form-builder.tsx", // QR code needs white
+      "src/features/settings/components/two-factor-auth-modal.tsx", // QR code needs white
+      "src/features/settings/components/color-picker.tsx",
+      "src/features/email-editor/**", // email HTML renders on white
+      "src/features/transactional/components/templates/template-preview.tsx",
+      "src/features/campaigns/components/campaign-form/template-selector.tsx", // email previews
+      "src/features/campaigns/components/campaign-form/in-app-message-step.tsx", // user accent colors
+      "src/features/campaigns/pages/form.tsx", // Telegram/Discord chat mockups
+      "src/features/common/branding/published-footer.tsx", // tone="dark" variant
+      "src/features/audience/components/icon-cluster.tsx", // initials on computed colors
+      "src/features/onboarding-flow/components/guided/illustrations/**",
+      "src/shared/components/ui/dialog.tsx", // shadcn overlays
+      "src/shared/components/ui/sheet.tsx",
+      "src/shared/components/ui/alert-dialog.tsx",
+    ],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...["Literal[value", "TemplateElement[value.raw"].flatMap((node) => [
+          {
+            selector: `${node}=/(^|[^\\w-])(bg|text|border|ring|fill|stroke|from|to|via|outline|divide|placeholder|decoration|shadow|accent|caret)-(red|green|blue|yellow|orange|amber|emerald|rose|sky|indigo|purple|violet|pink|teal|cyan|lime|slate|gray|zinc|neutral|stone)-[0-9]{2,3}(?![0-9])/]`,
+            message:
+              "Raw palette color. Use a semantic token (text-success, bg-muted, border-border, ...) - CLAUDE.md directive 7.",
+          },
+          {
+            selector: `${node}=/(^|[^\\w-])(bg|text|border|ring|fill|stroke|outline|divide|from|to|via)-(white|black)(?![\\w-])/]`,
+            message:
+              "text-white / bg-black and friends don't follow the theme. Use primary-foreground, on-status, card, foreground, ... - CLAUDE.md directive 7.",
+          },
+          {
+            selector: `${node}=/(bg|text|border|ring|fill|stroke|from|to|via|outline|shadow)-\\[(#|rgb|hsl|oklch)/]`,
+            message:
+              "Arbitrary color value. Add a token in globals.css instead - CLAUDE.md directive 7.",
+          },
+        ]),
+      ],
+    },
+  },
+
   // Prettier config (should be last to override conflicting rules)
   prettierConfig,
 ];

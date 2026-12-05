@@ -21,7 +21,7 @@ describe("toBaseUnits", () => {
   });
 
   it("keeps precision past 2^53", () => {
-    // `amount * 10 ** decimals` would drift here — four orders of magnitude
+    // `amount * 10 ** decimals` would drift here - four orders of magnitude
     // below one ETH in wei, which is the range this field serves.
     expect(toBaseUnits("123456789.123456789", 18)).toBe(
       "123456789123456789000000000"

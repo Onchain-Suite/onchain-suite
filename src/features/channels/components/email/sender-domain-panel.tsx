@@ -255,7 +255,7 @@ export function SenderDomainPanel({
               type="button"
               aria-expanded={showRecords}
               onClick={() => setShowRecords((v) => !v)}
-              className="inline-flex items-center gap-1 text-sm font-medium text-primary"
+              className="inline-flex items-center gap-1 text-sm font-medium text-link"
             >
               {showRecords ? "Hide records" : "Show records"}
               <Icon

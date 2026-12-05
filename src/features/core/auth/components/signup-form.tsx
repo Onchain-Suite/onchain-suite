@@ -90,7 +90,7 @@ export function SignUpForm({ onSwitchToSignIn }: SignUpFormProps) {
         // and records both on the account only when one is newly created.
         acceptTerms: data.acceptTerms,
         marketingEmails: data.marketingEmails === true,
-        // Bot gate — the custom /auth/sign-up/email handler verifies this
+        // Bot gate - the custom /auth/sign-up/email handler verifies this
         // server-side before the account is created.
         turnstileToken: captchaToken,
       } as Parameters<typeof authClient.signUp.email>[0]);

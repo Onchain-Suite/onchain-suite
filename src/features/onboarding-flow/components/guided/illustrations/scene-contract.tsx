@@ -44,7 +44,7 @@ export function SceneContract() {
                 PACK
               </span>
             </div>
-            <span className="text-primary mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium">
+            <span className="text-link mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium">
               <CheckBadgeIcon aria-hidden className="h-3.5 w-3.5" />
               Verified on Base
             </span>

@@ -3,11 +3,11 @@ import { cn } from "@/lib/utils";
 import type { HealthTone } from "../../utils/developer";
 
 const TONE: Record<HealthTone | "info", string> = {
-  success: "bg-(--status-success-bg) text-(--status-success-text)",
-  error: "bg-(--status-error-bg) text-(--status-error-text)",
-  warning: "bg-(--status-warning-bg) text-(--status-warning-text)",
-  info: "bg-(--status-info-bg) text-(--status-info-text)",
-  neutral: "bg-(--tint-hover) text-(--text-secondary)",
+  success: "bg-success-bg text-success",
+  error: "bg-error-bg text-error",
+  warning: "bg-warning-bg text-warning",
+  info: "bg-info-bg text-info",
+  neutral: "bg-tint-hover text-ink-secondary",
 };
 
 /** A status in a word, coloured by what it means. `dot` adds the state dot. */

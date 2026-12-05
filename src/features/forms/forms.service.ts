@@ -351,7 +351,7 @@ export const formsService = {
               ? root.biggestDropOff
               : undefined,
           // Double-opt-in funnel (GET /forms/:id/analytics): the opt-in
-          // analysis — Submitted → Confirmation sent → Confirmed → Pending.
+          // analysis - Submitted → Confirmation sent → Confirmed → Pending.
           doubleOptIn:
             typeof root.doubleOptIn === "boolean"
               ? root.doubleOptIn

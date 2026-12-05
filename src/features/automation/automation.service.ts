@@ -325,7 +325,7 @@ export type BuilderValidationIssue = {
 
 export type OnchainCatalogResponse = {
   source: string;
-  /** All supported networks from the backend registry — the chain picker's
+  /** All supported networks from the backend registry - the chain picker's
    *  source of truth. `slug` is the stored value (the runtime resolves it).
    *  `testnet` lets the picker group mainnets and testnets separately. */
   chains?: {
@@ -345,10 +345,10 @@ export interface ContractEventOption {
   topic0?: string;
   signature?: string;
   /**
-   * `abi` — from a verified ABI, so the list is COMPLETE.
-   * `directory` — an unverified contract's topic, named by reverse lookup.
-   * `observed` — seen emitted, but unnamed.
-   * `catalog` — a well-known event, offered before a contract is chosen.
+   * `abi` - from a verified ABI, so the list is COMPLETE.
+   * `directory` - an unverified contract's topic, named by reverse lookup.
+   * `observed` - seen emitted, but unnamed.
+   * `catalog` - a well-known event, offered before a contract is chosen.
    */
   provenance?: "abi" | "directory" | "observed" | "catalog";
   recentCount?: number;
@@ -357,14 +357,14 @@ export interface ContractEventOption {
 /**
  * Whether a preset trigger can fire on the chosen contract.
  *
- * Exactly three answers and no maybes — see the backend note. Only `confirmed`
+ * Exactly three answers and no maybes - see the backend note. Only `confirmed`
  * justifies telling the user the trigger is ready; the other two must show the
  * event picker instead.
  */
 /**
  * One of the org's OTHER saved contracts that CAN fire the chosen preset.
  *
- * Returned only when the chosen contract cannot — a confirmed preset needs no
+ * Returned only when the chosen contract cannot - a confirmed preset needs no
  * alternative, and offering one would imply the choice was wrong.
  */
 export interface ContractSuggestion {
@@ -381,7 +381,7 @@ export interface ContractSuggestion {
 
 /**
  * A contract found ON CHAIN that emits the wanted event in the same
- * transactions as the one the user chose — but which they have NOT saved.
+ * transactions as the one the user chose - but which they have NOT saved.
  *
  * Distinct from ContractSuggestion because the provenance changes what the UI
  * may claim. A saved contract is something they already told us about; this is
@@ -403,7 +403,7 @@ export interface PresetEventMatch {
   triggerType: string;
   status: "confirmed" | "mismatch" | "unconfirmed";
   expects: string[];
-  /** The concrete event, when confirmed — store THIS, not the preset name. */
+  /** The concrete event, when confirmed - store THIS, not the preset name. */
   resolvedEvent: { name: string; signature?: string; topic0?: string } | null;
   /** Everything the contract emits, to pick from when not confirmed. */
   options: ContractEventOption[];
@@ -771,7 +771,7 @@ export const automationService = {
   /**
    * Whether an ABI or IDL has already been submitted for an address.
    *
-   * Absence is `{ submitted: false }`, not a 404 — nobody having submitted one
+   * Absence is `{ submitted: false }`, not a 404 - nobody having submitted one
    * is the normal answer for most addresses, and branching on a status code
    * for the common case goes wrong eventually.
    */
@@ -789,7 +789,7 @@ export const automationService = {
   /**
    * Submit an ABI (EVM) or IDL (Solana) for an address.
    *
-   * Stored per (chain, address) and SHARED across organisations — an ABI is
+   * Stored per (chain, address) and SHARED across organisations - an ABI is
    * public information about a public address, so this fixes the contract for
    * everyone watching it, not just for us. The response says `shared: true`
    * and the UI should repeat that, because it is surprising.
@@ -844,7 +844,7 @@ export const automationService = {
     // Pass the PRESET trigger type to get `presetMatch` back: whether that
     // preset can actually fire on this contract. Presets match on EVENT NAME
     // (`Transfer`, `Approval`, `Liquidate`), so a protocol with custom events
-    // matches nothing — the trigger publishes, registers, reports live, and is
+    // matches nothing - the trigger publishes, registers, reports live, and is
     // silent forever. This is the last point at which that is visible.
     triggerType?: string
   ) {

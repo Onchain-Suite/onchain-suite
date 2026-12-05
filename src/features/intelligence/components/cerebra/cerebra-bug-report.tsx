@@ -91,7 +91,7 @@ export function CerebraBugReport() {
         <button
           type="button"
           onClick={reset}
-          className="mt-1 text-sm font-medium text-primary hover:underline"
+          className="mt-1 text-sm font-medium text-link hover:underline"
         >
           Report another
         </button>

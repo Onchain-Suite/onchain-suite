@@ -83,7 +83,7 @@ export function PasswordStrengthIndicator({
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: index * 0.1 }}
               className={`flex items-center text-xs ${
-                req.met ? "text-primary" : "text-muted-foreground"
+                req.met ? "text-link" : "text-muted-foreground"
               }`}
             >
               <CheckCircleIcon

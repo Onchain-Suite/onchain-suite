@@ -154,7 +154,7 @@ export function EmailMessageForm({
                 Verified senders only - manage them in{" "}
                 <Link
                   href="/settings?tab=account"
-                  className="text-primary hover:underline"
+                  className="text-link hover:underline"
                 >
                   Settings → Sending
                 </Link>

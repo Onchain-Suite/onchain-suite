@@ -28,17 +28,15 @@ import { Input } from "@/shared/components/ui/input";
 /* Name and alias, subject, published version, last edit. */
 const COLUMNS =
   "[grid-template-columns:minmax(180px,1.4fr)_minmax(180px,2fr)_120px_140px]";
-const HEAD = `sticky top-0 z-[1] grid ${COLUMNS} items-center gap-3.5 border-b border-(--border-subtle) bg-(--bg-shell) px-4 py-2.5 text-[11px] font-semibold tracking-[0.3px] text-(--text-tertiary) uppercase`;
-const ROW = `grid w-full ${COLUMNS} items-center gap-3.5 border-b border-(--border-subtle) px-4 py-3 text-left text-[13px] text-(--text-secondary) transition-colors hover:bg-(--tint-hover) focus-visible:bg-(--tint-hover) focus-visible:outline-none`;
+const HEAD = `sticky top-0 z-[1] grid ${COLUMNS} items-center gap-3.5 border-b border-line-subtle bg-sunken px-4 py-2.5 text-[11px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase`;
+const ROW = `grid w-full ${COLUMNS} items-center gap-3.5 border-b border-line-subtle px-4 py-3 text-left text-[13px] text-ink-secondary transition-colors hover:bg-tint-hover focus-visible:bg-tint-hover focus-visible:outline-none`;
 
 const TemplateRow = memo(function TemplateRow({ t }: { t: TemplateSummary }) {
   return (
     <Link href={TRANSACTIONAL_ROUTES.TEMPLATE(t.alias ?? t.id)} className={ROW}>
       <span className="flex min-w-0 flex-col">
-        <span className="truncate font-medium text-(--text-primary)">
-          {t.name}
-        </span>
-        <span className="truncate font-mono text-[11.5px] text-(--text-tertiary)">
+        <span className="truncate font-medium text-foreground">{t.name}</span>
+        <span className="truncate font-mono text-[11.5px] text-ink-tertiary">
           {t.alias ?? t.id}
         </span>
       </span>
@@ -134,7 +132,7 @@ export function TemplatesTab() {
     );
   } else {
     body = (
-      <div className="min-h-0 flex-1 overflow-x-auto rounded-xl border border-(--border-subtle) bg-card md:overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-x-auto rounded-xl border border-line-subtle bg-card md:overflow-y-auto">
         <div className="min-w-[680px]">
           <div className={HEAD}>
             <span>Template</span>
@@ -150,7 +148,7 @@ export function TemplatesTab() {
             ))}
           </ul>
           {query.hasNextPage ? (
-            <div className="flex justify-center border-t border-(--border-subtle) p-3">
+            <div className="flex justify-center border-t border-line-subtle p-3">
               <Button
                 variant="outline"
                 size="sm"
@@ -181,7 +179,7 @@ export function TemplatesTab() {
       <div className="relative mb-3 max-w-sm shrink-0">
         <Icon
           icon={Search01Icon}
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-(--text-tertiary)"
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-tertiary"
         />
         <Input
           aria-label="Search templates"

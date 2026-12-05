@@ -109,7 +109,7 @@ function RescheduleForm({
         </DialogDescription>
       </DialogHeader>
       <label className="flex flex-col gap-1.5">
-        <span className="text-[12px] font-medium text-(--text-secondary)">
+        <span className="text-[12px] font-medium text-ink-secondary">
           Send at
         </span>
         <Input
@@ -131,7 +131,7 @@ function RescheduleForm({
           <span
             id="reschedule-error"
             role="alert"
-            className="text-[12px] text-(--status-error-text)"
+            className="text-[12px] text-error"
           >
             {error}
           </span>

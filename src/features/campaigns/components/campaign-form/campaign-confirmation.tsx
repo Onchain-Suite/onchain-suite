@@ -209,7 +209,7 @@ export function ConfirmationPage({
             <p className="text-sm text-muted-foreground leading-relaxed">
               {isScheduled ? (
                 <>
-                  <span className="font-semibold text-primary">
+                  <span className="font-semibold text-link">
                     What happens next?
                   </span>{" "}
                   We&apos;ll send your campaign at the scheduled time. You can
@@ -217,7 +217,7 @@ export function ConfirmationPage({
                 </>
               ) : (
                 <>
-                  <span className="font-semibold text-primary">
+                  <span className="font-semibold text-link">
                     What happens next?
                   </span>{" "}
                   Your recipients will receive the campaign shortly. You can
@@ -254,7 +254,7 @@ export function ConfirmationPage({
           className={`text-center text-sm text-muted-foreground mt-6 transition-all duration-700 delay-1000 ${showDetails ? "opacity-100" : "opacity-0"}`}
         >
           Need help? Visit our{" "}
-          <Link href="/support" className="text-primary hover:underline">
+          <Link href="/support" className="text-link hover:underline">
             support center
           </Link>
         </p>

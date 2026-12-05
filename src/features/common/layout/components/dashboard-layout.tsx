@@ -52,8 +52,8 @@ interface DashboardLayoutProps {
 const SHELL_STYLE = { "--sidebar-width-icon": "3rem" } as React.CSSProperties;
 
 const WORKSPACE = cn(
-  "min-w-0 overflow-hidden bg-(--bg-main)",
-  "md:peer-data-[variant=inset]:rounded-2xl md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-(--border-subtle) md:peer-data-[variant=inset]:shadow-(--elevation-xs)",
+  "min-w-0 overflow-hidden bg-main",
+  "md:peer-data-[variant=inset]:rounded-2xl md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-line-subtle md:peer-data-[variant=inset]:shadow-(--elevation-xs)",
   // The rail's own width already includes the inset gap.
   "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-0"
 );
@@ -296,7 +296,7 @@ function NoOrganizationState() {
   return (
     <div className="mx-auto mt-8 flex min-h-[62vh] max-w-2xl items-center justify-center">
       <div className="w-full rounded-2xl border border-border bg-card p-10 text-center">
-        <div className="mx-auto inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold tracking-wide text-primary">
+        <div className="mx-auto inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold tracking-wide text-link">
           Set up your workspace
         </div>
         <h1 className="mt-5 text-2xl font-semibold text-foreground">

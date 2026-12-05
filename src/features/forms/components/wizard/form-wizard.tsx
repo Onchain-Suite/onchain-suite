@@ -298,7 +298,7 @@ function StepRail({
                 active
                   ? "bg-primary text-primary-foreground"
                   : done
-                    ? "bg-primary/15 text-primary"
+                    ? "bg-primary/15 text-link"
                     : "border border-border text-muted-foreground"
               )}
             >

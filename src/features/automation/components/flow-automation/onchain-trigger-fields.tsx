@@ -32,7 +32,7 @@ import { buildTriggerContractPatch } from "@/features/automation/utils/contracts
  * own event-resolution query, derives the preset match from it, and now holds
  * the interface-submission dialog. All of that was loose in a 5,700-line
  * component where none of it was findable, and every piece of it is keyed on
- * the same two values — the address and the chain — which is what makes this a
+ * the same two values - the address and the chain - which is what makes this a
  * module rather than a slice of markup.
  */
 
@@ -76,7 +76,7 @@ export function OnchainTriggerFields({
    * Large Transfer is the one preset whose whole meaning is a NUMBER the user
    * picks. Business presets otherwise hide every field but the contract, which
    * left this one advertising "at or above an amount you set" with nowhere to
-   * set it — so it silently used a default nobody chose.
+   * set it - so it silently used a default nobody chose.
    */
   const isAmountThreshold = schemaType === "large_transfer";
   const amountFilter = Array.isArray(nodeData.filters)
@@ -97,7 +97,7 @@ export function OnchainTriggerFields({
     const base = toBaseUnits(nextAmount, nextDecimals);
     onChange({
       amountDecimals: nextDecimals,
-      // Written as `gte` on the decoded `value` — the operator backend #460
+      // Written as `gte` on the decoded `value` - the operator backend #460
       // added. Cleared when the amount is unusable, so a half-typed number
       // never becomes a threshold of zero that matches everything.
       filters: base
@@ -115,7 +115,7 @@ export function OnchainTriggerFields({
    *
    * On EVM a preset watches YOUR contract for a shared event name. Solana has
    * no shared event vocabulary, so what makes a swap a swap is that it went
-   * through Jupiter's program — the customer has no address to supply, and the
+   * through Jupiter's program - the customer has no address to supply, and the
    * watched address has to be the protocol's program id.
    */
   const svmVerdict = solanaVerdict(svm, resolvedChain);
@@ -145,7 +145,7 @@ export function OnchainTriggerFields({
         hasImpliedEvent ? schemaType : undefined
       ),
     // Fetched for PRESETS as well now. It used to be skipped for them, on the
-    // reasoning that a preset implies its event — which is true right up until
+    // reasoning that a preset implies its event - which is true right up until
     // the contract does not emit that event, at which point the trigger is
     // silently dead and the panel says it is ready.
     enabled: contractAddress.length > 0,
@@ -157,13 +157,13 @@ export function OnchainTriggerFields({
   const presetMatch = contractEventsQuery.data?.presetMatch;
   /**
    * The backend returns these ONLY when the preset cannot fire here. They are
-   * the org's other saved contracts that CAN fire it — the common case being a
+   * the org's other saved contracts that CAN fire it - the common case being a
    * protocol contract chosen when the event actually lives on its token.
    */
   const suggestions = contractEventsQuery.data?.suggestions ?? [];
   /**
    * Contracts found ON CHAIN that the user has not saved. Offered only when no
-   * saved contract fits, which is the common case — people save the contract
+   * saved contract fits, which is the common case - people save the contract
    * they think of as their protocol, and that is the one that does not emit the
    * event.
    */
@@ -200,11 +200,11 @@ export function OnchainTriggerFields({
    * read this contract's events, so we cannot tell the user which one their
    * trigger will fire on. Sourcify has no ABI, the explorer has none, and the
    * bytecode scan only sees events that happened to be emitted in the last
-   * ~2,000 blocks — so a quiet contract, or any Solana program (which has no
+   * ~2,000 blocks - so a quiet contract, or any Solana program (which has no
    * ABI at all, only an IDL nobody publishes to a registry), lands here.
    *
    * Telling someone "no events found" and stopping is a dead end. They have the
-   * ABI — it is in their repo, or one click away in their explorer. So offer
+   * ABI - it is in their repo, or one click away in their explorer. So offer
    * the paste box at the exact moment the gap appears, rather than making them
    * discover the settings page on their own.
    */
@@ -232,7 +232,7 @@ export function OnchainTriggerFields({
       ) : null}
 
       {/* Solana, and this trigger has no verified program. Say so here rather
-          than letting the user configure a node that cannot bind — the publish
+          than letting the user configure a node that cannot bind - the publish
           would refuse it, but only after they had filled the whole panel in. */}
       {svmBlocked && (
         <div
@@ -273,7 +273,7 @@ export function OnchainTriggerFields({
         </div>
       )}
 
-      {/* Contract — only on-chain triggers watch a contract. Off-chain
+      {/* Contract - only on-chain triggers watch a contract. Off-chain
           triggers (segment/list/form/email) need nothing here. On Solana the
           address is the protocol's program, shown above, so this asks for
           nothing. */}
@@ -310,7 +310,7 @@ export function OnchainTriggerFields({
         />
         {hasImpliedEvent ? (
           // The old copy promised this fires, always. It is only true when the
-          // contract actually emits the preset's event — so the promise is now
+          // contract actually emits the preset's event - so the promise is now
           // conditional on the backend confirming it, and the other two
           // answers say what to do instead.
           !contractAddress ? (
@@ -373,14 +373,14 @@ export function OnchainTriggerFields({
             // Falls back to the event the preset RESOLVED to, so a confirmed
             // preset shows which event it picked rather than an empty box.
             // Applying the node writes it, so what publishes is a concrete
-            // event with a real topic0 — not a preset name re-matched later
+            // event with a real topic0 - not a preset name re-matched later
             // against whatever the contract exposes then.
             value={
               asString(nodeData.event) ||
               (presetConfirmed ? (presetMatch?.resolvedEvent?.name ?? "") : "")
             }
             // A chosen contract shows ONLY its real events (empty when none
-            // resolve — never generic catalog events). The catalog/app-event
+            // resolve - never generic catalog events). The catalog/app-event
             // list is only for the no-contract case, where the picker is
             // disabled anyway.
             options={contractAddress ? contractEventOptions : eventOptions}
@@ -459,7 +459,7 @@ export function OnchainTriggerFields({
                       {s.reason}
                     </span>
                   </span>
-                  <span className="shrink-0 text-[11px] font-medium text-primary">
+                  <span className="shrink-0 text-[11px] font-medium text-link">
                     Use this
                   </span>
                 </button>
@@ -502,7 +502,7 @@ export function OnchainTriggerFields({
                           : `Emitted it in ${d.transactions} of ${d.sampled} recent transactions checked.`}
                       </span>
                     </span>
-                    <span className="shrink-0 text-[11px] font-medium text-primary">
+                    <span className="shrink-0 text-[11px] font-medium text-link">
                       Use this
                     </span>
                   </button>
@@ -545,7 +545,7 @@ export function OnchainTriggerFields({
               <button
                 type="button"
                 onClick={() => setInterfaceDialogOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/15"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-medium text-link transition-colors hover:bg-primary/15"
               >
                 Paste {isSolana ? "IDL" : "ABI"}
               </button>
@@ -574,7 +574,7 @@ export function OnchainTriggerFields({
         address={contractAddress}
         // The dialog invalidates its own lookup, but the event list is keyed on
         // the trigger as well as the address. Without this the picker would
-        // still say "no events" straight after a good paste — which is the
+        // still say "no events" straight after a good paste - which is the
         // exact confusion the paste box exists to remove.
         onSubmitted={() => {
           queryClient

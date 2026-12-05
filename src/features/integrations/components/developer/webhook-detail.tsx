@@ -19,7 +19,7 @@ import { Icon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 
 const LABEL =
-  "text-[11.5px] font-semibold tracking-[0.3px] text-(--text-tertiary) uppercase";
+  "text-[11.5px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase";
 
 /** What one delivery looks like on the wire, for whoever writes the receiver. */
 const DELIVERY_EXAMPLE = `POST <your endpoint>
@@ -40,7 +40,7 @@ function Fact({
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <dt className={LABEL}>{label}</dt>
-      <dd className="min-w-0 text-[13px] text-(--text-primary)">{children}</dd>
+      <dd className="min-w-0 text-[13px] text-foreground">{children}</dd>
     </div>
   );
 }
@@ -93,19 +93,19 @@ export function WebhookDetail({
   return (
     <section
       aria-label="Endpoint"
-      className="flex min-h-0 min-w-0 shrink-0 flex-col overflow-hidden rounded-xl border border-(--border-default) bg-card lg:shrink"
+      className="flex min-h-0 min-w-0 shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-card lg:shrink"
     >
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-(--border-subtle) px-3.5 py-3">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-line-subtle px-3.5 py-3">
         <span className="flex min-w-0 flex-col gap-0.5">
-          <b className="font-mono text-[13px] font-semibold break-all text-(--text-primary)">
+          <b className="font-mono text-[13px] font-semibold break-all text-foreground">
             {hook.url}
           </b>
-          <small className="text-[11.5px] text-(--text-tertiary)">
+          <small className="text-[11.5px] text-ink-tertiary">
             {hook.events.length > 0 ? hook.events.join(" · ") : "No topics"}
           </small>
         </span>
         <span className="flex flex-wrap items-center gap-1.5">
-          <label className="mr-1 inline-flex items-center gap-2 text-[13px] text-(--text-secondary)">
+          <label className="mr-1 inline-flex items-center gap-2 text-[13px] text-ink-secondary">
             <Switch
               checked={hook.status !== "paused"}
               disabled={toggling}
@@ -140,7 +140,7 @@ export function WebhookDetail({
             disabled={busy}
             aria-label="Remove endpoint"
             onClick={onRemove}
-            className="text-(--text-tertiary) hover:text-destructive"
+            className="text-ink-tertiary hover:text-destructive"
           >
             <Icon icon={Delete02Icon} className="size-4" />
           </Button>
@@ -151,7 +151,7 @@ export function WebhookDetail({
         {failing ? (
           <div
             role="status"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-(--status-error-bg) px-3 py-2.5 text-[13px] text-(--status-error-text)"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-error-bg px-3 py-2.5 text-[13px] text-error"
           >
             <span>
               Deliveries stopped after repeated failures. Fix your endpoint,
@@ -187,7 +187,7 @@ export function WebhookDetail({
         <div>
           <span className={LABEL}>Subscribed to</span>
           {hook.events.length === 0 ? (
-            <p className="mt-1.5 text-[13px] text-(--text-tertiary)">
+            <p className="mt-1.5 text-[13px] text-ink-tertiary">
               Nothing. Edit the endpoint to choose its topics.
             </p>
           ) : (
@@ -197,11 +197,11 @@ export function WebhookDetail({
                   key={id}
                   className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-[13px]"
                 >
-                  <code className="font-mono text-xs text-(--text-primary)">
+                  <code className="font-mono text-xs text-foreground">
                     {id}
                   </code>
                   {TOPIC_DESCRIPTIONS[id] ? (
-                    <span className="text-(--text-tertiary)">
+                    <span className="text-ink-tertiary">
                       {TOPIC_DESCRIPTIONS[id]}
                     </span>
                   ) : null}
@@ -219,10 +219,10 @@ export function WebhookDetail({
               label="Copy signature format"
             />
           </div>
-          <pre className="overflow-x-auto rounded-lg bg-(--tint-hover) px-3 py-2.5 font-mono text-xs leading-relaxed text-(--text-primary)">
+          <pre className="overflow-x-auto rounded-lg bg-tint-hover px-3 py-2.5 font-mono text-xs leading-relaxed text-foreground">
             {DELIVERY_EXAMPLE}
           </pre>
-          <ul className="mt-2 flex list-disc flex-col gap-1 pl-[18px] text-[12.5px] leading-relaxed text-(--text-tertiary)">
+          <ul className="mt-2 flex list-disc flex-col gap-1 pl-[18px] text-[12.5px] leading-relaxed text-ink-tertiary">
             <li>
               The signature is the HMAC-SHA256 of{" "}
               <code className="font-mono">{"<t>.<rawBody>"}</code> with the

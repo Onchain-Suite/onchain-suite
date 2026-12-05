@@ -416,7 +416,7 @@ describe("TwoFactorAuthModal", () => {
 
       fireEvent.click(screen.getByRole("button", { name: "Setup 2FA" }));
 
-      // No password prompt, no "create a password" detour — the QR appears.
+      // No password prompt, no "create a password" detour - the QR appears.
       expect(await screen.findByTestId("qr-code")).toBeTruthy();
       expect(
         screen.queryByPlaceholderText("Enter your current password")

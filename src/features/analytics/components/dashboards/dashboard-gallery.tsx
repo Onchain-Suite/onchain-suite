@@ -77,7 +77,7 @@ export function DashboardGallery({
       <section aria-labelledby="own-dashboards" className="flex flex-col gap-3">
         <h2
           id="own-dashboards"
-          className="text-sm font-semibold text-(--text-primary)"
+          className="text-sm font-semibold text-foreground"
         >
           Your dashboards
         </h2>
@@ -94,15 +94,15 @@ export function DashboardGallery({
           <button
             type="button"
             onClick={onNew}
-            className="flex min-h-[132px] flex-col items-start justify-center gap-1.5 rounded-xl border border-dashed border-(--border-default) bg-transparent p-4 text-left transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+            className="flex min-h-[132px] flex-col items-start justify-center gap-1.5 rounded-xl border border-dashed border-border bg-transparent p-4 text-left transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           >
             <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Icon icon={PlusSignIcon} className="size-4" />
             </span>
-            <b className="text-sm font-semibold text-(--text-primary)">
+            <b className="text-sm font-semibold text-foreground">
               New dashboard
             </b>
-            <span className="text-[13px] text-(--text-tertiary)">
+            <span className="text-[13px] text-ink-tertiary">
               For a team, a launch or a weekly review, from the same measures.
             </span>
           </button>
@@ -123,9 +123,9 @@ function DefaultCard({
 }) {
   const [first] = dashboard.tabs;
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-(--border-subtle) bg-card shadow-(--elevation-xs)">
+    <article className="flex flex-col overflow-hidden rounded-xl border border-line-subtle bg-card shadow-(--elevation-xs)">
       <div className="flex flex-1 flex-col gap-2 p-5">
-        <span className="inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+        <span className="inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-link">
           <Icon
             icon={
               dashboard.id === "growth" ? ChartIncreaseIcon : HeartCheckIcon
@@ -134,7 +134,7 @@ function DefaultCard({
           />
           Default
         </span>
-        <h2 className="text-lg font-semibold tracking-tight text-(--text-primary)">
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">
           {first ? (
             <Link href={`/analytics/${first.id}`} className="hover:underline">
               {dashboard.name}
@@ -143,21 +143,21 @@ function DefaultCard({
             dashboard.name
           )}
         </h2>
-        <p className="text-[13.5px] leading-relaxed text-(--text-secondary)">
+        <p className="text-[13.5px] leading-relaxed text-ink-secondary">
           {dashboard.desc}
         </p>
         {headline.length > 0 ? (
-          <p className="text-[13px] text-(--text-secondary)">
+          <p className="text-[13px] text-ink-secondary">
             {headline.map((h, i) => (
               <span key={h.label}>
                 {i > 0 ? " · " : null}
-                <b className="font-semibold text-(--text-primary) tabular-nums">
+                <b className="font-semibold text-foreground tabular-nums">
                   {h.value}
                 </b>{" "}
                 {h.label}
               </span>
             ))}
-            <span className="text-(--text-tertiary)"> · last 30 days</span>
+            <span className="text-ink-tertiary"> · last 30 days</span>
           </p>
         ) : null}
         {dashboard.tabs.length > 1 ? (
@@ -169,7 +169,7 @@ function DefaultCard({
               <Link
                 key={t.id}
                 href={`/analytics/${t.id}`}
-                className="inline-flex items-center gap-1 rounded-md border border-(--border-subtle) px-2 py-1 text-xs font-medium text-(--text-secondary) transition-colors hover:border-primary/40 hover:text-primary"
+                className="inline-flex items-center gap-1 rounded-md border border-line-subtle px-2 py-1 text-xs font-medium text-ink-secondary transition-colors hover:border-primary/40 hover:text-link"
               >
                 {t.label}
                 <Icon icon={ArrowRight01Icon} className="size-3" />
@@ -179,7 +179,7 @@ function DefaultCard({
         ) : first ? (
           <Link
             href={`/analytics/${first.id}`}
-            className="mt-1 inline-flex w-fit items-center gap-1 text-[13px] font-medium text-primary hover:underline"
+            className="mt-1 inline-flex w-fit items-center gap-1 text-[13px] font-medium text-link hover:underline"
           >
             Open
             <Icon icon={ArrowRight01Icon} className="size-3.5" />
@@ -248,11 +248,11 @@ function OwnCard({
       })
     : null;
   return (
-    <article className="relative flex min-h-[132px] flex-col gap-1.5 rounded-xl border border-(--border-subtle) bg-card p-4 shadow-(--elevation-xs) transition-[border-color,box-shadow] hover:border-(--border-default) hover:shadow-(--elevation-1)">
+    <article className="relative flex min-h-[132px] flex-col gap-1.5 rounded-xl border border-line-subtle bg-card p-4 shadow-(--elevation-xs) transition-[border-color,box-shadow] hover:border-border hover:shadow-(--elevation-1)">
       <div className="flex items-start justify-between gap-2">
         <Link
           href={`/analytics/${dashboard.id}`}
-          className="min-w-0 truncate text-sm font-semibold text-(--text-primary) after:absolute after:inset-0 hover:underline"
+          className="min-w-0 truncate text-sm font-semibold text-foreground after:absolute after:inset-0 hover:underline"
         >
           {dashboard.name}
         </Link>
@@ -261,7 +261,7 @@ function OwnCard({
             <button
               type="button"
               aria-label={`More for ${dashboard.name}`}
-              className="relative z-10 -mt-1 -mr-1 flex size-7 items-center justify-center rounded-md text-(--text-tertiary) hover:bg-(--tint-hover) hover:text-(--text-primary)"
+              className="relative z-10 -mt-1 -mr-1 flex size-7 items-center justify-center rounded-md text-ink-tertiary hover:bg-tint-hover hover:text-foreground"
             >
               <Icon icon={MoreHorizontalIcon} className="size-4" />
             </button>
@@ -285,11 +285,11 @@ function OwnCard({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <span className="text-[13px] text-(--text-secondary)">
+      <span className="text-[13px] text-ink-secondary">
         {chartsLabel(dashboard.chartCount)}
       </span>
       {created ? (
-        <span className="mt-auto text-xs text-(--text-tertiary)">
+        <span className="mt-auto text-xs text-ink-tertiary">
           Made {created}
         </span>
       ) : null}

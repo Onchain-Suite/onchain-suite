@@ -55,7 +55,7 @@ export function ChainRequestForm({
     return (
       <p
         role="status"
-        className="flex items-start gap-2 rounded-lg bg-(--status-success-bg) px-3 py-2.5 text-xs leading-relaxed text-(--status-success-text)"
+        className="flex items-start gap-2 rounded-lg bg-success-bg px-3 py-2.5 text-xs leading-relaxed text-success"
       >
         <Icon icon={CheckmarkCircle02Icon} className="mt-0.5 size-4 shrink-0" />
         <span>
@@ -68,7 +68,7 @@ export function ChainRequestForm({
   }
 
   return (
-    <div className="space-y-2 rounded-lg border border-(--border-subtle) p-3">
+    <div className="space-y-2 rounded-lg border border-line-subtle p-3">
       <Label htmlFor={id}>Which chain is it on?</Label>
       <div className="flex items-start gap-2">
         <Input

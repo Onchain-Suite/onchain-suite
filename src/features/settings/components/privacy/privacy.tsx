@@ -69,10 +69,10 @@ export default function PrivacyIdentitySettings() {
           <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
             On by default: contact email addresses are shown in the dashboard.
             Turn this off for a privacy-first / ZK audience to keep addresses
-            hidden &mdash; the dashboard then shows &quot;&mdash;&quot; so your
-            operators can message contacts without seeing who they are. Emails
-            are encrypted at rest either way; this only controls what the
-            dashboard displays.
+            hidden - the dashboard then shows &quot;-&quot; so your operators
+            can message contacts without seeing who they are. Emails are
+            encrypted at rest either way; this only controls what the dashboard
+            displays.
           </p>
           <Switch
             checked={reveal}

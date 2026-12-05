@@ -86,7 +86,7 @@ function CompletionRow({ item }: { item: CompletenessItem }) {
           )}
         />
         <span className="min-w-0">
-          <span className="flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-primary">
+          <span className="flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-link">
             {item.label}
             {item.emphasis ? (
               <span className="rounded-full bg-warning-bg px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warning">

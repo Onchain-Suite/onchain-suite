@@ -39,7 +39,7 @@ export interface FormAnalyticsFunnel {
   doubleOptIn?: boolean;
   /** Total submissions in the range. */
   submissions?: number;
-  /** Confirmation emails sent — incl. operator re-sends ("we emailed them"). */
+  /** Confirmation emails sent - incl. operator re-sends ("we emailed them"). */
   confirmationsSent?: number;
   /** Submitters who clicked the confirmation link. */
   confirmed?: number;

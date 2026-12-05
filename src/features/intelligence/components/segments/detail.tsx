@@ -159,7 +159,7 @@ export function SegmentDetailPage() {
     return (
       <div className="flex h-[50vh] flex-col items-center justify-center gap-4">
         <h2 className="text-xl font-semibold">Segment not found</h2>
-        <Link href="/intelligence" className="text-primary hover:underline">
+        <Link href="/intelligence" className="text-link hover:underline">
           Back to Intelligence
         </Link>
       </div>

@@ -519,6 +519,16 @@
   --color-sunken: var(--bg-sunken);
   --color-brand-subtle: var(--bg-brand-subtle);
   --color-link: var(--text-link);
+  --color-link-hover: var(--text-link-hover);
+  /* Ink scale: foreground (= --text-primary) > ink-secondary > ink-tertiary.
+     ink-secondary is not muted-foreground: in dark it is one step brighter. */
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-tertiary: var(--text-tertiary);
+  --color-line-subtle: var(--border-subtle);
+  --color-tint-hover: var(--tint-hover);
+  --color-main: var(--bg-main);
+  --color-success-border: var(--status-success-border);
+  --color-warning-border: var(--status-warning-border);
   --color-line-strong: var(--border-strong);
   --color-focus: var(--border-focus);
   --color-success: var(--status-success-text);
@@ -650,6 +660,49 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+  }
+
+  /* Every interactive control shows a pointer. Tailwind v4 dropped the
+     preflight `cursor: pointer` on buttons, and Radix menus/options/tabs are
+     plain elements with roles, so this is opted into here once. A utility
+     class (`cursor-*`) on a component still wins over this base layer. */
+  :where(
+      button,
+      a[href],
+      summary,
+      select,
+      label[for],
+      input:is(
+          [type="checkbox"],
+          [type="radio"],
+          [type="submit"],
+          [type="button"],
+          [type="reset"],
+          [type="file"],
+          [type="color"],
+          [type="range"]
+        ),
+      [role="button"],
+      [role="link"],
+      [role="tab"],
+      [role="menuitem"],
+      [role="menuitemcheckbox"],
+      [role="menuitemradio"],
+      [role="option"],
+      [role="switch"],
+      [role="checkbox"],
+      [role="radio"],
+      [role="combobox"],
+      [role="slider"]
+    ) {
+    cursor: pointer;
+  }
+  :where(
+      :disabled,
+      [aria-disabled="true"],
+      [data-disabled]:not([data-disabled="false"])
+    ) {
+    cursor: not-allowed;
   }
 }
 

@@ -19,7 +19,7 @@ export function HandoffInline({ channel }: { channel: ChannelId }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+        className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-link hover:underline"
       >
         <Icon icon={SentIcon} className="size-3.5" />
         Not your job? Send this to {SETUP_GUIDES[channel].who}

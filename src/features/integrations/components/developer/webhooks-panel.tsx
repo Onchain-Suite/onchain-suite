@@ -18,7 +18,7 @@ import { WebhookDetail } from "./webhook-detail";
 import { Icon } from "@/shared/components/common/hugeicon";
 import { Button } from "@/shared/components/ui/button";
 
-const EMPTY = "text-[13px] leading-relaxed text-(--text-tertiary)";
+const EMPTY = "text-[13px] leading-relaxed text-ink-tertiary";
 
 /**
  * Outbound webhooks (2.7): endpoints down the left, the selected endpoint
@@ -43,9 +43,7 @@ export function WebhooksPanel() {
     <div className="flex min-h-0 flex-1 flex-col gap-[18px] md:overflow-y-auto lg:grid lg:grid-cols-[minmax(280px,340px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-visible">
       <aside className="flex min-h-0 shrink-0 flex-col gap-2 lg:shrink lg:overflow-y-auto lg:pr-1">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-(--text-primary)">
-            Endpoints
-          </h2>
+          <h2 className="text-sm font-semibold text-foreground">Endpoints</h2>
           <Button
             variant="outline"
             size="sm"
@@ -63,7 +61,7 @@ export function WebhooksPanel() {
             <Skeleton className="h-[78px] rounded-lg" />
           </div>
         ) : query.isError ? (
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-(--border-subtle) bg-card px-3 py-2.5 text-[13px] text-(--text-secondary)">
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line-subtle bg-card px-3 py-2.5 text-[13px] text-ink-secondary">
             {forbidden ? (
               "Only workspace owners and admins can manage webhooks."
             ) : (
@@ -99,13 +97,13 @@ export function WebhooksPanel() {
                       "flex w-full flex-col items-start gap-1 rounded-lg border bg-card px-3 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none",
                       on
                         ? "border-primary"
-                        : "border-(--border-subtle) hover:border-(--border-default)"
+                        : "border-line-subtle hover:border-border"
                     )}
                   >
-                    <b className="max-w-full truncate font-mono text-[12.5px] font-medium text-(--text-primary)">
+                    <b className="max-w-full truncate font-mono text-[12.5px] font-medium text-foreground">
                       {w.url}
                     </b>
-                    <span className="text-[11.5px] text-(--text-tertiary)">
+                    <span className="text-[11.5px] text-ink-tertiary">
                       {webhookSummary(w)}
                     </span>
                     <ToneBadge tone={health.tone} dot>
@@ -146,7 +144,7 @@ export function WebhooksPanel() {
       ) : (
         <section
           aria-label="Endpoint"
-          className="flex min-h-40 items-center justify-center rounded-xl border border-dashed border-(--border-default) p-6"
+          className="flex min-h-40 items-center justify-center rounded-xl border border-dashed border-border p-6"
         >
           <p className={EMPTY}>
             {query.isPending

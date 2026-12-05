@@ -241,7 +241,7 @@ export function AudienceSelector({
                   No contacts with an email yet. Add profiles in{" "}
                   <Link
                     href="/audience"
-                    className="font-medium text-primary underline underline-offset-2"
+                    className="font-medium text-link underline underline-offset-2"
                   >
                     Audience
                   </Link>
@@ -257,7 +257,7 @@ export function AudienceSelector({
                       <button
                         type="button"
                         onClick={toggleAllFilteredContacts}
-                        className="text-xs font-medium text-primary hover:underline"
+                        className="text-xs font-medium text-link hover:underline"
                       >
                         {allFilteredContactsSelected
                           ? "Clear"
@@ -430,7 +430,7 @@ export function AudienceSelector({
                     No segments yet. Create one in{" "}
                     <Link
                       href="/intelligence?tab=segments"
-                      className="font-medium text-primary underline underline-offset-2"
+                      className="font-medium text-link underline underline-offset-2"
                     >
                       Intelligence → Segments
                     </Link>

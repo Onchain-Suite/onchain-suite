@@ -151,7 +151,7 @@ export function BrandingCard() {
                   type="button"
                   onClick={() => setColorOpen(true)}
                   disabled={!organizationId || accentMutation.isPending}
-                  className="text-xs font-medium text-primary hover:underline disabled:opacity-60"
+                  className="text-xs font-medium text-link hover:underline disabled:opacity-60"
                 >
                   {accentMutation.isPending ? "Saving…" : "Edit"}
                 </button>

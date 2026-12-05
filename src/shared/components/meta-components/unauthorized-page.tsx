@@ -526,17 +526,17 @@ export default function UnauthorizedPage() {
             >
               <p className="text-muted-foreground text-sm">
                 By accessing this system, you agree to our{" "}
-                <a href="#terms" className="text-primary hover:underline">
+                <a href="#terms" className="text-link hover:underline">
                   Terms of Service
                 </a>{" "}
                 and{" "}
-                <a href="#privacy" className="text-primary hover:underline">
+                <a href="#privacy" className="text-link hover:underline">
                   Privacy Policy
                 </a>
                 . For security questions, contact{" "}
                 <a
                   href="mailto:security@onchain-suite.com"
-                  className="text-primary hover:underline"
+                  className="text-link hover:underline"
                 >
                   security@onchain-suite.com
                 </a>

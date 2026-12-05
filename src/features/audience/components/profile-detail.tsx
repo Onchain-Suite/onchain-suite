@@ -618,7 +618,7 @@ export function ProfileDetailPage() {
                               : shortenWallet(cl.contractAddress)}
                           </span>
                           {cl.label?.length ? (
-                            <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary ring-1 ring-primary/20">
+                            <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-link ring-1 ring-primary/20">
                               {cl.label}
                             </span>
                           ) : null}
@@ -790,7 +790,7 @@ export function ProfileDetailPage() {
               onClick={() => setActiveTab(tab)}
               className={`shrink-0 px-4 py-3 text-sm font-medium transition-colors sm:px-6 ${
                 activeTab === tab
-                  ? "border-b-2 border-primary text-primary"
+                  ? "border-b-2 border-primary text-link"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >

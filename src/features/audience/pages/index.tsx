@@ -1079,9 +1079,7 @@ export function AudiencePages() {
           )}
           {activeTab === "lists" ? (
             <section aria-label="Tags" className="space-y-3 pt-2">
-              <h2 className="text-sm font-semibold text-(--text-primary)">
-                Tags
-              </h2>
+              <h2 className="text-sm font-semibold text-foreground">Tags</h2>
               <AudienceTagsTab
                 tags={availableTags}
                 creating={creatingTag}

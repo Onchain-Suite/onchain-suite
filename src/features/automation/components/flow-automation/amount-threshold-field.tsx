@@ -4,7 +4,7 @@ import type { PropertySelectOption } from "./property-select";
 import { PropertySelect } from "./property-select";
 
 /**
- * "Alert above this amount" — in tokens, not base units.
+ * "Alert above this amount" - in tokens, not base units.
  *
  * WHY THIS FIELD EXISTS AT ALL
  *
@@ -18,7 +18,7 @@ import { PropertySelect } from "./property-select";
  * A chain stores amounts in base units. 1,000 USDC is 1000000000 (6 decimals);
  * 1,000 DAI is 1000000000000000000000 (18). Typing a raw base-unit figure is
  * not something anyone can do reliably, and getting the decimals wrong is not a
- * small error — assuming 18 for USDC sets the threshold 10^12 too high, so the
+ * small error - assuming 18 for USDC sets the threshold 10^12 too high, so the
  * alert never fires and looks like a broken trigger rather than a wrong number.
  *
  * So the field takes a human amount plus the token's decimals, does the
@@ -41,7 +41,7 @@ const DECIMALS_OPTIONS: PropertySelectOption[] = [
  *
  * BigInt and string surgery rather than `amount * 10 ** decimals`: the float
  * path loses precision above 2^53, which is four orders of magnitude below one
- * ETH in wei — the whole range this field exists to serve.
+ * ETH in wei - the whole range this field exists to serve.
  *
  * @returns the base-unit string, or null when the input is not a usable amount.
  */

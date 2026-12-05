@@ -147,7 +147,7 @@ export function MigrateList({ reopen = null }: { reopen?: string | null }) {
               value={cat}
               onChange={setCat}
             >
-              <p className="mx-2.5 mt-3.5 hidden text-[11.5px] leading-relaxed text-(--text-tertiary) md:block">
+              <p className="mx-2.5 mt-3.5 hidden text-[11.5px] leading-relaxed text-ink-tertiary md:block">
                 {MIGRATION_CONSENT}
               </p>
             </DirectoryRail>
@@ -156,16 +156,16 @@ export function MigrateList({ reopen = null }: { reopen?: string | null }) {
       >
         {term && results.length === 0 ? (
           <section className="space-y-3">
-            <h2 className="text-base font-semibold text-(--text-primary)">
+            <h2 className="text-base font-semibold text-foreground">
               No migration built for &ldquo;{term}&rdquo; yet
             </h2>
-            <p className="max-w-xl text-sm text-(--text-secondary)">
+            <p className="max-w-xl text-sm text-ink-secondary">
               Tell us and it goes on the list. Either way your contacts can come
               in today: export a CSV from it, with a wallet or email column, and
               import that.
             </p>
             {asked ? (
-              <p className="inline-flex items-center gap-1.5 text-sm text-(--status-success-text)">
+              <p className="inline-flex items-center gap-1.5 text-sm text-success">
                 <Icon icon={CheckmarkCircle02Icon} className="size-4" />
                 Asked for. We&rsquo;ll email you when it lands.
               </p>

@@ -53,8 +53,8 @@ export type TemplateStep =
        * The REAL trigger type the runtime knows.
        *
        * Recipes used to emit `triggerType` straight into the payload, so a
-       * created automation carried `type: "behavior"` — which no trigger
-       * matcher recognises — alongside `contract: "Your Token"` and
+       * created automation carried `type: "behavior"` - which no trigger
+       * matcher recognises - alongside `contract: "Your Token"` and
        * `chain: "All Chains"`. Those are captions, not configuration: the
        * watch planner rejects both, so applying a recipe produced a draft that
        * could never be published into anything that fires, with no signal
@@ -85,7 +85,7 @@ export type TemplateStep =
   | {
       kind: "email";
       label?: string;
-      /** Display name for the card. NOT a templateId — the copy lives in `body`. */
+      /** Display name for the card. NOT a templateId - the copy lives in `body`. */
       template: string;
       subject: string;
       /**

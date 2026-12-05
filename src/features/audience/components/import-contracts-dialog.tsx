@@ -32,7 +32,7 @@ interface ParsedContract {
 }
 
 /**
- * Parse a textarea of contract addresses — one per line, optionally
+ * Parse a textarea of contract addresses - one per line, optionally
  * `address,chain` (or `address<TAB>chain`). Lines without a chain take the
  * selected default. Malformed addresses are counted, not silently dropped.
  */
@@ -63,7 +63,7 @@ export function parseContractLines(
 
 /**
  * Bulk-import tracked contract addresses (+ chain) into the org's project
- * settings — the same store the Settings → Contracts card writes to. Once saved,
+ * settings - the same store the Settings → Contracts card writes to. Once saved,
  * "Sync wallets" discovers their holders and pulls them into the audience,
  * badged by chain. `onImported` fires only when at least one new contract landed
  * so the caller can kick off a sync.
@@ -87,7 +87,7 @@ export function ImportContractsDialog({
     enabled: open,
     staleTime: 5 * 60 * 1000,
   });
-  // Holder discovery only has an EVM data plane — hide chains with no plane
+  // Holder discovery only has an EVM data plane - hide chains with no plane
   // (e.g. Solana) so a user can't add contracts that would return no holders.
   const chains = useMemo(
     () => (chainsQuery.data ?? []).filter((c) => c.family === "evm"),
@@ -131,7 +131,7 @@ export function ImportContractsDialog({
     onSuccess: ({ added }) => {
       if (added > 0) {
         toast.success(
-          `${added} contract${added === 1 ? "" : "s"} added — syncing their holders now.`
+          `${added} contract${added === 1 ? "" : "s"} added - syncing their holders now.`
         );
         queryClient.invalidateQueries({ queryKey: ["audience"] });
         setText("");

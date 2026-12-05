@@ -674,7 +674,7 @@ export function Nav({ ctaWatchesHero = false }: { ctaWatchesHero?: boolean }) {
         </div>
       ) : null}
 
-      {/* hover mega-menu — one panel stays mounted across menu switches, its
+      {/* hover mega-menu - one panel stays mounted across menu switches, its
           width morphs and the CONTENT slides horizontally (resend-style), so
           moving Platform ↔ Developers reads as the same dropdown sliding rather
           than one closing and another opening. */}

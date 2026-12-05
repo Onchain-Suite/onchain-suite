@@ -26,14 +26,14 @@ const GLYPH: Record<TodayIcon, IconSvgElement> = {
 };
 
 const WHEN: Record<Urgency, { label: string; className: string }> = {
-  now: { label: "Now", className: "bg-primary/10 text-primary" },
+  now: { label: "Now", className: "bg-primary/10 text-link" },
   today: {
     label: "Today",
-    className: "bg-(--status-info-bg) text-(--status-info-text)",
+    className: "bg-info-bg text-info",
   },
   soon: {
     label: "Soon",
-    className: "bg-(--tint-hover) text-(--text-tertiary)",
+    className: "bg-tint-hover text-ink-tertiary",
   },
 };
 
@@ -54,7 +54,7 @@ export function TodoRow({
       data-row=""
       tabIndex={-1}
       className={cn(
-        "grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3.5 rounded-xl border border-(--border-subtle) bg-card py-3.5 pr-3.5 pl-4 shadow-(--elevation-xs) transition-[border-color,box-shadow] hover:border-(--border-default) hover:shadow-(--elevation-1) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+        "grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3.5 rounded-xl border border-line-subtle bg-card py-3.5 pr-3.5 pl-4 shadow-(--elevation-xs) transition-[border-color,box-shadow] hover:border-border hover:shadow-(--elevation-1) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
         done && "opacity-55 shadow-none"
       )}
     >
@@ -64,14 +64,14 @@ export function TodoRow({
           "flex size-[34px] items-center justify-center rounded-lg",
           urgent
             ? "bg-primary/10 text-primary"
-            : "bg-(--tint-hover) text-(--text-secondary)"
+            : "bg-tint-hover text-ink-secondary"
         )}
       >
         <Icon icon={GLYPH[item.icon]} className="size-[17px]" />
       </span>
       <div className="flex min-w-0 flex-col gap-0.5 pt-px">
         <span className="flex flex-wrap items-center gap-2">
-          <b className="text-[14.5px] font-semibold text-(--text-primary)">
+          <b className="text-[14.5px] font-semibold text-foreground">
             {item.title}
           </b>
           <span
@@ -83,7 +83,7 @@ export function TodoRow({
             {WHEN[item.urgency].label}
           </span>
         </span>
-        <span className="text-[13px] leading-normal text-(--text-secondary)">
+        <span className="text-[13px] leading-normal text-ink-secondary">
           {item.why}
         </span>
       </div>
@@ -97,7 +97,7 @@ export function TodoRow({
             onClick={onDone}
             aria-label={`Done for today: ${item.title}`}
             title="Done for today"
-            className="flex size-8 items-center justify-center rounded-md text-(--text-tertiary) transition-colors hover:bg-(--tint-hover) hover:text-(--text-primary)"
+            className="flex size-8 items-center justify-center rounded-md text-ink-tertiary transition-colors hover:bg-tint-hover hover:text-foreground"
           >
             <Icon icon={Tick02Icon} className="size-[15px]" />
           </button>

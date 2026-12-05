@@ -83,7 +83,7 @@ const formatArgValue = (key: string, value: unknown): string => {
   }
 };
 
-/** Human label for an argument key — friendlier than raw camelCase for the
+/** Human label for an argument key - friendlier than raw camelCase for the
  * ones users actually read. */
 const ARG_LABELS: Record<string, string> = {
   emailTemplateId: "Template",
@@ -271,7 +271,7 @@ export function ProposedActionCard({
         {phase === "done" && !declined && link ? (
           <a
             href={link.href}
-            className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-medium text-link hover:underline"
           >
             {link.label}
             <span aria-hidden="true">→</span>

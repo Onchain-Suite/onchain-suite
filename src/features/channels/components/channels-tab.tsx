@@ -115,7 +115,7 @@ export function ChannelsTab() {
                   </span>
                 </span>
                 <ChannelStatusBadge status={c.status} />
-                <span className="hidden w-20 shrink-0 items-center justify-end gap-0.5 text-xs font-medium text-primary sm:inline-flex">
+                <span className="hidden w-20 shrink-0 items-center justify-end gap-0.5 text-xs font-medium text-link sm:inline-flex">
                   {c.status === "connected" ? "Manage" : "Set up"}
                   <Icon icon={ArrowRight01Icon} className="size-4" />
                 </span>

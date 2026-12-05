@@ -1589,7 +1589,7 @@ function Reach({ on, yes, no }: { on: boolean; yes: string; no: string }) {
     <p
       className={cn(
         "flex items-center gap-1.5",
-        on ? "text-primary" : "text-muted-foreground"
+        on ? "text-link" : "text-muted-foreground"
       )}
     >
       {on ? (

@@ -7,7 +7,7 @@ import { CopyButton } from "./copy-button";
 /**
  * A tiny, dependency-free renderer for the light markdown our AI answers emit:
  * **bold**, `inline code`, numbered and bulleted lists, [1] citation markers,
- * fenced ```code``` blocks (with a copy button — e.g. campaign HTML), and
+ * fenced ```code``` blocks (with a copy button - e.g. campaign HTML), and
  * blank-line spacing. It is NOT a full markdown parser - just enough to make an
  * answer scannable instead of showing raw asterisks/backticks. With `copyable`
  * it also offers a one-click copy of the whole answer (for long-form articles).
@@ -122,7 +122,7 @@ function renderInline(
             {...(external
               ? { target: "_blank", rel: "noreferrer noopener" }
               : {})}
-            className="font-medium text-primary underline-offset-2 hover:underline"
+            className="font-medium text-link underline-offset-2 hover:underline"
           >
             {label}
           </a>
@@ -141,7 +141,7 @@ function renderInline(
             target="_blank"
             rel="noreferrer noopener"
             title={citation.title ?? citation.url}
-            className="ml-0.5 rounded bg-primary/15 px-1 align-super text-[10px] font-medium text-primary underline-offset-2 hover:underline"
+            className="ml-0.5 rounded bg-primary/15 px-1 align-super text-[10px] font-medium text-link underline-offset-2 hover:underline"
           >
             {n}
           </a>
@@ -173,7 +173,7 @@ function renderMarkdownLines(
     if (numbered) {
       return (
         <div key={key} className="flex items-start gap-3">
-          <span className="mt-0.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-md bg-primary/15 px-1.5 text-xs font-semibold tabular-nums text-primary">
+          <span className="mt-0.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-md bg-primary/15 px-1.5 text-xs font-semibold tabular-nums text-link">
             {numbered[1]}
           </span>
           <span className="min-w-0 flex-1">
@@ -234,7 +234,7 @@ export function MarkdownLite({
   text: string;
   className?: string;
   citations?: MarkdownCitation[];
-  /** Adds a one-click "copy the whole answer" affordance — for long-form
+  /** Adds a one-click "copy the whole answer" affordance - for long-form
    * article answers the user wants to lift wholesale. Off by default. */
   copyable?: boolean;
 }) {

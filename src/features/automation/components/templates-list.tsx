@@ -58,7 +58,7 @@ export const TemplatesList = ({ templates, onApply }: TemplatesListProps) => {
             onClick={() => setActive("all")}
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
               active === "all"
-                ? "border-primary/40 bg-primary/10 text-primary"
+                ? "border-primary/40 bg-primary/10 text-link"
                 : "border-border bg-card text-muted-foreground hover:bg-muted/40"
             }`}
           >
@@ -73,7 +73,7 @@ export const TemplatesList = ({ templates, onApply }: TemplatesListProps) => {
               onClick={() => setActive(c.name)}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
                 active === c.name
-                  ? "border-primary/40 bg-primary/10 text-primary"
+                  ? "border-primary/40 bg-primary/10 text-link"
                   : "border-border bg-card text-muted-foreground hover:bg-muted/40"
               }`}
             >

@@ -9,8 +9,8 @@ import {
 /**
  * Applying a recipe used to create a draft that could never be published.
  *
- * The payload carried `type: "behavior"` — a display grouping no trigger
- * matcher recognises — alongside `contract: "Your Token"` and
+ * The payload carried `type: "behavior"` - a display grouping no trigger
+ * matcher recognises - alongside `contract: "Your Token"` and
  * `chain: "All Chains"`. Those are captions: `getAddress()` rejects the first
  * and no chain is named "All Chains", so the watch planner bound nothing and
  * the automation sat as a draft that looked configured and could never fire.
@@ -27,7 +27,7 @@ describe("protocol template payloads", () => {
   };
 
   it("gives every recipe a trigger the runtime knows", () => {
-    // The old values — "onchain" and "behavior" — are display groupings, not
+    // The old values - "onchain" and "behavior" - are display groupings, not
     // trigger types. Anything not on this list binds nothing.
     const real = new Set([
       "onchain_event",
@@ -112,7 +112,7 @@ describe("protocol template payloads", () => {
   it("gives every email step sendable copy", () => {
     // executeSendEmailNode reads `templateId` or `body`. A template NAME is
     // neither, so a recipe without a body reached its first email step and
-    // sent an empty message — the flow ran and the customer got nothing.
+    // sent an empty message - the flow ran and the customer got nothing.
     const emails = (
       steps: (typeof protocolTemplates)[number]["steps"]
     ): number => {
@@ -138,7 +138,7 @@ describe("protocol template payloads", () => {
   });
 
   it("never uses a merge tag that renders empty for a wallet", () => {
-    // `{{ens_name}}` is blank for any wallet without ENS — most of them — so
+    // `{{ens_name}}` is blank for any wallet without ENS - most of them - so
     // "You're now a VIP, " went out. `greeting_name` falls back
     // firstName || ens || wallet_short || "there" and resolves for everyone.
     const json = JSON.stringify(protocolTemplates);

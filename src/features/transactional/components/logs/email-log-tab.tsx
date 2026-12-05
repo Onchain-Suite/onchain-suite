@@ -24,7 +24,7 @@ import { EventsPane } from "@/features/integrations/components/events/events-pan
 import { Button } from "@/shared/components/ui/button";
 
 const BOX =
-  "rounded-xl border border-dashed border-(--border-default) px-6 py-10 text-center text-[13px] leading-relaxed text-(--text-secondary)";
+  "rounded-xl border border-dashed border-border px-6 py-10 text-center text-[13px] leading-relaxed text-ink-secondary";
 
 /**
  * Logs (2.7): every email sent through the transactional Email API, newest
@@ -66,7 +66,7 @@ export function EmailLogTab() {
         role={suspended ? "alert" : undefined}
         className={
           suspended
-            ? "rounded-xl border border-(--border-subtle) bg-(--status-error-bg) px-5 py-4 text-[13px] text-(--status-error-text)"
+            ? "rounded-xl border border-line-subtle bg-error-bg px-5 py-4 text-[13px] text-error"
             : BOX
         }
       >
@@ -99,13 +99,13 @@ export function EmailLogTab() {
       </div>
     ) : (
       <div className={BOX}>
-        <p className="font-medium text-(--text-primary)">
+        <p className="font-medium text-foreground">
           No emails sent through the API yet
         </p>
         <p className="mt-1">
           <Link
             href={API_KEYS_HREF}
-            className="text-(--text-link) hover:text-(--text-link-hover)"
+            className="text-link hover:text-link-hover"
           >
             Create an API key
           </Link>{" "}
@@ -122,7 +122,7 @@ export function EmailLogTab() {
         onOpen={onOpen}
         footer={
           query.hasNextPage ? (
-            <div className="flex justify-center border-t border-(--border-subtle) p-3">
+            <div className="flex justify-center border-t border-line-subtle p-3">
               <Button
                 type="button"
                 variant="outline"

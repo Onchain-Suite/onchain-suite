@@ -872,7 +872,7 @@ const answerTargetsAudience = (
   );
 };
 
-// Columns that hold an actual wallet ADDRESS (not, say, contact_id) — used to
+// Columns that hold an actual wallet ADDRESS (not, say, contact_id) - used to
 // seed a segment from a chat answer that has no stored query behind it.
 const WALLET_COLUMN_HINTS = ["wallet", "address", "owner", "holder", "account"];
 
@@ -1387,7 +1387,7 @@ export function QueryTab({
   const sqlCopiedTimeoutRef = useRef<number | null>(null);
   const [queryId, setQueryId] = useState<string | null>(initialQueryId ?? null);
   // Wallets to seed a segment from when the targeted answer has no stored query
-  // (agentic/onchain answers) — set alongside/instead of queryId by an action.
+  // (agentic/onchain answers) - set alongside/instead of queryId by an action.
   const [segmentWallets, setSegmentWallets] = useState<string[]>([]);
   const [hasRunQuery, setHasRunQuery] = useState(Boolean(initialQueryId));
   // Bounded status polling: once the poll exceeds SQL_STATUS_POLL_TIMEOUT_MS
@@ -1751,8 +1751,8 @@ export function QueryTab({
         });
 
       // The SSE stream is the single source of truth. It drives the live
-      // progress UI and emits the final answer — with plan, structuredResult and
-      // steps — on its `final` event, so awaiting it is ONE agent run per
+      // progress UI and emits the final answer - with plan, structuredResult and
+      // steps - on its `final` event, so awaiting it is ONE agent run per
       // message. The parallel blocking queryAgent + deterministic planAgent that
       // used to run alongside it were a second and third execution of the SAME
       // turn; the stream already carries everything they returned.
@@ -1765,7 +1765,7 @@ export function QueryTab({
         return streamFinalResponse;
       }
 
-      // The stream failed or ended without a final answer — fall back to a
+      // The stream failed or ended without a final answer - fall back to a
       // SINGLE blocking run rather than leave the user empty-handed.
       setStreamFallbackUsed(true);
       const fallback = await intelligenceService.queryAgent(
@@ -2592,11 +2592,11 @@ export function QueryTab({
                   Top holders ranked by balance
                 </div>
               </div>
-              <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
+              <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-link">
                 Top {structuredRows.length}
               </span>
             </div>
-            <div className="divide-y divide-white/6">
+            <div className="divide-y divide-border">
               {structuredRows.slice(0, 8).map((row, index) => {
                 const shareValue =
                   shareColumn !== null ? asNumber(row[shareColumn]) : null;
@@ -2713,7 +2713,7 @@ export function QueryTab({
                     <div className="mt-5 text-2xl font-semibold tracking-tight text-foreground">
                       {amountColumn ? asDisplayText(row[amountColumn]) : "-"}
                     </div>
-                    <div className="mt-2 text-sm text-primary">
+                    <div className="mt-2 text-sm text-link">
                       {usdValueColumn
                         ? formatUsdValue(row[usdValueColumn])
                         : "Value unavailable"}
@@ -2767,7 +2767,7 @@ export function QueryTab({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
+                      <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-link">
                         {transactionTypeColumn
                           ? asDisplayText(row[transactionTypeColumn])
                           : "Transaction"}
@@ -2794,7 +2794,7 @@ export function QueryTab({
                         ? asIdentifierText(row[hashColumn])
                         : `Tx ${index + 1}`}
                     </div>
-                    <div className="text-sm text-primary">
+                    <div className="text-sm text-link">
                       {transactionValueColumn
                         ? formatUsdValue(row[transactionValueColumn])
                         : "Value unavailable"}
@@ -3439,7 +3439,7 @@ export function QueryTab({
 
                               {message.queryReady ? (
                                 <div className="flex flex-wrap items-center gap-2 border-t border-border/70 pt-3 text-[11px] text-muted-foreground">
-                                  <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-primary">
+                                  <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-link">
                                     Turn into report, campaign, or segment below
                                   </span>
                                 </div>
@@ -3683,7 +3683,7 @@ export function QueryTab({
                     className="h-4 w-4 text-primary"
                     aria-hidden="true"
                   />
-                  <span className="font-mono text-xs text-primary/90">
+                  <span className="font-mono text-xs text-link/90">
                     query.sql
                   </span>
                 </div>
@@ -3709,7 +3709,7 @@ export function QueryTab({
                     <button
                       type="button"
                       aria-label="AI SQL assistant"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/15 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/25"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/15 px-3 py-1.5 text-xs font-medium text-link transition-colors hover:bg-primary/25"
                     >
                       <SparklesIcon
                         className="h-3.5 w-3.5"
@@ -3875,7 +3875,7 @@ export function QueryTab({
                       className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
                         isValidated
                           ? "border-success/40 bg-success-bg text-success hover:bg-success/20"
-                          : "border-border bg-muted/50 text-primary hover:bg-muted"
+                          : "border-border bg-muted/50 text-link hover:bg-muted"
                       }`}
                     >
                       {validateMutation.isPending ? (

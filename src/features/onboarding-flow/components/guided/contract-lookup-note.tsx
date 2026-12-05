@@ -8,7 +8,7 @@ import {
 } from "../../utils/contract-lookup";
 
 const LINK =
-  "text-primary font-medium underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none";
+  "text-link font-medium underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none";
 
 /**
  * What the lookup found, in a line under the address field. It never claims

@@ -107,7 +107,7 @@ function Reach({ on, label }: { on: boolean; label: string }) {
     <span
       className={cn(
         "flex items-center gap-1 text-xs font-medium",
-        on ? "text-primary" : "text-muted-foreground"
+        on ? "text-link" : "text-muted-foreground"
       )}
     >
       {on ? (

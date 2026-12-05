@@ -51,7 +51,7 @@ export interface CampaignAudienceSelection {
    *
    * Always sent, never omitted when false: turning the exclusion back off has
    * to reach the server, and an omitted key would leave a stored `true` alone.
-   * Absent on audiences saved before the flag existed, which read as false —
+   * Absent on audiences saved before the flag existed, which read as false -
    * those campaigns have been mailing their internal contacts all along.
    */
   excludeInternal?: boolean;
@@ -215,7 +215,7 @@ export interface CampaignEmailFunnel extends HumanEngagement {
   /** Over everyone the campaign was sent to. */
   openRateOfAudience?: number;
   clickRateOfAudience?: number;
-  /** Over what actually arrived — what every ESP reports for a finished send. */
+  /** Over what actually arrived - what every ESP reports for a finished send. */
   openRateOfDelivered?: number;
   clickRateOfDelivered?: number;
   /** @deprecated Computed over `sent`; the name never stated its denominator. */
@@ -263,7 +263,7 @@ export interface CampaignAnalyticsOverview {
     /** ISO timestamp when the monthly allowance next resets. Omitted on PAYG. */
     resetsAt?: string;
     /**
-     * PAYG fields — present only when the org is pay-as-you-go. On PAYG there is
+     * PAYG fields - present only when the org is pay-as-you-go. On PAYG there is
      * no monthly allowance (`limit` is null because the tier is nominally
      * unlimited); the real ceiling is the prepaid wallet, so the card shows the
      * balance and how many emails/in-app pushes it buys instead of "Unlimited".
@@ -380,7 +380,7 @@ export interface CampaignContentMetadata {
   previewText?: string;
   /**
    * DELIBERATE override of the sender display name. Empty means "inherit from
-   * the linked identity", which is the default — so correcting a name in
+   * the linked identity", which is the default - so correcting a name in
    * Settings fixes every campaign that did not deliberately override it.
    * Sending a value here opts this campaign out of that.
    */

@@ -10,21 +10,21 @@ import type { Crumb } from "../utils/breadcrumbs";
 export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
   return (
     <nav aria-label="Breadcrumb" className="min-w-0">
-      <ol className="flex min-w-0 items-center gap-2 text-sm text-(--text-secondary)">
+      <ol className="flex min-w-0 items-center gap-2 text-sm text-ink-secondary">
         {crumbs.map((crumb, index) => (
           <li key={crumb.label} className="flex min-w-0 items-center gap-2">
             {index > 0 ? <span aria-hidden="true">/</span> : null}
             {crumb.href ? (
               <Link
                 href={crumb.href}
-                className="shrink-0 rounded-sm hover:text-(--text-primary) hover:underline focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+                className="shrink-0 rounded-sm hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
               >
                 {crumb.label}
               </Link>
             ) : (
               <b
                 aria-current="page"
-                className="truncate font-medium text-(--text-primary)"
+                className="truncate font-medium text-foreground"
               >
                 {crumb.label}
               </b>

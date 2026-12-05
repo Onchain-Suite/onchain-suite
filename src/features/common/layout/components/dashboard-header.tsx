@@ -20,7 +20,7 @@ export const DashboardHeader = ({
   const palette = useCommandPalette();
   return (
     // 52px bar inside the raised workspace panel, as in the 2.7 reference.
-    <header className="sticky top-0 z-10 flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-(--border-subtle) bg-(--bg-main) px-4 md:px-5">
+    <header className="sticky top-0 z-10 flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-line-subtle bg-main px-4 md:px-5">
       <div className="flex min-w-0 items-center gap-2">
         {/* Below md the sidebar collapses into its own sheet; this opens it. */}
         <SidebarTrigger className="md:hidden" />

@@ -40,16 +40,16 @@ import { Icon } from "@/shared/components/common/hugeicon";
  * opens (raised fill, hairline border, xs elevation) rather than tinted.
  */
 const ROW = cn(
-  "h-8 gap-2.5 rounded-lg border border-transparent px-2.5 text-sm font-medium text-(--text-secondary) [&>svg]:size-[18px]",
-  "hover:bg-(--tint-hover) hover:text-(--text-primary) data-[state=open]:hover:bg-(--tint-hover) data-[state=open]:hover:text-(--text-primary)",
-  "data-[active=true]:border-(--border-subtle) data-[active=true]:bg-(--bg-main) data-[active=true]:text-(--text-primary) data-[active=true]:shadow-(--elevation-xs) data-[active=true]:hover:bg-(--bg-main)",
+  "h-8 gap-2.5 rounded-lg border border-transparent px-2.5 text-sm font-medium text-ink-secondary [&>svg]:size-[18px]",
+  "hover:bg-tint-hover hover:text-foreground data-[state=open]:hover:bg-tint-hover data-[state=open]:hover:text-foreground",
+  "data-[active=true]:border-line-subtle data-[active=true]:bg-main data-[active=true]:text-foreground data-[active=true]:shadow-(--elevation-xs) data-[active=true]:hover:bg-main",
   "group-data-[collapsible=icon]:size-9! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
 );
 
 const SUB_ROW = cn(
-  "h-auto gap-2 rounded-lg px-2.5 py-1.5 text-[13.5px] text-(--text-secondary)",
-  "hover:bg-(--tint-hover) hover:text-(--text-primary)",
-  "data-[active=true]:bg-(--tint-hover) data-[active=true]:font-medium data-[active=true]:text-(--text-primary)"
+  "h-auto gap-2 rounded-lg px-2.5 py-1.5 text-[13.5px] text-ink-secondary",
+  "hover:bg-tint-hover hover:text-foreground",
+  "data-[active=true]:bg-tint-hover data-[active=true]:font-medium data-[active=true]:text-foreground"
 );
 
 /** Sections still in development read as reachable but not ready. */
@@ -106,11 +106,11 @@ export function NavMain({
       {divider ? (
         <div
           aria-hidden="true"
-          className="mx-auto mb-2 hidden h-px w-6 bg-(--border-default) group-data-[collapsible=icon]:block"
+          className="mx-auto mb-2 hidden h-px w-6 bg-border group-data-[collapsible=icon]:block"
         />
       ) : null}
       {label ? (
-        <SidebarGroupLabel className="h-7 px-2.5 text-xs font-medium text-(--text-tertiary)">
+        <SidebarGroupLabel className="h-7 px-2.5 text-xs font-medium text-ink-tertiary">
           {label}
         </SidebarGroupLabel>
       ) : null}
@@ -202,13 +202,13 @@ function CollapsibleRow({
             </span>
             <Icon
               icon={ArrowDown01Icon}
-              className="ml-auto size-3.5! text-(--text-tertiary) transition-transform duration-(--duration-base) group-data-[state=open]/collapsible:rotate-180 group-data-[collapsible=icon]:hidden"
+              className="ml-auto size-3.5! text-ink-tertiary transition-transform duration-(--duration-base) group-data-[state=open]/collapsible:rotate-180 group-data-[collapsible=icon]:hidden"
             />
           </SidebarMenuButton>
         </CollapsibleTrigger>
         <CollapsibleContent>
           {/* The reference hangs children off a hairline from the parent's glyph. */}
-          <SidebarMenuSub className="mx-0 mt-0.5 mb-0.5 ml-[22px] gap-px border-l border-(--border-subtle) px-0 pl-3">
+          <SidebarMenuSub className="mx-0 mt-0.5 mb-0.5 ml-[22px] gap-px border-l border-line-subtle px-0 pl-3">
             {item.items?.map((subItem) => (
               <SidebarMenuSubItem key={subItem.title}>
                 <SidebarMenuSubButton
@@ -217,13 +217,11 @@ function CollapsibleRow({
                   className={SUB_ROW}
                 >
                   <Link href={subItem.url}>
-                    <span
-                      className={cn(subItem.wip && "text-(--text-tertiary)")}
-                    >
+                    <span className={cn(subItem.wip && "text-ink-tertiary")}>
                       {subItem.title}
                     </span>
                     {subItem.wip ? (
-                      <span className="ml-auto text-[10.5px] text-(--text-tertiary)">
+                      <span className="ml-auto text-[10.5px] text-ink-tertiary">
                         Soon
                       </span>
                     ) : null}
@@ -241,7 +239,7 @@ function CollapsibleRow({
 /** Trailing count (unread replies on Inbox). Hidden on the collapsed rail. */
 function CountBadge({ count }: { count: number }) {
   return (
-    <SidebarMenuBadge className="rounded-full bg-(--tint-hover) px-1.5 text-[11px] font-semibold text-(--text-secondary) tabular-nums">
+    <SidebarMenuBadge className="rounded-full bg-tint-hover px-1.5 text-[11px] font-semibold text-ink-secondary tabular-nums">
       <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
       <span className="sr-only">{count} unread</span>
     </SidebarMenuBadge>
@@ -252,7 +250,7 @@ function CountBadge({ count }: { count: number }) {
 function StatusDot() {
   return (
     <SidebarMenuBadge>
-      <span className="size-2 rounded-full bg-(--status-success-border)" />
+      <span className="size-2 rounded-full bg-success-border" />
       <span className="sr-only">Has updates</span>
     </SidebarMenuBadge>
   );

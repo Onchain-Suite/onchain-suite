@@ -41,7 +41,7 @@ import {
  *
  * `value` is carried on the valid case so the caller submits the artifact this
  * check actually approved. Re-parsing at submit time would be a second, subtly
- * different parse of the same text — and only one of the two would be the one
+ * different parse of the same text - and only one of the two would be the one
  * the user was shown a verdict on.
  */
 type LocalCheck =
@@ -60,7 +60,7 @@ function inspect(text: string, family: "evm" | "solana"): LocalCheck {
   if (!read.ok) {
     return {
       state: "invalid",
-      // The parser reports JSON.parse's own message, which names the POSITION —
+      // The parser reports JSON.parse's own message, which names the POSITION -
       // the single most useful thing when a paste was truncated.
       message: read.message,
     };
@@ -83,7 +83,7 @@ function inspect(text: string, family: "evm" | "solana"): LocalCheck {
     ).length;
     if (events === 0) {
       // Caught here rather than server-side because it is the commonest
-      // mistake — pasting the proxy's ABI, or a function-only fragment.
+      // mistake - pasting the proxy's ABI, or a function-only fragment.
       return {
         state: "invalid",
         message:
@@ -143,7 +143,7 @@ export function ContractInterfaceDialog({
   organizationId?: string;
   /**
    * Called after a successful save. The dialog invalidates its own lookup, but
-   * it cannot know what ELSE went stale — the builder's event list is keyed on
+   * it cannot know what ELSE went stale - the builder's event list is keyed on
    * the trigger as well as the address, and a picker still showing "no events"
    * after a good paste is the exact confusion this flow exists to remove.
    */
@@ -192,9 +192,9 @@ export function ContractInterfaceDialog({
       ),
   });
 
-  /** Reformat in place — the fastest way to see where a paste went wrong. */
+  /** Reformat in place - the fastest way to see where a paste went wrong. */
   /**
-   * Reformat in place — the fastest way to see where a paste went wrong, and
+   * Reformat in place - the fastest way to see where a paste went wrong, and
    * for a JS literal it also rewrites the text as the JSON that will actually
    * be stored. Showing that conversion beats describing it.
    */

@@ -31,7 +31,7 @@ export function Segmented<K extends string>({
       role="radiogroup"
       aria-label={label}
       className={cn(
-        "inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg border border-(--border-subtle) bg-card p-[3px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        "inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg border border-line-subtle bg-card p-[3px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className
       )}
     >
@@ -47,8 +47,8 @@ export function Segmented<K extends string>({
             className={cn(
               "shrink-0 rounded-md px-[11px] py-[5px] text-[12.5px] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none",
               on
-                ? "bg-(--bg-selected) font-medium text-primary"
-                : "text-(--text-secondary) hover:text-(--text-primary)"
+                ? "bg-selected font-medium text-link"
+                : "text-ink-secondary hover:text-foreground"
             )}
           >
             {option.label}

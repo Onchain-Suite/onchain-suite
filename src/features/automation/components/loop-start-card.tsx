@@ -38,10 +38,10 @@ export function LoopStartCard({
         size === "large" ? "p-[18px]" : "p-4",
         tone === "feature"
           ? "border-primary/45 bg-primary/[0.04]"
-          : "border-(--border-default)",
+          : "border-border",
         disabled && !busy
           ? "opacity-60"
-          : "hover:border-(--border-strong) hover:shadow-(--elevation-1)"
+          : "hover:border-line-strong hover:shadow-(--elevation-1)"
       )}
     >
       <span
@@ -50,15 +50,15 @@ export function LoopStartCard({
           tone === "feature"
             ? "bg-primary text-primary-foreground"
             : tone === "muted"
-              ? "bg-(--tint-hover) text-(--text-secondary)"
-              : "bg-(--bg-selected) text-primary"
+              ? "bg-tint-hover text-ink-secondary"
+              : "bg-selected text-primary"
         )}
       >
         <Icon icon={icon} className="size-[18px]" />
       </span>
       <span className="flex min-w-0 flex-col gap-[3px]">
-        <b className="text-sm font-semibold text-(--text-primary)">{title}</b>
-        <span className="text-xs leading-[1.45] text-(--text-secondary)">
+        <b className="text-sm font-semibold text-foreground">{title}</b>
+        <span className="text-xs leading-[1.45] text-ink-secondary">
           {busy ? "Creating your Loop…" : description}
         </span>
       </span>

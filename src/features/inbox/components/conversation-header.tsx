@@ -34,7 +34,7 @@ const ConversationHeader = ({ thread }: ConversationHeaderProps) => {
             {thread.subject}
           </h2>
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <span className="inline-block rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+            <span className="inline-block rounded-full bg-primary/10 px-2 py-0.5 text-xs text-link">
               {thread.labels?.[0]?.name ?? "Inbox"}
             </span>
             <span className="truncate text-xs text-muted-foreground">

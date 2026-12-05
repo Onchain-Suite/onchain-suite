@@ -266,7 +266,7 @@ function ReportChartCard({
                 aria-pressed={displayType === type}
                 className={`px-2 py-1.5 text-[11px] font-medium capitalize transition-colors ${
                   displayType === type
-                    ? "bg-primary/10 text-primary"
+                    ? "bg-primary/10 text-link"
                     : "bg-background text-muted-foreground hover:bg-muted/40"
                 }`}
               >
@@ -340,7 +340,7 @@ function WalletCell({ value }: { value: string }) {
       onClick={handleCopy}
       title={value}
       aria-label={`Copy ${value}`}
-      className="inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 font-mono text-xs text-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+      className="inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 font-mono text-xs text-foreground transition-colors hover:bg-primary/10 hover:text-link"
     >
       {truncateMiddle(value, 8, 6)}
       {copied ? (
@@ -537,7 +537,7 @@ export function ReportView({ queryId, compact = false }: ReportViewProps) {
               </span>
             </>
           ) : null}
-          <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary">
+          <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-link">
             {report.rowCount.toLocaleString()} rows
           </span>
         </div>

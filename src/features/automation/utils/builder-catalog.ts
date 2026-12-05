@@ -359,8 +359,8 @@ export const TRIGGER_NODE_TYPES = new Set([
 /**
  * The goal event a given TRIGGER type would collide with.
  *
- * Every on-chain trigger — holder_acquired, swap_completed, approval_intent and
- * the rest — reaches the runtime as a single `onchain_event`, and every list
+ * Every on-chain trigger - holder_acquired, swap_completed, approval_intent and
+ * the rest - reaches the runtime as a single `onchain_event`, and every list
  * trigger as `segment_entered`. So the collision is by ingest path, not by card
  * name: a flow triggered on "Holder acquired" with an on-chain goal converts on
  * the very event that enrolled the contact.
@@ -401,7 +401,7 @@ export const nodeIsTrigger = (type?: string, triggerType?: string): boolean =>
  * Whether a trigger can run on Solana, as the backend catalog reports it.
  *
  * Mirrors `svmSupportFor` in onchain-backend `svm-trigger-presets.ts` and is
- * READ from `GET /automations/builder/triggers` rather than duplicated here —
+ * READ from `GET /automations/builder/triggers` rather than duplicated here -
  * the program ids are cited to their protocol's own docs, and a second copy
  * that drifts is worse than no copy at all.
  */
@@ -416,7 +416,7 @@ export type SvmSupport =
     }
   | { supported: false; reason: string };
 
-/** True for any Solana cluster — mainnet, devnet, localnet. */
+/** True for any Solana cluster - mainnet, devnet, localnet. */
 export function isSolanaChain(chain: unknown): boolean {
   return (
     typeof chain === "string" && chain.trim().toLowerCase().startsWith("solana")
@@ -426,7 +426,7 @@ export function isSolanaChain(chain: unknown): boolean {
 /**
  * The Solana verdict for one trigger on one chain.
  *
- * Returns `null` when the question does not arise — a non-Solana chain, or a
+ * Returns `null` when the question does not arise - a non-Solana chain, or a
  * trigger the catalog says nothing about. A missing `svm` block is NOT read as
  * "unsupported": an older backend simply does not send one, and greying out
  * every trigger against an old deploy would be a worse failure than letting

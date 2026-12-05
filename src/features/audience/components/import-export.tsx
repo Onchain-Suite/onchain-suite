@@ -308,7 +308,7 @@ function FormatHelp() {
                 <span className="flex items-center gap-2 text-xs text-muted-foreground">
                   {f.note}
                   {f.required ? (
-                    <span className="rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                    <span className="rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-link">
                       required
                     </span>
                   ) : null}
@@ -1549,8 +1549,8 @@ export default function ImportExportPage() {
                         isCompleted
                           ? "bg-primary text-primary-foreground"
                           : isActive
-                            ? "bg-primary/20 text-primary ring-2 ring-primary/50"
-                            : "bg-(--color-elevated) text-(--color-text-muted)"
+                            ? "bg-primary/20 text-link ring-2 ring-primary/50"
+                            : "bg-muted text-muted-foreground"
                       }`}
                     >
                       {isCompleted ? (
@@ -1562,10 +1562,10 @@ export default function ImportExportPage() {
                     <span
                       className={`text-sm font-medium ${
                         isActive
-                          ? "text-primary"
+                          ? "text-link"
                           : isCompleted
-                            ? "hidden text-(--color-text) sm:inline"
-                            : "hidden text-(--color-text-muted) sm:inline"
+                            ? "hidden text-foreground sm:inline"
+                            : "hidden text-muted-foreground sm:inline"
                       }`}
                     >
                       {step.label}
@@ -1574,7 +1574,7 @@ export default function ImportExportPage() {
                   {!isLast && (
                     <div
                       className={`mx-2 h-0.5 w-6 rounded-full transition-colors sm:mx-4 sm:w-16 ${
-                        isCompleted ? "bg-primary" : "bg-(--color-border)"
+                        isCompleted ? "bg-primary" : "bg-border"
                       }`}
                     />
                   )}
@@ -1691,7 +1691,7 @@ export default function ImportExportPage() {
                         <span className="text-destructive">*</span>
                       ) : (
                         <span className="font-normal text-muted-foreground">
-                          (optional — no wallet column in this file)
+                          (optional - no wallet column in this file)
                         </span>
                       )}
                     </label>
@@ -1754,7 +1754,7 @@ export default function ImportExportPage() {
                   className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-all shadow-md hover:shadow-lg sm:p-20 ${
                     dragActive
                       ? "border-primary bg-primary/10 scale-105"
-                      : "border-(--color-border) hover:border-primary/50 hover:bg-(--color-card)"
+                      : "border-border hover:border-primary/50 hover:bg-card"
                   }`}
                 >
                   <CloudArrowUpIcon
@@ -1764,7 +1764,7 @@ export default function ImportExportPage() {
                   <p className="text-lg font-medium">
                     Drop files here or click to upload
                   </p>
-                  <p className="mt-2 text-sm text-(--color-text-muted)">
+                  <p className="mt-2 text-sm text-muted-foreground">
                     Supports CSV and JSON formats
                   </p>
                   <button
@@ -1777,20 +1777,20 @@ export default function ImportExportPage() {
 
                 <div className="mt-6">
                   <div className="mb-3 flex items-center justify-between">
-                    <h3 className="text-sm font-medium text-(--color-text-muted)">
+                    <h3 className="text-sm font-medium text-muted-foreground">
                       Import history
                     </h3>
                     {importHistory.length > 0 && (
                       <button
                         onClick={() => setImportHistory([])}
-                        className="text-xs text-(--color-text-muted) hover:text-(--color-text)"
+                        className="text-xs text-muted-foreground hover:text-foreground"
                       >
                         Clear
                       </button>
                     )}
                   </div>
                   {importHistory.length === 0 ? (
-                    <div className="rounded-2xl border border-(--color-border) bg-(--color-card) p-6 text-sm text-(--color-text-muted)">
+                    <div className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
                       No imports yet. Upload a CSV or JSON file to get started.
                     </div>
                   ) : (
@@ -1842,7 +1842,7 @@ export default function ImportExportPage() {
                                       item.status === "queued"
                                         ? "Queued"
                                         : "Processing",
-                                    className: "bg-primary/10 text-primary",
+                                    className: "bg-primary/10 text-link",
                                   };
                         const notes: string[] = [];
                         if (typeof item.processedRows === "number") {
@@ -1866,7 +1866,7 @@ export default function ImportExportPage() {
                         return (
                           <div
                             key={item.jobId}
-                            className="flex items-center justify-between gap-3 rounded-xl border border-(--color-border) bg-(--color-card) p-4"
+                            className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4"
                           >
                             <div className="flex min-w-0 items-center gap-3">
                               {item.format === "json" ? (
@@ -1884,7 +1884,7 @@ export default function ImportExportPage() {
                                 <p className="truncate text-sm font-medium">
                                   {item.fileName}
                                 </p>
-                                <p className="mt-0.5 text-xs text-(--color-text-muted)">
+                                <p className="mt-0.5 text-xs text-muted-foreground">
                                   {formatShortDate(item.createdAt)}
                                   {notes.length > 0
                                     ? ` · ${notes.join(" · ")}`
@@ -1902,7 +1902,7 @@ export default function ImportExportPage() {
                                       fileName: item.fileName,
                                     })
                                   }
-                                  className="text-xs font-medium text-primary hover:underline"
+                                  className="text-xs font-medium text-link hover:underline"
                                 >
                                   View report
                                 </button>
@@ -1995,11 +1995,11 @@ export default function ImportExportPage() {
                 </div>
 
                 {exportJobId && (
-                  <div className="mt-6 rounded-2xl border border-(--color-border) bg-(--color-card) p-5">
+                  <div className="mt-6 rounded-2xl border border-border bg-card p-5">
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-sm font-medium">Export job</p>
-                        <p className="mt-1 text-xs text-(--color-text-muted) break-all">
+                        <p className="mt-1 text-xs text-muted-foreground break-all">
                           {exportJobId}
                         </p>
                       </div>
@@ -2012,7 +2012,7 @@ export default function ImportExportPage() {
                               String(exportStatus?.state ?? "")
                             )
                           }
-                          className="rounded-xl border border-(--color-border) px-3 py-2 text-xs font-medium hover:bg-(--color-elevated) disabled:opacity-50"
+                          className="rounded-xl border border-border px-3 py-2 text-xs font-medium hover:bg-muted disabled:opacity-50"
                         >
                           Cancel
                         </button>
@@ -2029,7 +2029,7 @@ export default function ImportExportPage() {
                       </div>
                     </div>
                     <div className="mt-4">
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-(--color-elevated)">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                         <div
                           className="h-full bg-primary transition-all"
                           style={{
@@ -2037,7 +2037,7 @@ export default function ImportExportPage() {
                           }}
                         />
                       </div>
-                      <p className="mt-2 text-xs text-(--color-text-muted)">
+                      <p className="mt-2 text-xs text-muted-foreground">
                         Status: {String(exportStatus?.state ?? "queued")}
                         {typeof exportStatus?.processedRows === "number"
                           ? ` · ${exportStatus.processedRows.toLocaleString()} processed`
@@ -2049,20 +2049,20 @@ export default function ImportExportPage() {
 
                 <div className="mt-6">
                   <div className="mb-3 flex items-center justify-between">
-                    <h3 className="text-sm font-medium text-(--color-text-muted)">
+                    <h3 className="text-sm font-medium text-muted-foreground">
                       Export history
                     </h3>
                     {exportHistory.length > 0 && (
                       <button
                         onClick={() => setExportHistory([])}
-                        className="text-xs text-(--color-text-muted) hover:text-(--color-text)"
+                        className="text-xs text-muted-foreground hover:text-foreground"
                       >
                         Clear
                       </button>
                     )}
                   </div>
                   {exportHistory.length === 0 ? (
-                    <div className="rounded-2xl border border-(--color-border) bg-(--color-card) p-6 text-sm text-(--color-text-muted)">
+                    <div className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
                       No exports yet. Choose CSV or JSON to generate your first
                       export.
                     </div>
@@ -2071,7 +2071,7 @@ export default function ImportExportPage() {
                       {exportHistory.slice(0, 10).map((item) => (
                         <div
                           key={item.jobId}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-(--color-border) bg-(--color-card) p-4"
+                          className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4"
                         >
                           <div className="flex min-w-0 items-center gap-3">
                             {item.format === "json" ? (
@@ -2089,7 +2089,7 @@ export default function ImportExportPage() {
                               <p className="truncate text-sm font-medium">
                                 audience-export-{item.jobId}.{item.format}
                               </p>
-                              <p className="mt-0.5 text-xs text-(--color-text-muted)">
+                              <p className="mt-0.5 text-xs text-muted-foreground">
                                 {formatShortDate(item.createdAt)} ·{" "}
                                 {String(item.status)}
                                 {typeof item.fileSizeBytes === "number"
@@ -2130,7 +2130,7 @@ export default function ImportExportPage() {
                     ? "Map CSV Columns"
                     : "Import JSON"}
                 </h2>
-                <p className="mt-1 text-sm text-(--color-text-muted)">
+                <p className="mt-1 text-sm text-muted-foreground">
                   {uploadedFile?.name}
                   {selectedImportFormat === "csv"
                     ? ` · ${mappedCount} of ${csvColumns.length} columns mapped`
@@ -2147,7 +2147,7 @@ export default function ImportExportPage() {
             </div>
 
             {selectedImportFormat === "csv" && importPresets.length > 0 && (
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-(--color-border) bg-(--color-card) p-4">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
                 <PlatformPresetSelect
                   presets={importPresets}
                   value={importPlatform}
@@ -2169,11 +2169,11 @@ export default function ImportExportPage() {
             )}
 
             {uploadedFile && (
-              <div className="mb-6 rounded-2xl border border-(--color-border) bg-(--color-card) p-5">
+              <div className="mb-6 rounded-2xl border border-border bg-card p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <p className="text-sm font-medium">Preview</p>
-                    <p className="mt-1 text-xs text-(--color-text-muted)">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {uploadedFile.name} · {toHumanBytes(uploadedFile.size)}
                       {selectedImportFormat
                         ? ` · ${selectedImportFormat.toUpperCase()}`
@@ -2195,7 +2195,7 @@ export default function ImportExportPage() {
                   </div>
                 </div>
                 {filePreviewError.length > 0 ? (
-                  <div className="mt-4 rounded-xl border border-(--color-border) bg-(--color-elevated) p-4 text-sm text-destructive">
+                  <div className="mt-4 rounded-xl border border-border bg-muted p-4 text-sm text-destructive">
                     {filePreviewError}
                   </div>
                 ) : previewTable ? (
@@ -2211,7 +2211,7 @@ export default function ImportExportPage() {
                     <FilePreviewTable table={previewTable} />
                   </div>
                 ) : (
-                  <pre className="mt-4 max-h-64 overflow-auto rounded-xl border border-(--color-border) bg-(--color-elevated) p-4 text-xs text-(--color-text-muted)">
+                  <pre className="mt-4 max-h-64 overflow-auto rounded-xl border border-border bg-muted p-4 text-xs text-muted-foreground">
                     {filePreviewText.length > 0
                       ? filePreviewText
                       : "Preview unavailable."}
@@ -2233,10 +2233,8 @@ export default function ImportExportPage() {
                   return (
                     <div
                       key={column.header}
-                      className={`rounded-xl border bg-(--color-card) p-3 transition-colors ${
-                        isMapped
-                          ? "border-primary/40"
-                          : "border-(--color-border)"
+                      className={`rounded-xl border bg-card p-3 transition-colors ${
+                        isMapped ? "border-primary/40" : "border-border"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -2252,17 +2250,17 @@ export default function ImportExportPage() {
                             aria-hidden="true"
                           />
                         ) : isPresetMapped ? (
-                          <span className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+                          <span className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-link">
                             Preset
                           </span>
                         ) : (
-                          <span className="shrink-0 rounded-full bg-(--color-elevated) px-2 py-0.5 text-[10px] font-medium text-(--color-text-muted)">
+                          <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
                             Skipped
                           </span>
                         )}
                       </div>
                       <p
-                        className="mt-1 truncate font-mono text-[11px] text-(--color-text-muted)"
+                        className="mt-1 truncate font-mono text-[11px] text-muted-foreground"
                         title={column.sample.join(", ")}
                       >
                         {column.sample.slice(0, 2).join(", ")}
@@ -2276,7 +2274,7 @@ export default function ImportExportPage() {
                           updateMapping(index, v === SKIP_VALUE ? "" : v)
                         }
                       >
-                        <SelectTrigger className="mt-2.5 h-9 w-full rounded-lg border-(--color-border) bg-(--color-background) text-sm">
+                        <SelectTrigger className="mt-2.5 h-9 w-full rounded-lg border-border bg-background text-sm">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl">
@@ -2295,7 +2293,7 @@ export default function ImportExportPage() {
                 })}
               </div>
             ) : (
-              <div className="rounded-2xl border border-(--color-border) bg-(--color-card) p-6 text-sm text-(--color-text-muted)">
+              <div className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
                 Ready to import JSON file. No field mapping is required.
               </div>
             )}
@@ -2310,8 +2308,8 @@ export default function ImportExportPage() {
               />
             </div>
 
-            <div className="mt-8 flex flex-col gap-4 border-t border-(--color-border) pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-(--color-text-muted)">
+            <div className="mt-8 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-muted-foreground">
                 {selectedImportFormat === "csv"
                   ? mappedCount > 0
                     ? `Ready to import ${mappedCount} fields${
@@ -2327,7 +2325,7 @@ export default function ImportExportPage() {
               <div className="flex gap-3">
                 <button
                   onClick={resetImport}
-                  className="rounded-xl border border-(--color-border) px-4 py-2 text-sm font-medium hover:bg-(--color-card)"
+                  className="rounded-xl border border-border px-4 py-2 text-sm font-medium hover:bg-card"
                 >
                   Cancel
                 </button>

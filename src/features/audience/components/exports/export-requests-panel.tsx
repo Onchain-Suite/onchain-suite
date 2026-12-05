@@ -184,7 +184,7 @@ export function ExportRequestsPanel() {
       ) : query.isError ? (
         <button
           type="button"
-          className="text-sm text-primary hover:underline"
+          className="text-sm text-link hover:underline"
           onClick={() => query.refetch()}
         >
           Couldn&apos;t load export requests. Retry

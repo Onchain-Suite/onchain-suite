@@ -585,7 +585,7 @@ export function AudienceStep({
         if (estimate) {
           setEstimatedRecipients(getEstimatedRecipientsValue(estimate));
           setEstimateBreakdown(estimate);
-          // Hydrate the stored policy once, then leave it to the sender —
+          // Hydrate the stored policy once, then leave it to the sender -
           // after that the server is echoing back what we just sent it.
           if (!hasSeededInternalRef.current) {
             hasSeededInternalRef.current = true;
@@ -760,35 +760,35 @@ export function AudienceStep({
       label: "Hard-bounced & complained",
       count: asCount(estimateBreakdown?.suppressed),
       applied: true,
-      hint: "Always excluded — mailing a hard bounce or a complaint is what drives the domain into its warm-up stop.",
+      hint: "Always excluded - mailing a hard bounce or a complaint is what drives the domain into its warm-up stop.",
     },
     {
       key: "unsubscribed",
       label: "Unsubscribed",
       count: asCount(estimateBreakdown?.unsubscribed),
       applied: true,
-      hint: "Always excluded — they asked not to receive this.",
+      hint: "Always excluded - they asked not to receive this.",
     },
     {
       key: "invalidAddress",
       label: "Address does not exist",
       count: asCount(estimateBreakdown?.invalidAddress),
       applied: true,
-      hint: "Always excluded — the verifier established the mailbox does not exist, so this is a guaranteed hard bounce.",
+      hint: "Always excluded - the verifier established the mailbox does not exist, so this is a guaranteed hard bounce.",
     },
     {
       key: "pendingOptin",
       label: "Never confirmed their subscription",
       count: asCount(estimateBreakdown?.pendingOptin),
       applied: true,
-      hint: "Always excluded — double opt-in was never confirmed, so nobody has agreed to this.",
+      hint: "Always excluded - double opt-in was never confirmed, so nobody has agreed to this.",
     },
     {
       key: "quarantined",
       label: "Held over plan capacity or pending verification",
       count: asCount(estimateBreakdown?.quarantined),
       applied: true,
-      hint: "Held until the reason clears — over the plan's contact capacity, or waiting on verification.",
+      hint: "Held until the reason clears - over the plan's contact capacity, or waiting on verification.",
     },
     {
       // The one row the sender can change. It was clickable long before the
@@ -818,7 +818,7 @@ export function AudienceStep({
         ? `Included in this send. No opens or clicks in ${sunsetInactiveDays ?? 180} days, or 11 sends in a row without one.`
         : `Skipped - no opens or clicks in ${sunsetInactiveDays ?? 180} days, or 11 sends in a row without one. Use "Include unengaged contacts" below to change this.`,
     },
-    // A locked row with nothing in it says nothing, so it is dropped — the
+    // A locked row with nothing in it says nothing, so it is dropped - the
     // panel stays short on a clean list. The toggle always shows: its whole
     // job is to be available before anyone is tagged.
   ].filter((row) => {
@@ -894,7 +894,7 @@ export function AudienceStep({
               emptyText={
                 <>
                   No saved segments.{" "}
-                  <Link href={segmentsHref} className="text-primary underline">
+                  <Link href={segmentsHref} className="text-link underline">
                     Create one
                   </Link>
                   .
@@ -933,7 +933,7 @@ export function AudienceStep({
                   No tags yet. Tag a contact in{" "}
                   <Link
                     href={PRIVATE_ROUTES.AUDIENCE}
-                    className="text-primary underline"
+                    className="text-link underline"
                   >
                     Audience
                   </Link>{" "}
@@ -1038,7 +1038,7 @@ export function AudienceStep({
               <button
                 type="button"
                 onClick={clearSelection}
-                className="font-medium text-primary hover:underline"
+                className="font-medium text-link hover:underline"
               >
                 Clear
               </button>
@@ -1122,7 +1122,7 @@ export function AudienceStep({
                   "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm",
                   ex.toggle && "transition-colors hover:border-primary/40",
                   ex.applied
-                    ? "border-primary/40 bg-primary/[0.08] text-primary"
+                    ? "border-primary/40 bg-primary/[0.08] text-link"
                     : "border-border bg-card text-muted-foreground"
                 )}
               >
@@ -1183,7 +1183,7 @@ export function AudienceStep({
                 hours override - blank uses the{" "}
                 <Link
                   href={accountSettingsHref}
-                  className="text-primary hover:underline"
+                  className="text-link hover:underline"
                 >
                   org setting
                 </Link>

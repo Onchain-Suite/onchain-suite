@@ -17,15 +17,15 @@ import { RetentionCard } from "./retention-card";
 import { EventsPane } from "@/features/integrations/components/events/events-pane";
 import { Icon, type IconSvgElement } from "@/shared/components/common/hugeicon";
 
-const CARD = "rounded-xl border border-(--border-subtle) bg-card p-4 sm:p-5";
+const CARD = "rounded-xl border border-line-subtle bg-card p-4 sm:p-5";
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center gap-3 border-b border-(--border-subtle) py-2 last:border-0">
-      <span className="w-36 shrink-0 text-[12.5px] text-(--text-tertiary)">
+    <div className="flex items-center gap-3 border-b border-line-subtle py-2 last:border-0">
+      <span className="w-36 shrink-0 text-[12.5px] text-ink-tertiary">
         {label}
       </span>
-      <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-(--text-primary)">
+      <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-foreground">
         {value}
       </code>
       <CopyButton value={value} label={`Copy ${label.toLowerCase()}`} />
@@ -47,20 +47,18 @@ function GoTo({
   return (
     <Link
       href={href}
-      className="group flex items-start gap-3 rounded-lg px-1 py-2 transition-colors hover:bg-(--tint-hover)"
+      className="group flex items-start gap-3 rounded-lg px-1 py-2 transition-colors hover:bg-tint-hover"
     >
       <Icon icon={icon} className="mt-0.5 size-4 shrink-0 text-primary" />
       <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-medium text-(--text-primary)">
+        <span className="block text-[13px] font-medium text-foreground">
           {title}
         </span>
-        <span className="block text-[12.5px] text-(--text-tertiary)">
-          {body}
-        </span>
+        <span className="block text-[12.5px] text-ink-tertiary">{body}</span>
       </span>
       <Icon
         icon={ArrowRight01Icon}
-        className="mt-0.5 size-4 shrink-0 text-(--text-tertiary) transition-transform group-hover:translate-x-0.5"
+        className="mt-0.5 size-4 shrink-0 text-ink-tertiary transition-transform group-hover:translate-x-0.5"
       />
     </Link>
   );
@@ -80,10 +78,8 @@ export function SettingsTab() {
     >
       <div className="grid gap-4 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section className={CARD}>
-          <h3 className="text-sm font-semibold text-(--text-primary)">
-            Retention
-          </h3>
-          <p className="mt-1 mb-4 text-[12.5px] leading-relaxed text-(--text-tertiary)">
+          <h3 className="text-sm font-semibold text-foreground">Retention</h3>
+          <p className="mt-1 mb-4 text-[12.5px] leading-relaxed text-ink-tertiary">
             Applies to every email in this workspace, past and future. An hourly
             job does the purging; a shorter value takes effect on its next run.
           </p>
@@ -98,10 +94,10 @@ export function SettingsTab() {
                 className="mt-0.5 size-4 shrink-0 text-primary"
               />
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-(--text-primary)">
+                <h3 className="text-sm font-semibold text-foreground">
                   SMTP relay
                 </h3>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-(--text-tertiary)">
+                <p className="mt-1 text-[12.5px] leading-relaxed text-ink-tertiary">
                   For apps and tools that send over SMTP. Mail goes through the
                   same checks as the API: verified domain, limits, suppression,
                   webhooks, and it shows in Logs. The relay is rolling out; if a
@@ -121,8 +117,8 @@ export function SettingsTab() {
               ))}
               <Row label="Username" value={SMTP_RELAY.username} />
             </div>
-            <p className="mt-3 text-[12.5px] leading-relaxed text-(--text-secondary)">
-              <span className="font-medium text-(--text-primary)">
+            <p className="mt-3 text-[12.5px] leading-relaxed text-ink-secondary">
+              <span className="font-medium text-foreground">
                 Password: use an API key.
               </span>{" "}
               A <code className="font-mono">read_write</code> or{" "}
@@ -136,7 +132,7 @@ export function SettingsTab() {
           </section>
 
           <section className={CARD}>
-            <h3 className="mb-1 text-sm font-semibold text-(--text-primary)">
+            <h3 className="mb-1 text-sm font-semibold text-foreground">
               Sending needs
             </h3>
             <GoTo

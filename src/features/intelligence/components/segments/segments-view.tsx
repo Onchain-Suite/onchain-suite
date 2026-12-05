@@ -276,7 +276,7 @@ export function SegmentsView() {
           <button
             type="button"
             onClick={() => setRules((rs) => [...rs, newRule()])}
-            className="inline-flex items-center gap-1.5 pt-1 text-sm font-medium text-primary hover:text-primary/80"
+            className="inline-flex items-center gap-1.5 pt-1 text-sm font-medium text-link hover:text-link/80"
           >
             <PlusIcon aria-hidden="true" className="h-4 w-4" />
             Add rule

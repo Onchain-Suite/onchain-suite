@@ -31,7 +31,7 @@ export function SceneDns() {
           <p className="text-foreground font-mono text-xs font-medium">
             mail.yourproject.com
           </p>
-          <span className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-[11px] font-semibold">
+          <span className="bg-primary/10 text-link rounded-full px-2 py-0.5 text-[11px] font-semibold">
             5 / 5 found
           </span>
         </div>
@@ -49,7 +49,7 @@ export function SceneDns() {
                 {r.type}
               </span>
               <span className="text-foreground text-sm">{r.label}</span>
-              <span className="bg-primary/5 text-primary ml-auto rounded-full px-2 py-0.5 text-[10px] font-medium">
+              <span className="bg-primary/5 text-link ml-auto rounded-full px-2 py-0.5 text-[10px] font-medium">
                 Found
               </span>
             </li>

@@ -14,7 +14,7 @@ export function WindowPill({
   const label = formatWindowLabel(window);
   if (!label) return null;
   return (
-    <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+    <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-link">
       <span>Showing {label}</span>
       <span aria-hidden="true">·</span>
       <button

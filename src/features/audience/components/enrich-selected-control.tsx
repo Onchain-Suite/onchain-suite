@@ -21,7 +21,7 @@ import { classifyEnrichmentError } from "@/features/intelligence/utils/enrichmen
 import { projectSettingsService } from "@/features/settings/project-settings.service";
 
 /**
- * "Enrich N selected on <chain>" — the targeted, per-chain enrichment action for
+ * "Enrich N selected on <chain>" - the targeted, per-chain enrichment action for
  * the audience selection bar. The user ticks a subset of wallets and picks the
  * chain to enrich them on, so ADI wallets go to adi-mainnet and Ethereum wallets
  * to eth-mainnet from the same list (the whole-audience "Enrich" in Intelligence
@@ -73,7 +73,7 @@ export function EnrichSelectedControl({
               queued === 1 ? "" : "s"
             } on ${chain}${
               skipped > 0 ? ` (${skipped} skipped)` : ""
-            } — metrics will refresh shortly.`
+            } - metrics will refresh shortly.`
           : "No enrichable wallets in the selection."
       );
       await queryClient.invalidateQueries({

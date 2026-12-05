@@ -626,7 +626,7 @@ function ReviewRow({
         <button
           type="button"
           onClick={onEdit}
-          className="shrink-0 text-xs font-medium text-primary hover:underline"
+          className="shrink-0 text-xs font-medium text-link hover:underline"
         >
           Edit
         </button>
@@ -1104,7 +1104,7 @@ function CampaignPreviewStep({
                 className={cn(
                   "inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors",
                   showTestField
-                    ? "border-primary bg-primary/10 text-primary"
+                    ? "border-primary bg-primary/10 text-link"
                     : "border-border text-foreground hover:bg-muted"
                 )}
               >
@@ -2781,7 +2781,7 @@ export function CreateCampaignPage() {
             ) : null}
             <Link
               href={PRIVATE_ROUTES.CAMPAIGNS}
-              className="text-sm font-medium text-foreground transition-colors hover:text-primary"
+              className="text-sm font-medium text-foreground transition-colors hover:text-link"
             >
               Save &amp; exit
             </Link>

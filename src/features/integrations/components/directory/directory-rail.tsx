@@ -42,13 +42,13 @@ export function DirectoryRail<K extends string>({
               className={cn(
                 "inline-flex shrink-0 items-center gap-2 rounded-lg px-2.5 py-[7px] text-left text-[13.5px] transition-colors focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none",
                 active
-                  ? "bg-(--bg-selected) font-medium text-primary"
-                  : "text-(--text-secondary) hover:bg-(--tint-hover) hover:text-(--text-primary)"
+                  ? "bg-selected font-medium text-link"
+                  : "text-ink-secondary hover:bg-tint-hover hover:text-foreground"
               )}
             >
               {item.icon}
               <span className="whitespace-nowrap">{item.label}</span>
-              <span className="ml-auto pl-2 text-[11.5px] text-(--text-tertiary) tabular-nums">
+              <span className="ml-auto pl-2 text-[11.5px] text-ink-tertiary tabular-nums">
                 {item.count}
               </span>
             </button>

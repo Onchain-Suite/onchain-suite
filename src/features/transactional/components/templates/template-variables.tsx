@@ -42,9 +42,7 @@ export const TemplateVariables = memo(function TemplateVariables({
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold text-(--text-primary)">
-          Variables
-        </h3>
+        <h3 className="text-sm font-semibold text-foreground">Variables</h3>
         <Button
           type="button"
           variant="outline"
@@ -58,7 +56,7 @@ export const TemplateVariables = memo(function TemplateVariables({
         </Button>
       </div>
       {undeclared.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg bg-(--status-info-bg) px-3 py-2 text-[12.5px] text-(--status-info-text)">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg bg-info-bg px-3 py-2 text-[12.5px] text-info">
           <span>
             Used but not listed:{" "}
             <span className="font-mono">{undeclared.join(", ")}</span>
@@ -74,12 +72,12 @@ export const TemplateVariables = memo(function TemplateVariables({
         </div>
       ) : null}
       {vars.length === 0 ? (
-        <p className="text-[12.5px] text-(--text-tertiary)">
+        <p className="text-[12.5px] text-ink-tertiary">
           No variables. Type {"{{ name }}"} in the subject or body to use one.
         </p>
       ) : (
         <ul className="flex flex-col gap-2">
-          <li className="hidden grid-cols-[minmax(0,1fr)_88px_minmax(0,1fr)_32px] gap-2 px-0.5 text-[11px] font-semibold tracking-[0.3px] text-(--text-tertiary) uppercase sm:grid">
+          <li className="hidden grid-cols-[minmax(0,1fr)_88px_minmax(0,1fr)_32px] gap-2 px-0.5 text-[11px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase sm:grid">
             <span>Name</span>
             <span>Required</span>
             <span>Default</span>
@@ -128,7 +126,7 @@ export const TemplateVariables = memo(function TemplateVariables({
         </ul>
       )}
       {error ? (
-        <p className="text-[12px] text-(--status-error-text)" role="alert">
+        <p className="text-[12px] text-error" role="alert">
           {error}
         </p>
       ) : null}

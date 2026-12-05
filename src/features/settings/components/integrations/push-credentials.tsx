@@ -354,7 +354,7 @@ function ApnsDialog({
               href={APPLE_KEYS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
+              className="inline-flex items-center gap-0.5 font-medium text-link hover:underline"
             >
               Apple Developer → Keys
               <ArrowTopRightOnSquareIcon
@@ -519,7 +519,7 @@ function FcmDialog({
               href={FIREBASE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
+              className="inline-flex items-center gap-0.5 font-medium text-link hover:underline"
             >
               Firebase Console → Project Settings → Service accounts
               <ArrowTopRightOnSquareIcon

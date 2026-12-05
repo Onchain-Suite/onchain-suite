@@ -21,7 +21,7 @@ type SectorTab = "web3" | "web2";
 const chipClass = (on: boolean) =>
   `rounded-full border px-2.5 py-1 text-xs transition-colors ${
     on
-      ? "border-primary bg-primary/10 text-primary font-medium"
+      ? "border-primary bg-primary/10 text-link font-medium"
       : "border-border text-foreground hover:border-primary/40 hover:bg-muted/50"
   }`;
 

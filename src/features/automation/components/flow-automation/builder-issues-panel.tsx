@@ -161,7 +161,7 @@ export const BuilderIssuesPanel = memo(function BuilderIssuesPanel({
                   ) : null}
                 </span>
                 {issue.nodeId ? (
-                  <span className="flex shrink-0 self-center items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                  <span className="flex shrink-0 self-center items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-link">
                     Fix
                     <ArrowRightIcon
                       className="h-3.5 w-3.5"

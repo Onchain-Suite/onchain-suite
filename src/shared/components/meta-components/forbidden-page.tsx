@@ -314,7 +314,7 @@ export default function ForbiddenPage() {
                       • Email:{" "}
                       <a
                         href="mailto:support@onchain-suite.com"
-                        className="text-primary hover:underline"
+                        className="text-link hover:underline"
                       >
                         support@onchain-suite.com
                       </a>

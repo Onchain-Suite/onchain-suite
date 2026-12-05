@@ -136,7 +136,7 @@ export interface AutomationReportRow {
   openRate: number | null;
   clickRate: number | null;
   /** False when `/stats/messages` failed for this automation - the row then
-   *  reads "—" rather than a misleading zero. */
+   *  reads " - " rather than a misleading zero. */
   statsAvailable: boolean;
 }
 

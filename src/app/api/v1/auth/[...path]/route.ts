@@ -276,7 +276,7 @@ const clearOnchainMirrorCookies = (response: NextResponse) => {
  * the backend rejected the cookie it was sent, the backend was unreachable, or
  * the profile fallback also came back empty. From the browser they are
  * identical, so "No active session found. Please sign in again." was the only
- * thing anyone could report — and it is the one sentence that fits all four.
+ * thing anyone could report - and it is the one sentence that fits all four.
  *
  * A response HEADER rather than a body field: better-auth parses the body and
  * an extra key risks confusing its client, whereas a header is inert to every
@@ -399,7 +399,7 @@ const forward = async (
       // component awaits it, so an unbounded stall here holds the whole RSC
       // render on `loading.tsx` until the user refreshes. The catch below
       // already turns a failure into a clean 502 "session miss", so a timeout
-      // degrades to "not signed in" — recoverable — instead of hanging.
+      // degrades to "not signed in" - recoverable - instead of hanging.
       //
       // 8s matches `fetchWithTimeout`'s default and the budget the caller in
       // auth-session.ts allows; the backend answers this in ~0.5s, so anything
@@ -506,13 +506,13 @@ const forward = async (
   // `verify-email` is a GET the backend answers with a 302 that CARRIES the
   // session cookie (it auto-logs the user in on a valid token). The default
   // server-side fetch FOLLOWS that redirect, and a followed redirect's
-  // intermediate Set-Cookie is dropped by fetch — so the browser never received
+  // intermediate Set-Cookie is dropped by fetch - so the browser never received
   // the session cookie and the very next screen reported "No active session
   // found. Please sign in again." on the onboarding step. (Google OAuth was
   // unaffected: it completes via a top-level browser navigation, not this
   // proxied XHR.) Fetch with redirect:"manual" so we can read the 302 itself,
   // forward its Set-Cookie to the browser, and answer the client's fetch with a
-  // plain status it can branch on — the verify page keeps its own
+  // plain status it can branch on - the verify page keeps its own
   // success / redirectTo / resend handling.
   const isVerifyEmail =
     method === "GET" && path.length === 1 && path[0] === "verify-email";

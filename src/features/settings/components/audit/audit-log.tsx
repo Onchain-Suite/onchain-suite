@@ -103,7 +103,7 @@ export function AuditLog() {
           <button
             type="button"
             onClick={() => query.refetch()}
-            className="font-medium text-primary hover:underline"
+            className="font-medium text-link hover:underline"
           >
             Retry
           </button>
@@ -124,7 +124,7 @@ export function AuditLog() {
             {entries.map((e) => (
               <li key={e.id} className="flex items-start gap-3 py-3">
                 <span
-                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-link"
                   aria-hidden="true"
                 >
                   {initials(e.actorLabel)}
@@ -185,7 +185,7 @@ function Chip({
       className={cn(
         "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
         active
-          ? "border-primary bg-primary/10 text-primary"
+          ? "border-primary bg-primary/10 text-link"
           : "border-border text-muted-foreground hover:text-foreground"
       )}
     >

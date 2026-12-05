@@ -9,7 +9,7 @@ import {
  * Company vs personal email, counted in distinct contacts. Company and
  * personal are the question people ask, so they get the large numbers; the
  * other kinds are shown small so the two big ones are not mistaken for the
- * whole population. `kinds` null reads "—" throughout, never 0.
+ * whole population. `kinds` null reads " - " throughout, never 0.
  */
 export function EmailKindsPanel({
   kinds,

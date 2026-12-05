@@ -139,7 +139,7 @@ describe("the Everyone count reads the right field", () => {
   it("reads emailReachable, not totalWallets, for an email campaign", () => {
     // `totalWallets` is every contact in the selection INCLUDING wallet-only
     // ones. One production org has 950 contacts, all carrying the synthetic
-    // @wallet.onchainsuite.local placeholder — this row read "Everyone with an
+    // @wallet.onchainsuite.local placeholder - this row read "Everyone with an
     // email · 950" for an audience that can reach nobody.
     expect(source).toContain("estimateBreakdown?.emailReachable");
   });

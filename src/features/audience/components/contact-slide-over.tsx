@@ -343,7 +343,7 @@ export function ContactSlideOver({
                     trigger={
                       <button
                         type="button"
-                        className="text-xs font-medium text-primary hover:underline"
+                        className="text-xs font-medium text-link hover:underline"
                       >
                         Add tag
                       </button>

@@ -55,7 +55,7 @@ function CheckSteps({
               {name && onGoToStep ? (
                 <button
                   type="button"
-                  className="text-primary underline-offset-4 hover:underline"
+                  className="text-link underline-offset-4 hover:underline"
                   aria-label={`Go to step ${name}`}
                   onClick={() => onGoToStep(nodeId)}
                 >
@@ -127,7 +127,7 @@ export function CheckRow({
           {copy.href ? (
             <Link
               href={copy.href}
-              className="inline-block text-primary underline-offset-4 hover:underline"
+              className="inline-block text-link underline-offset-4 hover:underline"
             >
               {copy.linkLabel ?? "Open settings"}
             </Link>

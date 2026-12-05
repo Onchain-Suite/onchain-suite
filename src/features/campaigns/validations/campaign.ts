@@ -63,7 +63,7 @@ export const campaignFormSchema = z
     selectedTemplate: z.string().optional(),
     emailSubject: z.string(),
     previewText: z.string().optional(),
-    // Empty means "inherit from the linked identity" — the default. A value
+    // Empty means "inherit from the linked identity" - the default. A value
     // is a deliberate per-campaign override.
     senderName: z.string().optional(),
     senderIdentityId: z.string().optional().nullable(),
@@ -115,7 +115,7 @@ export const campaignFormSchema = z
     telegramChannel: z.string().optional(),
 
     // Discord BROADCAST: a plain-text message + the target channel id, persisted
-    // to channelsContent.discord.{text,channelId}. Not per-contact — one post.
+    // to channelsContent.discord.{text,channelId}. Not per-contact - one post.
     discordText: z.string().optional(),
     discordChannelId: z.string().optional(),
     // "dm" sends discordText as a DM to each member who opted in, behind the

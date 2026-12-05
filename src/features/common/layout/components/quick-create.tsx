@@ -59,14 +59,14 @@ export function QuickCreate() {
                 className="gap-2.5 px-2 py-1.5"
               >
                 <Link href={option.href}>
-                  <span className="flex size-[30px] shrink-0 items-center justify-center rounded-lg border border-(--border-subtle) bg-card text-(--text-secondary)">
+                  <span className="flex size-[30px] shrink-0 items-center justify-center rounded-lg border border-line-subtle bg-card text-ink-secondary">
                     <Icon icon={option.icon} className="size-4" />
                   </span>
                   <span className="flex min-w-0 flex-col gap-px">
-                    <span className="text-[13.5px] font-medium text-(--text-primary)">
+                    <span className="text-[13.5px] font-medium text-foreground">
                       {option.label}
                     </span>
-                    <span className="truncate text-xs text-(--text-tertiary)">
+                    <span className="truncate text-xs text-ink-tertiary">
                       {option.hint}
                     </span>
                   </span>

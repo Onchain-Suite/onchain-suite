@@ -19,10 +19,10 @@ export function ApiTab() {
             <Icon icon={SourceCodeIcon} className="size-4" />
           </span>
           <div className="min-w-0">
-            <h2 className="text-base font-semibold tracking-[-0.2px] text-(--text-primary)">
+            <h2 className="text-base font-semibold tracking-[-0.2px] text-foreground">
               API
             </h2>
-            <p className="mt-0.5 text-[13px] leading-relaxed text-(--text-tertiary)">
+            <p className="mt-0.5 text-[13px] leading-relaxed text-ink-tertiary">
               Identify wallets, send events, read contacts and send messages
               from your own server. Included on every plan.
             </p>

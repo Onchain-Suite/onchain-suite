@@ -149,7 +149,7 @@ function EndpointForm({
             className={
               urlError
                 ? "flex items-center gap-1.5 text-xs text-destructive"
-                : "text-xs text-(--text-tertiary)"
+                : "text-xs text-ink-tertiary"
             }
           >
             {urlError ? (
@@ -171,7 +171,7 @@ function EndpointForm({
             <Skeleton className="h-28 rounded-lg" />
           </div>
         ) : groups.length === 0 ? (
-          <p className="text-sm text-(--text-secondary)">
+          <p className="text-sm text-ink-secondary">
             Couldn&apos;t load the list of topics. Close this and try again.
           </p>
         ) : (
@@ -179,9 +179,9 @@ function EndpointForm({
             {groups.map((g) => (
               <fieldset
                 key={g.group}
-                className="flex flex-col gap-2 rounded-lg border border-(--border-subtle) px-3 pt-1 pb-3"
+                className="flex flex-col gap-2 rounded-lg border border-line-subtle px-3 pt-1 pb-3"
               >
-                <legend className="px-1 text-xs font-semibold text-(--text-primary)">
+                <legend className="px-1 text-xs font-semibold text-foreground">
                   {g.group}
                 </legend>
                 {g.topics.map((t) => (
@@ -196,11 +196,11 @@ function EndpointForm({
                       className="mt-0.5 size-3.5 shrink-0 accent-primary"
                     />
                     <span className="flex min-w-0 flex-col gap-0.5">
-                      <code className="font-mono text-[11.5px] text-(--text-primary)">
+                      <code className="font-mono text-[11.5px] text-foreground">
                         {t.id}
                       </code>
                       {t.desc ? (
-                        <span className="text-(--text-tertiary)">{t.desc}</span>
+                        <span className="text-ink-tertiary">{t.desc}</span>
                       ) : null}
                     </span>
                   </label>

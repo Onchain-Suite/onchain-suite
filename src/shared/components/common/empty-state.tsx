@@ -34,15 +34,11 @@ export function EmptyState({
         className
       )}
     >
-      <span className="flex size-11 items-center justify-center rounded-xl border border-(--border-subtle) bg-card text-(--text-secondary) shadow-(--elevation-xs)">
+      <span className="flex size-11 items-center justify-center rounded-xl border border-line-subtle bg-card text-ink-secondary shadow-(--elevation-xs)">
         <Icon icon={icon} className="size-[22px]" />
       </span>
-      <h3 className="mt-3.5 text-sm font-semibold text-(--text-primary)">
-        {title}
-      </h3>
-      <p className="mt-1 max-w-sm text-sm text-(--text-tertiary)">
-        {description}
-      </p>
+      <h3 className="mt-3.5 text-sm font-semibold text-foreground">{title}</h3>
+      <p className="mt-1 max-w-sm text-sm text-ink-tertiary">{description}</p>
       {action ? <div className="mt-[18px]">{action}</div> : null}
     </div>
   );

@@ -107,19 +107,16 @@ export function RetentionCard() {
                   )
                 }
               />
-              <span className="text-[13px] text-(--text-secondary)">
+              <span className="text-[13px] text-ink-secondary">
                 days ({min}-{max})
               </span>
             </div>
             {error ? (
-              <p
-                className="text-[12px] text-(--status-error-text)"
-                role="alert"
-              >
+              <p className="text-[12px] text-error" role="alert">
                 {error}
               </p>
             ) : (
-              <p className="text-[12px] leading-relaxed text-(--text-tertiary)">
+              <p className="text-[12px] leading-relaxed text-ink-tertiary">
                 {help}
               </p>
             )}

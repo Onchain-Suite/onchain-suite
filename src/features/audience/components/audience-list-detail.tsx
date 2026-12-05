@@ -74,7 +74,7 @@ export function AudienceListDetail({
   });
 
   // Remove one contact from this list (detaches the backing tag; the contact
-  // itself is kept). Reversible — re-add from "Add contacts".
+  // itself is kept). Reversible - re-add from "Add contacts".
   const removeMutation = useMutation({
     mutationFn: (member: DetailMember) =>
       audienceService.removeSegmentMember(segment.id, member.id),

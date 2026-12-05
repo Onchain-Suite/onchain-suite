@@ -15,7 +15,7 @@ describe("ChainIconCluster", () => {
   });
 
   it("collapses chains that resolve to the same label", () => {
-    // "eth" and "eth-mainnet" are both Ethereum — one chip, not two.
+    // "eth" and "eth-mainnet" are both Ethereum - one chip, not two.
     render(<ChainIconCluster chains={["eth", "eth-mainnet"]} />);
     expect(screen.getAllByAltText("Ethereum")).toHaveLength(1);
   });
@@ -120,7 +120,7 @@ describe("AppIconCluster", () => {
     expect(screen.getByText("-")).toBeInTheDocument();
   });
 
-  it("prefers catalogue chips — name as label, Cloudinary logo first", () => {
+  it("prefers catalogue chips - name as label, Cloudinary logo first", () => {
     render(
       <AppIconCluster
         protocols={["some_dex_v2"]}

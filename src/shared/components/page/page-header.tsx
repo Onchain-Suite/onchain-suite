@@ -29,11 +29,11 @@ export function PageHeader({
   return (
     <div className={cn("flex flex-wrap items-start gap-5", className)}>
       <div className="min-w-0 flex-1 basis-80">
-        <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.6px] text-(--text-primary)">
+        <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.6px] text-foreground">
           {title}
         </h1>
         {description ? (
-          <p className="mt-1.5 max-w-[78ch] text-[14.5px] leading-relaxed text-(--text-secondary) [&_b]:font-semibold [&_b]:text-(--text-primary)">
+          <p className="mt-1.5 max-w-[78ch] text-[14.5px] leading-relaxed text-ink-secondary [&_b]:font-semibold [&_b]:text-foreground">
             {description}
           </p>
         ) : null}

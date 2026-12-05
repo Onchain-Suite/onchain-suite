@@ -37,7 +37,7 @@ export function StepFlow({
                 step.done
                   ? "border-success bg-success text-on-status"
                   : isCurrent
-                    ? "border-primary text-primary"
+                    ? "border-primary text-link"
                     : "border-border text-muted-foreground"
               )}
             >

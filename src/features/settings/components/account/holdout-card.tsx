@@ -134,7 +134,7 @@ export function HoldoutCard() {
           <button
             type="button"
             onClick={() => policyQuery.refetch()}
-            className="font-medium text-primary hover:underline"
+            className="font-medium text-link hover:underline"
           >
             Retry
           </button>

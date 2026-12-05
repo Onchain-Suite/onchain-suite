@@ -768,7 +768,7 @@ describe("QueryTab", () => {
     expect(await screen.findByText("Wallet balances")).toBeInTheDocument();
     expect(screen.getAllByText("Balance").length).toBeGreaterThan(0);
     expect(screen.getAllByText("USDC").length).toBeGreaterThan(0);
-    expect(screen.getByText("$40,000")).toBeInTheDocument();
+    expect(screen.getByText("$40,000.00")).toBeInTheDocument();
   });
 
   it("renders transaction structured results as a transaction list", async () => {

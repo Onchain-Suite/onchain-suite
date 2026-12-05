@@ -7,7 +7,6 @@ import {
   ArrowRightIcon,
   ArrowUpTrayIcon,
   BoltIcon,
-  ChartBarIcon,
   CheckCircleIcon,
   Cog6ToothIcon,
   MagnifyingGlassIcon,
@@ -59,6 +58,7 @@ import { AutoGrowTextarea } from "./auto-grow-textarea";
 import { AutomationBuilderSkeleton } from "./automation-builder-skeleton";
 import { BuilderIssuesPanel } from "./builder-issues-panel";
 import { DefiHealthFactorFields } from "./defi-health-factor-fields";
+import { AnalyticsPill } from "./flow-canvas/analytics-pill";
 import { FlowSettingsPanel } from "./flow-settings-panel";
 import { LibraryIcon } from "./node-icons";
 import { NodeLibrarySection } from "./node-library-section";
@@ -94,6 +94,7 @@ import {
   eventTypes,
   mockContracts,
 } from "@/features/automation/data";
+import { useBuilderTab } from "@/features/automation/hooks/use-builder-tab";
 import {
   autoLayoutNodes,
   getAutomationData,
@@ -469,7 +470,7 @@ const CreateAutomationContent = () => {
   const [flowSettings, setFlowSettings] = useState<Record<string, unknown>>({});
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState("builder");
+  const [activeTab, setActiveTab] = useBuilderTab(isNew);
   const [automationData, setAutomationData] = useState(
     getAutomationData(automationId)
   );
@@ -2011,7 +2012,7 @@ const CreateAutomationContent = () => {
         toast.info(
           `Matched ${matched.toLocaleString()} automation${
             matched === 1 ? "" : "s"
-          }, but nobody was enrolled — re-entry or the frequency cap likely ` +
+          }, but nobody was enrolled. Re-entry or the frequency cap likely ` +
             "skipped this test contact."
         );
         return;
@@ -2330,7 +2331,7 @@ const CreateAutomationContent = () => {
       // Save the latest canvas first — publish promotes the server's draft.
       await saveMutation.mutateAsync();
       await publishMutation.mutateAsync();
-      toast.success("Published — the live automation now runs these changes.");
+      toast.success("Published. The live automation now runs these changes.");
     } catch (err) {
       reportGraphError(err, "Failed to publish");
     } finally {
@@ -2405,7 +2406,7 @@ const CreateAutomationContent = () => {
         )
       ) {
         toast.error(
-          "An automation can have only one trigger — remove the current one first."
+          "An automation can have only one trigger. Remove the current one first."
         );
         return;
       }
@@ -2521,7 +2522,7 @@ const CreateAutomationContent = () => {
       )
     ) {
       toast.error(
-        "An automation can have only one trigger — remove the current one first."
+        "An automation can have only one trigger. Remove the current one first."
       );
       return;
     }
@@ -3000,7 +3001,12 @@ const CreateAutomationContent = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <Tabs
+            value={activeTab}
+            onValueChange={(v) =>
+              setActiveTab(v === "stats" ? "stats" : "builder")
+            }
+          >
             <TabsList className="grid w-[180px] grid-cols-2 border border-border bg-muted/60 sm:w-[220px]">
               <TabsTrigger value="builder" className="text-xs">
                 Builder
@@ -3095,7 +3101,7 @@ const CreateAutomationContent = () => {
             className="flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-xs font-medium text-primary-foreground shadow-[0_10px_28px_-14px_rgba(86,112,255,0.9)] transition-colors hover:bg-primary/90 disabled:opacity-80"
             onClick={handlePublish}
             disabled={isSaving || publishMutation.isPending}
-            title="Save and make these changes live. The running automation only matches the published version — re-publish after every edit."
+            title="Save and make these changes live. The running automation only matches the published version, so re-publish after every edit."
           >
             {isSaving || publishMutation.isPending ? (
               <ArrowPathIcon
@@ -3278,49 +3284,12 @@ const CreateAutomationContent = () => {
                   />
                   {!isNew ? (
                     <Panel position="top-center">
-                      <div className="flex items-center gap-3 rounded-full border border-border bg-card/90 px-2 py-1.5 shadow-sm backdrop-blur">
-                        <button
-                          type="button"
-                          onClick={() => setShowAnalytics((v) => !v)}
-                          className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                            showAnalytics
-                              ? "bg-primary text-primary-foreground"
-                              : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                          }`}
-                        >
-                          <ChartBarIcon className="h-3.5 w-3.5" />
-                          Analytics
-                        </button>
-                        {showAnalytics && flowAnalyticsQuery.data ? (
-                          <div className="flex items-center gap-3 pr-1.5 text-xs tabular-nums">
-                            <span className="text-muted-foreground">
-                              <span className="font-semibold text-foreground">
-                                {flowAnalyticsQuery.data.overall.enrolled.toLocaleString()}
-                              </span>{" "}
-                              enrolled
-                            </span>
-                            <span
-                              className="text-muted-foreground/50"
-                              aria-hidden="true"
-                            >
-                              →
-                            </span>
-                            <span className="text-muted-foreground">
-                              <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                                {flowAnalyticsQuery.data.overall.completed.toLocaleString()}
-                              </span>{" "}
-                              completed
-                            </span>
-                            <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">
-                              {flowAnalyticsQuery.data.overall.completionRate}%
-                            </span>
-                          </div>
-                        ) : showAnalytics && flowAnalyticsQuery.isFetching ? (
-                          <span className="pr-2 text-xs text-muted-foreground">
-                            Loading…
-                          </span>
-                        ) : null}
-                      </div>
+                      <AnalyticsPill
+                        on={showAnalytics}
+                        onToggle={() => setShowAnalytics((v) => !v)}
+                        overall={flowAnalyticsQuery.data?.overall}
+                        loading={flowAnalyticsQuery.isFetching}
+                      />
                     </Panel>
                   ) : null}
                 </ReactFlow>
@@ -3782,7 +3751,7 @@ const CreateAutomationContent = () => {
                               placeholder="What lands in the inbox subject line"
                             />
                             <p className={PROPERTY_HINT_CLASS}>
-                              Required — Gmail and Outlook reject mail with no
+                              Required: Gmail and Outlook reject mail with no
                               subject. Choosing a template fills this in; edit
                               to override.
                             </p>
@@ -3803,7 +3772,7 @@ const CreateAutomationContent = () => {
                               placeholder="Preheader shown after the subject"
                             />
                             <p className={PROPERTY_HINT_CLASS}>
-                              Optional — the snippet inbox clients show next to
+                              Optional: the snippet inbox clients show next to
                               the subject line.
                             </p>
                           </div>

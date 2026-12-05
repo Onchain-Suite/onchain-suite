@@ -17,7 +17,6 @@ import { cn } from "@/lib/utils";
 
 import type { WalletOnchainSummaryMap } from "../../audience.service";
 import type { ContactFieldDefinition } from "../../contracts/contact-fields";
-import { formatUsd } from "../../utils";
 import type { ContactRow } from "../../utils/contact-row";
 import { ChannelIcons } from "../channel-icons";
 import { ContactFieldValueText } from "../fields/contact-field-value";
@@ -26,6 +25,7 @@ import {
   ChainIconCluster,
   TokenIconCluster,
 } from "../icon-cluster";
+import { PortfolioValue } from "./portfolio-value";
 
 function ReachTile({ children }: { children: React.ReactNode }) {
   return (
@@ -82,18 +82,18 @@ export function ContactsTable({
                 onClick={cycleNetWorthSort}
                 aria-label={
                   sortDir === "desc"
-                    ? "Sorted by lifetime value, highest first. Sort lowest first"
+                    ? "Sorted by portfolio value, highest first. Sort lowest first"
                     : sortDir === "asc"
-                      ? "Sorted by lifetime value, lowest first. Clear sort"
-                      : "Sort by lifetime value"
+                      ? "Sorted by portfolio value, lowest first. Clear sort"
+                      : "Sort by portfolio value"
                 }
-                title="On-chain lifetime value: the wallet's total portfolio value in USD at its last enrichment. A dash means it has not been enriched yet. Click to sort."
+                title="Portfolio value: what the wallet holds in USD at its last enrichment. Not estimated lifetime value. * means partial: a chain's data was older than 90 days. A dash means it has not been enriched yet. Click to sort."
                 className={cn(
                   "ml-auto inline-flex items-center gap-1 transition-colors hover:text-foreground",
                   sortDir && "text-foreground"
                 )}
               >
-                Lifetime
+                Portfolio
                 {sortDir === "desc" ? (
                   <ChevronDownIcon className="size-3.5" aria-hidden="true" />
                 ) : sortDir === "asc" ? (
@@ -163,10 +163,6 @@ export function ContactsTable({
         <tbody>
           {rows.map((row) => {
             const selected = selectedIds.includes(row.id);
-            const lifetime =
-              typeof row.lifetimeUsd === "number"
-                ? formatUsd(row.lifetimeUsd)
-                : "-";
             return (
               <tr
                 key={row.id}
@@ -296,7 +292,7 @@ export function ContactsTable({
                   )}
                 </td>
                 <td className="px-4 py-3.5 text-right tabular-nums text-foreground">
-                  {lifetime}
+                  <PortfolioValue row={row} />
                 </td>
                 <td className="px-4 py-3.5">
                   {row.walletFull ? (

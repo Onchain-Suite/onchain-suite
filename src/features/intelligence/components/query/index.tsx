@@ -42,6 +42,17 @@ import {
   type IntelligenceProposedAction,
   intelligenceService,
 } from "../../intelligence.service";
+import {
+  asDisplayText,
+  asIdentifierText,
+  asNumber,
+  formatCompactNumber,
+  formatPercentValue,
+  formatTimestamp,
+  formatUsdValue,
+  shareAsPercent,
+  shareScaleOf,
+} from "../../utils/result-format";
 import { type ChartSeriesPoint, ChatResultCard } from "./chat-result-card";
 import { HistoryView } from "./history-view";
 import { ProposedActionCard } from "./proposed-action-card";
@@ -99,50 +110,6 @@ const toExecutableSql = (sql: string): string => {
 
 const asRecord = (row: unknown): Record<string, unknown> =>
   isJsonObject(row) ? (row as Record<string, unknown>) : { value: row };
-
-const asNumber = (value: unknown): number | null => {
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string") {
-    const normalized = value.replace(/[$,%\s,]/g, "");
-    const parsed = Number(normalized);
-    if (Number.isFinite(parsed)) return parsed;
-  }
-  return null;
-};
-
-// ISO 8601 date-times (e.g. 2026-07-12T05:55:31.554Z) as returned by the API.
-const ISO_TIMESTAMP_RE =
-  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/;
-
-const asDisplayText = (value: unknown) => {
-  if (value === null || value === undefined || value === "") return "-";
-  if (typeof value === "number") return value.toLocaleString();
-  if (typeof value === "boolean") return value ? "Yes" : "No";
-  if (typeof value === "string" && ISO_TIMESTAMP_RE.test(value)) {
-    const parsed = new Date(value);
-    if (!Number.isNaN(parsed.getTime())) return parsed.toLocaleString();
-  }
-  // Objects/arrays would render as "[object Object]" - show something readable.
-  if (typeof value === "object") {
-    if (Array.isArray(value)) {
-      return value.length === 0 ? "-" : `${value.length} items`;
-    }
-    const obj = value as Record<string, unknown>;
-    if (Object.keys(obj).length === 0) return "-";
-    const key = obj.key ?? obj.name ?? obj.label ?? obj.id;
-    if (typeof key === "string") {
-      return obj.count !== undefined && obj.count !== null
-        ? `${key} (${String(obj.count)})`
-        : key;
-    }
-    try {
-      return JSON.stringify(value);
-    } catch {
-      return "-";
-    }
-  }
-  return String(value);
-};
 
 /** True when a cell holds nothing worth a column: null/undefined/""/[]/{}. */
 const isEmptyCell = (value: unknown): boolean => {
@@ -1375,59 +1342,6 @@ const findPreferredColumn = (
   }
 
   return null;
-};
-
-const truncateMiddle = (value: string, start = 8, end = 6) =>
-  value.length <= start + end + 3
-    ? value
-    : `${value.slice(0, start)}...${value.slice(-end)}`;
-
-const asIdentifierText = (value: unknown) => {
-  const text = asDisplayText(value);
-  const normalized = text.trim();
-  if (/^(0x[a-fA-F0-9]{8,}|[1-9A-HJ-NP-Za-km-z]{24,})$/.test(normalized)) {
-    return truncateMiddle(normalized);
-  }
-  if (normalized.length > 24 && !normalized.includes(" ")) {
-    return truncateMiddle(normalized);
-  }
-  return text;
-};
-
-const formatCompactNumber = (value: unknown) => {
-  const numericValue = asNumber(value);
-  if (numericValue === null) return asDisplayText(value);
-  return new Intl.NumberFormat("en-US", {
-    notation: "compact",
-    maximumFractionDigits: numericValue >= 100 ? 0 : 2,
-  }).format(numericValue);
-};
-
-const formatUsdValue = (value: unknown) => {
-  const numericValue = asNumber(value);
-  if (numericValue === null) return asDisplayText(value);
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: numericValue >= 100 ? 0 : 2,
-  }).format(numericValue);
-};
-
-const formatPercentValue = (value: unknown) => {
-  const numericValue = asNumber(value);
-  if (numericValue === null) return asDisplayText(value);
-  const normalized =
-    numericValue > 0 && numericValue <= 1 ? numericValue * 100 : numericValue;
-  return `${normalized.toFixed(normalized >= 10 ? 1 : 2)}%`;
-};
-
-const formatTimestamp = (value: unknown) => {
-  if (typeof value !== "string" && typeof value !== "number") {
-    return asDisplayText(value);
-  }
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return asDisplayText(value);
-  return date.toLocaleString();
 };
 
 type SuggestionSector =
@@ -2684,7 +2598,11 @@ export function QueryTab({
         const shareValues = structuredRows
           .map((row) => (shareColumn ? asNumber(row[shareColumn]) : null))
           .filter((value): value is number => value !== null);
-        const maxShare = Math.max(...shareValues, 0);
+        const shareScale = shareScaleOf(shareValues);
+        const maxShare = Math.max(
+          ...shareValues.map((v) => shareAsPercent(v, shareScale)),
+          0
+        );
 
         return (
           <div className="overflow-hidden rounded-2xl border border-primary/15 bg-card">
@@ -2708,9 +2626,7 @@ export function QueryTab({
                 const normalizedShare =
                   shareValue === null
                     ? 0
-                    : shareValue > 0 && shareValue <= 1
-                      ? shareValue * 100
-                      : shareValue;
+                    : shareAsPercent(shareValue, shareScale);
                 const width =
                   normalizedShare > 0 && maxShare > 0
                     ? Math.max(10, (normalizedShare / maxShare) * 100)
@@ -2750,7 +2666,7 @@ export function QueryTab({
                       </div>
                       <div className="mt-1 text-xs text-muted-foreground">
                         {shareColumn
-                          ? formatPercentValue(row[shareColumn])
+                          ? formatPercentValue(row[shareColumn], shareScale)
                           : "Share unavailable"}
                       </div>
                     </div>

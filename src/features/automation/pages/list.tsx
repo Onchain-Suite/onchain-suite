@@ -394,12 +394,12 @@ export function AutomationsListView() {
                 <tbody>
                   {rows.map((row) => {
                     // Entries + opt-in emails sent (pending contacts that become
-                    // entries on confirm) — matches the "Entries · 30d" tile.
+                    // entries on confirm), matching the "Entries · 30d" tile.
                     const rowEntries = row.entries + row.optInEmailsSent;
                     const hasData = rowEntries > 0;
                     // COMPLETED is completion, not conversion. This divided
-                    // conversions by entries — a conversion rate under a
-                    // "Completed" heading — so a flow whose every enrolment
+                    // conversions by entries (a conversion rate under a
+                    // "Completed" heading), so a flow whose every enrolment
                     // finished still read 0.0% unless it also converted. The two
                     // measure different things: an enrolment COMPLETES when it
                     // reaches the end of its flow, and CONVERTS when a delivery
@@ -483,7 +483,7 @@ export function AutomationsListView() {
                 <span>
                   {total !== undefined ? (
                     <>
-                      Showing {showingFrom.toLocaleString()}–
+                      Showing {showingFrom.toLocaleString()}-
                       {showingTo.toLocaleString()} of {total.toLocaleString()}
                     </>
                   ) : (

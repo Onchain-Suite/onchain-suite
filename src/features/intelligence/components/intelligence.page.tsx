@@ -17,62 +17,41 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { cn } from "@/lib/utils";
 
+import { useEnrichmentStatus } from "../hooks/use-enrichment-status";
 import { useProtocolRefresh } from "../hooks/use-protocol-refresh";
 import { intelligenceService } from "../intelligence.service";
+import { enrichmentStatusText } from "../utils/enrichment-status-text";
 import { toQueryHistoryItems } from "../utils/query-history";
 import { QueryTab } from "./query";
 import { RefreshExceedsCreditsDialog } from "./refresh-exceeds-credits-dialog";
 import { SegmentsView } from "./segments/segments-view";
 import { ContractAddressNudge } from "@/features/settings/components/contract-address-nudge";
+import { formatCount } from "@/shared/utils/number-format";
 
 /** Tab ids that `/intelligence?tab=` accepts, so deep links can't land nowhere. */
 const TAB_IDS = new Set(["chat", "segments", "sql"]);
 
-const timeAgo = (iso: string | null | undefined): string => {
-  if (!iso) return "just now";
-  const then = new Date(iso).getTime();
-  if (!Number.isFinite(then)) return "just now";
-  const secs = Math.max(0, Math.round((Date.now() - then) / 1000));
-  if (secs < 60) return "just now";
-  const mins = Math.round(secs / 60);
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.round(hours / 24)}d ago`;
-};
-
 /** Reference header status: enriched-time + wallet count + a Refresh action. */
 function EnrichmentStatus() {
-  const statusQuery = useQuery({
-    queryKey: ["intelligence", "enrichment", "status"],
-    queryFn: () => intelligenceService.getEnrichmentStatus(),
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchInterval: (q) => {
-      const d = q.state.data as
-        { pending?: number; idle?: boolean } | undefined;
-      return d && (d.pending ?? 0) > 0 && d.idle === false ? 3000 : false;
-    },
-  });
+  const { status, progressing, watch } = useEnrichmentStatus();
 
   const refresh = useProtocolRefresh({
     failureMessage: "Failed to refresh enrichment",
     onStarted: (res, { allowPartial }) => {
+      watch();
       const wallets = res?.walletsEnqueued ?? 0;
       toast.success(
         allowPartial
           ? "Refreshing as many wallets as your Onchain credits allow - metrics will populate shortly."
           : wallets > 0
-            ? `Enriching ${wallets.toLocaleString()} wallets - metrics will populate shortly.`
+            ? `Enriching ${formatCount(wallets)} wallets - metrics will populate shortly.`
             : "Enrichment started. Save contract addresses in Settings to seed more wallets."
       );
     },
   });
 
-  const status = statusQuery.data;
-  const enriched = status?.enrichedWallets ?? 0;
-  const pending = status?.pending ?? 0;
-  const busy = refresh.isPending || pending > 0;
+  const text = enrichmentStatusText(status);
+  const busy = refresh.isPending || progressing;
 
   return (
     <div className="flex items-center gap-4 text-sm">
@@ -82,10 +61,12 @@ function EnrichmentStatus() {
         onRefreshWhatFits={refresh.refreshWhatFits}
         onClose={refresh.dismissOverCredits}
       />
-      <span className="flex items-center gap-1.5 text-muted-foreground">
+      <span
+        className="flex items-center gap-1.5 text-muted-foreground"
+        title={text.detail || undefined}
+      >
         <CheckIcon aria-hidden="true" className="h-4 w-4 text-emerald-500" />
-        Data enriched {timeAgo(status?.lastEnrichedAt)} ·{" "}
-        {enriched.toLocaleString()} wallets
+        {text.line}
       </span>
       <button
         type="button"
@@ -200,7 +181,7 @@ export default function IntelligencePage() {
               Segments
               {segmentsCount !== null ? (
                 <span className="ml-1 rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
-                  {segmentsCount}
+                  {formatCount(segmentsCount)}
                 </span>
               ) : null}
             </TabsTrigger>

@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  ArrowLeftIcon,
-  ArrowPathIcon,
-  ArrowTrendingUpIcon,
-  UserGroupIcon,
-} from "@heroicons/react/24/outline";
+import { ArrowLeftIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -15,10 +10,13 @@ import { toast } from "sonner";
 import { isJsonObject } from "@/lib/utils";
 
 import { intelligenceService } from "../../intelligence.service";
+import { SegmentExplainPanel } from "./segment-explain-panel";
+import { readReachable, SegmentStatTiles } from "./segment-stat-tiles";
 import {
   deriveDisplayName,
   extractWalletFields,
 } from "@/features/audience/utils";
+import { formatCount, MISSING } from "@/shared/utils/number-format";
 
 const asNumber = (v: unknown): number | null => {
   if (typeof v === "number" && Number.isFinite(v)) return v;
@@ -122,7 +120,10 @@ export function SegmentDetailPage() {
         ? segment.size
         : typeof segment?.matchCount === "number"
           ? segment.matchCount
-          : 0;
+          : null;
+  // Per-channel reachable counts over full membership (same evaluator as the
+  // campaign picker). null when the backend could not compute them.
+  const reachable = readReachable(segment?.reachable);
   const sourceQueryId =
     typeof segment?.sourceQueryId === "string" &&
     segment.sourceQueryId.length > 0
@@ -134,11 +135,13 @@ export function SegmentDetailPage() {
     return Array.isArray(items) ? items : [];
   }, [profilesQuery.data?.items]);
 
-  const totalProfiles =
-    asNumber(
-      (profilesQuery.data as Record<string, unknown> | undefined)?.total
-    ) ?? profiles.length;
-  const pageCount = Math.max(1, Math.ceil(Math.max(0, totalProfiles) / limit));
+  const totalProfiles: number | null =
+    asNumber(profilesQuery.data?.total) ??
+    (profilesQuery.data ? profiles.length : null);
+  const pageCount = Math.max(
+    1,
+    Math.ceil(Math.max(0, totalProfiles ?? 0) / limit)
+  );
 
   if (!segment) {
     if (segmentQuery.isFetching) {
@@ -205,46 +208,8 @@ export function SegmentDetailPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
-        <div className="rounded-xl border border-border bg-card p-6">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-medium text-muted-foreground">
-              Profiles
-            </h3>
-            <UserGroupIcon
-              className="h-4 w-4 text-muted-foreground"
-              aria-hidden="true"
-            />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            {size === null ? (
-              <span className="text-lg font-semibold text-muted-foreground">
-                Resolved on use
-              </span>
-            ) : (
-              <span className="text-2xl font-bold">
-                {size.toLocaleString()}
-              </span>
-            )}
-          </div>
-        </div>
-        <div className="rounded-xl border border-border bg-card p-6">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-medium text-muted-foreground">
-              Revenue
-            </h3>
-            <ArrowTrendingUpIcon
-              className="h-4 w-4 text-muted-foreground"
-              aria-hidden="true"
-            />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-primary">
-              {asString((segment as Record<string, unknown>)?.revenue) || "$0"}
-            </span>
-          </div>
-        </div>
-      </div>
+      <SegmentStatTiles size={size} reachable={reachable} />
+      <SegmentExplainPanel segmentId={segmentId} />
 
       <div className="rounded-xl border border-border bg-card p-6">
         <h3 className="font-medium text-foreground">Settings</h3>
@@ -286,7 +251,10 @@ export function SegmentDetailPage() {
             <span>
               Page {page} of {pageCount}
             </span>
-            <span>{totalProfiles.toLocaleString()} total</span>
+            <span>
+              {totalProfiles === null ? MISSING : formatCount(totalProfiles)}{" "}
+              contact profiles
+            </span>
           </div>
         </div>
 
@@ -312,7 +280,7 @@ export function SegmentDetailPage() {
             ) : size > 0 ? (
               <>
                 <span className="font-medium text-foreground">
-                  {size.toLocaleString()} wallet{size === 1 ? "" : "s"} in this
+                  {formatCount(size)} wallet{size === 1 ? "" : "s"} in this
                   segment, not linked to contact profiles yet.
                 </span>
                 <span>

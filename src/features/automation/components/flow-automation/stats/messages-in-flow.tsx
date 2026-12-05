@@ -2,6 +2,7 @@
 
 import { InformationCircleIcon } from "@heroicons/react/24/outline";
 
+import { NoValue } from "@/features/automation/components/no-value";
 import {
   clicksOf,
   type MessageRow,
@@ -18,7 +19,7 @@ const OPENS_EXPLANATION =
 
 function OpenedCell({ row }: { row: MessageRow }) {
   const c = row.counts;
-  if (!c?.engagementAvailable) return <>-</>;
+  if (!c?.engagementAvailable) return <NoValue />;
   if (c.opensEstimate) {
     return (
       <span className="flex flex-col items-end">
@@ -122,18 +123,22 @@ export function MessagesInFlow({
                     </div>
                   </td>
                   <td className="px-6 py-4 text-right tabular-nums text-foreground">
-                    {m.counts ? m.counts.sent.toLocaleString() : "-"}
+                    {m.counts ? m.counts.sent.toLocaleString() : <NoValue />}
                   </td>
                   <td className="px-6 py-4 text-right tabular-nums text-foreground">
-                    {m.counts?.engagementAvailable
-                      ? clicksOf(m.counts).toLocaleString()
-                      : "-"}
+                    {m.counts?.engagementAvailable ? (
+                      clicksOf(m.counts).toLocaleString()
+                    ) : (
+                      <NoValue />
+                    )}
                   </td>
                   {showGoal ? (
                     <td className="px-6 py-4 text-right tabular-nums text-foreground">
-                      {typeof m.counts?.goalConversions === "number"
-                        ? m.counts.goalConversions.toLocaleString()
-                        : "-"}
+                      {typeof m.counts?.goalConversions === "number" ? (
+                        m.counts.goalConversions.toLocaleString()
+                      ) : (
+                        <NoValue />
+                      )}
                     </td>
                   ) : null}
                   <td className="px-6 py-4 text-right tabular-nums text-muted-foreground">

@@ -2,11 +2,11 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import type { Node } from "reactflow";
 
 import { isJsonObject } from "@/lib/utils";
 
 import { automationService } from "@/features/automation/automation.service";
+import { useEntryFilters } from "@/features/automation/hooks/use-entry-filters";
 import {
   asNullableNumber,
   asNumber,
@@ -14,7 +14,11 @@ import {
   pickArray,
 } from "@/features/automation/utils/coerce";
 import { readGoal } from "@/features/automation/utils/conditions/goal-settings";
-import { buildMessageRows } from "@/features/automation/utils/message-stats";
+import { toEntryListQuery } from "@/features/automation/utils/entry-filters";
+import {
+  buildMessageRows,
+  type MessageNodeLike,
+} from "@/features/automation/utils/message-stats";
 import { splitTitles } from "@/features/automation/utils/split-report";
 import {
   goalName,
@@ -29,41 +33,31 @@ export type PathPerformanceRow = {
   revenue: number | null;
 };
 
-export type RecentEntryRow = {
-  id: string;
-  wallet: string;
-  email: string;
-  timestamp: string;
-  outcome: string;
-  revenue: number | null;
-  path: string;
-};
+export type AutomationStats = ReturnType<typeof useAutomationStats>;
 
 /**
- * Everything the Stats tab reads: the overview numbers, the time series, the
- * paths, the recent entries and the per-message counts, each fetched only
- * while the tab is open (`active`). Moved out of the builder component so the
- * report can grow without growing it.
+ * Everything the automation Stats tab reads: one query per stats endpoint,
+ * fetched only while the tab is open, and the rows each section renders.
  */
 export function useAutomationStats({
   automationId,
-  active,
+  enabled,
   nodes,
   flowSettings,
 }: {
   automationId: string;
-  /** True while the Stats tab of a saved automation is showing. */
-  active: boolean;
-  /** The canvas steps, joined to their per-message counts. */
-  nodes: Node[];
-  /** The graph's settings: whether the journey has a goal, and what it is. */
+  /** The Stats tab is open on a saved automation. */
+  enabled: boolean;
+  nodes: MessageNodeLike[];
   flowSettings: Record<string, unknown>;
 }) {
+  const on =
+    enabled && typeof automationId === "string" && automationId.length > 0;
+
   const statsOverviewQuery = useQuery({
     queryKey: ["automations", automationId, "stats"],
     queryFn: () => automationService.getStatsOverview(automationId),
-    enabled:
-      active && typeof automationId === "string" && automationId.length > 0,
+    enabled: on,
     retry: false,
     refetchOnWindowFocus: false,
   });
@@ -71,8 +65,7 @@ export function useAutomationStats({
   const statsPerformanceQuery = useQuery({
     queryKey: ["automations", automationId, "performance"],
     queryFn: () => automationService.getPerformance(automationId),
-    enabled:
-      active && typeof automationId === "string" && automationId.length > 0,
+    enabled: on,
     retry: false,
     refetchOnWindowFocus: false,
   });
@@ -80,18 +73,37 @@ export function useAutomationStats({
   const statsPreviewQuery = useQuery({
     queryKey: ["automations", automationId, "stats", "preview"],
     queryFn: () => automationService.getStatsPreview(automationId),
-    enabled:
-      active && typeof automationId === "string" && automationId.length > 0,
+    enabled: on,
     retry: false,
     refetchOnWindowFocus: false,
   });
 
+  // The entries-table filters live in the URL. The chart takes the email-kind
+  // and event filters (a backend without them ignores them) but never the
+  // date window: the window is picked ON the chart, so narrowing the chart
+  // to it would erase the context the user picked it from.
+  const { filters: entryFilters, setFilters: setEntryFilters } =
+    useEntryFilters();
+  const seriesParams = useMemo(() => {
+    const q = toEntryListQuery(entryFilters, 1, 1);
+    return {
+      period: "30days",
+      ...(q.emailKind ? { emailKind: q.emailKind } : {}),
+      ...(q.event ? { event: q.event, eventScope: q.eventScope } : {}),
+    };
+  }, [entryFilters]);
+
   const statsTimeSeriesQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "time-series", "30days"],
+    queryKey: [
+      "automations",
+      automationId,
+      "stats",
+      "time-series",
+      seriesParams,
+    ],
     queryFn: () =>
-      automationService.getStatsTimeSeries(automationId, { period: "30days" }),
-    enabled:
-      active && typeof automationId === "string" && automationId.length > 0,
+      automationService.getStatsTimeSeries(automationId, seriesParams),
+    enabled: on,
     retry: false,
     refetchOnWindowFocus: false,
   });
@@ -99,18 +111,7 @@ export function useAutomationStats({
   const statsPathsQuery = useQuery({
     queryKey: ["automations", automationId, "stats", "paths"],
     queryFn: () => automationService.getStatsPaths(automationId),
-    enabled:
-      active && typeof automationId === "string" && automationId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const statsEntriesQuery = useQuery({
-    queryKey: ["automations", automationId, "stats", "entries"],
-    queryFn: () =>
-      automationService.listStatsEntries(automationId, { page: 1, limit: 10 }),
-    enabled:
-      active && typeof automationId === "string" && automationId.length > 0,
+    enabled: on,
     retry: false,
     refetchOnWindowFocus: false,
   });
@@ -118,8 +119,7 @@ export function useAutomationStats({
   const statsMessagesQuery = useQuery({
     queryKey: ["automations", automationId, "stats", "messages"],
     queryFn: () => automationService.getMessageStats(automationId),
-    enabled:
-      active && typeof automationId === "string" && automationId.length > 0,
+    enabled: on,
     retry: false,
     refetchOnWindowFocus: false,
   });
@@ -127,14 +127,11 @@ export function useAutomationStats({
   const statsRevenueQuery = useQuery({
     queryKey: ["automations", automationId, "stats", "revenue"],
     queryFn: () => automationService.getStatsRevenue(automationId),
-    enabled:
-      active && typeof automationId === "string" && automationId.length > 0,
+    enabled: on,
     retry: false,
     refetchOnWindowFocus: false,
   });
 
-  // `GET /stats` (or the older performance/preview fallbacks), typed once.
-  // The goal block and the split reports are absent on an older backend.
   const statsOverview = useMemo(
     () =>
       readStatsOverview(
@@ -148,7 +145,12 @@ export function useAutomationStats({
       statsPreviewQuery.data,
     ]
   );
+  const splitTitleById = useMemo(
+    () => splitTitles(nodes, statsOverview.splits),
+    [nodes, statsOverview.splits]
+  );
   const goal = useMemo(() => readGoal(flowSettings), [flowSettings]);
+  const hasGoal = goal !== null;
   const goalLabel = useMemo(
     () => (goal ? goalName(goal.condition) : null),
     [goal]
@@ -203,58 +205,36 @@ export function useAutomationStats({
     return mapped;
   }, [statsPathsQuery.data]);
 
-  const recentRows = useMemo(() => {
-    const list = pickArray((statsEntriesQuery.data as unknown) ?? []);
-    const mapped = list
-      .map((e) => {
-        if (!isJsonObject(e)) return null;
-        const rec = e as Record<string, unknown>;
-        return {
-          id: asString(rec.id) || asString(rec.entryId) || crypto.randomUUID(),
-          wallet: asString(rec.wallet) || "-",
-          email: asString(rec.email) || "-",
-          timestamp: asString(rec.timestamp ?? rec.at) || "-",
-          outcome: asString(rec.outcome ?? rec.status) || "entered",
-          revenue: asNullableNumber(rec.revenue),
-          path: asString(rec.path) || "-",
-        };
-      })
-      .filter((x): x is RecentEntryRow => !!x);
-    return mapped;
-  }, [statsEntriesQuery.data]);
-
   // "Messages in this flow": the flow's send steps joined to their counts
   // (utils/message-stats.ts), rendered by stats/messages-in-flow.tsx.
   const messageRows = useMemo(
     () => buildMessageRows(nodes, statsMessagesQuery.data),
     [nodes, statsMessagesQuery.data]
   );
-  const splitTitleById = useMemo(
-    () => splitTitles(nodes, statsOverview.splits),
-    [nodes, statsOverview.splits]
-  );
 
   const isStatsLoading =
-    active &&
+    on &&
     [
       statsOverviewQuery,
       statsPerformanceQuery,
       statsPreviewQuery,
       statsTimeSeriesQuery,
       statsPathsQuery,
-      statsEntriesQuery,
       statsRevenueQuery,
     ].some((query) => query.isLoading || query.isFetching);
 
   return {
+    automationId,
+    enabled: on,
+    entryFilters,
+    setEntryFilters,
     statsOverview,
-    hasGoal: goal !== null,
+    hasGoal,
     goalLabel,
+    splitTitleById,
     chartData,
     pathRows,
-    recentRows,
     messageRows,
-    splitTitleById,
     isStatsLoading,
   };
 }

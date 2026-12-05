@@ -338,15 +338,15 @@ export function HostedForm({ config }: { config: HostedFormConfig }) {
 
   if (done) {
     return (
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-white/10 bg-[#0e0f12] p-8 text-center text-white">
+      <div className="dark mx-auto w-full max-w-md rounded-2xl border border-border bg-background p-8 text-center text-foreground">
         <CheckCircleIcon
-          className="mx-auto size-12 text-emerald-400"
+          className="mx-auto size-12 text-success"
           aria-hidden="true"
         />
         {pendingConfirmation ? (
           <>
             <h2 className="mt-4 text-xl font-bold">Check your email</h2>
-            <p className="mt-2 text-sm text-white/60">
+            <p className="mt-2 text-sm text-muted-foreground">
               Almost there. Click the confirmation link we just emailed you to
               finish subscribing.
             </p>
@@ -354,7 +354,7 @@ export function HostedForm({ config }: { config: HostedFormConfig }) {
         ) : (
           <>
             <h2 className="mt-4 text-xl font-bold">You&apos;re in</h2>
-            <p className="mt-2 text-sm text-white/60">
+            <p className="mt-2 text-sm text-muted-foreground">
               {config.display.successMessage ??
                 "Thanks - watch your inbox for what's next."}
             </p>

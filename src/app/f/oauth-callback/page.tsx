@@ -34,7 +34,7 @@ function CallbackInner() {
   }, [params]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0e0f12] text-sm text-white/60">
+    <div className="dark flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
       Finishing up… you can close this window.
     </div>
   );

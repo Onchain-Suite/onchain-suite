@@ -345,8 +345,6 @@ const eslintConfig = [
       // Fixed colors on purpose; each is a surface that must not follow the
       // app theme.
       "src/features/website/**", // marketing site, own palette
-      "src/app/f/**", // hosted form pages, always dark
-      "src/features/forms/components/hosted-form.tsx",
       "src/features/forms/components/form-renderer.tsx", // renders the user's form theme
       "src/features/forms/components/form-builder.tsx", // QR code needs white
       "src/features/settings/components/two-factor-auth-modal.tsx", // QR code needs white

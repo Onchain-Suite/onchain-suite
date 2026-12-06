@@ -213,17 +213,20 @@ export const toWireGraph = <N extends WireNodeLike, E extends WireEdgeLike>(
 /** Backend nodes → canvas nodes, so every card and config panel keys off the
  *  renderer type exactly as it does for a freshly dragged step. */
 export const fromWireNodes = <N extends WireNodeLike>(nodes: N[]): N[] =>
-  nodes.map((node) => {
-    const data = isJsonObject(node.data) ? node.data : {};
-    const stored = asText(data.rendererType);
-    return {
-      ...node,
-      type: stored.length > 0 ? stored : rendererNodeType(node),
-      // Preserve the canonical type: it is what the backend keys off, and what
-      // tells a preset trigger apart from the generic one.
-      data: {
-        ...data,
-        nodeType: asText(data.nodeType) || canonicalNodeType(node),
-      },
-    };
-  });
+  nodes
+    // A malformed payload can carry a null entry; drop it rather than crash.
+    .filter((node): node is N => isJsonObject(node))
+    .map((node) => {
+      const data = isJsonObject(node.data) ? node.data : {};
+      const stored = asText(data.rendererType);
+      return {
+        ...node,
+        type: stored.length > 0 ? stored : rendererNodeType(node),
+        // Preserve the canonical type: it is what the backend keys off, and what
+        // tells a preset trigger apart from the generic one.
+        data: {
+          ...data,
+          nodeType: asText(data.nodeType) || canonicalNodeType(node),
+        },
+      };
+    });

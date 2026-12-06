@@ -82,11 +82,11 @@ const renderView = () =>
   );
 
 const labelP = (label: string) =>
-  screen.getAllByText(label).find((el) => el.tagName === "P")!;
+  screen.getAllByText(label).find((el) => el.tagName === "P") as HTMLElement;
 /** The big figure next to a tile or meter label. */
 const figure = (label: string) =>
-  labelP(label).parentElement!.querySelectorAll("p")[1];
-const tileOf = (label: string) => labelP(label).parentElement!;
+  (labelP(label).parentElement as HTMLElement).querySelectorAll("p")[1];
+const tileOf = (label: string) => labelP(label).parentElement as HTMLElement;
 
 const loaded = async () => {
   renderView();
@@ -310,6 +310,10 @@ describe("AutomationStatsView", () => {
         ).toBeInTheDocument()
       );
       expect(figure("Valid company domains")).toHaveTextContent("-No data");
+      expect(
+        screen.queryByText("No contacts have an email address yet")
+      ).toBeNull();
+      expect(screen.queryByText("No emails to measure.")).toBeNull();
     });
 
     it("says no contacts have an email when withEmail is 0", async () => {
@@ -324,9 +328,7 @@ describe("AutomationStatsView", () => {
         await screen.findByText("no contacts have an email address")
       ).toBeInTheDocument();
       expect(figure("Valid company domains")).toHaveTextContent(/^0$/);
-      expect(
-        screen.getByText("No contacts have an email address yet")
-      ).toBeInTheDocument();
+      expect(screen.getByText("No emails to measure.")).toBeInTheDocument();
     });
 
     it("lists the contacts the domain split leaves out", async () => {

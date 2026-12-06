@@ -41,6 +41,14 @@ import { buildTriggerContractPatch } from "@/automation/utils/contracts";
 
 type ContractCatalogEntry = { address: string; name: string; chain: string };
 
+interface AmountDraft {
+  text: string;
+  /** The base-unit value the typed text produced. */
+  base: string;
+  /** The stored value when typing began. */
+  from: string;
+}
+
 export interface OnchainTriggerFieldsProps {
   nodeData: Record<string, unknown>;
   onChange: (patch: Record<string, unknown>) => void;
@@ -93,13 +101,18 @@ export function OnchainTriggerFields({
   // Decimals are the user's declaration about the token, not something the
   // chain tells us, so they are kept on the node rather than inferred.
   const decimals = Number(nodeData.amountDecimals ?? 18) || 0;
-  const [amountText, setAmountText] = useState(() =>
-    fromBaseUnits(storedBase, decimals)
-  );
+  // The text being typed, kept only while it still matches the stored filter
+  // (a half-typed "1." is not the stored value). Once the node changes
+  // underneath, the field shows the stored amount again.
+  const [draft, setDraft] = useState<AmountDraft | null>(null);
+  const amountText =
+    draft && (draft.base === storedBase || draft.from === storedBase)
+      ? draft.text
+      : fromBaseUnits(storedBase, decimals);
 
   const setThreshold = (nextAmount: string, nextDecimals: number) => {
-    setAmountText(nextAmount);
     const base = toBaseUnits(nextAmount, nextDecimals);
+    setDraft({ text: nextAmount, base: base ?? "", from: storedBase });
     onChange({
       amountDecimals: nextDecimals,
       // Written as `gte` on the decoded `value` - the operator backend #460
@@ -293,7 +306,9 @@ export function OnchainTriggerFields({
           className={PROPERTY_INPUT_CLASS}
           placeholder="…or paste a contract address (0x…)"
           spellCheck={false}
-          value={asString(nodeData.contractAddress)}
+          value={
+            asString(nodeData.contractAddress) || asString(nodeData.contract)
+          }
           onChange={(e) => {
             const address = e.target.value.trim();
             onChange({ contractAddress: address, contract: address });

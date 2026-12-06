@@ -51,8 +51,8 @@ interface ChartCardProps {
   title: string;
   description: string;
   isEmpty: boolean;
-  emptyLabel: string;
-  children: React.ReactNode;
+  emptyLabel: React.ReactNode;
+  children?: React.ReactNode;
   className?: string;
 }
 
@@ -248,15 +248,19 @@ export function AutomationTrendChart({
 /* Emails vs company emails                                            */
 /* ------------------------------------------------------------------ */
 
+const DOMAIN_DESCRIPTION =
+  "Every email on file, split by whether the domain belongs to a company.";
+
 const DOMAIN_CONFIG = {
   company: { label: SERIES.company.label, color: SERIES.company.color },
   consumer: { label: SERIES.consumer.label, color: SERIES.consumer.color },
 } satisfies ChartConfig;
 
 export interface CompanyDomainChartProps {
-  companyDomain: number;
-  consumerDomain: number;
-  totalEmails: number;
+  /** Null when the domain lookup failed or is pending (unknown, not 0). */
+  companyDomain: number | null;
+  consumerDomain: number | null;
+  totalEmails: number | null;
   truncated: boolean;
 }
 
@@ -266,18 +270,27 @@ export function CompanyDomainChart({
   totalEmails,
   truncated,
 }: CompanyDomainChartProps) {
+  if (totalEmails === null || companyDomain === null || consumerDomain === null)
+    return (
+      <ChartCard
+        title="Emails vs company emails"
+        description={DOMAIN_DESCRIPTION}
+        isEmpty
+        emptyLabel={<NoValue />}
+      />
+    );
   const data = [
     { key: "company", name: SERIES.company.label, value: companyDomain },
     { key: "consumer", name: SERIES.consumer.label, value: consumerDomain },
   ];
-  const share = totalEmails > 0 ? (companyDomain / totalEmails) * 100 : null;
+  const share = totalEmails > 0 ? (companyDomain / totalEmails) * 100 : 0;
 
   return (
     <ChartCard
       title="Emails vs company emails"
-      description="Every email on file, split by whether the domain belongs to a company."
+      description={DOMAIN_DESCRIPTION}
       isEmpty={totalEmails === 0}
-      emptyLabel="No contacts have an email address yet"
+      emptyLabel="No emails to measure."
     >
       <div className={cn("relative w-full", CHART_HEIGHT)}>
         <ChartContainer
@@ -329,9 +342,7 @@ export function CompanyDomainChart({
         ]}
       />
       <p className="mt-2 text-xs text-muted-foreground">
-        {share === null
-          ? "No emails to measure."
-          : `${share.toFixed(1)}% of emails are on a company domain.`}
+        {`${share.toFixed(1)}% of emails are on a company domain.`}
         {truncated ? " Sampled from the contacts scanned so far." : ""}
       </p>
     </ChartCard>

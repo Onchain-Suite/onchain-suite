@@ -100,7 +100,8 @@ describe("PerformanceChart", () => {
     expect(hint).toHaveClass("sr-only");
     expect(hint.id).toBeTruthy();
     expect(
-      screen.getByTestId("area-chart").parentElement!.parentElement
+      (screen.getByTestId("area-chart").parentElement as HTMLElement)
+        .parentElement
     ).toHaveAttribute("aria-describedby", hint.id);
   });
 

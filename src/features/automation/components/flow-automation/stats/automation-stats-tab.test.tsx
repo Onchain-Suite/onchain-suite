@@ -183,7 +183,8 @@ describe("AutomationStatsTab", () => {
 
     it("shows Last triggered as - when it never fired", () => {
       renderTab({ lastTriggered: null });
-      const card = screen.getByText("Last triggered").parentElement!;
+      const card = screen.getByText("Last triggered")
+        .parentElement as HTMLElement;
       expect(card).toHaveTextContent("Last triggered-");
     });
 
@@ -191,14 +192,24 @@ describe("AutomationStatsTab", () => {
       renderTab({
         lastTriggered: new Date(Date.now() - 3_600_000).toISOString(),
       });
-      const card = screen.getByText("Last triggered").parentElement!;
+      const card = screen.getByText("Last triggered")
+        .parentElement as HTMLElement;
       expect(card).not.toHaveTextContent("Last triggered-");
     });
 
-    // Observed gap: readStatsOverview coerces a missing rate to 0, so a
-    // missing figure shows as "0%". Pinned as current behaviour.
-    it("currently renders a missing completion rate as 0%", () => {
+    it("renders a missing completion rate as unknown, not 0%", () => {
       renderTab({ stats: { statsOverview: readStatsOverview({}) } });
+      const card = screen.getByText("Completed").parentElement;
+      expect(card).toHaveTextContent("No data");
+      expect(card).not.toHaveTextContent("0%");
+    });
+
+    it("keeps a real 0% completion rate as 0%", () => {
+      renderTab({
+        stats: {
+          statsOverview: readStatsOverview({ entries: 10, completionRate: 0 }),
+        },
+      });
       expect(screen.getByText("Completed").parentElement).toHaveTextContent(
         "0%"
       );

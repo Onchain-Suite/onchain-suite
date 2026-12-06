@@ -243,14 +243,31 @@ describe("AutomationsListView empty, error and unknown", () => {
     expect(screen.queryByText("No Loops yet")).toBeNull();
   });
 
-  it("reads a failed first page on All as the first-run empty state", async () => {
-    // Pins current behaviour: an error is not told apart from "no Loops yet".
+  it("shows the error with what to do, never the first-run state, when the list fails", async () => {
     serve(() => {
       throw new Error("500");
     });
     renderPage();
-    expect(await screen.findByText("No Loops yet")).toBeTruthy();
+    expect(await screen.findByText("Couldn't load your Loops")).toBeTruthy();
+    expect(
+      screen.getByText(/Check your connection and try again/)
+    ).toBeTruthy();
+    expect(screen.queryByText("No Loops yet")).toBeNull();
     expect(screen.queryByText("No Loops match")).toBeNull();
+  });
+
+  it("retries the list from Try again and shows the rows once it works", async () => {
+    let fail = true;
+    serve(() => {
+      if (fail) throw new Error("500");
+      return { items: [loop(1)], meta: { totalItems: 1 } };
+    });
+    renderPage();
+    await screen.findByText("Couldn't load your Loops");
+    fail = false;
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Loop 1")).toBeTruthy();
+    expect(screen.queryByText("Couldn't load your Loops")).toBeNull();
   });
 
   it("skips rows without an id and names an unnamed Loop", async () => {

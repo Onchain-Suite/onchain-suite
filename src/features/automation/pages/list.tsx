@@ -43,6 +43,7 @@ import {
   readTotal,
   toLoopRow,
 } from "../utils/loop-rows";
+import { LoopsLoadError } from "@/automation/components/loops-load-error";
 import { ContractAddressNudge } from "@/settings/client";
 
 type Filter = "all" | LoopStatus;
@@ -151,6 +152,7 @@ export function AutomationsListView() {
   const m = metricsQuery.data;
   const nothingYet =
     !listQuery.isLoading &&
+    !listQuery.isError &&
     rows.length === 0 &&
     page === 1 &&
     !search &&
@@ -253,6 +255,11 @@ export function AutomationsListView() {
           <div className="overflow-hidden rounded-xl border border-line-subtle bg-card">
             {listQuery.isLoading ? (
               <TableSkeleton rows={5} />
+            ) : listQuery.isError && rows.length === 0 ? (
+              <LoopsLoadError
+                error={listQuery.error}
+                onRetry={() => listQuery.refetch()}
+              />
             ) : rows.length > 0 ? (
               <LoopsTable
                 rows={rows}

@@ -30,7 +30,8 @@ const row = (over: Partial<AutomationReportRow>): AutomationReportRow => ({
   ...over,
 });
 
-const legendItem = (label: string) => screen.getByText(label).closest("li")!;
+const legendItem = (label: string) =>
+  screen.getByText(label).closest("li") as HTMLElement;
 
 describe("AutomationTrendChart", () => {
   it("shows the card and a legend with the summed totals", () => {
@@ -132,11 +133,23 @@ describe("CompanyDomainChart", () => {
         truncated={false}
       />
     );
-    expect(
-      screen.getByText("No contacts have an email address yet")
-    ).toBeInTheDocument();
+    expect(screen.getByText("No emails to measure.")).toBeInTheDocument();
     expect(screen.queryByText("emails on file")).toBeNull();
     expect(screen.queryByText(/of emails are on a company domain/)).toBeNull();
+  });
+
+  it("shows unknown, not a claim about contacts, when the lookup has no data", () => {
+    render(
+      <CompanyDomainChart
+        companyDomain={null}
+        consumerDomain={null}
+        totalEmails={null}
+        truncated={false}
+      />
+    );
+    expect(screen.getByText("No data")).toBeInTheDocument();
+    expect(screen.queryByText("No emails to measure.")).toBeNull();
+    expect(screen.queryByText("emails on file")).toBeNull();
   });
 });
 

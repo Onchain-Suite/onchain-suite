@@ -138,7 +138,7 @@ describe("OnchainTriggerFields contract choice", () => {
     });
   });
 
-  it("shows the stored address in the paste box only from contractAddress", () => {
+  it("shows the legacy contract in the paste box when contractAddress is unset", () => {
     render1({ nodeData: { contract: "0xlegacy" } });
     expect(
       (
@@ -146,7 +146,7 @@ describe("OnchainTriggerFields contract choice", () => {
           "…or paste a contract address (0x…)"
         ) as HTMLInputElement
       ).value
-    ).toBe("");
+    ).toBe("0xlegacy");
   });
 });
 
@@ -681,6 +681,36 @@ describe("OnchainTriggerFields large transfer amount", () => {
     expect(
       (screen.getByPlaceholderText("1000") as HTMLInputElement).value
     ).toBe("");
+  });
+
+  it("shows the stored threshold again when the node changes underneath", () => {
+    const { rerender } = render1({
+      ...large,
+      nodeData: stored("1000000", 6),
+    });
+    const input = screen.getByPlaceholderText("1000") as HTMLInputElement;
+    expect(input.value).toBe("1");
+    fireEvent.change(input, { target: { value: "2." } });
+    expect(input.value).toBe("2.");
+    rerender(
+      <QueryClientProvider client={new QueryClient()}>
+        <OnchainTriggerFields
+          {...({
+            nodeData: stored("9000000", 6),
+            onChange: vi.fn(),
+            schemaType: "large_transfer",
+            hasImpliedEvent: true,
+            contractCatalog: [],
+            chainOptions: [],
+            eventOptions: [],
+            eventDefinitionByValue: new Map(),
+          } satisfies OnchainTriggerFieldsProps)}
+        />
+      </QueryClientProvider>
+    );
+    expect(
+      (screen.getByPlaceholderText("1000") as HTMLInputElement).value
+    ).toBe("9");
   });
 
   it("starts empty with no stored threshold", () => {

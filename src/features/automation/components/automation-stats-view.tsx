@@ -356,9 +356,9 @@ export function AutomationStatsView(): ReactElement {
           <AutomationTrendChart series={trendQuery.data} />
         ) : null}
         <CompanyDomainChart
-          companyDomain={domains?.companyDomain ?? 0}
-          consumerDomain={domains?.consumerDomain ?? 0}
-          totalEmails={domains?.withEmail ?? 0}
+          companyDomain={domains?.companyDomain ?? null}
+          consumerDomain={domains?.consumerDomain ?? null}
+          totalEmails={domains?.withEmail ?? null}
           truncated={false}
         />
         <DeliveryFunnelChart

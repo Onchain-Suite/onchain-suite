@@ -4,7 +4,8 @@
  * Rates are percentages with two decimals (`12.5` means 12.5%).
  */
 export interface AutomationStatsOverview {
-  entries: number;
+  /** Null when the backend did not send it (unknown), never 0. */
+  entries: number | null;
   /** Opt-in confirmation sends for this flow's source forms. */
   optInEmailsSent: number;
   /**
@@ -13,19 +14,19 @@ export interface AutomationStatsOverview {
    */
   completed: number;
   /** `completed / entries`: the same denominator as the goal rate. */
-  completionRate: number;
+  completionRate: number | null;
   /** Left early because the goal was met. 0 on an older backend. */
   exitedAtGoal: number;
   /** Left early because an exit rule matched. 0 on an older backend. */
   exitedByRule: number;
   conversions: number;
-  conversionRate: number;
+  conversionRate: number | null;
   /** Attributed revenue; null when unknown or not served (older backend). */
   revenue: number | null;
   /** Distinct entries that met the journey goal. */
   goalConversions: number;
   /** `goalConversions / entries`, as a percentage. */
-  goalConversionRate: number;
+  goalConversionRate: number | null;
   /**
    * Median time from entry to goal. Absent on an older backend; null when no
    * conversion carries a time yet.

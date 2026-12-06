@@ -4,6 +4,8 @@
 import { NextRequest } from "next/server";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { getSessionCache } from "@/lib/auth-proxy/session-cache";
+
 import { GET, POST } from "./route";
 
 // The suite runs single-worker with fileParallelism disabled, so a global left
@@ -16,6 +18,7 @@ global.fetch = mockedFetch as unknown as typeof fetch;
 
 beforeEach(() => {
   mockedFetch.mockReset();
+  getSessionCache.clear();
 });
 
 afterAll(() => {
@@ -239,14 +242,16 @@ describe("Auth Proxy API", () => {
     expect(headers.get("authorization")).toBeNull();
   });
 
-  it("falls back to mirrored onchain.user when get-session returns 200 without a user", async () => {
-    const mirroredUser = {
+  it("never serves the onchain.user cookie as a session when no backend vouches for it", async () => {
+    // The cookie is unsigned JSON from the browser. This used to be returned
+    // as a 200 session, which let anyone get past the auth guard as anyone.
+    const forgedUser = {
       id: "cookie-user",
       email: "cookie@example.com",
       name: "Cookie User",
     };
     const encodedUser = Buffer.from(
-      JSON.stringify(mirroredUser),
+      JSON.stringify(forgedUser),
       "utf8"
     ).toString("base64");
 
@@ -279,15 +284,9 @@ describe("Auth Proxy API", () => {
     });
     const json = await res.json();
 
-    expect(res.status).toBe(200);
-    expect(json).toEqual(
-      expect.objectContaining({
-        user: expect.objectContaining({
-          id: "cookie-user",
-          email: "cookie@example.com",
-        }),
-      })
-    );
+    expect(json?.user).toBeUndefined();
+    expect(JSON.stringify(json)).not.toContain("cookie@example.com");
+    expect(res.headers.get("x-session-miss")).toBe("no-session-cookie-sent");
     expect(mockedFetch).toHaveBeenCalledTimes(2);
   });
 

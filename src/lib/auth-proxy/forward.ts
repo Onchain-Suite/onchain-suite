@@ -1,18 +1,22 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { getBackendBaseUrl } from "./config";
+import {
+  AUTH_FETCH_TIMEOUT_MS,
+  AUTH_PROXY_TIMEOUT_MS,
+  getBackendBaseUrl,
+} from "./config";
 import type { AuthProxyContext } from "./context";
 import {
   appendOnchainUserCookie,
   clearOnchainMirrorCookies,
   extractOnchainToken,
-  extractOnchainUser,
   forwardSetCookies,
 } from "./cookies";
 import { handleGetSession, isGetSessionRequest } from "./get-session";
 import {
   buildTargetUrl,
   buildUpstreamRequestHeaders,
+  isBackendOrigin,
   stripUpstreamResponseHeaders,
   withAuthHeaders,
 } from "./headers";
@@ -64,6 +68,7 @@ const mirrorSignInSession = async (
     if (typeof token === "string" && token.length > 0) {
       appendOnchainUserCookie(
         nextResponse,
+        ctx.url,
         normalizeUserFromResponse(json),
         token
       );
@@ -73,15 +78,19 @@ const mirrorSignInSession = async (
     if (redirectUrl) {
       try {
         const absoluteUrl = toAbsoluteUrl(redirectUrl, ctx.targetUrl);
-        const redirectRes = await fetch(absoluteUrl, {
-          method: "GET",
-          headers: {
-            "accept-encoding": "identity",
-          },
-          redirect: "manual",
-          cache: "no-store",
-        });
-        forwardSetCookies(nextResponse, redirectRes.headers, ctx.url);
+        // Only the backend's own origin: anything else is not ours to fetch.
+        if (isBackendOrigin(absoluteUrl, ctx.targetUrl)) {
+          const redirectRes = await fetch(absoluteUrl, {
+            method: "GET",
+            headers: {
+              "accept-encoding": "identity",
+            },
+            redirect: "manual",
+            cache: "no-store",
+            signal: AbortSignal.timeout(AUTH_FETCH_TIMEOUT_MS),
+          });
+          forwardSetCookies(nextResponse, redirectRes.headers, ctx.url);
+        }
       } catch (_e) {
         console.error("Failed to follow redirect", _e);
       }
@@ -103,6 +112,7 @@ const proxyGeneric = async (ctx: AuthProxyContext) => {
       headers: upstreamHeaders,
       body,
       cache: "no-store",
+      signal: AbortSignal.timeout(AUTH_PROXY_TIMEOUT_MS),
     });
   } catch {
     return NextResponse.json(
@@ -133,7 +143,7 @@ const proxyGeneric = async (ctx: AuthProxyContext) => {
   }
 
   if (isSignOut) {
-    clearOnchainMirrorCookies(nextResponse);
+    clearOnchainMirrorCookies(nextResponse, url);
     getSessionCache.clear();
   }
 
@@ -153,7 +163,6 @@ export const forwardAuthRequest = async (
 
   const cookieHeader = req.headers.get("cookie") ?? "";
   const onchainToken = extractOnchainToken(cookieHeader);
-  const onchainUser = extractOnchainUser(cookieHeader);
   const upstreamHeaders = withAuthHeaders(headers, onchainToken, cookieHeader);
 
   const ctx: AuthProxyContext = {
@@ -164,7 +173,6 @@ export const forwardAuthRequest = async (
     targetUrl,
     cookieHeader,
     onchainToken,
-    onchainUser,
     upstreamHeaders,
   };
 

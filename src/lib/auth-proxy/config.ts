@@ -4,6 +4,14 @@ import { pickNonEmpty } from "@/lib/api-proxy/config";
 
 export const ONCHAIN_BASE_DOMAIN = "onchainsuite.com";
 
+/**
+ * Every upstream call is bounded (CLAUDE.md 1.4). Session, profile, verify and
+ * redirect reads answer in well under a second, so 8s means a stall.
+ */
+export const AUTH_FETCH_TIMEOUT_MS = 8_000;
+/** Sign-in, sign-up and the rest may do real work (hashing, sending mail). */
+export const AUTH_PROXY_TIMEOUT_MS = 15_000;
+
 export const getBackendBaseUrl = () => {
   const devDefault = "http://127.0.0.1:3333/api/v1";
   const prodDefault = "https://api.onchainsuite.com/api/v1";

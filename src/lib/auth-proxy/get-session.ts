@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { getBackendBaseUrl } from "./config";
+import { AUTH_FETCH_TIMEOUT_MS, getBackendBaseUrl } from "./config";
 import type { AuthProxyContext } from "./context";
 import {
   appendOnchainUserCookie,
@@ -10,9 +10,9 @@ import {
 import { stripUpstreamResponseHeaders, withAuthHeaders } from "./headers";
 import { normalizeUserFromResponse } from "./payload";
 import {
-  GET_SESSION_CACHE_TTL_MS,
-  getSessionCache,
   getSessionCacheKey,
+  readCachedSession,
+  writeCachedSession,
 } from "./session-cache";
 
 export const isGetSessionRequest = (method: string, path: string[]) =>
@@ -41,8 +41,8 @@ interface BuildFallbackSessionResponseParams {
   backendBase: string;
   cookieHeader: string;
   onchainToken: string | null;
-  onchainUser: unknown | null;
-  cacheKey: string;
+  cacheKey: string | null;
+  reqUrl: URL;
 }
 
 const buildFallbackSessionResponse = async (
@@ -56,6 +56,7 @@ const buildFallbackSessionResponse = async (
       args.cookieHeader
     ),
     cache: "no-store",
+    signal: AbortSignal.timeout(AUTH_FETCH_TIMEOUT_MS),
   }).catch(() => null);
 
   if (profileTry?.ok) {
@@ -72,29 +73,16 @@ const buildFallbackSessionResponse = async (
         },
         { status: 200 }
       );
-      appendOnchainUserCookie(res, user, args.onchainToken);
+      appendOnchainUserCookie(res, args.reqUrl, user, args.onchainToken);
       res.headers.set("cache-control", "private, max-age=10");
-      getSessionCache.set(args.cacheKey, { at: Date.now(), status: 200, json });
+      writeCachedSession(args.cacheKey, { at: Date.now(), status: 200, json });
       return res;
     }
   }
 
-  if (args.onchainUser) {
-    const json = {
-      session: args.onchainToken ? { token: args.onchainToken } : {},
-      user: args.onchainUser,
-    };
-    const res = NextResponse.json(
-      {
-        ...json,
-      },
-      { status: 200 }
-    );
-    res.headers.set("cache-control", "private, max-age=10");
-    getSessionCache.set(args.cacheKey, { at: Date.now(), status: 200, json });
-    return res;
-  }
-
+  // No backend vouched for a user. The `onchain.user` cookie is never a
+  // fallback: it is unsigned JSON the browser sends, so serving it as a
+  // session let anyone sign themselves in as anyone past the auth guard.
   return null;
 };
 
@@ -106,10 +94,10 @@ const buildFallbackSessionResponse = async (
 export const handleGetSession = async (
   ctx: AuthProxyContext
 ): Promise<NextResponse | null> => {
-  const { cookieHeader, onchainToken, onchainUser, upstreamHeaders, url } = ctx;
+  const { cookieHeader, onchainToken, upstreamHeaders, url } = ctx;
   const cacheKey = getSessionCacheKey(cookieHeader, onchainToken);
-  const cached = getSessionCache.get(cacheKey);
-  if (cached && Date.now() - cached.at <= GET_SESSION_CACHE_TTL_MS) {
+  const cached = readCachedSession(cacheKey);
+  if (cached) {
     const res = NextResponse.json(cached.json, { status: cached.status });
     res.headers.set("cache-control", "private, max-age=10");
     return res;
@@ -131,7 +119,7 @@ export const handleGetSession = async (
       method: "GET",
       headers: upstreamHeaders,
       cache: "no-store",
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(AUTH_FETCH_TIMEOUT_MS),
     });
   } catch {
     return withSessionMiss(
@@ -150,8 +138,8 @@ export const handleGetSession = async (
     backendBase,
     cookieHeader,
     onchainToken,
-    onchainUser,
     cacheKey,
+    reqUrl: url,
   };
 
   if (!upstream.ok) {
@@ -181,10 +169,10 @@ export const handleGetSession = async (
       );
     }
     forwardSetCookies(res, upstream.headers, url);
-    if (user) appendOnchainUserCookie(res, user, onchainToken);
+    if (user) appendOnchainUserCookie(res, url, user, onchainToken);
     res.headers.set("cache-control", "private, max-age=10");
     if (user) {
-      getSessionCache.set(cacheKey, {
+      writeCachedSession(cacheKey, {
         at: Date.now(),
         status: upstream.status,
         json,

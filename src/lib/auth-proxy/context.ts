@@ -11,6 +11,5 @@ export interface AuthProxyContext {
   targetUrl: string;
   cookieHeader: string;
   onchainToken: string | null;
-  onchainUser: unknown | null;
   upstreamHeaders: Headers;
 }

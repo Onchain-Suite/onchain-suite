@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { AUTH_FETCH_TIMEOUT_MS } from "./config";
 import type { AuthProxyContext } from "./context";
 import { forwardSetCookies } from "./cookies";
 import { classifyVerifyEmailRedirect } from "./payload";
@@ -30,6 +31,7 @@ export const handleVerifyEmail = async (
       headers: ctx.upstreamHeaders,
       redirect: "manual",
       cache: "no-store",
+      signal: AbortSignal.timeout(AUTH_FETCH_TIMEOUT_MS),
     });
   } catch {
     return NextResponse.json(

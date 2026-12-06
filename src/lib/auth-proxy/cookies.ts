@@ -39,19 +39,6 @@ export const extractOnchainToken = (cookieHeader: string): string | null => {
   return raw ? decodeURIComponent(raw) : null;
 };
 
-export const extractOnchainUser = (cookieHeader: string): unknown | null => {
-  const raw = readRawCookie(cookieHeader, "onchain.user");
-  if (!raw) return null;
-  try {
-    const json = Buffer.from(decodeURIComponent(raw), "base64").toString(
-      "utf8"
-    );
-    return JSON.parse(json);
-  } catch {
-    return null;
-  }
-};
-
 export const extractBetterAuthSession = (
   cookieHeader: string
 ): string | null => {
@@ -116,35 +103,40 @@ export const forwardSetCookies = (
   }
 };
 
+/**
+ * Attributes of the onchain.* mirror cookies. HttpOnly + SameSite=Lax always;
+ * Secure whenever the request came over https, so the token never rides a
+ * plain-http request in production (plain-http localhost can't set Secure).
+ */
+export const mirrorCookieAttributes = (reqUrl: URL) =>
+  `Path=/; HttpOnly; SameSite=Lax${reqUrl.protocol === "https:" ? "; Secure" : ""}`;
+
 export const appendOnchainUserCookie = (
   response: NextResponse,
+  reqUrl: URL,
   user: unknown,
   token?: string | null
 ) => {
+  const attrs = mirrorCookieAttributes(reqUrl);
   if (token && token.length > 0) {
     response.headers.append(
       "set-cookie",
-      `onchain.token=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax`
+      `onchain.token=${encodeURIComponent(token)}; ${attrs}`
     );
   }
   if (user) {
     const encoded = encodeURIComponent(
       Buffer.from(JSON.stringify(user), "utf8").toString("base64")
     );
-    response.headers.append(
-      "set-cookie",
-      `onchain.user=${encoded}; Path=/; HttpOnly; SameSite=Lax`
-    );
+    response.headers.append("set-cookie", `onchain.user=${encoded}; ${attrs}`);
   }
 };
 
-export const clearOnchainMirrorCookies = (response: NextResponse) => {
-  response.headers.append(
-    "set-cookie",
-    "onchain.token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"
-  );
-  response.headers.append(
-    "set-cookie",
-    "onchain.user=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"
-  );
+export const clearOnchainMirrorCookies = (
+  response: NextResponse,
+  reqUrl: URL
+) => {
+  const attrs = mirrorCookieAttributes(reqUrl);
+  response.headers.append("set-cookie", `onchain.token=; ${attrs}; Max-Age=0`);
+  response.headers.append("set-cookie", `onchain.user=; ${attrs}; Max-Age=0`);
 };

@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail01Icon, UserIcon as UserGlyph } from "@hugeicons/core-free-icons";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
 import { useRef, useState } from "react";

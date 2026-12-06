@@ -1,5 +1,5 @@
 import { SparklesIcon as SparklesGlyph } from "@hugeicons/core-free-icons";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 import { hugeicon } from "@/components/common";
 

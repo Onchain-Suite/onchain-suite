@@ -11,21 +11,24 @@ visual choice, keep it minimal and theme-token based, and call it out.
 
 Stack: Next.js 16 (App Router) · React 19 · TypeScript · React Query v5 ·
 zustand · nuqs ·
-Tailwind v4 · shadcn/ui · Hugeicons · framer-motion · Recharts · ReactFlow ·
+Tailwind v4 · shadcn/ui · Hugeicons · motion (`motion/react`) · Recharts · ReactFlow ·
 axios · react-hook-form + zod.
 
 ---
 
 ## 0. Standing directives
 
-1. Implement the latest API endpoints from `docs/backend.md`; model typed
+1. Implement the latest API endpoints from the backend's OpenAPI contract,
+   `openapi/swagger.json` (generated types: `src/lib/api-types.ts`, via
+   `bun run api:types`; CI fails if they drift). There is no `docs/backend.md`;
+   where the spec is thin, read the backend source. Model typed
    request/response contracts, never `any`.
 2. Reduce frontend render time as much as possible - this whole document is how.
 3. Model the domain **wallet-first** (Section 0.5). It's the product standard,
    shared with the backend; UI/data contracts must conform.
 4. **Keep the tree tidy (Section 15).** Feature-first folders, backend
-   contracts in `<feature>/contracts/`, tests colocated, and no new file over
-   ~400 lines. Structure is the thing that decays silently.
+   contracts in `<feature>/contracts/`, tests colocated, and no file over
+   250 lines (200 preferred). Structure is the thing that decays silently.
 5. **No em-dashes.** Never use the em-dash character (Unicode `U+2014`) anywhere
    in the frontend: not in UI copy, string literals, JSX text, or comments. Use
    a hyphen (`-`), a comma, a colon, or restructure the sentence. This keeps
@@ -104,6 +107,12 @@ Where things run (so links, env and DNS land in the right place):
   The backend API key is `BACKEND_API_KEY` (server-only, set in Vercel), read
   through `getBackendApiKey` / `setServerApiKey` in `src/lib/backend.ts`.
   Never add a `NEXT_PUBLIC_*` key fallback: it ships to the browser.
+- **Env guard.** `src/lib/env/server.ts` (t3-env, imported by
+  `next.config.ts`) fails a production build that is missing a required var:
+  `BACKEND_API_KEY`, `PAYLOAD_SECRET`, `DATABASE_URI`. Only when
+  `VERCEL_ENV=production`; CI and local builds run without secrets, but a set
+  URL var must still be a valid URL. A new var the app cannot run without is
+  added there in the same PR that reads it.
 - **Backend: a DigitalOcean droplet** (not Render). `api.onchainsuite.com`
   serves the API from the `ocs-server` process (there is also `ocs-worker`).
   Deploy is **automatic**: the droplet redeploys itself after a merge, so no
@@ -282,7 +291,7 @@ Where things run (so links, env and DNS land in the right place):
 - **`next/dynamic`** (with `ssr: false` when client-only) for heavy, below-the-
   fold, or rarely-used modules: **ReactFlow** (automation builder),
   **Recharts** (report charts), rich editors, anything pulling large deps.
-- **framer-motion** is heavy - load it only where used; prefer CSS transitions
+- **motion** (`motion/react`; the renamed framer-motion, which is not installed) is heavy - load it only where used; prefer CSS transitions
   for simple hovers/reveals (see the landing's CSS-driven reveals). Don't import
   `motion` into otherwise-static components.
 - **Avoid barrel files that re-export everything** (`index.ts` exporting a whole
@@ -341,10 +350,19 @@ Where things run (so links, env and DNS land in the right place):
 
 ## 12. Quality gates & tooling
 
-- **TypeScript is the contract.** `next.config.ts` currently sets
-  `typescript.ignoreBuildErrors: true` - that hides real breakage. Treat type
-  errors as build failures: run `npx tsc --noEmit` and keep it green; the goal
-  is to remove that flag.
+- **TypeScript is the contract.** Type errors fail the build
+  (`typescript.ignoreBuildErrors` is `false` in `next.config.ts`); keep
+  `npx tsc --noEmit` green.
+- **Where the gates run.** Husky runs lint-staged before each commit
+  (`pre-commit`: prettier and `oxlint --fix` on staged files only,
+  `.lintstagedrc.json`), commitlint on every commit message (`commit-msg`,
+  conventional commits, `.commitlintrc.json`) and only the fast
+  checks before a push (`bun run lint && bun run type-check`). CI
+  (`.github/workflows/ci.yml`) runs lint, the knip dead-code check
+  (`bun run knip`: unused files, unused or unlisted dependencies; config
+  `knip.json`), the API-types drift check, type checking, the full test suite and
+  `next build` on every PR and push to `dev`, `staging` and `main`. Run
+  `bun run test:run` and `bun run build` yourself before opening a PR.
 - **Lint** clean - unused imports/vars inflate bundles and signal dead code.
   `bun run lint` = `oxlint` (config: `.oxlintrc.json`, ~5s including type-aware
   rules) then `prettier --check` (`lint:format`); it fails on any error. There is
@@ -384,8 +402,11 @@ Where things run (so links, env and DNS land in the right place):
       service?
 - [ ] Test colocated with the file it covers; logic pure enough to test without
       rendering?
-- [ ] New file under 400 lines; any over-budget file you touched left smaller,
-      not larger?
+- [ ] Every file you touched at or under 250 lines (200 preferred); none left
+      larger than you found it?
+- [ ] At most one `useState` per component, and no data, state or callbacks
+      forwarded through a component that doesn't use them (presentation
+      settings like `size`/`variant` are fine; Section 16.4)?
 - [ ] Component is presentation only: logic in a hook/util, constants in
       `constants/`, props typed by a named interface (Section 16)?
 - [ ] No `useEffect` that could be derived state, an event handler, a query or
@@ -414,7 +435,7 @@ src/features/<feature>/
   <family>.service.ts        # HTTP boundary: URLs, headers, envelope unwrap
   <family>.service.test.ts   # colocated, same name + .test
   contracts/                 # BACKEND CONTRACTS - types only, no runtime code
-    <family>.ts              #   one file per API family in docs/backend.md
+    <family>.ts              #   one file per API family in the OpenAPI spec
   components/                # one component per file
     <area>/                  #   folder per area once an area has 2+ files
   hooks/                     # use-*.ts, React only: the component's logic
@@ -431,7 +452,7 @@ not before.
 
 ### 15.2 Backend contracts live in `contracts/`
 
-Every request/response type that mirrors `docs/backend.md` belongs in
+Every request/response type that mirrors the backend contract belongs in
 `<feature>/contracts/<family>.ts`, **not** inline in the service.
 
 - **One file per API family**, named after the doc section it mirrors
@@ -480,16 +501,20 @@ Every request/response type that mirrors `docs/backend.md` belongs in
 
 ### 15.5 File size budget
 
-- **New files: 400 lines soft, 500 hard.** Past that, split by responsibility -
-  a config panel, a results table and a canvas are three files.
+- **200 lines preferred, 250 hard, for every file** (components, hooks,
+  utils, services, contracts, queries). Past that, split by responsibility: a
+  config panel, a results table and a canvas are three files. Exempt: static
+  catalogs under `<feature>/data/`, generated files (`api-types.ts`,
+  `payload-types.ts`, `*.generated.ts`), tests, and vendored `ui/` / `reui/`.
+- **Lint warns past 250** (`max-lines` in `.oxlintrc.json`, with the
+  exemptions above as overrides). It becomes an error once every feature is
+  under budget; until then, never add a new warning.
 - **When you edit a file already over budget, extract the part you touched**
-  rather than growing it. Leaving it larger than you found it is not acceptable
-  in a file this size.
-- Current offenders, in order, so nobody has to guess (generated files,
-  vendored `reui/` and shadcn `ui/` excluded):
-  `automation/components/automation-report-charts.tsx` (~590),
-  `forms/components/form-renderer.tsx` (~585), then a tail at 500-580
-  (`find src -name '*.ts*' | xargs wc -l | sort -rn`).
+  rather than growing it. Leaving it larger than you found it is not
+  acceptable.
+- Features are brought under budget one at a time (analytics first, 2026-12-06).
+  Find the rest with
+  `find src -name '*.ts*' -not -path '*/data/*' | xargs wc -l | sort -rn`.
   The split references: components `campaigns/components/campaign-form/`
   (`audience-step.tsx`, `template-selector.tsx`), pages
   `campaigns/pages/form.tsx` and `audience/pages/index.tsx`, the builder
@@ -535,7 +560,7 @@ enforced by `no-restricted-imports` in `.oxlintrc.json`.
   light and server-safe. `@/components/common` is the example: icons
   (`Icon`, `hugeicon`), chain logos, empty states and `MarkdownLite` come from
   `import { Icon } from "@/components/common"`. Client components and modules
-  with heavy deps or hooks (framer-motion, react-query, the brand `Logo`, the
+  with heavy deps or hooks (motion, react-query, the brand `Logo`, the
   command palette) stay out of
   barrels and are imported by path, so an icon import never drags them into a
   chunk. Files inside the barrel's own tree import by path, never through the
@@ -662,7 +687,10 @@ Pick the narrowest home that works:
    them. Use `history: "replace"` for filters/search, `"push"` for navigation
    the back button should undo.
 3. **Local `useState`** → ephemeral UI only: a hover, an open popover, an
-   input's draft text. Keep it in the leaf that uses it.
+   input's draft text. Keep it in the leaf that uses it. **At most one
+   `useState` per component.** A second piece of state means the component is
+   holding logic: move it into a `use-<thing>.ts` hook (state local to one
+   subtree) or a zustand store (state several components read).
 4. **zustand store** (`<feature>/stores/`) → complex client state shared by
    components far apart in the tree (a multi-step builder, an editor canvas),
    where prop drilling or a fast-changing context would re-render too much.
@@ -671,6 +699,20 @@ Pick the narrowest home that works:
    Keep actions inside the store and export typed selector hooks. One store
    per concern, created with `create<State>()(...)`; never put server data in
    it.
+
+**Prop drilling only where it is the natural shape.**
+
+- **Allowed:** presentation settings handed to a child, like `size`,
+  `variant`, `className`, `disabled`, a label or an icon. Passing a button
+  its size through a wrapper is fine.
+- **Not allowed:** carrying data, state or callbacks (records, ids, filters,
+  selections, setters, `onX` handlers) through a component that doesn't use
+  them, just to reach a deeper one.
+- **The fix for drilled data:** read it where it is needed (a query, a store
+  selector, a `use-<thing>-params.ts` hook for URL state), or compose with
+  `children` / slots so the owner renders the leaf directly.
+- **Keep prop lists short:** a component taking 8+ props is usually doing two
+  jobs.
 
 ### 16.5 No duplication, no needless complexity
 

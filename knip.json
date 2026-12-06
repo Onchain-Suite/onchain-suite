@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["scripts/*.{mjs,js,ts}"],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "scripts/**/*.{mjs,js,ts}",
+    "tools/**/*.{js,mjs,ts}"
+  ],
+  "ignore": ["reference/**", "src/lib/api-types.ts"],
+  "ignoreDependencies": [
+    "tailwindcss",
+    "tw-animate-css",
+    "baseline-browser-mapping",
+    "@react-email/ui"
+  ],
+  "ignoreIssues": {
+    "src/shared/components/ui/**": ["files", "exports", "types", "duplicates"],
+    "src/shared/components/reui/**": ["files", "exports", "types", "duplicates"]
+  }
+}

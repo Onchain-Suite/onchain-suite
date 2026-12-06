@@ -8,7 +8,7 @@ import {
   Search01Icon,
   SparklesIcon as SparklesGlyph,
 } from "@hugeicons/core-free-icons";
-import { motion, useAnimation } from "framer-motion";
+import { motion, useAnimation } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";

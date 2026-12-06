@@ -5,7 +5,7 @@ import {
   FingerPrintIcon as FingerPrintGlyph,
   Mail01Icon,
 } from "@hugeicons/core-free-icons";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
 import { useEffect, useRef, useState } from "react";

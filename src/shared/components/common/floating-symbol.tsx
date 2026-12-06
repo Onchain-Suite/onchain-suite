@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { v4 as uuidv4 } from "uuid";
 
 import { useParticles } from "@/hooks/client";

@@ -5,7 +5,7 @@ import {
   Home01Icon,
   Search01Icon,
 } from "@hugeicons/core-free-icons";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";

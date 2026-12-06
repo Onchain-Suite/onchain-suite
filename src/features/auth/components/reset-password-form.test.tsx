@@ -8,7 +8,7 @@ vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
-vi.mock("framer-motion", () => import("@/test/mocks/framer-motion"));
+vi.mock("motion/react", () => import("@/test/mocks/motion"));
 
 // The form posts to our own /auth/reset-password (better-auth's native reset is
 // disabled server-side). Mock fetch and restore it after - the suite runs

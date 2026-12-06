@@ -5,7 +5,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";

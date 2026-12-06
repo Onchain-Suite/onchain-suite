@@ -4,7 +4,7 @@ import {
   StarIcon as StarGlyph,
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 
 import { hugeicon } from "@/components/common";
 

@@ -7,7 +7,7 @@ import {
   Clock01Icon,
   Mail01Icon,
 } from "@hugeicons/core-free-icons";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";

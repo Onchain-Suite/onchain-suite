@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { useMemo } from "react";
 import { v4 as uuidV4 } from "uuid";
 

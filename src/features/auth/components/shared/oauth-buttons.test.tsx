@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { OAuthButtons } from "./oauth-buttons";
 
-vi.mock("framer-motion", () => import("@/test/mocks/framer-motion"));
+vi.mock("motion/react", () => import("@/test/mocks/motion"));
 
 describe("OAuthButtons terms notice", () => {
   it("says continuing with Google accepts the terms, linking the legal pages", () => {

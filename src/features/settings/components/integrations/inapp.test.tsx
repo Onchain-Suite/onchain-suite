@@ -36,7 +36,7 @@ interface SelectItemStubProps {
   value: string;
 }
 
-vi.mock("framer-motion", () => ({
+vi.mock("motion/react", () => ({
   motion: {
     div: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   },

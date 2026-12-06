@@ -1,7 +1,7 @@
 "use client";
 
 import { RefreshIcon } from "@hugeicons/core-free-icons";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import type { IconType } from "react-icons";
 import { FcGoogle } from "react-icons/fc";
 

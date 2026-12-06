@@ -1,1 +1,1 @@
-export * from "./server";
+export { serverEnv } from "./server";

@@ -2,6 +2,9 @@ import { withPayload } from "@payloadcms/next/withPayload";
 import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 
+// Fails a production build that is missing a required env var (lib/env).
+import "./src/lib/env";
+
 const pickNonEmpty = (...values: Array<string | undefined | null>) => {
   for (const value of values) {
     if (typeof value === "string" && value.trim().length > 0) return value;

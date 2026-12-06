@@ -28,6 +28,12 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      # Dead-code gate: fails on an unused file, an unused or unlisted
+      # dependency, or an unknown binary (config: knip.json). Unused exports
+      # are cleaned up feature by feature and not gated yet.
+      - name: Dead code (knip)
+        run: bun run knip
+
       # The API types in src/lib/api-types.ts are generated from
       # openapi/swagger.json (the backend's OpenAPI contract). This regenerates
       # them and fails if the committed types drifted — so the spec and the types

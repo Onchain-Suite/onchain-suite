@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { type ReactNode, useState } from "react";
 
 import { hugeicon } from "@/components/common";

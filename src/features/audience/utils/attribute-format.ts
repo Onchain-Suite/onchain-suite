@@ -1,4 +1,5 @@
 import { formatDateTime } from "@/lib/date";
+import { formatUsd as formatUsdShared } from "@/utils/number-format";
 
 import { shortenWallet } from "@/audience/utils/contact-identity";
 
@@ -45,19 +46,11 @@ export function formatAttributeValue(value: unknown): string {
 }
 
 /**
- * Format a USD amount for compact table/summary cells. Whole dollars (no cents)
- * to match the on-chain value cards elsewhere in the audience UI.
+ * USD through the shared formatter (2 dp, "<$0.01" for dust). Unknown
+ * (null, undefined, NaN, Infinity) is "-", never "$0" (directive 6).
  */
-export function formatUsd(value: number): string {
-  try {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      maximumFractionDigits: 0,
-    }).format(value);
-  } catch {
-    return `$${Math.round(value)}`;
-  }
+export function formatUsd(value: unknown): string {
+  return formatUsdShared(value);
 }
 
 /** "as of 3 Nov 2026" for a freshness stamp; null when there is none. */

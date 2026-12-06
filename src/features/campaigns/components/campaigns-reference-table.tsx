@@ -18,7 +18,6 @@ import {
 
 import { cn } from "@/lib/utils";
 
-import { campaignsService } from "../campaigns.service";
 import { CHANNEL_DISPLAY, channelKeysFor } from "../data/channels";
 import type { Campaign, CampaignStatus } from "../types/campaign";
 import type { CampaignStatusMeta } from "../types/status-meta";
@@ -27,6 +26,7 @@ import {
   sendProgressLabel,
   settlingTitle,
 } from "../utils/rates";
+import { campaignQueries } from "@/campaigns/campaigns.queries";
 
 /**
  * A sent campaign whose emails are still incomplete past the stale limit:
@@ -204,8 +204,7 @@ function RateCells({ campaign }: { campaign: Campaign }) {
     isFiniteRate(clickAudience);
 
   const analyticsQuery = useQuery({
-    queryKey: ["campaigns", campaign.id, "analytics"],
-    queryFn: () => campaignsService.getAnalytics(campaign.id),
+    ...campaignQueries.analytics(campaign.id),
     // Only fetch when the row didn't already carry rates (in-app / legacy rows).
     enabled: isSent && !hasListRates && !campaign.ratesSettling,
     staleTime: 5 * 60 * 1000,

@@ -45,6 +45,7 @@ export function ProfileDetailPage() {
         name={data.name}
         status={data.status}
         email={data.email}
+        chain={data.chain}
         hasEmailChannel={data.hasEmailChannel}
         wallet={data.wallet}
         walletFull={data.walletFull}

@@ -7,7 +7,7 @@ import { hugeicon } from "@/components/common";
 
 import { cn } from "@/lib/utils";
 
-import { campaignsService } from "@/campaigns/campaigns.service";
+import { campaignQueries } from "@/campaigns/campaigns.queries";
 import { fmtPts, liftTone } from "@/campaigns/utils/holdout";
 
 const BeakerIcon = hugeicon(BeakerGlyph, "BeakerIcon");
@@ -28,8 +28,7 @@ const TONE_CLASS = {
  */
 export function LiftRow({ campaignId }: { campaignId: string }) {
   const liftQuery = useQuery({
-    queryKey: ["campaigns", "lift", campaignId],
-    queryFn: () => campaignsService.getCampaignLift(campaignId),
+    ...campaignQueries.lift(campaignId),
     retry: false,
     refetchOnWindowFocus: false,
   });

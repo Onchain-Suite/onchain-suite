@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
+import { campaignKeys } from "@/campaigns";
 import { SettingsCard } from "@/settings/components/settings-card";
 import {
   type HoldoutPolicy,
@@ -78,7 +79,7 @@ export function HoldoutCard() {
   const onSaved = async (next: HoldoutPolicy, message: string) => {
     queryClient.setQueryData(holdoutQueries.settings().queryKey, next);
     // The launch estimate subtracts the holdout, so refresh campaign data.
-    await queryClient.invalidateQueries({ queryKey: ["campaigns"] });
+    await queryClient.invalidateQueries({ queryKey: campaignKeys.all });
     toast.success(message);
   };
 

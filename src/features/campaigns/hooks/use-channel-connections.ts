@@ -2,8 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { campaignsService } from "../campaigns.service";
 import type { CampaignChannel } from "../validations";
+import { campaignQueries } from "@/campaigns/campaigns.queries";
 
 /**
  * Maps a wizard channel to its backend connector key. Email and in-app push are
@@ -26,8 +26,7 @@ const CONNECTOR_FOR: Partial<Record<CampaignChannel, string>> = {
  */
 export function useChannelConnections() {
   const query = useQuery({
-    queryKey: ["campaigns", "channel-connections"],
-    queryFn: () => campaignsService.getChannelConnections(),
+    ...campaignQueries.channelConnections(),
   });
 
   const verified = new Set(

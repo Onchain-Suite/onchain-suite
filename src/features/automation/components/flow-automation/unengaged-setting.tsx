@@ -10,6 +10,10 @@ import {
 } from "@/components/common/unengaged-contacts";
 
 import { Toggle } from "./step-panel/panel-ui";
+import {
+  automationListKeys,
+  automationListQueries,
+} from "@/automation/automation-list.queries";
 import { automationSunsetService } from "@/automation/automation-sunset.service";
 
 export interface UnengagedSettingProps {
@@ -36,14 +40,11 @@ export function UnengagedSetting({
 }: UnengagedSettingProps) {
   const qc = useQueryClient();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const key = ["automations", automationId, "settings", "sunset"] as const;
+  const key = automationListKeys.sunset(automationId);
 
   const query = useQuery({
-    queryKey: key,
-    queryFn: () => automationSunsetService.get(automationId ?? ""),
+    ...automationListQueries.sunset(automationId),
     enabled: Boolean(automationId),
-    retry: false,
-    staleTime: 60_000,
   });
 
   const mutation = useMutation({

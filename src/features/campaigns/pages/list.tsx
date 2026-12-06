@@ -23,12 +23,12 @@ import { Button } from "@/components/ui/button";
 import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { useLocalStorage } from "@/hooks/client/use-local-storage";
 
-import { campaignsService } from "../campaigns.service";
 import { CampaignRowDialogs } from "../components/campaign-row-dialogs";
 import { CampaignsAnswerLine } from "../components/campaigns-answer-line";
 import { CampaignsReferenceTable } from "../components/campaigns-reference-table";
 import { useDuplicateCampaign } from "../hooks/use-duplicate-campaign";
 import type { Campaign, CampaignStatus } from "../types/campaign";
+import { campaignQueries } from "@/campaigns/campaigns.queries";
 
 const PER_PAGE = 10;
 
@@ -85,8 +85,7 @@ export function CampaignsListsView() {
     router.push(`${PRIVATE_ROUTES.CAMPAIGNS}/${c.id}`);
 
   const campaignsQuery = useQuery({
-    queryKey: ["campaigns", "list"],
-    queryFn: () => campaignsService.listCampaigns({ page: 1, limit: 200 }),
+    ...campaignQueries.list(),
     retry: false,
     refetchOnWindowFocus: false,
   });

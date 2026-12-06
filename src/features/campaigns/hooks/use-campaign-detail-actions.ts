@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { PRIVATE_ROUTES } from "@/config/app-routes";
 import { useStableCallback } from "@/hooks/client/use-stable-callback";
 
+import { campaignKeys, campaignQueries } from "@/campaigns/campaigns.queries";
 import { campaignsService } from "@/campaigns/campaigns.service";
 import type { Campaign } from "@/campaigns/types/campaign";
 
@@ -22,7 +23,7 @@ export function useCampaignDetailActions(
   const duplicateMutation = useMutation({
     mutationFn: () => campaignsService.duplicateCampaign(id),
     onSuccess: (created) => {
-      queryClient.invalidateQueries({ queryKey: ["campaigns", "list"] });
+      queryClient.invalidateQueries({ queryKey: campaignKeys.list() });
       if (created?.id) {
         router.push(`${PRIVATE_ROUTES.NEW_CAMPAIGN}?campaign=${created.id}`);
       }
@@ -41,10 +42,10 @@ export function useCampaignDetailActions(
       campaignsService.updateCampaign(id, { name: next }),
     onSuccess: (_res, next) => {
       queryClient.setQueryData<Campaign | undefined>(
-        ["campaigns", "detail", id],
+        campaignQueries.detail(id).queryKey,
         (prev) => (prev ? { ...prev, name: next } : prev)
       );
-      queryClient.invalidateQueries({ queryKey: ["campaigns", "list"] });
+      queryClient.invalidateQueries({ queryKey: campaignKeys.list() });
       setIsEditingName(false);
     },
     onError: (e: unknown) =>

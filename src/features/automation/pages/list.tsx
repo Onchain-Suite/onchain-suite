@@ -10,7 +10,7 @@ import {
   Search01Icon,
   TaskDaily01Icon,
 } from "@hugeicons/core-free-icons";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -28,10 +28,7 @@ import { Button } from "@/components/ui/button";
 
 import { useLocalStorage } from "@/hooks/client/use-local-storage";
 
-import {
-  automationService,
-  type AutomationsListParams,
-} from "../automation.service";
+import { automationListQueries } from "../automation-list.queries";
 import { AutomationStatsView } from "../components/automation-stats-view";
 import { DeleteLoopDialog } from "../components/delete-loop-dialog";
 import { LoopsTable } from "../components/loops-table";
@@ -98,25 +95,9 @@ export function AutomationsListView() {
   // Server-side page: search uses /automations/search (status filters don't
   // apply mid-search); otherwise the status drives the list endpoint.
   const listQuery = useQuery({
-    queryKey: ["automations", "list", { filter, search, page }],
-    queryFn: () => {
-      if (search) {
-        return automationService.searchAutomations({
-          q: search,
-          page,
-          limit: PER_PAGE,
-        });
-      }
-      const params: AutomationsListParams = { page, limit: PER_PAGE };
-      if (filter === "draft") params.tab = "drafts";
-      else if (filter !== "all") params.status = filter;
-      return automationService.listAutomations(params);
-    },
-    placeholderData: keepPreviousData,
+    ...automationListQueries.list({ filter, search, page }, PER_PAGE),
     // The Stats view fans out over the same endpoints; the list stands down.
     enabled: view === "automations",
-    retry: false,
-    refetchOnWindowFocus: false,
   });
 
   const rows = useMemo(
@@ -136,34 +117,15 @@ export function AutomationsListView() {
 
   // The header sentence reads the org-wide aggregate, not the current page.
   const metricsQuery = useQuery({
-    queryKey: ["automations", "metrics"],
-    queryFn: () => automationService.getMetrics(),
+    ...automationListQueries.metrics(),
     enabled: view === "automations",
-    retry: false,
-    refetchOnWindowFocus: false,
     staleTime: 60_000,
   });
 
   // Per-status counts for the chips: one cheap total read per status.
   const countsQuery = useQuery({
-    queryKey: ["automations", "counts"],
-    queryFn: async () => {
-      const totalFor = (p: AutomationsListParams) =>
-        automationService
-          .listAutomations({ ...p, page: 1, limit: 1 })
-          .then(readTotal)
-          .catch(() => undefined);
-      const [all, active, paused, draft] = await Promise.all([
-        totalFor({}),
-        totalFor({ status: "active" }),
-        totalFor({ status: "paused" }),
-        totalFor({ tab: "drafts" }),
-      ]);
-      return { all, active, paused, draft };
-    },
+    ...automationListQueries.statusTotals(),
     enabled: view === "automations",
-    retry: false,
-    refetchOnWindowFocus: false,
     staleTime: 60_000,
   });
   const counts = countsQuery.data;

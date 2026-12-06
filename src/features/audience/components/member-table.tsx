@@ -182,9 +182,13 @@ export function MemberTable({
                 </div>
               </td>
               <td className="px-4 py-4 text-right tabular-nums text-foreground">
-                {typeof m.portfolioUsd === "number"
-                  ? formatUsd(m.portfolioUsd)
-                  : "-"}
+                {typeof m.portfolioUsd === "number" ? (
+                  formatUsd(m.portfolioUsd)
+                ) : (
+                  <>
+                    -<span className="sr-only">No data</span>
+                  </>
+                )}
               </td>
               {onRemove ? (
                 <td className="px-4 py-4 text-right">

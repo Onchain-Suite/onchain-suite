@@ -5,6 +5,7 @@ import type { ProfileDetailTab } from "@/audience/constants/profile-detail";
 import { useProfileDetailQueries } from "@/audience/hooks/use-profile-detail-queries";
 import {
   deriveDisplayName,
+  extractChain,
   extractWalletFields,
   isSyntheticWalletEmail,
   normalizeTags,
@@ -77,6 +78,7 @@ export function useProfileDetailData() {
     tags,
     walletFull,
     wallet,
+    chain: extractChain(profile, walletFull),
     email,
     hasEmailChannel,
     name,

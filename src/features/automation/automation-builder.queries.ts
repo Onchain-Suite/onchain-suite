@@ -21,6 +21,16 @@ export const automationBuilderKeys = {
     ["automations", "builder", "project-contracts"] as const,
   onchainCatalog: () => ["automations", "builder", "onchain-catalog"] as const,
   eventsCatalog: () => ["automations", "builder", "events-catalog"] as const,
+  /** Prefix of every `contractEvents` key, for invalidating them together. */
+  contractEventsAll: () =>
+    ["automations", "builder", "contract-events"] as const,
+  contractEvents: (chain: string, address: string, presetType: string) =>
+    [
+      ...automationBuilderKeys.contractEventsAll(),
+      chain,
+      address,
+      presetType,
+    ] as const,
   schema: (rendererType: string | undefined, schemaType: string) =>
     ["automations", "builder", "schema", rendererType, schemaType] as const,
   detail: (automationId: string) =>
@@ -34,6 +44,30 @@ export const automationBuilderKeys = {
 };
 
 export const automationBuilderQueries = {
+  /**
+   * A contract's own events (backend falls back to the well-known catalog).
+   * `presetType` is "" for a free-form event pick: presets are keyed because
+   * `presetMatch` depends on which preset is asking.
+   */
+  contractEvents: (chain: string, address: string, presetType: string) =>
+    queryOptions({
+      queryKey: automationBuilderKeys.contractEvents(
+        chain,
+        address,
+        presetType
+      ),
+      queryFn: () =>
+        automationService.getContractEvents(
+          chain,
+          address,
+          undefined,
+          presetType || undefined
+        ),
+      retry: false,
+      refetchOnWindowFocus: false,
+      staleTime: 60 * 60 * 1000,
+    }),
+
   emailTemplates: () =>
     queryOptions({
       queryKey: automationBuilderKeys.emailTemplates(),

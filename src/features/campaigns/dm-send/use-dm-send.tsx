@@ -8,6 +8,7 @@ import { campaignsService } from "../campaigns.service";
 import type { CampaignFormData } from "../validations";
 import { DmConsentDialog } from "./dm-consent-dialog";
 import type { DmChannel } from "./dm-send.service";
+import { campaignKeys } from "@/campaigns/campaigns.queries";
 
 /**
  * The DM channel a campaign sends on, or null for a post / email / other send.
@@ -73,7 +74,7 @@ export function useDmSend(onQueued: () => void) {
       }}
       onQueued={() => {
         queryClient
-          .invalidateQueries({ queryKey: ["campaigns"] })
+          .invalidateQueries({ queryKey: campaignKeys.all })
           .catch(() => undefined);
         toast.success(
           "DM send queued. It goes out in the background at the platform's pace, so you can leave this page."

@@ -10,7 +10,11 @@ import { formatAsOf, formatUsd } from "@/audience/utils";
 import type { ContactRow } from "@/audience/utils/contact-row";
 
 /** A cell with nothing to show yet. */
-const DASH = <span className="text-muted-foreground">-</span>;
+const DASH = (
+  <span className="text-muted-foreground">
+    -<span className="sr-only">No data</span>
+  </span>
+);
 
 /** The channels this contact can be reached on now; "None" when it has none. */
 export const ReachCell = memo(function ReachCell({ row }: { row: ContactRow }) {

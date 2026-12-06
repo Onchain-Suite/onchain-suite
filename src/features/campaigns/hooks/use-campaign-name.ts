@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
 import type { UseFormReturn } from "react-hook-form";
 
+import { campaignKeys } from "@/campaigns/campaigns.queries";
 import { campaignsService } from "@/campaigns/campaigns.service";
 import type { CampaignFormData } from "@/campaigns/validations";
 
@@ -27,7 +28,7 @@ export function useCampaignName(
     campaignsService
       .updateCampaign(campaignId, { name })
       .then(() => {
-        queryClient.invalidateQueries({ queryKey: ["campaigns", "list"] });
+        queryClient.invalidateQueries({ queryKey: campaignKeys.list() });
       })
       .catch(() => {
         lastPersistedNameRef.current = null;

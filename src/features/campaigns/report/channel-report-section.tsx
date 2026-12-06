@@ -16,6 +16,7 @@ import {
   type RealAccounts,
 } from "./channel-report.service";
 import { PerformanceByChannel } from "./performance-fallback";
+import { campaignKeys } from "@/campaigns/campaigns.queries";
 
 const NAME: Record<string, string> = {
   email: "Email",
@@ -157,13 +158,13 @@ export function ChannelReportSection({
   onRetry,
 }: ChannelReportSectionProps) {
   const report = useQuery({
-    queryKey: ["campaigns", campaignId, "channel-report"],
+    queryKey: campaignKeys.channelReport(campaignId),
     retry: false,
     staleTime: 30_000,
     queryFn: () => channelReportService.report(campaignId),
   });
   const real = useQuery({
-    queryKey: ["campaigns", campaignId, "real-accounts"],
+    queryKey: campaignKeys.realAccounts(campaignId),
     retry: false,
     staleTime: 5 * 60_000,
     queryFn: () => channelReportService.realAccounts(campaignId),

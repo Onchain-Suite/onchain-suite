@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { AnimatedLoading } from "@/components/loading";
 
-import { OnboardingFlow } from "@/onboarding-flow/onboarding-flow";
+import { OnboardingFlow } from "@/onboarding-flow/components/onboarding-flow";
 
 export const dynamic = "force-dynamic";
 

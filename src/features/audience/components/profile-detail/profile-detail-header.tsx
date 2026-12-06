@@ -17,6 +17,7 @@ interface ProfileDetailHeaderProps {
   name: string;
   status: string;
   email: string;
+  chain: string | null;
   hasEmailChannel: boolean;
   wallet: string;
   walletFull: string;
@@ -29,6 +30,7 @@ export const ProfileDetailHeader = memo(function ProfileDetailHeader({
   name,
   status,
   email,
+  chain,
   hasEmailChannel,
   wallet,
   walletFull,
@@ -74,6 +76,7 @@ export const ProfileDetailHeader = memo(function ProfileDetailHeader({
               ) : (
                 <ProfileWalletLine
                   email={email}
+                  chain={chain}
                   hasEmailChannel={hasEmailChannel}
                   wallet={wallet}
                   walletFull={walletFull}

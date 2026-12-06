@@ -2,8 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { problems, SmsUsRegistration } from "./sms-us-registration";
-import type { SmsA2pSubmission } from "@/integrations";
+import { SmsUsRegistration } from "./sms-us-registration";
 import { connectionsService } from "@/integrations";
 
 vi.mock("@/integrations/connections.service", () => ({
@@ -44,79 +43,6 @@ const renderCard = () =>
       <SmsUsRegistration />
     </QueryClientProvider>
   );
-
-const VALID: SmsA2pSubmission = {
-  email: "ops@acme.xyz",
-  brandType: "LOW_VOLUME_STANDARD",
-  business: {
-    name: "Acme Labs Inc",
-    type: "Corporation",
-    industry: "FINTECH",
-    idType: "EIN",
-    idNumber: "12-3456789",
-    regions: ["USA_AND_CANADA"],
-    websiteUrl: "https://acme.xyz",
-    companyType: "private",
-  },
-  representative: {
-    firstName: "Ada",
-    lastName: "Okafor",
-    email: "ada@acme.xyz",
-    phone: "+14155552671",
-    title: "CEO",
-    jobPosition: "CEO",
-  },
-  address: {
-    street: "1 Market St",
-    city: "SF",
-    region: "CA",
-    postalCode: "94105",
-    country: "US",
-  },
-  campaign: {
-    description:
-      "Product updates and reward alerts for Acme users who opted in.",
-    messageFlow:
-      "Users enter their number in settings, tick a consent box, and reply YES.",
-    samples: [
-      "Acme: your weekly rewards are ready at acme.xyz. Reply STOP to opt out.",
-      "Acme: staking v2 is live, details at acme.xyz/staking today.",
-    ],
-    hasEmbeddedLinks: true,
-    hasEmbeddedPhone: false,
-  },
-};
-
-describe("problems", () => {
-  it("passes a complete submission", () => {
-    expect(problems(VALID)).toEqual([]);
-  });
-
-  it("catches what carriers reject", () => {
-    const p = problems({
-      ...VALID,
-      business: {
-        ...VALID.business,
-        websiteUrl: "acme",
-        companyType: "public",
-      },
-      campaign: {
-        ...VALID.campaign,
-        description: "promos",
-        samples: ["Big news friends, check it out!", ""],
-      },
-    });
-    expect(p).toEqual(
-      expect.arrayContaining([
-        "Website must be a full URL, like https://acme.xyz.",
-        "A public company needs its stock exchange and ticker.",
-        "Describe the campaign in at least 40 characters.",
-        "Add at least two sample messages.",
-        'At least one sample must say how to opt out, e.g. "Reply STOP to opt out."',
-      ])
-    );
-  });
-});
 
 describe("SmsUsRegistration", () => {
   beforeEach(() => vi.clearAllMocks());

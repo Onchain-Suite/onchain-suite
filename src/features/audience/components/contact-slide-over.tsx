@@ -207,9 +207,13 @@ export function ContactSlideOver({
                     Portfolio value
                   </p>
                   <p className="mt-1 text-xl font-semibold text-foreground">
-                    {typeof derived.portfolioUsd === "number"
-                      ? formatUsd(derived.portfolioUsd)
-                      : "-"}
+                    {typeof derived.portfolioUsd === "number" ? (
+                      formatUsd(derived.portfolioUsd)
+                    ) : (
+                      <>
+                        -<span className="sr-only">No data</span>
+                      </>
+                    )}
                   </p>
                   {typeof derived.portfolioUsd === "number" &&
                   (derived.freshness.asOf || derived.freshness.partial) ? (

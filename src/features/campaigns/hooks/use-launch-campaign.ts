@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { FieldErrors, UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";
 
+import { campaignKeys } from "@/campaigns/campaigns.queries";
 import { campaignsService } from "@/campaigns/campaigns.service";
 import {
   INAPP_PUSH_NOBODY,
@@ -89,7 +90,7 @@ export function useLaunchCampaign({
   const dmSend = useDmSend(onLaunched);
 
   const refreshCampaigns = () =>
-    queryClient.invalidateQueries({ queryKey: ["campaigns"] });
+    queryClient.invalidateQueries({ queryKey: campaignKeys.all });
 
   // RHF validation gates opening the confirm dialog; the real send only fires
   // from the dialog's confirm action (performLaunch below).

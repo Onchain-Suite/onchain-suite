@@ -23,6 +23,7 @@ import {
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
+import { audienceKeys } from "@/audience/audience.queries";
 import { projectSettingsQueries, projectSettingsService } from "@/settings";
 
 const EVM_RE = /^0x[0-9a-fA-F]{40}$/;
@@ -141,7 +142,7 @@ export function ImportContractsDialog({
         toast.success(
           `${added} contract${added === 1 ? "" : "s"} added - syncing their holders now.`
         );
-        queryClient.invalidateQueries({ queryKey: ["audience"] });
+        queryClient.invalidateQueries({ queryKey: audienceKeys.all });
         setText("");
         onOpenChange(false);
         onImported?.();

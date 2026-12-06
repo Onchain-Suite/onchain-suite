@@ -5,20 +5,15 @@ import { useEffect, useMemo, useState } from "react";
 
 import { getSelectedOrganizationId } from "@/lib/utils";
 
+import { paletteQueries } from "./palette.queries";
 import { GROUP_ICON } from "./palette-data";
 import {
   contactRow,
   itemsOf,
   namedItems,
   type PaletteRow,
-  PER_GROUP,
   statusLabel,
 } from "./palette-model";
-import { aiSearchService } from "@/ai-search/ai-search.service";
-import { audienceService } from "@/audience/audience.service";
-import { automationService } from "@/automation/automation.service";
-import { campaignsService } from "@/campaigns/campaigns.service";
-import { formsService } from "@/forms/forms.service";
 
 /** Typing pause before the server searches run. */
 const DEBOUNCE_MS = 250;
@@ -26,8 +21,6 @@ const DEBOUNCE_MS = 250;
 const MIN_SERVER_QUERY = 2;
 /** Content search is the costliest; it waits for a little more to go on. */
 const MIN_CONTENT_QUERY = 3;
-/** Campaigns and forms have no search endpoint: one capped page, filtered here. */
-const CLIENT_LIST_LIMIT = 100;
 
 function useDebounced(value: string, ms: number) {
   const [debounced, setDebounced] = useState(value);
@@ -49,56 +42,29 @@ export function usePaletteRecords(open: boolean, rawQuery: string) {
   const query = useDebounced(rawQuery.trim(), DEBOUNCE_MS);
   const org = getSelectedOrganizationId() ?? "";
   const serverSearch = open && query.length >= MIN_SERVER_QUERY;
-  const common = { retry: false, staleTime: 30_000 } as const;
 
   const contacts = useQuery({
-    ...common,
-    queryKey: ["palette", org, "contacts", query],
+    ...paletteQueries.contacts(org, query),
     enabled: serverSearch,
-    queryFn: ({ signal }) =>
-      audienceService.listProfiles({ q: query, limit: PER_GROUP }, undefined, {
-        signal,
-      }),
   });
-
   const loops = useQuery({
-    ...common,
-    queryKey: ["palette", org, "loops", query],
+    ...paletteQueries.loops(org, query),
     enabled: serverSearch,
-    queryFn: () =>
-      automationService.searchAutomations({ q: query, limit: PER_GROUP }),
   });
-
   const segments = useQuery({
-    ...common,
-    queryKey: ["palette", org, "segments", query],
+    ...paletteQueries.segments(org, query),
     enabled: serverSearch,
-    queryFn: () => audienceService.listSegments({ q: query, limit: PER_GROUP }),
   });
-
   const content = useQuery({
-    ...common,
-    queryKey: ["palette", org, "content", query],
+    ...paletteQueries.content(org, query),
     enabled: open && query.length >= MIN_CONTENT_QUERY,
-    queryFn: () => aiSearchService.search(query, PER_GROUP),
   });
-
   // Loaded once per open palette and reused for every keystroke.
   const campaigns = useQuery({
-    retry: false,
-    staleTime: 60_000,
-    queryKey: ["palette", org, "campaigns"],
+    ...paletteQueries.campaigns(org),
     enabled: open,
-    queryFn: () => campaignsService.listCampaigns({ limit: CLIENT_LIST_LIMIT }),
   });
-
-  const forms = useQuery({
-    retry: false,
-    staleTime: 60_000,
-    queryKey: ["palette", org, "forms"],
-    enabled: open,
-    queryFn: () => formsService.listForms(),
-  });
+  const forms = useQuery({ ...paletteQueries.forms(org), enabled: open });
 
   const records = useMemo((): PaletteRow[] => {
     if (!query) return [];

@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { DeleteDomainButton } from "./delete-domain-button";
 import { DnsRecordsTable } from "./dns-records-table";
 import { DomainFileActions } from "./domain-file-actions";
-import { senderDomainDnsKey } from "@/channels/hooks/use-sender-domains";
+import { channelsKeys, channelsQueries } from "@/channels/channels.queries";
 import { useZoneOf } from "@/channels/hooks/use-zone-of";
 import type { StatusBadgeStyle } from "@/channels/types/status-badge";
 import {
@@ -28,7 +28,6 @@ import {
   progressPercent,
   provisionedRecords,
 } from "@/channels/utils/dns-view";
-import { parseDomainDns } from "@/channels/utils/domain-dns";
 import {
   normalizeDomainStatus,
   type SenderDomain,
@@ -88,23 +87,15 @@ export function SenderDomainPanel({
   const orgId = organizationId ?? undefined;
 
   const dnsQuery = useQuery({
-    queryKey: senderDomainDnsKey(domain.id),
+    ...channelsQueries.domainDns(domain.id, orgId),
     enabled: open && Boolean(organizationId),
-    retry: false,
-    queryFn: async () =>
-      parseDomainDns(
-        await senderIdentitiesService.getDomainDns(domain.id, orgId)
-      ),
   });
 
   // Idempotent, so it is safe to run when the records are first shown; cached
   // so coming back to the tab does not provision again.
   const provisionQuery = useQuery({
-    queryKey: ["channels", "sender-domain-provision", domain.id],
+    ...channelsQueries.domainProvision(domain.id, orgId),
     enabled: open && !verified && Boolean(organizationId),
-    retry: false,
-    staleTime: 5 * 60 * 1000,
-    queryFn: () => senderIdentitiesService.provisionDomain(domain.id, orgId),
   });
 
   const dns = dnsQuery.data;
@@ -129,7 +120,7 @@ export function SenderDomainPanel({
         queryKey: senderIdentitiesKeys.all,
       }),
       queryClient.invalidateQueries({
-        queryKey: senderDomainDnsKey(domain.id),
+        queryKey: channelsKeys.domainDns(domain.id),
       }),
     ]);
 

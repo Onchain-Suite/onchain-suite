@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { getSelectedOrganizationId } from "@/lib/utils";
 
 import { SettingsCard } from "../settings-card";
-import { renewalService } from "@/billing";
+import { billingQueries, renewalService } from "@/billing";
 import { renewalNotice } from "@/settings/utils/renewal-notice";
 
 /**
@@ -22,9 +22,7 @@ import { renewalNotice } from "@/settings/utils/renewal-notice";
 export function RenewalNoticeCard() {
   const orgId = getSelectedOrganizationId();
   const offerQuery = useQuery({
-    queryKey: ["billing", "renewal", orgId],
-    queryFn: () => renewalService.getOffer(),
-    enabled: Boolean(orgId),
+    ...billingQueries.renewal(orgId),
     retry: false,
     staleTime: 60_000,
     refetchOnWindowFocus: false,

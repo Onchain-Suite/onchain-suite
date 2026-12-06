@@ -20,6 +20,8 @@ export interface AutomationListPageParams {
  * are the ones the inline literals used.
  */
 export const automationListKeys = {
+  /** Prefix of every automations key, for invalidating them all. */
+  all: () => ["automations"] as const,
   /**
    * Per-status totals for the Loops chips (one `limit: 1` list read per
    * status). Not `["automations","counts"]`: that key belonged to

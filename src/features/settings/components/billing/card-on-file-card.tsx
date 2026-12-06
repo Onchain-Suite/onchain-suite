@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { SettingsCard, StatusPill } from "../settings-card";
-import { billingService } from "@/billing";
+import { billingQueries, billingService } from "@/billing";
 import { cardOnFileView } from "@/settings/utils/card-on-file-view";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
@@ -47,8 +47,7 @@ export function CardOnFileCard() {
   const notifiedRef = useRef(false);
 
   const cardQuery = useQuery({
-    queryKey: ["billing", "card-on-file"],
-    queryFn: () => billingService.getCardOnFile(),
+    ...billingQueries.cardOnFile(),
     retry: false,
     refetchOnWindowFocus: false,
     staleTime: 60_000,

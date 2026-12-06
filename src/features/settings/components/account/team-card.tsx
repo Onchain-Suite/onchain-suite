@@ -25,7 +25,13 @@ import { apiClient } from "@/lib/api-client";
 
 import { SettingsCard } from "../settings-card";
 import { BILLING_HREF, TeamSeats } from "./team-seats";
-import { billingService, includedSeatsForPlan, seatUsage } from "@/billing";
+import {
+  billingKeys,
+  billingQueries,
+  includedSeatsForPlan,
+  seatUsage,
+} from "@/billing";
+import { accountKeys, accountQueries } from "@/settings/account.queries";
 import {
   type AssignableRole,
   type CreateInviteBody,
@@ -45,9 +51,6 @@ interface MemberRoleChange {
   role: AssignableRole;
 }
 
-const membersKey = (orgId: string | null) =>
-  ["account", "members", orgId] as const;
-
 export function TeamCard() {
   const { organizationId } = useAccountOrg();
   const queryClient = useQueryClient();
@@ -58,29 +61,18 @@ export function TeamCard() {
   });
 
   const membersQuery = useQuery({
-    queryKey: membersKey(organizationId),
-    enabled: Boolean(organizationId),
+    ...accountQueries.members(organizationId),
     retry: false,
-    queryFn: async () => {
-      if (!organizationId) return { members: [], invites: [] };
-      const [members, invites] = await Promise.all([
-        organizationMembersService.listMembers(organizationId).catch(() => []),
-        organizationMembersService.listInvites(organizationId).catch(() => []),
-      ]);
-      return { members, invites };
-    },
   });
 
   // Seat usage. Prefer the backend's seats meter; fall back to counting members
   // + pending invites against the plan's included allowance so the card still
   // shows "X of Y" before the meter is populated.
   const planUsageQuery = useQuery({
-    queryKey: ["billing", "plan-usage", organizationId],
-    enabled: Boolean(organizationId),
+    ...billingQueries.planUsage(organizationId),
     retry: false,
     refetchOnWindowFocus: false,
     staleTime: 60_000,
-    queryFn: () => billingService.getPlanUsage(organizationId ?? undefined),
   });
 
   // The roster and the seat meter are read separately, and the meter is
@@ -89,9 +81,11 @@ export function TeamCard() {
   // still read full, and kept the invite hidden with a seat free.
   const invalidate = () =>
     Promise.all([
-      queryClient.invalidateQueries({ queryKey: membersKey(organizationId) }),
       queryClient.invalidateQueries({
-        queryKey: ["billing", "plan-usage", organizationId],
+        queryKey: accountKeys.members(organizationId),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: billingKeys.planUsage(organizationId),
       }),
     ]);
 

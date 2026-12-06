@@ -5,6 +5,7 @@ import { type Dispatch, type SetStateAction, useState } from "react";
 import { toast } from "sonner";
 
 import { automationService } from "@/automation/automation.service";
+import { automationListKeys } from "@/automation/automation-list.queries";
 import type { BuilderPresend } from "@/automation/hooks/use-builder-presend";
 import type { BuilderSave } from "@/automation/hooks/use-builder-save";
 import type { AutomationData } from "@/automation/utils";
@@ -80,7 +81,9 @@ export function useBuilderPublish({
           automationService.publishAutomation(automationId, undefined, ack),
       }),
     onSuccess: async (res) => {
-      await queryClient.invalidateQueries({ queryKey: ["automations"] });
+      await queryClient.invalidateQueries({
+        queryKey: automationListKeys.all(),
+      });
       await detailQuery.refetch();
       // A publish can succeed while a trigger registers no watch - the
       // automation then reads ACTIVE and never fires, which is the silent
@@ -139,7 +142,7 @@ export function useBuilderPublish({
     },
     onSuccess: (res, nextStatus) => {
       setAutomationData((prev) => ({ ...prev, status: nextStatus }));
-      queryClient.invalidateQueries({ queryKey: ["automations"] });
+      queryClient.invalidateQueries({ queryKey: automationListKeys.all() });
       // Un-pausing re-runs the same watch sync a publish does and can skip the
       // same triggers, so ACTIVE-but-not-live is a real outcome here too. Any
       // other status releases the watches and returns an empty array.

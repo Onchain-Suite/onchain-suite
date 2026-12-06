@@ -27,8 +27,8 @@ import {
 import {
   type AudienceProfile,
   type AudienceSegment,
-  audienceService,
 } from "../audience.service";
+import { audiencePanelQueries } from "../audience-panels.queries";
 import {
   deriveDisplayName,
   extractSocialHandles,
@@ -157,12 +157,8 @@ export function ContactSlideOver({
   const walletFull = derived?.walletFull ?? "";
   const walletKey = walletFull.toLowerCase();
   const holdingsQuery = useQuery({
-    queryKey: ["audience", "wallet-onchain-summary", "one", walletKey],
-    queryFn: () => audienceService.getWalletOnchainSummary([walletFull]),
+    ...audiencePanelQueries.walletOnchainSummary(walletFull),
     enabled: open && walletKey.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 5 * 60_000,
   });
   const holdings = walletKey ? holdingsQuery.data?.[walletKey] : undefined;
   const hasHoldings = Boolean(

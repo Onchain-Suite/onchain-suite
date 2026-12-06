@@ -25,10 +25,6 @@ interface UpdateContactFieldVars {
 /** One stable empty list, so `fields` is a safe memo/effect dependency. */
 const NO_FIELDS: ContactFieldDefinition[] = [];
 
-export const CONTACT_FIELDS_KEY = audienceKeys.contactFieldsAll();
-/** Prefix of every contacts-table page query (see pages/index.tsx). */
-export const AUDIENCE_PROFILES_KEY = ["audience", "profiles"] as const;
-
 /**
  * The org's field definitions. `supported` is false while loading, after a
  * 404 (backend without the feature) and after any other failed read, so
@@ -59,8 +55,8 @@ export function useCanEditContactFields(): boolean {
  */
 const invalidateAll = (qc: QueryClient) =>
   Promise.all([
-    qc.invalidateQueries({ queryKey: CONTACT_FIELDS_KEY }),
-    qc.invalidateQueries({ queryKey: AUDIENCE_PROFILES_KEY }),
+    qc.invalidateQueries({ queryKey: audienceKeys.contactFieldsAll() }),
+    qc.invalidateQueries({ queryKey: audienceKeys.profilesAll() }),
   ]);
 
 export function useContactFieldMutations() {
@@ -106,7 +102,7 @@ export function useContactFieldMutations() {
     },
     onSuccess: (res) => {
       if (res.fields.length > 0) qc.setQueryData(fieldsKey, res.fields);
-      return qc.invalidateQueries({ queryKey: AUDIENCE_PROFILES_KEY });
+      return qc.invalidateQueries({ queryKey: audienceKeys.profilesAll() });
     },
   });
 

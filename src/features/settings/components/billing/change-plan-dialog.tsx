@@ -15,7 +15,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-import { useCurrentPlanSize } from "@/billing";
+import { billingKeys, useCurrentPlanSize } from "@/billing";
 import { PlanPicker } from "@/billing/client";
 
 const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
@@ -65,7 +65,7 @@ export default function ChangePlanDialog({
           current={current}
           submitLabel="Upgrade to"
           onCompleted={() => {
-            queryClient.invalidateQueries({ queryKey: ["billing"] });
+            queryClient.invalidateQueries({ queryKey: billingKeys.all });
             setOpen(false);
           }}
         />

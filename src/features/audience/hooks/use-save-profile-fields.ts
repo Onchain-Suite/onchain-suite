@@ -6,11 +6,11 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { audienceKeys } from "../audience.queries";
 import type { AudienceProfile } from "../audience.service";
 import { contactFieldsService } from "../contact-fields.service";
 import type { ContactFieldValues } from "../contracts";
 import { readFieldValues } from "../utils/contact-fields";
-import { AUDIENCE_PROFILES_KEY } from "./use-contact-fields";
 
 /** Shape the contacts page caches under `["audience","profiles",...]`. */
 interface ProfilesPage {
@@ -51,10 +51,14 @@ export function useSaveProfileFields(profileId: string) {
     mutationFn: (patch: ContactFieldValues) =>
       contactFieldsService.updateProfileFields(profileId, patch),
     onMutate: async (patch) => {
-      await qc.cancelQueries({ queryKey: AUDIENCE_PROFILES_KEY });
-      const snapshot = qc.getQueriesData({ queryKey: AUDIENCE_PROFILES_KEY });
-      qc.setQueriesData({ queryKey: AUDIENCE_PROFILES_KEY }, (page: unknown) =>
-        withFields(page, profileId, (prev) => ({ ...prev, ...patch }))
+      await qc.cancelQueries({ queryKey: audienceKeys.profilesAll() });
+      const snapshot = qc.getQueriesData({
+        queryKey: audienceKeys.profilesAll(),
+      });
+      qc.setQueriesData(
+        { queryKey: audienceKeys.profilesAll() },
+        (page: unknown) =>
+          withFields(page, profileId, (prev) => ({ ...prev, ...patch }))
       );
       return { snapshot };
     },
@@ -64,8 +68,9 @@ export function useSaveProfileFields(profileId: string) {
     },
     onSuccess: (res) => {
       // The server's answer has defaults re-applied to cleared keys.
-      qc.setQueriesData({ queryKey: AUDIENCE_PROFILES_KEY }, (page: unknown) =>
-        withFields(page, profileId, () => res.fields)
+      qc.setQueriesData(
+        { queryKey: audienceKeys.profilesAll() },
+        (page: unknown) => withFields(page, profileId, () => res.fields)
       );
     },
   });

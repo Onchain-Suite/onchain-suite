@@ -26,10 +26,12 @@ import { useOrgSwitcherContextOptional } from "@/layout/components/org-switcher-
 import { cn } from "@/lib/utils";
 
 import {
+  automationReportKeys,
+  automationReportQueries,
+} from "../automation-report.queries";
+import {
   type AutomationReportRow,
-  buildAutomationReport,
-  fetchAutomationTimeSeries,
-  fetchEmailDomainSummary,
+  type ReportProgress,
 } from "../automation-report.service";
 import {
   AutomationTrendChart,
@@ -59,14 +61,6 @@ const ExclamationTriangleIcon = hugeicon(
 const formatCount = (value: number) => value.toLocaleString();
 const formatPercent = (value: number | null): ReactNode =>
   value === null ? <NoValue /> : `${value.toFixed(1)}%`;
-
-/** Query key root - shared with the Refresh button so every query invalidates. */
-const REPORT_QUERY_ROOT = ["reports", "automation"] as const;
-
-interface ReportProgress {
-  current: number;
-  total: number;
-}
 
 const STATUS_TONE: Record<string, string> = {
   active: "text-success",
@@ -193,34 +187,18 @@ export function AutomationStatsView(): ReactElement {
   const [renderedAt, setRenderedAt] = useState<Date | null>(null);
 
   const reportQuery = useQuery({
-    queryKey: [...REPORT_QUERY_ROOT, "summary", organizationId],
-    queryFn: ({ signal }) =>
-      buildAutomationReport({
-        signal,
-        onProgress: (progress) => setReportProgress(progress),
-      }),
+    ...automationReportQueries.summary(organizationId, setReportProgress),
     enabled: Boolean(organizationId),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
   });
 
   const domainSummaryQuery = useQuery({
-    queryKey: [...REPORT_QUERY_ROOT, "email-domains", organizationId],
-    queryFn: ({ signal }) => fetchEmailDomainSummary({ signal }),
+    ...automationReportQueries.emailDomains(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
   });
 
   const trendQuery = useQuery({
-    queryKey: [...REPORT_QUERY_ROOT, "time-series", organizationId],
-    queryFn: ({ signal }) => fetchAutomationTimeSeries("30days", { signal }),
+    ...automationReportQueries.timeSeries(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
   });
 
   const refreshedAt = reportQuery.dataUpdatedAt;
@@ -232,7 +210,7 @@ export function AutomationStatsView(): ReactElement {
   const refresh = useCallback(() => {
     setReportProgress(null);
     queryClient
-      .invalidateQueries({ queryKey: REPORT_QUERY_ROOT })
+      .invalidateQueries({ queryKey: automationReportKeys.all })
       .catch(() => undefined);
   }, [queryClient]);
 

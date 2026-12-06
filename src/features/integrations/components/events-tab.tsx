@@ -7,7 +7,7 @@ import { Segmented } from "@/components/page/segmented";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import { connectionsService } from "../connections.service";
+import { connectionsQueries } from "../connections.queries";
 import { contractsTile, productEventsTile } from "../utils/events";
 import { ContractsView } from "./events/contracts-view";
 import { EventsHealth } from "./events/events-health";
@@ -44,12 +44,8 @@ export function EventsTab() {
   // Read here, not in the pane, so the health tile and the tab's count are
   // right before the Product events view is opened.
   const catalogQuery = useQuery({
-    queryKey: ["events", "catalog", organizationId],
+    ...connectionsQueries.eventsCatalog(organizationId),
     enabled,
-    retry: false,
-    staleTime: 5 * 60_000,
-    queryFn: () =>
-      connectionsService.eventsCatalog(organizationId ?? undefined),
   });
 
   const contracts = useMemo(

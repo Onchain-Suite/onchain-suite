@@ -8,7 +8,7 @@ import {
   SegmentRuleExplanation,
   SegmentRulesProblem,
 } from "./segment-rule-explanation";
-import { segmentRulesService } from "@/intelligence/segment-rules.service";
+import { intelligenceQueries } from "@/intelligence/intelligence.queries";
 
 /**
  * "Why these members": the saved segment's rules, each with how many
@@ -16,13 +16,7 @@ import { segmentRulesService } from "@/intelligence/segment-rules.service";
  * nothing for segments without rules (wallet lists, tag lists).
  */
 export function SegmentExplainPanel({ segmentId }: { segmentId: string }) {
-  const query = useQuery({
-    queryKey: ["intelligence", "segments", segmentId, "explain"],
-    queryFn: () => segmentRulesService.explainSegment(segmentId),
-    enabled: segmentId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const query = useQuery(intelligenceQueries.segmentExplain(segmentId));
   const explain = query.data;
   if (!explain || (explain.rules.length === 0 && !explain.rulesProblem)) {
     return null;

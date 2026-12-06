@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import type { WebhookEndpoint, WebhookStatus } from "../contracts";
+import { developerQueries } from "../developer.queries";
 import { developerService } from "../developer.service";
-import { developerKeys } from "../utils/developer";
 
 interface WebhookStatusChange {
   id: string;
@@ -21,9 +21,8 @@ const reason = (err: unknown, fallback: string) =>
 export function useWebhooks() {
   const { organizationId } = useAccountOrg();
   return useQuery({
-    queryKey: developerKeys.webhooks(organizationId),
+    ...developerQueries.webhooks(organizationId),
     enabled: Boolean(organizationId),
-    queryFn: () => developerService.listWebhooks(organizationId ?? undefined),
   });
 }
 
@@ -31,11 +30,8 @@ export function useWebhooks() {
 export function useWebhookTopics(enabled: boolean) {
   const { organizationId } = useAccountOrg();
   return useQuery({
-    queryKey: developerKeys.topics(organizationId),
+    ...developerQueries.topics(organizationId),
     enabled: enabled && Boolean(organizationId),
-    staleTime: 30 * 60 * 1000,
-    queryFn: () =>
-      developerService.listWebhookEvents(organizationId ?? undefined),
   });
 }
 
@@ -46,7 +42,7 @@ export function useWebhookTopics(enabled: boolean) {
 export function useWebhookActions() {
   const { organizationId } = useAccountOrg();
   const queryClient = useQueryClient();
-  const key = developerKeys.webhooks(organizationId);
+  const key = developerQueries.webhooks(organizationId).queryKey;
   const orgId = organizationId ?? undefined;
   const refresh = () => queryClient.invalidateQueries({ queryKey: key });
 

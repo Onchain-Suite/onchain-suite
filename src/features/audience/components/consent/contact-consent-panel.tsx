@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { consentService } from "@/audience/consent.service";
+import { audiencePanelQueries } from "@/audience/audience-panels.queries";
 import type { ConsentView } from "@/audience/contracts";
 import { consentDateLabel, consentSourceLabel } from "@/audience/utils/consent";
 
@@ -65,11 +65,8 @@ export function ContactConsentPanel({
   open,
 }: ContactConsentPanelProps) {
   const query = useQuery({
-    queryKey: ["audience", "profile-consent", profileId],
-    queryFn: () => consentService.getProfileConsent(profileId),
+    ...audiencePanelQueries.profileConsent(profileId),
     enabled: open && profileId.length > 0,
-    retry: false,
-    staleTime: 60_000,
   });
 
   if (query.isError) return null;

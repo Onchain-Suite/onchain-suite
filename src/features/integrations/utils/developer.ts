@@ -4,14 +4,6 @@ import { TOPIC_DESCRIPTIONS, TOPIC_GROUPS } from "../data/webhook-topics";
 
 /* Pure rules behind the Webhooks and API tabs. */
 
-/** Query keys, scoped to the workspace so a switch never shows another's keys. */
-export const developerKeys = {
-  keys: (orgId: string | null) => ["developer", "keys", orgId] as const,
-  webhooks: (orgId: string | null) => ["developer", "webhooks", orgId] as const,
-  topics: (orgId: string | null) =>
-    ["developer", "webhook-events", orgId] as const,
-};
-
 /** Events carry contact data, so an endpoint must be https with a real host. */
 export const isHttpsUrl = (url: string): boolean =>
   /^https:\/\/[^\s/.]+\.[^\s/]+/i.test(url.trim());

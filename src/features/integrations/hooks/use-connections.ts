@@ -6,16 +6,10 @@ import { useMemo } from "react";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
+import { connectionsKeys, connectionsQueries } from "../connections.queries";
 import { connectionsService } from "../connections.service";
 import type { ConnectionCredentials, ConnectionSummary } from "../contracts";
 import { findConnection } from "../utils/connections";
-
-/** Prefix shared with the Settings Telegram/Discord cards, so saving here
- *  refreshes them too (and vice versa). */
-export const CONNECTIONS_PREFIX = ["organization", "connections"] as const;
-
-export const connectionsKey = (orgId: string | null) =>
-  [...CONNECTIONS_PREFIX, "all", orgId] as const;
 
 /**
  * Every saved connection for the workspace, read once and shared by the
@@ -28,12 +22,8 @@ export function useConnections() {
   const canManage = role === "OWNER" || role === "ADMIN";
 
   const query = useQuery({
-    queryKey: connectionsKey(organizationId),
+    ...connectionsQueries.list(organizationId),
     enabled: canManage && Boolean(organizationId),
-    retry: false,
-    staleTime: 60_000,
-    queryFn: () =>
-      connectionsService.list(undefined, organizationId ?? undefined),
   });
 
   return {
@@ -64,9 +54,9 @@ interface SaveConnectionVars {
 export function useConnectionMutations() {
   const { organizationId } = useAccountOrg();
   const qc = useQueryClient();
-  const key = connectionsKey(organizationId);
+  const key = connectionsQueries.list(organizationId).queryKey;
 
-  const refresh = () => qc.invalidateQueries({ queryKey: CONNECTIONS_PREFIX });
+  const refresh = () => qc.invalidateQueries({ queryKey: connectionsKeys.all });
 
   const save = useMutation({
     mutationFn: (v: SaveConnectionVars) =>

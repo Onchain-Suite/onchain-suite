@@ -8,7 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { cn } from "@/lib/utils";
 
-import { type AuditEntry, auditService } from "@/settings/audit.service";
+import { auditQueries } from "@/settings/audit.queries";
+import type { AuditEntry } from "@/settings/audit.service";
 import { SettingsCard } from "@/settings/components/settings-card";
 
 /** Human labels for the area filter chips (ids come from the backend). */
@@ -56,14 +57,7 @@ export function AuditLog() {
   const [area, setArea] = useState<string | null>(null);
 
   const query = useInfiniteQuery({
-    queryKey: ["organization", "audit", area ?? "all"],
-    queryFn: ({ pageParam }) =>
-      auditService.list({
-        area: area ?? undefined,
-        cursor: pageParam ?? undefined,
-      }),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    ...auditQueries.list(area),
     retry: false,
     refetchOnWindowFocus: false,
   });

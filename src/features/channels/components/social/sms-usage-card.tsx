@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import { CONNECTIONS_PREFIX, connectionsService } from "@/integrations";
+import { channelsQueries } from "@/channels/channels.queries";
 
 const usd = (n: number) =>
   n.toLocaleString("en-US", { style: "currency", currency: "USD" });
@@ -37,12 +37,8 @@ const STATUS: Record<string, string> = {
 export function SmsUsageCard() {
   const { organizationId } = useAccountOrg();
   const usage = useQuery({
-    queryKey: [...CONNECTIONS_PREFIX, "sms", "usage", organizationId],
+    ...channelsQueries.smsUsage(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    staleTime: 5 * 60_000,
-    queryFn: () =>
-      connectionsService.smsManagedUsage(organizationId ?? undefined),
   });
 
   const u = usage.data;

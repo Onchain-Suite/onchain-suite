@@ -5,6 +5,7 @@ import { useCallback, useMemo } from "react";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
+import { connectionsQueries } from "../connections.queries";
 import { ConnectionsError } from "../connections.service";
 import { connectorRunsService } from "../connector-runs.service";
 import type {
@@ -15,9 +16,6 @@ import { isRunLive } from "../utils/runs";
 
 /** While a run is live. One cheap read; the server does not throttle it. */
 const POLL_MS = 3_000;
-
-export const connectorRunKey = (orgId: string | null, connector: string) =>
-  ["organization", "integrations", "run", orgId, connector] as const;
 
 /**
  * A connector's background run: what the server says it is doing, and the
@@ -34,21 +32,13 @@ export function useConnectorRun(connector: string) {
   const { organizationId } = useAccountOrg();
   const qc = useQueryClient();
   const key = useMemo(
-    () => connectorRunKey(organizationId, connector),
+    () => connectionsQueries.run(organizationId, connector).queryKey,
     [organizationId, connector]
   );
 
   const query = useQuery({
-    queryKey: key,
+    ...connectionsQueries.run(organizationId, connector),
     enabled: Boolean(organizationId),
-    retry: false,
-    staleTime: 0,
-    queryFn: ({ signal }) =>
-      connectorRunsService.status(
-        connector,
-        signal,
-        organizationId ?? undefined
-      ),
     refetchInterval: (q) => (isRunLive(q.state.data) ? POLL_MS : false),
   });
 

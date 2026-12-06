@@ -12,6 +12,7 @@ import { BackgroundMigration } from "./background-migration";
 import { ExportRun } from "./export-run";
 import { MigrationSummary } from "./migration-summary";
 import {
+  audienceKeys,
   type ConsentDraft,
   consentDraftError,
   EMPTY_CONSENT_DRAFT,
@@ -120,8 +121,7 @@ function PagedMigration({
 
   const start = async () => {
     await run.start();
-    qc.invalidateQueries({ queryKey: ["audience"] });
-    qc.invalidateQueries({ queryKey: ["lists"] });
+    qc.invalidateQueries({ queryKey: audienceKeys.all });
   };
 
   const t = run.totals;

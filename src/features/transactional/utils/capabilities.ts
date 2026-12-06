@@ -10,11 +10,6 @@ export type Capability = "checking" | "available" | "missing";
 
 export type TransactionalPart = "templates" | "otp" | "settings";
 
-export const capabilityKeys = {
-  part: (orgId: string | null, part: TransactionalPart) =>
-    ["emails-api", "capability", orgId, part] as const,
-};
-
 /**
  * A probe's outcome as a capability. Only a 404 hides a part. Anything else
  * that failed (401, 403, 422, a 500, no answer) means the route is there, or

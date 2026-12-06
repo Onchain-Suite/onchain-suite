@@ -75,7 +75,6 @@ export type {
   IntelligenceWalletEnrichmentEnqueueResponse,
   IntelligenceWalletEnrichmentMetricsResponse,
 } from "./contracts";
-export { intelligenceKeys, intelligenceQueries } from "./intelligence.queries";
 export {
   request as intelligenceRequest,
   requestEnvelope as intelligenceRequestEnvelope,

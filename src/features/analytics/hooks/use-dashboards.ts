@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getSelectedOrganizationId } from "@/lib/utils";
 
+import { analyticsKeys, analyticsQueries } from "../analytics.queries";
 import type { ChartSpec, Dashboard, UpdateDashboardBody } from "../contracts";
 import { dashboardsApi } from "../dashboards.service";
 import { composeCharts } from "../utils/compose-charts";
@@ -18,35 +19,25 @@ interface PublishDashboardVars {
   title: string;
 }
 
-const root = () =>
-  ["analytics", "dashboards", getSelectedOrganizationId() ?? ""] as const;
-
 export function useDashboardList() {
-  return useQuery({
-    queryKey: [...root(), "list"] as const,
-    queryFn: () => dashboardsApi.list(),
-  });
+  return useQuery(analyticsQueries.dashboardList());
 }
 
 export function useDashboard(id: string) {
-  return useQuery({
-    queryKey: [...root(), "one", id] as const,
-    queryFn: () => dashboardsApi.get(id),
-  });
+  return useQuery(analyticsQueries.dashboard(id));
 }
 
 export function useDashboardLinks(id: string, enabled: boolean) {
-  return useQuery({
-    queryKey: [...root(), "links", id] as const,
-    queryFn: () => dashboardsApi.links(id),
-    enabled,
-  });
+  return useQuery({ ...analyticsQueries.dashboardLinks(id), enabled });
 }
 
 /** Create, edit, copy, delete and publish dashboards; every change refreshes the lists. */
 export function useDashboardActions() {
   const qc = useQueryClient();
-  const refresh = () => qc.invalidateQueries({ queryKey: root() });
+  const refresh = () =>
+    qc.invalidateQueries({
+      queryKey: analyticsKeys.dashboards(getSelectedOrganizationId() ?? ""),
+    });
 
   const create = useMutation({
     mutationFn: (name: string) => dashboardsApi.create({ name }),
@@ -57,7 +48,10 @@ export function useDashboardActions() {
       dashboardsApi.update(id, body),
     // The open dashboard updates at once, so a chart appears as it is saved.
     onMutate: async ({ id, body }) => {
-      const key = [...root(), "one", id] as const;
+      const key = analyticsKeys.dashboard(
+        getSelectedOrganizationId() ?? "",
+        id
+      );
       await qc.cancelQueries({ queryKey: key });
       const previous = qc.getQueryData<Dashboard | null>(key);
       if (previous)

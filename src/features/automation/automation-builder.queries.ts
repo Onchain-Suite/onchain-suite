@@ -41,6 +41,9 @@ export const automationBuilderKeys = {
     ["automations", automationId, "watches"] as const,
   flowAnalytics: (automationId: string) =>
     ["automations", "flow-analytics", automationId] as const,
+  /** One saved contract interface; the organization is not part of the key. */
+  contractInterface: (chain: string, address: string) =>
+    ["contract-interface", chain, address] as const,
 };
 
 export const automationBuilderQueries = {
@@ -176,5 +179,16 @@ export const automationBuilderQueries = {
       retry: false,
       refetchOnWindowFocus: false,
       staleTime: 30_000,
+    }),
+
+  contractInterface: (
+    chain: string,
+    address: string,
+    organizationId: string | undefined
+  ) =>
+    queryOptions({
+      queryKey: automationBuilderKeys.contractInterface(chain, address),
+      queryFn: () =>
+        automationService.getContractInterface(chain, address, organizationId),
     }),
 };

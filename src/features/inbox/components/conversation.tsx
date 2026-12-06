@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import { EmptyState } from "@/components/common";
 
+import { inboxKeys } from "../inbox.queries";
 import { inboxService } from "../inbox.service";
 import { type InboxThreadDetail, type InboxThreadListItem } from "../types";
 import ConversationHeader from "./conversation-header";
@@ -47,10 +48,10 @@ const Conversation = ({
     },
     onSuccess: async () => {
       setReplyText("");
-      await queryClient.invalidateQueries({ queryKey: ["inbox", "thread"] });
-      await queryClient.invalidateQueries({ queryKey: ["inbox", "threads"] });
+      await queryClient.invalidateQueries({ queryKey: inboxKeys.threadAll() });
+      await queryClient.invalidateQueries({ queryKey: inboxKeys.threadsAll() });
       await queryClient.invalidateQueries({
-        queryKey: ["inbox", "unread-count"],
+        queryKey: inboxKeys.unreadCount(),
       });
     },
     onError: (err) => {

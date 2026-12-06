@@ -19,12 +19,72 @@ import { contactFieldsService } from "./contact-fields.service";
 import type {
   AudienceSearchParams,
   AudienceTag,
+  ExportRequestFilter,
   ProfileActivityParams,
 } from "./contracts";
+import type { ContactSortDir } from "./types/audience-page";
 import { totalFromMeta } from "./utils/audience-tags";
+
+/** Params of one contacts-table page (part of its key). */
+export interface ProfilesPageParams {
+  page: number;
+  limit: number;
+  sortDir: ContactSortDir | null;
+}
+
+/** Params of one suppressions page (part of its key). */
+export interface SuppressionsKeyParams {
+  page: number;
+  limit: number;
+}
 
 export const audienceKeys = {
   all: ["audience"] as const,
+  /** Prefix of every contacts-table page query. */
+  profilesAll: () => [...audienceKeys.all, "profiles"] as const,
+  /** One server page of contacts; `params` is part of the key. */
+  profilesPage: (params: ProfilesPageParams) =>
+    [...audienceKeys.profilesAll(), params] as const,
+  /** The campaign contact picker's search results (a `profilesAll()` child). */
+  campaignContacts: (search: string) =>
+    [...audienceKeys.profilesAll(), "campaign-contacts", search] as const,
+  /** One-row `listProfiles` read for the total contact count. */
+  profilesCount: () => [...audienceKeys.profilesAll(), "count"] as const,
+  campaignReachableCount: () =>
+    [...audienceKeys.all, "campaign-reachable-count"] as const,
+  overviewAll: () => [...audienceKeys.all, "overview"] as const,
+  segmentsAll: () => [...audienceKeys.all, "segments"] as const,
+  tagsAll: () => [...audienceKeys.all, "tags"] as const,
+  /** Prefix of every sync query (the latest sync and each polled job). */
+  syncAll: () => [...audienceKeys.all, "sync"] as const,
+  syncJob: (jobId: string | null) =>
+    [...audienceKeys.syncAll(), jobId] as const,
+  walletOnchainSummary: (walletKey: string) =>
+    [...audienceKeys.all, "wallet-onchain-summary", "one", walletKey] as const,
+  suppressionsAll: () => [...audienceKeys.all, "suppressions"] as const,
+  suppressions: (params: SuppressionsKeyParams) =>
+    [...audienceKeys.suppressionsAll(), params] as const,
+  /** Prefix of one list's member pages, for invalidation. */
+  segmentMembersAll: (segmentId: string) =>
+    [...audienceKeys.all, "segment-members", segmentId] as const,
+  segmentMembers: (segmentId: string, page: number) =>
+    [...audienceKeys.segmentMembersAll(segmentId), page] as const,
+  addContacts: (search: string) =>
+    [...audienceKeys.all, "add-contacts", search] as const,
+  profileHealth: (profileId: string) =>
+    [...audienceKeys.all, "profile-health", profileId] as const,
+  profileConsent: (profileId: string) =>
+    [...audienceKeys.all, "profile-consent", profileId] as const,
+  importReport: (jobId: string | null) =>
+    [...audienceKeys.all, "import-report", jobId] as const,
+  importPresets: () => [...audienceKeys.all, "imports", "presets"] as const,
+  exportRequestsAll: () => [...audienceKeys.all, "export-requests"] as const,
+  exportRequests: (filter: ExportRequestFilter) =>
+    [...audienceKeys.exportRequestsAll(), filter] as const,
+  segmentRulesPreview: (rulesKey: string) =>
+    [...audienceKeys.all, "segment-rules", "preview", rulesKey] as const,
+  segmentRulesSupported: () =>
+    [...audienceKeys.all, "segment-rules", "supported"] as const,
   /** Prefix of every per-tag count query, for invalidation. */
   tagCountsAll: () => [...audienceKeys.all, "tag-counts"] as const,
   tagCounts: (tags: readonly string[]) =>
@@ -32,18 +92,18 @@ export const audienceKeys = {
   tagMembers: (tag: string | null, page: number) =>
     [...audienceKeys.all, "tag-members", tag, page] as const,
   overview: (orgId: string | null) =>
-    [...audienceKeys.all, "overview", orgId] as const,
+    [...audienceKeys.overviewAll(), orgId] as const,
   // Under ["audience", "sync"], so invalidating syncs refreshes it too.
   latestSync: (orgId: string | null) =>
-    [...audienceKeys.all, "sync", "latest", orgId] as const,
+    [...audienceKeys.syncAll(), "latest", orgId] as const,
   /** Prefix of every contact-fields query, for invalidation. */
   contactFieldsAll: () => [...audienceKeys.all, "contact-fields"] as const,
   contactFields: (orgId: string | null) =>
     [...audienceKeys.contactFieldsAll(), orgId] as const,
   /** `GET /audience/segments`: the page size is part of the key. */
   segments: (orgId: string | null, params: AudienceSearchParams = {}) =>
-    [...audienceKeys.all, "segments", "list", orgId, params] as const,
-  tags: (orgId: string | null) => [...audienceKeys.all, "tags", orgId] as const,
+    [...audienceKeys.segmentsAll(), "list", orgId, params] as const,
+  tags: (orgId: string | null) => [...audienceKeys.tagsAll(), orgId] as const,
   profileActivity: (
     orgId: string | null,
     profileId: string,

@@ -4,7 +4,6 @@ import type { WebhookEndpoint } from "../contracts";
 import { API_BASE_URL, API_ENDPOINTS } from "../data/api-reference";
 import {
   curlFor,
-  developerKeys,
   groupEndpoints,
   groupTopics,
   isHttpsUrl,
@@ -32,17 +31,6 @@ const endpoint = (id: string) => {
   if (!found) throw new Error(`no endpoint ${id}`);
   return found;
 };
-
-describe("developerKeys", () => {
-  it("keeps one workspace's keys apart from another's", () => {
-    expect(developerKeys.keys("org_a")).not.toEqual(
-      developerKeys.keys("org_b")
-    );
-    expect(developerKeys.webhooks("org_a")).not.toEqual(
-      developerKeys.webhooks("org_b")
-    );
-  });
-});
 
 describe("isHttpsUrl", () => {
   it("accepts an https address with a host", () => {

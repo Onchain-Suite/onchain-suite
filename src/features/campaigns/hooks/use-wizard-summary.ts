@@ -16,7 +16,7 @@ import {
   resolveTemplateName,
 } from "@/campaigns/utils/wizard-summary";
 import type { CampaignFormData } from "@/campaigns/validations";
-import { LIBRARY_EMAIL_TEMPLATES, templatesService } from "@/templates";
+import { LIBRARY_EMAIL_TEMPLATES, templatesQueries } from "@/templates";
 
 export interface WizardSummaryView {
   summary: WizardSummaryValues;
@@ -63,11 +63,8 @@ export function useWizardSummary(
   // Saved templates, so the summary can show a template's NAME instead of its
   // backend id (library templates resolve locally without a fetch).
   const summaryTemplatesQuery = useQuery({
-    queryKey: ["templates", "list", "campaign-summary", organizationId],
+    ...templatesQueries.summaryList(organizationId),
     enabled: Boolean(organizationId),
-    staleTime: 5 * 60_000,
-    retry: false,
-    queryFn: () => templatesService.list({}, organizationId ?? undefined),
   });
 
   const templateId = selectedTemplate ?? "";

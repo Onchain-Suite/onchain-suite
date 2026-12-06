@@ -16,6 +16,7 @@ import {
 
 import type { AudienceImportReportBucket } from "../audience.service";
 import { audienceService } from "../audience.service";
+import { audiencePanelQueries } from "@/audience/audience-panels.queries";
 
 const ArrowDownTrayIcon = hugeicon(Download04Icon, "ArrowDownTrayIcon");
 
@@ -45,13 +46,7 @@ export function ImportReportDialog({
 }: ImportReportDialogProps) {
   const open = jobId !== null;
 
-  const reportQuery = useQuery({
-    queryKey: ["audience", "import-report", jobId],
-    enabled: open,
-    retry: false,
-    refetchOnWindowFocus: false,
-    queryFn: () => audienceService.getImportReport(jobId as string),
-  });
+  const reportQuery = useQuery(audiencePanelQueries.importReport(jobId));
 
   const pdfMutation = useMutation({
     mutationFn: () => audienceService.downloadImportReportPdf(jobId as string),

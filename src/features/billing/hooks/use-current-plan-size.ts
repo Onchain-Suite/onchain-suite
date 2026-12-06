@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
-import { billingService } from "../billing.service";
+import { billingQueries } from "../billing.queries";
 import type { CurrentPlanSize } from "../utils/plan-change";
 
 const positive = (v: unknown): number | null =>
@@ -27,17 +27,13 @@ const positive = (v: unknown): number | null =>
 export function useCurrentPlanSize(): CurrentPlanSize {
   const orgId = getSelectedOrganizationId();
   const usage = useQuery({
-    queryKey: ["billing", "plan-usage", orgId],
-    queryFn: () => billingService.getPlanUsage(orgId ?? undefined),
-    enabled: Boolean(orgId),
+    ...billingQueries.planUsage(orgId),
     retry: false,
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
   });
   const subscription = useQuery({
-    queryKey: ["billing", "subscription", orgId],
-    queryFn: () => billingService.getSubscription(orgId ?? undefined),
-    enabled: Boolean(orgId),
+    ...billingQueries.subscription(orgId),
     retry: false,
     staleTime: 60 * 1000,
     refetchOnWindowFocus: false,

@@ -5,12 +5,7 @@ import {
   PlusSignIcon,
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -21,12 +16,12 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 import { type AudienceProfile, audienceService } from "../audience.service";
+import { audienceKeys } from "@/audience/audience.queries";
+import { audiencePanelQueries } from "@/audience/audience-panels.queries";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
-
-const RESULTS_LIMIT = 25;
 
 /** A readable label for a contact row: name, else email, else a short wallet. */
 function profileLabel(p: AudienceProfile): string {
@@ -63,18 +58,7 @@ export function AudienceAddContacts({
     return () => window.clearTimeout(id);
   }, [query]);
 
-  const searchQuery = useQuery({
-    queryKey: ["audience", "add-contacts", debounced],
-    queryFn: ({ signal }) =>
-      audienceService.listProfiles(
-        { q: debounced || undefined, limit: RESULTS_LIMIT },
-        undefined,
-        { signal }
-      ),
-    placeholderData: keepPreviousData,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const searchQuery = useQuery(audiencePanelQueries.addContacts(debounced));
 
   const results = useMemo<AudienceProfile[]>(() => {
     const raw = searchQuery.data as
@@ -93,9 +77,9 @@ export function AudienceAddContacts({
     onSuccess: async (_res, ids) => {
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ["audience", "segment-members", segmentId],
+          queryKey: audienceKeys.segmentMembersAll(segmentId),
         }),
-        queryClient.invalidateQueries({ queryKey: ["audience", "segments"] }),
+        queryClient.invalidateQueries({ queryKey: audienceKeys.segmentsAll() }),
       ]);
       toast.success(
         `Added ${ids.length} contact${ids.length === 1 ? "" : "s"} to the list.`

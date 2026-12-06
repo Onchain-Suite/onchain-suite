@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
-import { billingService } from "../billing.service";
+import { billingQueries } from "../billing.queries";
 import type { LineQuote } from "../contracts";
 import type { PlanSelection } from "../types/plan-picker";
 
@@ -38,20 +38,7 @@ export function usePlanPickerQuote(
   const debouncedSeats = useDebouncedValue(extraSeats);
 
   const quoteQuery = useQuery({
-    queryKey: [
-      "billing",
-      "line-quote",
-      selection,
-      debouncedUnits,
-      debouncedSeats,
-    ],
-    queryFn: () =>
-      billingService.getLineQuote(
-        selection === "send" ? "send" : "suite",
-        debouncedUnits,
-        { extraSeats: debouncedSeats }
-      ),
-    enabled: selection !== "payg",
+    ...billingQueries.lineQuote(selection, debouncedUnits, debouncedSeats),
     retry: false,
     refetchOnWindowFocus: false,
     staleTime: 5 * 60 * 1000,

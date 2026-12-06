@@ -15,12 +15,12 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { authClient } from "@/lib/auth-client";
-import { getSecurityStatus } from "@/lib/passkey";
 
 import { DefinitionGrid, SettingsCard, StatusPill } from "../settings-card";
 import TwoFactorAuthModal from "../two-factor-auth-modal";
 import PasskeysSection from "./passkeys-section";
 import { useUserProfile } from "./use-user-profile";
+import { securityQueries } from "@/settings/security.queries";
 import { fadeInUp } from "@/settings/utils";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
@@ -60,8 +60,7 @@ const Security = () => {
   // security status; default to hidden until we know, so a non-owner never sees
   // the 2FA affordance flash in.
   const securityStatusQuery = useQuery({
-    queryKey: ["security-status"],
-    queryFn: ({ signal }) => getSecurityStatus(signal),
+    ...securityQueries.status(),
     staleTime: 60_000,
   });
   const twoFactorAllowed =

@@ -22,6 +22,7 @@ const connection = vi.hoisted(() => ({ current: null as unknown }));
 const org = vi.hoisted(() => ({ current: "org_1" }));
 vi.mock("@/integrations/hooks/use-connections", () => ({
   CONNECTIONS_PREFIX: ["organization", "connections"],
+  connectionsKeys: { all: ["organization", "connections"] },
   useConnection: () => ({
     organizationId: org.current,
     canManage: true,

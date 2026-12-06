@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 
 import { PRIVATE_ROUTES } from "@/config/app-routes";
 
-import { billingService } from "../billing.service";
+import { billingKeys, billingQueries } from "../billing.queries";
 import {
   clearPendingCheckout,
   normalizeUpgradeStatus,
@@ -94,8 +94,7 @@ export function PaymentThankYou() {
   // "cmrgnlkg500003oiszhyn1fvi"), never a display name - resolve it against the
   // plans catalog so we never show a raw id on the receipt.
   const plansQuery = useQuery({
-    queryKey: ["billing", "plans"],
-    queryFn: () => billingService.getPlans(),
+    ...billingQueries.plans(),
     staleTime: 5 * 60_000,
   });
 
@@ -142,8 +141,7 @@ export function PaymentThankYou() {
   const providerLabel = isStripeSubscription ? "Stripe" : "Blockradar";
 
   const statusQuery = useQuery({
-    queryKey: ["billing", "checkout-status", reference],
-    queryFn: () => billingService.getBlockradarUpgradeStatus(reference),
+    ...billingQueries.checkoutStatus(reference),
     // Only Blockradar deposits are pollable here; a Stripe subscription confirms
     // via its own webhook, so polling its ref against the Blockradar status
     // endpoint would just error on a loop.
@@ -158,7 +156,7 @@ export function PaymentThankYou() {
     if (normalizeUpgradeStatus(statusQuery.data) === "completed") {
       setConfirmed(true);
       clearPendingCheckout();
-      queryClient.invalidateQueries({ queryKey: ["billing"] });
+      queryClient.invalidateQueries({ queryKey: billingKeys.all });
     }
   }, [statusQuery.data, confirmed, queryClient]);
 

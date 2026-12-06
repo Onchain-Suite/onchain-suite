@@ -7,32 +7,6 @@ import type { EmailApiFailure } from "./email-log";
 
 /* Pure rules behind the template list and editor. */
 
-/** Query keys, scoped to the workspace so a switch never shows another's. */
-export const templateKeys = {
-  all: (orgId: string | null) => ["emails-api", "templates", orgId] as const,
-  list: (orgId: string | null, q: string) =>
-    ["emails-api", "templates", orgId, "list", { q }] as const,
-  detail: (orgId: string | null, idOrAlias: string | null) =>
-    ["emails-api", "templates", orgId, "detail", idOrAlias] as const,
-  versions: (orgId: string | null, idOrAlias: string | null) =>
-    ["emails-api", "templates", orgId, "versions", idOrAlias] as const,
-  render: (
-    orgId: string | null,
-    idOrAlias: string | null,
-    revision: string,
-    version: number | null,
-    variables: Record<string, string>
-  ) =>
-    [
-      "emails-api",
-      "templates",
-      orgId,
-      "render",
-      idOrAlias,
-      { revision, version, variables },
-    ] as const,
-};
-
 export const TEMPLATE_PAGE_SIZE = 50;
 
 /** Aliases are `[a-z0-9-_]{1,64}` and unique per workspace (the API checks that). */

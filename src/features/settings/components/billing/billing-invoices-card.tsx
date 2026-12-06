@@ -14,7 +14,11 @@ import { isJsonObject } from "@/lib/utils";
 import { formatUsd } from "@/utils/number-format";
 
 import { SettingsCard, StatusPill } from "../settings-card";
-import { billingService, type CustomerInvoice } from "@/billing";
+import {
+  billingQueries,
+  billingService,
+  type CustomerInvoice,
+} from "@/billing";
 import {
   invoiceRowAction,
   isPaidInvoice,
@@ -73,8 +77,7 @@ const toInvoiceArray = (payload: unknown): CustomerInvoice[] => {
  */
 export function BillingInvoicesCard() {
   const invoicesQuery = useQuery({
-    queryKey: ["billing", "customer-invoices"],
-    queryFn: () => billingService.getBillingInvoices(),
+    ...billingQueries.customerInvoices(),
     retry: false,
     refetchOnWindowFocus: false,
     staleTime: 60_000,

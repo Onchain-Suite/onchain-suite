@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getSelectedOrganizationId } from "@/lib/utils";
 import { formatCount as formatNum, formatUsd } from "@/utils/number-format";
 
-import { billingService } from "@/billing";
+import { billingQueries } from "@/billing";
 
 /**
  * Itemised usage→cost breakdown for the current org: each meter's usage priced
@@ -16,12 +16,7 @@ import { billingService } from "@/billing";
 export function UsageCostBreakdown() {
   const orgId = getSelectedOrganizationId();
   const query = useQuery({
-    queryKey: ["billing", "priced-usage", orgId],
-    enabled: Boolean(orgId),
-    queryFn: () =>
-      billingService.getPricedUsage(orgId ?? undefined, {
-        orgId: orgId ?? undefined,
-      }),
+    ...billingQueries.pricedUsage(orgId),
     staleTime: 60_000,
   });
 

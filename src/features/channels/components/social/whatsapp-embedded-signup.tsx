@@ -6,19 +6,17 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 
+import { channelsQueries } from "@/channels/channels.queries";
 import {
   type FacebookSdk,
   loadFacebookSdk,
   readSignupMessage,
 } from "@/channels/utils/facebook-sdk";
 import {
-  CONNECTIONS_PREFIX,
+  connectionsKeys,
   connectionsService,
   useConnection,
 } from "@/integrations";
-
-export const whatsappEmbeddedKey = (orgId: string | null) =>
-  [...CONNECTIONS_PREFIX, "whatsapp", "embedded", orgId] as const;
 
 /**
  * "Connect with Facebook": Meta's Embedded Signup. The person creates or picks
@@ -53,12 +51,8 @@ export function WhatsAppEmbeddedSignup() {
   const pending = useRef<PendingSignup>({});
 
   const settings = useQuery({
-    queryKey: whatsappEmbeddedKey(organizationId),
+    ...channelsQueries.whatsappEmbedded(organizationId),
     enabled: canManage && Boolean(organizationId),
-    retry: false,
-    staleTime: 5 * 60_000,
-    queryFn: () =>
-      connectionsService.whatsappEmbeddedSettings(organizationId ?? undefined),
   });
 
   const s = settings.data;
@@ -105,7 +99,7 @@ export function WhatsAppEmbeddedSignup() {
         { code, wabaId, phoneNumberId },
         orgId ?? undefined
       );
-      await qc.invalidateQueries({ queryKey: CONNECTIONS_PREFIX });
+      await qc.invalidateQueries({ queryKey: connectionsKeys.all });
       if (r.warning) toast.warning(r.warning);
       else
         toast.success(`WhatsApp connected${r.label ? ` as ${r.label}` : ""}`);

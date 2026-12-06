@@ -73,7 +73,7 @@ export function useStepMutations({
     mutationFn: (name: string) => audienceService.createSegment({ name }),
     onSuccess: async (created, name) => {
       await queryClient.invalidateQueries({
-        queryKey: [...audienceKeys.all, "segments"],
+        queryKey: audienceKeys.segmentsAll(),
       });
       const id = asString((created as { id?: unknown } | null)?.id);
       const label =

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { discordContent, restoreDiscord } from "./discord-content";
-import { toDiscordServers } from "./discord-post-target";
 import { discordPostOutcome } from "./discord-send";
+import { toDiscordServers } from "./discord-servers";
 
 describe("discordContent / restoreDiscord", () => {
   it("round-trips a crossposted post that pings a role", () => {

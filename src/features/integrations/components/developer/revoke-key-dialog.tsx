@@ -14,9 +14,8 @@ import {
 } from "@/components/ui/dialog";
 
 import type { DeveloperKey } from "@/integrations/contracts";
+import { developerKeys } from "@/integrations/developer.queries";
 import { developerService } from "@/integrations/developer.service";
-
-const DEVELOPER_KEYS = ["developer", "keys"] as const;
 
 export interface RevokeKeyDialogProps {
   keyRow: DeveloperKey | null;
@@ -38,7 +37,7 @@ export function RevokeKeyDialog({
     mutationFn: (id: string) => developerService.revokeKey(id),
     onSuccess: () => {
       toast.success("Key revoked.");
-      queryClient.invalidateQueries({ queryKey: DEVELOPER_KEYS });
+      queryClient.invalidateQueries({ queryKey: developerKeys.keysAll() });
       onOpenChange(false);
     },
     onError: (err) =>

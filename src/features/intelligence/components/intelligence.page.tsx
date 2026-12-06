@@ -24,12 +24,12 @@ import { formatCount } from "@/utils/number-format";
 
 import { useEnrichmentStatus } from "../hooks/use-enrichment-status";
 import { useProtocolRefresh } from "../hooks/use-protocol-refresh";
-import { intelligenceService } from "../intelligence.service";
 import { enrichmentStatusText } from "../utils/enrichment-status-text";
 import { toQueryHistoryItems } from "../utils/query-history";
 import { QueryTab } from "./query";
 import { RefreshExceedsCreditsDialog } from "./refresh-exceeds-credits-dialog";
 import { SegmentsView } from "./segments/segments-view";
+import { intelligenceQueries } from "@/intelligence/intelligence.queries";
 import { useWorkspaceMode } from "@/onboarding";
 import { ContractAddressNudge } from "@/settings/client";
 
@@ -145,12 +145,7 @@ export default function IntelligencePage() {
     [router, searchParamsString]
   );
 
-  const segmentsMetricsQuery = useQuery({
-    queryKey: ["intelligence", "segments", "metrics"],
-    queryFn: () => intelligenceService.getSegmentsMetrics(),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const segmentsMetricsQuery = useQuery(intelligenceQueries.segmentsMetrics());
 
   const openEmailComposer = useCallback((_recipient: unknown) => {
     // Handled by the campaign flow; kept as a stable no-op here.
@@ -165,18 +160,7 @@ export default function IntelligencePage() {
   // can drive the panel QueryTab renders. Shares the query key with QueryTab's
   // own read, so this adds no extra request; the count gates the icon.
   const [historyOpen, setHistoryOpen] = useState(false);
-  const historyQuery = useQuery({
-    queryKey: ["intelligence", "query", "history"],
-    queryFn: async () => {
-      const res = await intelligenceService.getQueryHistory();
-      const items = Array.isArray(res)
-        ? res
-        : ((res as { items?: unknown[] }).items ?? []);
-      return Array.isArray(items) ? items : [];
-    },
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const historyQuery = useQuery(intelligenceQueries.queryHistory());
   const historyCount = toQueryHistoryItems(historyQuery.data ?? []).length;
 
   // Left-aligned underline tabs. The shadcn TabsTrigger primitive bakes in

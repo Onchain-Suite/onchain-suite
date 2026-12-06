@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { automationService } from "../automation.service";
+import { automationListKeys } from "@/automation/automation-list.queries";
 
 /**
  * Delete an automation and refresh the list/metrics. Invalidates the broad
@@ -14,7 +15,7 @@ export function useDeleteAutomation(onSuccess?: () => void) {
     onSuccess: () => {
       toast.success("Automation deleted");
       queryClient
-        .invalidateQueries({ queryKey: ["automations"] })
+        .invalidateQueries({ queryKey: automationListKeys.all() })
         .catch(() => undefined);
       onSuccess?.();
     },
@@ -35,7 +36,7 @@ export function useDuplicateAutomation(onDuplicated?: (id: string) => void) {
     mutationFn: (id: string) => automationService.duplicateAutomation(id),
     onSuccess: (result) => {
       queryClient
-        .invalidateQueries({ queryKey: ["automations"] })
+        .invalidateQueries({ queryKey: automationListKeys.all() })
         .catch(() => undefined);
       const id =
         typeof result?.automationId === "string" ? result.automationId : "";

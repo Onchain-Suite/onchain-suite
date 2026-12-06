@@ -1,9 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { SUPPORTED_CHAINS } from "../data/chains";
-import { toSupportedChains } from "./use-supported-chains";
-
-vi.mock("@/lib/api-client", () => ({ apiClient: { get: vi.fn() } }));
+import { toSupportedChains } from "./supported-chains";
 
 const chain = (over: Record<string, unknown>) => ({
   slug: "base-mainnet",

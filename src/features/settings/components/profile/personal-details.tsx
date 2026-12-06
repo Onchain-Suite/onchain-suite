@@ -27,6 +27,7 @@ import {
   type UserProfilePreferenceField,
   useUserProfile,
 } from "./use-user-profile";
+import { userProfileKeys } from "@/settings/profile.queries";
 import { fadeInUp } from "@/settings/utils";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
@@ -102,7 +103,7 @@ const PersonalDetails = () => {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: ["settings", "profile"],
+        queryKey: userProfileKeys.detail(),
       });
       setIsEditing(false);
       toast.success("Profile updated successfully");

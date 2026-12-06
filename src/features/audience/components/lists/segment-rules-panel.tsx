@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { SegmentRulesEditor } from "./segment-rules-editor";
+import { audienceKeys } from "@/audience/audience.queries";
 import type { PutSegmentRulesResult, SegmentRules } from "@/audience/contracts";
 import {
   SegmentRulesError,
@@ -72,7 +73,7 @@ export function SegmentRulesPanel({
     mutationFn: (next: SegmentRules | null) =>
       segmentRulesService.putRules(segmentId, next),
     onSuccess: (result, next) => {
-      queryClient.invalidateQueries({ queryKey: ["audience"] });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.all });
       setEditing(false);
       setConfirmClear(false);
       toast.success(

@@ -18,7 +18,7 @@ import ChangePlanDialog from "./change-plan-dialog";
 import { PaygWalletCard } from "./payg-wallet-card";
 import { UsageCostBreakdown } from "./usage-cost-breakdown";
 import { UsageRows } from "./usage-rows";
-import { billingService } from "@/billing";
+import { billingQueries, billingService } from "@/billing";
 import {
   SettingsCard,
   StatTile,
@@ -67,8 +67,7 @@ const displayPlanName = (raw: string): string => {
 
 const PlanUsage = () => {
   const overviewQuery = useQuery({
-    queryKey: ["billing", "overview"],
-    queryFn: () => billingService.getOverview(),
+    ...billingQueries.overview(),
     retry: false,
     staleTime: 5 * 60 * 1000,
     gcTime: 15 * 60 * 1000,
@@ -78,8 +77,7 @@ const PlanUsage = () => {
   });
 
   const usageQuery = useQuery({
-    queryKey: ["billing", "usage", "month"],
-    queryFn: () => billingService.getUsage({ period: "month" }),
+    ...billingQueries.usage("month"),
     retry: false,
     staleTime: 5 * 60 * 1000,
     gcTime: 15 * 60 * 1000,
@@ -104,8 +102,7 @@ const PlanUsage = () => {
     )
   );
   const planQuery = useQuery({
-    queryKey: ["billing", "plan"],
-    queryFn: () => billingService.getPlan(),
+    ...billingQueries.plan(),
     enabled: overviewQuery.isFetched && !overviewHasPlanName,
     retry: false,
     staleTime: 5 * 60 * 1000,
@@ -119,9 +116,7 @@ const PlanUsage = () => {
   // (falling back to the user-level values when no org is selected or it fails).
   const orgId = getSelectedOrganizationId();
   const planUsageQuery = useQuery({
-    queryKey: ["billing", "plan-usage", orgId],
-    queryFn: () => billingService.getPlanUsage(orgId ?? undefined),
-    enabled: Boolean(orgId),
+    ...billingQueries.planUsage(orgId),
     retry: false,
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
@@ -130,9 +125,7 @@ const PlanUsage = () => {
   // endpoint is new; until it is deployed this 404s and the card falls back to
   // the legacy status, so a missing endpoint never breaks the panel.
   const subscriptionQuery = useQuery({
-    queryKey: ["billing", "subscription", orgId],
-    queryFn: () => billingService.getSubscription(orgId ?? undefined),
-    enabled: Boolean(orgId),
+    ...billingQueries.subscription(orgId),
     retry: false,
     staleTime: 60 * 1000,
     refetchOnWindowFocus: false,

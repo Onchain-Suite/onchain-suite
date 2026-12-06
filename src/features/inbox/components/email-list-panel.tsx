@@ -15,6 +15,7 @@ import { type RefObject } from "react";
 
 import { EmptyState, hugeicon } from "@/components/common";
 
+import { inboxKeys } from "../inbox.queries";
 import { inboxService } from "../inbox.service";
 import { type InboxThreadListItem } from "../types";
 
@@ -75,9 +76,9 @@ const EmailListPanel = ({
     mutationFn: async (threadId: string) =>
       inboxService.toggleThreadStar(threadId),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["inbox", "threads"] });
+      await queryClient.invalidateQueries({ queryKey: inboxKeys.threadsAll() });
       await queryClient.invalidateQueries({
-        queryKey: ["inbox", "unread-count"],
+        queryKey: inboxKeys.unreadCount(),
       });
     },
   });

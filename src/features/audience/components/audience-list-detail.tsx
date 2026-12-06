@@ -5,23 +5,21 @@ import {
   PlusSignIcon,
   UserMultipleIcon,
 } from "@hugeicons/core-free-icons";
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
+import { audienceKeys } from "../audience.queries";
 import type {
   AudienceSegment,
   AudienceSegmentMember,
 } from "../audience.service";
 import { audienceService } from "../audience.service";
+import { audiencePanelQueries } from "../audience-panels.queries";
+import { SEGMENT_MEMBERS_PER_PAGE as MEMBERS_PER_PAGE } from "../constants/audience-panels";
 import {
   isRuleBasedRefusal,
   readSegmentRulesError,
@@ -40,8 +38,6 @@ import {
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 const UsersIcon = hugeicon(UserMultipleIcon, "UsersIcon");
-
-const MEMBERS_PER_PAGE = 25;
 
 export interface AudienceListDetailProps {
   segment: AudienceSegment;
@@ -68,17 +64,9 @@ export function AudienceListDetail({
   // until the refetched list catches up.
   const [savedCriteria, setSavedCriteria] = useState<unknown>(undefined);
 
-  const detailQuery = useQuery({
-    queryKey: ["audience", "segment-members", segment.id, page],
-    queryFn: () =>
-      audienceService.getSegment(segment.id, {
-        page,
-        limit: MEMBERS_PER_PAGE,
-      }),
-    placeholderData: keepPreviousData,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const detailQuery = useQuery(
+    audiencePanelQueries.segmentMembers(segment.id, page)
+  );
 
   // Remove one contact from this list (detaches the backing tag; the contact
   // itself is kept). Reversible - re-add from "Add contacts".
@@ -94,14 +82,14 @@ export function AudienceListDetail({
         } from ${segment.name}`
       );
       // Refresh this list's members and every list/segment count in the UI.
-      queryClient.invalidateQueries({ queryKey: ["audience"] });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.all });
     },
     onError: (e) => {
       // The list gained rules since this page loaded (another tab, a
       // teammate): say why, and refresh so the remove buttons go away.
       if (isRuleBasedRefusal(e)) {
         toast.error(segmentRulesErrorMessage(readSegmentRulesError(e)));
-        queryClient.invalidateQueries({ queryKey: ["audience"] });
+        queryClient.invalidateQueries({ queryKey: audienceKeys.all });
         return;
       }
       toast.error("We couldn't remove the contact. Please try again.");

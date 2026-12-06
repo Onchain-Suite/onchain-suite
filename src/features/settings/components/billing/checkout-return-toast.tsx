@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
+import { billingKeys } from "@/billing";
 import { checkoutReturnNotice } from "@/settings/utils/checkout-return";
 
 const BILLING_TAB_HREF = "/settings?tab=billing";
@@ -28,7 +29,7 @@ export function CheckoutReturnToast() {
     shown.current = true;
     if (notice.kind === "success") toast.success(notice.message);
     else toast.message(notice.message);
-    if (notice.refresh) qc.invalidateQueries({ queryKey: ["billing"] });
+    if (notice.refresh) qc.invalidateQueries({ queryKey: billingKeys.all });
     router.replace(BILLING_TAB_HREF, { scroll: false });
   }, [checkout, subscription, qc, router]);
 

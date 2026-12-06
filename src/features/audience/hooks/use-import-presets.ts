@@ -3,9 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
-import { audienceService } from "@/audience/audience.service";
-
-const PRESETS_CACHE_MS = 24 * 60 * 60 * 1000;
+import { audiencePanelQueries } from "@/audience/audience-panels.queries";
 
 /**
  * "Import from platform" presets (`GET /audience/imports/presets`). "" = none
@@ -17,12 +15,7 @@ export function useImportPresets() {
 
   // Presets discovery is effectively static - cache it for the session and
   // degrade silently to the manual-only flow if it fails (no toast, no gate).
-  const presetsQuery = useQuery({
-    queryKey: ["audience", "imports", "presets"],
-    queryFn: () => audienceService.listImportPresets(),
-    staleTime: PRESETS_CACHE_MS,
-    gcTime: PRESETS_CACHE_MS,
-  });
+  const presetsQuery = useQuery(audiencePanelQueries.importPresets());
   const importPresets = useMemo(
     () => presetsQuery.data ?? [],
     [presetsQuery.data]

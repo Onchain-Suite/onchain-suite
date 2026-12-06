@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { SegmentRulesEditor } from "./segment-rules-editor";
+import { audienceKeys } from "@/audience/audience.queries";
 import type { SegmentRules } from "@/audience/contracts";
 import { useSegmentRulesSupported } from "@/audience/hooks/use-segment-preview";
 import {
@@ -73,7 +74,7 @@ export function NewListForm({
     mutationFn: (input: CreateRuleListVars) =>
       segmentRulesService.createRuleSegment(input.name, input.rules),
     onSuccess: (_seg, input) => {
-      queryClient.invalidateQueries({ queryKey: ["audience", "segments"] });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.segmentsAll() });
       toast.success(`Created ${input.name}`);
       setRules(null);
       onRuleListCreated();

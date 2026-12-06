@@ -11,10 +11,7 @@ import {
   audienceService,
   TagBacksListsError,
 } from "@/audience/audience.service";
-import {
-  AUDIENCE_SEGMENTS_KEY,
-  AUDIENCE_TAGS_KEY,
-} from "@/audience/constants/audience-page";
+import {} from "@/audience/constants/audience-page";
 import type { TagBackedList } from "@/audience/contracts";
 import type { DeleteTagVars, TagTarget } from "@/audience/types/audience-tags";
 import type { RenameVars } from "@/audience/types/mutations";
@@ -36,7 +33,10 @@ export function useAudienceTagsActions(
   const [backedLists, setBackedLists] = useState<TagBackedList[] | null>(null);
 
   const invalidateTags = () => {
-    for (const queryKey of [AUDIENCE_TAGS_KEY, audienceKeys.tagCountsAll()]) {
+    for (const queryKey of [
+      audienceKeys.tagsAll(),
+      audienceKeys.tagCountsAll(),
+    ]) {
       queryClient.invalidateQueries({ queryKey }).catch(() => undefined);
     }
   };
@@ -71,7 +71,7 @@ export function useAudienceTagsActions(
       toast.success("Tag deleted");
       invalidateTags();
       queryClient
-        .invalidateQueries({ queryKey: AUDIENCE_SEGMENTS_KEY })
+        .invalidateQueries({ queryKey: audienceKeys.segmentsAll() })
         .catch(() => undefined);
     },
     onError: (e) => {

@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import "../analytics.css";
 import { MetricCard } from "../metric-card";
+import { analyticsQueries } from "@/analytics/analytics.queries";
 import { dashboardsApi } from "@/analytics/dashboards.service";
 
 /**
@@ -15,11 +16,7 @@ import { dashboardsApi } from "@/analytics/dashboards.service";
  * computes it for an anonymous viewer). Branded with the workspace's name.
  */
 export function PublicDashboard({ token }: { token: string }) {
-  const q = useQuery({
-    queryKey: ["analytics", "published", token],
-    queryFn: () => dashboardsApi.published(token),
-    retry: false,
-  });
+  const q = useQuery(analyticsQueries.published(token));
 
   // Count this open (anonymous, deduped per visit); never blocks the render.
   const recordedToken = useRef<string | null>(null);

@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { SettingsCard } from "../settings-card";
-import { connectionsService } from "@/integrations";
+import { connectionsQueries } from "@/integrations";
 import {
   projectSettingsQueries,
   projectSettingsService,
@@ -50,12 +50,8 @@ export function RevenueEventsCard() {
   });
   // Same key and fetcher as the Integrations events tab, so they share a cache.
   const catalogQuery = useQuery({
-    queryKey: ["events", "catalog", organizationId],
+    ...connectionsQueries.eventsCatalog(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    staleTime: 5 * 60_000,
-    queryFn: () =>
-      connectionsService.eventsCatalog(organizationId ?? undefined),
   });
 
   const settings = settingsQuery.data;

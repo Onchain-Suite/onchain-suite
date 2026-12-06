@@ -15,6 +15,10 @@ import { formatCount, MISSING } from "@/utils/number-format";
 import { SegmentExplainPanel } from "./segment-explain-panel";
 import { readReachable, SegmentStatTiles } from "./segment-stat-tiles";
 import { deriveDisplayName, extractWalletFields } from "@/audience";
+import {
+  intelligenceKeys,
+  intelligenceQueries,
+} from "@/intelligence/intelligence.queries";
 import { intelligenceService } from "@/intelligence/intelligence.service";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
@@ -39,37 +43,20 @@ export function SegmentDetailPage() {
   const limit = 25;
   const [nameDraft, setNameDraft] = useState("");
 
-  const segmentQuery = useQuery({
-    queryKey: ["intelligence", "segments", segmentId],
-    queryFn: () => intelligenceService.getSegment(segmentId),
-    enabled: typeof segmentId === "string" && segmentId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const segmentQuery = useQuery(intelligenceQueries.segment(segmentId));
 
-  const profilesQuery = useQuery({
-    queryKey: [
-      "intelligence",
-      "segments",
-      segmentId,
-      "profiles",
-      { page, limit },
-    ],
-    queryFn: () =>
-      intelligenceService.getSegmentProfiles(segmentId, { page, limit }),
-    enabled: typeof segmentId === "string" && segmentId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const profilesQuery = useQuery(
+    intelligenceQueries.segmentProfiles(segmentId, { page, limit })
+  );
 
   const refreshMutation = useMutation({
     mutationFn: async () => intelligenceService.refreshSegment(segmentId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "segments", segmentId],
+        queryKey: intelligenceKeys.segment(segmentId),
       });
       await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "segments", segmentId, "profiles"],
+        queryKey: intelligenceKeys.segmentProfilesRoot(segmentId),
       });
     },
     onError: (err) => {
@@ -87,7 +74,7 @@ export function SegmentDetailPage() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "segments", segmentId],
+        queryKey: intelligenceKeys.segment(segmentId),
       });
     },
     onError: (err) => {

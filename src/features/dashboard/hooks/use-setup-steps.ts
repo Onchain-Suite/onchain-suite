@@ -6,9 +6,9 @@ import { useEffect, useMemo, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { getSelectedOrganizationId } from "@/lib/utils";
 
+import { dashboardQueries } from "../dashboard.queries";
 import { type SetupStepDef, setupStepsFor } from "../data/setup-steps";
 import { hasSynced, hasVerifiedDomain } from "../utils/setup";
-import { dashboardsApi } from "@/analytics";
 import { audienceQueries } from "@/audience";
 import { mobilePushStatus, webPushStatus } from "@/channels";
 import { FORMS_KEY, formsService } from "@/forms";
@@ -134,9 +134,8 @@ export function useSetupCompletion(
 
   // Under the analytics dashboards key, so publishing or revoking refreshes it.
   const dashboard = useQuery({
-    queryKey: ["analytics", "dashboards", organizationId ?? "", "all-links"],
+    ...dashboardQueries.hasPublishedLink(organizationId),
     enabled,
-    queryFn: async () => (await dashboardsApi.allLinks()).length > 0,
   });
 
   // Only the website path has a form step, so only it pays for this read. The

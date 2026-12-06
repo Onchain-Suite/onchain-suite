@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 
 import { RunProgress } from "../connect/run-progress";
 import { RunStatusError } from "../connect/run-status-error";
+import { audienceKeys } from "@/audience";
 import { useConnectorRun } from "@/integrations/hooks/use-connector-run";
 import type { ConnectorDef } from "@/integrations/types/connectors";
 import {
@@ -44,7 +45,7 @@ export function SourceRun({ def, intro, fallback }: SourceRunProps) {
   useEffect(() => {
     const live = isRunLive(r.run);
     if (wasLive.current && !live) {
-      qc.invalidateQueries({ queryKey: ["audience"] });
+      qc.invalidateQueries({ queryKey: audienceKeys.all });
     }
     wasLive.current = live;
   }, [r.run, qc]);

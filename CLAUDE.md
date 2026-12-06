@@ -174,8 +174,9 @@ Where things run (so links, env and DNS land in the right place):
     `<family>Queries` object of `queryOptions(...)`. Components call
     `useQuery({ ...familyQueries.thing(id), enabled })`; cache writes use
     `familyQueries.thing(id).queryKey`, which types `setQueryData` from the
-    `queryFn`. No inline `queryKey: [...]` literals in components: ~300 exist
-    today, migrate a family when you touch it. Reference:
+    `queryFn`. No inline `queryKey: [...]` literals outside `*.queries.ts` /
+    `*.service.ts` (all migrated on 2026-12-06; keep it at zero). Cache calls
+    (`invalidateQueries`, `setQueryData`, ...) use the factory keys too. Reference:
     `src/shared/services/organization.service.ts`.
   - **Prefetch on the server for new routes**: in a Server Component,
     `getQueryClient().prefetchQuery(familyQueries.thing(id))`, then wrap the

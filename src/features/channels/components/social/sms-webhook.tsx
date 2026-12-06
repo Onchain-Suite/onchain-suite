@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import { connectionsService } from "@/integrations";
+import { channelsQueries } from "@/channels/channels.queries";
 
 /**
  * The inbound webhook URL to paste into Twilio, so opt-in replies and STOP
@@ -17,11 +17,8 @@ import { connectionsService } from "@/integrations";
 export function SmsWebhook() {
   const { organizationId } = useAccountOrg();
   const query = useQuery({
-    queryKey: ["organization", "connections", "sms", "webhook", organizationId],
+    ...channelsQueries.smsWebhook(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    queryFn: () =>
-      connectionsService.smsWebhookSetup(organizationId ?? undefined),
   });
 
   if (query.isLoading) return <Skeleton className="h-16 w-full rounded-lg" />;

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+import { audienceKeys } from "@/audience";
 import type { DiscordImportResult } from "@/integrations";
 import { connectionsService, usePagedRun } from "@/integrations";
 import { RunProgress } from "@/integrations/client";
@@ -86,7 +87,7 @@ export function DiscordImport() {
           size="sm"
           onClick={async () => {
             await run.start();
-            qc.invalidateQueries({ queryKey: ["audience"] });
+            qc.invalidateQueries({ queryKey: audienceKeys.all });
           }}
         >
           <UserGroupIcon aria-hidden="true" className="mr-1.5 size-4" />

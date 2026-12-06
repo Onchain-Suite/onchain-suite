@@ -22,10 +22,11 @@ import type { PasskeyRecord } from "@/lib/passkey";
 import {
   deletePasskey,
   isWebAuthnSupported,
-  listPasskeys,
   registerPasskey,
   renamePasskey,
 } from "@/lib/passkey";
+
+import { securityKeys, securityQueries } from "@/settings/security.queries";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
@@ -34,8 +35,6 @@ const PencilIcon = hugeicon(Edit02Icon, "PencilIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
 const XMarkIcon = hugeicon(Cancel01Icon, "XMarkIcon");
-
-const PASSKEYS_QUERY_KEY = ["settings", "passkeys"] as const;
 
 interface RenamePasskeyVars {
   id: string;
@@ -205,13 +204,12 @@ const PasskeysSection = () => {
   }, []);
 
   const passkeysQuery = useQuery({
-    queryKey: PASSKEYS_QUERY_KEY,
-    queryFn: ({ signal }) => listPasskeys(signal),
+    ...securityQueries.passkeys(),
     staleTime: 60 * 1000,
   });
 
   const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: PASSKEYS_QUERY_KEY });
+    queryClient.invalidateQueries({ queryKey: securityKeys.passkeys() });
 
   const addMutation = useMutation({
     mutationFn: (name: string) => registerPasskey(name),

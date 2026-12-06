@@ -7,6 +7,8 @@ import { apiClient } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
 import { isJsonObject } from "@/lib/utils";
 
+import { userProfileKeys } from "@/settings/profile.queries";
+
 export interface UserProfilePreferenceField {
   id: "productUpdates" | "tips" | "marketing" | "zkIntegration";
   label: string;
@@ -213,7 +215,7 @@ export function useUserProfile() {
   );
 
   const query = useQuery({
-    queryKey: ["settings", "profile"],
+    queryKey: userProfileKeys.detail(),
     queryFn: async () => {
       const response = await apiClient.get("/user/profile", {
         headers: {

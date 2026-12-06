@@ -23,6 +23,7 @@ import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { SecretReveal } from "./secret-reveal";
 import type { WebhookEndpoint } from "@/integrations/contracts";
+import { developerKeys } from "@/integrations/developer.queries";
 import { developerService } from "@/integrations/developer.service";
 import { useWebhookTopics } from "@/integrations/hooks/use-webhooks";
 import {
@@ -32,7 +33,6 @@ import {
 } from "@/integrations/utils/developer";
 
 /** Every webhook list, whichever workspace it was read for. */
-const DEVELOPER_WEBHOOKS = ["developer", "webhooks"] as const;
 
 interface EndpointFormProps {
   webhook: WebhookEndpoint | null;
@@ -80,7 +80,7 @@ function EndpointForm({
       return developerService.createWebhook({ url: url.trim(), events }, orgId);
     },
     onSuccess: (created) => {
-      queryClient.invalidateQueries({ queryKey: DEVELOPER_WEBHOOKS });
+      queryClient.invalidateQueries({ queryKey: developerKeys.webhooksAll() });
       if (created) {
         setSecret(created.secret);
         onCreated?.(created.id);

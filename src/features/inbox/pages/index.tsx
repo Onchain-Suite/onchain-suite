@@ -11,6 +11,7 @@ import ConversationPanel from "../components/conversation";
 import EmailListPanel from "../components/email-list-panel";
 import FloatingBulk from "../components/floating-bulk";
 import { folders } from "../data";
+import { inboxKeys, inboxQueries } from "../inbox.queries";
 import { connectInboxSocket, inboxService } from "../inbox.service";
 import { type InboxThreadListItem } from "../types";
 
@@ -53,19 +54,12 @@ export function InboxPages() {
   }, [searchQuery, selectedFolder]);
 
   const threadsQuery = useQuery({
-    queryKey: ["inbox", "threads", listParams],
-    queryFn: () =>
-      inboxService.listThreads({ ...listParams, page: 1, limit: 100 }),
-    retry: false,
-    refetchOnWindowFocus: false,
+    ...inboxQueries.threads(listParams),
     refetchInterval: realtimeDown ? 15000 : false,
   });
 
   const unreadQuery = useQuery({
-    queryKey: ["inbox", "unread-count"],
-    queryFn: () => inboxService.getUnreadCount(),
-    retry: false,
-    refetchOnWindowFocus: false,
+    ...inboxQueries.unreadCount(),
     refetchInterval: realtimeDown ? 15000 : false,
   });
 
@@ -80,23 +74,17 @@ export function InboxPages() {
   }, [selectedThreadId, threads]);
 
   const threadDetailQuery = useQuery({
-    queryKey: ["inbox", "thread", selectedThreadId],
-    queryFn: () =>
-      selectedThreadId
-        ? inboxService.getThread(selectedThreadId)
-        : Promise.resolve(null),
+    ...inboxQueries.thread(selectedThreadId),
     enabled: !!selectedThreadId,
-    retry: false,
-    refetchOnWindowFocus: false,
   });
 
   const markReadMutation = useMutation({
     mutationFn: async (threadId: string) =>
       inboxService.markThreadRead(threadId),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["inbox", "threads"] });
+      await queryClient.invalidateQueries({ queryKey: inboxKeys.threadsAll() });
       await queryClient.invalidateQueries({
-        queryKey: ["inbox", "unread-count"],
+        queryKey: inboxKeys.unreadCount(),
       });
     },
   });
@@ -213,11 +201,11 @@ export function InboxPages() {
   useEffect(() => {
     const socket = connectInboxSocket(null);
     const onNewMessage = () => {
-      queryClient.invalidateQueries({ queryKey: ["inbox", "threads"] });
-      queryClient.invalidateQueries({ queryKey: ["inbox", "unread-count"] });
+      queryClient.invalidateQueries({ queryKey: inboxKeys.threadsAll() });
+      queryClient.invalidateQueries({ queryKey: inboxKeys.unreadCount() });
       if (selectedThreadId) {
         queryClient.invalidateQueries({
-          queryKey: ["inbox", "thread", selectedThreadId],
+          queryKey: inboxKeys.thread(selectedThreadId),
         });
       }
     };

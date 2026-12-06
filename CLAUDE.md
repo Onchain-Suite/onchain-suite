@@ -107,6 +107,12 @@ Where things run (so links, env and DNS land in the right place):
   The backend API key is `BACKEND_API_KEY` (server-only, set in Vercel), read
   through `getBackendApiKey` / `setServerApiKey` in `src/lib/backend.ts`.
   Never add a `NEXT_PUBLIC_*` key fallback: it ships to the browser.
+- **Env guard.** `src/lib/env/server.ts` (t3-env, imported by
+  `next.config.ts`) fails a production build that is missing a required var:
+  `BACKEND_API_KEY`, `PAYLOAD_SECRET`, `DATABASE_URI`. Only when
+  `VERCEL_ENV=production`; CI and local builds run without secrets, but a set
+  URL var must still be a valid URL. A new var the app cannot run without is
+  added there in the same PR that reads it.
 - **Backend: a DigitalOcean droplet** (not Render). `api.onchainsuite.com`
   serves the API from the `ocs-server` process (there is also `ocs-worker`).
   Deploy is **automatic**: the droplet redeploys itself after a merge, so no
@@ -347,9 +353,12 @@ Where things run (so links, env and DNS land in the right place):
 - **TypeScript is the contract.** Type errors fail the build
   (`typescript.ignoreBuildErrors` is `false` in `next.config.ts`); keep
   `npx tsc --noEmit` green.
-- **Where the gates run.** The husky pre-push hook runs only the fast checks
-  (`bun run lint && bun run type-check`). CI (`.github/workflows/ci.yml`) runs
-  lint, the API-types drift check, type checking, the full test suite and
+- **Where the gates run.** Husky runs commitlint on every commit message
+  (`commit-msg`, conventional commits, `.commitlintrc.json`) and only the fast
+  checks before a push (`bun run lint && bun run type-check`). CI
+  (`.github/workflows/ci.yml`) runs lint, the knip dead-code check
+  (`bun run knip`: unused files, unused or unlisted dependencies; config
+  `knip.json`), the API-types drift check, type checking, the full test suite and
   `next build` on every PR and push to `dev`, `staging` and `main`. Run
   `bun run test:run` and `bun run build` yourself before opening a PR.
 - **Lint** clean - unused imports/vars inflate bundles and signal dead code.

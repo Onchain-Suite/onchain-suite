@@ -24,8 +24,8 @@ axios · react-hook-form + zod.
 3. Model the domain **wallet-first** (Section 0.5). It's the product standard,
    shared with the backend; UI/data contracts must conform.
 4. **Keep the tree tidy (Section 15).** Feature-first folders, backend
-   contracts in `<feature>/contracts/`, tests colocated, and no new file over
-   ~400 lines. Structure is the thing that decays silently.
+   contracts in `<feature>/contracts/`, tests colocated, and no file over
+   250 lines (200 preferred). Structure is the thing that decays silently.
 5. **No em-dashes.** Never use the em-dash character (Unicode `U+2014`) anywhere
    in the frontend: not in UI copy, string literals, JSX text, or comments. Use
    a hyphen (`-`), a comma, a colon, or restructure the sentence. This keeps
@@ -384,8 +384,11 @@ Where things run (so links, env and DNS land in the right place):
       service?
 - [ ] Test colocated with the file it covers; logic pure enough to test without
       rendering?
-- [ ] New file under 400 lines; any over-budget file you touched left smaller,
-      not larger?
+- [ ] Every file you touched at or under 250 lines (200 preferred); none left
+      larger than you found it?
+- [ ] At most one `useState` per component, and no data, state or callbacks
+      forwarded through a component that doesn't use them (presentation
+      settings like `size`/`variant` are fine; Section 16.4)?
 - [ ] Component is presentation only: logic in a hook/util, constants in
       `constants/`, props typed by a named interface (Section 16)?
 - [ ] No `useEffect` that could be derived state, an event handler, a query or
@@ -480,16 +483,20 @@ Every request/response type that mirrors `docs/backend.md` belongs in
 
 ### 15.5 File size budget
 
-- **New files: 400 lines soft, 500 hard.** Past that, split by responsibility -
-  a config panel, a results table and a canvas are three files.
+- **200 lines preferred, 250 hard, for every file** (components, hooks,
+  utils, services, contracts, queries). Past that, split by responsibility: a
+  config panel, a results table and a canvas are three files. Exempt: static
+  catalogs under `<feature>/data/`, generated files (`api-types.ts`,
+  `payload-types.ts`, `*.generated.ts`), tests, and vendored `ui/` / `reui/`.
+- **Lint warns past 250** (`max-lines` in `.oxlintrc.json`, with the
+  exemptions above as overrides). It becomes an error once every feature is
+  under budget; until then, never add a new warning.
 - **When you edit a file already over budget, extract the part you touched**
-  rather than growing it. Leaving it larger than you found it is not acceptable
-  in a file this size.
-- Current offenders, in order, so nobody has to guess (generated files,
-  vendored `reui/` and shadcn `ui/` excluded):
-  `automation/components/automation-report-charts.tsx` (~590),
-  `forms/components/form-renderer.tsx` (~585), then a tail at 500-580
-  (`find src -name '*.ts*' | xargs wc -l | sort -rn`).
+  rather than growing it. Leaving it larger than you found it is not
+  acceptable.
+- Features are brought under budget one at a time (analytics first, 2026-12-06).
+  Find the rest with
+  `find src -name '*.ts*' -not -path '*/data/*' | xargs wc -l | sort -rn`.
   The split references: components `campaigns/components/campaign-form/`
   (`audience-step.tsx`, `template-selector.tsx`), pages
   `campaigns/pages/form.tsx` and `audience/pages/index.tsx`, the builder
@@ -662,7 +669,10 @@ Pick the narrowest home that works:
    them. Use `history: "replace"` for filters/search, `"push"` for navigation
    the back button should undo.
 3. **Local `useState`** → ephemeral UI only: a hover, an open popover, an
-   input's draft text. Keep it in the leaf that uses it.
+   input's draft text. Keep it in the leaf that uses it. **At most one
+   `useState` per component.** A second piece of state means the component is
+   holding logic: move it into a `use-<thing>.ts` hook (state local to one
+   subtree) or a zustand store (state several components read).
 4. **zustand store** (`<feature>/stores/`) → complex client state shared by
    components far apart in the tree (a multi-step builder, an editor canvas),
    where prop drilling or a fast-changing context would re-render too much.
@@ -671,6 +681,20 @@ Pick the narrowest home that works:
    Keep actions inside the store and export typed selector hooks. One store
    per concern, created with `create<State>()(...)`; never put server data in
    it.
+
+**Prop drilling only where it is the natural shape.**
+
+- **Allowed:** presentation settings handed to a child, like `size`,
+  `variant`, `className`, `disabled`, a label or an icon. Passing a button
+  its size through a wrapper is fine.
+- **Not allowed:** carrying data, state or callbacks (records, ids, filters,
+  selections, setters, `onX` handlers) through a component that doesn't use
+  them, just to reach a deeper one.
+- **The fix for drilled data:** read it where it is needed (a query, a store
+  selector, a `use-<thing>-params.ts` hook for URL state), or compose with
+  `children` / slots so the owner renders the leaf directly.
+- **Keep prop lists short:** a component taking 8+ props is usually doing two
+  jobs.
 
 ### 16.5 No duplication, no needless complexity
 

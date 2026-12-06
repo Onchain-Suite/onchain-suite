@@ -1,5 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+import { setServerApiKey } from "@/lib/backend";
+
 export const dynamic = "force-dynamic";
 
 const pickNonEmpty = (...values: Array<string | undefined | null>) => {
@@ -18,14 +20,6 @@ const getBackendBaseUrl = () => {
     process.env.NODE_ENV === "production" ? prodDefault : devDefault
   );
   return backendUrl.replace(/\/$/, "");
-};
-
-const getBackendApiKey = () => {
-  return pickNonEmpty(
-    process.env.BACKEND_API_KEY,
-    process.env.NEXT_PUBLIC_BACKEND_API_KEY,
-    process.env.NEXT_PUBLIC_API_KEY
-  );
 };
 
 const extractTokenFromCookie = (cookieHeader: string): string | null => {
@@ -77,10 +71,7 @@ const forward = async (
   if (token && !headers.has("authorization")) {
     headers.set("Authorization", `Bearer ${token}`);
   }
-  const apiKey = getBackendApiKey();
-  if (apiKey && !headers.has("x-api-key")) {
-    headers.set("x-api-key", apiKey);
-  }
+  setServerApiKey(headers);
 
   const hasBody = !["GET", "HEAD"].includes(method);
   const body = hasBody ? await req.arrayBuffer() : undefined;

@@ -1,5 +1,6 @@
+import { setServerApiKey } from "@/lib/backend";
+
 import {
-  getBackendApiKey,
   getBackendBaseUrl,
   isLocalhostHostname,
   isOnchainSuiteHostname,
@@ -60,11 +61,7 @@ export const withAuthHeaders = (
   if (token && !hasBetterAuthSession && !headers.has("authorization")) {
     headers.set("Authorization", `Bearer ${token}`);
   }
-  // The API key is the server's credential, never the browser's: drop any
-  // x-api-key the client sent so it can't present its own key upstream.
-  headers.delete("x-api-key");
-  const apiKey = getBackendApiKey();
-  if (apiKey) headers.set("x-api-key", apiKey);
+  setServerApiKey(headers);
   return headers;
 };
 

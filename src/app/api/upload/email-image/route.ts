@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { SESSION_COOKIE_NAMES } from "@/lib/auth-cookie";
+import { setServerApiKey } from "@/lib/backend";
 import { isJsonObject } from "@/lib/utils";
 
 export const maxDuration = 300; // 5 minutes
@@ -126,12 +127,7 @@ export async function POST(req: NextRequest) {
   if (cookieHeader) headers.set("Cookie", cookieHeader);
   if (orgIdHeader) headers.set("x-org-id", orgIdHeader);
   ensureBackendAuthHeaders(req, headers);
-  const apiKey = pickNonEmpty(
-    process.env.BACKEND_API_KEY,
-    process.env.NEXT_PUBLIC_BACKEND_API_KEY,
-    process.env.NEXT_PUBLIC_API_KEY
-  );
-  if (apiKey && !headers.has("x-api-key")) headers.set("x-api-key", apiKey);
+  setServerApiKey(headers);
 
   let response: Response;
   try {

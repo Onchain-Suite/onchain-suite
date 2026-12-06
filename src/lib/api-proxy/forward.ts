@@ -1,8 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+import { setServerApiKey } from "@/lib/backend";
+
 import { handleAudienceImportExport } from "./audience-jobs/handler";
 import { ensureBackendAuthHeaders, ensureOrgIdHeader } from "./auth";
-import { getBackendApiKey, getBackendBaseUrl, getCorsHeaders } from "./config";
+import { getBackendBaseUrl, getCorsHeaders } from "./config";
 import {
   reportAgentQueryDebug,
   reportEmailDebug,
@@ -76,10 +78,7 @@ export const forward = async (
   headers.delete("accept-encoding");
   ensureBackendAuthHeaders(req, headers);
   ensureOrgIdHeader(req, headers);
-  const apiKey = getBackendApiKey();
-  if (apiKey && !headers.has("x-api-key")) {
-    headers.set("x-api-key", apiKey);
-  }
+  setServerApiKey(headers);
   const isSettingsBillingPath =
     path[0] === "billing" ||
     (path[0] === "organization" && path.includes("billing"));

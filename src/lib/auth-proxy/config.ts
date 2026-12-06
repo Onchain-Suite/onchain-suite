@@ -23,14 +23,6 @@ export const getBackendBaseUrl = () => {
   return backendUrl.replace(/\/$/, "");
 };
 
-export const getBackendApiKey = () => {
-  return pickNonEmpty(
-    process.env.BACKEND_API_KEY,
-    process.env.NEXT_PUBLIC_BACKEND_API_KEY,
-    process.env.NEXT_PUBLIC_API_KEY
-  );
-};
-
 export const isLocalhostHostname = (hostname: string) =>
   hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
 

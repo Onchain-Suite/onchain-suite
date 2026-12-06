@@ -76,7 +76,8 @@ export function fromBaseUnits(base: string, decimals: number): string {
 
 export interface AmountThresholdFieldProps {
   amount: string;
-  decimals: number;
+  /** Null when the stored decimals are invalid: the user must pick them. */
+  decimals: number | null;
   onChange: (amount: string, decimals: number) => void;
   labelClass: string;
   inputClass: string;
@@ -91,7 +92,7 @@ export function AmountThresholdField({
   inputClass,
   hintClass,
 }: AmountThresholdFieldProps) {
-  const base = toBaseUnits(amount, decimals);
+  const base = decimals === null ? null : toBaseUnits(amount, decimals);
 
   return (
     <div>
@@ -103,15 +104,25 @@ export function AmountThresholdField({
           className={`${inputClass} flex-1`}
           placeholder="1000"
           value={amount}
-          onChange={(e) => onChange(e.target.value, decimals)}
+          disabled={decimals === null}
+          onChange={(e) =>
+            decimals !== null && onChange(e.target.value, decimals)
+          }
         />
         <PropertySelect
-          value={String(decimals)}
+          value={decimals === null ? "" : String(decimals)}
+          placeholder="Pick decimals"
           onChange={(d) => onChange(amount, Number(d))}
           className="w-56"
           options={DECIMALS_OPTIONS}
         />
       </div>
+      {decimals === null ? (
+        <p role="alert" className="mt-2 text-xs text-error">
+          The stored decimals value is not valid, so the amount cannot be shown.
+          Pick the token&apos;s decimals to set the threshold again.
+        </p>
+      ) : null}
       <p className={`${hintClass} mt-2`}>
         {amount.trim() && base
           ? // Shown deliberately: this is the value that gets stored, and

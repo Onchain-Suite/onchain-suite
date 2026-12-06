@@ -25,6 +25,7 @@ import {
   solanaVerdict,
   type SvmSupport,
 } from "@/automation/utils/builder-catalog";
+import { readAmountDecimals } from "@/automation/utils/amount-decimals";
 import { buildTriggerContractPatch } from "@/automation/utils/contracts";
 
 /**
@@ -100,7 +101,7 @@ export function OnchainTriggerFields({
   const storedBase = asString(amountFilter?.value);
   // Decimals are the user's declaration about the token, not something the
   // chain tells us, so they are kept on the node rather than inferred.
-  const decimals = Number(nodeData.amountDecimals ?? 18) || 0;
+  const decimals = readAmountDecimals(nodeData.amountDecimals);
   // The text being typed, kept only while it still matches the stored filter
   // (a half-typed "1." is not the stored value). Once the node changes
   // underneath, the field shows the stored amount again.
@@ -108,7 +109,9 @@ export function OnchainTriggerFields({
   const amountText =
     draft && (draft.base === storedBase || draft.from === storedBase)
       ? draft.text
-      : fromBaseUnits(storedBase, decimals);
+      : decimals === null
+        ? ""
+        : fromBaseUnits(storedBase, decimals);
 
   const setThreshold = (nextAmount: string, nextDecimals: number) => {
     const base = toBaseUnits(nextAmount, nextDecimals);

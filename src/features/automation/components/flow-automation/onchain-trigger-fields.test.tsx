@@ -713,6 +713,32 @@ describe("OnchainTriggerFields large transfer amount", () => {
     ).toBe("9");
   });
 
+  it("flags invalid stored decimals instead of reading them as 0, until one is picked", () => {
+    const { onChange } = render1({
+      ...large,
+      nodeData: { ...stored("1000000000000000000000"), amountDecimals: "abc" },
+    });
+    const input = screen.getByPlaceholderText("1000") as HTMLInputElement;
+    expect(input.value).toBe("");
+    expect(input.disabled).toBe(true);
+    expect(screen.getByRole("alert")).toHaveTextContent(/not valid/);
+    expect(screen.getByRole("button", { name: /Pick decimals/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Pick decimals/ }));
+    fireEvent.click(screen.getByRole("option", { name: /^6/ }));
+    expect(onChange).toHaveBeenLastCalledWith({
+      amountDecimals: 6,
+      filters: [{ path: "value", operator: "exists" }],
+    });
+  });
+
+  it("keeps a real stored 0 decimals as 0 with no error", () => {
+    render1({ ...large, nodeData: { ...stored("5"), amountDecimals: 0 } });
+    expect(
+      (screen.getByPlaceholderText("1000") as HTMLInputElement).value
+    ).toBe("5");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("starts empty with no stored threshold", () => {
     render1({ ...large, nodeData: {} });
     expect(

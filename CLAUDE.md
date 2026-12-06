@@ -101,10 +101,13 @@ Where things run (so links, env and DNS land in the right place):
 - **Frontend: Vercel.** Builds the `main` branch only (dev branches and PRs do
   not deploy). Config in `vercel.json` (bun). Env vars (incl. any
   `NEXT_PUBLIC_*`) are set in the Vercel project, not in a committed `.env`.
+  The backend API key is `BACKEND_API_KEY` (server-only, set in Vercel), read
+  through `getBackendApiKey` / `setServerApiKey` in `src/lib/backend.ts`.
+  Never add a `NEXT_PUBLIC_*` key fallback: it ships to the browser.
 - **Backend: a DigitalOcean droplet** (not Render). `api.onchainsuite.com`
   serves the API from the `ocs-server` process (there is also `ocs-worker`).
-  Deploy is **manual** - merging to `staging`/`main` does not go live until the
-  droplet is redeployed/restarted, so "merged" never means "deployed".
+  Deploy is **automatic**: the droplet redeploys itself after a merge, so no
+  manual restart is needed.
 - **DNS / domain: GoDaddy** manages `onchainsuite.com`. DNS changes (e.g. the
   wildcard `*.onchainsuite.com` for per-org published subdomains) are made in
   GoDaddy; `api` stays an A record to the droplet IP. Note: a Vercel **wildcard**

@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { usePagination } from "@/hooks/client/use-pagination";
 import { isJsonObject } from "@/lib/utils";
+import { formatUsd } from "@/utils/number-format";
 
 import { SettingsCard, StatusPill } from "../settings-card";
 import { billingService, type CustomerInvoice } from "@/billing";
@@ -24,12 +25,6 @@ const ArrowTopRightOnSquareIcon = hugeicon(
   ArrowUpRight03Icon,
   "ArrowTopRightOnSquareIcon"
 );
-
-const formatUsd = (amount: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(amount);
 
 const formatDate = (iso?: string | null) => {
   if (!iso) return "-";
@@ -168,7 +163,7 @@ export function BillingInvoicesCard() {
                       ) : null}
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums text-foreground">
-                      {formatUsd(invoice.amountUsd ?? 0)}
+                      {formatUsd(invoice.amountUsd)}
                     </td>
                     <td className="px-4 py-3">
                       <StatusPill tone={statusTone(invoice.status ?? "")}>

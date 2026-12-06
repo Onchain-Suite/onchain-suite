@@ -94,3 +94,48 @@ describe("plan picker state helpers", () => {
     expect(headlinePriceText(false, 130)).toBe("$130");
   });
 });
+
+describe("unknown prices", () => {
+  it("usd shows - for unknown or malformed, $0 for a real 0", () => {
+    expect(usd(null)).toBe("-");
+    expect(usd(undefined)).toBe("-");
+    expect(usd(NaN)).toBe("-");
+    expect(usd("abc")).toBe("-");
+    expect(usd(0)).toBe("$0");
+    expect(usd(39)).toBe("$39");
+    expect(usd(1622)).toBe("$1,622");
+  });
+
+  it("headline is - when the quote failed, ellipsis while loading", () => {
+    expect(headlinePriceText(false, null, true)).toBe("-");
+    expect(headlinePriceText(false, null, false)).toBe("…");
+    expect(headlinePriceText(false, 0, false)).toBe("$0");
+    expect(headlinePriceText(true, null, true)).toBe("Free");
+  });
+
+  it("headline is unknown when seats are added but no total came back", () => {
+    const quote = {
+      line: "suite",
+      plan: "launch",
+      planLabel: "Launch",
+      unitLabel: "contacts",
+      units: 5000,
+      monthlyPrice: 65,
+      annualPrice: 780,
+      extraSeats: 2,
+    } as const;
+    expect(quoteHeadline(quote)).toEqual({ monthly: null, annual: null });
+    expect(quoteHeadline({ ...quote, extraSeats: 0 }).monthly).toBe(65);
+  });
+
+  it("a next tier with unknown units never triggers the cliff warning", () => {
+    const tier = {
+      plan: "g",
+      label: "G",
+      units: null,
+      monthlyPrice: null,
+      stepUp: null,
+    };
+    expect(nearCliffTier("suite", tier, 24_000)).toBeNull();
+  });
+});

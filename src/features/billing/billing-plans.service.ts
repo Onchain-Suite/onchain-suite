@@ -14,16 +14,11 @@ import type {
   PricedUsageResponse,
 } from "./contracts";
 import { clampExtraSeats } from "./seat-pricing";
+import { normalizeContactPricing } from "./utils/contact-pricing";
 import {
-  computeFallbackContactPricing,
-  normalizeContactPricing,
-} from "./utils/contact-pricing";
-import {
-  computeFallbackSendPricing,
+  BillingQuoteUnavailableError,
   normalizeLineQuote,
   SEND_MIN_SUBSCRIBERS,
-  suiteFallbackLineQuote,
-  withSeatFallback,
 } from "./utils/line-quote";
 import { normalizeBillingPlans } from "./utils/plan-catalog";
 
@@ -142,7 +137,7 @@ export const billingPlansService = {
    * Slider pricing quote for a contact count
    * (`GET /billing/contact-pricing?contacts=N`). Read-only and cheap - meant to
    * be called on every slider drag. Returns the interpolated quote plus the tier
-   * anchors for rendering slider marks. See {@link ContactPricing}.
+   * anchors for rendering slider marks. Rejects when the read fails. See {@link ContactPricing}.
    */
   getContactPricing(
     contacts: number,
@@ -152,33 +147,29 @@ export const billingPlansService = {
       0,
       Math.round(Number.isFinite(contacts) ? contacts : 0)
     );
-    return (
-      billingRequest<unknown>(
-        {
-          method: "GET",
-          url: "/billing/contact-pricing",
-          params: { contacts: safe },
-        },
-        options
-      )
-        .then((payload) => {
-          const parsed = normalizeContactPricing(payload);
-          // Endpoint answered but with nothing usable (older backend): use the curve.
-          return parsed.anchors.length > 0 || parsed.quote.monthlyPrice > 0
-            ? parsed
-            : computeFallbackContactPricing(safe);
-        })
-        // The endpoint isn't on every backend yet (docs/backend.md 2026-08-27);
-        // degrade to the documented curve rather than leaving the slider dead.
-        .catch(() => computeFallbackContactPricing(safe))
-    );
+    return billingRequest<unknown>(
+      {
+        method: "GET",
+        url: "/billing/contact-pricing",
+        params: { contacts: safe },
+      },
+      options
+    ).then((payload) => {
+      const parsed = normalizeContactPricing(payload);
+      // An unusable payload is a failed read, not a reason to invent a price.
+      if (!parsed.quote && parsed.anchors.length === 0) {
+        throw new BillingQuoteUnavailableError("contact-pricing");
+      }
+      return parsed;
+    });
   },
 
   /**
    * v4.2 unified quote (`GET /billing/quote?plan=<suite|send>&units=<n>`). One
    * slider per line; the count decides the Suite tier. The public quote matches
-   * this exactly, so the displayed price equals the charge. Falls back to the
-   * SSOT curve when the endpoint is unavailable. See {@link LineQuote}.
+   * this exactly, so the displayed price equals the charge.
+   * Rejects (never a guessed price) when the endpoint fails or answers without
+   * a usable price; callers render that as unknown. See {@link LineQuote}.
    */
   getLineQuote(
     line: "suite" | "send",
@@ -202,15 +193,10 @@ export const billingPlansService = {
         },
       },
       options
-    )
-      .then((payload) => normalizeLineQuote(payload, line, safe, extraSeats))
-      .catch(() =>
-        withSeatFallback(
-          line === "send"
-            ? computeFallbackSendPricing(safe)
-            : suiteFallbackLineQuote(safe),
-          extraSeats
-        )
-      );
+    ).then((payload) => {
+      const quote = normalizeLineQuote(payload, line, safe, extraSeats);
+      if (!quote) throw new BillingQuoteUnavailableError("quote");
+      return quote;
+    });
   },
 };

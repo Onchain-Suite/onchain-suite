@@ -23,11 +23,17 @@ function useDebouncedValue<T>(value: T): T {
  * re-quoted too so the headline total is the backend's own plan+seats figure
  * (never a client sum): shown == charged. Pay-as-you-go has no quote.
  */
+export interface PlanPickerQuote {
+  quote: LineQuote | undefined;
+  /** The quote request failed or had no usable price: show the price as unknown. */
+  unavailable: boolean;
+}
+
 export function usePlanPickerQuote(
   selection: PlanSelection,
   units: number,
   extraSeats: number
-): LineQuote | undefined {
+): PlanPickerQuote {
   const debouncedUnits = useDebouncedValue(units);
   const debouncedSeats = useDebouncedValue(extraSeats);
 
@@ -51,5 +57,6 @@ export function usePlanPickerQuote(
     staleTime: 5 * 60 * 1000,
     placeholderData: keepPreviousData,
   });
-  return quoteQuery.data;
+  const unavailable = quoteQuery.isError;
+  return { quote: unavailable ? undefined : quoteQuery.data, unavailable };
 }

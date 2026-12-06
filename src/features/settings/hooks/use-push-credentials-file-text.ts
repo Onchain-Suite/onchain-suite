@@ -21,5 +21,10 @@ export function usePushCredentialsFileText(readErrorMessage: string) {
     }
   };
 
-  return { text, setText, fileName, setFileName, onFile };
+  const clear = () => {
+    setText("");
+    setFileName(null);
+  };
+
+  return { text, setText, fileName, setFileName, onFile, clear };
 }

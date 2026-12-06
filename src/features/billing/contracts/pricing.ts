@@ -32,7 +32,8 @@ export interface ContactPricingAnchor {
 }
 
 export interface ContactPricing {
-  quote: ContactPricingQuote;
+  /** Null when the endpoint answered without a usable price (unknown, not $0). */
+  quote: ContactPricingQuote | null;
   anchors: ContactPricingAnchor[];
 }
 
@@ -44,7 +45,7 @@ export interface LineQuote {
   /** "contacts" (Suite) or "subscribers" (Send). */
   unitLabel: string;
   units: number;
-  /** Whole dollars, never cents. */
+  /** Whole dollars, never cents. A failed quote has no LineQuote at all. */
   monthlyPrice: number;
   annualPrice: number | null;
   /** Send: true when at/below the minimum subscribers. */
@@ -55,9 +56,10 @@ export interface LineQuote {
   nextTier?: {
     plan: string;
     label: string;
-    units: number;
-    monthlyPrice: number;
-    stepUp: number;
+    /** Null when the backend omitted the field: unknown, never 0. */
+    units: number | null;
+    monthlyPrice: number | null;
+    stepUp: number | null;
   } | null;
   /** Extra seats above the tier's included count (echoed from the request). */
   extraSeats?: number;

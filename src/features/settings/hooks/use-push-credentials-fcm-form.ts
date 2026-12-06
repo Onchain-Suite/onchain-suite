@@ -25,6 +25,7 @@ export function usePushCredentialsFcmForm({
     orgId,
     onSaved,
     onResult: setResult,
+    onFailed: () => setResult(null),
     onClose,
   });
 
@@ -42,6 +43,7 @@ export function usePushCredentialsFcmForm({
     setJson: json.setText,
     fileName: json.fileName,
     onFile: json.onFile,
+    clearFile: json.clear,
     result,
     canSubmit: json.text.trim().length > 0,
     isPending: mutation.isPending,

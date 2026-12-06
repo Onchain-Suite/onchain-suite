@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { EMPTY_SUBMISSION } from "../constants/sms-registration";
 import { useSmsRegistrationForm } from "./use-sms-registration-form";
 import { connectionsService } from "@/integrations";
 
@@ -31,6 +32,40 @@ const setup = () => {
     { wrapper }
   );
   return { ...hook, onSubmitted, onClose };
+};
+
+type FormHook = ReturnType<typeof setup>["result"];
+
+const fillValid = (result: FormHook) => {
+  act(() => {
+    result.current.setEmail("ops@acme.xyz");
+    result.current.setBusiness({
+      name: "Acme",
+      idNumber: "1",
+      websiteUrl: "https://acme.xyz",
+    });
+    result.current.setRepresentative({
+      firstName: "A",
+      lastName: "B",
+      email: "a@b.co",
+      phone: "+1",
+      title: "CEO",
+    });
+    result.current.setAddress({
+      street: "1",
+      city: "c",
+      region: "r",
+      postalCode: "9",
+    });
+    result.current.setCampaign({
+      description: "d".repeat(40),
+      messageFlow: "m".repeat(40),
+      samples: [
+        "Acme rewards are ready now. Reply STOP.",
+        "Acme staking v2 is live today, yes.",
+      ],
+    });
+  });
 };
 
 describe("useSmsRegistrationForm", () => {
@@ -68,35 +103,7 @@ describe("useSmsRegistrationForm", () => {
   it("reports an error toast and stays open when the submit fails", async () => {
     submit.mockRejectedValue(new Error("Carrier said no"));
     const { result, onClose, onSubmitted } = setup();
-    act(() => {
-      result.current.setEmail("ops@acme.xyz");
-      result.current.setBusiness({
-        name: "Acme",
-        idNumber: "1",
-        websiteUrl: "https://acme.xyz",
-      });
-      result.current.setRepresentative({
-        firstName: "A",
-        lastName: "B",
-        email: "a@b.co",
-        phone: "+1",
-        title: "CEO",
-      });
-      result.current.setAddress({
-        street: "1",
-        city: "c",
-        region: "r",
-        postalCode: "9",
-      });
-      result.current.setCampaign({
-        description: "d".repeat(40),
-        messageFlow: "m".repeat(40),
-        samples: [
-          "Acme rewards are ready now. Reply STOP.",
-          "Acme staking v2 is live today, yes.",
-        ],
-      });
-    });
+    fillValid(result);
     act(() => result.current.onSubmit());
     await waitFor(() =>
       expect(toastMock.error).toHaveBeenCalledWith("Carrier said no")
@@ -109,5 +116,26 @@ describe("useSmsRegistrationForm", () => {
       }),
       "org_1"
     );
+  });
+
+  it("keeps what the user typed when the submit fails", async () => {
+    submit.mockRejectedValue(new Error("Carrier said no"));
+    const { result } = setup();
+    fillValid(result);
+    act(() => result.current.onSubmit());
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalled());
+    expect(result.current.form.business.name).toBe("Acme");
+    expect(result.current.form.email).toBe("ops@acme.xyz");
+  });
+
+  it("clears the form after a successful submit", async () => {
+    submit.mockResolvedValue({ available: true } as never);
+    const { result, onClose, onSubmitted } = setup();
+    fillValid(result);
+    act(() => result.current.onSubmit());
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onSubmitted).toHaveBeenCalled();
+    expect(result.current.form).toEqual(EMPTY_SUBMISSION);
+    expect(result.current.shown).toEqual([]);
   });
 });

@@ -63,7 +63,11 @@ export function usePlanPickerState(props: PlanPickerProps): PlanPickerState {
   const [extraSeats, setExtraSeats] = useState(0);
 
   const units = selection === "send" ? subscribers : contacts;
-  const quote = usePlanPickerQuote(selection, units, extraSeats);
+  const { quote, unavailable } = usePlanPickerQuote(
+    selection,
+    units,
+    extraSeats
+  );
 
   const isEmptySuite = isEmptySuiteList(selection, contacts);
   const resolvedPlan = resolvePlan(selection, isEmptySuite, quote);
@@ -99,6 +103,8 @@ export function usePlanPickerState(props: PlanPickerProps): PlanPickerState {
 
   const bounds = sliderBounds(selection);
   const headline = quoteHeadline(quote);
+  // Settled with no figure to show: a failed quote, or one missing its seat total.
+  const priceUnknown = unavailable || quote !== undefined;
 
   return {
     selection,
@@ -123,7 +129,7 @@ export function usePlanPickerState(props: PlanPickerProps): PlanPickerState {
     sliderPct: sliderPercent(units, bounds),
     isCustomVolume: selection === "send" && subscribers > bounds.max,
     nearCliff,
-    priceText: headlinePriceText(isEmptySuite, headline.monthly),
+    priceText: headlinePriceText(isEmptySuite, headline.monthly, priceUnknown),
     headlineAnnual: headline.annual,
   };
 }

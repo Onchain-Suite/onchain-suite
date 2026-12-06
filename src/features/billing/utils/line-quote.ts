@@ -1,122 +1,58 @@
 import { isJsonObject } from "@/lib/utils";
 
 import type { LineQuote } from "../contracts";
-import { clampExtraSeats, SEAT_PRICE_USD } from "../seat-pricing";
-import {
-  computeFallbackContactPricing,
-  FALLBACK_PRICING_ANCHORS,
-  num,
-} from "./contact-pricing";
+import { clampExtraSeats } from "../seat-pricing";
+import { num, SUITE_TIER_ANCHORS } from "./contact-pricing";
 import { pickPlanString } from "./plan-catalog";
+
+export { SUITE_TIER_ANCHORS };
 
 /* ---------- v4.2 unified line quote (GET /billing/quote?plan=&units=) ----------
    One slider per line; the contact count DECIDES the Suite tier (bands), and the
    public quote matches the authenticated charge exactly, so shown == charged. */
 
-const SEND_BASE_FEE = 6; // $/mo
-const SEND_RATE_PER_1K = 3.95; // $ per 1,000 subscribers
 export const SEND_MIN_SUBSCRIBERS = 1000;
-/** SSOT contact stops for the Suite slider (Launch/Growth/Pro references). */
-export const SUITE_TIER_ANCHORS = FALLBACK_PRICING_ANCHORS;
 
-export const suiteFallbackLineQuote = (contacts: number): LineQuote => {
-  const { quote } = computeFallbackContactPricing(contacts);
-  const next = quote.nextTier;
-  // Cliff = the jump crossing the boundary: price just under the boundary on the
-  // current band vs the next tier's reference price (+$74 at 25k, +$609 at 75k).
-  let stepUp = 0;
-  if (next) {
-    const belowBoundary = computeFallbackContactPricing(next.contacts - 1).quote
-      .monthlyPrice;
-    stepUp = Math.max(0, next.monthlyPrice - belowBoundary);
+/** The pricing/quote endpoint failed or answered without a usable price. */
+export class BillingQuoteUnavailableError extends Error {
+  constructor(readonly endpoint: "quote" | "contact-pricing") {
+    super(`Billing ${endpoint} is unavailable`);
+    this.name = "BillingQuoteUnavailableError";
   }
-  return {
-    line: "suite",
-    plan: quote.plan || "launch",
-    planLabel: quote.planLabel || "Launch",
-    unitLabel: "contacts",
-    units: quote.contacts,
-    monthlyPrice: quote.monthlyPrice,
-    annualPrice: quote.annualPrice ?? quote.monthlyPrice * 12,
-    nextTier: next
-      ? {
-          plan: next.plan,
-          label: next.planLabel,
-          units: next.contacts,
-          monthlyPrice: next.monthlyPrice,
-          stepUp,
-        }
-      : null,
-  };
-};
+}
 
-export const computeFallbackSendPricing = (subscribers: number): LineQuote => {
-  const n = Math.max(
-    SEND_MIN_SUBSCRIBERS,
-    Math.round(Number.isFinite(subscribers) ? subscribers : 0)
-  );
-  const monthly = Math.round(SEND_BASE_FEE + SEND_RATE_PER_1K * (n / 1000));
-  return {
-    line: "send",
-    plan: "send",
-    planLabel: "Send",
-    unitLabel: "subscribers",
-    units: n,
-    monthlyPrice: monthly,
-    annualPrice: monthly * 12,
-    atMinimum: subscribers <= SEND_MIN_SUBSCRIBERS,
-    nextTier: null,
-  };
+/** A usable, non-negative price, or null (strings, NaN, negatives, missing). */
+const price = (v: unknown): number | null => {
+  const n = num(v);
+  return n !== null && n >= 0 ? n : null;
 };
 
 /**
- * Fold an extra-seat surcharge onto a fallback quote at the SSOT rate. Only used
- * when the backend quote is unavailable (everything is already a client estimate
- * there); the live path prefers the backend's own seat fields.
+ * Normalize `GET /billing/quote`. Returns null when the payload carries no
+ * usable price: the caller treats that as "unknown", never as a guessed number.
+ * Seat fields the backend omits stay undefined (not computed here).
  */
-export const withSeatFallback = (
-  quote: LineQuote,
-  extraSeats: number
-): LineQuote => {
-  const seats = clampExtraSeats(extraSeats);
-  if (seats <= 0) return quote;
-  const seatMonthly = seats * SEAT_PRICE_USD;
-  const baseAnnual = quote.annualPrice ?? quote.monthlyPrice * 12;
-  return {
-    ...quote,
-    extraSeats: seats,
-    seatMonthlyPrice: seatMonthly,
-    seatAnnualPrice: seatMonthly * 12,
-    totalMonthlyPrice: quote.monthlyPrice + seatMonthly,
-    totalAnnualPrice: baseAnnual + seatMonthly * 12,
-  };
-};
-
 export const normalizeLineQuote = (
   payload: unknown,
   line: "suite" | "send",
   requested: number,
   requestedSeats = 0
-): LineQuote => {
+): LineQuote | null => {
   const root = isJsonObject(payload)
     ? ((payload.data ?? payload) as Record<string, unknown>)
     : {};
-  const monthly = num(root.monthlyPrice ?? root.price);
-  if (monthly === null || monthly < 0) {
-    return withSeatFallback(
-      line === "send"
-        ? computeFallbackSendPricing(requested)
-        : suiteFallbackLineQuote(requested),
-      requestedSeats
-    );
-  }
-  // Prefer the backend's authoritative seat line; fall back to the SSOT rate
-  // only when the response omits it (older backend).
+  const monthly = price(root.monthlyPrice ?? root.price);
+  if (monthly === null) return null;
   const extraSeats = clampExtraSeats(num(root.extraSeats) ?? requestedSeats);
-  const seatMonthly = num(root.seatMonthlyPrice) ?? extraSeats * SEAT_PRICE_USD;
-  const totalMonthly = num(root.totalMonthlyPrice) ?? monthly + seatMonthly;
+  const seatMonthly =
+    price(root.seatMonthlyPrice) ?? (extraSeats > 0 ? undefined : 0);
+  const totalMonthly =
+    price(root.totalMonthlyPrice) ??
+    (seatMonthly === undefined ? undefined : monthly + seatMonthly);
+  const annual = price(root.annualPrice);
   const nt = isJsonObject(root.nextTier) ? root.nextTier : null;
   const band = isJsonObject(root.band) ? root.band : undefined;
+  const bandFrom = band ? num(band.from) : null;
   return {
     line,
     plan:
@@ -133,22 +69,29 @@ export const normalizeLineQuote = (
           : "contacts",
     units: num(root.units ?? root.contacts ?? root.subscribers) ?? requested,
     monthlyPrice: monthly,
-    annualPrice: num(root.annualPrice) ?? monthly * 12,
+    annualPrice: annual ?? monthly * 12,
     atMinimum: root.atMinimum === true,
-    band: band ? { from: num(band.from) ?? 0, to: num(band.to) } : undefined,
+    band:
+      band && bandFrom !== null
+        ? { from: bandFrom, to: num(band.to) }
+        : undefined,
     nextTier: nt
       ? {
           plan: pickPlanString(nt.plan, nt.slug, nt.label)?.toLowerCase() ?? "",
           label: pickPlanString(nt.label, nt.planLabel, nt.plan) ?? "",
-          units: num(nt.contacts ?? nt.units ?? nt.subscribers) ?? 0,
-          monthlyPrice: num(nt.monthlyPrice ?? nt.price) ?? 0,
-          stepUp: num(nt.stepUp) ?? 0,
+          units: num(nt.contacts ?? nt.units ?? nt.subscribers),
+          monthlyPrice: price(nt.monthlyPrice ?? nt.price),
+          stepUp: price(nt.stepUp),
         }
       : null,
     extraSeats,
     seatMonthlyPrice: seatMonthly,
-    seatAnnualPrice: num(root.seatAnnualPrice) ?? seatMonthly * 12,
+    seatAnnualPrice:
+      price(root.seatAnnualPrice) ??
+      (seatMonthly === undefined ? undefined : seatMonthly * 12),
     totalMonthlyPrice: totalMonthly,
-    totalAnnualPrice: num(root.totalAnnualPrice) ?? totalMonthly * 12,
+    totalAnnualPrice:
+      price(root.totalAnnualPrice) ??
+      (totalMonthly === undefined ? undefined : totalMonthly * 12),
   };
 };

@@ -7,6 +7,7 @@ export {
 export { openCheckoutInNewTab, startPlanCheckout } from "./checkout";
 export type { OrgSubscriptionResponse } from "./contracts/subscription";
 export { useCurrentPlanSize } from "./hooks/use-current-plan-size";
+export { usePlanPickerQuote } from "./hooks/use-plan-picker-quote";
 export { renewalService } from "./renewal.service";
 export type { SeatUsage } from "./seat-pricing";
 export {
@@ -14,3 +15,5 @@ export {
   SEAT_PRICE_USD,
   seatUsage,
 } from "./seat-pricing";
+export type { PlanSelection } from "./types/plan-picker";
+export { usd } from "./utils/plan-picker-state";

@@ -79,6 +79,8 @@ export function useSmsRegistrationForm({
         organizationId ?? undefined
       ),
     onSuccess: (s) => {
+      setForm(EMPTY_SUBMISSION);
+      setShown([]);
       onSubmitted(s);
       toast.success("Submitted for review");
       onClose();

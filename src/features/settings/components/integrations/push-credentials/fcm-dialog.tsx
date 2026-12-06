@@ -63,9 +63,14 @@ export const FcmDialog = memo(function FcmDialog({
               className={FILE_INPUT_CLASS}
             />
             {form.fileName ? (
-              <p className="text-xs text-muted-foreground">
-                Loaded {form.fileName}
-              </p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs text-muted-foreground">
+                  Loaded {form.fileName}
+                </p>
+                <Button variant="ghost" size="sm" onClick={form.clearFile}>
+                  Remove file
+                </Button>
+              </div>
             ) : (
               <Textarea
                 value={form.json}

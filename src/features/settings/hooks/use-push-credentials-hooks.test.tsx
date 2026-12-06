@@ -3,6 +3,7 @@ import { act, createElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { usePushCredentialsApnsForm } from "./use-push-credentials-apns-form";
 import { usePushCredentialsFcmForm } from "./use-push-credentials-fcm-form";
 import { usePushCredentialsFileText } from "./use-push-credentials-file-text";
 import {
@@ -148,6 +149,73 @@ describe("usePushCredentialsFcmForm", () => {
     expect(service.updateFcm).toHaveBeenCalledWith(JSON.parse(json), "o1");
     expect(h.current().result?.lastError).toBe("bad");
     expect(toast.warning).toHaveBeenCalled();
+  });
+});
+
+describe("stale result and file clearing", () => {
+  const FCM_JSON = '{"project_id":"p","client_email":"e","private_key":"k"}';
+
+  it("fcm: a failed save clears the previous unverified result", async () => {
+    service.updateFcm.mockResolvedValueOnce(
+      cred({ verified: false, lastError: "bad" })
+    );
+    const h = render(() =>
+      usePushCredentialsFcmForm({
+        orgId: "o1",
+        onSaved: vi.fn(),
+        onClose: vi.fn(),
+      })
+    );
+    act(() => h.current().setJson(FCM_JSON));
+    await act(async () => h.current().submit());
+    expect(h.current().result).not.toBeNull();
+    service.updateFcm.mockRejectedValueOnce(new Error("500"));
+    await act(async () => h.current().submit());
+    expect(h.current().result).toBeNull();
+    expect(toast.error).toHaveBeenCalledWith("500");
+  });
+
+  it("apns: a failed save clears the previous unverified result", async () => {
+    service.updateApns.mockResolvedValueOnce(
+      cred({ verified: false, lastError: "bad" })
+    );
+    const h = render(() =>
+      usePushCredentialsApnsForm({
+        existing: null,
+        orgId: "o1",
+        onSaved: vi.fn(),
+        onClose: vi.fn(),
+      })
+    );
+    act(() => {
+      h.current().onKeyText("-----BEGIN PRIVATE KEY-----\nabc");
+      h.current().setKeyId("ABC1234567");
+      h.current().setTeamId("DEF8901234");
+      h.current().setBundleId("com.example.app");
+    });
+    await act(async () => h.current().submit());
+    expect(h.current().result).not.toBeNull();
+    service.updateApns.mockRejectedValueOnce(new Error("403"));
+    await act(async () => h.current().submit());
+    expect(h.current().result).toBeNull();
+    expect(toast.error).toHaveBeenCalledWith("403");
+  });
+
+  it("fcm: clearFile drops the loaded file and returns to paste mode", async () => {
+    const h = render(() =>
+      usePushCredentialsFcmForm({
+        orgId: "o1",
+        onSaved: vi.fn(),
+        onClose: vi.fn(),
+      })
+    );
+    await act(() => h.current().onFile(new File([FCM_JSON], "sa.json")));
+    expect(h.current().fileName).toBe("sa.json");
+    expect(h.current().canSubmit).toBe(true);
+    act(() => h.current().clearFile());
+    expect(h.current().fileName).toBeNull();
+    expect(h.current().json).toBe("");
+    expect(h.current().canSubmit).toBe(false);
   });
 });
 

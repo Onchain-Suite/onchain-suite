@@ -45,7 +45,6 @@ describe("explorerAddressUrl", () => {
 
   it("returns null for unknown, coarse, testnet or missing chains", () => {
     expect(explorerAddressUrl("somechain", EVM)).toBeNull();
-    expect(explorerAddressUrl("EVM", EVM)).toBeNull();
     expect(explorerAddressUrl("sepolia", EVM)).toBeNull();
     expect(explorerAddressUrl("", EVM)).toBeNull();
     expect(explorerAddressUrl(null, EVM)).toBeNull();
@@ -71,5 +70,20 @@ describe("explorerAddressUrl", () => {
       /[/?#]/
     );
     expect(new URL(url as string).host).toBe("etherscan.io");
+  });
+
+  it("links the coarse EVM label to the multichain explorer, not a guessed chain", () => {
+    expect(explorerAddressUrl("EVM", EVM)).toBe(
+      `https://blockscan.com/address/${EVM}`
+    );
+    expect(explorerAddressUrl(" evm ", EVM)).toContain("blockscan.com");
+    expect(explorerAddressUrl("EVM", EVM)).not.toContain("etherscan.io");
+  });
+
+  it("gives no EVM link for a non-hex address or a blank one", () => {
+    expect(
+      explorerAddressUrl("EVM", "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU")
+    ).toBeNull();
+    expect(explorerAddressUrl("EVM", "   ")).toBeNull();
   });
 });

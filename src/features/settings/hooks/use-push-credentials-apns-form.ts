@@ -35,6 +35,7 @@ export function usePushCredentialsApnsForm({
     orgId,
     onSaved,
     onResult: setResult,
+    onFailed: () => setResult(null),
     onClose,
   });
 

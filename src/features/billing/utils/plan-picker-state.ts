@@ -1,3 +1,5 @@
+import { formatUsd, MISSING } from "@/utils/number-format";
+
 import {
   SEND_INPUT_MAX,
   SEND_MAX,
@@ -10,8 +12,14 @@ import type { LineQuote } from "../contracts";
 import type { PlanSelection } from "../types/plan-picker";
 import { SEND_MIN_SUBSCRIBERS } from "./line-quote";
 
-export const usd = (n: number): string =>
-  `$${Math.round(n).toLocaleString("en-US")}`;
+/**
+ * Whole-dollar plan price ("$39"; quotes are whole dollars). Unknown, NaN or a
+ * non-number is MISSING ("-"), never "$0". A real 0 stays "$0".
+ */
+export const usd = (n: unknown): string => {
+  if (formatUsd(n) === MISSING) return MISSING;
+  return `$${Math.round(Number(n)).toLocaleString("en-US")}`;
+};
 
 export const clamp = (n: number, lo: number, hi: number): number =>
   Math.min(hi, Math.max(lo, n));
@@ -50,7 +58,7 @@ export function nearCliffTier(
 ): NonNullable<LineQuote["nextTier"]> | null {
   if (selection !== "suite" || !nextTier) return null;
   const boundary = nextTier.units;
-  if (boundary <= 0) return null;
+  if (boundary === null || boundary <= 0) return null;
   return contacts >= boundary * 0.85 && contacts < boundary ? nextTier : null;
 }
 
@@ -99,21 +107,29 @@ export interface Headline {
 
 /**
  * Plan + seats, straight from the quote (backend prices seats with the same
- * function checkout charges, so this equals what's billed).
+ * function checkout charges, so this equals what's billed). With seats added
+ * but no backend total, the headline is unknown rather than a plan-only price
+ * that under-reports what is billed.
  */
 export function quoteHeadline(quote: LineQuote | undefined): Headline {
   if (!quote) return { monthly: null, annual: null };
+  const seated = (quote.extraSeats ?? 0) > 0;
   return {
-    monthly: quote.totalMonthlyPrice ?? quote.monthlyPrice,
-    annual: quote.totalAnnualPrice ?? quote.annualPrice,
+    monthly: quote.totalMonthlyPrice ?? (seated ? null : quote.monthlyPrice),
+    annual: quote.totalAnnualPrice ?? (seated ? null : quote.annualPrice),
   };
 }
 
-/** The big price: "Free" for an empty Suite, "…" while there is no quote. */
+/**
+ * The big price: "Free" for an empty Suite, "-" when the quote is unavailable
+ * or incomplete, and an ellipsis while it is still loading.
+ */
 export function headlinePriceText(
   isEmptySuite: boolean,
-  monthly: number | null
+  monthly: number | null,
+  unavailable = false
 ): string {
   if (isEmptySuite) return "Free";
-  return monthly !== null ? usd(monthly) : "…";
+  if (monthly !== null) return usd(monthly);
+  return unavailable ? MISSING : "\u2026";
 }

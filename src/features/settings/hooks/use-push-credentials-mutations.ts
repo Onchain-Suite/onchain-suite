@@ -16,6 +16,8 @@ interface SaveMutationOptions {
   orgId?: string;
   onSaved: () => void;
   onResult: (cred: PushCredential) => void;
+  /** Called when the save errors, so callers can drop a stale result. */
+  onFailed?: () => void;
   onClose: () => void;
 }
 
@@ -23,6 +25,7 @@ export function useApnsSaveMutation({
   orgId,
   onSaved,
   onResult,
+  onFailed,
   onClose,
 }: SaveMutationOptions) {
   return useMutation({
@@ -38,8 +41,10 @@ export function useApnsSaveMutation({
         toast.warning(APNS_ERROR_MESSAGES.unverified);
       }
     },
-    onError: (e) =>
-      toast.error(e instanceof Error ? e.message : APNS_ERROR_MESSAGES.save),
+    onError: (e) => {
+      onFailed?.();
+      toast.error(e instanceof Error ? e.message : APNS_ERROR_MESSAGES.save);
+    },
   });
 }
 
@@ -47,6 +52,7 @@ export function useFcmSaveMutation({
   orgId,
   onSaved,
   onResult,
+  onFailed,
   onClose,
 }: SaveMutationOptions) {
   return useMutation({
@@ -62,8 +68,10 @@ export function useFcmSaveMutation({
         toast.warning(FCM_ERROR_MESSAGES.unverified);
       }
     },
-    onError: (e) =>
-      toast.error(e instanceof Error ? e.message : FCM_ERROR_MESSAGES.save),
+    onError: (e) => {
+      onFailed?.();
+      toast.error(e instanceof Error ? e.message : FCM_ERROR_MESSAGES.save);
+    },
   });
 }
 

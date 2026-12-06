@@ -19,7 +19,7 @@ describe("summarizeImport", () => {
     );
     expect(s.tone).toBe("success");
     expect(s.doneWithNotes).toBe(false);
-    expect(s.doneParts).toEqual(["1,200 imported", "3 updated", "0 skipped"]);
+    expect(s.doneParts).toEqual(["1,200 imported", "3 updated", "- skipped"]);
   });
 
   it("warns when rows were suppressed, quarantined or lacked a wallet", () => {
@@ -59,5 +59,53 @@ describe("summarizeImport", () => {
 
   it("clamps progress", () => {
     expect(summarizeImport(job({ progress: 180 })).pct).toBe(100);
+  });
+
+  it("never reads a missing or garbage count as 0", () => {
+    const s = summarizeImport(
+      job({
+        state: "completed",
+        createdCount: "lots" as unknown as number,
+        updatedCount: Number.NaN,
+      })
+    );
+    expect(s.doneParts).toEqual(["- imported", "- updated", "- skipped"]);
+  });
+
+  it("keeps a reported 0 as 0", () => {
+    const s = summarizeImport(
+      job({
+        state: "completed",
+        createdCount: 0,
+        updatedCount: 0,
+        skippedCount: 0,
+      })
+    );
+    expect(s.doneParts).toEqual(["0 imported", "0 updated", "0 skipped"]);
+  });
+
+  it("reports unknown row progress as null, not 0", () => {
+    const s = summarizeImport(job({ state: "processing" }));
+    expect(s.processed).toBeNull();
+    expect(s.totalRows).toBeNull();
+    const live = summarizeImport(
+      job({ state: "processing", processedRows: 40, totalRows: 100 })
+    );
+    expect(live.processed).toBe(40);
+    expect(live.totalRows).toBe(100);
+  });
+
+  it("does not add notes for counts the job did not report", () => {
+    const s = summarizeImport(
+      job({
+        state: "completed",
+        createdCount: 5,
+        updatedCount: 0,
+        skippedCount: 0,
+      })
+    );
+    expect(s.doneWithNotes).toBe(false);
+    expect(s.tone).toBe("success");
+    expect(s.doneParts).toHaveLength(3);
   });
 });

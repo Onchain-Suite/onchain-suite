@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 export interface FilterChip<K extends string> {
   key: K;
   label: string;
-  count: number;
+  /** `undefined` when the count could not be read: shown as "-", never 0. */
+  count: number | undefined;
 }
 
 export interface FilterChipsProps<K extends string> {
@@ -45,7 +46,15 @@ export function FilterChips<K extends string>({
             )}
           >
             {chip.label}
-            <span className="tabular-nums"> · {chip.count}</span>
+            <span className="tabular-nums">
+              {" · "}
+              {chip.count ?? (
+                <>
+                  <span aria-hidden="true">-</span>
+                  <span className="sr-only">No data</span>
+                </>
+              )}
+            </span>
           </button>
         );
       })}

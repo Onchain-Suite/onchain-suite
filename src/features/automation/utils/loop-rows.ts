@@ -120,7 +120,8 @@ export interface LoopsAnswerParams {
   live: number;
   entries: number;
   conversions: number;
-  paused: number;
+  /** `undefined` when the paused total could not be read: no claim is made. */
+  paused: number | undefined;
 }
 
 export interface LoopsAnswerResult {
@@ -141,7 +142,7 @@ export function loopsAnswer(input: LoopsAnswerParams): LoopsAnswerResult {
     detail: `${entries.toLocaleString("en-US")} ${entries === 1 ? "person" : "people"} entered one in the last 30 days, and`,
     conversions: conversions.toLocaleString("en-US"),
     stopped:
-      paused > 0
+      paused !== undefined && paused > 0
         ? `${paused} ${paused === 1 ? "is" : "are"} paused, so nobody new hears from ${paused === 1 ? "it" : "them"}.`
         : "",
   };

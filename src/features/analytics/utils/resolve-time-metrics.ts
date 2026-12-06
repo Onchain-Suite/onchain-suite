@@ -9,7 +9,7 @@ export function reachOverTime(d: Partial<SourceData>): ChartData {
   if (!ts) return empty("bucket", "count", "Loading.");
   const rows = ts.series.map((b) => ({
     bucket: bucketLabel(b.start, ts.grain),
-    reach: b.reach ?? 0,
+    reach: b.reach ?? null,
   }));
   return {
     categoryKey: "bucket",
@@ -37,7 +37,7 @@ export function conversionsOverTime(d: Partial<SourceData>): ChartData {
     categoryKey: "bucket",
     rows: ts.series.map((b) => ({
       bucket: bucketLabel(b.start, ts.grain),
-      conversions: b.conversions ?? 0,
+      conversions: b.conversions ?? null,
     })),
     series: [{ key: "conversions", label: "Conversions" }],
     unit: "count",

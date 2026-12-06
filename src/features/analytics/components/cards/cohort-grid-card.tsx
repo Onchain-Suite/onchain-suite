@@ -6,6 +6,7 @@ import {
   CardError,
   CardLoading,
 } from "../analytics-card";
+import { KnownValue } from "@/analytics/components/known-value";
 import { COHORT_WEEKS } from "@/analytics/constants/cards";
 import { useAnalyticsSource } from "@/analytics/hooks/use-analytics-source";
 import { cohortGrid } from "@/analytics/utils/cohorts";
@@ -45,9 +46,17 @@ export function CohortGridCard() {
               {rows.map((r) => (
                 <tr key={r.label}>
                   <th scope="row">{r.label}</th>
-                  <td className="an-cohort__n">{formatCount(r.size)}</td>
+                  <td className="an-cohort__n">
+                    <KnownValue text={formatCount(r.size)} />
+                  </td>
                   {r.cells.map((v, k) =>
-                    v === null ? (
+                    v === "unknown" ? (
+                      // eslint-disable-next-line react/no-array-index-key
+                      <td key={k} className="an-cohort__c">
+                        <span aria-hidden="true">-</span>
+                        <span className="sr-only">No data</span>
+                      </td>
+                    ) : v === "future" ? (
                       // Cells are positional weeks.
                       // eslint-disable-next-line react/no-array-index-key
                       <td key={k} className="an-cohort__c">

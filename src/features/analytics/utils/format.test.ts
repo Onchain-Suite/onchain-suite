@@ -11,7 +11,7 @@ describe("analytics formatting", () => {
   it("formats counts, percents and unknowns", () => {
     expect(formatCount(5480)).toBe("5,480");
     expect(formatCount(41280, true)).toBe("41.3K");
-    expect(formatCount(null)).toBe("–");
+    expect(formatCount(null)).toBe("-");
     expect(formatPercent(42.31)).toBe("42.3%");
   });
 

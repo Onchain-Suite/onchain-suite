@@ -1,6 +1,7 @@
 import type { ChartData } from "../contracts";
 import type { SourceData } from "../hooks/use-analytics-source";
-import { bucketLabel, empty, retentionCurve } from "./metric-helpers";
+import { bucketLabel, empty, retentionCurve, sumKnown } from "./metric-helpers";
+import { num } from "./normalize-readers";
 
 /** Audience measures: new contacts, reachability, lifecycle, cohort retention. */
 
@@ -17,7 +18,7 @@ export function newContactsByWeek(d: Partial<SourceData>): ChartData {
     })),
     series: [{ key: "value", label: "New contacts" }],
     unit: "count",
-    total: r.growthWeekly.reduce((s, g) => s + g.newContacts, 0),
+    total: sumKnown(r.growthWeekly.map((g) => g.newContacts)),
   };
 }
 
@@ -45,9 +46,9 @@ export function lifecycle(d: Partial<SourceData>): ChartData {
   const a = d.audience;
   if (!a) return empty("stage", "count", "Loading.");
   const rows = [
-    { stage: "Active", value: Number(a.activeCount ?? 0) },
-    { stage: "Cooling", value: Number(a.coolingCount ?? 0) },
-    { stage: "Cold", value: Number(a.coldCount ?? 0) },
+    { stage: "Active", value: num(a.activeCount) },
+    { stage: "Cooling", value: num(a.coolingCount) },
+    { stage: "Cold", value: num(a.coldCount) },
   ];
   if (rows.every((r) => r.value === 0))
     return empty(
@@ -60,7 +61,7 @@ export function lifecycle(d: Partial<SourceData>): ChartData {
     rows,
     series: [{ key: "value", label: "Contacts" }],
     unit: "count",
-    total: Number(a.total ?? rows.reduce((s, r) => s + r.value, 0)),
+    total: num(a.total) ?? sumKnown(rows.map((r) => r.value)),
   };
 }
 

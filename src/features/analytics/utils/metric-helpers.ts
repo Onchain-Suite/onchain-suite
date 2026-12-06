@@ -35,6 +35,12 @@ export const empty = (
   emptyReason,
 });
 
+/** A sum that is only known when every part is: one unknown makes it unknown. */
+export const sumKnown = (values: Array<number | null>): number | null =>
+  values.some((v) => v === null)
+    ? null
+    : values.reduce<number>((total, v) => total + (v ?? 0), 0);
+
 export const pct = (n: number | null | undefined) =>
   typeof n === "number" ? Math.round(n * 1000) / 10 : null;
 
@@ -51,8 +57,10 @@ export function retentionCurve(
     let active = 0;
     let size = 0;
     for (const c of cohorts) {
-      if (c.size > 0 && k < c.retained.length) {
-        active += c.retained[k] ?? 0;
+      const kept = c.retained[k];
+      // An unknown size or week leaves that cohort out, rather than as zero.
+      if (c.size !== null && c.size > 0 && typeof kept === "number") {
+        active += kept;
         size += c.size;
       }
     }

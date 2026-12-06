@@ -18,7 +18,7 @@ export const num = (v: unknown): number | null => {
   }
   return null;
 };
-export const count = (v: unknown): number => num(v) ?? 0;
+export const count = (v: unknown): number | null => num(v);
 
 export const period = (
   v: unknown,

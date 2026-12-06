@@ -7,6 +7,7 @@ import {
   CardLoading,
 } from "../analytics-card";
 import { MetricChart } from "../metric-chart";
+import { KnownValue } from "@/analytics/components/known-value";
 import { useAnalyticsPeriod } from "@/analytics/hooks/use-analytics-period";
 import { useAnalyticsSource } from "@/analytics/hooks/use-analytics-source";
 import { formatCount, formatDuration } from "@/analytics/utils/format";
@@ -39,12 +40,16 @@ export function PushDeliveryCard() {
           <MetricChart data={data} chart="hbar" className="h-[200px]" />
           <div className="an-leaks">
             <div className="an-leak an-leak--info">
-              <b>{formatCount(f.stillPending)}</b>
+              <b>
+                <KnownValue text={formatCount(f.stillPending)} />
+              </b>
               <span>Still pending</span>
               <i>Delivered, not seen yet, and not expired.</i>
             </div>
             <div className="an-leak an-leak--warn">
-              <b>{formatCount(f.expiredUnseen)}</b>
+              <b>
+                <KnownValue text={formatCount(f.expiredUnseen)} />
+              </b>
               <span>Expired unseen</span>
               <i>Ran out of time before anyone opened the app.</i>
             </div>

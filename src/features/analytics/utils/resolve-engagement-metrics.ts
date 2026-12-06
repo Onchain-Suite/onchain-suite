@@ -1,14 +1,21 @@
 import type { ChartData } from "../contracts";
 import type { SourceData } from "../hooks/use-analytics-source";
-import { empty, NO_CONVERSIONS, pct, type Row } from "./metric-helpers";
+import {
+  empty,
+  NO_CONVERSIONS,
+  pct,
+  type Row,
+  sumKnown,
+} from "./metric-helpers";
+import { num } from "./normalize-readers";
 
 /** Engagement measures: sends by channel, rates, push funnel, segments, conversions by event. */
 
 export function messagesByChannel(d: Partial<SourceData>): ChartData {
   const c = d.campaigns;
   if (!c) return empty("channel", "count", "Loading.");
-  const email = Number(c.email?.sent ?? 0);
-  const inapp = Number(c.inapp?.sent ?? 0);
+  const email = num(c.email?.sent);
+  const inapp = num(c.inapp?.sent);
   const rows: Row[] = [
     { channel: "Email", sent: email },
     { channel: "In-app push", sent: inapp },
@@ -18,8 +25,8 @@ export function messagesByChannel(d: Partial<SourceData>): ChartData {
     rows,
     series: [{ key: "sent", label: "Sent" }],
     unit: "count",
-    total: c.totals?.messagesSent ?? email + inapp,
-    ...(email + inapp === 0
+    total: c.totals?.messagesSent ?? sumKnown([email, inapp]),
+    ...(email === 0 && inapp === 0
       ? { emptyReason: "Nothing was sent in this period." }
       : {}),
   };
@@ -30,8 +37,8 @@ export function engagementRates(d: Partial<SourceData>): ChartData {
   if (!c) return empty("metric", "percent", "Loading.");
   const e = c.email ?? {};
   const p = c.inapp ?? {};
-  const delivered = Number(e.delivered ?? 0) + Number(p.delivered ?? 0);
-  if (delivered === 0)
+  // Only a known zero on both channels means nothing was delivered.
+  if (num(e.delivered) === 0 && num(p.delivered) === 0)
     return empty("metric", "percent", "Nothing was delivered in this period.");
   const rows: Row[] = [
     {
@@ -61,7 +68,7 @@ export function engagementRates(d: Partial<SourceData>): ChartData {
 export function pushFunnel(d: Partial<SourceData>): ChartData {
   const f = d.push?.funnel;
   if (!f) return empty("stage", "count", "Loading.");
-  if (f.queued + f.delivered === 0)
+  if (f.queued === 0 && f.delivered === 0)
     return empty("stage", "count", "No in-app push was sent in this period.");
   return {
     categoryKey: "stage",
@@ -80,7 +87,7 @@ export function pushFunnel(d: Partial<SourceData>): ChartData {
 export function segmentEngagement(d: Partial<SourceData>): ChartData {
   const s = d.segments;
   if (!s) return empty("segment", "percent", "Loading.");
-  const rows = s.rows.filter((r) => r.sent > 0);
+  const rows = s.rows.filter((r) => r.sent !== null && r.sent > 0);
   if (rows.length === 0)
     return empty("segment", "percent", "No segment has been emailed yet.");
   return {

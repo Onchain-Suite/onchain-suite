@@ -1,6 +1,7 @@
 "use client";
 
 import { AnalyticsCard, CardEmpty, CardLoading } from "../analytics-card";
+import { KnownValue } from "@/analytics/components/known-value";
 import { useAnalyticsPeriod } from "@/analytics/hooks/use-analytics-period";
 import { useAnalyticsSources } from "@/analytics/hooks/use-analytics-source";
 import { formatCount } from "@/analytics/utils/format";
@@ -33,14 +34,18 @@ export function EfficiencyCard() {
         <div className="an-eff">
           <div>
             <span>Messages per conversion</span>
-            <b>{perMessage === null ? "–" : formatCount(perMessage)}</b>
+            <b>
+              <KnownValue text={formatCount(perMessage)} />
+            </b>
             <span>
               {formatCount(sent)} sent · {formatCount(conversions)} conversions
             </span>
           </div>
           <div>
             <span>Wallets reached per conversion</span>
-            <b>{perReached === null ? "–" : formatCount(perReached)}</b>
+            <b>
+              <KnownValue text={formatCount(perReached)} />
+            </b>
             <span>
               Correlation within the window, not proof a message caused it
             </span>

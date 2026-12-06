@@ -56,6 +56,8 @@ public/
 reference/
 
 # Configuration files that shouldn't be formatted
+# Kept in its own JSON shape; edited by script (prettier would rewrite it all)
+.oxlintrc.json
 *.config.js
 *.config.mjs
 *.config.ts
@@ -68,3 +70,5 @@ src/features/website/onchain-suite/components/site/site-bundle.jsx
 src/app/(payload)/
 src/payload-types.ts
 src/migrations/
+# Generated from the site-redesign bundle; scripts/gen-ns-dark-css.mjs reads it
+src/features/website/components/site/ns.css

@@ -353,8 +353,10 @@ Where things run (so links, env and DNS land in the right place):
 - **TypeScript is the contract.** Type errors fail the build
   (`typescript.ignoreBuildErrors` is `false` in `next.config.ts`); keep
   `npx tsc --noEmit` green.
-- **Where the gates run.** Husky runs commitlint on every commit message
-  (`commit-msg`, conventional commits, `.commitlintrc.json`) and only the fast
+- **Where the gates run.** Husky runs lint-staged before each commit
+  (`pre-commit`: prettier and `oxlint --fix` on staged files only,
+  `.lintstagedrc.json`), commitlint on every commit message (`commit-msg`,
+  conventional commits, `.commitlintrc.json`) and only the fast
   checks before a push (`bun run lint && bun run type-check`). CI
   (`.github/workflows/ci.yml`) runs lint, the knip dead-code check
   (`bun run knip`: unused files, unused or unlisted dependencies; config

@@ -211,7 +211,7 @@ export interface PlanSubmitParams {
   quote?: {
     planLabel?: string;
     monthlyPrice?: number;
-    units?: number;
+    units?: number | null;
     line?: string;
   } | null;
   paymentMethod: "card" | "crypto";

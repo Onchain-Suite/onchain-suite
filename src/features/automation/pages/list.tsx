@@ -37,6 +37,7 @@ import {
   LOOP_STATUS_LABEL,
   type LoopRow,
   loopsAnswer,
+  type LoopsAnswerParams,
   type LoopStatus,
   pickLoops,
   readTotal,
@@ -135,7 +136,7 @@ export function AutomationsListView() {
       FILTERS.map((f) => ({
         key: f,
         label: f === "all" ? "All" : LOOP_STATUS_LABEL[f],
-        count: counts?.[f] ?? 0,
+        count: counts?.[f],
       })),
     [counts]
   );
@@ -160,7 +161,7 @@ export function AutomationsListView() {
       live={m.active}
       entries={m.entries + (m.optInEmailsSent ?? 0)}
       conversions={m.conversions}
-      paused={counts?.paused ?? 0}
+      paused={counts?.paused}
     />
   ) : (
     "Messages that send themselves when someone does something: signs up, buys, goes quiet."
@@ -313,14 +314,7 @@ export function AutomationsListView() {
   );
 }
 
-interface LoopsAnswerLineProps {
-  live: number;
-  entries: number;
-  conversions: number;
-  paused: number;
-}
-
-function LoopsAnswerLine(props: LoopsAnswerLineProps) {
+function LoopsAnswerLine(props: LoopsAnswerParams) {
   const a = loopsAnswer(props);
   return (
     <>

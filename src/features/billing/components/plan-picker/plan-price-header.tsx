@@ -1,5 +1,7 @@
 import { memo } from "react";
 
+import { MISSING } from "@/utils/number-format";
+
 import type { LineQuote } from "@/billing/contracts";
 import {
   parseVolumeInput,
@@ -35,8 +37,11 @@ export const PlanPriceHeader = memo(function PlanPriceHeader({
         <div className="flex items-baseline gap-2">
           <span className="text-3xl font-bold tracking-tight text-foreground">
             {priceText}
+            {priceText === MISSING ? (
+              <span className="sr-only">No data</span>
+            ) : null}
           </span>
-          {!isEmptySuite ? (
+          {!isEmptySuite && priceText !== MISSING ? (
             <span className="text-sm text-muted-foreground">/mo</span>
           ) : null}
           {!isEmptySuite && quote ? (

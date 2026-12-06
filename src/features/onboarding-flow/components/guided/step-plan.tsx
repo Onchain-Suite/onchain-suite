@@ -1,33 +1,35 @@
 "use client";
 
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
 import { cn, getSelectedOrganizationId } from "@/lib/utils";
+import { MISSING } from "@/utils/number-format";
 
 import {
   billingService,
   openCheckoutInNewTab,
+  type PlanSelection,
   SEND_MIN_SUBSCRIBERS,
   startPlanCheckout,
   SUITE_TIER_ANCHORS,
+  usd,
+  usePlanPickerQuote,
 } from "@/billing";
 
 const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 
-const usd = (n: number): string => `$${Math.round(n).toLocaleString("en-US")}`;
 const clamp = (n: number, lo: number, hi: number): number =>
   Math.min(hi, Math.max(lo, n));
 
 const CONTACT_MAX = 150_000;
 const SEND_MAX = 500_000;
 
-type Line = "suite" | "send" | "payg";
+type Line = PlanSelection;
 
 const LINES: { id: Line; name: string; sub: string }[] = [
   { id: "suite", name: "Suite", sub: "Wallet + email" },
@@ -64,27 +66,8 @@ export function StepPlan({ onBack, onCompleted }: StepPlanProps) {
   const [submitting, setSubmitting] = useState(false);
 
   const units = selection === "send" ? subscribers : contacts;
-  const [debounced, setDebounced] = useState(units);
-  useEffect(() => {
-    const h = window.setTimeout(() => setDebounced(units), 250);
-    return () => window.clearTimeout(h);
-  }, [units]);
-
-  const quoteQuery = useQuery({
-    queryKey: ["billing", "line-quote", selection, debounced],
-    queryFn: () =>
-      billingService.getLineQuote(
-        selection === "send" ? "send" : "suite",
-        debounced,
-        { extraSeats: 0 }
-      ),
-    enabled: selection !== "payg",
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 5 * 60 * 1000,
-    placeholderData: keepPreviousData,
-  });
-  const quote = quoteQuery.data;
+  // The same quote read (and cache entry) as the billing plan picker.
+  const { quote, unavailable } = usePlanPickerQuote(selection, units, 0);
 
   const isEmptySuite = selection === "suite" && contacts <= 0;
   const resolvedPlan =
@@ -98,7 +81,9 @@ export function StepPlan({ onBack, onCompleted }: StepPlanProps) {
       ? "$0"
       : quote
         ? usd(quote.totalMonthlyPrice ?? quote.monthlyPrice)
-        : "…";
+        : unavailable
+          ? MISSING
+          : "…";
 
   const sliderMax = selection === "send" ? SEND_MAX : CONTACT_MAX;
   const sliderMin = selection === "send" ? SEND_MIN_SUBSCRIBERS : 0;

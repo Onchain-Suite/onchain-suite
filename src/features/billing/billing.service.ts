@@ -54,15 +54,8 @@ export type {
   UpgradeBlockradarRequest,
   UpgradeFiatRequest,
 } from "./contracts";
-export {
-  computeFallbackContactPricing,
-  normalizeContactPricing,
-} from "./utils/contact-pricing";
-export {
-  computeFallbackSendPricing,
-  SEND_MIN_SUBSCRIBERS,
-  SUITE_TIER_ANCHORS,
-} from "./utils/line-quote";
+export { normalizeContactPricing } from "./utils/contact-pricing";
+export { SEND_MIN_SUBSCRIBERS, SUITE_TIER_ANCHORS } from "./utils/line-quote";
 export { normalizeBillingPlans } from "./utils/plan-catalog";
 
 /**

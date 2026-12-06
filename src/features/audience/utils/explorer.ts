@@ -55,6 +55,13 @@ const EXPLORERS: readonly ExplorerEntry[] = [
     aliases: ["celo", "42220"],
   },
   {
+    // The coarse "EVM" label names no chain. An EVM address is the same on
+    // every EVM chain, so link the multichain view instead of guessing one.
+    family: "evm",
+    base: "https://blockscan.com/address/",
+    aliases: ["evm", "evm-compatible"],
+  },
+  {
     family: "solana",
     base: "https://solscan.io/account/",
     aliases: ["solana", "sol", "solana-mainnet"],
@@ -71,9 +78,10 @@ const slug = (raw: string) => raw.trim().toLowerCase().replace(/\s+/g, "-");
 
 /**
  * Block-explorer URL for a wallet on a chain, or null when the chain is
- * unknown (testnets and the coarse "EVM" label included), the address is
- * blank, or the address shape does not belong to the chain's family. A wrong
- * chain link is a wrong figure, so no link beats a guess. `chain` may be a
+ * unknown (testnets included), the address is blank, or the address shape
+ * does not belong to the chain's family. A wrong chain link is a wrong
+ * figure, so no link beats a guess; the coarse "EVM" label gets the
+ * multichain explorer, which makes no claim about which chain. `chain` may be a
  * slug, display name (any case) or numeric chain id. The address is
  * URL-encoded, never interpolated raw.
  */

@@ -3,18 +3,9 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { getSelectedOrganizationId } from "@/lib/utils";
+import { formatCount as formatNum, formatUsd } from "@/utils/number-format";
 
 import { billingService } from "@/billing";
-
-const formatUsd = (value: number) =>
-  (Number.isFinite(value) ? value : 0).toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  });
-
-const formatNum = (value: number) =>
-  (Number.isFinite(value) ? value : 0).toLocaleString("en-US");
 
 /**
  * Itemised usage→cost breakdown for the current org: each meter's usage priced

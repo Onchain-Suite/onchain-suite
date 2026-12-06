@@ -1,9 +1,1 @@
-export * from "./active";
-export * from "./automation-list";
-export * from "./delete-modal";
-export * from "./drafts-list";
-export * from "./flow-automation/create-automations";
-export * from "./stats";
-export * from "./tabs";
-export * from "./templates-list";
-export * from "./toast";
+export { CreateAutomation } from "./flow-automation/create-automations";

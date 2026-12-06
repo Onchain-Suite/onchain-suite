@@ -52,4 +52,14 @@ describe("loopsAnswer", () => {
     expect(many.lead).toBe("2 Loops are live");
     expect(many.stopped).toBe("");
   });
+
+  it("makes no paused claim when the paused total is unknown", () => {
+    const a = loopsAnswer({
+      live: 3,
+      entries: 10,
+      conversions: 1,
+      paused: undefined,
+    });
+    expect(a.stopped).toBe("");
+  });
 });

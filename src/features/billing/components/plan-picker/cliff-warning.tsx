@@ -22,8 +22,9 @@ export function CliffWarning({ tier }: CliffWarningProps) {
         aria-hidden="true"
         className="mt-0.5 h-4 w-4 shrink-0"
       />
-      Crossing {tier.units.toLocaleString()} contacts moves you to {tier.label},
-      about {usd(tier.stepUp)}/mo more.
+      Crossing {tier.units?.toLocaleString() ?? "the next tier"} contacts moves
+      you to {tier.label}
+      {tier.stepUp === null ? "." : `, about ${usd(tier.stepUp)}/mo more.`}
     </p>
   );
 }

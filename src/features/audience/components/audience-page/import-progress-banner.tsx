@@ -1,6 +1,7 @@
 import { memo } from "react";
 
 import { cn } from "@/lib/utils";
+import { formatCount } from "@/utils/number-format";
 
 import type { AudienceImportJobStatus } from "@/audience/audience.service";
 import {
@@ -36,8 +37,8 @@ function importDetail(s: ReturnType<typeof summarizeImport>): string {
   if (s.queued) {
     return "Queued on the import worker - large files can take a few minutes. This keeps running if you leave.";
   }
-  return s.totalRows > 0
-    ? `${s.processed.toLocaleString()} of ${s.totalRows.toLocaleString()} rows`
+  return s.totalRows !== null && s.totalRows > 0
+    ? `${formatCount(s.processed)} of ${formatCount(s.totalRows)} rows`
     : "Starting up…";
 }
 

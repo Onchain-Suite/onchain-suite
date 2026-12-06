@@ -1,6 +1,6 @@
 "use client";
 
-import type { AnalyticsPeriod, BuiltInDashboardId } from "../contracts";
+import type { BuiltInDashboardId } from "../contracts";
 import { BUILT_IN_LAYOUTS, type LayoutCard } from "../data/builtin-layouts";
 import { AttributionWindowCard } from "./cards/attribution-window-card";
 import { CampaignFunnelCard } from "./cards/campaign-funnel-card";
@@ -14,10 +14,9 @@ import { MetricCard } from "./metric-card";
 
 interface CardProps {
   card: LayoutCard;
-  period: AnalyticsPeriod;
 }
 
-function Card({ card, period }: CardProps) {
+function Card({ card }: CardProps) {
   if (card.kind === "metric") {
     return (
       <MetricCard
@@ -25,7 +24,6 @@ function Card({ card, period }: CardProps) {
         meta={card.meta}
         metric={card.metric}
         chart={card.chart}
-        period={period}
         span={card.span}
         foot={card.foot}
       />
@@ -44,36 +42,34 @@ function Card({ card, period }: CardProps) {
   }
   switch (card.card) {
     case "kpis":
-      return <KpiStrip period={period} />;
+      return <KpiStrip />;
     case "funnel":
-      return <CampaignFunnelCard period={period} />;
+      return <CampaignFunnelCard />;
     case "push":
-      return <PushDeliveryCard period={period} />;
+      return <PushDeliveryCard />;
     case "efficiency":
-      return <EfficiencyCard period={period} />;
+      return <EfficiencyCard />;
     case "lifecycle":
       return <LifecycleCard />;
     case "cohorts":
       return <CohortGridCard />;
     case "attribution":
-      return <AttributionWindowCard period={period} />;
+      return <AttributionWindowCard />;
   }
 }
 
 export interface BuiltInCardsProps {
   tab: BuiltInDashboardId;
-  period: AnalyticsPeriod;
 }
 
 /** A built-in tab's cards, in the reference layout. */
-export function BuiltInCards({ tab, period }: BuiltInCardsProps) {
+export function BuiltInCards({ tab }: BuiltInCardsProps) {
   return (
     <>
       {BUILT_IN_LAYOUTS[tab].map((card) => (
         <Card
           key={card.kind === "special" ? card.card : card.title}
           card={card}
-          period={period}
         />
       ))}
     </>

@@ -1,12 +1,8 @@
 "use client";
 
-import type {
-  AnalyticsPeriod,
-  ChartData,
-  ChartKind,
-  MetricId,
-} from "../contracts";
+import type { ChartData, ChartKind, MetricId } from "../contracts";
 import { metricDef } from "../data/metric-catalog";
+import { useAnalyticsPeriod } from "../hooks/use-analytics-period";
 import { useAnalyticsSources } from "../hooks/use-analytics-source";
 import { resolveMetric } from "../utils/resolve-metric";
 import {
@@ -39,17 +35,12 @@ function Resolved({ data, chart, className }: ResolvedProps) {
 interface MetricBodyLiveProps {
   metric: MetricId;
   chart: ChartKind;
-  period: AnalyticsPeriod;
   className?: string;
 }
 
 /** The live body: fetches this measure's sources and resolves them now. */
-function MetricBodyLive({
-  metric,
-  chart,
-  period,
-  className,
-}: MetricBodyLiveProps) {
+function MetricBodyLive({ metric, chart, className }: MetricBodyLiveProps) {
+  const period = useAnalyticsPeriod();
   const def = metricDef(metric);
   const { data, loading, error } = useAnalyticsSources(def.sources, period);
   if (loading) return <CardLoading />;
@@ -66,7 +57,6 @@ function MetricBodyLive({
 export interface MetricBodyProps {
   metric: MetricId;
   chart: ChartKind;
-  period: AnalyticsPeriod;
   className?: string;
   data?: ChartData | null;
 }
@@ -79,7 +69,6 @@ export interface MetricBodyProps {
 export function MetricBody({
   metric,
   chart,
-  period,
   className,
   data,
 }: MetricBodyProps) {
@@ -87,12 +76,7 @@ export function MetricBody({
   return data ? (
     <Resolved data={data} chart={chart} className={className} />
   ) : (
-    <MetricBodyLive
-      metric={metric}
-      chart={chart}
-      period={period}
-      className={className}
-    />
+    <MetricBodyLive metric={metric} chart={chart} className={className} />
   );
 }
 
@@ -101,7 +85,6 @@ export interface MetricCardProps {
   meta?: string;
   metric: MetricId;
   chart: ChartKind;
-  period: AnalyticsPeriod;
   span?: CardSpan;
   foot?: string;
   own?: boolean;
@@ -116,7 +99,6 @@ export function MetricCard({
   meta,
   metric,
   chart,
-  period,
   span = 1,
   foot,
   own,
@@ -132,7 +114,7 @@ export function MetricCard({
       own={own}
       onEdit={onEdit}
     >
-      <MetricBody metric={metric} chart={chart} period={period} data={data} />
+      <MetricBody metric={metric} chart={chart} data={data} />
     </AnalyticsCard>
   );
 }

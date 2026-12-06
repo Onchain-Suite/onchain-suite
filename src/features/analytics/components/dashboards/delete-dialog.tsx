@@ -11,24 +11,21 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-export interface DeleteDashboardDialogProps {
-  open: boolean;
-  name: string;
-  charts: number;
-  onClose: () => void;
-  onConfirm: () => void;
-}
+import { useDashboardCommands } from "@/analytics/hooks/use-dashboard-commands";
+import { useDashboardDialogs } from "@/analytics/stores/dashboard-dialogs.store";
 
 /** Confirm deleting a dashboard: its charts go, and so does every link to it. */
-export function DeleteDashboardDialog({
-  open,
-  name,
-  charts,
-  onClose,
-  onConfirm,
-}: DeleteDashboardDialogProps) {
+export function DeleteDashboardDialog() {
+  const deleting = useDashboardDialogs((s) => s.deleting);
+  const closeDelete = useDashboardDialogs((s) => s.closeDelete);
+  const { confirmDelete } = useDashboardCommands();
+  const name = deleting?.name ?? "";
+  const charts = deleting?.chartCount ?? 0;
   return (
-    <AlertDialog open={open} onOpenChange={(o) => !o && onClose()}>
+    <AlertDialog
+      open={deleting !== null}
+      onOpenChange={(o) => !o && closeDelete()}
+    >
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete “{name}”?</AlertDialogTitle>
@@ -41,7 +38,7 @@ export function DeleteDashboardDialog({
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            onClick={onConfirm}
+            onClick={() => confirmDelete()}
           >
             Delete dashboard
           </AlertDialogAction>

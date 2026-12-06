@@ -51,7 +51,7 @@ export interface TimeseriesPoint {
   bucket: string;
   start: string;
   end: string;
-  reach?: number;
+  reach?: number | null;
   /** Null per bucket when conversions are not configured. */
   conversions?: number | null;
 }
@@ -59,7 +59,7 @@ export interface TimeseriesPoint {
 /** Conversions attributed to one event name. */
 export interface AttributionEventCount {
   event: string;
-  count: number;
+  count: number | null;
 }
 
 /** `GET /organization/analytics/timeseries?metrics=reach,conversions` */
@@ -76,14 +76,14 @@ export interface OrgAnalyticsTimeseries {
 export interface OrgPushDelivery {
   period: AnalyticsPeriod;
   funnel: {
-    queued: number;
-    delivered: number;
-    viewed: number;
-    clicked: number;
+    queued: number | null;
+    delivered: number | null;
+    viewed: number | null;
+    clicked: number | null;
     /** Delivered but not yet seen, still within the push's lifetime. */
-    stillPending: number;
+    stillPending: number | null;
     /** Expired before anyone saw it. */
-    expiredUnseen: number;
+    expiredUnseen: number | null;
     /** Seconds from delivery to first view (median); null with no views. */
     medianTimeToView: number | null;
   };
@@ -100,7 +100,7 @@ export interface OrgPushDelivery {
 export interface OrgOnchainActivity {
   period: AnalyticsPeriod;
   onchain: {
-    newHolders: number;
+    newHolders: number | null;
     newHoldersChangePct: number | null;
     /** Not indexed yet: always null today. */
     swaps: number | null;

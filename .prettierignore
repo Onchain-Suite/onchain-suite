@@ -72,3 +72,5 @@ src/payload-types.ts
 src/migrations/
 # Generated from the site-redesign bundle; scripts/gen-ns-dark-css.mjs reads it
 src/features/website/components/site/ns.css
+# Compact one-rule-per-line stylesheet ported from the v2.7 reference
+src/features/analytics/components/analytics.css

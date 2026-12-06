@@ -1,3 +1,5 @@
+import { MISSING } from "@/utils/number-format";
+
 import type { ChartData } from "../contracts";
 
 /** Formatting for analytics numbers. Pure; one place so every card agrees. */
@@ -16,14 +18,14 @@ export const formatCount = (
     ? compact && Math.abs(n) >= 10_000
       ? COMPACT.format(n)
       : COUNT.format(Math.round(n))
-    : "–";
+    : MISSING;
 
 export const formatPercent = (n: number | null | undefined): string =>
-  typeof n === "number" && Number.isFinite(n) ? `${n.toFixed(1)}%` : "–";
+  typeof n === "number" && Number.isFinite(n) ? `${n.toFixed(1)}%` : MISSING;
 
 /** Seconds as the largest sensible unit: "45s", "12 min", "3.2 h", "1.4 days". */
 export function formatDuration(seconds: number | null | undefined): string {
-  if (typeof seconds !== "number" || !Number.isFinite(seconds)) return "–";
+  if (typeof seconds !== "number" || !Number.isFinite(seconds)) return MISSING;
   if (seconds < 60) return `${Math.round(seconds)}s`;
   if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
   if (seconds < 86_400) return `${(seconds / 3600).toFixed(1)} h`;

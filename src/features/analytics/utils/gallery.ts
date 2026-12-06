@@ -91,3 +91,14 @@ export function headlineFor(
 /** "3 charts", "No charts yet". */
 export const chartsLabel = (n: number) =>
   n === 0 ? "No charts yet" : `${n} chart${n === 1 ? "" : "s"}`;
+
+/** The "Made" date on a dashboard card ("Dec 6, 2026"); null when unknown. */
+export function madeOn(createdAt: string | null): string | null {
+  return createdAt
+    ? new Date(createdAt).toLocaleDateString("en-US", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : null;
+}

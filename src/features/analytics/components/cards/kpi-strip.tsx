@@ -9,15 +9,9 @@ import {
 import { hugeicon } from "@/components/common";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import type { KpiValue } from "@/analytics/contracts";
 import { useAnalyticsPeriod } from "@/analytics/hooks/use-analytics-period";
 import { useAnalyticsSource } from "@/analytics/hooks/use-analytics-source";
-import {
-  type Delta,
-  formatCount,
-  formatDelta,
-  formatPercent,
-} from "@/analytics/utils/format";
+import { headlineKpis } from "@/analytics/utils/kpis";
 
 const ArrowTrendingDownIcon = hugeicon(
   ChartDecreaseIcon,
@@ -29,30 +23,6 @@ const InformationCircleIcon = hugeicon(
   "InformationCircleIcon"
 );
 
-interface Kpi {
-  label: string;
-  hint: string;
-  value: string | null;
-  delta: Delta | null;
-}
-
-const kpi = (
-  label: string,
-  hint: string,
-  v: KpiValue | undefined,
-  kind: "count" | "rate"
-): Kpi => ({
-  label,
-  hint,
-  value:
-    v?.value === null || v?.value === undefined
-      ? null
-      : kind === "rate"
-        ? formatPercent(v.value)
-        : formatCount(v.value),
-  delta: v ? formatDelta(v.value, v.previous, v.changePct, kind) : null,
-});
-
 /** The headline numbers for the period, each against the period before it. */
 export function KpiStrip() {
   const period = useAnalyticsPeriod();
@@ -61,47 +31,10 @@ export function KpiStrip() {
 
   if (overview.isLoading)
     return <Skeleton className="an-bfull h-[84px] w-full rounded-lg" />;
-  const k = overview.data?.kpis;
-  const sent = campaigns.data?.totals?.messagesSent;
-
-  const items: Kpi[] = [
-    kpi(
-      "Wallets reached",
-      "Distinct wallets a message was delivered to.",
-      k?.walletsReached,
-      "count"
-    ),
-    {
-      label: "Messages sent",
-      hint: "Email and in-app push sends in the period.",
-      value: typeof sent === "number" ? formatCount(sent) : null,
-      delta: null,
-    },
-    kpi(
-      "Email open rate",
-      "Unique opens over emails delivered.",
-      k?.emailOpenRate,
-      "rate"
-    ),
-    kpi(
-      "Push view rate",
-      "In-app pushes viewed over delivered.",
-      k?.pushViewRate,
-      "rate"
-    ),
-    kpi(
-      "Active wallets",
-      "Wallets with on-chain or in-app activity in the period.",
-      k?.activeWallets,
-      "count"
-    ),
-    kpi(
-      "On-chain conversions",
-      "Events you count as conversions. Empty until you choose them.",
-      k?.onChainConversions,
-      "count"
-    ),
-  ];
+  const items = headlineKpis(
+    overview.data?.kpis,
+    campaigns.data?.totals?.messagesSent
+  );
 
   return (
     <div

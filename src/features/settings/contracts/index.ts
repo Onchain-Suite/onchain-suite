@@ -5,6 +5,18 @@ export type {
   UpdateFrequencyCapBody,
 } from "./frequency-cap";
 export type {
+  CreateSenderIdentityBody,
+  DomainAuthMap,
+  DomainAuthState,
+  DomainProvisionProvider,
+  DomainProvisionRecord,
+  DomainProvisionResult,
+  DomainStatusResponse,
+  SenderDomainRecord,
+  SenderIdentity,
+  SenderIdentityStatus,
+} from "./sender-identities";
+export type {
   SendingApproval,
   SendingApprovalLimits,
   SendingApprovalStatus,

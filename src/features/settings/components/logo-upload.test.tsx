@@ -43,8 +43,8 @@ interface ProgressStubProps {
   className?: string;
 }
 
-// Mock framer-motion to avoid animation issues
-vi.mock("framer-motion", () => ({
+// Mock motion to avoid animation issues
+vi.mock("motion/react", () => ({
   motion: {
     div: ({
       children,

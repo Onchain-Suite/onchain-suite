@@ -9,7 +9,7 @@ import {
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import type React from "react";
 import { type RefObject } from "react";
 

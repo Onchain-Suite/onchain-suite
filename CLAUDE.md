@@ -11,14 +11,17 @@ visual choice, keep it minimal and theme-token based, and call it out.
 
 Stack: Next.js 16 (App Router) · React 19 · TypeScript · React Query v5 ·
 zustand · nuqs ·
-Tailwind v4 · shadcn/ui · Hugeicons · framer-motion · Recharts · ReactFlow ·
+Tailwind v4 · shadcn/ui · Hugeicons · motion (`motion/react`) · Recharts · ReactFlow ·
 axios · react-hook-form + zod.
 
 ---
 
 ## 0. Standing directives
 
-1. Implement the latest API endpoints from `docs/backend.md`; model typed
+1. Implement the latest API endpoints from the backend's OpenAPI contract,
+   `openapi/swagger.json` (generated types: `src/lib/api-types.ts`, via
+   `bun run api:types`; CI fails if they drift). There is no `docs/backend.md`;
+   where the spec is thin, read the backend source. Model typed
    request/response contracts, never `any`.
 2. Reduce frontend render time as much as possible - this whole document is how.
 3. Model the domain **wallet-first** (Section 0.5). It's the product standard,
@@ -282,7 +285,7 @@ Where things run (so links, env and DNS land in the right place):
 - **`next/dynamic`** (with `ssr: false` when client-only) for heavy, below-the-
   fold, or rarely-used modules: **ReactFlow** (automation builder),
   **Recharts** (report charts), rich editors, anything pulling large deps.
-- **framer-motion** is heavy - load it only where used; prefer CSS transitions
+- **motion** (`motion/react`; the renamed framer-motion, which is not installed) is heavy - load it only where used; prefer CSS transitions
   for simple hovers/reveals (see the landing's CSS-driven reveals). Don't import
   `motion` into otherwise-static components.
 - **Avoid barrel files that re-export everything** (`index.ts` exporting a whole
@@ -341,10 +344,14 @@ Where things run (so links, env and DNS land in the right place):
 
 ## 12. Quality gates & tooling
 
-- **TypeScript is the contract.** `next.config.ts` currently sets
-  `typescript.ignoreBuildErrors: true` - that hides real breakage. Treat type
-  errors as build failures: run `npx tsc --noEmit` and keep it green; the goal
-  is to remove that flag.
+- **TypeScript is the contract.** Type errors fail the build
+  (`typescript.ignoreBuildErrors` is `false` in `next.config.ts`); keep
+  `npx tsc --noEmit` green.
+- **Where the gates run.** The husky pre-push hook runs only the fast checks
+  (`bun run lint && bun run type-check`). CI (`.github/workflows/ci.yml`) runs
+  lint, the API-types drift check, type checking, the full test suite and
+  `next build` on every PR and push to `dev`, `staging` and `main`. Run
+  `bun run test:run` and `bun run build` yourself before opening a PR.
 - **Lint** clean - unused imports/vars inflate bundles and signal dead code.
   `bun run lint` = `oxlint` (config: `.oxlintrc.json`, ~5s including type-aware
   rules) then `prettier --check` (`lint:format`); it fails on any error. There is
@@ -417,7 +424,7 @@ src/features/<feature>/
   <family>.service.ts        # HTTP boundary: URLs, headers, envelope unwrap
   <family>.service.test.ts   # colocated, same name + .test
   contracts/                 # BACKEND CONTRACTS - types only, no runtime code
-    <family>.ts              #   one file per API family in docs/backend.md
+    <family>.ts              #   one file per API family in the OpenAPI spec
   components/                # one component per file
     <area>/                  #   folder per area once an area has 2+ files
   hooks/                     # use-*.ts, React only: the component's logic
@@ -434,7 +441,7 @@ not before.
 
 ### 15.2 Backend contracts live in `contracts/`
 
-Every request/response type that mirrors `docs/backend.md` belongs in
+Every request/response type that mirrors the backend contract belongs in
 `<feature>/contracts/<family>.ts`, **not** inline in the service.
 
 - **One file per API family**, named after the doc section it mirrors
@@ -542,7 +549,7 @@ enforced by `no-restricted-imports` in `.oxlintrc.json`.
   light and server-safe. `@/components/common` is the example: icons
   (`Icon`, `hugeicon`), chain logos, empty states and `MarkdownLite` come from
   `import { Icon } from "@/components/common"`. Client components and modules
-  with heavy deps or hooks (framer-motion, react-query, the brand `Logo`, the
+  with heavy deps or hooks (motion, react-query, the brand `Logo`, the
   command palette) stay out of
   barrels and are imported by path, so an icon import never drags them into a
   chunk. Files inside the barrel's own tree import by path, never through the

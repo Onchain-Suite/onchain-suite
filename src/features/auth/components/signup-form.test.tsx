@@ -27,7 +27,7 @@ vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 
-vi.mock("framer-motion", () => import("@/test/mocks/framer-motion"));
+vi.mock("motion/react", () => import("@/test/mocks/motion"));
 
 const mockedSignUp = vi.mocked(authClient.signUp.email);
 

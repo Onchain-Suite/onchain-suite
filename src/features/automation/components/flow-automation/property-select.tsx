@@ -1,7 +1,7 @@
 "use client";
 
 import { Tick02Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { hugeicon } from "@/components/common";

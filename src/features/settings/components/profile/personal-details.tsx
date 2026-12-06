@@ -1,6 +1,6 @@
 import { Edit02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { type SyntheticEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 

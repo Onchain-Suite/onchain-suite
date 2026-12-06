@@ -7,7 +7,7 @@ import {
   CheckmarkCircle02Icon,
   ShieldCheckIcon as ShieldCheckGlyph,
 } from "@hugeicons/core-free-icons";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";

@@ -1,12 +1,12 @@
 /**
- * Lightweight framer-motion stand-in for component tests.
+ * Lightweight motion stand-in for component tests.
  *
  * Renders `motion.*` elements as their plain DOM tag (stripping animation
  * props so React doesn't warn about unknown attributes) and makes
  * `AnimatePresence` a passthrough so exit animations don't delay unmounts.
  *
  * Usage in a test file:
- *   vi.mock("framer-motion", () => import("@/test/mocks/framer-motion"));
+ *   vi.mock("motion/react", () => import("@/test/mocks/motion"));
  */
 import type { ElementType, ReactNode } from "react";
 import { createElement, forwardRef } from "react";

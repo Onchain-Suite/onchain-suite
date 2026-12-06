@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useInView, useMotionValue, useTransform } from "framer-motion";
 import { animate } from "motion";
+import { motion, useInView, useMotionValue, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
 import { v7 as uuidv7 } from "uuid";
 

@@ -5,7 +5,7 @@ import {
   GridViewIcon,
   RefreshIcon,
 } from "@hugeicons/core-free-icons";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 
 import { hugeicon } from "@/components/common";

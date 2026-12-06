@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 import DangerZone from "./danger-zone";
 import PersonalDetails from "./personal-details";

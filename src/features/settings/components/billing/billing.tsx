@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 import { BillingInvoicesCard } from "./billing-invoices-card";
 import { CardOnFileCard } from "./card-on-file-card";

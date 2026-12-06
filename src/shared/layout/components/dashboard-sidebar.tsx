@@ -22,7 +22,7 @@ import { BrandLogo } from "./brand-logo";
 import { NavUserMenu } from "./nav-user-menu";
 import { QuickCreate } from "./quick-create";
 import { GettingStarted } from "@/dashboard/components/getting-started";
-import { inboxService } from "@/inbox/inbox.service";
+import { inboxQueries } from "@/inbox";
 
 interface DashboardSidebarProps {
   sections: NavSection[];
@@ -45,8 +45,7 @@ export function DashboardSidebar({
   // Same key the Inbox page reads and invalidates, so opening a thread
   // updates the sidebar count without a second request.
   const unread = useQuery({
-    queryKey: ["inbox", "unread-count"],
-    queryFn: () => inboxService.getUnreadCount(),
+    ...inboxQueries.unreadCount(),
     enabled: hasActiveOrganization,
     staleTime: 60_000,
     retry: false,

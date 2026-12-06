@@ -2,7 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { audienceService } from "../audience.service";
 import { getHealthColor, prettifyKey } from "../utils";
 import {
   formatHealthFactorValue,
@@ -10,6 +9,7 @@ import {
   healthFactorRank,
 } from "../utils/health-factor";
 import { HealthBar } from "./health-bar";
+import { audiencePanelQueries } from "@/audience/audience-panels.queries";
 
 const bandLabel = (score: number): string => {
   if (score >= 70) return "Strong";
@@ -32,12 +32,8 @@ export function ContactHealthPanel({
   open,
 }: ContactHealthPanelProps) {
   const query = useQuery({
-    queryKey: ["audience", "profile-health", profileId],
-    queryFn: () => audienceService.getProfileHealth(profileId),
+    ...audiencePanelQueries.profileHealth(profileId),
     enabled: open && profileId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
   });
 
   const health = query.data;

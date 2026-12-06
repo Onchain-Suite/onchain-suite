@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 
+import { organizationDetailQueries } from "@/services/organization-detail.queries";
 import { useLocalStorage } from "@/hooks/client/use-local-storage";
-import { apiClient } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
 import { getUserTimezone } from "@/lib/timezone";
 import {
@@ -91,19 +91,8 @@ export function useActiveTimezone(): UseActiveTimezoneResult {
   }, [session?.session?.activeOrganizationId]);
 
   const orgQuery = useQuery({
-    queryKey: ["organization", "detail", organizationId],
+    ...organizationDetailQueries.detail(organizationId),
     enabled: typeof organizationId === "string" && organizationId.length > 0,
-    queryFn: async () => {
-      const res = await apiClient.get("/organization", {
-        headers: { "x-org-id": organizationId },
-      });
-      const payload: unknown = res.data;
-      const root =
-        isJsonObject(payload) && "data" in payload ? payload.data : payload;
-      return isJsonObject(root) ? (root as Record<string, unknown>) : {};
-    },
-    retry: false,
-    staleTime: 60_000,
   });
 
   const userTimezone = pickNonEmptyString(

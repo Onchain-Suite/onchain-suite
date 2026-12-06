@@ -16,6 +16,7 @@ import {
   ALLOWED_UPLOAD_RE,
   MAX_UPLOAD_BYTES,
 } from "@/intelligence/constants/query";
+import { intelligenceQueries } from "@/intelligence/intelligence.queries";
 import { intelligenceService } from "@/intelligence/intelligence.service";
 import { useChatPromptStore } from "@/intelligence/stores/chat-prompt.store";
 import type {
@@ -54,18 +55,7 @@ export interface UseChatSessionResult {
 }
 
 function useHistoryQuery() {
-  return useQuery({
-    queryKey: ["intelligence", "query", "history"],
-    queryFn: async () => {
-      const res = await intelligenceService.getQueryHistory();
-      const items = Array.isArray(res)
-        ? res
-        : ((res as { items?: unknown[] }).items ?? []);
-      return Array.isArray(items) ? items : [];
-    },
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  return useQuery(intelligenceQueries.queryHistory());
 }
 
 /**

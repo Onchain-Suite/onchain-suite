@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
+import { audienceKeys } from "@/audience/audience.queries";
+import { audiencePanelQueries } from "@/audience/audience-panels.queries";
 import type { ExportRequest, ExportRequestFilter } from "@/audience/contracts";
 import { exportRequestsService } from "@/audience/export-requests.service";
 import {
@@ -131,16 +133,10 @@ export function ExportRequestsPanel() {
   const [filter, setFilter] = useState<ExportRequestFilter>("pending");
   const { role } = useMyOrgRole();
   const canDecide = role === "OWNER" || role === "ADMIN";
-  const key = ["audience", "export-requests", filter] as const;
 
-  const query = useQuery({
-    queryKey: key,
-    queryFn: () => exportRequestsService.list(filter),
-    retry: false,
-    staleTime: 15_000,
-  });
+  const query = useQuery(audiencePanelQueries.exportRequests(filter));
   const refresh = () =>
-    qc.invalidateQueries({ queryKey: ["audience", "export-requests"] });
+    qc.invalidateQueries({ queryKey: audienceKeys.exportRequestsAll() });
 
   const { data } = query;
   return (

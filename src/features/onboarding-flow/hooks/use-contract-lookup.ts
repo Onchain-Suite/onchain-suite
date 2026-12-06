@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
-import { onboardingService } from "../onboarding.service";
+import { onboardingFlowQueries } from "../onboarding-flow.queries";
 import {
   type LookupState,
   lookupState,
@@ -51,26 +51,13 @@ export function useContractLookup(
   const debounced = useDebounced(address);
   const preferred = input.preferred ?? [];
 
-  const query = useQuery({
-    queryKey: [
-      "onboarding",
-      "resolve-contract",
-      debounced,
-      input.chain,
-      preferred.join(","),
-    ],
-    queryFn: ({ signal }) =>
-      onboardingService.resolveContract(
-        {
-          address: debounced as string,
-          ...(input.chain ? { chain: input.chain } : { chains: preferred }),
-        },
-        { signal }
-      ),
-    enabled: Boolean(debounced),
-    retry: false,
-    staleTime: 5 * 60 * 1000,
-  });
+  const query = useQuery(
+    onboardingFlowQueries.resolveContract({
+      address: debounced,
+      chain: input.chain,
+      preferred,
+    })
+  );
 
   // Typing has moved on from what the query last answered for: still looking.
   const settling = address !== debounced;

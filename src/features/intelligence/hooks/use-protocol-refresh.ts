@@ -9,6 +9,7 @@ import {
   intelligenceService,
 } from "../intelligence.service";
 import { classifyEnrichmentError } from "../utils/enrichment-credit-error";
+import { intelligenceKeys } from "@/intelligence/intelligence.queries";
 
 interface RefreshVariables {
   allowPartial: boolean;
@@ -48,10 +49,10 @@ export function useProtocolRefresh(options: UseProtocolRefreshParams) {
       setOverCreditsMessage(null);
       options.onStarted(res, vars);
       await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "enrichment", "status"],
+        queryKey: intelligenceKeys.enrichmentStatus(),
       });
       await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "credits"],
+        queryKey: intelligenceKeys.credits(),
       });
     },
     onError: (err: unknown, vars) => {

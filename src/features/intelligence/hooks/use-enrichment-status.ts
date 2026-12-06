@@ -1,11 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useRef } from "react";
 
-import {
-  type IntelligenceEnrichmentStatus,
-  intelligenceService,
-} from "../intelligence.service";
+import { type IntelligenceEnrichmentStatus } from "../intelligence.service";
 import { walletsAwaitingEnrichment } from "../utils/enrichment-status-text";
+import { intelligenceQueries } from "@/intelligence/intelligence.queries";
 
 interface EnrichmentPollState {
   seen: boolean;
@@ -37,10 +35,7 @@ export function useEnrichmentStatus() {
   });
 
   const query = useQuery({
-    queryKey: ["intelligence", "enrichment", "status"],
-    queryFn: () => intelligenceService.getEnrichmentStatus(),
-    retry: false,
-    refetchOnWindowFocus: false,
+    ...intelligenceQueries.enrichmentStatus(),
     refetchInterval: (q) => {
       const awaiting = walletsAwaitingEnrichment(
         q.state.data as IntelligenceEnrichmentStatus | undefined

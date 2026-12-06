@@ -19,6 +19,10 @@ import { hugeicon } from "@/components/common";
 import { isJsonObject } from "@/lib/utils";
 
 import { ReportView } from "../query/report-view";
+import {
+  intelligenceKeys,
+  intelligenceQueries,
+} from "@/intelligence/intelligence.queries";
 import { intelligenceService } from "@/intelligence/intelligence.service";
 import {
   formatFirstDate,
@@ -50,19 +54,13 @@ export function ReportDetailPage() {
         : "";
   const queryClient = useQueryClient();
 
-  const reportQuery = useQuery({
-    queryKey: ["intelligence", "reports", reportId],
-    queryFn: () => intelligenceService.getReport(reportId),
-    enabled: typeof reportId === "string" && reportId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const reportQuery = useQuery(intelligenceQueries.report(reportId));
 
   const refreshMutation = useMutation({
     mutationFn: async () => intelligenceService.refreshReport(reportId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "reports"],
+        queryKey: intelligenceKeys.reports(),
       });
       await reportQuery.refetch();
     },

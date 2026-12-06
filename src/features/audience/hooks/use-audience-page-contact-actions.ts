@@ -6,20 +6,16 @@ import { toast } from "sonner";
 
 import { useStableCallback } from "@/hooks/client/use-stable-callback";
 
+import { audienceKeys } from "../audience.queries";
 import type { AudienceProfile } from "../audience.service";
 import { audienceService } from "../audience.service";
-import {
-  AUDIENCE_OVERVIEW_KEY,
-  AUDIENCE_SEGMENTS_KEY,
-  AUDIENCE_TAGS_KEY,
-} from "../constants/audience-page";
+import {} from "../constants/audience-page";
 import type { AddToSegmentVars, SlideTagVars } from "../types/audience-page";
 import {
   buildEmailRecipients,
   selectedWalletAddresses,
 } from "../utils/audience-page-contacts";
 import type { ContactRow } from "../utils/contact-row";
-import { AUDIENCE_PROFILES_KEY } from "./use-contact-fields";
 
 interface UseAudiencePageContactActionsParams {
   rows: ContactRow[];
@@ -75,8 +71,8 @@ export function useAudiencePageContactActions({
     },
     onSuccess: () => {
       setSelectedIds([]);
-      queryClient.invalidateQueries({ queryKey: AUDIENCE_PROFILES_KEY });
-      queryClient.invalidateQueries({ queryKey: AUDIENCE_OVERVIEW_KEY });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.profilesAll() });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.overviewAll() });
     },
   });
 
@@ -90,8 +86,8 @@ export function useAudiencePageContactActions({
       );
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: AUDIENCE_PROFILES_KEY });
-      queryClient.invalidateQueries({ queryKey: AUDIENCE_TAGS_KEY });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.profilesAll() });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.tagsAll() });
     },
   });
 
@@ -104,8 +100,8 @@ export function useAudiencePageContactActions({
         .catch(() => null);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: AUDIENCE_PROFILES_KEY });
-      queryClient.invalidateQueries({ queryKey: AUDIENCE_TAGS_KEY });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.profilesAll() });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.tagsAll() });
     },
   });
 
@@ -113,7 +109,7 @@ export function useAudiencePageContactActions({
     mutationFn: (input: AddToSegmentVars) =>
       audienceService.addSegmentMembers(input.segmentId, [input.profileId]),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: AUDIENCE_SEGMENTS_KEY });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.segmentsAll() });
       toast.success("Added to list.");
     },
     onError: (e: unknown) =>

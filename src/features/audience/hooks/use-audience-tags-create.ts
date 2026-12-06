@@ -3,8 +3,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { audienceKeys } from "../audience.queries";
 import { audienceService } from "@/audience/audience.service";
-import { AUDIENCE_TAGS_KEY } from "@/audience/constants/audience-page";
 
 /** Create-tag mutation; `onCreated` runs after the success toast. */
 export function useAudienceTagsCreate(onCreated: () => void) {
@@ -16,7 +16,7 @@ export function useAudienceTagsCreate(onCreated: () => void) {
       onCreated();
       toast.success("Tag created");
       queryClient
-        .invalidateQueries({ queryKey: AUDIENCE_TAGS_KEY })
+        .invalidateQueries({ queryKey: audienceKeys.tagsAll() })
         .catch(() => undefined);
     },
     onError: (e) =>

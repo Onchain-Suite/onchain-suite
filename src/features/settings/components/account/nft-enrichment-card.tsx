@@ -9,10 +9,11 @@ import { Switch } from "@/components/ui/switch";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { SettingsCard } from "../settings-card";
-import { intelligenceService } from "@/intelligence";
-
-const nftEnrichmentKey = (orgId: string | null) =>
-  ["intelligence", "enrichment", "nft", orgId] as const;
+import {
+  intelligenceKeys,
+  intelligenceQueries,
+  intelligenceService,
+} from "@/intelligence";
 
 /**
  * Per-org NFT-enrichment control. NFT holdings (ERC-1155 vault shares, ERC-721
@@ -25,18 +26,15 @@ export function NftEnrichmentCard() {
   const queryClient = useQueryClient();
 
   const query = useQuery({
-    queryKey: nftEnrichmentKey(organizationId),
+    ...intelligenceQueries.nftEnrichment(organizationId),
     enabled: Boolean(organizationId),
-    queryFn: () =>
-      intelligenceService.getNftEnrichment(organizationId ?? undefined),
-    staleTime: 60_000,
   });
 
   const enabled = query.data?.includeNfts === true;
 
   const invalidate = () =>
     queryClient.invalidateQueries({
-      queryKey: nftEnrichmentKey(organizationId),
+      queryKey: intelligenceKeys.nftEnrichment(organizationId),
     });
 
   const setMutation = useMutation({

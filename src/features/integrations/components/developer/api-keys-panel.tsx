@@ -18,11 +18,8 @@ import { RollKeyDialog } from "./roll-key-dialog";
 import { ToneBadge } from "./tone-badge";
 import type { DeveloperKey, KeyStatus } from "@/integrations/contracts";
 import { API_BASE_URL, AUTH_HEADER } from "@/integrations/data/api-reference";
-import {
-  DeveloperApiError,
-  developerService,
-} from "@/integrations/developer.service";
-import { developerKeys } from "@/integrations/utils/developer";
+import { developerQueries } from "@/integrations/developer.queries";
+import { DeveloperApiError } from "@/integrations/developer.service";
 
 const ROW = "rounded-lg border border-line-subtle bg-card px-3 py-2.5 text-sm";
 
@@ -131,9 +128,8 @@ export function ApiKeysPanel() {
   const [revoking, setRevoking] = useState<DeveloperKey | null>(null);
 
   const keysQuery = useQuery({
-    queryKey: developerKeys.keys(organizationId),
+    ...developerQueries.keys(organizationId),
     enabled: Boolean(organizationId),
-    queryFn: () => developerService.listKeys(organizationId ?? undefined),
   });
 
   const forbidden =

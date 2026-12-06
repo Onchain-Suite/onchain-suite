@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { intelligenceQueries } from "@/intelligence/intelligence.queries";
 import {
   type IntelligenceQueryStartersResponse,
   type IntelligenceQuerySuggestionsResponse,
@@ -73,12 +74,7 @@ export function useSqlAssistant(scope: QueryScope): UseSqlAssistantResult {
   const generateSqlMutation = useGenerateSql(trimmedAssistantPrompt);
   const suggestionsMutation = useSuggestions(trimmedAssistantPrompt, scope);
 
-  const startersQuery = useQuery({
-    queryKey: ["intelligence", "query", "starters"],
-    queryFn: () => intelligenceService.getQueryStarters(),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const startersQuery = useQuery(intelligenceQueries.queryStarters());
 
   const starters = useMemo(
     () => startersQuery.data?.items ?? [],

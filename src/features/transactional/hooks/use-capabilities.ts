@@ -4,12 +4,8 @@ import { useQueries } from "@tanstack/react-query";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import { capabilitiesService } from "../capabilities.service";
-import {
-  type Capability,
-  capabilityKeys,
-  type TransactionalPart,
-} from "../utils/capabilities";
+import { capabilityQueries } from "../capabilities.queries";
+import type { Capability, TransactionalPart } from "../utils/capabilities";
 
 const PARTS: TransactionalPart[] = ["templates", "otp", "settings"];
 
@@ -24,15 +20,7 @@ export function useTransactionalCapabilities(): Record<
 > {
   const { organizationId } = useAccountOrg();
   const results = useQueries({
-    queries: PARTS.map((part) => ({
-      queryKey: capabilityKeys.part(organizationId, part),
-      enabled: Boolean(organizationId),
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        capabilitiesService.probe(part, organizationId ?? undefined, signal),
-      staleTime: Infinity,
-      gcTime: Infinity,
-      retry: false,
-    })),
+    queries: PARTS.map((part) => capabilityQueries.part(organizationId, part)),
   });
   return {
     templates: results[0].data ?? "checking",

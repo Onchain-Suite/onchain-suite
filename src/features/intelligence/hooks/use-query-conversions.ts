@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
+import { intelligenceKeys } from "@/intelligence/intelligence.queries";
 import {
   type IntelligenceQuerySuggestionTrackRequest,
   intelligenceService,
@@ -53,13 +54,13 @@ function useSaveReport({
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "reports"],
+        queryKey: intelligenceKeys.reports(),
       });
       await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "reports", "metrics"],
+        queryKey: intelligenceKeys.reportsMetrics(),
       });
       await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "reports", "summary"],
+        queryKey: intelligenceKeys.reportsSummary(),
       });
       toast.success("Report saved");
       trackSuggestionInteraction({
@@ -99,10 +100,10 @@ function useCreateSegment(
     },
     onSuccess: async (res) => {
       await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "segments"],
+        queryKey: intelligenceKeys.segments(),
       });
       await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "segments", "metrics"],
+        queryKey: intelligenceKeys.segmentsMetrics(),
       });
       trackSuggestionInteraction({
         convertedToSegment: true,

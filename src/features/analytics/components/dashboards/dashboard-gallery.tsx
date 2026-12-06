@@ -21,7 +21,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import { analyticsService } from "@/analytics/analytics.service";
+import { analyticsQueries } from "@/analytics/analytics.queries";
 import type { DashboardSummary } from "@/analytics/contracts";
 import {
   chartsLabel,
@@ -54,13 +54,7 @@ export function DashboardGallery({
   onDelete,
 }: DashboardGalleryProps) {
   // Same key as Home's report line: one request serves both.
-  const overview = useQuery({
-    queryKey: ["dashboard", "overview"],
-    queryFn: () => analyticsService.getDashboardOverview(),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
-  });
+  const overview = useQuery(analyticsQueries.dashboardOverview());
   const own = dashboards.filter((d) => !d.builtIn);
   const trend = (overview.data?.messagesSent.series ?? []).map((p) => p.value);
 

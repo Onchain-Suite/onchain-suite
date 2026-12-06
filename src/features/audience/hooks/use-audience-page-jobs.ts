@@ -6,11 +6,9 @@ import { toast } from "sonner";
 
 import { useStableCallback } from "@/hooks/client/use-stable-callback";
 
+import { audienceKeys } from "../audience.queries";
 import { audienceQueries, audienceService } from "../audience.service";
-import {
-  AUDIENCE_KEY_ROOT,
-  JOB_POLL_INTERVAL_MS,
-} from "../constants/audience-page";
+import { JOB_POLL_INTERVAL_MS } from "../constants/audience-page";
 import { finiteNumber, isJobPolling } from "../utils/audience-page-totals";
 
 /**
@@ -73,7 +71,7 @@ export function useAudiencePageJobs(organizationId: string | null) {
             : old
       );
     }
-    queryClient.invalidateQueries({ queryKey: AUDIENCE_KEY_ROOT });
+    queryClient.invalidateQueries({ queryKey: audienceKeys.all });
   }, [importStatus?.state, importCreatedCount, queryClient, organizationId]);
 
   const exportStatusQuery = useQuery({

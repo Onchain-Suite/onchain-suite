@@ -27,7 +27,7 @@ import { usePagination } from "@/hooks/client/use-pagination";
 
 import { SettingsCard } from "../settings-card";
 import { ContractFeeRate, FeeRateInput } from "./contract-fee-rate";
-import { automationService } from "@/automation";
+import { automationBuilderQueries } from "@/automation";
 import {
   ContractInterfaceDialog,
   InterfaceSubmittedBadge,
@@ -89,13 +89,11 @@ export function ContractsCard() {
     queries: (settings?.contractAddresses ?? [])
       .filter((c) => c.address && c.chain)
       .map((c) => ({
-        queryKey: ["contract-interface", c.chain, c.address],
-        queryFn: () =>
-          automationService.getContractInterface(
-            c.chain as string,
-            c.address as string,
-            organizationId ?? undefined
-          ),
+        ...automationBuilderQueries.contractInterface(
+          c.chain as string,
+          c.address as string,
+          organizationId ?? undefined
+        ),
         staleTime: 5 * 60 * 1000,
         retry: false,
       })),

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 
 import { RunProgress } from "../connect/run-progress";
 import { SourceRun } from "./source-run";
+import { audienceKeys } from "@/audience";
 import { connectionsService } from "@/integrations/connections.service";
 import type { IdentitySyncResult } from "@/integrations/contracts";
 import { usePagedRun } from "@/integrations/hooks/use-paged-run";
@@ -76,7 +77,7 @@ function IdentitySync({ def }: { def: ConnectorDef }) {
 
   const start = async () => {
     await run.start();
-    qc.invalidateQueries({ queryKey: ["audience"] });
+    qc.invalidateQueries({ queryKey: audienceKeys.all });
   };
 
   return (
@@ -123,7 +124,7 @@ function DataSync({ def }: { def: ConnectorDef }) {
   const qc = useQueryClient();
   const sync = useMutation({
     mutationFn: () => connectionsService.syncData(def.route ?? def.id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["audience"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: audienceKeys.all }),
   });
   const r = sync.data;
 

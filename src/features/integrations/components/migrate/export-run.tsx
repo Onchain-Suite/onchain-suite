@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 
 import { MigrationSummary } from "./migration-summary";
 import type { ImportConsentDeclaration } from "@/audience";
+import { audienceKeys } from "@/audience";
 import { connectorRunsService } from "@/integrations/connector-runs.service";
 import type { IterableJobStatus } from "@/integrations/contracts";
 import type { RunStatus } from "@/integrations/hooks/use-paged-run";
@@ -77,7 +78,7 @@ export function ExportRun({
         setJob(s);
         if (s.state === "completed") {
           setStatus("done");
-          qc.invalidateQueries({ queryKey: ["audience"] });
+          qc.invalidateQueries({ queryKey: audienceKeys.all });
           return;
         }
         if (s.state === "failed") {

@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
+import { billingKeys, billingQueries } from "../billing.queries";
 import { billingService } from "../billing.service";
 import {
   clearPendingCheckout,
@@ -74,9 +75,7 @@ export function PendingCheckoutBanner() {
   const isStale = pending ? isPendingCheckoutStale(pending, now) : false;
 
   const statusQuery = useQuery({
-    queryKey: ["billing", "checkout-status", pending?.reference],
-    queryFn: () =>
-      billingService.getBlockradarUpgradeStatus(pending?.reference ?? ""),
+    ...billingQueries.checkoutStatus(pending?.reference),
     enabled: Boolean(pending?.reference) && outcome === null && !isStale,
     // Poll until the webhook confirms the deposit, or the TTL runs out. The
     // app tab is backgrounded while the user pays in the checkout tab, so
@@ -95,7 +94,7 @@ export function PendingCheckoutBanner() {
     setOutcome(status);
     clearPendingCheckout();
     if (status === "completed") {
-      queryClient.invalidateQueries({ queryKey: ["billing"] });
+      queryClient.invalidateQueries({ queryKey: billingKeys.all });
       toast.success(
         `Payment confirmed - your ${pending.plan || "new"} plan is active and all features are unlocked.`
       );

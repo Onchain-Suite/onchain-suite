@@ -19,7 +19,7 @@ import { linkHighlightCss } from "../utils/link-highlight";
 import { campaignKeys, campaignsService } from "@/campaigns";
 import { requestErrorMessage, saveBlockLinks } from "@/presend";
 import { EmailSaveBlockedBanner, SaveBlockedDialog } from "@/presend/client";
-import { templatesService } from "@/templates";
+import { templatesKeys, templatesService } from "@/templates";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 
@@ -140,7 +140,7 @@ export function CampaignEmailEditor({
           await campaignsService
             .setTemplate(campaignId, { templateId: id }, orgId)
             .catch(() => undefined);
-        queryClient.invalidateQueries({ queryKey: ["templates"] });
+        queryClient.invalidateQueries({ queryKey: templatesKeys.all });
         toast.success("Saved to Email Saved. You can select it and send.");
       }
       refreshCampaign();

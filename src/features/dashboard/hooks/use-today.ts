@@ -3,12 +3,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
+import { dashboardQueries } from "../dashboard.queries";
 import { type TodayInput, todayItems } from "../utils/today";
 import { useSetupSteps } from "./use-setup-steps";
-import { analyticsService } from "@/analytics";
+import { analyticsQueries } from "@/analytics";
 import { automationListQueries, pickLoops, toLoopRow } from "@/automation";
 import { campaignQueries } from "@/campaigns";
-import { inboxService } from "@/inbox";
+import { inboxQueries } from "@/inbox";
 import { notificationsQueries } from "@/notifications";
 
 /** Loops shown in "Running on its own", and paused Loops turned into to-dos. */
@@ -25,18 +26,14 @@ export function useToday() {
 
   const unreadCount = useQuery({
     ...common,
-    queryKey: ["inbox", "unread-count"],
-    queryFn: () => inboxService.getUnreadCount(),
+    ...inboxQueries.unreadCount(),
     staleTime: 60_000,
   });
   const hasUnread = (unreadCount.data?.unreadCount ?? 0) > 0;
   const latestUnread = useQuery({
     ...common,
-    queryKey: ["home", "latest-unread"],
-    queryFn: () =>
-      inboxService.listThreads({ folder: "INBOX", unread: true, limit: 1 }),
+    ...dashboardQueries.latestUnread(),
     enabled: hasUnread,
-    staleTime: 60_000,
   });
 
   // Under "automations", so every Loop mutation (which invalidates that
@@ -61,9 +58,7 @@ export function useToday() {
 
   const overview = useQuery({
     ...common,
-    queryKey: ["dashboard", "overview"],
-    queryFn: () => analyticsService.getDashboardOverview(),
-    staleTime: 60_000,
+    ...analyticsQueries.dashboardOverview(),
   });
 
   const { steps, isLoading: stepsLoading } = useSetupSteps();

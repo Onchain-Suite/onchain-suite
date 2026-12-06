@@ -6,11 +6,12 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 
+import { audienceKeys } from "../audience.queries";
 import type { AudienceSuppression } from "../audience.service";
 import { audienceService } from "../audience.service";
+import { audiencePanelQueries } from "../audience-panels.queries";
+import { SUPPRESSIONS_PAGE_SIZE } from "../constants/audience-panels";
 import { SuppressedEmpty } from "./audience-empty-states";
-
-const PAGE_SIZE = 50;
 
 interface DescribeReasonResult {
   label: string;
@@ -68,19 +69,16 @@ export function SuppressedTab() {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
 
-  const query = useQuery({
-    queryKey: ["audience", "suppressions", { page, limit: PAGE_SIZE }],
-    queryFn: () => audienceService.listSuppressions({ page, limit: PAGE_SIZE }),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const query = useQuery(audiencePanelQueries.suppressions(page));
 
   const reinstateMutation = useMutation({
     mutationFn: (contactId: string) =>
       audienceService.reinstateSuppression(contactId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["audience", "suppressions"] });
-      queryClient.invalidateQueries({ queryKey: ["audience", "overview"] });
+      queryClient.invalidateQueries({
+        queryKey: audienceKeys.suppressionsAll(),
+      });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.overviewAll() });
       toast.success("Contact reinstated - they can be messaged again.");
     },
     onError: (e: unknown) =>
@@ -91,7 +89,7 @@ export function SuppressedTab() {
 
   const items = query.data?.items ?? [];
   const total = query.data?.total ?? items.length;
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(total / SUPPRESSIONS_PAGE_SIZE));
 
   if (query.isLoading) {
     return (

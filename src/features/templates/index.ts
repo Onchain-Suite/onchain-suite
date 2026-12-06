@@ -8,6 +8,7 @@ export {
   ONCHAIN_VARIABLE_SAMPLES,
   renderMergeTags,
 } from "./onchain-variables";
+export { templatesKeys, templatesQueries } from "./templates.queries";
 export type { TemplateItem } from "./templates.service";
 export {
   extractTemplatePushContent,

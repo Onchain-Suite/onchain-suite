@@ -30,13 +30,6 @@ export const LISTS_QUERY_PARAMS = { limit: 100 } as const;
 export const SUPPRESSED_TAG_NAME = "suppressed-email";
 export const SUPPRESSED_SEGMENT_NAME = "suppressed emails";
 
-/** Query-key prefixes the page invalidates (first segments of the audience keys). */
-export const AUDIENCE_KEY_ROOT = ["audience"] as const;
-export const AUDIENCE_OVERVIEW_KEY = ["audience", "overview"] as const;
-export const AUDIENCE_SEGMENTS_KEY = ["audience", "segments"] as const;
-export const AUDIENCE_TAGS_KEY = ["audience", "tags"] as const;
-export const AUDIENCE_SYNC_KEY = ["audience", "sync"] as const;
-
 export const CONTACTS_EMPTY_PREVIEW_COLUMNS = [
   "Contact",
   "Reachable on",

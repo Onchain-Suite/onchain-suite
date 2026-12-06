@@ -6,6 +6,7 @@ import type { Edge, Node } from "reactflow";
 import { toast } from "sonner";
 
 import { automationService } from "@/automation/automation.service";
+import { automationListKeys } from "@/automation/automation-list.queries";
 import { AUTOSAVE_DELAY_MS } from "@/automation/constants/builder";
 import type { BuilderPresend } from "@/automation/hooks/use-builder-presend";
 import type { AutomationData } from "@/automation/utils";
@@ -101,7 +102,9 @@ export function useBuilderSave({
       return { createdId: null as string | null, builder };
     },
     onSuccess: async (res) => {
-      await queryClient.invalidateQueries({ queryKey: ["automations"] });
+      await queryClient.invalidateQueries({
+        queryKey: automationListKeys.all(),
+      });
       setIsSaving(false);
       if ("builder" in res && res.builder) {
         hydrateBuilderState(res.builder);
@@ -162,7 +165,9 @@ export function useBuilderSave({
       return { createdId: null as string | null };
     },
     onSuccess: async (res) => {
-      await queryClient.invalidateQueries({ queryKey: ["automations"] });
+      await queryClient.invalidateQueries({
+        queryKey: automationListKeys.all(),
+      });
       setIsSaving(false);
       if (res.createdId) {
         window.location.href = `/automations/${res.createdId}`;
@@ -190,7 +195,9 @@ export function useBuilderSave({
         name: next,
         description: automationData.description ?? "",
       })
-      .then(() => queryClient.invalidateQueries({ queryKey: ["automations"] }))
+      .then(() =>
+        queryClient.invalidateQueries({ queryKey: automationListKeys.all() })
+      )
       .catch(() => undefined);
   };
 

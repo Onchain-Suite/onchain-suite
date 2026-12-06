@@ -15,6 +15,10 @@ import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 import { campaignKeys } from "@/campaigns";
 import { SettingsCard } from "@/settings/components/settings-card";
 import {
+  smartSendingKeys,
+  smartSendingQueries,
+} from "@/settings/smart-sending.queries";
+import {
   SMART_SENDING_MAX_HOURS,
   SMART_SENDING_MIN_HOURS,
   smartSendingService,
@@ -36,8 +40,7 @@ export function SmartSendingCard() {
   const canEdit = role === "OWNER" || role === "ADMIN";
 
   const settingsQuery = useQuery({
-    queryKey: ["organization", "settings", "smart-sending"],
-    queryFn: () => smartSendingService.getSettings(),
+    ...smartSendingQueries.settings(),
     retry: false,
     refetchOnWindowFocus: false,
   });
@@ -71,10 +74,7 @@ export function SmartSendingCard() {
         enabledByDefault,
       }),
     onSuccess: async (next) => {
-      queryClient.setQueryData(
-        ["organization", "settings", "smart-sending"],
-        next
-      );
+      queryClient.setQueryData(smartSendingKeys.settings(), next);
       // The recipient estimate resolves the same window, so refresh it.
       await queryClient.invalidateQueries({ queryKey: campaignKeys.all });
       toast.success(

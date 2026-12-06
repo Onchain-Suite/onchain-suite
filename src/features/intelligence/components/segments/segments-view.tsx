@@ -17,6 +17,10 @@ import { SavedSegmentsList } from "./saved-segments-list";
 import { SegmentPreviewCard } from "./segment-preview-card";
 import { SegmentRuleRow } from "./segment-rule-row";
 import type { SegmentRules } from "@/intelligence/contracts";
+import {
+  intelligenceKeys,
+  intelligenceQueries,
+} from "@/intelligence/intelligence.queries";
 import { intelligenceService } from "@/intelligence/intelligence.service";
 import { segmentRulesService } from "@/intelligence/segment-rules.service";
 import {
@@ -90,7 +94,7 @@ export function SegmentsView() {
     mutationFn: () => createSegment("Segment name is required"),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "segments"],
+        queryKey: intelligenceKeys.segments(),
       });
       toast.success("Segment saved");
       resetBuilder();
@@ -147,7 +151,7 @@ export function SegmentsView() {
     mutationFn: () => createSegment("Name your segment first"),
     onSuccess: async (res) => {
       await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "segments"],
+        queryKey: intelligenceKeys.segments(),
       });
       router.push(
         `/campaigns/new?segment=${encodeURIComponent(res.segmentId)}`
@@ -175,20 +179,9 @@ export function SegmentsView() {
     return () => window.clearTimeout(handle);
   }, [canonical]);
 
-  const previewQuery = useQuery({
-    queryKey: ["intelligence", "segments", "preview", previewRules],
-    queryFn: ({ signal }) => {
-      // `enabled` guarantees rules, but narrow explicitly for the type.
-      if (!previewRules) throw new Error("No preview rules");
-      return segmentRulesService.previewRules(previewRules, undefined, {
-        signal,
-      });
-    },
-    enabled: previewRules !== null,
-    retry: false,
-    staleTime: 30_000,
-    refetchOnWindowFocus: false,
-  });
+  const previewQuery = useQuery(
+    intelligenceQueries.segmentPreview(previewRules)
+  );
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
       {/* Builder */}

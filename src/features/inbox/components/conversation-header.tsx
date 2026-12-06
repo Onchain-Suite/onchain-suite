@@ -8,6 +8,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { hugeicon } from "@/components/common";
 
+import { inboxKeys } from "../inbox.queries";
 import { inboxService } from "../inbox.service";
 import { type InboxThreadDetail, type InboxThreadListItem } from "../types";
 
@@ -29,9 +30,9 @@ const ConversationHeader = ({ thread }: ConversationHeaderProps) => {
   const starMutation = useMutation({
     mutationFn: async () => inboxService.toggleThreadStar(thread.id),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["inbox", "threads"] });
+      await queryClient.invalidateQueries({ queryKey: inboxKeys.threadsAll() });
       await queryClient.invalidateQueries({
-        queryKey: ["inbox", "thread", thread.id],
+        queryKey: inboxKeys.thread(thread.id),
       });
     },
   });

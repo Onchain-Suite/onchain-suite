@@ -2,10 +2,6 @@ import type { EmailSettings } from "../contracts";
 
 /* Retention limits and the SMTP relay details shown on the Settings tab. Pure. */
 
-export const settingsKeys = {
-  detail: (orgId: string | null) => ["emails-api", "settings", orgId] as const,
-};
-
 export const RETENTION_LIMITS = {
   body_retention_days: { min: 1, max: 30, fallback: 30 },
   log_retention_days: { min: 30, max: 365, fallback: 365 },

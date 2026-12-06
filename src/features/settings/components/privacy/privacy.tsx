@@ -17,6 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { DefinitionGrid, SettingsCard, StatusPill } from "../settings-card";
+import { audienceKeys } from "@/audience";
 import {
   projectSettingsQueries,
   projectSettingsSelectors,
@@ -60,7 +61,7 @@ export default function PrivacyIdentitySettings() {
             : data
       );
       // Reachability/display changes, so refresh the audience views.
-      queryClient.invalidateQueries({ queryKey: ["audience"] });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.all });
       toast.success(
         data.revealContactEmails
           ? "Contact emails are now visible in the dashboard."

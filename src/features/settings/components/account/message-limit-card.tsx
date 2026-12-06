@@ -13,6 +13,10 @@ import { Switch } from "@/components/ui/switch";
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
 import { SettingsCard } from "@/settings/components/settings-card";
+import {
+  messagingSettingsKeys,
+  messagingSettingsQueries,
+} from "@/settings/messaging-settings.queries";
 import { messagingSettingsService } from "@/settings/messaging-settings.service";
 import {
   describeFrequencyCap,
@@ -20,12 +24,6 @@ import {
   parseLimitInput,
   WINDOW_DAYS,
 } from "@/settings/utils/frequency-cap";
-
-const FREQUENCY_CAP_QUERY_KEY = [
-  "organization",
-  "settings",
-  "frequency-cap",
-] as const;
 
 const numberCls = "h-9 w-20 text-center tabular-nums";
 
@@ -41,8 +39,7 @@ export function MessageLimitCard() {
   const canEdit = role === "OWNER" || role === "ADMIN";
 
   const settingsQuery = useQuery({
-    queryKey: FREQUENCY_CAP_QUERY_KEY,
-    queryFn: () => messagingSettingsService.getFrequencyCap(),
+    ...messagingSettingsQueries.frequencyCap(),
     retry: false,
     refetchOnWindowFocus: false,
   });
@@ -76,7 +73,7 @@ export function MessageLimitCard() {
         ...(windowDays !== null ? { windowDays } : {}),
       }),
     onSuccess: (next) => {
-      queryClient.setQueryData(FREQUENCY_CAP_QUERY_KEY, next);
+      queryClient.setQueryData(messagingSettingsKeys.frequencyCap(), next);
       toast.success("Message limit saved.");
     },
     onError: (err) =>

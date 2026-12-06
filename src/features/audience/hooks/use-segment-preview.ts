@@ -1,13 +1,11 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 
+import { audiencePanelQueries } from "../audience-panels.queries";
 import type { SegmentRules } from "../contracts";
-import {
-  SegmentRulesError,
-  segmentRulesService,
-} from "../segment-rules.service";
+import { SegmentRulesError } from "../segment-rules.service";
 import { isRulesComplete, ruleIssuesOf } from "../utils/segment-rules";
 import type { ConditionIssue } from "@/automation";
 
@@ -40,15 +38,10 @@ export function useSegmentPreview(rules: SegmentRules | null) {
   const settledRules = JSON.parse(settledKey) as SegmentRules | null;
 
   const query = useQuery({
-    queryKey: ["audience", "segment-rules", "preview", settledKey],
-    queryFn: ({ signal }) =>
-      segmentRulesService.preview({ rules: settledRules }, signal),
+    ...audiencePanelQueries.segmentRulesPreview(settledKey),
     // A row still being filled in is not worth a round trip, and its
     // "pick a field" error would land on a row the user is still typing in.
     enabled: settledRules !== null && isRulesComplete(settledRules),
-    placeholderData: keepPreviousData,
-    retry: false,
-    staleTime: 30_000,
   });
 
   const info =
@@ -74,18 +67,8 @@ export function useSegmentPreview(rules: SegmentRules | null) {
  */
 export function useSegmentRulesSupported(enabled = true): boolean | null {
   const query = useQuery({
-    queryKey: ["audience", "segment-rules", "supported"],
-    queryFn: async ({ signal }) => {
-      try {
-        await segmentRulesService.preview({}, signal);
-        return true;
-      } catch (e) {
-        return !(e instanceof SegmentRulesError && e.info.status === 404);
-      }
-    },
+    ...audiencePanelQueries.segmentRulesSupported(),
     enabled,
-    retry: false,
-    staleTime: 10 * 60_000,
   });
   return query.data ?? null;
 }

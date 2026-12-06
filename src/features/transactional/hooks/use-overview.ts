@@ -5,14 +5,8 @@ import { useMemo } from "react";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import { emailsService } from "../emails.service";
-import {
-  OVERVIEW_SAMPLE,
-  overviewKeys,
-  startOfLocalDay,
-  summarizeToday,
-} from "../utils/overview";
-import { DeveloperApiError } from "@/integrations";
+import { emailLogQueries } from "../emails.queries";
+import { startOfLocalDay, summarizeToday } from "../utils/overview";
 
 /**
  * Today's sends, from one page of the log created since the viewer's
@@ -22,20 +16,7 @@ import { DeveloperApiError } from "@/integrations";
 export function useTodayOverview() {
   const { organizationId } = useAccountOrg();
   const since = useMemo(() => startOfLocalDay().toISOString(), []);
-  const query = useQuery({
-    queryKey: overviewKeys.today(organizationId, since),
-    enabled: Boolean(organizationId),
-    queryFn: ({ signal }) =>
-      emailsService.list(
-        { created_after: since },
-        null,
-        organizationId ?? undefined,
-        signal,
-        OVERVIEW_SAMPLE
-      ),
-    retry: (count, err) =>
-      !(err instanceof DeveloperApiError && err.status === 403) && count < 1,
-  });
+  const query = useQuery(emailLogQueries.today(organizationId, since));
   const summary = useMemo(
     () =>
       query.data ? summarizeToday(query.data.data, query.data.has_more) : null,

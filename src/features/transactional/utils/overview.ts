@@ -9,11 +9,6 @@ import type { EmailSummary } from "../contracts";
  */
 export const OVERVIEW_SAMPLE = 100;
 
-export const overviewKeys = {
-  today: (orgId: string | null, since: string) =>
-    ["emails-api", "log", orgId, "overview", since] as const,
-};
-
 /** Midnight in the viewer's timezone, as the instant `created_after` takes. */
 export function startOfLocalDay(now: Date = new Date()): Date {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate());

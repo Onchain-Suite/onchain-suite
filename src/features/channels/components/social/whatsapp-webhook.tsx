@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import { connectionsService } from "@/integrations";
+import { channelsQueries } from "@/channels/channels.queries";
 
 /**
  * The callback URL and verify token to paste into Meta, so replies and
@@ -16,17 +16,8 @@ import { connectionsService } from "@/integrations";
 export function WhatsAppWebhook() {
   const { organizationId } = useAccountOrg();
   const query = useQuery({
-    queryKey: [
-      "organization",
-      "connections",
-      "whatsapp",
-      "webhook",
-      organizationId,
-    ],
+    ...channelsQueries.whatsappWebhook(organizationId),
     enabled: Boolean(organizationId),
-    retry: false,
-    queryFn: () =>
-      connectionsService.whatsappWebhookSetup(organizationId ?? undefined),
   });
 
   if (query.isLoading) return <Skeleton className="h-20 w-full rounded-lg" />;

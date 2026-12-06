@@ -6,18 +6,14 @@ import { toast } from "sonner";
 
 import { useStableCallback } from "@/hooks/client/use-stable-callback";
 
+import { audienceKeys } from "../audience.queries";
 import type { AudienceSegment } from "../audience.service";
 import { audienceService } from "../audience.service";
-import {
-  AUDIENCE_OVERVIEW_KEY,
-  AUDIENCE_SEGMENTS_KEY,
-  LISTS_PAGE_SIZE,
-} from "../constants/audience-page";
+import { LISTS_PAGE_SIZE } from "../constants/audience-page";
 import type { DeleteSegmentVars } from "../types/audience-page";
 import type { RenameVars } from "../types/mutations";
 import { describeListDeleted } from "../utils/audience-page-messages";
 import { clampPage, pageSlice } from "../utils/audience-page-segments";
-import { AUDIENCE_PROFILES_KEY } from "./use-contact-fields";
 
 interface UseAudiencePageListsParams {
   segments: AudienceSegment[];
@@ -56,7 +52,7 @@ export function useAudiencePageLists({
     mutationFn: (input: { name: string }) =>
       audienceService.createSegment(input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: AUDIENCE_SEGMENTS_KEY });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.segmentsAll() });
       setCreatingList(false);
     },
   });
@@ -65,7 +61,7 @@ export function useAudiencePageLists({
     mutationFn: (input: RenameVars) =>
       audienceService.renameSegment(input.id, input.name),
     onSuccess: (updated) => {
-      queryClient.invalidateQueries({ queryKey: AUDIENCE_SEGMENTS_KEY });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.segmentsAll() });
       // Keep an open detail view in sync with the new name.
       setSelectedList((prev) =>
         prev?.id === updated.id ? { ...prev, ...updated } : prev
@@ -86,9 +82,9 @@ export function useAudiencePageLists({
           : undefined
       ),
     onSuccess: (res, vars) => {
-      queryClient.invalidateQueries({ queryKey: AUDIENCE_SEGMENTS_KEY });
-      queryClient.invalidateQueries({ queryKey: AUDIENCE_PROFILES_KEY });
-      queryClient.invalidateQueries({ queryKey: AUDIENCE_OVERVIEW_KEY });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.segmentsAll() });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.profilesAll() });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.overviewAll() });
       setSelectedList((prev) => (prev?.id === vars.id ? null : prev));
       setDeleteTarget(null);
       toast.success(describeListDeleted(res));

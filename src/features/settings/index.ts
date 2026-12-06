@@ -32,6 +32,7 @@ export {
   senderIdentitiesSelectors,
   senderIdentitiesService,
 } from "./sender-identities.service";
+export { smartSendingKeys, smartSendingQueries } from "./smart-sending.queries";
 export { smartSendingService } from "./smart-sending.service";
 export { explainTelegramError, telegramService } from "./telegram.service";
 export type { InAppStatus } from "./utils/inapp-status";

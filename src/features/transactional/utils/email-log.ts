@@ -10,15 +10,6 @@ import type { HealthTone } from "@/integrations";
 
 export type Tone = HealthTone | "info";
 
-/** Query keys, scoped to the workspace so a switch never shows another's mail. */
-export const emailLogKeys = {
-  all: (orgId: string | null) => ["emails-api", "log", orgId] as const,
-  list: (orgId: string | null, filters: EmailListFilters) =>
-    ["emails-api", "log", orgId, "list", filters] as const,
-  detail: (orgId: string | null, id: string | null) =>
-    ["emails-api", "log", orgId, "detail", id] as const,
-};
-
 /** Rows per page. The backend caps `limit`; 50 fills a screen without a long wait. */
 export const EMAIL_PAGE_SIZE = 50;
 

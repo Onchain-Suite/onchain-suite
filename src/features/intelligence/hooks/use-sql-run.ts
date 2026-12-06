@@ -17,6 +17,7 @@ import {
 } from "@/intelligence/constants/query";
 import { useSqlCopy } from "@/intelligence/hooks/use-sql-copy";
 import { useSuggestionAttribution } from "@/intelligence/hooks/use-suggestion-attribution";
+import { intelligenceQueries } from "@/intelligence/intelligence.queries";
 import {
   type IntelligenceQueryResultsResponse,
   type IntelligenceQueryRunResponse,
@@ -189,12 +190,7 @@ export function useSqlRun({
   };
 
   const statusQuery = useQuery({
-    queryKey: ["intelligence", "query", queryId, "status"],
-    queryFn: async () =>
-      queryId ? intelligenceService.getQueryStatus(queryId) : null,
-    enabled: !!queryId,
-    retry: false,
-    refetchOnWindowFocus: false,
+    ...intelligenceQueries.queryStatus(queryId),
     refetchInterval: (q) => {
       const status = (q.state.data as { status?: string } | null)?.status;
       if (isSqlStatusTerminal(status)) return false;
@@ -218,11 +214,7 @@ export function useSqlRun({
   }, [refetchStatus]);
 
   const resultsQuery = useQuery({
-    queryKey: ["intelligence", "query", queryId, "results", { page, limit }],
-    queryFn: async () =>
-      queryId
-        ? intelligenceService.getQueryResults(queryId, { page, limit })
-        : null,
+    ...intelligenceQueries.queryResults(queryId, { page, limit }),
     // The SQL `run` returns rows + a "completed" status inline, so don't make
     // the results fetch depend solely on the separate status poll (the backend
     // surfaces results directly; status may resolve later or not at all).
@@ -230,17 +222,11 @@ export function useSqlRun({
       !!queryId &&
       (statusQuery.data?.status === "completed" ||
         runMutation.data?.status === "completed"),
-    retry: false,
-    refetchOnWindowFocus: false,
   });
 
   const summaryQuery = useQuery({
-    queryKey: ["intelligence", "query", queryId, "summary"],
-    queryFn: async () =>
-      queryId ? intelligenceService.getQuerySummary(queryId) : null,
+    ...intelligenceQueries.querySummary(queryId),
     enabled: !!queryId && statusQuery.data?.status === "completed",
-    retry: false,
-    refetchOnWindowFocus: false,
   });
 
   useEffect(() => {

@@ -43,6 +43,8 @@ export const organizationKeys = {
   all: ["organization"] as const,
   branding: () => [...organizationKeys.all, "branding"] as const,
   summary: () => [...organizationKeys.all, "summary"] as const,
+  detail: (orgId: string | null) =>
+    [...organizationKeys.all, "detail", orgId] as const,
 };
 
 /**

@@ -10,58 +10,16 @@ import { Button } from "@/components/ui/button";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { apiClient } from "@/lib/api-client";
-import { resolveBrandAssetUrl } from "@/lib/brand-assets";
-import { isJsonObject } from "@/lib/utils";
 
 import ColorPicker from "../color-picker";
 import LogoUpload from "../logo-upload";
 import { DefinitionGrid, SettingsCard } from "../settings-card";
+import { accountKeys, accountQueries } from "@/settings/account.queries";
 
 const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
 
 /** Fallback accent when the org hasn't set a brand colour. */
 const DEFAULT_ACCENT = "#FF6828";
-
-const brandingKey = (orgId: string | null) =>
-  ["account", "branding", orgId] as const;
-
-function brandingRoot(payload: unknown): Record<string, unknown> | undefined {
-  return isJsonObject(payload)
-    ? isJsonObject(payload.data)
-      ? payload.data
-      : payload
-    : undefined;
-}
-
-function resolvePrimaryLogo(payload: unknown): string | null {
-  const root = brandingRoot(payload);
-  if (!root) return null;
-  const preview = isJsonObject(root.logoPreview) ? root.logoPreview : undefined;
-  const logos = isJsonObject(root.logos) ? root.logos : undefined;
-  const candidate =
-    preview?.primaryUrl ??
-    root.primaryLogoUrl ??
-    logos?.primary ??
-    root.logoUrl;
-  return (
-    resolveBrandAssetUrl(typeof candidate === "string" ? candidate : "") ?? null
-  );
-}
-
-/** Read the saved brand/accent colour, normalised to a `#rrggbb` string. */
-function resolveAccent(payload: unknown): string | null {
-  const root = brandingRoot(payload);
-  if (!root) return null;
-  const colors = isJsonObject(root.colors) ? root.colors : undefined;
-  const raw =
-    (typeof root.brandColor === "string" && root.brandColor) ||
-    (typeof root.accentColor === "string" && root.accentColor) ||
-    (typeof colors?.primary === "string" && colors.primary) ||
-    "";
-  const trimmed = raw.trim();
-  if (!/^#?[0-9a-fA-F]{6}$/.test(trimmed)) return null;
-  return trimmed.startsWith("#") ? trimmed : `#${trimmed}`;
-}
 
 export function BrandingCard() {
   const { organizationId, orgHeaders } = useAccountOrg();
@@ -70,18 +28,8 @@ export function BrandingCard() {
   const [colorOpen, setColorOpen] = useState(false);
 
   const brandingQuery = useQuery({
-    queryKey: brandingKey(organizationId),
-    enabled: Boolean(organizationId && orgHeaders),
+    ...accountQueries.branding(organizationId),
     retry: false,
-    queryFn: async () => {
-      const res = await apiClient.get("/organization/branding", {
-        headers: orgHeaders,
-      });
-      return {
-        logoUrl: resolvePrimaryLogo(res.data),
-        accent: resolveAccent(res.data),
-      };
-    },
   });
 
   const logoUrl = brandingQuery.data?.logoUrl ?? null;
@@ -96,7 +44,9 @@ export function BrandingCard() {
       ),
     onSuccess: () => {
       toast.success("Accent colour updated");
-      queryClient.invalidateQueries({ queryKey: brandingKey(organizationId) });
+      queryClient.invalidateQueries({
+        queryKey: accountKeys.branding(organizationId),
+      });
     },
     onError: (e: unknown) =>
       toast.error(
@@ -171,7 +121,7 @@ export function BrandingCard() {
         logoUploadType="primary"
         onUploaded={() =>
           queryClient.invalidateQueries({
-            queryKey: brandingKey(organizationId),
+            queryKey: accountKeys.branding(organizationId),
           })
         }
       />

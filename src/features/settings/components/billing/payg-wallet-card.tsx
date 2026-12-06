@@ -23,7 +23,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getSelectedOrganizationId } from "@/lib/utils";
 import { formatUsd, MISSING } from "@/utils/number-format";
 
-import { billingService, openCheckoutInNewTab } from "@/billing";
+import {
+  billingQueries,
+  billingService,
+  openCheckoutInNewTab,
+} from "@/billing";
 
 const WalletIcon = hugeicon(Wallet01Icon, "WalletIcon");
 
@@ -101,12 +105,7 @@ export function PaygWalletCard({ planName }: { planName: string }) {
   }, [searchParams]);
 
   const walletQuery = useQuery({
-    queryKey: ["billing", "payg-wallet", orgId],
-    queryFn: () => {
-      if (!orgId) throw new Error("No active organization");
-      return billingService.getPaygWallet(orgId, { orgId });
-    },
-    enabled: Boolean(orgId),
+    ...billingQueries.paygWallet(orgId),
     retry: false,
     refetchOnWindowFocus: false,
     staleTime: 60_000,

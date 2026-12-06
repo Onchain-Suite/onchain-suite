@@ -7,24 +7,13 @@ import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import type { UpdateEmailSettingsInput } from "../contracts";
 import { toEmailFailure } from "../emails.service";
+import { settingsKeys, settingsQueries } from "../settings.queries";
 import { emailSettingsService } from "../settings.service";
 import { emailErrorCopy } from "../utils/email-log";
-import { settingsKeys } from "../utils/settings";
-import { DeveloperApiError } from "@/integrations";
 
 export function useEmailSettings() {
   const { organizationId } = useAccountOrg();
-  return useQuery({
-    queryKey: settingsKeys.detail(organizationId),
-    enabled: Boolean(organizationId),
-    queryFn: ({ signal }) =>
-      emailSettingsService.get(organizationId ?? undefined, signal),
-    retry: (count, err) =>
-      !(
-        err instanceof DeveloperApiError &&
-        (err.status === 401 || err.status === 403 || err.status === 404)
-      ) && count < 1,
-  });
+  return useQuery(settingsQueries.detail(organizationId));
 }
 
 export function useUpdateEmailSettings() {

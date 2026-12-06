@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import { audienceQueries, audienceService } from "@/audience";
+import { audiencePanelQueries, audienceQueries } from "@/audience";
 import type { ContactOption } from "@/campaigns/components/campaign-form/audience-selector";
 import {
   CONTACTS_PAGE_LIMIT,
@@ -15,7 +15,7 @@ import {
   toContactOptions,
 } from "@/campaigns/utils/audience-step-contacts";
 import { summarizeReach } from "@/campaigns/utils/audience-step-reach";
-import { smartSendingService } from "@/settings";
+import { smartSendingQueries } from "@/settings";
 
 export interface UseAudienceStepQueriesParams {
   organizationId: string | null | undefined;
@@ -35,18 +35,11 @@ export function useAudienceStepQueries({
   // The per-channel filter is applied at render so switching channel never
   // refetches.
   const contactsQuery = useQuery({
-    queryKey: ["audience", "profiles", "campaign-contacts", contactSearch],
-    queryFn: async () => {
-      const res = await audienceService.listProfiles({
-        page: 1,
-        limit: CONTACTS_PAGE_LIMIT,
-        ...(contactSearch ? { q: contactSearch } : {}),
-      });
-      return toContactOptions(res);
-    },
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 30_000,
+    ...audiencePanelQueries.campaignContacts(
+      contactSearch,
+      CONTACTS_PAGE_LIMIT
+    ),
+    select: toContactOptions,
   });
   const contacts = useMemo(
     () => contactsQuery.data ?? EMPTY_CONTACTS,
@@ -56,8 +49,7 @@ export function useAudienceStepQueries({
   // The suppression window is org-configurable, so read it rather than quoting
   // a hardcoded number. `windowHours` always comes back concrete.
   const smartSendingQuery = useQuery({
-    queryKey: ["organization", "settings", "smart-sending"],
-    queryFn: () => smartSendingService.getSettings(),
+    ...smartSendingQueries.settings(),
     retry: false,
     refetchOnWindowFocus: false,
     staleTime: 5 * 60 * 1000,
@@ -71,29 +63,13 @@ export function useAudienceStepQueries({
 
   // Robust total-contacts fallback (the overview may omit reachable counts).
   const audienceCountQuery = useQuery({
-    queryKey: ["audience", "profiles", "count"],
-    queryFn: async () =>
-      extractTotalItems(
-        await audienceService.listProfiles({ page: 1, limit: 1 })
-      ),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
+    ...audiencePanelQueries.profilesCount(),
+    select: extractTotalItems,
   });
 
   const reachableCountQuery = useQuery({
-    queryKey: ["audience", "campaign-reachable-count"],
-    queryFn: async () =>
-      summarizeReach(
-        await audienceService.listProfiles({
-          page: 1,
-          limit: REACH_SAMPLE_LIMIT,
-          include: "wallets,attributes,tags",
-        })
-      ),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
+    ...audiencePanelQueries.campaignReachableCount(REACH_SAMPLE_LIMIT),
+    select: summarizeReach,
   });
   // Trust the exact client-side counts only when the whole audience was seen;
   // above the page cap defer to the (under-counting) overview aggregate.

@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -17,16 +16,13 @@ import type {
   UpdateTemplateInput,
 } from "../contracts";
 import { toEmailFailure } from "../emails.service";
+import {
+  templateKeys,
+  templateQueries,
+  type TemplateRenderArgs,
+} from "../templates.queries";
 import { templatesService } from "../templates.service";
-import { templateErrorCopy, templateKeys } from "../utils/templates";
-import { DeveloperApiError } from "@/integrations";
-
-/** 401, 403 and 404 will not change on a retry. */
-const retryUnlessRefused = (count: number, err: unknown) =>
-  !(
-    err instanceof DeveloperApiError &&
-    (err.status === 401 || err.status === 403 || err.status === 404)
-  ) && count < 1;
+import { templateErrorCopy } from "../utils/templates";
 
 export const reportTemplateError = (err: unknown) => {
   const copy = templateErrorCopy(toEmailFailure(err));
@@ -36,55 +32,21 @@ export const reportTemplateError = (err: unknown) => {
 /** The workspace's templates, newest first, filtered on the server by `q`. */
 export function useTemplateList(q: string) {
   const { organizationId } = useAccountOrg();
-  const query = useInfiniteQuery({
-    queryKey: templateKeys.list(organizationId, q),
-    enabled: Boolean(organizationId),
-    initialPageParam: null as string | null,
-    queryFn: ({ pageParam, signal }) =>
-      templatesService.list(q, pageParam, organizationId ?? undefined, signal),
-    getNextPageParam: (last) => (last.has_more ? last.next_cursor : null),
-    placeholderData: keepPreviousData,
-    retry: retryUnlessRefused,
-  });
+  const query = useInfiniteQuery(templateQueries.list(organizationId, q));
   return { ...query, organizationId };
 }
 
 export function useTemplate(idOrAlias: string | null) {
   const { organizationId } = useAccountOrg();
-  return useQuery({
-    queryKey: templateKeys.detail(organizationId, idOrAlias),
-    enabled: Boolean(organizationId && idOrAlias),
-    queryFn: ({ signal }) =>
-      templatesService.get(
-        idOrAlias as string,
-        organizationId ?? undefined,
-        signal
-      ),
-    retry: retryUnlessRefused,
-  });
+  return useQuery(templateQueries.detail(organizationId, idOrAlias));
 }
 
 export function useTemplateVersions(idOrAlias: string | null) {
   const { organizationId } = useAccountOrg();
-  return useQuery({
-    queryKey: templateKeys.versions(organizationId, idOrAlias),
-    enabled: Boolean(organizationId && idOrAlias),
-    queryFn: ({ signal }) =>
-      templatesService.versions(
-        idOrAlias as string,
-        organizationId ?? undefined,
-        signal
-      ),
-    retry: retryUnlessRefused,
-  });
+  return useQuery(templateQueries.versions(organizationId, idOrAlias));
 }
 
-export interface UseTemplateRenderParams {
-  idOrAlias: string | null;
-  revision: string;
-  version: number | null;
-  variables: Record<string, string>;
-}
+export type UseTemplateRenderParams = TemplateRenderArgs;
 
 /**
  * A render of the saved draft (or a version) with the preview's values.
@@ -94,26 +56,7 @@ export interface UseTemplateRenderParams {
  */
 export function useTemplateRender(input: UseTemplateRenderParams) {
   const { organizationId } = useAccountOrg();
-  const { idOrAlias, revision, version, variables } = input;
-  return useQuery({
-    queryKey: templateKeys.render(
-      organizationId,
-      idOrAlias,
-      revision,
-      version,
-      variables
-    ),
-    enabled: Boolean(organizationId && idOrAlias),
-    queryFn: ({ signal }) =>
-      templatesService.validate(
-        idOrAlias as string,
-        { variables, ...(version !== null ? { version } : {}) },
-        organizationId ?? undefined,
-        signal
-      ),
-    placeholderData: keepPreviousData,
-    retry: false,
-  });
+  return useQuery(templateQueries.render(organizationId, input));
 }
 
 interface SaveTemplateInput {
@@ -128,7 +71,7 @@ export function useTemplateActions() {
   const orgId = organizationId ?? undefined;
   const refreshList = () =>
     queryClient.invalidateQueries({
-      queryKey: [...templateKeys.all(organizationId), "list"],
+      queryKey: templateKeys.lists(organizationId),
     });
   const store = (t: EmailTemplate, key: string) =>
     queryClient.setQueryData(templateKeys.detail(organizationId, key), t);

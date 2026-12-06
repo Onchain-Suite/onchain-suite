@@ -15,6 +15,7 @@ vi.mock("@/integrations/connections.service", () => ({
 const connection = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock("@/integrations/hooks/use-connections", () => ({
   CONNECTIONS_PREFIX: ["organization", "connections"],
+  connectionsKeys: { all: ["organization", "connections"] },
   useConnection: () => ({
     organizationId: "org_1",
     canManage: true,

@@ -25,10 +25,10 @@ import type {
   DeveloperKeyWithToken,
   KeyScope,
 } from "@/integrations/contracts";
+import { developerKeys } from "@/integrations/developer.queries";
 import { developerService } from "@/integrations/developer.service";
 
 /** Every key list, whichever workspace: a new key belongs in all of them. */
-const DEVELOPER_KEYS = ["developer", "keys"] as const;
 
 export interface CreateKeyDialogProps {
   open: boolean;
@@ -60,7 +60,7 @@ export function CreateKeyDialog({ open, onOpenChange }: CreateKeyDialogProps) {
       }),
     onSuccess: (created) => {
       setRevealed(created);
-      queryClient.invalidateQueries({ queryKey: DEVELOPER_KEYS });
+      queryClient.invalidateQueries({ queryKey: developerKeys.keysAll() });
     },
     onError: (err) =>
       toast.error(err instanceof Error ? err.message : "Couldn't create key."),

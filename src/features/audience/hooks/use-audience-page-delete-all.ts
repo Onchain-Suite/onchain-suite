@@ -6,11 +6,9 @@ import { toast } from "sonner";
 
 import { useStableCallback } from "@/hooks/client/use-stable-callback";
 
+import { audienceKeys } from "../audience.queries";
 import { audienceService } from "../audience.service";
-import {
-  AUDIENCE_KEY_ROOT,
-  AUDIENCE_OVERVIEW_KEY,
-} from "../constants/audience-page";
+import {} from "../constants/audience-page";
 import { describeDeleteAllError } from "../utils/audience-page-messages";
 
 interface UseAudiencePageDeleteAllParams {
@@ -35,12 +33,12 @@ export function useAudiencePageDeleteAll({
       setOpen(false);
       toast.success(`Deleted ${res?.deleted ?? total} contacts.`);
       onDeleted();
-      queryClient.invalidateQueries({ queryKey: AUDIENCE_KEY_ROOT });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.all });
     },
     onError: (e) => {
       const failure = describeDeleteAllError(e);
       if (failure.countMismatch) {
-        queryClient.invalidateQueries({ queryKey: AUDIENCE_OVERVIEW_KEY });
+        queryClient.invalidateQueries({ queryKey: audienceKeys.overviewAll() });
         setOpen(false);
       }
       toast.error(failure.message);

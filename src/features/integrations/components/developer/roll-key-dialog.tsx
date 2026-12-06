@@ -24,9 +24,8 @@ import type {
   DeveloperKey,
   DeveloperKeyWithToken,
 } from "@/integrations/contracts";
+import { developerKeys } from "@/integrations/developer.queries";
 import { developerService } from "@/integrations/developer.service";
-
-const DEVELOPER_KEYS = ["developer", "keys"] as const;
 
 export interface RollKeyDialogProps {
   keyRow: DeveloperKey | null;
@@ -58,7 +57,7 @@ export function RollKeyDialog({ keyRow, onOpenChange }: RollKeyDialogProps) {
     },
     onSuccess: (rolled) => {
       setRevealed(rolled);
-      queryClient.invalidateQueries({ queryKey: DEVELOPER_KEYS });
+      queryClient.invalidateQueries({ queryKey: developerKeys.keysAll() });
     },
     onError: (err) =>
       toast.error(err instanceof Error ? err.message : "Couldn't roll key."),

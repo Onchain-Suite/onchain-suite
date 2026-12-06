@@ -11,46 +11,21 @@ import { toast } from "sonner";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import type { EmailListFilters } from "../contracts";
+import { emailLogKeys, emailLogQueries } from "../emails.queries";
 import { emailsService, toEmailFailure } from "../emails.service";
-import { emailErrorCopy, emailLogKeys } from "../utils/email-log";
-import { DeveloperApiError } from "@/integrations";
+import { emailErrorCopy } from "../utils/email-log";
 
 /** The workspace's Email API log, newest first, one cursor page at a time. */
 export function useEmailLog(filters: EmailListFilters) {
   const { organizationId } = useAccountOrg();
-  const query = useInfiniteQuery({
-    queryKey: emailLogKeys.list(organizationId, filters),
-    enabled: Boolean(organizationId),
-    initialPageParam: null as string | null,
-    queryFn: ({ pageParam, signal }) =>
-      emailsService.list(
-        filters,
-        pageParam,
-        organizationId ?? undefined,
-        signal
-      ),
-    getNextPageParam: (last) => (last.has_more ? last.next_cursor : null),
-    // A 403 (suspended, or no access) will not change on a retry.
-    retry: (count, err) =>
-      !(err instanceof DeveloperApiError && err.status === 403) && count < 1,
-  });
+  const query = useInfiniteQuery(emailLogQueries.list(organizationId, filters));
   return { ...query, organizationId };
 }
 
 /** One email with its recipients and events. Closed drawer, no request. */
 export function useEmailDetail(id: string | null) {
   const { organizationId } = useAccountOrg();
-  return useQuery({
-    queryKey: emailLogKeys.detail(organizationId, id),
-    enabled: Boolean(organizationId && id),
-    queryFn: ({ signal }) =>
-      emailsService.get(id as string, organizationId ?? undefined, signal),
-    retry: (count, err) =>
-      !(
-        err instanceof DeveloperApiError &&
-        (err.status === 403 || err.status === 404)
-      ) && count < 1,
-  });
+  return useQuery(emailLogQueries.detail(organizationId, id));
 }
 
 interface RescheduleEmailInput {

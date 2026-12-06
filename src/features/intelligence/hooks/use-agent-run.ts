@@ -5,6 +5,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { THINKING_NOISE_EVENTS } from "@/intelligence/constants/query";
+import { intelligenceKeys } from "@/intelligence/intelligence.queries";
 import {
   type IntelligenceAgentQueryBody,
   type IntelligenceAgentQueryResponse,
@@ -263,7 +264,7 @@ export function useAgentRun({
 
       // Agent runs spend on-chain data credits - refresh the meter.
       queryClient
-        .invalidateQueries({ queryKey: ["intelligence", "credits"] })
+        .invalidateQueries({ queryKey: intelligenceKeys.credits() })
         .catch(() => undefined);
     },
     onError: (err) => {

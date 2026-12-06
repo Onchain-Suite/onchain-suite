@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { useStableCallback } from "@/hooks/client/use-stable-callback";
 
+import { intelligenceQueries } from "@/intelligence/intelligence.queries";
 import { intelligenceService } from "@/intelligence/intelligence.service";
 import { triggerDownload } from "@/intelligence/utils/report-format";
 
@@ -13,13 +14,7 @@ import { triggerDownload } from "@/intelligence/utils/report-format";
 export function useReportData(queryId: string) {
   const [csvPending, setCsvPending] = useState(false);
 
-  const reportQuery = useQuery({
-    queryKey: ["intelligence", "query", queryId, "report-data"],
-    queryFn: () => intelligenceService.getQueryReportData(queryId),
-    enabled: queryId.length > 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const reportQuery = useQuery(intelligenceQueries.queryReportData(queryId));
 
   const downloadCsv = useStableCallback(async () => {
     setCsvPending(true);

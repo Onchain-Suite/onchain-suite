@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 
 import { automationService } from "@/automation/automation.service";
+import { automationBuilderKeys } from "@/automation/automation-builder.queries";
 import { parseJsonish } from "@/automation/utils/interface-paste";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
@@ -185,7 +186,7 @@ export function ContractInterfaceDialog({
       );
       queryClient
         .invalidateQueries({
-          queryKey: ["contract-interface", chain, address],
+          queryKey: automationBuilderKeys.contractInterface(chain, address),
         })
         .catch(() => undefined);
       onSubmitted?.();

@@ -3,10 +3,10 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BackgroundMigration } from "./background-migration";
+import { connectionsKeys } from "@/integrations/connections.queries";
 import { ConnectionsError } from "@/integrations/connections.service";
 import { connectorRunsService } from "@/integrations/connector-runs.service";
 import type { ConnectorRunStatus } from "@/integrations/contracts";
-import { connectorRunKey } from "@/integrations/hooks/use-connector-run";
 import type { ConnectorDef } from "@/integrations/types/connectors";
 import { toRunStatus } from "@/integrations/utils/runs";
 import type { NextLinkMockProps } from "@/test/mocks/next-link";
@@ -230,7 +230,7 @@ describe("BackgroundMigration", () => {
   it("keeps the run it just started when an older status read lands late", async () => {
     // Reopened: the last answer (idle) shows while a fresh read is in flight.
     const client = newClient();
-    client.setQueryData(connectorRunKey("org_1", "hubspot"), run());
+    client.setQueryData(connectionsKeys.run("org_1", "hubspot"), run());
     let landLate: (r: ConnectorRunStatus) => void = () => undefined;
     status.mockReturnValueOnce(
       new Promise<ConnectorRunStatus>((resolve) => {
@@ -256,7 +256,7 @@ describe("BackgroundMigration", () => {
     ).toBeNull();
     expect(
       client.getQueryData<ConnectorRunStatus>(
-        connectorRunKey("org_1", "hubspot")
+        connectionsKeys.run("org_1", "hubspot")
       )?.state
     ).toBe("queued");
   });

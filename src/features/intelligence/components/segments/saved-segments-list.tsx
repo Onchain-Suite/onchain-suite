@@ -12,12 +12,8 @@ import { hugeicon } from "@/components/common";
 import { formatRelativeTime } from "@/lib/date";
 import { formatCount } from "@/utils/number-format";
 
-import { segmentRulesService } from "@/intelligence/segment-rules.service";
-import {
-  extractSegments,
-  extractSegmentsPage,
-  type SavedSegment,
-} from "@/intelligence/utils/segment-builder";
+import { intelligenceQueries } from "@/intelligence/intelligence.queries";
+import type { SavedSegment } from "@/intelligence/utils/segment-builder";
 
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,
@@ -33,23 +29,9 @@ const PAGE_SIZE = 50;
  * them) and shows what each reaches per channel.
  */
 export function SavedSegmentsList() {
-  const query = useInfiniteQuery({
-    // Its own key: the Audience tab caches the first page under
-    // ["intelligence", "segments", "list"] as a plain (non-paged) query.
-    queryKey: ["intelligence", "segments", "saved-pages"],
-    initialPageParam: 1,
-    queryFn: async ({ pageParam }) => {
-      const res = await segmentRulesService.listSegmentsPage(
-        pageParam,
-        PAGE_SIZE
-      );
-      return { segments: extractSegments(res), page: extractSegmentsPage(res) };
-    },
-    getNextPageParam: (last, pages) =>
-      last.page?.hasNextPage ? pages.length + 1 : undefined,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const query = useInfiniteQuery(
+    intelligenceQueries.segmentSavedPages(PAGE_SIZE)
+  );
 
   const segments = query.data?.pages.flatMap((p) => p.segments) ?? [];
   const total = query.data?.pages[0]?.page?.totalItems ?? null;

@@ -23,9 +23,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+import { channelsQueries } from "@/channels/channels.queries";
 import type { AvailableSmsNumber, SmsNumberType } from "@/integrations";
 import {
-  CONNECTIONS_PREFIX,
+  connectionsKeys,
   connectionsService,
   useConnection,
 } from "@/integrations";
@@ -69,9 +70,6 @@ const TYPES: ReadonlyArray<NumberTypeOption> = [
 /** Area codes exist for North American numbers; elsewhere the field is noise. */
 const hasAreaCode = (country: string) => country === "US" || country === "CA";
 
-export const smsManagedKey = (orgId: string | null) =>
-  [...CONNECTIONS_PREFIX, "sms", "managed", orgId] as const;
-
 /**
  * "No Twilio account? We'll set one up." Shown only before SMS is connected, and
  * only when this server can do it. Picking a number creates the workspace's own
@@ -82,12 +80,8 @@ export function SmsManagedSetup() {
   const [open, setOpen] = useState(false);
 
   const status = useQuery({
-    queryKey: smsManagedKey(organizationId),
+    ...channelsQueries.smsManaged(organizationId),
     enabled: canManage && Boolean(organizationId),
-    retry: false,
-    staleTime: 60_000,
-    queryFn: () =>
-      connectionsService.smsManagedStatus(organizationId ?? undefined),
   });
 
   // A server without the route (404) or without our account reads as "off".
@@ -157,7 +151,7 @@ function SmsNumberDialog({
         organizationId ?? undefined
       ),
     onSuccess: (result) => {
-      qc.invalidateQueries({ queryKey: CONNECTIONS_PREFIX }).catch(
+      qc.invalidateQueries({ queryKey: connectionsKeys.all }).catch(
         () => undefined
       );
       toast.success(

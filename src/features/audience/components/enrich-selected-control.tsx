@@ -21,7 +21,11 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-import { classifyEnrichmentError, intelligenceService } from "@/intelligence";
+import {
+  classifyEnrichmentError,
+  intelligenceKeys,
+  intelligenceService,
+} from "@/intelligence";
 import { projectSettingsQueries } from "@/settings";
 
 const BoltIcon = hugeicon(FlashIcon, "BoltIcon");
@@ -81,10 +85,10 @@ export function EnrichSelectedControl({
           : "No enrichable wallets in the selection."
       );
       await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "enrichment", "status"],
+        queryKey: intelligenceKeys.enrichmentStatus(),
       });
       await queryClient.invalidateQueries({
-        queryKey: ["intelligence", "credits"],
+        queryKey: intelligenceKeys.credits(),
       });
       onEnqueued?.();
     },

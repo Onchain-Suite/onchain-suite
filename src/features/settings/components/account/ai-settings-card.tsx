@@ -13,11 +13,13 @@ import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
 import { SettingsCard } from "@/settings/components/settings-card";
 import {
+  messagingSettingsKeys,
+  messagingSettingsQueries,
+} from "@/settings/messaging-settings.queries";
+import {
   type AiSettings,
   messagingSettingsService,
 } from "@/settings/messaging-settings.service";
-
-const AI_QUERY_KEY = ["organization", "settings", "ai"] as const;
 
 /**
  * Intelligence/AI settings. Whether Intelligence answers questions with an AI
@@ -32,8 +34,7 @@ export function AiSettingsCard() {
   const canEdit = role === "OWNER" || role === "ADMIN";
 
   const settingsQuery = useQuery({
-    queryKey: AI_QUERY_KEY,
-    queryFn: () => messagingSettingsService.getAi(),
+    ...messagingSettingsQueries.ai(),
     retry: false,
     refetchOnWindowFocus: false,
   });
@@ -55,7 +56,7 @@ export function AiSettingsCard() {
   const saveMutation = useMutation({
     mutationFn: () => messagingSettingsService.updateAi({ enabled, who }),
     onSuccess: (next) => {
-      queryClient.setQueryData(AI_QUERY_KEY, next);
+      queryClient.setQueryData(messagingSettingsKeys.ai(), next);
       toast.success("AI settings saved.");
     },
     onError: (err) =>

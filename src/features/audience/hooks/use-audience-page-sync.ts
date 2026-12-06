@@ -1,39 +1,15 @@
 "use client";
 
-import {
-  queryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { useStableCallback } from "@/hooks/client/use-stable-callback";
 
+import { audienceKeys } from "../audience.queries";
 import { audienceService } from "../audience.service";
-import {
-  AUDIENCE_OVERVIEW_KEY,
-  AUDIENCE_SEGMENTS_KEY,
-  AUDIENCE_SYNC_KEY,
-  JOB_POLL_INTERVAL_MS,
-} from "../constants/audience-page";
+import { audiencePanelQueries } from "../audience-panels.queries";
 import { finiteNumber, isSyncSettled } from "../utils/audience-page-totals";
-import { AUDIENCE_PROFILES_KEY } from "./use-contact-fields";
-
-/** Polls `GET /audience/sync` for one job until it completes or fails. */
-const audiencePageSyncStatus = (jobId: string | null) =>
-  queryOptions({
-    queryKey: [...AUDIENCE_SYNC_KEY, jobId] as const,
-    enabled: Boolean(jobId),
-    retry: false,
-    refetchOnWindowFocus: false,
-    queryFn: () => audienceService.getSyncStatus(jobId ?? undefined),
-    refetchInterval: (q) =>
-      isSyncSettled(String(q.state.data?.state ?? ""))
-        ? false
-        : JOB_POLL_INTERVAL_MS,
-  });
 
 /** "Find new wallets": enqueue (202), then poll the job and refresh on finish. */
 export function useAudiencePageSync() {
@@ -51,7 +27,7 @@ export function useAudiencePageSync() {
       toast.error(e instanceof Error ? e.message : "Failed to start sync"),
   });
 
-  const statusQuery = useQuery(audiencePageSyncStatus(jobId));
+  const statusQuery = useQuery(audiencePanelQueries.syncJob(jobId));
   const state = String(statusQuery.data?.state ?? "");
   const progress = Math.max(
     0,
@@ -63,9 +39,9 @@ export function useAudiencePageSync() {
   useEffect(() => {
     if (!jobId) return;
     if (state === "completed") {
-      queryClient.invalidateQueries({ queryKey: AUDIENCE_PROFILES_KEY });
-      queryClient.invalidateQueries({ queryKey: AUDIENCE_OVERVIEW_KEY });
-      queryClient.invalidateQueries({ queryKey: AUDIENCE_SEGMENTS_KEY });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.profilesAll() });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.overviewAll() });
+      queryClient.invalidateQueries({ queryKey: audienceKeys.segmentsAll() });
       toast.success("Wallet sync complete.");
       setJobId(null);
     } else if (state === "failed") {

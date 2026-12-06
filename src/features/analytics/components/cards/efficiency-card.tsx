@@ -1,7 +1,7 @@
 "use client";
 
 import { AnalyticsCard, CardEmpty, CardLoading } from "../analytics-card";
-import type { AnalyticsPeriod } from "@/analytics/contracts";
+import { useAnalyticsPeriod } from "@/analytics/hooks/use-analytics-period";
 import { useAnalyticsSources } from "@/analytics/hooks/use-analytics-source";
 import { formatCount } from "@/analytics/utils/format";
 
@@ -11,7 +11,8 @@ const per = (a: number | null | undefined, b: number | null | undefined) =>
     : null;
 
 /** What one conversion costs, in messages and in wallets reached. */
-export function EfficiencyCard({ period }: { period: AnalyticsPeriod }) {
+export function EfficiencyCard() {
+  const period = useAnalyticsPeriod();
   const { data, loading } = useAnalyticsSources(
     ["overview", "campaigns"],
     period

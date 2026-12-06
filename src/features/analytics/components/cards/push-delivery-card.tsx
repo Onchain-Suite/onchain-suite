@@ -7,13 +7,14 @@ import {
   CardLoading,
 } from "../analytics-card";
 import { MetricChart } from "../metric-chart";
-import type { AnalyticsPeriod } from "@/analytics/contracts";
+import { useAnalyticsPeriod } from "@/analytics/hooks/use-analytics-period";
 import { useAnalyticsSource } from "@/analytics/hooks/use-analytics-source";
 import { formatCount, formatDuration } from "@/analytics/utils/format";
 import { resolveMetric } from "@/analytics/utils/resolve-metric";
 
 /** Queued to clicked, plus what is still waiting and what expired unseen. */
-export function PushDeliveryCard({ period }: { period: AnalyticsPeriod }) {
+export function PushDeliveryCard() {
+  const period = useAnalyticsPeriod();
   const push = useAnalyticsSource("push", period);
   const f = push.data?.funnel;
   const data = resolveMetric("push_funnel", { push: push.data });

@@ -6,6 +6,7 @@ import {
   DEFAULT_DASHBOARDS,
   defaultFor,
   headlineFor,
+  madeOn,
 } from "./gallery";
 
 const overview = (
@@ -58,4 +59,9 @@ it("labels chart counts", () => {
   expect(chartsLabel(0)).toBe("No charts yet");
   expect(chartsLabel(1)).toBe("1 chart");
   expect(chartsLabel(4)).toBe("4 charts");
+});
+
+it("dates a dashboard card, or leaves it out when unknown", () => {
+  expect(madeOn("2026-12-06T12:00:00Z")).toBe("Dec 6, 2026");
+  expect(madeOn(null)).toBeNull();
 });

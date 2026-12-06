@@ -11,7 +11,7 @@ import {
   CardLoading,
 } from "../analytics-card";
 import { AnalyticsFunnelChart } from "../charts";
-import type { AnalyticsPeriod } from "@/analytics/contracts";
+import { useAnalyticsPeriod } from "@/analytics/hooks/use-analytics-period";
 import { useAnalyticsSources } from "@/analytics/hooks/use-analytics-source";
 import { formatCount } from "@/analytics/utils/format";
 import { campaignFunnelSteps, worstDrop } from "@/analytics/utils/funnel";
@@ -22,7 +22,8 @@ const ExclamationTriangleIcon = hugeicon(
 );
 
 /** Reached, engaged, clicked, converted: every channel, with the biggest leak named. */
-export function CampaignFunnelCard({ period }: { period: AnalyticsPeriod }) {
+export function CampaignFunnelCard() {
+  const period = useAnalyticsPeriod();
   const { data, loading, error } = useAnalyticsSources(
     ["campaigns", "attribution"],
     period

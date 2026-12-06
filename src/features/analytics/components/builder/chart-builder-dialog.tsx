@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,70 +11,50 @@ import {
 } from "@/components/ui/dialog";
 
 import { MetricBody } from "../metric-card";
-import type {
-  AnalyticsPeriod,
-  ChartKind,
-  ChartSpec,
-  MetricId,
-} from "@/analytics/contracts";
+import type { ChartKind, ChartSpec, MetricId } from "@/analytics/contracts";
 import {
   CHART_LABEL,
+  METRIC_GROUPS,
   metricDef,
   METRICS,
 } from "@/analytics/data/metric-catalog";
+import { useChartDraft } from "@/analytics/hooks/use-chart-draft";
+import { useDashboardCommands } from "@/analytics/hooks/use-dashboard-commands";
+import { useDashboardDialogs } from "@/analytics/stores/dashboard-dialogs.store";
 
-const GROUPS = Array.from(new Set(METRICS.map((m) => m.group)));
+/** The chart builder, open while the dialogs store holds a chart to draft. */
+export function ChartBuilderDialog() {
+  const builder = useDashboardDialogs((s) => s.builder);
+  // A fresh form per chart: the draft starts from what was opened.
+  return builder ? (
+    <ChartBuilderForm
+      key={builder.spec.id}
+      initial={builder.spec}
+      editing={builder.editing}
+    />
+  ) : null;
+}
 
-export interface ChartBuilderDialogProps {
-  open: boolean;
+interface ChartBuilderFormProps {
   initial: ChartSpec;
-  period: AnalyticsPeriod;
   editing: boolean;
-  saving: boolean;
-  onClose: () => void;
-  onSave: (spec: ChartSpec) => void;
-  onRemove?: () => void;
 }
 
 /**
  * Add or edit a chart, in one sentence: "Show [measure] as a [chart]". The
  * preview draws the real numbers, so what is saved is what the card shows.
  */
-export function ChartBuilderDialog({
-  open,
-  initial,
-  period,
-  editing,
-  saving,
-  onClose,
-  onSave,
-  onRemove,
-}: ChartBuilderDialogProps) {
-  const [spec, setSpec] = useState(initial);
-  const [titleTouched, setTitleTouched] = useState(editing);
-  useEffect(() => {
-    if (open) {
-      setSpec(initial);
-      setTitleTouched(editing);
-    }
-  }, [open, initial, editing]);
-
+function ChartBuilderForm({ initial, editing }: ChartBuilderFormProps) {
+  const { spec, setMetric, setTitle, setChart } = useChartDraft(
+    initial,
+    editing
+  );
+  const closeBuilder = useDashboardDialogs((s) => s.closeBuilder);
+  const { saveChart, removeChart, savingChart } = useDashboardCommands();
   const def = metricDef(spec.metric);
-  const setMetric = (metric: MetricId) => {
-    const next = metricDef(metric);
-    setSpec((s) => ({
-      ...s,
-      metric,
-      chart: next.charts.includes(s.chart)
-        ? s.chart
-        : (next.charts[0] ?? "bar"),
-      // The title follows the measure until someone types their own.
-      title: titleTouched ? s.title : next.label,
-    }));
-  };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+    <Dialog open onOpenChange={(o) => !o && closeBuilder()}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{editing ? "Edit chart" : "New chart"}</DialogTitle>
@@ -90,10 +68,7 @@ export function ChartBuilderDialog({
             className="an-cb__title"
             aria-label="Chart title"
             value={spec.title}
-            onChange={(e) => {
-              setTitleTouched(true);
-              setSpec((s) => ({ ...s, title: e.target.value }));
-            }}
+            onChange={(e) => setTitle(e.target.value)}
           />
           <p className="an-cb__sentence">
             Show
@@ -103,7 +78,7 @@ export function ChartBuilderDialog({
               value={spec.metric}
               onChange={(e) => setMetric(e.target.value as MetricId)}
             >
-              {GROUPS.map((g) => (
+              {METRIC_GROUPS.map((g) => (
                 <optgroup key={g} label={g}>
                   {METRICS.filter((m) => m.group === g).map((m) => (
                     <option key={m.id} value={m.id}>
@@ -118,9 +93,7 @@ export function ChartBuilderDialog({
               className="an-cb__pick"
               aria-label="Chart"
               value={spec.chart}
-              onChange={(e) =>
-                setSpec((s) => ({ ...s, chart: e.target.value as ChartKind }))
-              }
+              onChange={(e) => setChart(e.target.value as ChartKind)}
             >
               {def.charts.map((c) => (
                 <option key={c} value={c}>
@@ -139,17 +112,16 @@ export function ChartBuilderDialog({
             <MetricBody
               metric={spec.metric}
               chart={spec.chart}
-              period={period}
               className="h-[220px]"
             />
           </div>
         </div>
         <DialogFooter className="gap-2 sm:justify-between">
-          {editing && onRemove ? (
+          {editing ? (
             <Button
               variant="ghost"
               className="text-destructive"
-              onClick={onRemove}
+              onClick={() => removeChart(spec.id)}
             >
               Remove chart
             </Button>
@@ -157,14 +129,14 @@ export function ChartBuilderDialog({
             <span />
           )}
           <div className="flex gap-2">
-            <Button variant="outline" onClick={onClose}>
+            <Button variant="outline" onClick={closeBuilder}>
               Cancel
             </Button>
             <Button
-              disabled={saving || !spec.title.trim()}
-              onClick={() => onSave({ ...spec, title: spec.title.trim() })}
+              disabled={savingChart || !spec.title.trim()}
+              onClick={() => saveChart({ ...spec, title: spec.title.trim() })}
             >
-              {saving ? "Saving…" : "Save to dashboard"}
+              {savingChart ? "Saving…" : "Save to dashboard"}
             </Button>
           </div>
         </DialogFooter>

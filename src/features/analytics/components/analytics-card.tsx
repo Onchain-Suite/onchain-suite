@@ -10,6 +10,8 @@ import type { ReactNode } from "react";
 import { hugeicon } from "@/components/common";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { CARD_SPAN_CLASS } from "../constants/cards";
+
 const ChartBarIcon = hugeicon(ChartLineData01Icon, "ChartBarIcon");
 const ExclamationTriangleIcon = hugeicon(
   Alert02Icon,
@@ -18,12 +20,6 @@ const ExclamationTriangleIcon = hugeicon(
 const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
 
 export type CardSpan = 1 | 2 | "full";
-
-const SPAN: Record<string, string> = {
-  "1": "an-b1",
-  "2": "an-b2",
-  full: "an-bfull",
-};
 
 export interface AnalyticsCardProps {
   title: string;
@@ -48,7 +44,7 @@ export function AnalyticsCard({
 }: AnalyticsCardProps) {
   return (
     <section
-      className={`an-card ${SPAN[String(span)]}${own ? " an-card--own" : ""}`}
+      className={`an-card ${CARD_SPAN_CLASS[`${span}`]}${own ? " an-card--own" : ""}`}
       aria-label={title}
     >
       <header className="an-card__head">

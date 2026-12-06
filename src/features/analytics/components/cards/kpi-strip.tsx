@@ -9,7 +9,8 @@ import {
 import { hugeicon } from "@/components/common";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import type { AnalyticsPeriod, KpiValue } from "@/analytics/contracts";
+import type { KpiValue } from "@/analytics/contracts";
+import { useAnalyticsPeriod } from "@/analytics/hooks/use-analytics-period";
 import { useAnalyticsSource } from "@/analytics/hooks/use-analytics-source";
 import {
   type Delta,
@@ -53,7 +54,8 @@ const kpi = (
 });
 
 /** The headline numbers for the period, each against the period before it. */
-export function KpiStrip({ period }: { period: AnalyticsPeriod }) {
+export function KpiStrip() {
+  const period = useAnalyticsPeriod();
   const overview = useAnalyticsSource("overview", period);
   const campaigns = useAnalyticsSource("campaigns", period);
 

@@ -6,15 +6,17 @@ import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 import type { AnalyticsPeriod, TimeseriesMetric } from "./contracts";
 import {
   toAttribution,
-  toAudienceReport,
-  toCohorts,
-  toHolderDistribution,
   toOnchain,
   toOverview,
   toPushDelivery,
-  toSegmentEngagement,
   toTimeseries,
 } from "./utils/normalize";
+import {
+  toAudienceReport,
+  toCohorts,
+  toHolderDistribution,
+  toSegmentEngagement,
+} from "./utils/normalize-reports";
 
 export type * from "./contracts/org-analytics";
 export type * from "./contracts/reports";

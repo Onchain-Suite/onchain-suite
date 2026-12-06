@@ -6,16 +6,15 @@ import {
   CardError,
   CardLoading,
 } from "../analytics-card";
+import { COHORT_WEEKS } from "@/analytics/constants/cards";
 import { useAnalyticsSource } from "@/analytics/hooks/use-analytics-source";
 import { cohortGrid } from "@/analytics/utils/cohorts";
 import { formatCount } from "@/analytics/utils/format";
 
-const WEEKS = 8;
-
 /** Contacts still active, by the week they arrived. */
 export function CohortGridCard() {
   const q = useAnalyticsSource("cohorts", "30d");
-  const rows = q.data ? cohortGrid(q.data, WEEKS) : [];
+  const rows = q.data ? cohortGrid(q.data, COHORT_WEEKS) : [];
   return (
     <AnalyticsCard
       title="Cohort retention"
@@ -35,7 +34,7 @@ export function CohortGridCard() {
               <tr>
                 <th scope="col">Arrived</th>
                 <th scope="col">Contacts</th>
-                {Array.from({ length: WEEKS }, (_, k) => (
+                {Array.from({ length: COHORT_WEEKS }, (_, k) => (
                   <th key={k} scope="col">
                     {k === 0 ? "Week 0" : `+${k}`}
                   </th>

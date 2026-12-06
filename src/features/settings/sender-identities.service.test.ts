@@ -96,3 +96,18 @@ describe("normalizeSenderIdentities dkim/spf fallback", () => {
     expect(rows[0]?.spf).toBe(true);
   });
 });
+
+describe("extractDomainAuthMap and normalizeSenderIdentities edge cases", () => {
+  it("returns an empty map for null, strings and unusable entries", () => {
+    expect(extractDomainAuthMap(null).size).toBe(0);
+    expect(extractDomainAuthMap("x").size).toBe(0);
+    expect(extractDomainAuthMap([{ status: "verified" }, 4]).size).toBe(0);
+  });
+
+  it("skips identity rows without an email and tolerates a non-list payload", () => {
+    expect(normalizeSenderIdentities({ data: [{ name: "x" }, "y"] })).toEqual(
+      []
+    );
+    expect(normalizeSenderIdentities(undefined)).toEqual([]);
+  });
+});

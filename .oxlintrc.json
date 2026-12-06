@@ -375,7 +375,6 @@
       "files": [
         "src/features/website/**",
         "src/features/forms/components/form-renderer.tsx",
-        "src/features/settings/components/two-factor-auth-modal.tsx",
         "src/features/settings/components/color-picker.tsx",
         "src/features/email-editor/**",
         "src/features/transactional/components/templates/template-preview.tsx",

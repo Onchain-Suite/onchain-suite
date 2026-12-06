@@ -1,3 +1,4 @@
+import { getBackendApiKey } from "@/lib/backend";
 /**
  * Server-only helpers for the PUBLIC (unauthenticated) hosted-form endpoints.
  * (Imported only from route handlers / server components - never a client file.)
@@ -21,18 +22,10 @@ export function backendBaseUrl(): string {
   ).replace(/\/$/, "");
 }
 
-function backendApiKey(): string {
-  return pickNonEmpty(
-    process.env.BACKEND_API_KEY,
-    process.env.NEXT_PUBLIC_BACKEND_API_KEY,
-    process.env.NEXT_PUBLIC_API_KEY
-  );
-}
-
 /** Headers for a public backend call (API key only, never user auth). */
 export function publicBackendHeaders(extra?: Record<string, string>): Headers {
   const headers = new Headers({ "content-type": "application/json", ...extra });
-  const key = backendApiKey();
+  const key = getBackendApiKey();
   if (key) headers.set("x-api-key", key);
   return headers;
 }

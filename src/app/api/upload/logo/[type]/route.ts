@@ -5,6 +5,7 @@ import {
   SESSION_COOKIE_NAME,
   SESSION_COOKIE_NAMES,
 } from "@/lib/auth-cookie";
+import { setServerApiKey } from "@/lib/backend";
 import { isJsonObject } from "@/lib/utils";
 
 export const maxDuration = 300; // 5 minutes
@@ -99,14 +100,6 @@ const ensureOrgIdHeader = (req: NextRequest, headers: Headers) => {
   if (cleaned.length > 0) headers.set("x-org-id", cleaned);
 };
 
-const getBackendApiKey = () => {
-  return pickNonEmpty(
-    process.env.BACKEND_API_KEY,
-    process.env.NEXT_PUBLIC_BACKEND_API_KEY,
-    process.env.NEXT_PUBLIC_API_KEY
-  );
-};
-
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ type: string }> }
@@ -196,8 +189,7 @@ export async function POST(
     if (orgIdHeader) headers.set("x-org-id", orgIdHeader);
     ensureBackendAuthHeaders(req, headers);
     ensureOrgIdHeader(req, headers);
-    const apiKey = getBackendApiKey();
-    if (apiKey && !headers.has("x-api-key")) headers.set("x-api-key", apiKey);
+    setServerApiKey(headers);
 
     let response;
     try {

@@ -1,7 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+import { setServerApiKey } from "@/lib/backend";
+
 import { ensureBackendAuthHeaders } from "./auth";
-import { getBackendApiKey, getBackendBaseUrl, getCorsHeaders } from "./config";
+import { getBackendBaseUrl, getCorsHeaders } from "./config";
 
 /** Response and backend-request helpers shared by the proxy handlers. */
 
@@ -50,8 +52,7 @@ export const buildBackendHeaders = (req: NextRequest) => {
   headers.set("origin", isLocalhost ? requestOrigin : upstreamOrigin);
   headers.set("referer", `${isLocalhost ? requestOrigin : upstreamOrigin}/`);
   ensureBackendAuthHeaders(req, headers);
-  const apiKey = getBackendApiKey();
-  if (apiKey && !headers.has("x-api-key")) headers.set("x-api-key", apiKey);
+  setServerApiKey(headers);
   return headers;
 };
 

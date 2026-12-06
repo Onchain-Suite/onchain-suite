@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { SESSION_COOKIE_NAME, SESSION_COOKIE_RE } from "@/lib/auth-cookie";
+import { setServerApiKey } from "@/lib/backend";
 import { extractEmailContent, isJsonObject } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -40,14 +41,6 @@ const extractTokenFromCookie = (cookieHeader: string): string | null => {
   const cookieMap = new Map(pairs);
   const raw = cookieMap.get("onchain.token") ?? null;
   return raw ? decodeURIComponent(raw) : null;
-};
-
-const getBackendApiKey = () => {
-  return pickNonEmpty(
-    process.env.BACKEND_API_KEY,
-    process.env.NEXT_PUBLIC_BACKEND_API_KEY,
-    process.env.NEXT_PUBLIC_API_KEY
-  );
 };
 
 const getAllowedCorsOrigins = () => {
@@ -174,10 +167,7 @@ const buildUpstreamHeaders = (req: NextRequest) => {
     }
     if (nextCookie !== existingCookie) headers.set("cookie", nextCookie);
   }
-  const apiKey = getBackendApiKey();
-  if (apiKey && !headers.has("x-api-key")) {
-    headers.set("x-api-key", apiKey);
-  }
+  setServerApiKey(headers);
 
   return headers;
 };

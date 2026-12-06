@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { hasSessionCookie } from "@/lib/auth-cookie";
 import { getSession } from "@/lib/auth-session";
+import { getBackendApiKey } from "@/lib/backend";
 
 export const dynamic = "force-dynamic";
 
@@ -69,14 +70,6 @@ const extractBearer = (authorizationHeader: string | null): string | null => {
   if (!match) return null;
   const token = match[1]?.trim() ?? "";
   return token.length > 0 ? token : null;
-};
-
-const getBackendApiKey = () => {
-  return pickNonEmpty(
-    process.env.BACKEND_API_KEY,
-    process.env.NEXT_PUBLIC_BACKEND_API_KEY,
-    process.env.NEXT_PUBLIC_API_KEY
-  );
 };
 
 const getClientIp = (req: NextRequest): string => {

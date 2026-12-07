@@ -1,32 +1,20 @@
 "use client";
 
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
-import { useState } from "react";
 
 import { Icon } from "@/components/common";
 
 import { ConditionEditor } from "@/automation/components/conditions/condition-editor";
 import { ConditionIssueList } from "@/automation/components/conditions/condition-issue-list";
 import { Field } from "@/automation/components/flow-automation/step-panel/panel-ui";
-import type { ConditionNode } from "@/automation/contracts";
-import type { ConditionCatalog } from "@/automation/types/condition-catalog";
-import { nextDraftId } from "@/automation/utils/conditions/condition-draft";
-import type { ExitRuleIssues } from "@/automation/utils/conditions/condition-issues";
 import {
-  MAX_EXIT_RULES,
-  readExitRules,
-  writeExitRules,
-} from "@/automation/utils/conditions/goal-settings";
+  useExitRules,
+  type UseExitRulesParams,
+} from "@/automation/hooks/use-exit-rules";
+import type { ExitRuleIssues } from "@/automation/utils/conditions/condition-issues";
+import { MAX_EXIT_RULES } from "@/automation/utils/conditions/goal-settings";
 
-const freshRule = (catalog: ConditionCatalog): ConditionNode =>
-  catalog.fields !== null && catalog.fields.length > 0
-    ? { kind: "field", key: "", op: "eq" }
-    : { kind: "event", event: "", op: "happened", since: "entry" };
-
-export interface ExitRulesSectionProps {
-  settings: Record<string, unknown>;
-  onChange: (next: Record<string, unknown>) => void;
-  catalog: ConditionCatalog;
+export interface ExitRulesSectionProps extends UseExitRulesParams {
   issues: ExitRuleIssues;
 }
 
@@ -34,43 +22,8 @@ export interface ExitRulesSectionProps {
  * Exit rules: each one ends the journey for a contact the moment it is true.
  * Checked before every step, so "Remove the contact if..." is literal.
  */
-export function ExitRulesSection({
-  settings,
-  onChange,
-  catalog,
-  issues,
-}: ExitRulesSectionProps) {
-  const rules = readExitRules(settings);
-
-  // Stable keys per rule, so removing one does not hand its editor (and the
-  // half-typed rows in it) to the rule below.
-  const [keys, setKeys] = useState<string[]>(() =>
-    rules.map(() => nextDraftId())
-  );
-  let ruleKeys = keys;
-  if (keys.length !== rules.length) {
-    ruleKeys = rules.map((_, i) => keys[i] ?? nextDraftId());
-    setKeys(ruleKeys);
-  }
-
-  const setRule = (index: number, rule: ConditionNode | null) => {
-    if (rule) {
-      onChange(
-        writeExitRules(
-          settings,
-          rules.map((r, i) => (i === index ? rule : r))
-        )
-      );
-      return;
-    }
-    setKeys(ruleKeys.filter((_, i) => i !== index));
-    onChange(
-      writeExitRules(
-        settings,
-        rules.filter((_, i) => i !== index)
-      )
-    );
-  };
+export function ExitRulesSection({ issues, ...params }: ExitRulesSectionProps) {
+  const { rules, ruleKeys, setRule, addRule } = useExitRules(params);
 
   return (
     <Field
@@ -96,21 +49,14 @@ export function ExitRulesSection({
             label={`Exit rule ${index + 1}`}
             value={rule}
             onChange={(next) => setRule(index, next)}
-            catalog={catalog}
+            catalog={params.catalog}
             issues={issues.byRule[index]}
           />
         </div>
       ))}
       <ConditionIssueList issues={issues.list} />
       {rules.length < MAX_EXIT_RULES ? (
-        <button
-          type="button"
-          className="abp-link"
-          onClick={() => {
-            setKeys([...ruleKeys, nextDraftId()]);
-            onChange(writeExitRules(settings, [...rules, freshRule(catalog)]));
-          }}
-        >
+        <button type="button" className="abp-link" onClick={addRule}>
           Add an exit rule
         </button>
       ) : (

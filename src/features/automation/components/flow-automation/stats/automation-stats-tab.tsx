@@ -1,7 +1,5 @@
 "use client";
 
-import { useCallback, useState } from "react";
-
 import { EntriesSection } from "./entries/entries-section";
 import { WindowPill } from "./entries/window-pill";
 import { MessagesInFlow } from "./messages-in-flow";
@@ -10,9 +8,7 @@ import { SplitReports } from "./split-reports";
 import { StatsOverviewCards } from "./stats-overview-cards";
 import { EmailKindsPanel } from "@/automation/components/email-kinds-panel";
 import type { AutomationStats } from "@/automation/hooks/use-automation-stats";
-import { useEntryStats } from "@/automation/hooks/use-entry-stats";
-import type { DayWindow } from "@/automation/utils/chart-window";
-import { windowEmailKinds } from "@/automation/utils/entry-rows";
+import { useStatsTab } from "@/automation/hooks/use-stats-tab";
 
 export interface AutomationStatsTabProps {
   stats: AutomationStats;
@@ -30,59 +26,24 @@ export function AutomationStatsTab({
 }: AutomationStatsTabProps) {
   const {
     statsOverview: overview,
-    hasGoal,
     goalLabel,
     splitTitleById: splitTitles,
     chartData,
     pathRows,
     messageRows,
     isStatsLoading: isLoading,
-    automationId,
-    enabled,
     entryFilters,
     setEntryFilters,
   } = stats;
+  const { entryStats, panel, showGoal, setPage, selectWindow, clearWindow } =
+    useStatsTab(stats);
 
-  // The page belongs to one filter combination: change a filter and the
-  // list starts again at page 1 rather than at a page that may not exist.
-  const filterKey = JSON.stringify(entryFilters);
-  const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
-  const page = pageState.key === filterKey ? pageState.page : 1;
-  const setPage = useCallback(
-    (next: number) => setPageState({ key: filterKey, page: next }),
-    [filterKey]
-  );
-
-  const entryStats = useEntryStats({
-    automationId,
-    enabled,
-    filters: entryFilters,
-    page,
-  });
-
-  const selectWindow = useCallback(
-    (window: DayWindow) => setEntryFilters({ ...entryFilters, ...window }),
-    [entryFilters, setEntryFilters]
-  );
-  const clearWindow = useCallback(
-    () => setEntryFilters({ ...entryFilters, from: null, to: null }),
-    [entryFilters, setEntryFilters]
-  );
-
-  // With a window, the panel counts the contacts enrolled in it (the facets
-  // carry that count); a backend without facets keeps the all-time figure
-  // and the scope line says so.
-  const panel = windowEmailKinds(
-    entryFilters,
-    entryStats.facets,
-    overview.emailKinds
-  );
   return (
     <div className="scrollbar-sleek flex-1 overflow-y-auto bg-muted/10 p-4 sm:p-6">
       <div className="mx-auto max-w-[1600px] space-y-6">
         <StatsOverviewCards
           overview={overview}
-          hasGoal={hasGoal || overview.goalConversions > 0}
+          hasGoal={showGoal}
           goalLabel={goalLabel}
           lastTriggered={lastTriggered}
         />
@@ -135,15 +96,12 @@ export function AutomationStatsTab({
         />
 
         {/* Messages in this flow */}
-        <MessagesInFlow
-          rows={messageRows}
-          hasGoal={hasGoal || overview.goalConversions > 0}
-        />
+        <MessagesInFlow rows={messageRows} hasGoal={showGoal} />
 
         <SplitReports
           reports={overview.splits}
           titles={splitTitles}
-          hasGoal={hasGoal || overview.goalConversions > 0}
+          hasGoal={showGoal}
         />
         {isLoading && chartData.length === 0 && pathRows.length === 0 ? (
           <div className="rounded-xl border border-border bg-card px-6 py-4 text-sm text-muted-foreground shadow-sm">

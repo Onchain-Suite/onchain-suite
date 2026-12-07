@@ -1,32 +1,25 @@
 "use client";
 
-import { useState } from "react";
-
 import { EventWhereRows } from "./event-where-rows";
-import {
-  PropertySelect,
-  type PropertySelectOption,
-} from "@/automation/components/flow-automation/property-select";
+import { PropertySelect } from "@/automation/components/flow-automation/property-select";
 import { EventNameInput } from "@/automation/components/flow-automation/step-panel/event-name-field";
+import {
+  EVENT_OP_OPTIONS,
+  EVENT_SINCE_OPTIONS,
+} from "@/automation/constants/conditions";
+import { useEventLeafDraft } from "@/automation/hooks/use-event-leaf-draft";
 import type { ConditionCatalog } from "@/automation/types/condition-catalog";
 import type { EventLeafDraft } from "@/automation/utils/conditions/condition-draft";
-import { checkEventName } from "@/automation/utils/conditions/event-name";
-
-const OP_OPTIONS: PropertySelectOption[] = [
-  { value: "happened", label: "happened" },
-  { value: "not_happened", label: "did not happen" },
-];
-
-const SINCE_OPTIONS: PropertySelectOption[] = [
-  { value: "entry", label: "since they entered" },
-  { value: "days", label: "in the last…" },
-];
+import {
+  type ConditionEventSince,
+  showsDayCount,
+} from "@/automation/utils/conditions/event-leaf";
 
 export interface EventLeafFieldsProps {
   leaf: EventLeafDraft;
   events: ConditionCatalog["events"];
   onChange: (next: EventLeafDraft) => void;
-  eventSince: "entry" | "any" | "days";
+  eventSince: ConditionEventSince;
   allowNotHappened: boolean;
 }
 
@@ -38,39 +31,18 @@ export function EventLeafFields({
   eventSince,
   allowNotHappened,
 }: EventLeafFieldsProps) {
-  // `days` always shows the day count; a stored "entry" is moved to it on
-  // the first edit so what is shown is what gets saved.
-  const showDays =
-    eventSince === "days" || (eventSince === "any" && leaf.since === "days");
-
-  // What is in the box. Only a name the backend would accept reaches the
-  // draft; an invalid one stays here with its error and is never saved.
-  const [typed, setTyped] = useState(leaf.event);
-  const [seen, setSeen] = useState(leaf.event);
-  if (leaf.event !== seen) {
-    // The rule changed from outside (a reset, a server reload): show it.
-    setSeen(leaf.event);
-    setTyped(leaf.event);
-  }
-  const check = checkEventName(typed);
-  const notReceived =
-    check.ok &&
-    check.name !== "" &&
-    !events.some((e) => e.value.toLowerCase() === check.name);
-
-  const typeName = (raw: string) => {
-    const next = checkEventName(raw);
-    setTyped(next.ok ? next.name : raw);
-    if (next.ok && next.name !== leaf.event) {
-      onChange({ ...leaf, event: next.name });
-    }
-  };
+  const showDays = showsDayCount(eventSince, leaf.since);
+  const { text, check, notReceived, typeName } = useEventLeafDraft({
+    leaf,
+    events,
+    onChange,
+  });
 
   return (
     <>
       <EventNameInput
         ariaLabel="Event name"
-        value={typed}
+        value={text}
         options={events}
         onChange={typeName}
         placeholder="Pick or type an event"
@@ -87,7 +59,7 @@ export function EventLeafFields({
           {allowNotHappened ? (
             <PropertySelect
               value={leaf.op}
-              options={OP_OPTIONS}
+              options={EVENT_OP_OPTIONS}
               onChange={(op) =>
                 onChange({
                   ...leaf,
@@ -99,7 +71,7 @@ export function EventLeafFields({
           {eventSince === "any" ? (
             <PropertySelect
               value={leaf.since}
-              options={SINCE_OPTIONS}
+              options={EVENT_SINCE_OPTIONS}
               onChange={(since) =>
                 onChange({
                   ...leaf,

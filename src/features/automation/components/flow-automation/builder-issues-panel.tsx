@@ -1,31 +1,22 @@
 "use client";
 
-import {
-  Alert02Icon,
-  AlertCircleIcon,
-  ArrowDown01Icon,
-  ArrowRight01Icon,
-  RefreshIcon,
-} from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { memo, useState } from "react";
 
 import { hugeicon } from "@/components/common";
 
 import { cn } from "@/lib/utils";
 
+import {
+  ExclamationCircleIcon,
+  ExclamationTriangleIcon,
+} from "./builder-issue-icons";
+import { BuilderIssueRow } from "./builder-issue-row";
 import type { BuilderIssue } from "@/automation/utils/builder-issues";
+import { issuesHeadline } from "@/automation/utils/issues-headline";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
-const ArrowRightIcon = hugeicon(ArrowRight01Icon, "ArrowRightIcon");
 const ChevronDownIcon = hugeicon(ArrowDown01Icon, "ChevronDownIcon");
-const ExclamationCircleIcon = hugeicon(
-  AlertCircleIcon,
-  "ExclamationCircleIcon"
-);
-const ExclamationTriangleIcon = hugeicon(
-  Alert02Icon,
-  "ExclamationTriangleIcon"
-);
 
 interface BuilderIssuesPanelProps {
   issues: BuilderIssue[];
@@ -39,17 +30,6 @@ interface BuilderIssuesPanelProps {
   /** The graph changed since the backend last checked it. */
   stale?: boolean;
 }
-
-const SEVERITY_STYLES = {
-  error: {
-    row: "border-error/30 bg-error-bg hover:border-error/50",
-    icon: "text-error",
-  },
-  warning: {
-    row: "border-warning/30 bg-warning-bg hover:border-warning/50",
-    icon: "text-warning",
-  },
-} as const;
 
 /**
  * The builder's "what's wrong and where" list. It exists because the backend
@@ -100,16 +80,7 @@ export const BuilderIssuesPanel = memo(function BuilderIssuesPanel({
             />
           )}
           <span className="min-w-0 truncate text-sm font-medium text-foreground">
-            {[
-              errors.length > 0
-                ? `${errors.length} ${errors.length === 1 ? "issue blocks" : "issues block"} go-live`
-                : "",
-              warnings.length > 0
-                ? `${warnings.length} ${warnings.length === 1 ? "warning" : "warnings"}`
-                : "",
-            ]
-              .filter(Boolean)
-              .join(" · ")}
+            {issuesHeadline(errors.length, warnings.length)}
           </span>
           {stale ? (
             <span className="shrink-0 rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
@@ -141,77 +112,15 @@ export const BuilderIssuesPanel = memo(function BuilderIssuesPanel({
 
       {open ? (
         <ul className="space-y-1.5 border-t border-border px-3 py-3">
-          {issues.map((issue) => {
-            const styles = SEVERITY_STYLES[issue.severity];
-            const stepName = issue.nodeId ? labelForNode(issue.nodeId) : "";
-            const Icon =
-              issue.severity === "error"
-                ? ExclamationCircleIcon
-                : ExclamationTriangleIcon;
-            const body = (
-              <>
-                <Icon
-                  aria-hidden="true"
-                  className={cn("mt-0.5 h-4 w-4 shrink-0", styles.icon)}
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                      {stepName || "Whole flow"}
-                    </span>
-                    {issue.code && !issue.code.startsWith("local.") ? (
-                      <span className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                        {issue.code}
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className="mt-0.5 block text-sm text-foreground">
-                    {issue.message}
-                  </span>
-                  {issue.hint ? (
-                    <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-                      {issue.hint}
-                    </span>
-                  ) : null}
-                </span>
-                {issue.nodeId ? (
-                  <span className="flex shrink-0 self-center items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-link">
-                    Fix
-                    <ArrowRightIcon
-                      className="h-3.5 w-3.5"
-                      aria-hidden="true"
-                    />
-                  </span>
-                ) : null}
-              </>
-            );
-
-            return (
-              <li key={issue.id}>
-                {issue.nodeId ? (
-                  <button
-                    type="button"
-                    onClick={() => onFocusNode(issue.nodeId as string)}
-                    className={cn(
-                      "flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors",
-                      styles.row
-                    )}
-                  >
-                    {body}
-                  </button>
-                ) : (
-                  <div
-                    className={cn(
-                      "flex w-full items-start gap-2.5 rounded-lg border px-3 py-2",
-                      styles.row
-                    )}
-                  >
-                    {body}
-                  </div>
-                )}
-              </li>
-            );
-          })}
+          {issues.map((issue) => (
+            <li key={issue.id}>
+              <BuilderIssueRow
+                issue={issue}
+                stepName={issue.nodeId ? labelForNode(issue.nodeId) : ""}
+                onFocusNode={onFocusNode}
+              />
+            </li>
+          ))}
         </ul>
       ) : null}
     </section>

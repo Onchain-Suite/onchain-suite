@@ -7,6 +7,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -94,12 +95,30 @@ const METRICS = {
   revenue: null,
 } as AutomationsMetricsResponse;
 
+interface UrlUpdate {
+  queryString: string;
+  history: string | undefined;
+}
+const urlUpdates: UrlUpdate[] = [];
+const lastUrl = () => urlUpdates.at(-1)?.queryString ?? "";
+
 let client: QueryClient;
-const renderPage = () => {
+const renderPage = (searchParams = "") => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <AutomationsListView />
+      <NuqsTestingAdapter
+        searchParams={searchParams}
+        hasMemory
+        onUrlUpdate={(e) =>
+          urlUpdates.push({
+            queryString: e.queryString,
+            history: e.options.history,
+          })
+        }
+      >
+        <AutomationsListView />
+      </NuqsTestingAdapter>
     </QueryClientProvider>
   );
 };
@@ -108,7 +127,7 @@ const pageCalls = () =>
   list.mock.calls.filter((c) => (c[0] as { limit?: number })?.limit !== 1);
 
 beforeEach(() => {
-  window.localStorage.clear();
+  urlUpdates.length = 0;
   router.push.mockReset();
   for (const m of [list, search, metrics, del, dup]) m.mockReset();
   vi.mocked(toast.error).mockReset();
@@ -236,9 +255,8 @@ describe("AutomationsListView empty, error and unknown", () => {
   });
 
   it("shows No Loops match when a filtered list is empty", async () => {
-    window.localStorage.setItem("loops-filter", JSON.stringify("paused"));
     serve(() => ({ items: [], meta: { totalItems: 0 } }));
-    renderPage();
+    renderPage("?status=paused");
     expect(await screen.findByText("No Loops match")).toBeTruthy();
     expect(screen.queryByText("No Loops yet")).toBeNull();
   });
@@ -312,7 +330,7 @@ describe("AutomationsListView empty, error and unknown", () => {
 });
 
 describe("AutomationsListView filters", () => {
-  it("maps each status chip to the list query and remembers it", async () => {
+  it("maps each status chip to the list query and puts it in the URL", async () => {
     renderPage();
     await screen.findByText("Loop 1");
     fireEvent.click(screen.getByRole("radio", { name: /^Live/ }));
@@ -323,7 +341,8 @@ describe("AutomationsListView filters", () => {
         status: "active",
       })
     );
-    expect(window.localStorage.getItem("loops-filter")).toBe('"active"');
+    expect(lastUrl()).toBe("?status=active");
+    expect(urlUpdates.at(-1)?.history).toBe("replace");
     fireEvent.click(screen.getByRole("radio", { name: /^Paused/ }));
     await waitFor(() =>
       expect(list).toHaveBeenCalledWith({
@@ -337,14 +356,11 @@ describe("AutomationsListView filters", () => {
       expect(list).toHaveBeenCalledWith({ page: 1, limit: 10, tab: "drafts" })
     );
     fireEvent.click(screen.getByRole("radio", { name: /^All/ }));
-    await waitFor(() =>
-      expect(window.localStorage.getItem("loops-filter")).toBe('"all"')
-    );
+    await waitFor(() => expect(lastUrl()).toBe(""));
   });
 
-  it("starts on the stored filter", async () => {
-    window.localStorage.setItem("loops-filter", JSON.stringify("draft"));
-    renderPage();
+  it("starts on the filter in the URL", async () => {
+    renderPage("?status=draft");
     await waitFor(() =>
       expect(list).toHaveBeenCalledWith({ page: 1, limit: 10, tab: "drafts" })
     );
@@ -353,9 +369,8 @@ describe("AutomationsListView filters", () => {
     ).toBe("true");
   });
 
-  it("falls back to All for an unknown stored filter", async () => {
-    window.localStorage.setItem("loops-filter", JSON.stringify("bogus"));
-    renderPage();
+  it("falls back to All for an unknown filter in the URL", async () => {
+    renderPage("?status=bogus");
     await screen.findByText("Loop 1");
     expect(
       screen.getByRole("radio", { name: /^All/ }).getAttribute("aria-checked")
@@ -396,12 +411,11 @@ describe("AutomationsListView search", () => {
   });
 
   it("ignores the status filter while a search is active", async () => {
-    window.localStorage.setItem("loops-filter", JSON.stringify("paused"));
     search.mockResolvedValue({
       items: [loop(9, { name: "Found" })],
       meta: { totalItems: 1 },
     });
-    renderPage();
+    renderPage("?status=paused");
     await screen.findByText("Loop 1");
     type("abc");
     await waitFor(() => expect(search).toHaveBeenCalledTimes(1), {
@@ -431,6 +445,61 @@ describe("AutomationsListView search", () => {
     expect(
       await screen.findByText("Loop 1", {}, { timeout: 2000 })
     ).toBeTruthy();
+  });
+});
+
+describe("AutomationsListView URL state", () => {
+  it("writes the trimmed search to the URL with replace history", async () => {
+    search.mockResolvedValue({ items: [], meta: { totalItems: 0 } });
+    renderPage();
+    await screen.findByText("Loop 1");
+    fireEvent.change(screen.getByPlaceholderText("Search Loops..."), {
+      target: { value: "  hi  " },
+    });
+    await waitFor(() => expect(lastUrl()).toBe("?q=hi"), { timeout: 2000 });
+    expect(urlUpdates.at(-1)?.history).toBe("replace");
+  });
+
+  it("starts from the search and page in the URL", async () => {
+    search.mockResolvedValue({ items: loops(1, 3), meta: { totalItems: 25 } });
+    renderPage("?q=abc&page=2");
+    await waitFor(() =>
+      expect(search).toHaveBeenCalledWith({ q: "abc", page: 2, limit: 10 })
+    );
+    expect(
+      (screen.getByPlaceholderText("Search Loops...") as HTMLInputElement).value
+    ).toBe("abc");
+  });
+
+  it("falls back to page 1 for a bad page in the URL", async () => {
+    renderPage("?page=-3");
+    await screen.findByText("Loop 1");
+    expect(list).toHaveBeenCalledWith({ page: 1, limit: 10 });
+  });
+
+  it("pushes history for a page change and drops page 1 from the URL", async () => {
+    serve((q) => ({
+      items: loops((Number(q.page) - 1) * 10 + 1, 10),
+      meta: { totalItems: 25 },
+    }));
+    renderPage();
+    await screen.findByText("Loop 1");
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    await waitFor(() => expect(lastUrl()).toBe("?page=2"));
+    expect(urlUpdates.at(-1)?.history).toBe("push");
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+    await waitFor(() => expect(lastUrl()).toBe(""));
+  });
+
+  it("resets the page in the same URL update as a filter change", async () => {
+    serve((q) => ({
+      items: loops((Number(q.page) - 1) * 10 + 1, 10),
+      meta: { totalItems: 25 },
+    }));
+    renderPage("?page=2");
+    await screen.findByText("Loop 11");
+    fireEvent.click(screen.getByRole("radio", { name: /^Live/ }));
+    await waitFor(() => expect(lastUrl()).toBe("?status=active"));
   });
 });
 

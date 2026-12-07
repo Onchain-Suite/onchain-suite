@@ -1,19 +1,23 @@
 "use client";
 
-import { Tick02Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
+import { UnfoldMoreIcon } from "@hugeicons/core-free-icons";
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { hugeicon } from "@/components/common";
 
-const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
+import { PropertySelectOptionRow } from "./property-select-option";
+import { usePropertySelect } from "@/automation/hooks/use-property-select";
+import type { PropertySelectOption } from "@/automation/types/property-select";
+import { optionKey } from "@/automation/utils/property-select";
+
 const ChevronUpDownIcon = hugeicon(UnfoldMoreIcon, "ChevronUpDownIcon");
 
-export interface PropertySelectOption {
-  value: string;
-  label: string;
-  hint?: string;
-}
+export {
+  PROPERTY_HINT_CLASS,
+  PROPERTY_INPUT_CLASS,
+  PROPERTY_LABEL_CLASS,
+} from "@/automation/constants/property-select";
+export type { PropertySelectOption } from "@/automation/types/property-select";
 
 interface PropertySelectProps {
   value: string;
@@ -38,94 +42,18 @@ export function PropertySelect({
   disabled = false,
   className = "",
 }: PropertySelectProps) {
-  const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState<number>(-1);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
-  const listId = useId();
-
-  const selected = options.find((o) => o.value === value) ?? null;
-
-  const close = useCallback(() => {
-    setOpen(false);
-    setActiveIndex(-1);
-  }, []);
-
-  // Close on outside click.
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) close();
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [open, close]);
-
-  // When opening, focus the currently-selected option.
-  useEffect(() => {
-    if (open) {
-      const idx = options.findIndex((o) => o.value === value);
-      setActiveIndex(idx >= 0 ? idx : 0);
-    }
-  }, [open, options, value]);
-
-  // Keep the active option scrolled into view.
-  useEffect(() => {
-    if (!open || activeIndex < 0) return;
-    const node = listRef.current?.children[activeIndex] as
-      HTMLElement | undefined;
-    node?.scrollIntoView({ block: "nearest" });
-  }, [open, activeIndex]);
-
-  const commit = useCallback(
-    (idx: number) => {
-      const opt = options[idx];
-      if (!opt) return;
-      onChange(opt.value);
-      close();
-    },
-    [options, onChange, close]
-  );
-
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (disabled) return;
-    if (!open) {
-      if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
-        e.preventDefault();
-        setOpen(true);
-      }
-      return;
-    }
-    switch (e.key) {
-      case "Escape":
-        e.preventDefault();
-        close();
-        break;
-      case "ArrowDown":
-        e.preventDefault();
-        setActiveIndex((i) => Math.min(options.length - 1, i + 1));
-        break;
-      case "ArrowUp":
-        e.preventDefault();
-        setActiveIndex((i) => Math.max(0, i - 1));
-        break;
-      case "Home":
-        e.preventDefault();
-        setActiveIndex(0);
-        break;
-      case "End":
-        e.preventDefault();
-        setActiveIndex(options.length - 1);
-        break;
-      case "Enter":
-      case " ":
-        e.preventDefault();
-        commit(activeIndex);
-        break;
-      default:
-        break;
-    }
-  };
+  const {
+    open,
+    activeIndex,
+    selected,
+    listId,
+    rootRef,
+    listRef,
+    toggle,
+    onKeyDown,
+    commit,
+    setActive,
+  } = usePropertySelect({ value, options, onChange, disabled });
 
   return (
     <div ref={rootRef} className={`relative ${className}`}>
@@ -135,7 +63,7 @@ export function PropertySelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
-        onClick={() => !disabled && setOpen((o) => !o)}
+        onClick={toggle}
         onKeyDown={onKeyDown}
         className="abp-select"
       >
@@ -169,45 +97,17 @@ export function PropertySelect({
                 No options
               </li>
             ) : (
-              options.map((opt, idx) => {
-                const isSelected = opt.value === value;
-                const isActive = idx === activeIndex;
-                return (
-                  <li
-                    key={opt.value || opt.label}
-                    role="option"
-                    aria-selected={isSelected}
-                    onMouseEnter={() => setActiveIndex(idx)}
-                    onClick={() => commit(idx)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        commit(idx);
-                      }
-                    }}
-                    className={`flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-2 text-[13px] transition-colors ${
-                      isActive
-                        ? "bg-primary/10 text-foreground"
-                        : "text-muted-foreground"
-                    } ${isSelected ? "font-medium text-foreground" : ""}`}
-                  >
-                    <span className="min-w-0 flex-1 truncate">
-                      {opt.label}
-                      {opt.hint ? (
-                        <span className="ml-1 text-[11px] text-muted-foreground/70">
-                          {opt.hint}
-                        </span>
-                      ) : null}
-                    </span>
-                    {isSelected ? (
-                      <CheckIcon
-                        aria-hidden="true"
-                        className="h-4 w-4 shrink-0 text-primary"
-                      />
-                    ) : null}
-                  </li>
-                );
-              })
+              options.map((opt, idx) => (
+                <PropertySelectOptionRow
+                  key={optionKey(opt)}
+                  option={opt}
+                  index={idx}
+                  selected={opt.value === value}
+                  active={idx === activeIndex}
+                  onHover={setActive}
+                  onCommit={commit}
+                />
+              ))
             )}
           </motion.ul>
         )}
@@ -217,14 +117,3 @@ export function PropertySelect({
 }
 
 export default PropertySelect;
-
-/**
- * Styling for the panel's non-select fields, kept beside PropertySelect so a
- * field looks the same wherever it is rendered from. Defined in
- * step-panel/step-panel.css, after the reference builder's panel.
- */
-export const PROPERTY_LABEL_CLASS = "abp-label";
-
-export const PROPERTY_INPUT_CLASS = "abp-input";
-
-export const PROPERTY_HINT_CLASS = "abp-hint";

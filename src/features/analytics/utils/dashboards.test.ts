@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { newChartSpec } from "./chart-spec";
+import { publish, revoke } from "./dashboard-links";
 import {
   createDashboard,
   deleteDashboard,
   duplicateDashboard,
   EMPTY_STATE,
-  newChartSpec,
   parseState,
-  publish,
-  revoke,
   updateDashboard,
   withBuiltIns,
 } from "./dashboards";

@@ -6,7 +6,7 @@ import {
   CardError,
   CardLoading,
 } from "../analytics-card";
-import type { AnalyticsPeriod } from "@/analytics/contracts";
+import { useAnalyticsPeriod } from "@/analytics/hooks/use-analytics-period";
 import { useAnalyticsSource } from "@/analytics/hooks/use-analytics-source";
 import { formatCount } from "@/analytics/utils/format";
 
@@ -15,7 +15,8 @@ import { formatCount } from "@/analytics/utils/format";
  * per-channel delay chart needs time-to-convert data the backend does not
  * return yet, so this shows the rule and what it credited.
  */
-export function AttributionWindowCard({ period }: { period: AnalyticsPeriod }) {
+export function AttributionWindowCard() {
+  const period = useAnalyticsPeriod();
   const q = useAnalyticsSource("attribution", period);
   const a = q.data;
   return (

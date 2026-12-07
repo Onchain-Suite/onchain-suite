@@ -9,29 +9,16 @@ import type {
   EntryGroupBy,
   EntryListQuery,
 } from "@/automation/contracts";
+import {
+  EMAIL_KINDS,
+  isEmailKind,
+} from "@/automation/utils/entry-filters-kinds";
 
-/** Classifier order: the two kinds people ask about first. */
-export const EMAIL_KINDS: readonly EmailKind[] = [
-  "company",
-  "personal",
-  "disposable",
-  "wallet_placeholder",
-  "invalid",
-  "unknown",
-];
-
-export const EMAIL_KIND_LABELS: Record<EmailKind, string> = {
-  company: "Company",
-  personal: "Personal",
-  disposable: "Disposable",
-  wallet_placeholder: "Wallet only",
-  invalid: "Invalid",
-  unknown: "Unknown",
-};
-
-export const isEmailKind = (value: unknown): value is EmailKind =>
-  typeof value === "string" &&
-  (EMAIL_KINDS as readonly string[]).includes(value);
+export {
+  EMAIL_KIND_LABELS,
+  EMAIL_KINDS,
+  isEmailKind,
+} from "@/automation/utils/entry-filters-kinds";
 
 export interface EntryFilters {
   /** Selected kinds in `EMAIL_KINDS` order; empty means every kind. */

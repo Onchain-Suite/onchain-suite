@@ -21,11 +21,11 @@ import {
   automationBuilderQueries,
 } from "@/automation/automation-builder.queries";
 import { ContractInterfaceDialog } from "@/automation/components/contract-interface-dialog";
+import { readAmountDecimals } from "@/automation/utils/amount-decimals";
 import {
   solanaVerdict,
   type SvmSupport,
 } from "@/automation/utils/builder-catalog";
-import { readAmountDecimals } from "@/automation/utils/amount-decimals";
 import { buildTriggerContractPatch } from "@/automation/utils/contracts";
 
 /**

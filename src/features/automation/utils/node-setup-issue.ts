@@ -1,12 +1,15 @@
 import { isJsonObject } from "@/lib/utils";
 
-import { COSMOS_SOVREN_TRIGGER_TYPES } from "./builder-catalog";
-import type { IssueGraphNode } from "./builder-issues";
+import type { IssueGraphNode } from "./builder-issues-types";
 import { branchSetupIssue } from "./data-steps/branch-rules";
-import { fieldTriggerSetupIssue } from "./data-steps/field-trigger";
 import { waitSetupIssue } from "./data-steps/wait-config";
+import { asText, field } from "./node-setup-issue-field";
+import { triggerSetupIssue } from "./node-setup-issue-trigger";
+import type { NodeSetupIssue } from "./node-setup-issue-types";
 import { resolveTriggerType } from "./trigger-type";
 
+export { parseHealthFactorThreshold } from "./node-setup-issue-field";
+export type { NodeSetupIssue } from "./node-setup-issue-types";
 export { parseDurationToSeconds } from "./wait-duration";
 
 /*
@@ -15,72 +18,6 @@ export { parseDurationToSeconds } from "./wait-duration";
  * builds and merges the issue LIST, this decides whether one step belongs on
  * it. builder-issues re-exports everything here, so callers are unchanged.
  */
-
-const asText = (value: unknown): string =>
-  typeof value === "string" ? value.trim() : "";
-
-/**
- * A trigger type whose event is baked into the preset server-side
- * (`swap_completed` → `Swap`/`TokenExchange`, `holder_acquired` → `Transfer`
- * from the zero address, …). These must NOT ask the user to choose an event -
- * only the generic `onchain_event` does.
- */
-const GENERIC_ONCHAIN_TRIGGERS = new Set([
-  "onchain",
-  "trigger",
-  "onchain_event",
-]);
-
-/** Triggers that watch nothing on-chain, so they need no contract at all. */
-const OFFCHAIN_TRIGGERS = new Set([
-  "segment_entered",
-  "segment_exited",
-  "list_joined",
-  "form_submitted",
-  "email_opened",
-  "email_clicked",
-  "tag_added",
-  "campaign_completed",
-  "health_threshold",
-]);
-
-/** Placeholder labels older graphs stored in place of a real selection. */
-const PLACEHOLDERS = new Set([
-  "select contract",
-  "select event",
-  "select a contract",
-  "select an event",
-]);
-
-const field = (data: Record<string, unknown>, key: string): string => {
-  const value = asText(data[key]);
-  return PLACEHOLDERS.has(value.toLowerCase()) ? "" : value;
-};
-
-/**
- * A DeFi Health Factor threshold → a positive number, or 0 when unusable.
- *
- * The health factor is a ratio (1.0 is the liquidation line, `INVALID_DEFI_THRESHOLD`),
- * so the trigger fires when a position drops below the level the user sets. Any
- * value at or below 0 is not a real threshold - it would either never fire or
- * match everything - so it is treated as unset, exactly as the backend does.
- */
-export const parseHealthFactorThreshold = (input: unknown): number => {
-  if (typeof input === "number") {
-    return Number.isFinite(input) && input > 0 ? input : 0;
-  }
-  const text = asText(input);
-  if (text.length === 0) return 0;
-  const value = Number(text);
-  return Number.isFinite(value) && value > 0 ? value : 0;
-};
-
-export interface NodeSetupIssue {
-  /** The code the backend would raise for this, so copy is shared. */
-  code: string;
-  /** What is missing, phrased for the step's own subtitle. */
-  message: string;
-}
 
 /**
  * The single source of truth for "this step is not fully set up": it drives the
@@ -101,39 +38,7 @@ export const nodeSetupIssue = (
     data
   );
 
-  if (node.isTrigger) {
-    // The DeFi Health Factor trigger is on-chain but is configured by a lending
-    // pool + a health-factor level, NOT a contract + event like every other
-    // on-chain trigger. Mirrors the backend's `INVALID_DEFI_POOL` /
-    // `INVALID_DEFI_THRESHOLD` (docs/backend.md).
-    if (triggerType === "defi_health_factor") {
-      if (!field(data, "poolAddress") && !field(data, "pool")) {
-        return { code: "INVALID_DEFI_POOL", message: "Needs a pool address" };
-      }
-      if (parseHealthFactorThreshold(data.threshold) <= 0) {
-        return {
-          code: "INVALID_DEFI_THRESHOLD",
-          message: "Needs a health-factor level",
-        };
-      }
-      return null;
-    }
-    if (triggerType === "field_changed") return fieldTriggerSetupIssue(data);
-    if (OFFCHAIN_TRIGGERS.has(triggerType)) return null;
-    // App events (POST /events) watch no contract.
-    if (COSMOS_SOVREN_TRIGGER_TYPES.has(triggerType)) return null;
-    if (!field(data, "contractAddress") && !field(data, "contract")) {
-      return {
-        code: "WATCH_NO_ADDRESS",
-        message: "Needs a contract to watch",
-      };
-    }
-    // Presets carry their own event names - only the generic trigger asks.
-    if (GENERIC_ONCHAIN_TRIGGERS.has(triggerType) && !field(data, "event")) {
-      return { code: "WATCH_NO_EVENT", message: "Needs an event to watch" };
-    }
-    return null;
-  }
+  if (node.isTrigger) return triggerSetupIssue(triggerType, data);
 
   switch (type) {
     case "email":

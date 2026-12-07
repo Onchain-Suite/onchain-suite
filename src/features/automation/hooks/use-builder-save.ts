@@ -1,19 +1,20 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import type { Edge, Node } from "reactflow";
-import { toast } from "sonner";
 
 import { automationService } from "@/automation/automation.service";
 import { automationListKeys } from "@/automation/automation-list.queries";
-import { AUTOSAVE_DELAY_MS } from "@/automation/constants/builder";
+import { useBuilderAutosave } from "@/automation/hooks/use-builder-autosave";
 import type { BuilderPresend } from "@/automation/hooks/use-builder-presend";
+import { useBuilderSaveDraftMutation } from "@/automation/hooks/use-builder-save-draft-mutation";
+import { useBuilderSaveMutation } from "@/automation/hooks/use-builder-save-mutation";
+import type { BuilderGraphSnapshot } from "@/automation/types/builder-save";
 import type { AutomationData } from "@/automation/utils";
 import { toWireGraph } from "@/automation/utils/builder-graph";
 import type { BuilderIssue } from "@/automation/utils/builder-issues";
 import { parseValidationIssues } from "@/automation/utils/server-issues";
-import { isPresendStopped } from "@/presend";
 
 interface UseBuilderSaveParams {
   automationId: string;
@@ -45,7 +46,14 @@ export function useBuilderSave({
   reportGraphError,
 }: UseBuilderSaveParams) {
   const queryClient = useQueryClient();
-  const { presendGate, presendSteps } = presend;
+  const snapshot: BuilderGraphSnapshot = {
+    automationId,
+    isNew,
+    nodes,
+    edges,
+    flowSettings,
+    automationData,
+  };
   const [isSaving, setIsSaving] = useState(false);
 
   const validateMutation = useMutation({
@@ -58,127 +66,18 @@ export function useBuilderSave({
     },
   });
 
-  const saveMutation = useMutation({
-    mutationFn: async () => {
-      const name =
-        typeof automationData.name === "string"
-          ? automationData.name.trim()
-          : "";
-      if (name.length === 0) throw new Error("Automation name is required");
-
-      if (isNew) {
-        const created = await automationService.createAutomation({
-          name,
-          description: automationData.description ?? "",
-          builder: toWireGraph({ nodes, edges }),
-        });
-        const createdId = created.automationId;
-        if (createdId) {
-          await automationService.saveBuilder(createdId, {
-            ...toWireGraph({ nodes, edges }),
-            settings: flowSettings,
-          });
-        }
-        return { createdId };
-      }
-
-      await automationService.updateAutomation(automationId, {
-        name,
-        description: automationData.description ?? "",
-      });
-      // On a LIVE automation a changed Send Email step is re-checked before it
-      // is saved; on anything else the gate never triggers and this is a plain
-      // save.
-      const builder = await presendGate.run({
-        action: "save",
-        steps: presendSteps,
-        attempt: (ack) =>
-          automationService.saveBuilder(automationId, {
-            ...toWireGraph({ nodes, edges }),
-            settings: flowSettings,
-            ...(ack ? { acknowledgedWarnings: ack } : {}),
-          }),
-      });
-      return { createdId: null as string | null, builder };
-    },
-    onSuccess: async (res) => {
-      await queryClient.invalidateQueries({
-        queryKey: automationListKeys.all(),
-      });
-      setIsSaving(false);
-      if ("builder" in res && res.builder) {
-        hydrateBuilderState(res.builder);
-      }
-      if (res.createdId) {
-        window.location.href = `/automations/${res.createdId}`;
-      }
-    },
-    onError: (err) => {
-      setIsSaving(false);
-      if (isPresendStopped(err)) {
-        // Nothing reached the live automation. The edit survives only in the
-        // draft autosave, so say that rather than leaving "saved" implied.
-        toast.info(
-          "Not saved to the live automation. Your edit is kept as a draft."
-        );
-        return;
-      }
-      reportGraphError(err, "Failed to save");
-    },
+  const saveMutation = useBuilderSaveMutation({
+    ...snapshot,
+    presend,
+    hydrateBuilderState,
+    reportGraphError,
+    setIsSaving,
   });
 
-  // "Save draft" persists via the lenient draft endpoint (no publish-level
-  // validation), creating the automation first when it is new. A draft is a
-  // work in progress: a Send Email step whose design has not been built yet, a
-  // step still missing a field. Requiring a valid flow here was a deadlock -
-  // the email builder needs a saved automation to attach its design to, but the
-  // automation could not be saved until that design existed. Publish still runs
-  // the full validation.
-  const saveDraftMutation = useMutation({
-    mutationFn: async () => {
-      const name =
-        (typeof automationData.name === "string"
-          ? automationData.name.trim()
-          : "") || "Untitled automation";
-      const graph = {
-        ...toWireGraph({ nodes, edges }),
-        settings: flowSettings,
-      };
-      if (isNew) {
-        const created = await automationService.createAutomation({
-          name,
-          description: automationData.description ?? "",
-          builder: toWireGraph({ nodes, edges }),
-        });
-        const createdId = created.automationId;
-        if (!createdId) throw new Error("Could not create the automation.");
-        // Create does not seed the draft graph getBuilder reads back, so write
-        // it explicitly - this is the lenient store the deadlock needed.
-        await automationService.saveBuilderDraft(createdId, graph);
-        return { createdId };
-      }
-      await automationService.updateAutomation(automationId, {
-        name,
-        description: automationData.description ?? "",
-      });
-      await automationService.saveBuilderDraft(automationId, graph);
-      return { createdId: null as string | null };
-    },
-    onSuccess: async (res) => {
-      await queryClient.invalidateQueries({
-        queryKey: automationListKeys.all(),
-      });
-      setIsSaving(false);
-      if (res.createdId) {
-        window.location.href = `/automations/${res.createdId}`;
-        return;
-      }
-      toast.success("Draft saved.");
-    },
-    onError: (err) => {
-      setIsSaving(false);
-      reportGraphError(err, "Failed to save draft");
-    },
+  const saveDraftMutation = useBuilderSaveDraftMutation({
+    ...snapshot,
+    reportGraphError,
+    setIsSaving,
   });
 
   // Persist the automation NAME the moment the user finishes editing it (blur /
@@ -201,29 +100,7 @@ export function useBuilderSave({
       .catch(() => undefined);
   };
 
-  const draftSaveMutation = useMutation({
-    mutationFn: async () => {
-      if (isNew) return;
-      // Include flow-level settings (conversion goal, re-entry, frequency cap).
-      // Omitting them let the 1s autosave overwrite draftGraph.settings with {},
-      // silently wiping a goal the user had just set - it survived only a full
-      // save/publish, so it "saved for some automations" and not others.
-      await automationService.saveBuilderDraft(automationId, {
-        ...toWireGraph({ nodes, edges }),
-        settings: flowSettings,
-      });
-    },
-  });
-
-  useEffect(() => {
-    if (isNew) return;
-    // flowSettings is a dependency so setting a goal (which changes no node or
-    // edge) still triggers the autosave - without it the goal was never saved.
-    const t = window.setTimeout(() => {
-      draftSaveMutation.mutate();
-    }, AUTOSAVE_DELAY_MS);
-    return () => window.clearTimeout(t);
-  }, [automationId, draftSaveMutation, edges, flowSettings, isNew, nodes]);
+  const draftSaveMutation = useBuilderAutosave(snapshot);
 
   /**
    * Run the backend validation pass and publish the verdict into the issues

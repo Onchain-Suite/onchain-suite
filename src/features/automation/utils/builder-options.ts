@@ -1,5 +1,3 @@
-import { isJsonObject } from "@/lib/utils";
-
 import type {
   BuilderProjectContract,
   OnchainCatalogDefinition,
@@ -7,17 +5,25 @@ import type {
 } from "@/automation/automation.service";
 import type { PropertySelectOption } from "@/automation/components/flow-automation/property-select";
 import { CHAIN_OPTIONS } from "@/automation/constants/builder";
-import {
-  emailTemplates as fallbackEmailTemplates,
-  eventTypes,
-} from "@/automation/data";
-import type { EmailTemplateOption } from "@/automation/types";
-import { asString, pickText } from "@/automation/utils/coerce";
+import { eventTypes } from "@/automation/data";
 import {
   type AutomationContractOption,
   resolveContractCatalog,
 } from "@/automation/utils/contracts";
 import type { ProjectSettingsAddressRow } from "@/settings";
+
+export type {
+  NamedRecord,
+  SenderIdentityOption,
+} from "@/automation/utils/builder-options-records";
+export {
+  buildCampaignOptions,
+  buildFormOptions,
+  buildSegmentOptions,
+  buildSenderOptions,
+  buildTagOptions,
+} from "@/automation/utils/builder-options-records";
+export { normalizeEmailTemplates } from "@/automation/utils/builder-options-templates";
 
 /**
  * Keep a node's currently-stored value selectable even when it isn't in the
@@ -135,121 +141,3 @@ export const buildEventDefinitionMap = (
   }
   return map;
 };
-
-const fallbackTemplateOptions = (): EmailTemplateOption[] =>
-  fallbackEmailTemplates.map((template) => ({
-    ...template,
-    source: undefined,
-  }));
-
-/** Fetched email templates, normalized; the library fallback when none parse. */
-export const normalizeEmailTemplates = (
-  fetched: unknown[]
-): EmailTemplateOption[] => {
-  if (fetched.length === 0) return fallbackTemplateOptions();
-
-  const normalized = fetched
-    .map((template) => {
-      if (!isJsonObject(template)) return null;
-      const record = template as Record<string, unknown>;
-      const id = pickText(record.id, record.templateId, record.slug);
-      const name = pickText(record.name, record.title, record.subject);
-      if (id.length === 0 || name.length === 0) return null;
-      const description = pickText(
-        record.previewText,
-        record.description,
-        record.summary
-      );
-      return {
-        id,
-        name,
-        subject: pickText(record.subject, name),
-        category: pickText(record.category, record.folder, "Template"),
-        previewText: description,
-        body: pickText(record.body, record.html),
-        source: pickText(record.source, record.provider),
-      };
-    })
-    .filter((template): template is Required<EmailTemplateOption> =>
-      Boolean(template)
-    );
-
-  return normalized.length > 0 ? normalized : fallbackTemplateOptions();
-};
-
-export interface SenderIdentityOption {
-  email: string;
-  isDefault?: boolean;
-}
-
-/**
- * The Send Email "Sender" picker. A pre-existing free-text override (e.g. from
- * an applied template) stays a selectable option instead of being dropped.
- */
-export const buildSenderOptions = (
-  verified: SenderIdentityOption[],
-  current: string
-): PropertySelectOption[] => {
-  const options: PropertySelectOption[] = [
-    {
-      value: "",
-      label: "Organization default",
-      hint: "resolved at send time",
-    },
-    ...verified.map((identity) => ({
-      value: identity.email,
-      label: identity.email,
-      ...(identity.isDefault ? { hint: "Default" } : {}),
-    })),
-  ];
-  if (
-    current.length > 0 &&
-    !verified.some((identity) => identity.email === current)
-  ) {
-    options.push({ value: current, label: current, hint: "custom" });
-  }
-  return options;
-};
-
-export interface NamedRecord {
-  id: string;
-  name: string;
-}
-
-/** Campaign picker rows: `id` as value, name (or id) as label, status as hint. */
-export const buildCampaignOptions = (
-  campaigns: (NamedRecord & { status?: string })[]
-): PropertySelectOption[] =>
-  campaigns.map((c) => ({
-    value: c.id,
-    label: c.name || c.id,
-    hint: c.status,
-  }));
-
-/** Segment (list) picker rows, with the contact count as the hint. */
-export const buildSegmentOptions = (
-  segments: (NamedRecord & { count?: unknown })[]
-): PropertySelectOption[] =>
-  segments.map((s) => ({
-    value: s.id,
-    label: s.name || s.id,
-    hint:
-      typeof s.count === "number"
-        ? `${s.count.toLocaleString()} contacts`
-        : undefined,
-  }));
-
-/** Capture-form picker rows. */
-export const buildFormOptions = (
-  forms: NamedRecord[]
-): PropertySelectOption[] =>
-  forms.map((f) => ({ value: f.id, label: f.name || f.id }));
-
-/** Tag picker rows: tags are keyed by name. */
-export const buildTagOptions = (
-  tags: ({ name?: unknown } | null | undefined)[]
-): PropertySelectOption[] =>
-  tags
-    .map((t) => asString(t?.name))
-    .filter(Boolean)
-    .map((name) => ({ value: name, label: name }));

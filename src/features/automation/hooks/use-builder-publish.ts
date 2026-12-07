@@ -1,13 +1,13 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type Dispatch, type SetStateAction, useState } from "react";
 import { toast } from "sonner";
 
-import { automationService } from "@/automation/automation.service";
-import { automationListKeys } from "@/automation/automation-list.queries";
 import type { BuilderPresend } from "@/automation/hooks/use-builder-presend";
 import type { BuilderSave } from "@/automation/hooks/use-builder-save";
+import { usePublishMutation } from "@/automation/hooks/use-publish-mutation";
+import { useStatusToggleMutation } from "@/automation/hooks/use-status-toggle-mutation";
+import type { Refetchable } from "@/automation/types/builder-save";
 import type { AutomationData } from "@/automation/utils";
 import {
   type BuilderIssue,
@@ -16,14 +16,7 @@ import {
 import {
   isBuilderInvalidError,
   parseBuilderErrorIssues,
-  parseWatchesSkipped,
 } from "@/automation/utils/server-issues";
-import { describeSkippedWatches } from "@/automation/utils/trigger-test-outcome";
-import { isPresendStopped, requestErrorMessage } from "@/presend";
-
-interface Refetchable {
-  refetch: () => Promise<unknown>;
-}
 
 interface UseBuilderPublishParams {
   automationId: string;
@@ -61,100 +54,26 @@ export function useBuilderPublish({
   saveMutation,
   setIsSaving,
 }: UseBuilderPublishParams) {
-  const queryClient = useQueryClient();
-  const { presendGate, presendSteps, statusPresendCoveredRef } = presend;
+  const { statusPresendCoveredRef } = presend;
   // Guard before an automation goes live and starts enrolling contacts.
   const [showActivateConfirm, setShowActivateConfirm] = useState(false);
 
-  const publishMutation = useMutation({
-    // Publish makes the draft live, so the backend runs the pre-send check:
-    // a 409 asks for the warns to be acknowledged, a 422 refuses outright.
-    mutationFn: async () =>
-      presendGate.run({
-        action: "activate",
-        // Publish checks the draft graph; look before sending so warns and
-        // blocks open the review first.
-        preflight: () =>
-          automationService.getPresendCheck(automationId, "draft"),
-        steps: presendSteps,
-        attempt: (ack) =>
-          automationService.publishAutomation(automationId, undefined, ack),
-      }),
-    onSuccess: async (res) => {
-      await queryClient.invalidateQueries({
-        queryKey: automationListKeys.all(),
-      });
-      await detailQuery.refetch();
-      // A publish can succeed while a trigger registers no watch - the
-      // automation then reads ACTIVE and never fires, which is the silent
-      // failure worth shouting about. `watchesSkipped` names the node.
-      const skipped = parseWatchesSkipped(res);
-      setWatchIssues(skipped);
-      watchesQuery.refetch().catch(() => undefined);
-      if (skipped.length === 0) return;
-      toast.warning(describeSkippedWatches(skipped.length, "Published"));
-    },
-    onError: (err) => {
-      // Stopped at the pre-send review: the dialog already said why, and the
-      // automation is still a draft.
-      if (isPresendStopped(err)) return;
-      // Publish validates the draft graph server-side; on rejection the useful
-      // detail rides in `errors[]`, so route it to the issues panel.
-      reportGraphError(err, "Failed to publish");
-    },
+  const publishMutation = usePublishMutation({
+    automationId,
+    presend,
+    detailQuery,
+    watchesQuery,
+    setWatchIssues,
+    reportGraphError,
   });
 
-  const statusToggleMutation = useMutation({
-    mutationFn: async (nextStatus: "active" | "paused") => {
-      if (isNew || !automationId) {
-        throw new Error("Save the automation before activating it.");
-      }
-      if (nextStatus !== "active") {
-        return automationService.updateAutomationStatus(automationId, {
-          status: nextStatus,
-        });
-      }
-      // Turning it on is gated by the pre-send check like a publish, on the
-      // SAVED graph (what the status route checks). Skip the look when a
-      // publish just reviewed the same content.
-      const covered = statusPresendCoveredRef.current;
-      statusPresendCoveredRef.current = false;
-      return presendGate.run({
-        action: "activate",
-        ...(covered
-          ? {}
-          : {
-              preflight: () =>
-                automationService.getPresendCheck(automationId, "saved"),
-            }),
-        steps: presendSteps,
-        attempt: (ack) =>
-          automationService.updateAutomationStatus(automationId, {
-            status: nextStatus,
-            ...(ack ? { acknowledgedWarnings: ack } : {}),
-          }),
-      });
-    },
-    onError: (err) => {
-      // Status stays as it was: onSuccess is the only place it flips.
-      if (isPresendStopped(err)) return;
-      toast.error(requestErrorMessage(err, "Failed to update status"));
-    },
-    onSuccess: (res, nextStatus) => {
-      setAutomationData((prev) => ({ ...prev, status: nextStatus }));
-      queryClient.invalidateQueries({ queryKey: automationListKeys.all() });
-      // Un-pausing re-runs the same watch sync a publish does and can skip the
-      // same triggers, so ACTIVE-but-not-live is a real outcome here too. Any
-      // other status releases the watches and returns an empty array.
-      const skipped = parseWatchesSkipped(res);
-      setWatchIssues(skipped);
-      if (nextStatus === "active") {
-        watchesQuery.refetch().catch(() => undefined);
-        if (skipped.length > 0) {
-          toast.warning(describeSkippedWatches(skipped.length, "Turned on"));
-        }
-      }
-    },
+  const statusToggleMutation = useStatusToggleMutation({
+    automationId,
+    isNew,
+    presend,
+    watchesQuery,
+    setAutomationData,
+    setWatchIssues,
   });
 
   const handleCheckFlow = async () => {

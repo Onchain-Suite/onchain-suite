@@ -1157,6 +1157,35 @@ const isRawToolDump = (text: string) => {
   );
 };
 
+const isInternalToolCallPayload = (text: string) => {
+  const trimmed = text.trim();
+  const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  const payload = (fenced?.[1] ?? trimmed).trim();
+  if (!payload.startsWith("{")) return false;
+
+  try {
+    const parsed: unknown = JSON.parse(payload);
+    return (
+      isJsonObject(parsed) &&
+      typeof parsed.action === "string" &&
+      parsed.action.toLowerCase() === "call_tools"
+    );
+  } catch {
+    // Streaming text can be incomplete; this also keeps a partial tool envelope
+    // from appearing in the live answer preview before the final response lands.
+    return /^\{\s*"action"\s*:\s*"call_tools"\b/i.test(payload);
+  }
+};
+
+const shouldHideAnswerPreview = (text: string) => {
+  const trimmed = text.trimStart();
+  return (
+    trimmed.startsWith("{") ||
+    trimmed.startsWith("[") ||
+    trimmed.startsWith("```")
+  );
+};
+
 /**
  * The AI agent returns Markdown, but the chat surface renders plain text, so the
  * raw syntax (**bold**, ## headings, `code`, [links](…), - bullets) leaked
@@ -1835,10 +1864,20 @@ export function QueryTab({
             rows: normalizeStructuredRows(res.structuredResult.rows),
           }
         : null;
-      const assistantMessage =
-        res.status === "needs_clarification" &&
-        typeof res.question === "string" &&
-        res.question.trim().length > 0
+      const internalToolCallLeak =
+        typeof res.answer === "string" && isInternalToolCallPayload(res.answer);
+      const assistantMessage = internalToolCallLeak
+        ? {
+            id: `assistant-${Date.now()}`,
+            role: "assistant" as const,
+            content:
+              "The agent returned an internal tool request instead of a completed answer. No report was generated. Please try again, or ask for one part at a time.",
+            kind: "error" as const,
+            queryReady: false,
+          }
+        : res.status === "needs_clarification" &&
+            typeof res.question === "string" &&
+            res.question.trim().length > 0
           ? {
               id: `assistant-${Date.now()}`,
               role: "assistant" as const,
@@ -1886,7 +1925,11 @@ export function QueryTab({
         setChatMessages((prev) => [...prev, assistantMessage]);
       }
 
-      if (typeof res.queryId === "string" && res.queryId.length > 0) {
+      if (
+        !internalToolCallLeak &&
+        typeof res.queryId === "string" &&
+        res.queryId.length > 0
+      ) {
         setQueryId(res.queryId);
         setHasRunQuery(true);
         setPage(1);
@@ -3475,7 +3518,11 @@ export function QueryTab({
                         <ThinkingTimeline
                           steps={reasoningTimeline}
                           recovering={streamFallbackUsed}
-                          answerPreview={streamingAnswer}
+                          answerPreview={
+                            shouldHideAnswerPreview(streamingAnswer)
+                              ? ""
+                              : streamingAnswer
+                          }
                         />
                       ) : null}
                     </>

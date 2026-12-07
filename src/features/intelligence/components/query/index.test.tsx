@@ -574,6 +574,91 @@ describe("QueryTab", () => {
     ).not.toBeInTheDocument();
   });
 
+  it.each([
+    [
+      "plain JSON",
+      JSON.stringify({
+        action: "call_tools",
+        rationale: "The request has four parts; I will now call the tools.",
+      }),
+    ],
+    [
+      "fenced JSON",
+      `\`\`\`json\n${JSON.stringify({
+        action: "call_tools",
+        rationale: "The request has four parts; I will now call the tools.",
+      })}\n\`\`\``,
+    ],
+  ])(
+    "does not expose internal tool-routing output (%s)",
+    async (_format, answer) => {
+      mocks.intelligenceService.queryAgent.mockResolvedValueOnce({
+        status: "answered",
+        answer,
+        queryId: "query_unfinished_tool_call",
+      });
+
+      renderQueryTab({ activeSurface: "chat" });
+
+      fireEvent.change(screen.getByLabelText("Ask the on-chain agent"), {
+        target: { value: "Give me a multi-part report" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: /^Send$/i }));
+
+      expect(
+        await screen.findByText(/The agent returned an internal tool request/i)
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/call_tools/i)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(/The request has four parts/i)
+      ).not.toBeInTheDocument();
+      expect(screen.queryByTestId("report-view")).not.toBeInTheDocument();
+    }
+  );
+
+  it("keeps an internal JSON answer out of the live streaming preview", async () => {
+    const payload =
+      '{"action":"call_tools","rationale":"The request needs multiple tools."}';
+    let resolveQuery: (value: unknown) => void = () => {};
+    mocks.intelligenceService.queryAgent.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveQuery = resolve;
+      })
+    );
+    mocks.intelligenceService.streamAgentQuery.mockImplementationOnce(
+      async (
+        _body: { prompt?: string },
+        options?: {
+          onEvent?: (event: { type?: string; data?: unknown }) => void;
+        }
+      ) => {
+        options?.onEvent?.({
+          type: "answer_token",
+          data: { token: payload },
+        });
+      }
+    );
+
+    renderQueryTab({ activeSurface: "chat" });
+
+    fireEvent.change(screen.getByLabelText("Ask the on-chain agent"), {
+      target: { value: "Give me a multi-part report" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^Send$/i }));
+
+    await waitFor(() => {
+      expect(mocks.intelligenceService.queryAgent).toHaveBeenCalled();
+    });
+    expect(screen.queryByText(/call_tools/i)).not.toBeInTheDocument();
+
+    await act(async () => {
+      resolveQuery({ status: "answered", answer: payload });
+    });
+    expect(
+      await screen.findByText(/The agent returned an internal tool request/i)
+    ).toBeInTheDocument();
+  });
+
   it("shows a copyable bug report when the agent query fails", async () => {
     mocks.intelligenceService.streamAgentQuery.mockImplementationOnce(
       async (

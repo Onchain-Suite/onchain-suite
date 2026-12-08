@@ -195,14 +195,6 @@ export interface EntryFacets {
   window: { from: string | null; to: string | null };
 }
 
-/** Query of `GET /automations/:id/stats/time-series`. */
-export interface StatsTimeSeriesParams {
-  period?: "7days" | "30days" | "90days" | string;
-  emailKind?: string;
-  event?: string;
-  eventScope?: string;
-}
-
 /**
  * `GET /automations/:id/stats/revenue`. Revenue and average order value are
  * null when unknown (a conversion the backend could not value), which the UI
@@ -216,23 +208,6 @@ export type AutomationRevenueStats = {
   unknownValueConversions?: number;
   [key: string]: unknown;
 };
-
-/** One day of the org-wide automation trend. `date` is a UTC `YYYY-MM-DD`. */
-export type AutomationTimeSeriesPoint = {
-  date: string;
-  entries: number;
-  delivered: number;
-  opened: number;
-  clicked: number;
-};
-
-export type AutomationTimeSeriesResponse = {
-  period: string;
-  days: number;
-  series: AutomationTimeSeriesPoint[];
-};
-
-export type AutomationTimeSeriesPeriod = "7days" | "30days" | "90days";
 
 /** Per-node delivery counts from `GET /automations/:id/stats/messages`. */
 export type MessageNodeStats = {

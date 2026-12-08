@@ -83,9 +83,6 @@ export type {
   AutomationGoalReport,
   AutomationRevenueStats,
   AutomationStatsOverview,
-  AutomationTimeSeriesPeriod,
-  AutomationTimeSeriesPoint,
-  AutomationTimeSeriesResponse,
   EmailKind,
   EmailKindCounts,
   EntryEventScope,
@@ -100,9 +97,15 @@ export type {
   SplitReport,
   SplitVariantReport,
   SplitWinnerMetric,
-  StatsTimeSeriesParams,
 } from "./stats";
 export type {
   AutomationSunsetSetting,
   UpdateAutomationSunsetBody,
 } from "./sunset";
+export type {
+  AutomationTimeSeriesPeriod,
+  AutomationTimeSeriesPoint,
+  AutomationTimeSeriesResponse,
+  StatsTimeSeriesParams,
+  TimeSeriesRangeQuery,
+} from "./time-series";

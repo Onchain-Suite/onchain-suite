@@ -153,6 +153,17 @@ export type AutomationTimeSeriesResponse = {
 
 export type AutomationTimeSeriesPeriod = "7days" | "30days" | "90days";
 
+/**
+ * The range a chart plots. `from` / `to` are UTC days (`YYYY-MM-DD`), BOTH
+ * included; with `from` absent the backend plots `period` days ending at `to`
+ * (default today). A malformed range is a 400, never a different chart.
+ */
+export interface TimeSeriesRangeQuery {
+  period?: AutomationTimeSeriesPeriod;
+  from?: string;
+  to?: string;
+}
+
 export type AutomationsCreateBody = {
   name: string;
   description?: string;
@@ -440,7 +451,7 @@ export const automationService = {
 
   /** Org-wide daily enrolments + email engagement for the Stats tab trend. */
   getMetricsTimeSeries(
-    period: AutomationTimeSeriesPeriod,
+    range: TimeSeriesRangeQuery,
     options?: { signal?: AbortSignal },
     orgId?: string
   ) {
@@ -448,7 +459,7 @@ export const automationService = {
       {
         method: "GET",
         url: "/automations/metrics/time-series",
-        params: { period },
+        params: range,
         signal: options?.signal,
       },
       orgId
@@ -1098,8 +1109,7 @@ export const automationService = {
    */
   getStatsTimeSeries(
     automationId: string,
-    params?: {
-      period?: "7days" | "30days" | "90days" | string;
+    params?: TimeSeriesRangeQuery & {
       emailKind?: string;
       event?: string;
       eventScope?: string;

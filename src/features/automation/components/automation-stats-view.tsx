@@ -8,7 +8,7 @@ import {
   Mail01Icon,
   RefreshIcon,
 } from "@hugeicons/core-free-icons";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import {
   type ReactElement,
@@ -34,7 +34,6 @@ import {
   type ReportProgress,
 } from "../automation-report.service";
 import {
-  AutomationTrendChart,
   CapturedByAutomationChart,
   CompanyDomainChart,
   DeliveryFunnelChart,
@@ -42,6 +41,7 @@ import {
 } from "./automation-report-charts";
 import { AutomationStatsSkeleton } from "./automation-stats-skeleton";
 import { EmailKindsPanel } from "./email-kinds-panel";
+import { AutomationTrendChart } from "./report-charts/automation-trend-chart";
 import { NoValue } from "@/automation/components/no-value";
 import { domainSummaryExclusions } from "@/automation/utils/email-kinds";
 
@@ -196,9 +196,9 @@ export function AutomationStatsView(): ReactElement {
     enabled: Boolean(organizationId),
   });
 
-  const trendQuery = useQuery({
-    ...automationReportQueries.timeSeries(organizationId),
-    enabled: Boolean(organizationId),
+  // The trend card fetches its own range; Refresh still spins while it reloads.
+  const trendFetching = useIsFetching({
+    queryKey: [...automationReportKeys.all, "time-series"],
   });
 
   const refreshedAt = reportQuery.dataUpdatedAt;
@@ -250,7 +250,7 @@ export function AutomationStatsView(): ReactElement {
   const isRefreshing =
     (reportQuery.isFetching && !reportQuery.isPending) ||
     domainSummaryQuery.isFetching ||
-    trendQuery.isFetching;
+    trendFetching > 0;
 
   const domainValue = domains ? (
     formatCount(domains.companyDomain)
@@ -352,9 +352,7 @@ export function AutomationStatsView(): ReactElement {
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {trendQuery.data ? (
-          <AutomationTrendChart series={trendQuery.data} />
-        ) : null}
+        <AutomationTrendChart />
         <CompanyDomainChart
           companyDomain={domains?.companyDomain ?? 0}
           consumerDomain={domains?.consumerDomain ?? 0}

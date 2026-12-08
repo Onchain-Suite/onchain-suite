@@ -15,12 +15,9 @@
  */
 import { isJsonObject } from "@/lib/utils";
 
-import type {
-  AutomationTimeSeriesPeriod,
-  AutomationTimeSeriesPoint,
-} from "./automation.service";
+import type { AutomationTimeSeriesPoint } from "./automation.service";
 import { automationService } from "./automation.service";
-import type { EmailKindCounts } from "./contracts";
+import type { EmailKindCounts, TimeSeriesRangeQuery } from "./contracts";
 import { readEmailKinds } from "./utils/email-kinds";
 import { readMessageStatsPayload } from "./utils/message-stats";
 import {
@@ -362,10 +359,10 @@ export type { AutomationTimeSeriesPoint, EmailDomainSummary };
  * automation fan-out.
  */
 export async function fetchAutomationTimeSeries(
-  period: AutomationTimeSeriesPeriod,
+  range: TimeSeriesRangeQuery,
   options?: { signal?: AbortSignal }
 ): Promise<AutomationTimeSeriesPoint[]> {
-  const res = await automationService.getMetricsTimeSeries(period, {
+  const res = await automationService.getMetricsTimeSeries(range, {
     signal: options?.signal,
   });
   return Array.isArray(res?.series) ? res.series : [];

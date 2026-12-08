@@ -19,7 +19,7 @@ export type { WireEdgeLike, WireNodeLike } from "./builder-graph-types";
  * gap is not cosmetic: the backend validates `node.type` against its trigger
  * and action catalogs and rejects anything else with `UNSUPPORTED_NODE_TYPE`.
  *
- * ReactFlow needs a RENDERER key (`trigger`, `tag`, `email`, …) to choose the
+ * The canvas needs a RENDERER key (`trigger`, `tag`, `email`, …) to choose the
  * component; the backend needs the CANONICAL type (`swap_completed`,
  * `add_tag`, `send_email`, …). Sending renderer keys is how a perfectly normal
  * flow came back as "Unsupported node type: trigger".

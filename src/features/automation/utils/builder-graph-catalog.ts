@@ -1,4 +1,4 @@
-/** Canonical action type → ReactFlow renderer key. */
+/** Canonical action type → renderer key. */
 export const ACTION_RENDERER_BY_TYPE: Record<string, string> = {
   send_email: "email",
   send_inapp: "inapp",
@@ -13,7 +13,7 @@ export const ACTION_RENDERER_BY_TYPE: Record<string, string> = {
   branch: "branch",
 };
 
-/** ReactFlow renderer key → canonical action type. */
+/** renderer key → canonical action type. */
 export const CANONICAL_ACTION_BY_RENDERER: Record<string, string> = {
   email: "send_email",
   inapp: "send_inapp",

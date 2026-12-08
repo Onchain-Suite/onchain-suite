@@ -4,7 +4,7 @@
  * up where they meet. Nothing is placed by hand: the layout is read off the
  * nodes and edges the backend stores, so any graph it accepts can be drawn.
  *
- * Pure, no React, no ReactFlow: the canvas renders the result and
+ * Pure, no React, no graph library: the canvas renders the result and
  * `flow-edit.ts` changes the graph at the slots it names.
  */
 

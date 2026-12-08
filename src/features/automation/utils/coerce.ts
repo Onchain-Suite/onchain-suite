@@ -1,6 +1,6 @@
 /**
  * Small value-coercion helpers for the automation builder: turn the loosely
- * typed data that rides on ReactFlow nodes and backend payloads into the exact
+ * typed data that rides on graph nodes and backend payloads into the exact
  * primitive a caller needs. Pure and dependency-light (only `isJsonObject`), so
  * they live here rather than inline in the 5k-line builder component.
  */

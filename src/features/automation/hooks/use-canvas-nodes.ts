@@ -2,11 +2,11 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import type { Edge, Node } from "reactflow";
 
 import type { AutomationWatchesResponse } from "@/automation/automation.service";
 import { automationBuilderQueries } from "@/automation/automation-builder.queries";
 import type { FlowAnalyticsNode } from "@/automation/contracts";
+import type { Edge, Node } from "@/automation/types/flow-graph";
 import type { BuilderIssue } from "@/automation/utils/builder-issues";
 import { decorateCanvasNodes } from "@/automation/utils/builder-nodes";
 

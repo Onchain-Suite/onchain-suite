@@ -1,5 +1,4 @@
-import type { Node } from "reactflow";
-
+import type { Node } from "@/automation/types/flow-graph";
 import { pickText } from "@/automation/utils/coerce";
 
 export type RuntimeTriggerType =

@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import type { Edge, Node } from "reactflow";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useBuilderGraph } from "./use-builder-graph";
@@ -11,6 +10,7 @@ import { useBuilderSave } from "./use-builder-save";
 import { useCanvasNodes } from "./use-canvas-nodes";
 import { useFlowEditing } from "./use-flow-editing";
 import { useStepMutations } from "./use-step-mutations";
+import type { Edge, Node } from "@/automation/types/flow-graph";
 
 /*
  * Pins the builder's behaviour at the hook level with real graph data, so the

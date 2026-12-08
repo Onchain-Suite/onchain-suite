@@ -1,4 +1,3 @@
-import type { Edge, Node } from "reactflow";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -16,6 +15,7 @@ import {
   resolveNodeShape,
   triggerEventTypeOf,
 } from "./builder-nodes";
+import type { Edge, Node } from "@/automation/types/flow-graph";
 
 const node = (
   id: string,

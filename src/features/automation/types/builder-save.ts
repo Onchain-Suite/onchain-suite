@@ -1,5 +1,4 @@
-import type { Edge, Node } from "reactflow";
-
+import type { Edge, Node } from "@/automation/types/flow-graph";
 import type { AutomationData } from "@/automation/utils";
 
 /** What every builder persistence hook needs to build a wire graph. */

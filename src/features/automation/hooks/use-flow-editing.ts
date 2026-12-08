@@ -6,13 +6,13 @@ import {
   useCallback,
   useMemo,
 } from "react";
-import type { Edge, Node } from "reactflow";
 import { toast } from "sonner";
 
 import { isJsonObject } from "@/lib/utils";
 
 import { automationService } from "@/automation/automation.service";
 import type { WaitMode } from "@/automation/contracts";
+import type { Edge, Node } from "@/automation/types/flow-graph";
 import { nodeIsTrigger } from "@/automation/utils/builder-catalog";
 import type { MenuCatalogItem } from "@/automation/utils/builder-menus";
 import { makeEdge, resolveNodeShape } from "@/automation/utils/builder-nodes";

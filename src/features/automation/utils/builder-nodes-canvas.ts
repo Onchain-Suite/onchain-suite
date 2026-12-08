@@ -1,9 +1,8 @@
-import type { Edge, Node } from "reactflow";
-
 import { cn, isJsonObject } from "@/lib/utils";
 
 import type { AutomationWatchTrigger } from "@/automation/automation.service";
 import { ACTION_NODE_RENDERER } from "@/automation/constants/builder";
+import type { Edge, Node } from "@/automation/types/flow-graph";
 import { nodeIsTrigger } from "@/automation/utils/builder-catalog-triggers";
 import {
   type BuilderIssue,

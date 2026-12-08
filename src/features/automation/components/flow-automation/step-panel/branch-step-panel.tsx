@@ -1,12 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
-import type { Node } from "reactflow";
 
 import { isJsonObject } from "@/lib/utils";
 
 import { BranchStepFields } from "./branch-step-fields";
 import { useConditionCatalog } from "@/automation/hooks/use-condition-catalog";
+import type { Node } from "@/automation/types/flow-graph";
 import type { BuilderIssue } from "@/automation/utils/builder-issues";
 import { asString, pickText } from "@/automation/utils/coerce";
 import {

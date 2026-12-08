@@ -1,5 +1,3 @@
-import type { Node } from "reactflow";
-
 import { isJsonObject } from "@/lib/utils";
 
 import {
@@ -9,6 +7,7 @@ import {
   OFFCHAIN_LIST_TRIGGER_TYPES,
   OFFCHAIN_TAG_TRIGGER_TYPES,
 } from "@/automation/constants/builder";
+import type { Node } from "@/automation/types/flow-graph";
 import {
   GENERIC_ONCHAIN_TRIGGER_TYPES,
   ON_CHAIN_TRIGGER_TYPES,

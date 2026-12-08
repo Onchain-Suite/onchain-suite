@@ -1,7 +1,6 @@
-import type { Node } from "reactflow";
-
 import { isJsonObject } from "@/lib/utils";
 
+import type { Node } from "@/automation/types/flow-graph";
 import {
   nodeIsTrigger,
   NON_ONCHAIN_TRIGGER_TYPES,

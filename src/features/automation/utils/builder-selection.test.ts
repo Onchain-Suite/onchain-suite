@@ -1,4 +1,3 @@
-import type { Node } from "reactflow";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -6,6 +5,7 @@ import {
   runtimeTriggerTypeFor,
   triggerResourceFor,
 } from "./builder-selection";
+import type { Node } from "@/automation/types/flow-graph";
 
 const node = (type: string, data: Record<string, unknown> = {}): Node => ({
   id: "n1",

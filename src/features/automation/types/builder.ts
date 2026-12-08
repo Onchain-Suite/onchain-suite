@@ -1,10 +1,9 @@
-import type { Edge, Node } from "reactflow";
-
 import type { BuilderCatalogs } from "@/automation/hooks/use-builder-catalogs";
 import type { BuilderPickers } from "@/automation/hooks/use-builder-pickers";
 import type { FlowEditing } from "@/automation/hooks/use-flow-editing";
 import type { SelectedStep } from "@/automation/hooks/use-selected-step";
 import type { StepMutations } from "@/automation/hooks/use-step-mutations";
+import type { Edge, Node } from "@/automation/types/flow-graph";
 import type { BuilderIssue } from "@/automation/utils/builder-issues";
 
 /** What the settings panel for the selected step reads and calls. */

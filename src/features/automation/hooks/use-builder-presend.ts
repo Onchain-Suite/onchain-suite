@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useRef } from "react";
-import type { Node } from "reactflow";
 
 import type { BuilderTab } from "@/automation/components/flow-automation/flow-canvas/builder-bar";
+import type { Node } from "@/automation/types/flow-graph";
 import { type PresendSteps, usePresendGate } from "@/presend";
 
 interface UseBuilderPresendParams {

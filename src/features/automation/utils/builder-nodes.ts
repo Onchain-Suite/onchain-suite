@@ -1,8 +1,7 @@
-import type { Edge, Node } from "reactflow";
-
 import { isJsonObject } from "@/lib/utils";
 
 import { ACTION_NODE_RENDERER } from "@/automation/constants/builder";
+import type { Edge, Node } from "@/automation/types/flow-graph";
 import { nodeIsTrigger } from "@/automation/utils/builder-catalog-triggers";
 import { canonicalNodeType } from "@/automation/utils/builder-graph";
 import type { IssueGraphNode } from "@/automation/utils/builder-issues";
@@ -96,7 +95,7 @@ export const patchNodeData = (
   );
 
 /**
- * Classify a catalog `type` as a trigger or action and resolve its ReactFlow
+ * Classify a catalog `type` as a trigger or action and resolve its renderer
  * renderer key + initial node data. (Replaces the old includes("email") /
  * === "onchain" heuristic, which misrouted every on-chain preset and
  * misclassified `email_opened` as the email action node.)

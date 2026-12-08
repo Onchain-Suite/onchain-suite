@@ -2,7 +2,6 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
-import type { Edge, Node } from "reactflow";
 
 import { automationService } from "@/automation/automation.service";
 import { automationListKeys } from "@/automation/automation-list.queries";
@@ -11,6 +10,7 @@ import type { BuilderPresend } from "@/automation/hooks/use-builder-presend";
 import { useBuilderSaveDraftMutation } from "@/automation/hooks/use-builder-save-draft-mutation";
 import { useBuilderSaveMutation } from "@/automation/hooks/use-builder-save-mutation";
 import type { BuilderGraphSnapshot } from "@/automation/types/builder-save";
+import type { Edge, Node } from "@/automation/types/flow-graph";
 import type { AutomationData } from "@/automation/utils";
 import { toWireGraph } from "@/automation/utils/builder-graph";
 import type { BuilderIssue } from "@/automation/utils/builder-issues";

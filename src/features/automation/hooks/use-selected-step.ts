@@ -8,12 +8,12 @@ import {
   useEffect,
   useMemo,
 } from "react";
-import type { Node } from "reactflow";
 
 import { isJsonObject } from "@/lib/utils";
 
 import { automationService } from "@/automation/automation.service";
 import { automationBuilderKeys } from "@/automation/automation-builder.queries";
+import type { Node } from "@/automation/types/flow-graph";
 import { patchNodeData } from "@/automation/utils/builder-nodes";
 import {
   type BuilderSchemaField,

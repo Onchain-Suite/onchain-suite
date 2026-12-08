@@ -18,10 +18,10 @@ export interface BuilderIssue {
 }
 
 /** Minimal node shape the pre-flight checks need - keeps this module free of
- *  ReactFlow types so it stays unit-testable. */
+ *  graph types so it stays unit-testable. */
 export interface IssueGraphNode {
   id: string;
-  /** ReactFlow renderer key or canonical backend type. */
+  /** renderer key or canonical backend type. */
   type?: string;
   label: string;
   isTrigger: boolean;

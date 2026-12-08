@@ -7,8 +7,8 @@ import {
   useMemo,
   useState,
 } from "react";
-import type { Edge, Node } from "reactflow";
 
+import type { Edge, Node } from "@/automation/types/flow-graph";
 import {
   type AutomationData,
   getAutomationData,

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import type { Node } from "reactflow";
 
+import type { Node } from "@/automation/types/flow-graph";
 import type { BuilderIssue } from "@/automation/utils/builder-issues";
 import {
   collectEmailNodeIds,

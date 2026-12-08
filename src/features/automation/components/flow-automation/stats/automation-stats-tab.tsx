@@ -3,7 +3,7 @@
 import { EntriesSection } from "./entries/entries-section";
 import { WindowPill } from "./entries/window-pill";
 import { MessagesInFlow } from "./messages-in-flow";
-import { PerformanceChart } from "./performance-chart";
+import { PerformanceChartLazy } from "./performance-chart-lazy";
 import { SplitReports } from "./split-reports";
 import { StatsOverviewCards } from "./stats-overview-cards";
 import { EmailKindsPanel } from "@/automation/components/email-kinds-panel";
@@ -74,7 +74,7 @@ export function AutomationStatsTab({
             </div>
           </div>
           <div className="h-[300px] w-full">
-            <PerformanceChart
+            <PerformanceChartLazy
               data={chartData}
               selected={entryFilters}
               onSelectWindow={selectWindow}

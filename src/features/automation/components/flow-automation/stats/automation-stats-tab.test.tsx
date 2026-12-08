@@ -107,7 +107,7 @@ describe("AutomationStatsTab", () => {
     useEntryStats.mockReturnValue(entryStatsResult());
   });
 
-  it("shows the headline cards, the email panel, the chart and the sections", () => {
+  it("shows the headline cards, the email panel, the chart and the sections", async () => {
     renderTab();
     expect(screen.getByText("Entries · all time")).toBeInTheDocument();
     expect(screen.getByText("230")).toBeInTheDocument();
@@ -118,7 +118,8 @@ describe("AutomationStatsTab", () => {
     expect(
       screen.getByRole("heading", { name: "Performance over time" })
     ).toBeInTheDocument();
-    expect(screen.getByTestId("chart")).toBeInTheDocument();
+    // The chart is lazy-loaded, so it lands a tick after the rest.
+    expect(await screen.findByTestId("chart")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Entries" })
     ).toBeInTheDocument();

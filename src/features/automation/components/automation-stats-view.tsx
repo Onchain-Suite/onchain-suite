@@ -3,18 +3,12 @@
 import type { ReactElement } from "react";
 
 import { useStatsView } from "../hooks/use-stats-view";
-import {
-  AutomationTrendChart,
-  CapturedByAutomationChart,
-  CompanyDomainChart,
-  DeliveryFunnelChart,
-  EngagementByAutomationChart,
-} from "./automation-report-charts";
 import { AutomationStatsSkeleton } from "./automation-stats-skeleton";
 import { EmailKindsPanel } from "./email-kinds-panel";
 import { AutomationReportTable } from "./stats-view/automation-report-table";
 import { RateMeter } from "./stats-view/rate-meter";
 import { StatStrip } from "./stats-view/stat-strip";
+import { StatsCharts } from "./stats-view/stats-charts";
 import { StatsErrorState } from "./stats-view/stats-error-state";
 import { StatsFootnotes } from "./stats-view/stats-footnotes";
 import { StatsToolbar } from "./stats-view/stats-toolbar";
@@ -50,22 +44,12 @@ export function AutomationStatsView(): ReactElement {
           this is not the sum of each automation's own figure. */}
       <EmailKindsPanel kinds={totals.emailKinds} scope={EMAIL_KINDS_SCOPE} />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {trend ? <AutomationTrendChart series={trend} /> : null}
-        <CompanyDomainChart
-          companyDomain={domains?.companyDomain ?? null}
-          consumerDomain={domains?.consumerDomain ?? null}
-          totalEmails={domains?.withEmail ?? null}
-          truncated={false}
-        />
-        <DeliveryFunnelChart
-          delivered={totals.delivered}
-          opened={totals.opened}
-          clicked={totals.clicked}
-        />
-        <CapturedByAutomationChart rows={rows} />
-        <EngagementByAutomationChart rows={rows} />
-      </div>
+      <StatsCharts
+        trend={trend}
+        domains={domains}
+        totals={totals}
+        rows={rows}
+      />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {view.meters.map((meter) => (

@@ -8,7 +8,7 @@ import {
   EnvelopeIcon,
   ExclamationTriangleIcon,
 } from "@heroicons/react/24/outline";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import {
   type ReactElement,
@@ -25,11 +25,9 @@ import { cn } from "@/lib/utils";
 import {
   type AutomationReportRow,
   buildAutomationReport,
-  fetchAutomationTimeSeries,
   fetchEmailDomainSummary,
 } from "../automation-report.service";
 import {
-  AutomationTrendChart,
   CapturedByAutomationChart,
   CompanyDomainChart,
   DeliveryFunnelChart,
@@ -37,6 +35,7 @@ import {
 } from "./automation-report-charts";
 import { AutomationStatsSkeleton } from "./automation-stats-skeleton";
 import { EmailKindsPanel } from "./email-kinds-panel";
+import { AutomationTrendChart } from "./report-charts/automation-trend-chart";
 import { NoValue } from "@/features/automation/components/no-value";
 import { domainSummaryExclusions } from "@/features/automation/utils/email-kinds";
 import { useOrgSwitcherContextOptional } from "@/features/common/layout/components/org-switcher-context";
@@ -202,13 +201,9 @@ export function AutomationStatsView(): ReactElement {
     staleTime: 60_000,
   });
 
-  const trendQuery = useQuery({
-    queryKey: [...REPORT_QUERY_ROOT, "time-series", organizationId],
-    queryFn: ({ signal }) => fetchAutomationTimeSeries("30days", { signal }),
-    enabled: Boolean(organizationId),
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
+  // The trend card fetches its own range; Refresh still spins while it reloads.
+  const trendFetching = useIsFetching({
+    queryKey: [...REPORT_QUERY_ROOT, "time-series"],
   });
 
   const refreshedAt = reportQuery.dataUpdatedAt;
@@ -260,7 +255,7 @@ export function AutomationStatsView(): ReactElement {
   const isRefreshing =
     (reportQuery.isFetching && !reportQuery.isPending) ||
     domainSummaryQuery.isFetching ||
-    trendQuery.isFetching;
+    trendFetching > 0;
 
   const domainValue = domains ? (
     formatCount(domains.companyDomain)
@@ -362,9 +357,7 @@ export function AutomationStatsView(): ReactElement {
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {trendQuery.data ? (
-          <AutomationTrendChart series={trendQuery.data} />
-        ) : null}
+        <AutomationTrendChart />
         <CompanyDomainChart
           companyDomain={domains?.companyDomain ?? 0}
           consumerDomain={domains?.consumerDomain ?? 0}

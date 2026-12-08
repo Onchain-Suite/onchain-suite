@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -22,226 +20,18 @@ import {
 
 import { cn } from "@/lib/utils";
 
-import type {
-  AutomationReportRow,
-  AutomationTimeSeriesPoint,
-} from "../automation-report.service";
+import type { AutomationReportRow } from "../automation-report.service";
+import { ChartCard } from "./report-charts/chart-card";
+import { Legend } from "./report-charts/legend";
 import { NoValue } from "@/features/automation/components/no-value";
-
-/** Bars are grouped in a shared card; the legend is plain HTML below the plot
- *  so it can carry the value as well as the swatch. */
-const SERIES = {
-  captured: { label: "Enrolments", color: "var(--chart-1)" },
-  open: { label: "Open rate", color: "var(--chart-1)" },
-  ctr: { label: "CTR", color: "var(--chart-2)" },
-  company: { label: "Company domains", color: "var(--chart-1)" },
-  consumer: { label: "Consumer providers", color: "var(--chart-3)" },
-} as const;
-
-const formatCount = (value: number) => value.toLocaleString();
-
-/** Long automation names would eat the category axis; the tooltip and the table
- *  below carry the full name. */
-const axisLabel = (name: string, max = 22) =>
-  name.length > max ? `${name.slice(0, max - 1)}…` : name;
-
-const CHART_HEIGHT = "h-56";
-
-function ChartCard({
-  title,
-  description,
-  isEmpty,
-  emptyLabel,
-  children,
-  className,
-}: {
-  title: string;
-  description: string;
-  isEmpty: boolean;
-  emptyLabel: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <section
-      className={cn(
-        "flex flex-col rounded-xl border border-border bg-card p-5",
-        className
-      )}
-    >
-      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-      <p className="mt-1 text-xs text-muted-foreground">{description}</p>
-      {isEmpty ? (
-        <div
-          className={cn(
-            "mt-4 flex items-center justify-center rounded-lg border border-dashed border-border",
-            CHART_HEIGHT
-          )}
-        >
-          <p className="text-xs text-muted-foreground">{emptyLabel}</p>
-        </div>
-      ) : (
-        <div className="mt-4">{children}</div>
-      )}
-    </section>
-  );
-}
-
-function Legend({
-  items,
-  className,
-}: {
-  items: { label: string; color: string; value?: string }[];
-  className?: string;
-}) {
-  return (
-    <ul
-      className={cn("flex flex-wrap items-center gap-x-4 gap-y-1.5", className)}
-    >
-      {items.map((item) => (
-        <li key={item.label} className="flex items-center gap-1.5 text-xs">
-          <span
-            aria-hidden="true"
-            className="h-2 w-2 shrink-0 rounded-[2px]"
-            style={{ backgroundColor: item.color }}
-          />
-          <span className="text-muted-foreground">{item.label}</span>
-          {item.value ? (
-            <span className="font-medium tabular-nums text-foreground">
-              {item.value}
-            </span>
-          ) : null}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Enrolments & deliveries over time                                   */
-/* ------------------------------------------------------------------ */
-
-const TREND_CONFIG = {
-  entries: { label: "Enrolments", color: "var(--chart-1)" },
-  delivered: { label: "Delivered", color: "var(--chart-2)" },
-} satisfies ChartConfig;
-
-/** "2026-10-26" → "Oct 26", in UTC to match the server's day buckets. */
-const trendDateLabel = (iso: string) => {
-  const d = new Date(`${iso}T00:00:00Z`);
-  return Number.isNaN(d.getTime())
-    ? iso
-    : d.toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
-        timeZone: "UTC",
-      });
-};
-
-export function AutomationTrendChart({
-  series,
-}: {
-  series: AutomationTimeSeriesPoint[];
-}) {
-  const data = series.map((point) => ({
-    ...point,
-    label: trendDateLabel(point.date),
-  }));
-  const totalEntries = series.reduce((acc, p) => acc + p.entries, 0);
-  const totalDelivered = series.reduce((acc, p) => acc + p.delivered, 0);
-
-  return (
-    <ChartCard
-      title="Enrolments & deliveries over time"
-      description="Contacts enrolled and messages delivered across your automations, by day."
-      isEmpty={totalEntries === 0 && totalDelivered === 0}
-      emptyLabel="No automation activity in this window yet"
-      className="lg:col-span-2"
-    >
-      <ChartContainer
-        config={TREND_CONFIG}
-        className={cn("aspect-auto w-full", CHART_HEIGHT)}
-      >
-        <AreaChart data={data} margin={{ left: 0, right: 8, top: 4 }}>
-          <defs>
-            <linearGradient id="fillEntries" x1="0" y1="0" x2="0" y2="1">
-              <stop
-                offset="0%"
-                stopColor="var(--color-entries)"
-                stopOpacity={0.35}
-              />
-              <stop
-                offset="100%"
-                stopColor="var(--color-entries)"
-                stopOpacity={0.02}
-              />
-            </linearGradient>
-            <linearGradient id="fillDelivered" x1="0" y1="0" x2="0" y2="1">
-              <stop
-                offset="0%"
-                stopColor="var(--color-delivered)"
-                stopOpacity={0.3}
-              />
-              <stop
-                offset="100%"
-                stopColor="var(--color-delivered)"
-                stopOpacity={0.02}
-              />
-            </linearGradient>
-          </defs>
-          <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
-          <XAxis
-            dataKey="label"
-            tickLine={false}
-            axisLine={false}
-            minTickGap={28}
-            interval="preserveStartEnd"
-          />
-          <YAxis
-            tickFormatter={(value: number) => formatCount(value)}
-            tickLine={false}
-            axisLine={false}
-            width={40}
-            allowDecimals={false}
-          />
-          <ChartTooltip
-            cursor={false}
-            content={<ChartTooltipContent indicator="dot" />}
-          />
-          <Area
-            type="monotone"
-            dataKey="entries"
-            stroke="var(--color-entries)"
-            fill="url(#fillEntries)"
-            strokeWidth={2}
-          />
-          <Area
-            type="monotone"
-            dataKey="delivered"
-            stroke="var(--color-delivered)"
-            fill="url(#fillDelivered)"
-            strokeWidth={2}
-          />
-        </AreaChart>
-      </ChartContainer>
-      <Legend
-        className="mt-4"
-        items={[
-          {
-            label: TREND_CONFIG.entries.label,
-            color: SERIES.captured.color,
-            value: formatCount(totalEntries),
-          },
-          {
-            label: TREND_CONFIG.delivered.label,
-            color: SERIES.ctr.color,
-            value: formatCount(totalDelivered),
-          },
-        ]}
-      />
-    </ChartCard>
-  );
-}
+import {
+  CHART_HEIGHT,
+  SERIES,
+} from "@/features/automation/constants/report-charts";
+import {
+  axisLabel,
+  formatCount,
+} from "@/features/automation/utils/report-chart-format";
 
 /* ------------------------------------------------------------------ */
 /* Emails vs company emails                                            */

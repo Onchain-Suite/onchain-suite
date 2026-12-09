@@ -1,9 +1,16 @@
 "use client";
 
-import { RefreshIcon, StopIcon as StopGlyph } from "@hugeicons/core-free-icons";
+import {
+  Alert02Icon,
+  RefreshIcon,
+  StopIcon as StopGlyph,
+} from "@hugeicons/core-free-icons";
 
-import { hugeicon } from "@/components/common";
+import { hugeicon, Icon } from "@/components/common";
+import { Alert, AlertDescription } from "@/components/reui/alert";
 import { Button } from "@/components/ui/button";
+
+import { cn } from "@/lib/utils";
 
 import type { RunStatus } from "@/integrations/hooks/use-paged-run";
 
@@ -27,6 +34,8 @@ export interface RunProgressProps {
   error: string | null;
   notes?: string[];
   onStop?: () => void;
+  /** Inside a panel that already has a border: a divider instead of a box. */
+  inPanel?: boolean;
 }
 
 /**
@@ -41,11 +50,17 @@ export function RunProgress({
   error,
   notes,
   onStop,
+  inPanel = false,
 }: RunProgressProps) {
   if (status === "idle") return null;
   return (
     <div
-      className="space-y-3 rounded-lg border border-border bg-muted/20 p-3"
+      className={cn(
+        "flex flex-col gap-3",
+        inPanel
+          ? "border-t border-border pt-3"
+          : "rounded-lg border border-border bg-muted/20 p-3"
+      )}
       aria-live="polite"
     >
       <div className="flex items-center gap-2 text-sm">
@@ -83,7 +98,12 @@ export function RunProgress({
         ))}
       </dl>
 
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+      {error ? (
+        <Alert variant="destructive">
+          <Icon icon={Alert02Icon} />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      ) : null}
       {notes && notes.length > 0 ? (
         <ul className="list-disc space-y-0.5 pl-4 text-xs text-muted-foreground">
           {notes.map((n) => (

@@ -16,6 +16,12 @@ Added 2026-12-03 for the Audience contacts grid (drag-and-drop columns):
 `data-grid/data-grid-table-dnd` (needs `@dnd-kit/core`, `@dnd-kit/sortable`,
 `@dnd-kit/utilities`) and `frame` (the bordered panel the premium blocks sit in).
 
+Added 2026-12-09 for the connect dialogs: `alert` and `badge`. `badge` maps
+ReUI's `text-<state>-foreground` to `text-<state>`, because our theme's
+`--color-<state>` is already the readable text tone and has no `-foreground`.
+`@/components/ui/badge` stays for existing call sites; new state badges use
+this one for its `-light` and `-outline` variants.
+
 Left out on purpose, add them only when a table needs them:
 
 - `data-grid-table-dnd-rows`: row drag and drop.

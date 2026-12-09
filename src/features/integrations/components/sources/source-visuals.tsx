@@ -13,6 +13,7 @@ import {
 import { useState } from "react";
 
 import { Icon, type IconSvgElement } from "@/components/common";
+import { Badge } from "@/components/reui/badge";
 
 import { cn } from "@/lib/utils";
 
@@ -87,5 +88,15 @@ export function FreshChip({ freshness }: { freshness: Freshness }) {
       <Icon icon={FRESH_ICON[freshness]} className="size-3" />
       {FRESHNESS[freshness].label}
     </span>
+  );
+}
+
+/** The freshness as a badge, for a header where the latency note sits beside it. */
+export function FreshBadge({ freshness }: { freshness: Freshness }) {
+  return (
+    <Badge variant="outline" radius="full">
+      <Icon icon={FRESH_ICON[freshness]} />
+      {FRESHNESS[freshness].label}
+    </Badge>
   );
 }

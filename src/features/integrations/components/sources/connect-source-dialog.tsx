@@ -23,7 +23,7 @@ import { EventsApiPanel } from "./events-api-panel";
 import { PushSourcePanel } from "./push-source-panel";
 import { SheetsShareNotice } from "./sheets-share-notice";
 import { SourceActions } from "./source-actions";
-import { FreshChip } from "./source-visuals";
+import { FreshBadge, SourceMark } from "./source-visuals";
 import { connectorFor } from "@/integrations/data/connectors";
 import { pushIngestFor } from "@/integrations/data/push-sources";
 import { FRESHNESS } from "@/integrations/data/sources";
@@ -58,20 +58,25 @@ export function ConnectSourceDialog({
 
   return (
     <Dialog open={Boolean(source)} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] gap-5 overflow-y-auto sm:max-w-xl">
         {source ? (
           <>
-            <DialogHeader>
-              <DialogTitle>Connect {source.name}</DialogTitle>
-              <DialogDescription>
-                {source.configure ?? source.about ?? source.gives}
-              </DialogDescription>
+            <DialogHeader className="flex-row items-start gap-3 text-left">
+              <SourceMark source={source} />
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <DialogTitle>Connect {source.name}</DialogTitle>
+                <DialogDescription>
+                  {source.configure ?? source.about ?? source.gives}
+                </DialogDescription>
+              </div>
             </DialogHeader>
 
-            <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <FreshChip freshness={source.freshness} />
-              <span>{FRESHNESS[source.freshness].can}</span>
-            </p>
+            <div className="flex items-start gap-2">
+              <FreshBadge freshness={source.freshness} />
+              <p className="text-xs text-muted-foreground">
+                {FRESHNESS[source.freshness].can}
+              </p>
+            </div>
 
             {SOURCE_PAGE[source.id] ? (
               <Button asChild size="sm" className="self-start">

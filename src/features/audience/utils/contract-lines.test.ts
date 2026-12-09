@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseContractLines } from "./import-contracts-dialog";
+import { parseContractLines } from "./contract-lines";
 
 const EVM = "0x1234567890abcdef1234567890abcdef12345678";
 const EVM2 = "0xabcdef1234567890abcdef1234567890abcdef12";

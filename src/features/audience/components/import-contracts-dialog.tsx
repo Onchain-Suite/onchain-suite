@@ -1,229 +1,94 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Segmented } from "@/components/page/segmented";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import { audienceKeys } from "@/audience/audience.queries";
-import { projectSettingsQueries, projectSettingsService } from "@/settings";
+import { AddContractForm } from "./add-contract/add-contract-form";
+import { BulkPasteForm } from "./add-contract/bulk-paste-form";
+import { useAddContract } from "@/audience/hooks/use-add-contract";
 
-const EVM_RE = /^0x[0-9a-fA-F]{40}$/;
-const SOL_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+export {
+  parseContractLines,
+  type ParseContractLinesResult,
+} from "@/audience/utils/contract-lines";
 
-interface ParsedContract {
-  address: string;
-  chain: string;
-}
+type Mode = "single" | "bulk";
 
-export interface ParseContractLinesResult {
-  rows: ParsedContract[];
-  skipped: number;
-}
-
-/**
- * Parse a textarea of contract addresses - one per line, optionally
- * `address,chain` (or `address<TAB>chain`). Lines without a chain take the
- * selected default. Malformed addresses are counted, not silently dropped.
- */
-export function parseContractLines(
-  text: string,
-  defaultChain: string
-): ParseContractLinesResult {
-  const rows: ParsedContract[] = [];
-  const seen = new Set<string>();
-  let skipped = 0;
-  for (const line of text.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed) continue;
-    const [addressRaw, chainRaw] = trimmed.split(/[,\t]/).map((s) => s.trim());
-    const address = addressRaw ?? "";
-    if (!EVM_RE.test(address) && !SOL_RE.test(address)) {
-      skipped += 1;
-      continue;
-    }
-    const chain = (chainRaw || defaultChain || "").trim();
-    const key = `${chain.toLowerCase()}:${address.toLowerCase()}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    rows.push({ address, chain });
-  }
-  return { rows, skipped };
-}
+const MODES = [
+  { key: "single" as const, label: "One contract" },
+  { key: "bulk" as const, label: "Paste many" },
+];
 
 export interface ImportContractsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Fires after a bulk paste added at least one contract (to start a sync). */
   onImported?: () => void;
 }
 
 /**
- * Bulk-import tracked contract addresses (+ chain) into the org's project
- * settings - the same store the Settings → Contracts card writes to. Once saved,
- * "Sync wallets" discovers their holders and pulls them into the audience,
- * badged by chain. `onImported` fires only when at least one new contract landed
- * so the caller can kick off a sync.
+ * Add contract. One contract: look it up on its chain, choose its events and
+ * start block, and index them into wallet activity (it is also tracked for
+ * holder sync). Paste many: track a list of addresses for holder sync only.
  */
 export function ImportContractsDialog({
   open,
   onOpenChange,
   onImported,
 }: ImportContractsDialogProps) {
-  const queryClient = useQueryClient();
-  const [text, setText] = useState("");
-  const [defaultChain, setDefaultChain] = useState("");
-
   const { organizationId } = useAccountOrg();
-  const chainsQuery = useQuery({
-    ...projectSettingsQueries.supportedChains(organizationId),
-    enabled: open && Boolean(organizationId),
-  });
-  // Holder discovery only has an EVM data plane - hide chains with no plane
-  // (e.g. Solana) so a user can't add contracts that would return no holders.
-  const chains = useMemo(
-    () => (chainsQuery.data ?? []).filter((c) => c.family === "evm"),
-    [chainsQuery.data]
-  );
-  const effectiveDefault = defaultChain
-    ? defaultChain
-    : (chains.find((c) => c.slug === "eth-mainnet")?.slug ??
-      chains[0]?.slug ??
-      "");
-
-  const parsed = useMemo(
-    () => parseContractLines(text, effectiveDefault),
-    [text, effectiveDefault]
-  );
-
-  const importMutation = useMutation({
-    mutationFn: async () => {
-      const settings = await projectSettingsService.getProjectSettings();
-      const existing = settings.contractAddresses ?? [];
-      const seen = new Set(
-        existing
-          .filter((c) => c.address)
-          .map(
-            (c) => `${(c.chain ?? "").toLowerCase()}:${c.address.toLowerCase()}`
-          )
-      );
-      const additions = parsed.rows.filter(
-        (r) => !seen.has(`${r.chain.toLowerCase()}:${r.address.toLowerCase()}`)
-      );
-      if (additions.length === 0) return { added: 0 };
-      await projectSettingsService.saveProjectSettings({
-        ...settings,
-        contractAddresses: [
-          ...existing,
-          ...additions.map((r) => ({ address: r.address, chain: r.chain })),
-        ],
-      });
-      return { added: additions.length };
-    },
-    onSuccess: ({ added }) => {
-      if (added > 0) {
-        toast.success(
-          `${added} contract${added === 1 ? "" : "s"} added - syncing their holders now.`
-        );
-        queryClient.invalidateQueries({ queryKey: audienceKeys.all });
-        setText("");
-        onOpenChange(false);
-        onImported?.();
-      } else {
-        toast.info("Those contracts are already tracked.");
-      }
-    },
-    onError: (error: unknown) => {
-      const message =
-        error instanceof Error ? error.message : "Failed to import contracts";
-      toast.error(message);
-    },
-  });
+  const orgId = organizationId ?? null;
+  const [mode, setMode] = useState<Mode>("single");
+  const single = useAddContract(orgId, open && mode === "single");
+  const close = () => onOpenChange(false);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && single.created) single.reset();
+        onOpenChange(next);
+      }}
+    >
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Import contracts</DialogTitle>
+          <DialogTitle>Add contract</DialogTitle>
           <DialogDescription>
-            Paste contract addresses (one per line). Then Sync wallets pulls the
-            wallets that hold them into your audience, tagged by chain.
+            Index a contract&apos;s events into wallet activity, so they can
+            build segments and start Loops.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3">
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-foreground">Chain</label>
-            <Select value={effectiveDefault} onValueChange={setDefaultChain}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a chain" />
-              </SelectTrigger>
-              <SelectContent>
-                {chains.map((c) => (
-                  <SelectItem key={c.slug} value={c.slug}>
-                    {c.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">
-              Applied to any line without its own <code>address,chain</code>.
-            </p>
-          </div>
-
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            rows={7}
-            spellCheck={false}
-            placeholder={"0xabc…def\n0x123…456,base-mainnet"}
-            className="w-full resize-y rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs outline-none focus:border-primary"
-            aria-label="Contract addresses"
+        {single.created ? null : (
+          <Segmented
+            className="self-start"
+            label="How to add"
+            options={MODES}
+            value={mode}
+            onChange={setMode}
           />
+        )}
 
-          <p className="text-xs text-muted-foreground">
-            {parsed.rows.length} valid contract
-            {parsed.rows.length === 1 ? "" : "s"}
-            {parsed.skipped > 0
-              ? ` · ${parsed.skipped} line${parsed.skipped === 1 ? "" : "s"} skipped (not a valid address)`
-              : ""}
-          </p>
-        </div>
-
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-          <Button
-            onClick={() => importMutation.mutate()}
-            disabled={
-              parsed.rows.length === 0 ||
-              !effectiveDefault ||
-              importMutation.isPending
-            }
-          >
-            {importMutation.isPending
-              ? "Importing…"
-              : `Import ${parsed.rows.length || ""} & sync`}
-          </Button>
-        </DialogFooter>
+        {mode === "single" ? (
+          <AddContractForm orgId={orgId} state={single} onClose={close} />
+        ) : (
+          <BulkPasteForm
+            orgId={orgId}
+            enabled={open}
+            onClose={close}
+            onImported={onImported}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );

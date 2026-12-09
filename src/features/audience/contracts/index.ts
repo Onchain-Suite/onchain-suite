@@ -20,6 +20,21 @@ export type {
   UpdateProfileFieldsResult,
 } from "./contact-fields";
 export type {
+  ContractAbiSource,
+  ContractExplorerDetail,
+  ContractIndexEventCount,
+  ContractIndexPhase,
+  ContractIndexStartMode,
+  ContractIndexView,
+  ContractLookupErrorCode,
+  CreateContractIndexInput,
+  ExplorerEvent,
+  ExplorerEventDescriptor,
+  ExplorerEventInput,
+  IndexableChain,
+  ParsedAbi,
+} from "./contract-index";
+export type {
   ExportApproval,
   ExportRejection,
   ExportRequest,

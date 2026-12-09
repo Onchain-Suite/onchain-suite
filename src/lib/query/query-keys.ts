@@ -19,6 +19,7 @@ export const QUERY_DOMAINS = [
   "channels",
   "cities",
   "contract-interface",
+  "contracts",
   "countries",
   "dashboard",
   "developer",

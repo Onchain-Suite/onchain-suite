@@ -8,10 +8,12 @@ import { Segmented } from "@/components/page/segmented";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { connectionsQueries } from "../connections.queries";
+import { mergeContractRows } from "../utils/contract-rows";
 import { contractsTile, productEventsTile } from "../utils/events";
 import { ContractsView } from "./events/contracts-view";
 import { EventsHealth } from "./events/events-health";
 import { ProductEvents } from "./events/product-events";
+import { contractIndexQueries } from "@/audience";
 import { ImportContractsDialog } from "@/audience/client";
 import { projectSettingsQueries } from "@/settings";
 
@@ -21,7 +23,8 @@ type View = "contracts" | "product";
  * The Events tab (2.7): the inputs Loops and segments are built on. Health
  * stays on top; under it the two lists are views of the same space, switched
  * by a segmented control, each filling the window and scrolling inside its
- * own box. Indexed contracts come from project settings; product events from
+ * own box. Indexed contracts come from project settings joined to their
+ * event indexes (`GET /contracts/indexes`); product events from
  * `GET /events/catalog` (what arrived through the events API lately).
  */
 export function EventsTab() {
@@ -48,10 +51,19 @@ export function EventsTab() {
     enabled,
   });
 
+  // Polls on its own while any index is pending or backfilling.
+  const indexesQuery = useQuery({
+    ...contractIndexQueries.indexes(organizationId),
+    enabled,
+  });
+
   const contracts = useMemo(
     () =>
-      (settingsQuery.data?.contractAddresses ?? []).filter((c) => c.address),
-    [settingsQuery.data]
+      mergeContractRows(
+        (settingsQuery.data?.contractAddresses ?? []).filter((c) => c.address),
+        indexesQuery.data ?? []
+      ),
+    [settingsQuery.data, indexesQuery.data]
   );
 
   const chainLabel = useMemo(() => {
@@ -133,7 +145,18 @@ export function EventsTab() {
 
       <ImportContractsDialog
         open={adding}
-        onOpenChange={setAdding}
+        onOpenChange={(open) => {
+          setAdding(open);
+          // Adding one contract also tracks it in project settings.
+          if (!open) {
+            queryClient
+              .invalidateQueries({
+                queryKey:
+                  projectSettingsQueries.detail(organizationId).queryKey,
+              })
+              .catch(() => undefined);
+          }
+        }}
         onImported={() => {
           queryClient
             .invalidateQueries({

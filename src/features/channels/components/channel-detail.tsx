@@ -3,12 +3,15 @@
 import { Alert02Icon, ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 
 import { Icon } from "@/components/common";
+import { Alert, AlertDescription } from "@/components/reui/alert";
+import { Frame, FramePanel } from "@/components/reui/frame";
+import { Button } from "@/components/ui/button";
 
 import { CHANNEL_META } from "../data/channels";
 import type { ChannelReadiness } from "../types/channel";
 import type { ReadinessInputs } from "../utils/readiness";
-import { emailFlow, socialFlow } from "../utils/setup-flow";
-import { CHANNEL_ICON } from "./channel-icons";
+import { emailFlow, type FlowStep, socialFlow } from "../utils/setup-flow";
+import { ChannelMark } from "./channel-mark";
 import { ChannelStatusBadge } from "./channel-status-badge";
 import { SenderDomains } from "./email/sender-domains";
 import { PushSetup } from "./push/push-setup";
@@ -32,63 +35,68 @@ export interface ChannelDetailProps {
 export function ChannelDetail({ channel, inputs, onBack }: ChannelDetailProps) {
   const meta = CHANNEL_META[channel.id];
   const connected = channel.status === "connected";
-  return (
-    <div className="space-y-5">
-      <button
-        type="button"
-        onClick={onBack}
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <Icon icon={ArrowLeft01Icon} className="size-4" />
-        Channels
-      </button>
+  // Push words two flows of its own (web and mobile), inside its setup.
+  const flow: readonly FlowStep[] | null =
+    channel.id === "email"
+      ? emailFlow(inputs.domainStatuses)
+      : channel.id === "push"
+        ? null
+        : socialFlow(channel.id, inputs.social?.[channel.id]);
 
-      <header className="flex flex-wrap items-start gap-4 border-b border-border pb-5">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
-          <Icon icon={CHANNEL_ICON[channel.id]} className="size-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            {channel.label}
-          </h2>
-          {/* The setup line says what is missing, so it goes once nothing is. */}
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            {connected ? meta.reaches : meta.setup}
-          </p>
-          {connected ? null : <HandoffInline channel={channel.id} />}
-        </div>
-        <ChannelStatusBadge status={channel.status} />
-      </header>
+  return (
+    <div className="flex flex-col gap-6">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={onBack}
+        className="self-start text-muted-foreground"
+      >
+        <Icon icon={ArrowLeft01Icon} />
+        Channels
+      </Button>
+
+      <Frame spacing="default" stacked>
+        <FramePanel>
+          <header className="flex flex-wrap items-start gap-4">
+            <ChannelMark channel={channel.id} className="size-12 rounded-xl" />
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                  {channel.label}
+                </h2>
+                <ChannelStatusBadge status={channel.status} />
+              </div>
+              {/* The setup line says what is missing, so it goes once nothing is. */}
+              <p className="max-w-2xl text-sm text-muted-foreground">
+                {connected ? meta.reaches : meta.setup}
+              </p>
+              {connected ? null : <HandoffInline channel={channel.id} />}
+            </div>
+          </header>
+        </FramePanel>
+        {flow ? (
+          <FramePanel>
+            <StepFlow steps={flow} label={`${channel.label} setup`} />
+          </FramePanel>
+        ) : null}
+      </Frame>
 
       {/* Email's panel counts its own records, so a banner would say it twice. */}
       {channel.blocker && channel.id !== "email" ? (
-        <p className="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning-bg px-3.5 py-2.5 text-sm text-foreground">
-          <Icon
-            icon={Alert02Icon}
-            className="mt-0.5 size-4 shrink-0 text-warning"
-          />
-          {channel.blocker}
-        </p>
+        <Alert variant="warning">
+          <Icon icon={Alert02Icon} />
+          <AlertDescription className="text-foreground">
+            {channel.blocker}
+          </AlertDescription>
+        </Alert>
       ) : null}
 
       {channel.id === "email" ? (
-        <div className="space-y-5">
-          <StepFlow
-            steps={emailFlow(inputs.domainStatuses)}
-            label="Email setup"
-          />
-          <SenderDomains />
-        </div>
+        <SenderDomains />
       ) : channel.id === "push" ? (
         <PushSetup inputs={inputs} />
       ) : (
-        <div className="space-y-5">
-          <StepFlow
-            steps={socialFlow(channel.id, inputs.social?.[channel.id])}
-            label={`${channel.label} setup`}
-          />
-          <ChannelConnect channel={channel.id} connected={connected} />
-        </div>
+        <ChannelConnect channel={channel.id} connected={connected} />
       )}
     </div>
   );

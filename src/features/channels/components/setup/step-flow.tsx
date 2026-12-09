@@ -21,7 +21,7 @@ export function StepFlow({ steps, label }: StepFlowProps) {
   return (
     <ol
       aria-label={label}
-      className="flex flex-wrap items-center gap-x-3 gap-y-2"
+      className="flex flex-col gap-3 sm:flex-row sm:items-center"
     >
       {steps.map((step, index) => {
         const isCurrent = current === index;
@@ -29,26 +29,27 @@ export function StepFlow({ steps, label }: StepFlowProps) {
           <li
             key={step.label}
             aria-current={isCurrent ? "step" : undefined}
-            className="flex items-center gap-2 text-sm"
+            className="flex items-center gap-2.5 text-sm sm:flex-1 sm:last:flex-none"
           >
             <span
               className={cn(
-                "flex size-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold tabular-nums",
+                "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium tabular-nums",
                 step.done
                   ? "border-success bg-success text-on-status"
                   : isCurrent
-                    ? "border-primary text-link"
-                    : "border-border text-muted-foreground"
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border bg-muted text-muted-foreground"
               )}
             >
               {step.done ? (
-                <Icon icon={Tick02Icon} className="size-3" />
+                <Icon icon={Tick02Icon} className="size-3.5" />
               ) : (
                 index + 1
               )}
             </span>
             <span
               className={cn(
+                "whitespace-nowrap",
                 step.done || isCurrent
                   ? "text-foreground"
                   : "text-muted-foreground",
@@ -64,7 +65,7 @@ export function StepFlow({ steps, label }: StepFlowProps) {
               <span
                 aria-hidden="true"
                 className={cn(
-                  "h-px w-8",
+                  "hidden h-px min-w-6 flex-1 sm:block",
                   step.done ? "bg-success/60" : "bg-border"
                 )}
               />

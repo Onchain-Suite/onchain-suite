@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { Alert, AlertDescription } from "@/components/reui/alert";
 import { Button } from "@/components/ui/button";
 
 import { RegistrationDialog } from "./sms-us-registration/registration-dialog";
@@ -27,8 +28,8 @@ export function SmsUsRegistration() {
   const done = s.stage === "COMPLETE";
 
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-card p-4">
-      <div className="space-y-1">
+    <section className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1">
         <h3 className="text-sm font-medium text-foreground">
           US texting registration
         </h3>
@@ -40,9 +41,11 @@ export function SmsUsRegistration() {
       </div>
 
       {s.lastError && !done ? (
-        <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
-          {s.lastError}
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription className="text-destructive">
+            {s.lastError}
+          </AlertDescription>
+        </Alert>
       ) : null}
 
       <div className="flex flex-wrap gap-2">
@@ -69,6 +72,6 @@ export function SmsUsRegistration() {
         organizationId={organizationId}
         onSubmitted={setStatus}
       />
-    </div>
+    </section>
   );
 }

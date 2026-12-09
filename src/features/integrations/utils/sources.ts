@@ -3,6 +3,7 @@ import { connectorFor } from "../data/connectors";
 import { MIGRATIONS } from "../data/migrations";
 import { pushIngestFor } from "../data/push-sources";
 import { FALLBACK_IDS, SOURCES } from "../data/sources";
+import { VENDOR_LOGOS } from "../data/vendor-logos";
 import type {
   DataSource,
   Migration,
@@ -93,4 +94,19 @@ export function sourceStatus(
       : "available";
   }
   return BUILT_IN_ROUTES.has(source.id) ? source.status : "soon";
+}
+
+/**
+ * Where a vendor tile's image comes from: the vendor's own logo file when
+ * DuckDuckGo's favicon for them is unusable, else their favicon by domain,
+ * else nothing (the monogram shows). Ours have no domain and make no request.
+ */
+export function markSrc(
+  source: Pick<DataSource, "id" | "domain">
+): string | null {
+  const logo = VENDOR_LOGOS[source.id];
+  if (logo) return logo;
+  if (source.domain)
+    return `https://icons.duckduckgo.com/ip3/${source.domain}.ico`;
+  return null;
 }

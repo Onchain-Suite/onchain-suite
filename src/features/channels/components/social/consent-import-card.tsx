@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
+import { COLUMN_LABEL, REASON } from "@/channels/constants/consent-import";
 import {
   chunk,
   type ConsentColumn,
@@ -25,28 +26,6 @@ import { connectionsService } from "@/integrations";
 /** The API takes 500 rows per request. */
 const CHUNK = 500;
 const MAX_SHOWN_ERRORS = 20;
-
-const COLUMN_LABEL: Record<ConsentColumn, string> = {
-  walletAddress: "wallet",
-  phone: "phone",
-  consentedAt: "consented_at",
-  source: "source",
-  ipAddress: "ip",
-};
-
-const REASON: Record<string, string> = {
-  wallet_missing: "no wallet",
-  wallet_invalid: "wallet isn't a valid address",
-  phone_missing: "no phone number",
-  phone_invalid:
-    "phone number isn't valid (add the country code, or set a default country)",
-  consented_at_missing: "no consent date",
-  consented_at_invalid: "consent date isn't a date",
-  consented_at_in_future: "consent date is in the future",
-  consented_at_too_old: "consent date is before 2000",
-  source_missing: "no source",
-  bind_failed: "couldn't be saved, try again",
-};
 
 interface Parsed {
   fileName: string;
@@ -171,8 +150,8 @@ export function ConsentImportCard({
   const pct = total ? Math.round((done / total) * 100) : 0;
 
   return (
-    <div className="space-y-4 rounded-xl border border-border bg-card p-4">
-      <div className="space-y-1">
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
         <h3 className="text-sm font-medium text-foreground">
           Import numbers with consent
         </h3>
@@ -185,7 +164,7 @@ export function ConsentImportCard({
         </p>
       </div>
 
-      <div className="space-y-1.5">
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${channel}-consent-wording`}>
           Consent wording they agreed to
         </Label>
@@ -204,7 +183,7 @@ export function ConsentImportCard({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${channel}-consent-source`}>Where they agreed</Label>
           <Input
             id={`${channel}-consent-source`}
@@ -214,7 +193,7 @@ export function ConsentImportCard({
             placeholder="https://app.acme.xyz/settings/alerts"
           />
         </div>
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${channel}-consent-country`}>Default country</Label>
           <Input
             id={`${channel}-consent-country`}
@@ -227,7 +206,7 @@ export function ConsentImportCard({
         </div>
       </div>
 
-      <div className="space-y-1.5">
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${channel}-consent-file`}>CSV file</Label>
         <Input
           id={`${channel}-consent-file`}
@@ -259,7 +238,7 @@ export function ConsentImportCard({
       </div>
 
       {running || totals ? (
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <Progress value={pct} aria-label="Import progress" />
           <p className="text-xs tabular-nums text-muted-foreground">
             {done.toLocaleString()} of {total.toLocaleString()} rows
@@ -278,7 +257,7 @@ export function ConsentImportCard({
       ) : null}
 
       {totals && totals.errors.length > 0 && !running ? (
-        <ul className="max-h-40 space-y-0.5 overflow-y-auto rounded-lg border border-border bg-muted/30 p-2 text-xs text-muted-foreground">
+        <ul className="flex max-h-40 flex-col gap-0.5 overflow-y-auto rounded-lg border border-border bg-muted/30 p-2 text-xs text-muted-foreground">
           {totals.errors.slice(0, MAX_SHOWN_ERRORS).map((e) => (
             <li key={`${e.line}-${e.reason}`}>
               Line {e.line}: {REASON[e.reason] ?? e.reason}
@@ -304,7 +283,7 @@ export function ConsentImportCard({
           </Button>
         ) : null}
       </div>
-    </div>
+    </section>
   );
 }
 

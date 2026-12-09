@@ -1,22 +1,24 @@
 "use client";
 
 import { ArrowLeft01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
+import type { ReactNode } from "react";
 
-import { hugeicon } from "@/components/common";
-import { Badge } from "@/components/ui/badge";
+import { Icon } from "@/components/common";
+import { NumberedSteps } from "@/components/common/numbered-steps";
+import { Badge } from "@/components/reui/badge";
+import {
+  Frame,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
 
-import { SourceMark } from "./source-visuals";
+import { SourceFacts } from "./source-facts";
+import { FRESH_ICON, SourceMark } from "./source-visuals";
 import { connectorFor } from "@/integrations/data/connectors";
-import {
-  FRESHNESS,
-  LANE_LABEL,
-  SOURCE_KINDS,
-} from "@/integrations/data/sources";
+import { FRESHNESS } from "@/integrations/data/sources";
 import type { DataSource, SourceStatus } from "@/integrations/types/sources";
-
-const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
-const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
 export interface SourceDetailProps {
   source: DataSource;
@@ -25,126 +27,121 @@ export interface SourceDetailProps {
   onConnect: (source: DataSource) => void;
 }
 
+/**
+ * One source's page: who it is and whether it is connected, its facts in a
+ * rail, and the write-up (what it is, how it works, what it can trigger, what
+ * to do at your end) as panels in one frame.
+ */
 export function SourceDetail({
   source,
   status,
   onBack,
   onConnect,
 }: SourceDetailProps) {
-  const kindLabel = SOURCE_KINDS.find((k) => k.id === source.kind)?.label;
   const effective = status ?? source.status;
 
   return (
-    <div className="space-y-6">
-      <button
-        type="button"
+    <div className="flex flex-col gap-6">
+      <Button
+        variant="ghost"
+        size="sm"
         onClick={onBack}
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        className="self-start text-muted-foreground"
       >
-        <ArrowLeftIcon aria-hidden="true" className="size-4" />
+        <Icon icon={ArrowLeft01Icon} />
         Sources
-      </button>
+      </Button>
 
       <header className="flex flex-wrap items-center gap-4">
-        <SourceMark source={source} className="size-12" />
-        <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            {source.name}
-          </h2>
+        <SourceMark source={source} className="size-14 rounded-xl text-lg" />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground">
+              {source.name}
+            </h2>
+            {effective === "connected" ? (
+              <Badge variant="success-light" radius="full">
+                Connected
+              </Badge>
+            ) : effective === "soon" ? (
+              <Badge variant="outline" radius="full">
+                Not available yet
+              </Badge>
+            ) : null}
+          </div>
           <p className="text-sm text-muted-foreground">{source.gives}</p>
         </div>
         {effective === "connected" ? (
-          <div className="flex items-center gap-2">
-            <Badge variant="outline" className="border-success/30 text-success">
-              Connected
-            </Badge>
-            {connectorFor(source.id) ? (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => onConnect(source)}
-              >
-                Manage
-              </Button>
-            ) : null}
-          </div>
-        ) : effective === "soon" ? (
-          <Badge variant="outline" className="text-muted-foreground">
-            Not available yet
-          </Badge>
-        ) : (
+          connectorFor(source.id) ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => onConnect(source)}
+            >
+              Manage
+            </Button>
+          ) : null
+        ) : effective === "soon" ? null : (
           <Button size="sm" onClick={() => onConnect(source)}>
-            <PlusIcon aria-hidden="true" className="mr-1.5 size-4" />
+            <Icon icon={PlusSignIcon} />
             Connect
           </Button>
         )}
       </header>
 
-      <div className="grid gap-6 md:grid-cols-[200px_1fr]">
-        <aside className="space-y-3 text-sm">
-          <MetaRow label="Category" value={kindLabel} />
-          <MetaRow label="Built by" value={source.by ?? "OnchainSuite"} />
-          <MetaRow
-            label="Data arrives"
-            value={FRESHNESS[source.freshness].label}
-          />
-          <MetaRow label="Contributes" value={LANE_LABEL[source.lane]} />
-        </aside>
+      <div className="grid gap-6 md:grid-cols-[240px_minmax(0,1fr)] md:items-start">
+        <SourceFacts source={source} />
 
-        <div className="space-y-4 text-sm leading-relaxed text-foreground">
-          <section className="space-y-1.5">
-            <h3 className="text-sm font-semibold text-foreground">Overview</h3>
-            <p className="text-muted-foreground">
+        <Frame spacing="default">
+          <Section title="Overview">
+            <p className="text-sm leading-relaxed text-foreground">
               {source.about ?? source.gives}
             </p>
-          </section>
+          </Section>
 
           {source.how ? (
-            <section className="space-y-1.5">
-              <h3 className="text-sm font-semibold text-foreground">
-                How it works
-              </h3>
-              <ul className="list-disc space-y-1 pl-4 text-muted-foreground">
-                {source.how.map((h) => (
-                  <li key={h}>{h}</li>
-                ))}
-              </ul>
-            </section>
+            <Section title="How it works">
+              <NumberedSteps steps={source.how} />
+            </Section>
           ) : null}
 
-          <section className="space-y-1.5">
-            <h3 className="text-sm font-semibold text-foreground">
-              What it can trigger
-            </h3>
-            <p className="text-muted-foreground">
+          <Section title="What it can trigger">
+            <p className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground">
+              <Icon
+                icon={FRESH_ICON[source.freshness]}
+                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+              />
               {FRESHNESS[source.freshness].can}
             </p>
-          </section>
+          </Section>
 
           {source.configure ? (
-            <section className="space-y-1.5">
-              <h3 className="text-sm font-semibold text-foreground">
-                Configure
-              </h3>
-              <p className="text-muted-foreground">{source.configure}</p>
-            </section>
+            <Section title="Configure">
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {source.configure}
+              </p>
+            </Section>
           ) : null}
-        </div>
+        </Frame>
       </div>
     </div>
   );
 }
 
-interface MetaRowProps {
-  label: string;
-  value?: string;
+interface SectionProps {
+  title: string;
+  children: ReactNode;
 }
 
-function MetaRow({ label, value }: MetaRowProps) {
+function Section({ title, children }: SectionProps) {
   return (
-    <div className="space-y-0.5">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="font-medium text-foreground">{value ?? "-"}</div>
-    </div>
+    <>
+      <FrameHeader>
+        <FrameTitle>
+          <h3>{title}</h3>
+        </FrameTitle>
+      </FrameHeader>
+      <FramePanel>{children}</FramePanel>
+    </>
   );
 }

@@ -27,7 +27,7 @@ export function WhatsAppWebhook() {
   if (!query.data) return null;
 
   return (
-    <div className="space-y-2">
+    <div className="flex flex-col gap-2">
       <p className="text-sm text-muted-foreground">
         In Meta, under WhatsApp → Configuration → Webhook, paste these and
         subscribe to <code className="text-xs">messages</code>.
@@ -45,7 +45,7 @@ interface RowProps {
 
 function Row({ label, value }: RowProps) {
   return (
-    <div className="space-y-1">
+    <div className="flex flex-col gap-1">
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="flex items-center gap-1.5">
         <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1 text-xs text-foreground">

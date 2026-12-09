@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { Frame, FramePanel } from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
 
 import { channelsQueries } from "@/channels/channels.queries";
@@ -183,23 +184,29 @@ export function WhatsAppEmbeddedSignup() {
         : "Loading Facebook...";
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-      <div className="min-w-0 space-y-1">
-        <h3 className="text-sm font-medium text-foreground">
-          Connect with Facebook
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          Create or pick your WhatsApp Business account and number in
-          Facebook&apos;s window. No tokens to copy; replies and delivery
-          reports are set up for you. Meta bills your account for messages.
-        </p>
-        {sdkError ? (
-          <p className="text-xs text-destructive">{sdkError}</p>
-        ) : null}
-      </div>
-      <Button size="sm" disabled={busy || (!sdk && !sdkError)} onClick={start}>
-        {label}
-      </Button>
-    </div>
+    <Frame spacing="default">
+      <FramePanel className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h3 className="text-sm font-medium text-foreground">
+            Connect with Facebook
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            Create or pick your WhatsApp Business account and number in
+            Facebook&apos;s window. No tokens to copy; replies and delivery
+            reports are set up for you. Meta bills your account for messages.
+          </p>
+          {sdkError ? (
+            <p className="text-xs text-destructive">{sdkError}</p>
+          ) : null}
+        </div>
+        <Button
+          size="sm"
+          disabled={busy || (!sdk && !sdkError)}
+          onClick={start}
+        >
+          {label}
+        </Button>
+      </FramePanel>
+    </Frame>
   );
 }

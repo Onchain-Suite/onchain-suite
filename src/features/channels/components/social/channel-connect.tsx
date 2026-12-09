@@ -2,6 +2,14 @@
 
 import type { ReactNode } from "react";
 
+import {
+  Frame,
+  FrameDescription,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/reui/frame";
+
 import { SetupGuide } from "../setup/setup-guide";
 import { ConsentImportCard } from "./consent-import-card";
 import { DiscordImport } from "./discord-import";
@@ -17,26 +25,30 @@ import { WhatsAppWebhook } from "./whatsapp-webhook";
 import { CHANNEL_META } from "@/channels/data/channels";
 import type { SocialChannelId } from "@/channels/types/channel";
 import { CONNECTORS } from "@/integrations";
-import { ConnectorPanel } from "@/integrations/client";
+import { ConnectorPanel, useConnection } from "@/integrations/client";
 
 const KIND_NOTE: Record<"dm" | "post", string> = {
   dm: "A per-recipient direct message: it needs the recipient's handle or number and their opt-in, and its own template rules.",
   post: "A broadcast channel: you post once to an audience rather than messaging people one by one, so its analytics are posts, reactions and replies.",
 };
 
+/** Each part of a channel's after-connect steps, divided like one panel's rows. */
+const PARTS =
+  "flex flex-col gap-6 [&>*+*]:border-t [&>*+*]:border-border [&>*+*]:pt-6";
+
 /** After connecting, the one more step some channels need before they send. */
 const NEXT_STEP: Partial<Record<SocialChannelId, ReactNode>> = {
   telegram: <TelegramActivate />,
   discord: <DiscordImport />,
   whatsapp: (
-    <div className="space-y-6">
+    <div className={PARTS}>
       <WhatsAppWebhook />
       <WhatsAppOptInCard />
       <ConsentImportCard channel="whatsapp" />
     </div>
   ),
   sms: (
-    <div className="space-y-6">
+    <div className={PARTS}>
       <SmsUsRegistration />
       <SmsUsageCard />
       <SmsWebhook />
@@ -70,21 +82,42 @@ export function ChannelConnect({
   const meta = CHANNEL_META[channel];
   const def = CONNECTORS.get(channel);
   const next = NEXT_STEP[channel];
+  // Once a credential is saved the panel is a frame of its own (status, then
+  // what comes next); before that it is a bare form, so it takes ours.
+  const { connection } = useConnection(def ? channel : null);
+  const panel = def ? (
+    <ConnectorPanel def={def}>{next ? () => next : undefined}</ConnectorPanel>
+  ) : null;
+  const title = `Your ${meta.label} account`;
+  const note = meta.kind === "dm" ? KIND_NOTE.dm : KIND_NOTE.post;
 
   return (
-    <div className="max-w-2xl space-y-4">
-      <p className="text-sm leading-6 text-muted-foreground">
-        {meta.kind === "dm" ? KIND_NOTE.dm : KIND_NOTE.post}
-      </p>
+    <div className="flex flex-col gap-6">
       {connected ? null : <SetupGuide channel={channel} />}
       {ALTERNATIVE[channel] ?? null}
-      {def ? (
-        <div className="rounded-xl border border-border bg-card p-4">
-          <ConnectorPanel def={def}>
-            {next ? () => next : undefined}
-          </ConnectorPanel>
-        </div>
-      ) : null}
+      {panel ? (
+        connection ? (
+          <section aria-label={title} className="flex flex-col gap-3">
+            <div className="flex flex-col gap-0.5">
+              <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+              <p className="text-xs text-muted-foreground">{note}</p>
+            </div>
+            {panel}
+          </section>
+        ) : (
+          <Frame spacing="default" aria-label={title}>
+            <FrameHeader className="gap-0.5">
+              <FrameTitle>
+                <h3>{title}</h3>
+              </FrameTitle>
+              <FrameDescription className="text-xs">{note}</FrameDescription>
+            </FrameHeader>
+            <FramePanel>{panel}</FramePanel>
+          </Frame>
+        )
+      ) : (
+        <p className="text-sm leading-6 text-muted-foreground">{note}</p>
+      )}
     </div>
   );
 }

@@ -6,22 +6,25 @@ import {
   RefreshIcon,
 } from "@hugeicons/core-free-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Icon } from "@/components/common";
-import { Badge } from "@/components/ui/badge";
+import { Alert, AlertAction, AlertDescription } from "@/components/reui/alert";
+import { Badge, type BadgeProps } from "@/components/reui/badge";
+import { Frame, FramePanel } from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { cn } from "@/lib/utils";
 
 import { DeleteDomainButton } from "./delete-domain-button";
+import { DnsAlerts } from "./dns-alerts";
 import { DnsRecordsTable } from "./dns-records-table";
 import { DomainFileActions } from "./domain-file-actions";
 import { channelsKeys, channelsQueries } from "@/channels/channels.queries";
+import { useNow } from "@/channels/hooks/use-now";
 import { useZoneOf } from "@/channels/hooks/use-zone-of";
-import type { StatusBadgeStyle } from "@/channels/types/status-badge";
 import {
   ago,
   dnsProgress,
@@ -38,28 +41,16 @@ import {
 } from "@/channels/utils/recheck-error";
 import { senderIdentitiesKeys, senderIdentitiesService } from "@/settings";
 
-const STATUS: Record<SenderDomain["status"], StatusBadgeStyle> = {
-  verified: {
-    label: "Verified",
-    cls: "border-success/30 text-success",
-  },
-  pending: {
-    label: "Waiting on DNS",
-    cls: "border-warning/40 text-warning",
-  },
-  failed: { label: "Failed", cls: "border-destructive/40 text-destructive" },
-};
-
-/** The time, re-read every few seconds while `on`, so "checked 2 min ago" stays true. */
-function useNow(on: boolean) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!on) return;
-    const tick = setInterval(() => setNow(Date.now()), 10_000);
-    return () => clearInterval(tick);
-  }, [on]);
-  return now;
+interface StatusStyle {
+  label: string;
+  variant: BadgeProps["variant"];
 }
+
+const STATUS: Record<SenderDomain["status"], StatusStyle> = {
+  verified: { label: "Verified", variant: "success-light" },
+  pending: { label: "Waiting on DNS", variant: "warning-light" },
+  failed: { label: "Failed", variant: "destructive-light" },
+};
 
 export interface SenderDomainPanelProps {
   domain: SenderDomain;
@@ -113,6 +104,7 @@ export function SenderDomainPanel({
   const loading =
     dnsQuery.isLoading || (!hasReport && provisionQuery.isLoading);
   const now = useNow(!verified && dnsQuery.dataUpdatedAt > 0);
+  const recordsError = dnsQuery.isError && records.length === 0;
 
   const refresh = () =>
     Promise.all([
@@ -188,165 +180,144 @@ export function SenderDomainPanel({
   );
 
   return (
-    <section
-      className="space-y-3"
+    <Frame
+      spacing="default"
+      stacked
+      role="region"
       aria-label={`Sending domain ${domain.domain}`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <code className="truncate font-mono text-sm font-semibold text-foreground">
-            {domain.domain}
-          </code>
-          <Badge variant="outline" className={STATUS[domain.status].cls}>
-            {STATUS[domain.status].label}
-          </Badge>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {open && records.length > 0 ? (
-            <DomainFileActions
-              domain={domain.domain}
-              records={records}
-              orgName={orgName}
-            />
-          ) : null}
-          <DeleteDomainButton
-            domain={domain.domain}
-            status={domain.status}
-            pending={remove.isPending}
-            onConfirm={() => remove.mutate()}
-          />
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <div
-          role="progressbar"
-          aria-label="DNS records found"
-          aria-valuemin={0}
-          aria-valuemax={verified ? 1 : progress.total}
-          aria-valuenow={verified ? 1 : progress.found}
-          className="h-1 overflow-hidden rounded-full bg-muted"
-        >
-          <span
-            className="block h-full rounded-full bg-success transition-[width] duration-300"
-            style={{
-              width: `${String(verified ? 100 : progressPercent(progress))}%`,
-            }}
-          />
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {loading && !verified ? (
-            <Skeleton className="h-5 w-72 max-w-full" />
-          ) : (
-            <p role="status" className="text-sm text-muted-foreground">
-              {summary}
-            </p>
-          )}
-          {verified ? (
-            <button
-              type="button"
-              aria-expanded={showRecords}
-              onClick={() => setShowRecords((v) => !v)}
-              className="inline-flex items-center gap-1 text-sm font-medium text-link"
-            >
-              {showRecords ? "Hide records" : "Show records"}
-              <Icon
-                icon={ArrowDown01Icon}
-                className={cn(
-                  "size-4 transition-transform",
-                  showRecords && "rotate-180"
-                )}
+      <FramePanel className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <code className="truncate font-mono text-sm font-semibold text-foreground">
+              {domain.domain}
+            </code>
+            <Badge variant={STATUS[domain.status].variant} radius="full">
+              {STATUS[domain.status].label}
+            </Badge>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {open && records.length > 0 ? (
+              <DomainFileActions
+                domain={domain.domain}
+                records={records}
+                orgName={orgName}
               />
-            </button>
-          ) : (
-            <span className="inline-flex items-center gap-2.5 text-xs text-muted-foreground">
-              {recheck.isPending
-                ? "Checking DNS…"
-                : dnsQuery.dataUpdatedAt > 0
-                  ? `Checked ${ago(now - dnsQuery.dataUpdatedAt)}`
-                  : null}
+            ) : null}
+            <DeleteDomainButton
+              domain={domain.domain}
+              status={domain.status}
+              pending={remove.isPending}
+              onConfirm={() => remove.mutate()}
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <div
+            role="progressbar"
+            aria-label="DNS records found"
+            aria-valuemin={0}
+            aria-valuemax={verified ? 1 : progress.total}
+            aria-valuenow={verified ? 1 : progress.found}
+            className="h-1.5 overflow-hidden rounded-full bg-muted"
+          >
+            <span
+              className="block h-full rounded-full bg-success transition-[width] duration-300"
+              style={{
+                width: `${String(verified ? 100 : progressPercent(progress))}%`,
+              }}
+            />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {loading && !verified ? (
+              <Skeleton className="h-5 w-72 max-w-full" />
+            ) : (
+              <p role="status" className="text-sm text-muted-foreground">
+                {summary}
+              </p>
+            )}
+            {verified ? (
               <Button
-                variant="outline"
+                variant="ghost"
                 size="sm"
-                disabled={recheck.isPending}
-                onClick={() => recheck.mutate()}
+                aria-expanded={showRecords}
+                onClick={() => setShowRecords((v) => !v)}
               >
+                {showRecords ? "Hide records" : "Show records"}
                 <Icon
-                  icon={RefreshIcon}
+                  icon={ArrowDown01Icon}
                   className={cn(
-                    "size-3.5",
-                    recheck.isPending && "animate-spin"
+                    "transition-transform",
+                    showRecords && "rotate-180"
                   )}
                 />
-                Check now
               </Button>
-            </span>
+            ) : (
+              <span className="inline-flex items-center gap-2.5 text-xs text-muted-foreground">
+                {recheck.isPending
+                  ? "Checking DNS…"
+                  : dnsQuery.dataUpdatedAt > 0
+                    ? `Checked ${ago(now - dnsQuery.dataUpdatedAt)}`
+                    : null}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={recheck.isPending}
+                  onClick={() => recheck.mutate()}
+                >
+                  <Icon
+                    icon={RefreshIcon}
+                    className={cn(recheck.isPending && "animate-spin")}
+                  />
+                  Check now
+                </Button>
+              </span>
+            )}
+          </div>
+        </div>
+
+        {verified ? null : (
+          <DnsAlerts conflicts={progress.conflicts} fixes={dns?.fixes ?? []} />
+        )}
+      </FramePanel>
+
+      {open && (loading || recordsError || records.length > 0) ? (
+        <FramePanel>
+          {loading ? (
+            <div className="flex flex-col gap-2">
+              <Skeleton className="h-10 w-full rounded-lg" />
+              <Skeleton className="h-10 w-full rounded-lg" />
+              <Skeleton className="h-10 w-full rounded-lg" />
+            </div>
+          ) : recordsError ? (
+            <Alert variant="destructive">
+              <Icon icon={Alert02Icon} />
+              <AlertDescription>
+                Couldn&apos;t load the records for this domain.
+              </AlertDescription>
+              <AlertAction>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => dnsQuery.refetch()}
+                >
+                  Retry
+                </Button>
+              </AlertAction>
+            </Alert>
+          ) : (
+            <DnsRecordsTable
+              domain={domain.domain}
+              records={records}
+              zone={zone}
+              full={full}
+              onFullChange={setFull}
+              checked={hasReport && !progress.unchecked}
+            />
           )}
-        </div>
-      </div>
-
-      {!verified && progress.conflicts > 0 ? (
-        <div className="flex gap-2.5 rounded-xl border border-warning/40 bg-warning-bg px-3.5 py-3">
-          <Icon
-            icon={Alert02Icon}
-            className="mt-0.5 size-4 shrink-0 text-warning"
-          />
-          <p className="text-sm leading-6 text-muted-foreground">
-            <b className="text-foreground">
-              {progress.conflicts === 1
-                ? "1 record is blocked"
-                : `${String(progress.conflicts)} records are blocked`}{" "}
-              by something already in your DNS.
-            </b>{" "}
-            The fix is under each one marked below.
-          </p>
-        </div>
+        </FramePanel>
       ) : null}
-
-      {!verified && dns && dns.fixes.length > 0 ? (
-        <div className="rounded-xl border border-warning/40 bg-warning-bg px-3.5 py-3">
-          <div className="text-sm font-medium text-foreground">
-            How to fix your DNS
-          </div>
-          <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-xs leading-5 text-foreground">
-            {dns.fixes.map((fix) => (
-              <li key={fix}>{fix}</li>
-            ))}
-          </ol>
-        </div>
-      ) : null}
-
-      {open ? (
-        loading ? (
-          <div className="space-y-2">
-            <Skeleton className="h-10 w-full rounded-xl" />
-            <Skeleton className="h-10 w-full rounded-xl" />
-            <Skeleton className="h-10 w-full rounded-xl" />
-          </div>
-        ) : dnsQuery.isError && records.length === 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border px-3.5 py-3">
-            <p className="text-sm text-muted-foreground">
-              Couldn&apos;t load the records for this domain.
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => dnsQuery.refetch()}
-            >
-              Retry
-            </Button>
-          </div>
-        ) : records.length > 0 ? (
-          <DnsRecordsTable
-            domain={domain.domain}
-            records={records}
-            zone={zone}
-            full={full}
-            onFullChange={setFull}
-            checked={hasReport && !progress.unchecked}
-          />
-        ) : null
-      ) : null}
-    </section>
+    </Frame>
   );
 }

@@ -1,12 +1,14 @@
 "use client";
 
-import { PlusSignIcon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 
 import { Icon } from "@/components/common";
 import { ListPager } from "@/components/common/list-pager";
+import { Alert, AlertAction, AlertDescription } from "@/components/reui/alert";
+import { Frame, FramePanel } from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -63,7 +65,7 @@ function AddDomainForm({
         if (valid && !create.isPending) create.mutate();
       }}
     >
-      <div className="space-y-1.5">
+      <div className="flex flex-col gap-1.5">
         <label
           htmlFor={inputId}
           className="text-sm font-medium text-foreground"
@@ -121,64 +123,78 @@ export function SenderDomains({
 
   if (query.isLoading) {
     return (
-      <div className="space-y-3">
-        <Skeleton className="h-5 w-56" />
-        <Skeleton className="h-1 w-full rounded-full" />
-        <Skeleton className="h-24 w-full rounded-xl" />
-      </div>
+      <Frame spacing="default" aria-busy="true">
+        <FramePanel className="flex flex-col gap-4">
+          <Skeleton className="h-5 w-56" />
+          <Skeleton className="h-1.5 w-full rounded-full" />
+          <Skeleton className="h-24 w-full rounded-lg" />
+        </FramePanel>
+      </Frame>
     );
   }
 
   if (query.isError) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border px-3.5 py-3">
-        <p className="text-sm text-muted-foreground">
+      <Alert variant="destructive">
+        <Icon icon={Alert02Icon} />
+        <AlertDescription>
           Couldn&apos;t load your sending domains.
-        </p>
-        <Button variant="outline" size="sm" onClick={() => query.refetch()}>
-          Retry
-        </Button>
-      </div>
+        </AlertDescription>
+        <AlertAction>
+          <Button variant="outline" size="sm" onClick={() => query.refetch()}>
+            Retry
+          </Button>
+        </AlertAction>
+      </Alert>
     );
   }
 
   if (!domains || domains.length === 0) {
     return (
-      <AddDomainForm
-        organizationId={organizationId}
-        defaultDomain={defaultDomain}
-      />
+      <Frame spacing="default">
+        <FramePanel>
+          <AddDomainForm
+            organizationId={organizationId}
+            defaultDomain={defaultDomain}
+          />
+        </FramePanel>
+      </Frame>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-6 divide-y divide-border [&>*+*]:pt-6">
-        {pager.items.map((domain) => (
-          <SenderDomainPanel
-            key={domain.id}
-            domain={domain}
-            organizationId={organizationId}
-            orgName={orgName}
-          />
-        ))}
-      </div>
+    <div className="flex flex-col gap-4">
+      {pager.items.map((domain) => (
+        <SenderDomainPanel
+          key={domain.id}
+          domain={domain}
+          organizationId={organizationId}
+          orgName={orgName}
+        />
+      ))}
       <ListPager pagination={pager} label="domains" />
 
-      <div className="border-t border-border pt-5">
-        {adding ? (
-          <AddDomainForm
-            organizationId={organizationId}
-            defaultDomain=""
-            onAdded={() => setAdding(false)}
-          />
-        ) : (
-          <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
-            <Icon icon={PlusSignIcon} className="size-4" />
-            Add another domain
-          </Button>
-        )}
-      </div>
+      {adding ? (
+        <Frame spacing="default">
+          <FramePanel>
+            <AddDomainForm
+              organizationId={organizationId}
+              defaultDomain=""
+              onAdded={() => setAdding(false)}
+            />
+          </FramePanel>
+        </Frame>
+      ) : (
+        <Button
+          variant="outline"
+          size="sm"
+          className="self-start"
+          onClick={() => setAdding(true)}
+        >
+          <Icon icon={PlusSignIcon} />
+          Add another domain
+        </Button>
+      )}
     </div>
   );
 }

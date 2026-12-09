@@ -1,10 +1,17 @@
 "use client";
 
-import { ArrowRight01Icon, SentIcon } from "@hugeicons/core-free-icons";
+import { SentIcon } from "@hugeicons/core-free-icons";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 
 import { Icon } from "@/components/common";
+import {
+  Frame,
+  FrameDescription,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -13,8 +20,7 @@ import { useChannelReadiness } from "../hooks/use-channel-readiness";
 import type { ChannelId } from "../types/channel";
 import { outstandingChannels } from "../utils/handoff";
 import { ChannelDetail } from "./channel-detail";
-import { CHANNEL_ICON } from "./channel-icons";
-import { ChannelStatusBadge } from "./channel-status-badge";
+import { ChannelRow } from "./channel-row";
 import { HandoffDialog } from "./setup/handoff-dialog";
 
 const isChannelId = (value: string | null): value is ChannelId =>
@@ -70,11 +76,13 @@ export function ChannelsTab() {
   const unknown = readiness.filter((c) => c.status === "unknown").length;
 
   return (
-    <div className="space-y-5">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h2 className="text-sm font-semibold text-foreground">Channels</h2>
-          <p className="max-w-xl text-xs leading-5 text-muted-foreground">
+    <Frame spacing="default">
+      <FrameHeader className="flex-row flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <FrameTitle>
+            <h2>Channels</h2>
+          </FrameTitle>
+          <FrameDescription className="max-w-xl text-xs">
             {isLoading
               ? "Checking which channels can send…"
               : `${String(live)} of ${String(readiness.length)} can send${
@@ -82,56 +90,45 @@ export function ChannelsTab() {
                 }.`}{" "}
             Each needs one setup. Open a channel to do it, or send the steps to
             whoever holds the keys.
-          </p>
+          </FrameDescription>
         </div>
         {!isLoading && outstanding.length > 0 ? (
           <Button variant="outline" size="sm" onClick={() => setHanding(true)}>
-            <Icon icon={SentIcon} className="size-4" />
+            <Icon icon={SentIcon} />
             Send setup to someone
           </Button>
         ) : null}
-      </header>
+      </FrameHeader>
 
-      {isLoading ? (
-        <div className="space-y-2">
-          <Skeleton className="h-16 rounded-xl" />
-          <Skeleton className="h-16 rounded-xl" />
-          <Skeleton className="h-16 rounded-xl" />
-        </div>
-      ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border">
-          {readiness.map((c) => (
-            <li key={c.id}>
-              <button
-                type="button"
-                onClick={() => setOpen(c.id)}
-                className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/30"
-              >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
-                  <Icon icon={CHANNEL_ICON[c.id]} className="size-5" />
+      {/* A list of full-width rows, so the panel's own inset goes. */}
+      <FramePanel className="p-0">
+        {isLoading ? (
+          <ul aria-busy="true" className="divide-y divide-border">
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="flex items-center gap-3 px-4 py-3">
+                <Skeleton className="size-9 rounded-lg" />
+                <span className="flex flex-1 flex-col gap-1.5">
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="h-3 w-56 max-w-full" />
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium text-foreground">
-                    {c.label}
-                  </span>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    {c.blocker ?? CHANNEL_META[c.id].reaches}
-                  </span>
-                </span>
-                <ChannelStatusBadge status={c.status} />
-                <span className="hidden w-20 shrink-0 items-center justify-end gap-0.5 text-xs font-medium text-link sm:inline-flex">
-                  {c.status === "connected" ? "Manage" : "Set up"}
-                  <Icon icon={ArrowRight01Icon} className="size-4" />
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+                <Skeleton className="h-5 w-16 rounded-full" />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul className="divide-y divide-border">
+            {readiness.map((c) => (
+              <li key={c.id}>
+                <ChannelRow channel={c} onOpen={setOpen} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </FramePanel>
 
       {handing ? (
         <HandoffDialog open onOpenChange={setHanding} channels={outstanding} />
       ) : null}
-    </div>
+    </Frame>
   );
 }

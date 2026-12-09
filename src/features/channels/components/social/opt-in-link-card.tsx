@@ -61,13 +61,13 @@ export function OptInLinkCard<T extends { expiresInSeconds: number }>({
   const minutes = current ? Math.round(current.expiresInSeconds / 60) : 0;
 
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-card p-4">
-      <div className="space-y-1">
+    <section className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1">
         <h3 className="text-sm font-medium text-foreground">Opt in a wallet</h3>
         <p className="text-xs text-muted-foreground">{description}</p>
       </div>
 
-      <div className="space-y-1.5">
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor={inputId}>Wallet address</Label>
         <div className="flex items-center gap-2">
           <Input
@@ -90,7 +90,7 @@ export function OptInLinkCard<T extends { expiresInSeconds: number }>({
       </div>
 
       {current ? (
-        <div className="space-y-2 border-t border-border pt-3">
+        <div className="flex flex-col gap-2 border-t border-border pt-3">
           <Row label="For wallet" value={current.walletAddress} />
           {rows(current).map((row) => (
             <Row key={row.label} label={row.label} value={row.value} />
@@ -100,13 +100,13 @@ export function OptInLinkCard<T extends { expiresInSeconds: number }>({
           </p>
         </div>
       ) : null}
-    </div>
+    </section>
   );
 }
 
 function Row({ label, value }: OptInLinkRow) {
   return (
-    <div className="space-y-1">
+    <div className="flex flex-col gap-1">
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="flex items-center gap-1.5">
         <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1 text-xs text-foreground">

@@ -1,4 +1,4 @@
-import type { WebhookEndpoint } from "../contracts";
+import type { KeyScope, WebhookEndpoint } from "../contracts";
 import { API_ENDPOINTS, type ApiEndpoint } from "../data/api-reference";
 import { TOPIC_DESCRIPTIONS, TOPIC_GROUPS } from "../data/webhook-topics";
 
@@ -118,3 +118,17 @@ export function groupEndpoints(endpoints: ApiEndpoint[]): ApiEndpointGroup[] {
   }
   return [...groups.entries()].map(([group, items]) => ({ group, items }));
 }
+
+/** Each key scope as the key list and the create dialog name it. */
+export const KEY_SCOPE_LABEL: Record<KeyScope, string> = {
+  read_write: "Read and write",
+  read_only: "Read only",
+  send_only: "Send only",
+};
+
+/** Key scopes in the order the create dialog offers them. */
+export const KEY_SCOPE_ORDER: readonly KeyScope[] = [
+  "read_write",
+  "read_only",
+  "send_only",
+];

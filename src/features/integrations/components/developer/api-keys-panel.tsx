@@ -20,6 +20,7 @@ import type { DeveloperKey, KeyStatus } from "@/integrations/contracts";
 import { API_BASE_URL, AUTH_HEADER } from "@/integrations/data/api-reference";
 import { developerQueries } from "@/integrations/developer.queries";
 import { DeveloperApiError } from "@/integrations/developer.service";
+import { KEY_SCOPE_LABEL } from "@/integrations/utils/developer";
 
 const ROW = "rounded-lg border border-line-subtle bg-card px-3 py-2.5 text-sm";
 
@@ -82,9 +83,7 @@ function KeyRow({ keyRow, onRoll, onRevoke }: KeyRowProps) {
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-ink-tertiary">
         <code className="font-mono">{keyRow.prefix || "sk_••••"}</code>
-        <span>
-          {keyRow.scope === "read_only" ? "Read only" : "Read and write"}
-        </span>
+        <span>{KEY_SCOPE_LABEL[keyRow.scope]}</span>
         <span>
           {keyRow.lastUsedAt
             ? `Used ${formatRelativeTime(keyRow.lastUsedAt)}`

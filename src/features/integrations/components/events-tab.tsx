@@ -62,10 +62,17 @@ export function EventsTab() {
   const eventCount = catalogQuery.data?.events.length;
   const tiles = useMemo(
     () => [
-      contractsTile(settingsQuery.isSuccess ? contracts.length : null),
+      contractsTile(
+        settingsQuery.isError
+          ? null
+          : settingsQuery.isSuccess
+            ? contracts.length
+            : undefined
+      ),
       productEventsTile(catalogQuery.isError ? null : catalogQuery.data),
     ],
     [
+      settingsQuery.isError,
       settingsQuery.isSuccess,
       contracts.length,
       catalogQuery.isError,
@@ -109,6 +116,8 @@ export function EventsTab() {
         <ContractsView
           contracts={contracts}
           isLoading={settingsQuery.isLoading}
+          error={settingsQuery.isError ? settingsQuery.error.message : null}
+          onRetry={() => settingsQuery.refetch()}
           chainLabel={chainLabel}
           onAdd={() => setAdding(true)}
         />
@@ -116,6 +125,8 @@ export function EventsTab() {
         <ProductEvents
           catalog={catalogQuery.data}
           isLoading={catalogQuery.isLoading}
+          isRefreshing={catalogQuery.isFetching}
+          onRefresh={() => catalogQuery.refetch()}
           error={catalogQuery.error ? catalogQuery.error.message : null}
         />
       )}

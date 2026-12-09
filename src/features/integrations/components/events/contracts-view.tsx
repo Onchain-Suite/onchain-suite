@@ -14,6 +14,9 @@ import type { ProjectSettingsAddressRow } from "@/settings";
 export interface ContractsViewProps {
   contracts: ProjectSettingsAddressRow[];
   isLoading: boolean;
+  /** Why the contracts could not be read, or null. */
+  error: string | null;
+  onRetry: () => void;
   /** A chain's name from its key. */
   chainLabel: (slug?: string) => string;
   onAdd: () => void;
@@ -23,6 +26,8 @@ export interface ContractsViewProps {
 export function ContractsView({
   contracts,
   isLoading,
+  error,
+  onRetry,
   chainLabel,
   onAdd,
 }: ContractsViewProps) {
@@ -43,6 +48,15 @@ export function ContractsView({
           <Skeleton className="h-12 w-full rounded-xl" />
           <Skeleton className="h-12 w-full rounded-xl" />
         </div>
+      ) : error ? (
+        <EventsEmpty>
+          <span className="flex flex-wrap items-center justify-center gap-3">
+            Your contracts did not load: {error}
+            <Button variant="outline" size="sm" onClick={onRetry}>
+              Retry
+            </Button>
+          </span>
+        </EventsEmpty>
       ) : contracts.length === 0 ? (
         <EventsEmpty>
           No contracts indexed yet. Add one and its holders become an audience,

@@ -24,11 +24,19 @@ import {
 const LABEL =
   "text-[11.5px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase";
 
+/** Which keys may call an endpoint, in the badge beside it. */
+const SCOPE_NOTE: Record<ApiEndpoint["scope"], string> = {
+  write: "Needs a read and write key",
+  read: "Read and write or read only key",
+  send: "Read and write or send only key",
+  any: "Any key",
+};
+
 function MethodBadge({ method }: { method: ApiMethod }) {
   return (
     <span
       className={cn(
-        "inline-flex w-11 shrink-0 justify-center rounded px-1 py-0.5 font-mono text-[10.5px] font-semibold",
+        "inline-flex w-12 shrink-0 justify-center rounded px-1 py-0.5 font-mono text-[10.5px] font-semibold",
         method === "GET" ? "bg-info-bg text-info" : "bg-warning-bg text-warning"
       )}
     >
@@ -47,9 +55,7 @@ function EndpointDetail({ endpoint }: { endpoint: ApiEndpoint }) {
           {endpoint.path}
         </code>
         <ToneBadge tone={endpoint.scope === "write" ? "info" : "neutral"}>
-          {endpoint.scope === "write"
-            ? "Needs a read and write key"
-            : "Any key"}
+          {SCOPE_NOTE[endpoint.scope]}
         </ToneBadge>
       </header>
       <p className="text-sm leading-relaxed text-ink-secondary">

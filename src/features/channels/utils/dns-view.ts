@@ -11,7 +11,7 @@
  */
 import type { DnsRecordRow } from "./domain-dns";
 
-export type DnsGroupId = "dkim" | "bounce" | "dmarc" | "other";
+export type DnsGroupId = "dkim" | "bounce" | "dmarc" | "verify" | "other";
 
 export interface DnsGroup {
   id: DnsGroupId;
@@ -35,6 +35,11 @@ export const DNS_GROUPS: readonly DnsGroup[] = [
     id: "dmarc",
     title: "Policy (DMARC)",
     why: "Tells inboxes what to do with mail that fails the checks",
+  },
+  {
+    id: "verify",
+    title: "Verification (optional)",
+    why: "Shows the domain sends with OnchainSuite. Not needed to send",
   },
   { id: "other", title: "Other records", why: "" },
 ];
@@ -117,6 +122,7 @@ export function dnsGroupOf(
     return "dkim";
   }
   if (name.startsWith("_dmarc") || value.startsWith("v=dmarc1")) return "dmarc";
+  if (value.startsWith("onchainsuite-verification=")) return "verify";
   if (type === "MX" || value.startsWith("v=spf1")) return "bounce";
   return "other";
 }
@@ -156,20 +162,22 @@ export function dnsProgress(
   records: ReadonlyArray<
     Pick<
       DnsRecordRow,
-      "verified" | "verificationLabel" | "conflict" | "current"
+      "verified" | "verificationLabel" | "conflict" | "current" | "optional"
     >
   >
 ): DnsProgress {
-  const total = records.length;
-  const found = records.filter((r) => r.verified === true).length;
+  // Optional records never count: the domain is done without them.
+  const required = records.filter((r) => r.optional !== true);
+  const total = required.length;
+  const found = required.filter((r) => r.verified === true).length;
   return {
     total,
     found,
-    conflicts: records.filter(needsFix).length,
+    conflicts: required.filter(needsFix).length,
     left: total - found,
     unchecked:
       total > 0 &&
-      records.every(
+      required.every(
         (r) =>
           r.verified === undefined &&
           r.verificationLabel === undefined &&

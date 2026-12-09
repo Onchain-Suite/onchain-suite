@@ -5,7 +5,11 @@ import { useMemo } from "react";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import type { ChannelReadiness, SocialChannelId,ChannelId } from "../types/channel";
+import type {
+  ChannelId,
+  ChannelReadiness,
+  SocialChannelId,
+} from "../types/channel";
 import {
   deriveChannelReadiness,
   type ReadinessInputs,

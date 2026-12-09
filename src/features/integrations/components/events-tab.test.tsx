@@ -44,6 +44,23 @@ vi.mock("../events.service", () => ({
     })),
   },
 }));
+vi.mock("@/audience/contract-index.service", () => ({
+  contractIndexService: {
+    list: vi.fn(async () => [
+      {
+        id: "idx_1",
+        chain: "base-mainnet",
+        address: "0x1F9840a85d5aF5bf1D1762F925BDADdC4201F984",
+        label: null,
+        contractName: "AcmePacks",
+        phase: "backfilling",
+        eventsIndexed: 1234,
+        events: [],
+        progress: 0.42,
+      },
+    ]),
+  },
+}));
 vi.mock("@/audience/components/import-contracts-dialog", () => ({
   ImportContractsDialog: ({ open }: { open: boolean }) =>
     open ? <div role="dialog">Add a contract</div> : null,
@@ -78,6 +95,14 @@ describe("EventsTab", () => {
     expect(
       screen.getByRole("radio", { name: "Indexed contracts · 2" })
     ).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("shows each contract's indexing status beside it", async () => {
+    renderTab();
+
+    expect(await screen.findByText("Backfilling")).toBeInTheDocument();
+    expect(screen.getByText("1,234 events · 42%")).toBeInTheDocument();
+    expect(screen.getByText("Holders only")).toBeInTheDocument();
   });
 
   it("switches to product events in the same space", async () => {

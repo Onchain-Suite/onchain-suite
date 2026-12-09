@@ -8,11 +8,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { EventsPane } from "./events-pane";
 import { EventsEmpty, EventsRow, EventsTable } from "./events-table";
+import { ContractIndexCell } from "@/audience/client";
+import type { IndexedContractRow } from "@/integrations/utils/contract-rows";
 import { shortAddress } from "@/integrations/utils/events";
-import type { ProjectSettingsAddressRow } from "@/settings";
 
 export interface ContractsViewProps {
-  contracts: ProjectSettingsAddressRow[];
+  /** Tracked contracts joined to their event indexes. */
+  contracts: IndexedContractRow[];
   isLoading: boolean;
   /** Why the contracts could not be read, or null. */
   error: string | null;
@@ -65,16 +67,17 @@ export function ContractsView({
         </EventsEmpty>
       ) : (
         <EventsTable
-          columns="minmax(0,2fr) minmax(0,1fr)"
+          columns="minmax(0,2fr) minmax(0,1fr) minmax(0,1.6fr)"
           head={
             <>
               <span>Contract</span>
               <span>Chain</span>
+              <span>Indexing</span>
             </>
           }
         >
           {contracts.map((c) => (
-            <EventsRow key={`${c.chain ?? ""}-${c.address}`}>
+            <EventsRow key={c.key}>
               <span className="flex min-w-0 flex-col gap-0.5">
                 <b className="truncate text-[13.5px] font-medium text-foreground">
                   {c.label ?? shortAddress(c.address)}
@@ -86,6 +89,7 @@ export function ContractsView({
                 ) : null}
               </span>
               <span className="truncate">{chainLabel(c.chain)}</span>
+              <ContractIndexCell index={c.index} />
             </EventsRow>
           ))}
         </EventsTable>

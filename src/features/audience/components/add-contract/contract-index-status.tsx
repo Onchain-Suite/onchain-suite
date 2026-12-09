@@ -1,0 +1,96 @@
+"use client";
+
+import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
+import { useQuery } from "@tanstack/react-query";
+
+import { Icon } from "@/components/common";
+import { Frame, FramePanel } from "@/components/reui/frame";
+import { Progress } from "@/components/ui/progress";
+
+import { ContractIndexPhaseBadge } from "./contract-index-phase-badge";
+import { contractIndexQueries } from "@/audience/contract-index.queries";
+import type { ContractIndexView } from "@/audience/contracts";
+import {
+  formatCount,
+  PHASE_PRESENTATION,
+  progressPercent,
+} from "@/audience/utils/contract-index";
+
+export interface ContractIndexStatusProps {
+  orgId: string | null;
+  /** The index as create returned it; replaced by the polled list's copy. */
+  created: ContractIndexView;
+}
+
+/** After submit: the index's phase, events indexed and progress, kept fresh. */
+export function ContractIndexStatus({
+  orgId,
+  created,
+}: ContractIndexStatusProps) {
+  const listQuery = useQuery({
+    ...contractIndexQueries.indexes(orgId),
+    enabled: Boolean(orgId),
+  });
+  const index = listQuery.data?.find((i) => i.id === created.id) ?? created;
+  const percent = progressPercent(index.progress);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-start gap-3">
+        <Icon
+          icon={CheckmarkCircle02Icon}
+          className="mt-0.5 size-5 text-success"
+          aria-hidden="true"
+        />
+        <div className="flex flex-col gap-0.5">
+          <p className="text-sm font-semibold text-foreground">
+            Indexing {index.label ?? index.contractName ?? "your contract"}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            You can close this window. Progress also shows in the Events tab,
+            and indexed events land in each wallet&apos;s activity.
+          </p>
+        </div>
+      </div>
+
+      <Frame spacing="sm">
+        <FramePanel>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <ContractIndexPhaseBadge phase={index.phase} />
+            <span className="text-sm text-foreground" aria-live="polite">
+              {formatCount(index.eventsIndexed)} event
+              {index.eventsIndexed === 1 ? "" : "s"} indexed
+            </span>
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {PHASE_PRESENTATION[index.phase].blurb}
+          </p>
+          {percent !== null && index.phase !== "live" ? (
+            <div className="mt-3 flex items-center gap-3">
+              <Progress
+                value={percent}
+                className="h-1.5"
+                aria-label="Backfill progress"
+              />
+              <span className="w-10 shrink-0 text-right text-xs text-muted-foreground">
+                {percent}%
+              </span>
+            </div>
+          ) : null}
+          {index.error ? (
+            <p className="mt-2 text-xs text-destructive">{index.error}</p>
+          ) : null}
+          {index.events.length > 0 ? (
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+              {index.events.map((event) => (
+                <li key={event.topic0}>
+                  {event.name} · {formatCount(event.count)}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </FramePanel>
+      </Frame>
+    </div>
+  );
+}

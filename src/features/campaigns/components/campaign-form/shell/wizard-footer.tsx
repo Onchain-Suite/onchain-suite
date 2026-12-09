@@ -64,7 +64,8 @@ export const WizardFooter = memo(function WizardFooter({
           type="button"
           onClick={onNext}
           disabled={
-            !campaignId ||
+            // No `!campaignId` here: a new campaign's draft is created by this
+            // very click (see useCampaignBootstrap), not on page load.
             isBootstrapping ||
             isHydrating ||
             // Continue persists from the form (audience on step 1, content on

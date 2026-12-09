@@ -45,16 +45,18 @@ export function useCampaignHydration({
 
   useEffect(() => {
     const hydrate = async () => {
-      if (!campaignId) return;
       if (hasHydratedCampaign) return;
 
       if (!initialCampaignFromUrl) {
-        // Nothing to load - the form defaults are the source of truth.
+        // A new campaign: nothing to load, the form defaults are the source of
+        // truth. Settled up front, not once the draft exists, because the
+        // draft is only created on the user's first change or Continue.
         setAudienceHydrationOk(true);
         setContentHydrationOk(true);
         setHasHydratedCampaign(true);
         return;
       }
+      if (!campaignId) return;
 
       setIsHydratingCampaign(true);
       try {

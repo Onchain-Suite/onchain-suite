@@ -25,7 +25,8 @@ import type { CampaignFormData } from "@/campaigns/validations";
 export interface WizardNavigationParams {
   form: UseFormReturn<CampaignFormData>;
   campaignId: string | undefined;
-  bootstrapError: string | null;
+  /** Create the draft if it does not exist yet (Continue is user intent). */
+  ensureCampaign: () => Promise<string | undefined>;
   safeSearchParams: URLSearchParams;
   currentStep: number;
   setCurrentStep: Dispatch<SetStateAction<number>>;
@@ -93,7 +94,7 @@ async function flushAudience(
 export function useWizardNavigation({
   form,
   campaignId,
-  bootstrapError,
+  ensureCampaign,
   safeSearchParams,
   currentStep,
   setCurrentStep,
@@ -102,10 +103,10 @@ export function useWizardNavigation({
   const router = useRouter();
 
   const syncUrlStep = useCallback(
-    (nextStep: number) => {
+    (nextStep: number, id: string | undefined = campaignId) => {
       const next = new URLSearchParams(safeSearchParams.toString());
       next.set("step", String(nextStep));
-      if (campaignId) next.set("campaign", campaignId);
+      if (id) next.set("campaign", id);
       router.replace(`/campaigns/new?${next.toString()}`);
     },
     [campaignId, router, safeSearchParams]
@@ -137,24 +138,20 @@ export function useWizardNavigation({
       }
       return;
     }
-    if (!campaignId) {
-      if (bootstrapError) {
-        toast.error(bootstrapError);
-        return;
-      }
-      toast.error("Campaign is still being created. Try again in a moment.");
-      return;
-    }
+    // The draft is created lazily; Continue is the point it must exist.
+    // ensureCampaign already surfaced any failure.
+    const id = campaignId ?? (await ensureCampaign());
+    if (!id) return;
 
     try {
       if (currentStep === 1) {
-        await flushAudience(campaignId, form.getValues(), segments);
+        await flushAudience(id, form.getValues(), segments);
       }
 
       if (currentStep === 2) {
         // Persist the message + template before moving to the preview so it
         // renders the current edits.
-        await persistCampaignContent(campaignId, form.getValues());
+        await persistCampaignContent(id, form.getValues());
       }
     } catch (e) {
       const message = e instanceof Error ? e.message : "Failed to save step";
@@ -165,11 +162,11 @@ export function useWizardNavigation({
     if (currentStep < TOTAL_STEPS) {
       const nextStep = currentStep + 1;
       setCurrentStep(nextStep);
-      syncUrlStep(nextStep);
+      syncUrlStep(nextStep, id);
     }
   }, [
-    bootstrapError,
     campaignId,
+    ensureCampaign,
     currentStep,
     form,
     segments,

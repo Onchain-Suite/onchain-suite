@@ -73,11 +73,13 @@ export function CreateCampaignPage() {
     campaignId,
     isBootstrappingCampaign,
     bootstrapError,
+    ensureCampaign,
     retryBootstrap,
   } = useCampaignBootstrap({
     form,
     initialCampaignFromUrl,
     safeSearchParams,
+    currentStep,
     currentStepRef,
   });
   // The email editor refused to save this campaign's latest design; sending
@@ -140,7 +142,7 @@ export function CreateCampaignPage() {
   const { handleNext, handleBack, goToStep } = useWizardNavigation({
     form,
     campaignId,
-    bootstrapError,
+    ensureCampaign,
     safeSearchParams,
     currentStep,
     setCurrentStep,
@@ -198,12 +200,10 @@ export function CreateCampaignPage() {
                 />
                 <div className="min-w-0">
                   <div className="rounded-2xl border border-border bg-card shadow-sm transition-all duration-300">
-                    {!campaignId && (
-                      <BootstrapNotice
-                        bootstrapError={bootstrapError}
-                        onRetry={retryBootstrap}
-                      />
-                    )}
+                    <BootstrapNotice
+                      bootstrapError={campaignId ? null : bootstrapError}
+                      onRetry={retryBootstrap}
+                    />
                     {currentStep === 1 && (
                       <AudienceStep
                         form={form}

@@ -41,14 +41,17 @@ export function TopicPicker({
       </Button>
     </div>
   ) : (
-    <div className="grid content-start gap-3 sm:grid-cols-2">
+    // CSS columns, not a grid: a grid row stretches every box to its tallest
+    // neighbour, which left a short family (Loops, one event) as a tall empty
+    // box beside Transactional email. Columns let each box keep its own height.
+    <div className="gap-3 sm:columns-2">
       {groups.map((g) => {
         const ids = g.topics.map((t) => t.id);
         const all = ids.every((id) => events.includes(id));
         return (
           <fieldset
             key={g.group}
-            className="flex flex-col gap-2 rounded-lg border border-border px-3 pt-1 pb-3"
+            className="mb-3 flex break-inside-avoid flex-col gap-2 rounded-lg border border-border px-3 pt-1 pb-3 last:mb-0"
           >
             <legend className="flex items-center gap-2 px-1 text-xs font-semibold text-foreground">
               {g.group}

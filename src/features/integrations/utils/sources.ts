@@ -1,6 +1,7 @@
 import type { ConnectionSummary } from "../contracts";
 import { connectorFor } from "../data/connectors";
 import { MIGRATIONS } from "../data/migrations";
+import { pushIngestFor } from "../data/push-sources";
 import { FALLBACK_IDS, SETUP_DOC_BASE, SOURCES } from "../data/sources";
 import type {
   DataSource,
@@ -65,7 +66,12 @@ export function migrationCoverage(
 }
 
 /** Sources that are real without a connector: the events API and file import. */
-const BUILT_IN_ROUTES = new Set(["csv", "sdk", "webhook-in"]);
+const BUILT_IN_ROUTES = new Set(["csv", "sdk"]);
+
+/** Where a source that is a page of the app, not a connection, is done. */
+export const SOURCE_PAGE: Record<string, string> = {
+  csv: "/audience/import-export",
+};
 
 /**
  * A source's live status. Contracts are connected once any is indexed; a
@@ -81,6 +87,8 @@ export function sourceStatus(
   if (source.id === "contracts") {
     return contractCount > 0 ? "connected" : "available";
   }
+  // Pushes to an ingest URL with the sk_ key: always available, never saved.
+  if (pushIngestFor(source.id)) return "available";
   const def = connectorFor(source.id);
   if (def) {
     return connections?.some((c) => c.connector === def.id && c.verified)

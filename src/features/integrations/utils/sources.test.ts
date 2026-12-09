@@ -109,8 +109,25 @@ describe("sourceStatus", () => {
   });
 
   it("reads anything with no backend as soon, but keeps the events API and CSV", () => {
-    expect(sourceStatus(byId("segment"), [], 0)).toBe("soon");
+    expect(sourceStatus(byId("ga4"), [], 0)).toBe("soon");
     expect(sourceStatus(byId("sdk"), [], 0)).toBe("available");
-    expect(sourceStatus(byId("csv"), [], 0)).toBe("connected");
+    expect(sourceStatus(byId("csv"), [], 0)).toBe("available");
+  });
+
+  it("offers every source that pushes to an ingest URL", () => {
+    for (const id of [
+      "segment",
+      "rudderstack",
+      "posthog",
+      "mixpanel",
+      "amplitude",
+      "zapier",
+      "make",
+      "n8n",
+      "indexer",
+      "webhook-in",
+    ]) {
+      expect(sourceStatus(byId(id), [], 0), id).toBe("available");
+    }
   });
 });

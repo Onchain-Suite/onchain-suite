@@ -4,6 +4,7 @@ import {
   CheckmarkCircle02Icon,
   PlusSignIcon,
 } from "@hugeicons/core-free-icons";
+import Link from "next/link";
 import { useState } from "react";
 
 import { hugeicon } from "@/components/common";
@@ -19,19 +20,21 @@ import {
 
 import { ConnectorPanel } from "../connect/connector-panel";
 import { EventsApiPanel } from "./events-api-panel";
+import { PushSourcePanel } from "./push-source-panel";
 import { SourceActions } from "./source-actions";
 import { FreshChip } from "./source-visuals";
 import { connectorFor } from "@/integrations/data/connectors";
+import { pushIngestFor } from "@/integrations/data/push-sources";
 import { FRESHNESS } from "@/integrations/data/sources";
 import { requestSource } from "@/integrations/hooks/use-requested-sources";
 import type { DataSource } from "@/integrations/types/sources";
-import { setupDocUrl } from "@/integrations/utils/sources";
+import { setupDocUrl, SOURCE_PAGE } from "@/integrations/utils/sources";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 
-/** Sources that are the events API itself rather than a connector. */
-const EVENTS_API_SOURCES = new Set(["sdk", "webhook-in"]);
+/** The SDK source is the events API itself rather than a connector. */
+const EVENTS_API_SOURCES = new Set(["sdk"]);
 
 export interface ConnectSourceDialogProps {
   source: DataSource | null;
@@ -48,7 +51,9 @@ export function ConnectSourceDialog({
   source,
   onOpenChange,
 }: ConnectSourceDialogProps) {
-  const def = source ? connectorFor(source.id) : null;
+  const push = source ? pushIngestFor(source.id) : null;
+  // A source that pushes to us has nothing to save: show its URL, not a form.
+  const def = source && !push ? connectorFor(source.id) : null;
 
   return (
     <Dialog open={Boolean(source)} onOpenChange={onOpenChange}>
@@ -67,7 +72,13 @@ export function ConnectSourceDialog({
               <span>{FRESHNESS[source.freshness].can}</span>
             </p>
 
-            {def ? (
+            {SOURCE_PAGE[source.id] ? (
+              <Button asChild size="sm" className="self-start">
+                <Link href={SOURCE_PAGE[source.id]}>Import a file</Link>
+              </Button>
+            ) : push ? (
+              <PushSourcePanel ingest={push} />
+            ) : def ? (
               <ConnectorPanel def={def}>
                 {() => <SourceActions def={def} />}
               </ConnectorPanel>
@@ -95,7 +106,8 @@ function NotBuilt({ source }: { source: DataSource }) {
       {asked ? (
         <p className="inline-flex items-center gap-1.5 text-sm text-success">
           <CheckCircleIcon aria-hidden="true" className="size-4" />
-          Asked for. We&rsquo;ll email you when it lands.
+          Noted in this browser. To have it counted, tell us at
+          support@onchainsuite.com.
         </p>
       ) : (
         <Button

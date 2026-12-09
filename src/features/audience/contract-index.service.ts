@@ -1,6 +1,7 @@
 import { request } from "./audience-request";
 import type {
   ContractExplorerDetail,
+  ContractIndexAction,
   ContractIndexView,
   CreateContractIndexInput,
   IndexableChain,
@@ -9,6 +10,7 @@ import type {
 
 export type {
   ContractExplorerDetail,
+  ContractIndexAction,
   ContractIndexView,
   CreateContractIndexInput,
   IndexableChain,
@@ -24,6 +26,22 @@ export type {
 export const CONTRACT_LOOKUP_TIMEOUT_MS = 30_000;
 export const CONTRACT_INDEX_CREATE_TIMEOUT_MS = 45_000;
 const DEFAULT_TIMEOUT_MS = 15_000;
+
+/** `POST /contracts/indexes/:id/{action}`; 409 codes in ContractIndexActionErrorCode. */
+function postIndexAction(
+  action: ContractIndexAction,
+  indexId: string,
+  orgId?: string
+): Promise<ContractIndexView> {
+  return request<ContractIndexView>(
+    {
+      method: "POST",
+      url: `/contracts/indexes/${encodeURIComponent(indexId)}/${action}`,
+      timeout: DEFAULT_TIMEOUT_MS,
+    },
+    orgId
+  );
+}
 
 /**
  * Add contract: the explorer lookup (`/contracts/explorer/*`), the paste-ABI
@@ -97,15 +115,24 @@ export const contractIndexService = {
     );
   },
 
-  /** Stop following a contract. Events already indexed are kept. */
+  /**
+   * Stop following a contract. Events already indexed are kept, and a read
+   * in flight writes nothing once the stop lands.
+   */
   stop(indexId: string, orgId?: string): Promise<ContractIndexView> {
-    return request<ContractIndexView>(
-      {
-        method: "DELETE",
-        url: `/contracts/indexes/${encodeURIComponent(indexId)}`,
-        timeout: DEFAULT_TIMEOUT_MS,
-      },
-      orgId
-    );
+    return postIndexAction("stop", indexId, orgId);
+  },
+
+  /** Start a stopped index again from where it stopped. */
+  resume(indexId: string, orgId?: string): Promise<ContractIndexView> {
+    return postIndexAction("resume", indexId, orgId);
+  },
+
+  /**
+   * Retry a failed index now (or skip a scheduled automatic retry). Resets
+   * the attempt counter and resumes from the saved cursor.
+   */
+  retry(indexId: string, orgId?: string): Promise<ContractIndexView> {
+    return postIndexAction("retry", indexId, orgId);
   },
 };

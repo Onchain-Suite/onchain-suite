@@ -17,11 +17,11 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { SecretReveal } from "./secret-reveal";
+import { TopicPicker } from "./webhooks/topic-picker";
 import type { WebhookEndpoint } from "@/integrations/contracts";
 import { developerKeys } from "@/integrations/developer.queries";
 import { developerService } from "@/integrations/developer.service";
@@ -31,8 +31,6 @@ import {
   isHttpsUrl,
   sameTopics,
 } from "@/integrations/utils/developer";
-
-/** Every webhook list, whichever workspace it was read for. */
 
 interface EndpointFormProps {
   webhook: WebhookEndpoint | null;
@@ -69,6 +67,12 @@ function EndpointForm({
   const toggle = (id: string) =>
     setEvents((prev) =>
       prev.includes(id) ? prev.filter((e) => e !== id) : [...prev, id]
+    );
+  const setGroup = (ids: string[], on: boolean) =>
+    setEvents((prev) =>
+      on
+        ? [...prev, ...ids.filter((id) => !prev.includes(id))]
+        : prev.filter((e) => !ids.includes(e))
     );
 
   const save = useMutation({
@@ -132,90 +136,68 @@ function EndpointForm({
         <DialogTitle>{webhook ? "Edit endpoint" : "Add endpoint"}</DialogTitle>
         <DialogDescription>
           {webhook
-            ? "Choose what this endpoint hears about."
-            : "We POST each event here, signed. Pick what it should hear about."}
+            ? "Choose the events this endpoint hears about."
+            : "We POST each event here, signed. Pick the events it should hear about."}
         </DialogDescription>
       </DialogHeader>
 
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="endpoint-url">Endpoint URL</Label>
-          <Input
-            id="endpoint-url"
-            value={url}
-            disabled={webhook !== null}
-            onChange={(e) => setUrl(e.target.value)}
-            onBlur={() => setTouched(true)}
-            placeholder="https://api.yourdapp.com/hooks/onchainsuite"
-            aria-invalid={urlError}
-            aria-describedby="endpoint-url-help"
-            className="h-9 rounded-lg font-mono text-sm"
-          />
-          <p
-            id="endpoint-url-help"
-            className={
-              urlError
-                ? "flex items-center gap-1.5 text-xs text-destructive"
-                : "text-xs text-ink-tertiary"
-            }
-          >
-            {urlError ? (
-              <>
-                <Icon icon={Alert02Icon} className="size-3.5" />
-                Must be an https URL.
-              </>
-            ) : webhook ? (
-              "The address cannot be changed. Add a new endpoint to move it."
-            ) : (
-              "HTTPS only. Events carry contact data."
-            )}
-          </p>
+      <div className="grid gap-6 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="endpoint-url">Endpoint URL</Label>
+            <Input
+              id="endpoint-url"
+              value={url}
+              disabled={webhook !== null}
+              onChange={(e) => setUrl(e.target.value)}
+              onBlur={() => setTouched(true)}
+              placeholder="https://api.yourdapp.com/hooks/onchainsuite"
+              aria-invalid={urlError}
+              aria-describedby="endpoint-url-help"
+              className="font-mono"
+            />
+            <p
+              id="endpoint-url-help"
+              className={
+                urlError
+                  ? "flex items-center gap-1.5 text-xs text-destructive"
+                  : "text-xs text-muted-foreground"
+              }
+            >
+              {urlError ? (
+                <>
+                  <Icon icon={Alert02Icon} className="size-3.5" />
+                  Must be an https URL.
+                </>
+              ) : webhook ? (
+                "The address cannot be changed. Add a new endpoint to move it."
+              ) : (
+                "HTTPS only. Events carry contact data."
+              )}
+            </p>
+          </div>
+          <div className="flex flex-col gap-1.5 rounded-md bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
+            <span className="font-medium text-foreground">
+              {events.length === 0
+                ? "No events chosen"
+                : `${events.length} ${events.length === 1 ? "event" : "events"} chosen`}
+            </span>
+            <span>
+              Each event is POSTed as JSON, signed with this endpoint&apos;s
+              secret, and retried for about a day if your server does not answer
+              2xx.
+            </span>
+          </div>
         </div>
 
-        {topicsQuery.isPending ? (
-          <div className="grid gap-3 sm:grid-cols-2" aria-hidden="true">
-            <Skeleton className="h-28 rounded-lg" />
-            <Skeleton className="h-28 rounded-lg" />
-          </div>
-        ) : groups.length === 0 ? (
-          <p className="text-sm text-ink-secondary">
-            Couldn&apos;t load the list of topics. Close this and try again.
-          </p>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {groups.map((g) => (
-              <fieldset
-                key={g.group}
-                className="flex flex-col gap-2 rounded-lg border border-line-subtle px-3 pt-1 pb-3"
-              >
-                <legend className="px-1 text-xs font-semibold text-foreground">
-                  {g.group}
-                </legend>
-                {g.topics.map((t) => (
-                  <label
-                    key={t.id}
-                    className="flex cursor-pointer items-start gap-2 text-xs"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={events.includes(t.id)}
-                      onChange={() => toggle(t.id)}
-                      className="mt-0.5 size-3.5 shrink-0 accent-primary"
-                    />
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                      <code className="font-mono text-[11.5px] text-foreground">
-                        {t.id}
-                      </code>
-                      {t.desc ? (
-                        <span className="text-ink-tertiary">{t.desc}</span>
-                      ) : null}
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
-            ))}
-          </div>
-        )}
+        <TopicPicker
+          pending={topicsQuery.isPending}
+          groups={groups}
+          events={events}
+          onToggle={toggle}
+          onSetGroup={setGroup}
+          onRetry={() => topicsQuery.refetch()}
+        />
       </div>
 
       <DialogFooter>
@@ -265,7 +247,7 @@ export function EndpointDialog({
         if (!open && !saving) onClose();
       }}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-4xl">
         {target !== null ? (
           <EndpointForm
             key={target === "new" ? "new" : target.id}

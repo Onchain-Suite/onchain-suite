@@ -106,15 +106,22 @@ function EndpointDetail({ endpoint }: { endpoint: ApiEndpoint }) {
  * are about to make. Each request is a curl command to copy; the key in it is
  * a placeholder, because a secret is shown once and not kept here.
  */
-export function ApiReference() {
+export interface ApiReferenceProps {
+  /** The endpoint open at first (the board's picked group); default the first. */
+  initialId?: string;
+}
+
+export function ApiReference({ initialId }: ApiReferenceProps = {}) {
   const [q, setQ] = useState("");
-  const [selectedId, setSelectedId] = useState(API_ENDPOINTS[0].id);
+  const [selectedId, setSelectedId] = useState(
+    initialId ?? API_ENDPOINTS[0].id
+  );
   const groups = useMemo(() => groupEndpoints(searchEndpoints(q)), [q]);
   const current =
     API_ENDPOINTS.find((e) => e.id === selectedId) ?? API_ENDPOINTS[0];
 
   return (
-    <div className="flex min-h-0 min-w-0 shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-card sm:grid sm:grid-cols-[minmax(200px,250px)_minmax(0,1fr)] lg:shrink lg:grid-rows-[minmax(0,1fr)]">
+    <div className="flex min-w-0 shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-card sm:grid sm:grid-cols-[minmax(200px,250px)_minmax(0,1fr)] lg:h-[560px] lg:grid-rows-[minmax(0,1fr)]">
       <nav
         aria-label="Endpoints"
         className="flex min-h-0 flex-col gap-2.5 border-b border-line-subtle p-2.5 sm:border-r sm:border-b-0 lg:overflow-y-auto"

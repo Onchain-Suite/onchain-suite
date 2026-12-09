@@ -45,6 +45,8 @@ export type {
 export type {
   CreateKeyInput,
   CreateWebhookInput,
+  DeliveryOutcome,
+  DeliveryTrigger,
   DeveloperKey,
   DeveloperKeyWithToken,
   KeyEnvironment,
@@ -52,8 +54,12 @@ export type {
   KeyStatus,
   RollKeyInput,
   UpdateWebhookInput,
+  WebhookDelivery,
+  WebhookDeliveryPage,
   WebhookEndpoint,
+  WebhookEndpointStats,
   WebhookEndpointWithSecret,
+  WebhookStats,
   WebhookStatus,
   WebhookTestResult,
 } from "./developer";

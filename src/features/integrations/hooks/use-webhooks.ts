@@ -8,6 +8,7 @@ import { useAccountOrg } from "@/hooks/client/use-account-org";
 import type { WebhookEndpoint, WebhookStatus } from "../contracts";
 import { developerQueries } from "../developer.queries";
 import { developerService } from "../developer.service";
+import { webhookTestMessage } from "../utils/developer";
 
 interface WebhookStatusChange {
   id: string;
@@ -48,8 +49,11 @@ export function useWebhookActions() {
 
   const test = useMutation({
     mutationFn: (id: string) => developerService.testWebhook(id, orgId),
-    onSuccess: (result) =>
-      toast.success(`Test delivered: your endpoint answered ${result.status}.`),
+    onSuccess: (result) => {
+      const { tone, text } = webhookTestMessage(result);
+      if (tone === "success") toast.success(text);
+      else toast.error(text);
+    },
     onError: (err) => toast.error(reason(err, "The test did not get through.")),
     // Either way the endpoint's last delivery and failure count have moved.
     onSettled: refresh,

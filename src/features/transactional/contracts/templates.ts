@@ -24,11 +24,12 @@ export interface TemplateContent {
   text: string | null;
   variables: TemplateVariable[];
   /**
-   * The inbox preview line. Absent (undefined) until the backend serves it
-   * (migration/transactional-api-draft.md T2); null when it is served but empty.
+   * The inbox preview line (backend #1151, 2026-12-09). Absent (undefined) on
+   * a backend without it; null when it is served but empty.
    */
   preheader?: string | null;
-  /** The layout wrapping `html` (draft T3). Absent until served. */
+  /** The layout wrapping `html` (backend #1152). Absent on a backend
+   *  without layouts; null when the draft has none. */
   layout_id?: string | null;
 }
 
@@ -58,8 +59,8 @@ export interface EmailTemplate {
 export type TemplateSummary = Omit<EmailTemplate, "draft"> & {
   subject: string;
   /*
-   * Draft T1 (migration/transactional-api-draft.md). Each is absent until the
-   * backend serves it; the table shows its column only then.
+   * Backend #1150 (T1, 2026-12-09). Each is absent on an older backend; the
+   * table shows its column only when it is there.
    */
   has_html?: boolean;
   has_text?: boolean;

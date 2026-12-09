@@ -19,7 +19,16 @@ export type SocialConnectionState = "connected" | "broken" | "none";
 export interface ReadinessInputs {
   /** Normalized status of every sending domain. */
   domainStatuses: DomainStatus[];
-  webPush: { hasKey: boolean; sessionCount: number | null };
+  webPush: {
+    hasKey: boolean;
+    sessionCount: number | null;
+    /**
+     * Backend `installed` (#1145): the SDK has connected at least once, a
+     * device registered, or a mobile credential verified. Durable, unlike the
+     * live session count. Absent or null on a backend that predates it.
+     */
+    installed?: boolean | null;
+  };
   mobilePush: { hasCredential: boolean; hasVerified: boolean };
   /**
    * Each social channel's saved connection (`/organization/connections`):
@@ -47,14 +56,23 @@ const entry = (
   blocker: string | null
 ): ChannelReadiness => ({ id, label: CHANNEL_META[id].label, status, blocker });
 
-/** Web in-app push: the SDK is provisioned once a publishable key exists, and
- *  proven live once it has reported a session. */
-export function webPushStatus({
-  hasKey,
+/** Whether the SDK has proven itself installed: the backend's durable
+ *  `installed` when it sends one, else a live session right now. */
+export function webPushInstalled({
+  installed,
   sessionCount,
-}: ReadinessInputs["webPush"]): ChannelReadinessStatus {
-  if (!hasKey) return "none";
-  return (sessionCount ?? 0) > 0 ? "connected" : "pending";
+}: ReadinessInputs["webPush"]): boolean {
+  if (typeof installed === "boolean") return installed;
+  return (sessionCount ?? 0) > 0;
+}
+
+/** Web in-app push: the SDK is provisioned once a publishable key exists, and
+ *  proven once it is installed (nobody being online now does not undo it). */
+export function webPushStatus(
+  web: ReadinessInputs["webPush"]
+): ChannelReadinessStatus {
+  if (!web.hasKey) return "none";
+  return webPushInstalled(web) ? "connected" : "pending";
 }
 
 /** Mobile push: a verified APNs/FCM credential is the strongest signal the app

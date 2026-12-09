@@ -112,6 +112,7 @@ export function useSetupCompletion(
       webPushStatus({
         hasKey,
         sessionCount: status?.sessionCount ?? null,
+        installed: status?.installed ?? null,
       }) === "connected" ||
       mobilePushStatus({
         hasCredential: creds.length > 0,

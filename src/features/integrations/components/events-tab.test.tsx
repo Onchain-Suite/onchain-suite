@@ -33,9 +33,9 @@ vi.mock("@/lib/api-client", () => ({
     })),
   },
 }));
-vi.mock("../connections.service", () => ({
-  connectionsService: {
-    eventsCatalog: vi.fn(async () => ({
+vi.mock("../events.service", () => ({
+  eventsService: {
+    catalog: vi.fn(async () => ({
       windowDays: 30,
       events: [
         { event: "signed_up", count: 1200 },

@@ -15,7 +15,6 @@ import type {
   DataSyncResult,
   DiscordImportBody,
   DiscordImportResult,
-  EventsCatalog,
   IdentitySyncResult,
   MigrationResult,
   SmsA2pStatus,
@@ -40,7 +39,6 @@ import {
   toConsentImport,
   toDataSync,
   toDiscordImport,
-  toEventsCatalog,
   toIdentitySync,
   toMigrationResult,
   toSmsA2pStatus,
@@ -404,13 +402,5 @@ export const connectionsService = {
       orgId
     );
     return toDiscordImport(data);
-  },
-
-  async eventsCatalog(orgId?: string): Promise<EventsCatalog> {
-    const data = await request(
-      { method: "GET", url: "/events/catalog" },
-      orgId
-    );
-    return toEventsCatalog(data);
   },
 };

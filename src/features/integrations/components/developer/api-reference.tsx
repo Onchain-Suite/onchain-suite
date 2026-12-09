@@ -92,7 +92,9 @@ function EndpointDetail({ endpoint }: { endpoint: ApiEndpoint }) {
         </p>
         <p className="mt-1">
           A <code className="font-mono">sk_test_</code> key dry-runs: the call
-          validates and answers as usual, and nothing is sent or saved.
+          validates and answers as usual with{" "}
+          <code className="font-mono">test: true</code>, and nothing is sent or
+          saved.
         </p>
       </div>
     </div>

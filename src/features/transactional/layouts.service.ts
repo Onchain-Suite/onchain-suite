@@ -3,10 +3,9 @@
 import { isJsonObject } from "@/lib/utils";
 
 /**
- * Transactional layouts (`/emails/layouts`, draft T3 in
- * migration/transactional-api-draft.md): shared HTML around a template's HTML
- * part. Not served yet; the Templates tab probes the list and shows layouts
- * only once it answers.
+ * Transactional layouts (`/emails/layouts`, backend #1152): shared HTML around
+ * a template's HTML part. The Templates tab probes the list and shows layouts
+ * only once it answers, so an older backend simply has none.
  */
 import type { EmailLayout, SaveLayoutInput } from "./contracts";
 import { developerRequest } from "@/integrations";

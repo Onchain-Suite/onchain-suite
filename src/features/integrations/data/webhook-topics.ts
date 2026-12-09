@@ -8,12 +8,16 @@
 export const TOPIC_DESCRIPTIONS: Record<string, string> = {
   // Said as narrowly as the backend emits them (staging, 2026-12-09).
   "message.delivered":
-    "A campaign or Loop email, or an in-app message, reached the person",
+    "A campaign or Loop message reached the person, on email, in-app or a channel",
   "message.viewed": "An email was opened or an in-app message was seen",
   "message.clicked": "Someone clicked a link in a message",
-  "contact.created":
-    "A contact was added in the dashboard or by the wallet-holder sync",
-  "contact.unsubscribed": "A contact unsubscribed through a campaign link",
+  // Every path since backend #1147: dashboard, API, events, imports,
+  // migrations, forms and the wallet-holder sync. The payload's `source` says
+  // which.
+  "contact.created": "A contact was added, from any source",
+  // Email (link or provider) and channel opt-outs, once per change. The
+  // payload carries `channel`, `contactId`, `walletAddress` and `source`.
+  "contact.unsubscribed": "A contact unsubscribed from email or a channel",
   "automation.completed": "A contact finished a Loop",
   "email.sent": "A transactional email was handed to the mail server",
   "email.delivered":

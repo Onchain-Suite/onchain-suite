@@ -85,8 +85,16 @@ export interface UpdateWebhookInput {
   events?: string[];
 }
 
-/** `POST /developer/webhooks/{id}/test`: how the endpoint answered the ping. */
+/**
+ * `POST /developer/webhooks/{id}/test`: how the endpoint answered the ping.
+ * Since 2026-12-09 (backend #1142) a failed test is a 200 carrying
+ * `{ ok: false, status, error }`, not a 500.
+ */
 export interface WebhookTestResult {
   ok: boolean;
+  /** The endpoint's HTTP status. `0` means it never answered (timeout,
+   * unreachable, or a private address that is never called). */
   status: number;
+  /** Why the test failed, said for a person. Absent when `ok`. */
+  error?: string;
 }

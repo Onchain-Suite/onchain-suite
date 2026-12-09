@@ -27,6 +27,10 @@ import {
   toAbsoluteUrl,
 } from "./payload";
 import { getSessionCache } from "./session-cache";
+import {
+  handleOAuthAuthorize,
+  isOAuthAuthorizeRequest,
+} from "./oauth-authorize";
 import { handleVerifyEmail, isVerifyEmailRequest } from "./verify-email";
 
 /**
@@ -183,6 +187,10 @@ export const forwardAuthRequest = async (
 
   if (isVerifyEmailRequest(method, path)) {
     return handleVerifyEmail(ctx);
+  }
+
+  if (isOAuthAuthorizeRequest(method, path)) {
+    return handleOAuthAuthorize(ctx);
   }
 
   return proxyGeneric(ctx);

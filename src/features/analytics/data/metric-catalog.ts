@@ -157,7 +157,10 @@ export const METRICS: MetricDef[] = [
   },
 ];
 
-export const METRIC_BY_ID = new Map(METRICS.map((m) => [m.id, m]));
+/** The catalog's groups, in catalog order (the builder's option groups). */
+export const METRIC_GROUPS = Array.from(new Set(METRICS.map((m) => m.group)));
+
+const METRIC_BY_ID = new Map(METRICS.map((m) => [m.id, m]));
 
 export const metricDef = (id: MetricId): MetricDef =>
   METRIC_BY_ID.get(id) ?? (METRICS[0] as MetricDef);

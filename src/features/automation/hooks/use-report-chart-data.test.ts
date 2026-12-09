@@ -6,7 +6,6 @@ import {
   useCapturedChartData,
   useEngagementChartData,
   useFunnelChartData,
-  useTrendChartData,
 } from "./use-report-chart-data";
 
 const rows = [
@@ -23,19 +22,6 @@ const rows = [
 ] as unknown as AutomationReportRow[];
 
 describe("report chart data hooks", () => {
-  it("memoises per input and tolerates empty input", () => {
-    const series = [
-      { date: "2026-10-26", entries: 1, delivered: 0, opened: 0, clicked: 0 },
-    ];
-    const { result, rerender } = renderHook(() => useTrendChartData(series));
-    const first = result.current;
-    rerender();
-    expect(result.current).toBe(first);
-    expect(renderHook(() => useTrendChartData([])).result.current.data).toEqual(
-      []
-    );
-  });
-
   it("builds funnel, captured and engagement data", () => {
     expect(
       renderHook(() => useFunnelChartData(0, 0, 0)).result.current

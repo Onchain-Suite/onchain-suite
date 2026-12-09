@@ -44,7 +44,7 @@ type Fetcher<K extends SourceId> = (
   signal?: AbortSignal
 ) => Promise<SourceData[K]>;
 
-export const FETCHERS: { [K in SourceId]: Fetcher<K> } = {
+const FETCHERS: { [K in SourceId]: Fetcher<K> } = {
   overview: (p, signal) => orgAnalyticsService.overview(p, { signal }),
   timeseries: (p, signal) =>
     orgAnalyticsService.timeseries(p, ["reach", "conversions"], { signal }),

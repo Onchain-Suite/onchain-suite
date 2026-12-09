@@ -15,7 +15,7 @@ import {
   CHART_HEIGHT,
 } from "@/automation/constants/report-charts";
 import { useCapturedChartData } from "@/automation/hooks/use-report-chart-data";
-import { formatCount } from "@/automation/utils/report-charts";
+import { formatCount } from "@/automation/utils/report-chart-format";
 
 export interface CapturedByAutomationChartProps {
   rows: AutomationReportRow[];

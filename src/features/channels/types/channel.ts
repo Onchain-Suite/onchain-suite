@@ -25,7 +25,13 @@ export type ChannelKind = "email" | "inapp" | "dm" | "post";
 /** The social channels (everything except email and push). */
 export type SocialChannelId = Exclude<ChannelId, "email" | "push">;
 
-export type ChannelReadinessStatus = "connected" | "pending" | "none";
+/**
+ * `unknown`: the setup could not be read, because the viewer's role may not
+ * read it (connections, push and in-app are owner/admin only) or the read
+ * failed. Never shown as "not set up": that would be a guess.
+ */
+export type ChannelReadinessStatus =
+  "connected" | "pending" | "none" | "unknown";
 
 /**
  * A channel's setup state, flattened to the one question an operator cares

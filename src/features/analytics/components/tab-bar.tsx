@@ -7,10 +7,14 @@ import {
   PlusSignIcon,
 } from "@hugeicons/core-free-icons";
 import Link from "next/link";
+import { useShallow } from "zustand/react/shallow";
 
 import { hugeicon } from "@/components/common";
 
-import type { AnalyticsPeriod, Dashboard } from "../contracts";
+import { PERIOD_OPTIONS } from "../constants/period";
+import type { AnalyticsPeriod } from "../contracts";
+import { useAnalyticsView } from "../hooks/use-analytics-view";
+import { useDashboardDialogs } from "../stores/dashboard-dialogs.store";
 import { defaultFor } from "../utils/gallery";
 
 const PencilSquareIcon = hugeicon(PencilEdit02Icon, "PencilSquareIcon");
@@ -18,54 +22,42 @@ const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
 const Squares2X2Icon = hugeicon(GridViewIcon, "Squares2X2Icon");
 const TrashIcon = hugeicon(Delete02Icon, "TrashIcon");
 
-interface PeriodOption {
-  id: AnalyticsPeriod;
-  label: string;
-}
-
-const PERIODS: PeriodOption[] = [
-  { id: "7d", label: "Last 7 days" },
-  { id: "30d", label: "Last 30 days" },
-  { id: "90d", label: "Last 90 days" },
-];
-
-export interface TabBarProps {
-  /** The open dashboard; null on the index. */
-  current: Dashboard | null;
-  period: AnalyticsPeriod;
-  dashboardCount: number;
-  onPeriod: (p: AnalyticsPeriod) => void;
-  onAddChart: (() => void) | null;
-  onNewDashboard: () => void;
-  onRename: () => void;
-  onDelete: () => void;
-}
-
 /** The built-in tabs (or a custom dashboard's name), the period, and the dashboard actions. */
-export function TabBar({
-  current,
-  period,
-  dashboardCount,
-  onPeriod,
-  onAddChart,
-  onNewDashboard,
-  onRename,
-  onDelete,
-}: TabBarProps) {
+export function TabBar() {
+  const {
+    dashboard: current,
+    period,
+    setPeriod,
+    customCount,
+  } = useAnalyticsView();
+  const dialogs = useDashboardDialogs(
+    useShallow((s) => ({
+      openNewChart: s.openNewChart,
+      openNewDashboard: s.openNewDashboard,
+      openRename: s.openRename,
+      openDelete: s.openDelete,
+    }))
+  );
+  const canAddChart =
+    current !== null && (current.builtIn || current.charts.length > 0);
   const custom = current && !current.builtIn;
   return (
     <nav className="an-tabs" aria-label="Analytics views">
       {custom ? (
         <>
           <span className="an-tab__name">{current.name}</span>
-          <button type="button" className="an-tab__own" onClick={onRename}>
+          <button
+            type="button"
+            className="an-tab__own"
+            onClick={() => dialogs.openRename(current)}
+          >
             <PencilSquareIcon aria-hidden="true" />
             Rename
           </button>
           <button
             type="button"
             className="an-tab__own an-tab__own--del"
-            onClick={onDelete}
+            onClick={() => dialogs.openDelete(current)}
           >
             <TrashIcon aria-hidden="true" />
             Delete
@@ -90,28 +82,36 @@ export function TabBar({
             className="an-period"
             aria-label="Period"
             value={period}
-            onChange={(e) => onPeriod(e.target.value as AnalyticsPeriod)}
+            onChange={(e) => setPeriod(e.target.value as AnalyticsPeriod)}
           >
-            {PERIODS.map((p) => (
+            {PERIOD_OPTIONS.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.label}
               </option>
             ))}
           </select>
         ) : null}
-        {onAddChart ? (
-          <button type="button" className="an-tabs__btn" onClick={onAddChart}>
+        {canAddChart ? (
+          <button
+            type="button"
+            className="an-tabs__btn"
+            onClick={dialogs.openNewChart}
+          >
             <PlusIcon aria-hidden="true" />
             Add a chart
           </button>
         ) : null}
-        <button type="button" className="an-tabs__btn" onClick={onNewDashboard}>
+        <button
+          type="button"
+          className="an-tabs__btn"
+          onClick={dialogs.openNewDashboard}
+        >
           <PlusIcon aria-hidden="true" />
           New dashboard
         </button>
         <Link href="/analytics/all" className="an-tabs__btn">
           <Squares2X2Icon aria-hidden="true" />
-          All dashboards <i>{dashboardCount}</i>
+          All dashboards <i>{1 + customCount}</i>
         </Link>
       </div>
     </nav>

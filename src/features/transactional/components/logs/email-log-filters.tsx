@@ -12,9 +12,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import type { EmailEnvironment, EmailStatus } from "@/transactional/contracts";
+import type { EmailStatus } from "@/transactional/contracts";
 import {
-  EMAIL_ENVIRONMENTS,
   EMAIL_STATUSES,
   type EmailLogFilterInput,
   emailStatusBadge,
@@ -30,14 +29,21 @@ const LABEL = "text-[11.5px] font-medium text-ink-tertiary";
 export interface EmailLogFiltersProps {
   value: EmailLogFilterInput;
   onChange: (next: EmailLogFilterInput) => void;
+  /** Shown once `GET /emails?template=` is served (draft T4); null hides it. */
+  templates?: { id: string; name: string }[] | null;
 }
 
 /**
- * Status, environment, a date range and a wallet. The wallet is typed, so it
+ * Status, template, a date range and a wallet. Live or Test is the page's
+ * switch, not a filter here. The wallet is typed, so it
  * applies after a pause rather than on every keystroke (one request per
  * thought, not per character).
  */
-export function EmailLogFilters({ value, onChange }: EmailLogFiltersProps) {
+export function EmailLogFilters({
+  value,
+  onChange,
+  templates = null,
+}: EmailLogFiltersProps) {
   const [wallet, setWallet] = useState(value.wallet);
 
   // Follow a reset from outside ("Clear filters").
@@ -73,30 +79,29 @@ export function EmailLogFilters({ value, onChange }: EmailLogFiltersProps) {
         </Select>
       </label>
 
-      <label className="flex flex-col gap-1">
-        <span className={LABEL}>Environment</span>
-        <Select
-          value={value.environment || ANY}
-          onValueChange={(v) =>
-            onChange({
-              ...value,
-              environment: v === ANY ? "" : (v as EmailEnvironment),
-            })
-          }
-        >
-          <SelectTrigger className="h-8 w-32 text-xs" aria-label="Environment">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ANY}>Live and test</SelectItem>
-            {EMAIL_ENVIRONMENTS.map((e) => (
-              <SelectItem key={e} value={e}>
-                {e === "live" ? "Live" : "Test"}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </label>
+      {templates ? (
+        <label className="flex flex-col gap-1">
+          <span className={LABEL}>Template</span>
+          <Select
+            value={value.template || ANY}
+            onValueChange={(v) =>
+              onChange({ ...value, template: v === ANY ? "" : v })
+            }
+          >
+            <SelectTrigger className="h-8 w-44 text-xs" aria-label="Template">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ANY}>Any template</SelectItem>
+              {templates.map((t) => (
+                <SelectItem key={t.id} value={t.id}>
+                  {t.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </label>
+      ) : null}
 
       <label className="flex flex-col gap-1">
         <span className={LABEL}>From</span>

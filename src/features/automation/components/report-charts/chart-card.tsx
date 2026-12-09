@@ -4,13 +4,15 @@ import { cn } from "@/lib/utils";
 
 import { CHART_HEIGHT } from "@/automation/constants/report-charts";
 
-interface ChartCardProps {
+export interface ChartCardProps {
   title: string;
   description: string;
   isEmpty: boolean;
   emptyLabel: ReactNode;
   children?: ReactNode;
   className?: string;
+  /** Controls beside the title, e.g. the date-range picker. */
+  action?: ReactNode;
 }
 
 export function ChartCard({
@@ -20,6 +22,7 @@ export function ChartCard({
   emptyLabel,
   children,
   className,
+  action,
 }: ChartCardProps) {
   return (
     <section
@@ -28,8 +31,13 @@ export function ChartCard({
         className
       )}
     >
-      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-      <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+          <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+        </div>
+        {action}
+      </div>
       {isEmpty ? (
         <div
           className={cn(

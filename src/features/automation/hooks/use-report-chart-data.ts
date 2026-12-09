@@ -1,25 +1,16 @@
 import { useMemo } from "react";
 
-import type {
-  AutomationReportRow,
-  AutomationTimeSeriesPoint,
-} from "../automation-report.service";
+import type { AutomationReportRow } from "../automation-report.service";
 import {
   buildCapturedData,
   buildEngagementData,
   buildFunnelData,
-  buildTrendData,
   type CapturedChartData,
   type EngagementBar,
   type FunnelStage,
-  type TrendChartData,
 } from "../utils/report-charts";
 
 /** Memoised chart-ready series for the Stats tab's report charts. */
-export const useTrendChartData = (
-  series: readonly AutomationTimeSeriesPoint[]
-): TrendChartData => useMemo(() => buildTrendData(series), [series]);
-
 export const useFunnelChartData = (
   delivered: number,
   opened: number,

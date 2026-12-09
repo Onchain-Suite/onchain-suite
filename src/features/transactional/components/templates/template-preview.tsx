@@ -65,6 +65,8 @@ export interface TemplatePreviewProps {
   /** null previews the draft. */
   version: number | null;
   variables: TemplateVariable[];
+  /** Told the typed values once they settle, so a test send can use them. */
+  onValues?: (values: Record<string, string>) => void;
 }
 
 /**
@@ -78,6 +80,7 @@ export const TemplatePreview = memo(function TemplatePreview({
   revision,
   version,
   variables,
+  onValues,
 }: TemplatePreviewProps) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [view, setView] = useState<View>("html");
@@ -87,6 +90,7 @@ export const TemplatePreview = memo(function TemplatePreview({
     const t = window.setTimeout(() => setSettled(values), 400);
     return () => window.clearTimeout(t);
   }, [values]);
+  useEffect(() => onValues?.(settled), [settled, onValues]);
   const sent = useMemo(() => previewVariables(settled), [settled]);
   const render = useTemplateRender({
     idOrAlias: templateId,

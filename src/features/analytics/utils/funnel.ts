@@ -8,13 +8,13 @@ export interface FunnelStep {
   value: number;
 }
 
-export interface SankeyNode {
+interface SankeyNode {
   name: string;
   value: number;
   lost?: boolean;
 }
 
-export interface SankeyLink {
+interface SankeyLink {
   source: number;
   target: number;
   value: number;

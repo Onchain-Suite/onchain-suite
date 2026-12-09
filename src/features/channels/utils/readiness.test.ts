@@ -25,6 +25,26 @@ describe("webPushStatus", () => {
   });
 });
 
+describe("webPushStatus with the backend's installed flag", () => {
+  it("trusts installed over the live session count", () => {
+    expect(
+      webPushStatus({ hasKey: true, sessionCount: 0, installed: true })
+    ).toBe("connected");
+    expect(
+      webPushStatus({ hasKey: true, sessionCount: 4, installed: false })
+    ).toBe("pending");
+  });
+
+  it("still needs a key, and falls back to sessions when installed is null", () => {
+    expect(
+      webPushStatus({ hasKey: false, sessionCount: 0, installed: true })
+    ).toBe("none");
+    expect(
+      webPushStatus({ hasKey: true, sessionCount: 2, installed: null })
+    ).toBe("connected");
+  });
+});
+
 describe("mobilePushStatus", () => {
   it("needs a verified credential to read connected", () => {
     expect(mobilePushStatus({ hasCredential: false, hasVerified: false })).toBe(
@@ -128,5 +148,37 @@ describe("deriveChannelReadiness - all channels", () => {
     });
     expect(r.telegram.status).toBe("connected");
     expect(r.telegram.blocker).toBeNull();
+  });
+});
+
+describe("deriveChannelReadiness - unreadable setups", () => {
+  const base = {
+    domainStatuses: [],
+    webPush: { hasKey: false, sessionCount: null },
+    mobilePush: { hasCredential: false, hasVerified: false },
+  };
+
+  it("reads unknown, not 'not set up', when the viewer may not read it", () => {
+    const list = deriveChannelReadiness({
+      ...base,
+      unreadable: { push: "role", telegram: "role" },
+    });
+    const byId = Object.fromEntries(list.map((c) => [c.id, c]));
+    expect(byId.push.status).toBe("unknown");
+    expect(byId.push.blocker).toMatch(/owner or admin/);
+    expect(byId.telegram.status).toBe("unknown");
+    expect(byId.email.status).toBe("none");
+  });
+
+  it("says the read failed, and keeps a channel already proven connected", () => {
+    const list = deriveChannelReadiness({
+      ...base,
+      domainStatuses: ["verified"],
+      unreadable: { email: "error", discord: "error" },
+    });
+    const byId = Object.fromEntries(list.map((c) => [c.id, c]));
+    expect(byId.email.status).toBe("connected");
+    expect(byId.discord.status).toBe("unknown");
+    expect(byId.discord.blocker).toMatch(/Couldn't check/);
   });
 });

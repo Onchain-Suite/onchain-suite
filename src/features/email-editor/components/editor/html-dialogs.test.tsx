@@ -97,4 +97,55 @@ describe("ViewHtmlDialog (full-screen)", () => {
       screen.queryByRole("textbox", { name: "Email HTML" })
     ).not.toBeInTheDocument();
   });
+
+  it("renders a live preview of the HTML alongside the read-only code", () => {
+    const html = "<p>Season 3 is live</p>";
+    render(
+      <ViewHtmlDialog name="My Email" html={html} open onClose={() => {}} />
+    );
+    const frame = screen.getByTitle<HTMLIFrameElement>("Email preview");
+    expect(frame.getAttribute("srcdoc")).toBe(html);
+    // Sandboxed: scripts in the HTML can never run in the preview.
+    expect(frame).toHaveAttribute("sandbox", "allow-same-origin");
+  });
+});
+
+describe("HtmlScreen split", () => {
+  it("previews the HTML as it is typed into Import", () => {
+    const { editor } = mockEditor();
+    render(<ImportHtmlDialog editor={editor} open onClose={() => {}} />);
+
+    const typed = "<h1>Hi</h1>";
+    fireEvent.change(screen.getByLabelText("HTML to import"), {
+      target: { value: typed },
+    });
+
+    const frame = screen.getByTitle<HTMLIFrameElement>("Email preview");
+    expect(frame.getAttribute("srcdoc")).toBe(typed);
+  });
+
+  it("resizes the split from the keyboard and clamps at the extremes", () => {
+    render(
+      <ViewHtmlDialog name="x" html="<p>hi</p>" open onClose={() => {}} />
+    );
+    const divider = screen.getByRole("separator", {
+      name: "Resize code and preview",
+    });
+
+    // Starts centred.
+    expect(divider).toHaveAttribute("aria-valuenow", "50");
+
+    fireEvent.keyDown(divider, { key: "ArrowRight" });
+    expect(divider).toHaveAttribute("aria-valuenow", "52");
+
+    fireEvent.keyDown(divider, { key: "ArrowLeft" });
+    fireEvent.keyDown(divider, { key: "ArrowLeft" });
+    expect(divider).toHaveAttribute("aria-valuenow", "48");
+
+    // Home/End jump to (and clamp at) the min/max share.
+    fireEvent.keyDown(divider, { key: "End" });
+    expect(divider).toHaveAttribute("aria-valuenow", "80");
+    fireEvent.keyDown(divider, { key: "Home" });
+    expect(divider).toHaveAttribute("aria-valuenow", "20");
+  });
 });

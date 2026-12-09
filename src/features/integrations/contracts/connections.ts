@@ -322,16 +322,3 @@ export interface DiscordImportResult {
   hasMore: boolean;
   nextCursor: string | null;
 }
-
-/** One product event in the catalog, with how often it was seen. */
-export interface EventsCatalogEntry {
-  event: string;
-  count: number;
-}
-
-/** `GET /events/catalog`: non-test product events seen in the last 30 days,
- *  by count, at most 200. */
-export interface EventsCatalog {
-  events: EventsCatalogEntry[];
-  windowDays: number;
-}

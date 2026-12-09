@@ -1,52 +1,9 @@
-import type {
-  AutomationReportRow,
-  AutomationTimeSeriesPoint,
-} from "../automation-report.service";
+import type { AutomationReportRow } from "../automation-report.service";
 import {
-  CAPTURED_LABEL_MAX,
   DEFAULT_CHART_LIMIT,
   ENGAGEMENT_LABEL_MAX,
 } from "../constants/report-charts";
-
-export const formatCount = (value: number): string => value.toLocaleString();
-
-/** Long automation names would eat the category axis; the tooltip and the table
- *  below carry the full name. */
-export const axisLabel = (name: string, max = CAPTURED_LABEL_MAX): string =>
-  name.length > max ? `${name.slice(0, max - 1)}…` : name;
-
-/** "2026-10-26" → "Oct 26", in UTC to match the server's day buckets. */
-export const trendDateLabel = (iso: string): string => {
-  const d = new Date(`${iso}T00:00:00Z`);
-  return Number.isNaN(d.getTime())
-    ? iso
-    : d.toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
-        timeZone: "UTC",
-      });
-};
-
-export interface TrendChartPoint extends AutomationTimeSeriesPoint {
-  label: string;
-}
-
-export interface TrendChartData {
-  data: TrendChartPoint[];
-  totalEntries: number;
-  totalDelivered: number;
-}
-
-export const buildTrendData = (
-  series: readonly AutomationTimeSeriesPoint[]
-): TrendChartData => ({
-  data: series.map((point) => ({
-    ...point,
-    label: trendDateLabel(point.date),
-  })),
-  totalEntries: series.reduce((acc, p) => acc + p.entries, 0),
-  totalDelivered: series.reduce((acc, p) => acc + p.delivered, 0),
-});
+import { axisLabel, formatCount } from "./report-chart-format";
 
 /** Share of emails on a company domain, 0 only when there are no emails. */
 export const companyShare = (

@@ -26,15 +26,13 @@ const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 /** What a connected source does next, for the ones with nothing to run. */
 const AFTER_CONNECT: Record<string, string> = {
   magic:
-    "Sign-ins arrive through the SDK. Install it in your app and new wallets appear as people log in.",
+    "Saved. We don't read users from Magic yet: send each wallet that signs in with our SDK or the /identify API.",
   reown:
-    "Sessions arrive through the SDK. Install it in your app and connected wallets appear as they connect.",
+    "Saved. We don't read sessions from Reown yet: send each connected wallet with our SDK or the /identify API.",
   thirdweb:
-    "In-app wallets arrive through the SDK. Install it in your app and they appear as people sign in.",
+    "Saved. We don't read wallets from thirdweb yet: send each one that signs in with our SDK or the /identify API.",
   web3auth:
-    "Logins arrive through the SDK. Install it in your app and wallets appear as people sign in.",
-  posthog:
-    "Verified and saved. Reading events from PostHog isn't switched on by the server yet; until then send them with the SDK.",
+    "Saved. We don't read logins from Web3Auth yet: send each wallet that signs in with our SDK or the /identify API.",
 };
 
 /**

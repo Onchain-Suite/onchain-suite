@@ -20,6 +20,8 @@ const run = (opts: { queryFn?: unknown }): Promise<unknown> =>
 
 beforeEach(() => vi.resetAllMocks());
 
+const R30 = { period: "30days" } as const;
+
 describe("report keys match the old inline literals", () => {
   it("builds the exact arrays", () => {
     expect(automationReportKeys.all).toEqual(["reports", "automation"]);
@@ -35,11 +37,12 @@ describe("report keys match the old inline literals", () => {
       "email-domains",
       "o1",
     ]);
-    expect(automationReportKeys.timeSeries(null)).toEqual([
+    expect(automationReportKeys.timeSeries(null, { period: "7days" })).toEqual([
       "reports",
       "automation",
       "time-series",
       null,
+      { period: "7days" },
     ]);
   });
 
@@ -50,8 +53,8 @@ describe("report keys match the old inline literals", () => {
     expect(automationReportQueries.emailDomains("o1").queryKey).toEqual(
       automationReportKeys.emailDomains("o1")
     );
-    expect(automationReportQueries.timeSeries("o1").queryKey).toEqual(
-      automationReportKeys.timeSeries("o1")
+    expect(automationReportQueries.timeSeries("o1", R30).queryKey).toEqual(
+      automationReportKeys.timeSeries("o1", R30)
     );
   });
 
@@ -59,7 +62,7 @@ describe("report keys match the old inline literals", () => {
     for (const key of [
       automationReportKeys.summary("o1"),
       automationReportKeys.emailDomains("o1"),
-      automationReportKeys.timeSeries("o1"),
+      automationReportKeys.timeSeries("o1", R30),
     ]) {
       expect(key.slice(0, automationReportKeys.all.length)).toEqual(
         automationReportKeys.all
@@ -101,14 +104,24 @@ describe("report queryFns", () => {
     });
   });
 
-  it("timeSeries asks for 30 days and propagates a rejection", async () => {
+  it("timeSeries asks for the picked range and propagates a rejection", async () => {
     svc.fetchAutomationTimeSeries.mockRejectedValue(new Error("nope"));
-    await expect(run(automationReportQueries.timeSeries("o1"))).rejects.toThrow(
-      "nope"
-    );
-    expect(svc.fetchAutomationTimeSeries).toHaveBeenCalledWith("30days", {
+    const custom = { from: "2026-11-01", to: "2026-11-30" };
+    await expect(
+      run(automationReportQueries.timeSeries("o1", custom))
+    ).rejects.toThrow("nope");
+    expect(svc.fetchAutomationTimeSeries).toHaveBeenCalledWith(custom, {
       signal: expect.any(AbortSignal),
     });
+  });
+
+  it("a different range is a different cache entry", () => {
+    expect(automationReportKeys.timeSeries("o1", R30)).not.toEqual(
+      automationReportKeys.timeSeries("o1", {
+        from: "2026-11-01",
+        to: "2026-11-30",
+      })
+    );
   });
 
   it("keeps the report defaults (no retry, 60s stale)", () => {

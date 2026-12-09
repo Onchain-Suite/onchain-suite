@@ -14,6 +14,12 @@ const svc = vi.hoisted(() => ({
 }));
 vi.mock("./connections.service", () => ({ connectionsService: svc }));
 vi.mock("./connector-runs.service", () => ({ connectorRunsService: svc }));
+vi.mock("./events.service", () => ({
+  eventsService: { catalog: svc.eventsCatalog },
+}));
+vi.mock("./google-sheets.service", () => ({
+  googleSheetsService: { config: vi.fn() },
+}));
 
 const client = () =>
   new QueryClient({ defaultOptions: { queries: { retry: false } } });

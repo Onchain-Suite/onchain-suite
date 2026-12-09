@@ -7,8 +7,10 @@ import {
   CardLoading,
 } from "../analytics-card";
 import { MetricChart } from "../metric-chart";
+import { KnownValue } from "@/analytics/components/known-value";
 import { useAnalyticsSource } from "@/analytics/hooks/use-analytics-source";
 import { formatCount } from "@/analytics/utils/format";
+import { num } from "@/analytics/utils/normalize-readers";
 import { resolveMetric } from "@/analytics/utils/resolve-metric";
 
 /** Contacts by value band (Estimated LTV percentiles): active, cooling, cold, highest value first. */
@@ -37,15 +39,21 @@ export function LifecycleCard() {
         <>
           <div className="an-lc">
             <div>
-              <b>{formatCount(Number(a.activeCount ?? 0))}</b>
+              <b>
+                <KnownValue text={formatCount(num(a.activeCount))} />
+              </b>
               <span>active</span>
             </div>
             <div className="is-warn">
-              <b>{formatCount(Number(a.coolingCount ?? 0))}</b>
+              <b>
+                <KnownValue text={formatCount(num(a.coolingCount))} />
+              </b>
               <span>cooling off</span>
             </div>
             <div className="is-cold">
-              <b>{formatCount(Number(a.coldCount ?? 0))}</b>
+              <b>
+                <KnownValue text={formatCount(num(a.coldCount))} />
+              </b>
               <span>gone cold</span>
             </div>
           </div>

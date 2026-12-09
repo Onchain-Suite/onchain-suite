@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 
 import { useOrgSwitcherContextOptional } from "@/layout/components/org-switcher-context";
@@ -9,7 +9,6 @@ import {
 } from "../automation-report.queries";
 import type {
   AutomationReport,
-  AutomationTimeSeriesPoint,
   ReportProgress,
 } from "../automation-report.service";
 import { REPORT_ERROR_FALLBACK } from "../constants/stats-view";
@@ -36,7 +35,6 @@ export interface StatsViewReady {
   status: "ready";
   report: AutomationReport;
   domains: EmailDomainSummary | undefined;
-  trend: AutomationTimeSeriesPoint[] | undefined;
   tiles: StatTile[];
   meters: RateMeterData[];
   isRefreshing: boolean;
@@ -53,7 +51,7 @@ const LOADING: StatsViewLoading = { status: "loading" };
 
 /**
  * Everything the Stats tab reads: three org-scoped queries (summary, email
- * domains, time series), the summary's fetch progress, and Refresh.
+ * domains) plus the trend card's refetch state, the summary's fetch progress, and Refresh.
  */
 export function useStatsView(): StatsViewState {
   const orgSwitcher = useOrgSwitcherContextOptional();
@@ -71,9 +69,9 @@ export function useStatsView(): StatsViewState {
     ...automationReportQueries.emailDomains(organizationId),
     enabled,
   });
-  const trendQuery = useQuery({
-    ...automationReportQueries.timeSeries(organizationId),
-    enabled,
+  // The trend card fetches its own range; Refresh still spins while it reloads.
+  const trendFetching = useIsFetching({
+    queryKey: [...automationReportKeys.all, "time-series"],
   });
 
   const refresh = useCallback(() => {
@@ -129,11 +127,10 @@ export function useStatsView(): StatsViewState {
     status: "ready",
     report: reportQuery.data,
     domains,
-    trend: trendQuery.data,
     tiles,
     meters,
     isRefreshing:
-      reportQuery.isFetching || domainQuery.isFetching || trendQuery.isFetching,
+      reportQuery.isFetching || domainQuery.isFetching || trendFetching > 0,
     progress: reportQuery.isFetching ? progress : null,
     updatedAt,
     refresh,

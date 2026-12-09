@@ -19,14 +19,36 @@ export type SocialConnectionState = "connected" | "broken" | "none";
 export interface ReadinessInputs {
   /** Normalized status of every sending domain. */
   domainStatuses: DomainStatus[];
-  webPush: { hasKey: boolean; sessionCount: number | null };
+  webPush: {
+    hasKey: boolean;
+    sessionCount: number | null;
+    /**
+     * Backend `installed` (#1145): the SDK has connected at least once, a
+     * device registered, or a mobile credential verified. Durable, unlike the
+     * live session count. Absent or null on a backend that predates it.
+     */
+    installed?: boolean | null;
+  };
   mobilePush: { hasCredential: boolean; hasVerified: boolean };
   /**
    * Each social channel's saved connection (`/organization/connections`):
    * verified, saved but rejected by the platform, or absent. Missing = absent.
    */
   social?: Partial<Record<SocialChannelId, SocialConnectionState>>;
+  /**
+   * Channels whose setup could not be read, and why. A channel listed here
+   * reads `unknown` unless what could be read already proves it connected.
+   */
+  unreadable?: Partial<Record<ChannelId, UnreadableReason>>;
 }
+
+/** Why a channel's setup could not be read. */
+export type UnreadableReason = "role" | "error";
+
+const UNREADABLE_BLOCKER: Record<UnreadableReason, string> = {
+  role: "Only an owner or admin can see this setup",
+  error: "Couldn't check this setup. Reload to try again",
+};
 
 const entry = (
   id: ChannelId,
@@ -34,14 +56,23 @@ const entry = (
   blocker: string | null
 ): ChannelReadiness => ({ id, label: CHANNEL_META[id].label, status, blocker });
 
-/** Web in-app push: the SDK is provisioned once a publishable key exists, and
- *  proven live once it has reported a session. */
-export function webPushStatus({
-  hasKey,
+/** Whether the SDK has proven itself installed: the backend's durable
+ *  `installed` when it sends one, else a live session right now. */
+export function webPushInstalled({
+  installed,
   sessionCount,
-}: ReadinessInputs["webPush"]): ChannelReadinessStatus {
-  if (!hasKey) return "none";
-  return (sessionCount ?? 0) > 0 ? "connected" : "pending";
+}: ReadinessInputs["webPush"]): boolean {
+  if (typeof installed === "boolean") return installed;
+  return (sessionCount ?? 0) > 0;
+}
+
+/** Web in-app push: the SDK is provisioned once a publishable key exists, and
+ *  proven once it is installed (nobody being online now does not undo it). */
+export function webPushStatus(
+  web: ReadinessInputs["webPush"]
+): ChannelReadinessStatus {
+  if (!web.hasKey) return "none";
+  return webPushInstalled(web) ? "connected" : "pending";
 }
 
 /** Mobile push: a verified APNs/FCM credential is the strongest signal the app
@@ -136,5 +167,10 @@ export function deriveChannelReadiness(
     discord: socialEntry("discord", inputs.social?.discord),
     farcaster: socialEntry("farcaster", inputs.social?.farcaster),
   };
-  return CHANNEL_ORDER.map((id) => byId[id]);
+  return CHANNEL_ORDER.map((id) => {
+    const reason = inputs.unreadable?.[id];
+    const known = byId[id];
+    if (!reason || known.status === "connected") return known;
+    return entry(id, "unknown", UNREADABLE_BLOCKER[reason]);
+  });
 }

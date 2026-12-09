@@ -34,7 +34,8 @@ export const MIGRATIONS: Migration[] = [
     domain: "klaviyo.com",
     name: "Klaviyo",
     category: "lifecycle",
-    brings: "Profiles, lists, segments and consent records",
+    brings: "Profiles and their consent records",
+    leaves: "Lists and segments are not read yet: rebuild them here",
   },
   {
     id: "customerio",
@@ -79,7 +80,8 @@ export const MIGRATIONS: Migration[] = [
     domain: "kit.com",
     name: "Kit (ConvertKit)",
     category: "email",
-    brings: "Subscribers, tags and sequences as draft Loops",
+    brings: "Subscribers, custom fields and tags",
+    leaves: "Sequences have to be rebuilt as Loops",
   },
   {
     id: "beehiiv",

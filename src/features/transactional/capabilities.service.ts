@@ -28,6 +28,22 @@ const PROBES: Record<
   // validation (or by auth) before anything is stored or sent; only a backend
   // without the route answers 404.
   otp: (signal) => ({ method: "POST", url: "/emails/otp", data: {}, signal }),
+  // Drafts T3, T7, T6: an older backend reads the last segment as an email
+  // id and answers 404.
+  layouts: (signal) => ({ method: "GET", url: "/emails/layouts", signal }),
+  triggers: (signal) => ({ method: "GET", url: "/emails/triggers", signal }),
+  simulator: (signal) => ({ method: "GET", url: "/emails/simulator", signal }),
+  // Draft T4: an older backend refuses the unknown parameter with 422.
+  templateFilter: (signal) => ({
+    method: "GET",
+    url: "/emails?limit=1&template=capability-probe",
+    signal,
+  }),
+};
+
+/** Which failed statuses mean "this backend does not have it". */
+const MISSING_ON: Partial<Record<TransactionalPart, readonly number[]>> = {
+  templateFilter: [404, 422],
 };
 
 export const capabilitiesService = {
@@ -41,7 +57,10 @@ export const capabilitiesService = {
       return capabilityFrom({ ok: true });
     } catch (err) {
       if (err instanceof DeveloperApiError) {
-        return capabilityFrom({ ok: false, status: err.status });
+        return capabilityFrom(
+          { ok: false, status: err.status },
+          MISSING_ON[part]
+        );
       }
       throw err;
     }

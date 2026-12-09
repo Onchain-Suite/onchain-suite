@@ -7,9 +7,9 @@ import type {
   AutomationsListParams,
   AutomationsMetricsResponse,
   AutomationsSearchParams,
-  AutomationTimeSeriesPeriod,
   AutomationTimeSeriesResponse,
   DescribeAutomationResponse,
+  TimeSeriesRangeQuery,
 } from "./contracts";
 
 export const automationCrudService = {
@@ -53,7 +53,7 @@ export const automationCrudService = {
 
   /** Org-wide daily enrolments + email engagement for the Stats tab trend. */
   getMetricsTimeSeries(
-    period: AutomationTimeSeriesPeriod,
+    range: TimeSeriesRangeQuery,
     options?: { signal?: AbortSignal },
     orgId?: string
   ) {
@@ -61,7 +61,7 @@ export const automationCrudService = {
       {
         method: "GET",
         url: "/automations/metrics/time-series",
-        params: { period },
+        params: range,
         signal: options?.signal,
       },
       orgId

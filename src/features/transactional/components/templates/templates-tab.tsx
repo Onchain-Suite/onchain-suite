@@ -1,70 +1,38 @@
 "use client";
 
-import {
-  Add01Icon,
-  DocumentCodeIcon,
-  Search01Icon,
-} from "@hugeicons/core-free-icons";
-import Link from "next/link";
-import { memo, useEffect, useMemo, useState } from "react";
+import { Search01Icon } from "@hugeicons/core-free-icons";
+import { useEffect, useMemo, useState } from "react";
 
 import { Icon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import { formatDateTime, formatRelativeTime } from "@/lib/date";
-
 import { Notice } from "../shell/notice";
-import { CreateTemplateDialog } from "./create-template-dialog";
-import { EventsPane, ToneBadge } from "@/integrations/client";
-import type { TemplateSummary } from "@/transactional/contracts";
+import { useTransactionalPage } from "../shell/transactional-context";
+import { LayoutsCard } from "./layouts-card";
+import { gridFor, HEAD, TemplateRow } from "./template-row";
 import { toEmailFailure } from "@/transactional/emails.service";
+import { useTransactionalCapabilities } from "@/transactional/hooks/use-capabilities";
 import { useTemplateList } from "@/transactional/hooks/use-templates";
-import { TRANSACTIONAL_ROUTES } from "@/transactional/utils/routes";
+import { useTriggers } from "@/transactional/hooks/use-triggers";
+import { templateColumns } from "@/transactional/utils/template-table";
 import { templateErrorCopy } from "@/transactional/utils/templates";
 
-/* Name and alias, subject, published version, last edit. */
-const COLUMNS =
-  "[grid-template-columns:minmax(180px,1.4fr)_minmax(180px,2fr)_120px_140px]";
-const HEAD = `sticky top-0 z-[1] grid ${COLUMNS} items-center gap-3.5 border-b border-line-subtle bg-sunken px-4 py-2.5 text-[11px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase`;
-const ROW = `grid w-full ${COLUMNS} items-center gap-3.5 border-b border-line-subtle px-4 py-3 text-left text-[13px] text-ink-secondary transition-colors hover:bg-tint-hover focus-visible:bg-tint-hover focus-visible:outline-none`;
-
-const TemplateRow = memo(function TemplateRow({ t }: { t: TemplateSummary }) {
-  return (
-    <Link href={TRANSACTIONAL_ROUTES.TEMPLATE(t.alias ?? t.id)} className={ROW}>
-      <span className="flex min-w-0 flex-col">
-        <span className="truncate font-medium text-foreground">{t.name}</span>
-        <span className="truncate font-mono text-[11.5px] text-ink-tertiary">
-          {t.alias ?? t.id}
-        </span>
-      </span>
-      <span className="truncate">{t.subject || "(no subject)"}</span>
-      <span>
-        {t.latest_version ? (
-          <ToneBadge tone="success" dot>
-            v{t.latest_version}
-          </ToneBadge>
-        ) : (
-          <ToneBadge tone="neutral">Draft only</ToneBadge>
-        )}
-      </span>
-      <span title={formatDateTime(t.updated_at)}>
-        {formatRelativeTime(t.updated_at)}
-      </span>
-    </Link>
-  );
-});
-
 /**
- * Templates: the workspace's transactional templates, searched on the server
- * by name and alias. A row opens the editor; "New template" asks for a name
- * and opens it on a fresh draft.
+ * Templates (2.7 demo): every template with its notice class, format, what
+ * sends it, its live version and last month's sends, then the layouts card.
+ * Searched on the server by name and alias; a row opens the editor. "New
+ * template" is in the page header.
  */
 export function TemplatesTab() {
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
-  const [creating, setCreating] = useState(false);
+  const { openCreate } = useTransactionalPage();
+  const capabilities = useTransactionalCapabilities();
+  const triggersAvailable = capabilities.triggers === "available";
+  const triggersQuery = useTriggers(triggersAvailable);
+  const triggers = triggersAvailable ? (triggersQuery.data ?? null) : null;
   useEffect(() => {
     const t = window.setTimeout(() => setQ(search.trim()), 300);
     return () => window.clearTimeout(t);
@@ -77,6 +45,11 @@ export function TemplatesTab() {
         (t) => !t.archived_at
       ),
     [query.data]
+  );
+  const columns = useMemo(() => templateColumns(rows), [rows]);
+  const grid = useMemo(
+    () => ({ gridTemplateColumns: gridFor(columns) }),
+    [columns]
   );
 
   let body: React.ReactNode;
@@ -114,35 +87,47 @@ export function TemplatesTab() {
       </Notice>
     ) : (
       <Notice
-        title="No templates yet"
+        title="No transactional emails yet"
         action={
-          <Button size="sm" onClick={() => setCreating(true)}>
+          <Button size="sm" onClick={openCreate}>
             New template
           </Button>
         }
       >
-        A template keeps an email&apos;s copy out of your code. Publish a
-        version, then send it by alias with{" "}
-        <code className="font-mono">
-          {'template: { id: "welcome", variables: {…} }'}
-        </code>
-        .
+        Make a template, publish it, then send it from your app by API or SMTP.
+        No marketing consent is needed for a neutral notice about someone&apos;s
+        own account.
       </Notice>
     );
   } else {
     body = (
-      <div className="min-h-0 flex-1 overflow-x-auto rounded-xl border border-line-subtle bg-card md:overflow-y-auto">
-        <div className="min-w-[680px]">
-          <div className={HEAD}>
+      <div className="overflow-x-auto rounded-xl border border-line-subtle bg-card">
+        <div className="min-w-[760px]">
+          <div className={HEAD} style={grid}>
             <span>Template</span>
-            <span>Subject</span>
-            <span>Published</span>
-            <span>Edited</span>
+            {columns.notice ? <span>Notice</span> : null}
+            {columns.format ? <span>Format</span> : null}
+            <span>Sent by</span>
+            <span>Version</span>
+            {columns.sent ? (
+              <span
+                className="text-right"
+                title="Live emails that went out in the last 30 days"
+              >
+                Sent · 30 days
+              </span>
+            ) : null}
+            <span className="sr-only">Open</span>
           </div>
           <ul className="[&>li:last-child>a]:border-0">
             {rows.map((t) => (
               <li key={t.id}>
-                <TemplateRow t={t} />
+                <TemplateRow
+                  t={t}
+                  columns={columns}
+                  grid={grid}
+                  triggers={triggers}
+                />
               </li>
             ))}
           </ul>
@@ -164,18 +149,8 @@ export function TemplatesTab() {
   }
 
   return (
-    <EventsPane
-      icon={DocumentCodeIcon}
-      title="Templates"
-      blurb="Reusable emails with {{ variables }}. Edit the draft freely; sends use the latest published version unless they name one."
-      action={
-        <Button size="sm" onClick={() => setCreating(true)}>
-          <Icon icon={Add01Icon} className="size-4" />
-          New template
-        </Button>
-      }
-    >
-      <div className="relative mb-3 max-w-sm shrink-0">
+    <div className="flex flex-col gap-4 pb-6">
+      <div className="relative max-w-sm shrink-0">
         <Icon
           icon={Search01Icon}
           className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-tertiary"
@@ -189,10 +164,7 @@ export function TemplatesTab() {
         />
       </div>
       {body}
-      <CreateTemplateDialog
-        open={creating}
-        onClose={() => setCreating(false)}
-      />
-    </EventsPane>
+      <LayoutsCard available={capabilities.layouts} />
+    </div>
   );
 }

@@ -12,7 +12,11 @@
 import { MOBILE_PUSH_FLOW, SETUP_GUIDES } from "../data/setup-guides";
 import type { SocialChannelId } from "../types/channel";
 import type { DomainStatus } from "./domain-status";
-import type { ReadinessInputs, SocialConnectionState } from "./readiness";
+import {
+  type ReadinessInputs,
+  type SocialConnectionState,
+  webPushInstalled,
+} from "./readiness";
 
 export interface FlowStep {
   label: string;
@@ -34,9 +38,9 @@ export function emailFlow(statuses: readonly DomainStatus[]): FlowStep[] {
   ]);
 }
 
-/** Web push: a key exists (the SDK can be installed), then it reports a session. */
+/** Web push: a key exists (the SDK can be installed), then it is installed. */
 export function webPushFlow(web: ReadinessInputs["webPush"]): FlowStep[] {
-  const live = web.hasKey && (web.sessionCount ?? 0) > 0;
+  const live = web.hasKey && webPushInstalled(web);
   return steps(SETUP_GUIDES.push.flow, [web.hasKey, live, live]);
 }
 

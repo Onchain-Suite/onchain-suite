@@ -76,7 +76,7 @@ export const isDayInWindow = (
 
 /**
  * First and last chart day inside the window, for shading it. Null when no
- * plotted day falls inside (a window typed outside the chart's 30 days).
+ * plotted day falls inside (a window typed outside the chart's date range).
  */
 export const windowDayRange = (
   data: readonly { date: string }[],

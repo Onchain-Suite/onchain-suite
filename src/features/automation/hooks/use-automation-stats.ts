@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { isJsonObject } from "@/lib/utils";
 
 import { automationStatsQueries } from "@/automation/automation-stats.queries";
+import { useChartRange } from "@/automation/hooks/use-chart-range";
 import { useEntryFilters } from "@/automation/hooks/use-entry-filters";
 import {
   asNullableNumber,
@@ -82,14 +83,16 @@ export function useAutomationStats({
   // to it would erase the context the user picked it from.
   const { filters: entryFilters, setFilters: setEntryFilters } =
     useEntryFilters();
+  // The chart's own date range (picked beside its title, kept in the URL).
+  const { query: rangeQuery } = useChartRange();
   const seriesParams = useMemo(() => {
     const q = toEntryListQuery(entryFilters, 1, 1);
     return {
-      period: "30days",
+      ...rangeQuery,
       ...(q.emailKind ? { emailKind: q.emailKind } : {}),
       ...(q.event ? { event: q.event, eventScope: q.eventScope } : {}),
     };
-  }, [entryFilters]);
+  }, [entryFilters, rangeQuery]);
 
   const statsTimeSeriesQuery = useQuery({
     ...automationStatsQueries.timeSeries(automationId, seriesParams),

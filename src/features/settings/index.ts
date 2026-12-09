@@ -1,3 +1,4 @@
+export { accountKeys, accountQueries } from "./account.queries";
 export type { HoldoutPolicy } from "./holdout.service";
 export { holdoutKeys, holdoutQueries, holdoutService } from "./holdout.service";
 export { inAppKeys, inAppQueries, inAppService } from "./inapp.service";

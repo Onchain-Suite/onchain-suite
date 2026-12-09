@@ -27,6 +27,10 @@ import type {
 } from "@/integrations/contracts";
 import { developerKeys } from "@/integrations/developer.queries";
 import { developerService } from "@/integrations/developer.service";
+import {
+  KEY_SCOPE_LABEL,
+  KEY_SCOPE_ORDER,
+} from "@/integrations/utils/developer";
 
 /** Every key list, whichever workspace: a new key belongs in all of them. */
 
@@ -67,6 +71,9 @@ export function CreateKeyDialog({ open, onOpenChange }: CreateKeyDialogProps) {
   });
 
   const handleOpenChange = (next: boolean) => {
+    // A reveal-once key landing after the dialog closed would be lost, or
+    // shown the next time it opens: stay open until the request settles.
+    if (!next && mutation.isPending) return;
     if (!next) reset();
     onOpenChange(next);
   };
@@ -165,14 +172,12 @@ export function CreateKeyDialog({ open, onOpenChange }: CreateKeyDialogProps) {
                 <RadioGroup
                   value={scope}
                   onValueChange={(v) => setScope(v as KeyScope)}
-                  className="grid grid-cols-2 gap-2"
+                  className="grid grid-cols-3 gap-2"
                 >
-                  {(
-                    [
-                      { value: "read_write", title: "Read and write" },
-                      { value: "read_only", title: "Read only" },
-                    ] as const
-                  ).map((opt) => (
+                  {KEY_SCOPE_ORDER.map((value) => ({
+                    value,
+                    title: KEY_SCOPE_LABEL[value],
+                  })).map((opt) => (
                     <label
                       key={opt.value}
                       htmlFor={`scope-${opt.value}`}

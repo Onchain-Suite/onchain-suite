@@ -75,7 +75,7 @@ export const SOURCES: DataSource[] = [
     name: "Privy",
     kind: "wallet-auth",
     status: "available",
-    freshness: "live",
+    freshness: "scheduled",
     lane: "identity",
     gives: "Email and social logins already linked to embedded wallets",
     by: "Privy",
@@ -84,7 +84,7 @@ export const SOURCES: DataSource[] = [
     how: [
       "We read your Privy app's users and the wallets linked to each.",
       "Linked emails arrive with the consent Privy already captured, so nothing has to be re-collected.",
-      "New sign-ins appear here within seconds, so a Loop can fire on a first connect.",
+      "New sign-ins arrive with the next sync, every 6 hours, or straight away when you run one.",
     ],
     configure:
       "In Privy's dashboard, create a read-only API key for your app and paste it here. Nothing is written back to Privy.",
@@ -95,7 +95,7 @@ export const SOURCES: DataSource[] = [
     name: "Dynamic",
     kind: "wallet-auth",
     status: "available",
-    freshness: "live",
+    freshness: "scheduled",
     lane: "identity",
     gives: "Wallet sessions with verified email and social handles",
     by: "Dynamic",
@@ -103,7 +103,7 @@ export const SOURCES: DataSource[] = [
       "Dynamic handles wallet sessions and verifies emails and social handles alongside them. Connecting it means every wallet that has ever signed in arrives with whatever identity it carried.",
     how: [
       "We read your environment's users, wallets and verified contact details.",
-      "Sessions stream as they happen.",
+      "New users arrive with the next sync, every 6 hours, or straight away when you run one.",
       "Verification status travels with the record, so you can segment on it.",
     ],
     configure:
@@ -118,6 +118,8 @@ export const SOURCES: DataSource[] = [
     freshness: "live",
     lane: "identity",
     gives: "Social login → wallet mapping, with the proof intact",
+    about:
+      "We check the key you paste and keep it, but we don't read users from Web3Auth yet. Until we do, wallets arrive when your app sends them with our SDK or the /identify API.",
   },
   {
     id: "reown",
@@ -129,6 +131,8 @@ export const SOURCES: DataSource[] = [
     lane: "identity",
     aka: ["WalletConnect"],
     gives: "Connected sessions across every wallet that speaks WalletConnect",
+    about:
+      "We check the key you paste and keep it, but we don't read users from Reown yet. Until we do, wallets arrive when your app sends them with our SDK or the /identify API.",
   },
   {
     id: "magic",
@@ -139,6 +143,8 @@ export const SOURCES: DataSource[] = [
     freshness: "live",
     lane: "identity",
     gives: "Email-first wallets for people who never held a seed phrase",
+    about:
+      "We check the key you paste and keep it, but we don't read users from Magic yet. Until we do, wallets arrive when your app sends them with our SDK or the /identify API.",
   },
   {
     id: "thirdweb",
@@ -149,6 +155,8 @@ export const SOURCES: DataSource[] = [
     freshness: "live",
     lane: "identity",
     gives: "In-app wallets plus the contracts they were minted from",
+    about:
+      "We check the key you paste and keep it, but we don't read users from thirdweb yet. Until we do, wallets arrive when your app sends them with our SDK or the /identify API.",
   },
   {
     id: "clerk",
@@ -156,7 +164,7 @@ export const SOURCES: DataSource[] = [
     name: "Clerk",
     kind: "wallet-auth",
     status: "soon",
-    freshness: "live",
+    freshness: "scheduled",
     lane: "identity",
     gives: "Accounts and sessions for apps whose login is not wallet-first",
   },
@@ -185,16 +193,16 @@ export const SOURCES: DataSource[] = [
     name: "Dune",
     kind: "chain",
     status: "soon",
-    freshness: "scheduled",
+    freshness: "one-off",
     lane: "chain",
-    gives: "Query results as a recurring audience: bring your own SQL",
+    gives: "Query results imported as an audience: bring your own SQL",
   },
   {
     id: "rpc",
     name: "Your RPC endpoint",
     kind: "chain",
     status: "available",
-    freshness: "live",
+    freshness: "scheduled",
     lane: "chain",
     aka: ["node", "json-rpc", "evm"],
     gives: "Your contract's events read from your own node, on any EVM chain",
@@ -205,7 +213,7 @@ export const SOURCES: DataSource[] = [
     name: "Subgraph",
     kind: "chain",
     status: "available",
-    freshness: "scheduled",
+    freshness: "one-off",
     lane: "chain",
     aka: ["the graph", "graphql"],
     gives:
@@ -238,12 +246,12 @@ export const SOURCES: DataSource[] = [
     about:
       "Segment already carries every event you have defined. Connecting it is reading work you have done rather than instrumenting anything new. Which is usually the difference between a five-minute setup and an engineering ticket.",
     how: [
-      "You add OnchainSuite as a destination in your Segment workspace.",
+      "You add a Webhook destination in Segment that posts to us with your secret key.",
       "Events stream to us as they happen, with their properties intact.",
       "Identify calls become the wallet↔person link where they carry one.",
     ],
     configure:
-      "In Segment, go to Connections → Destinations → Add, search for OnchainSuite, and paste the write key shown here.",
+      "In Segment, add a Webhook destination that posts to the URL below with your secret key.",
   },
   {
     id: "posthog",
@@ -258,12 +266,12 @@ export const SOURCES: DataSource[] = [
     about:
       "PostHog holds your product events and person profiles. We read them rather than asking you to send the same events twice.",
     how: [
-      "We pull events and person properties from your project.",
-      "Cloud and self-hosted both work. Self-hosted needs the instance URL.",
+      "PostHog posts each event to us through a Webhook destination.",
+      "Cloud and self-hosted both work.",
       "Events arrive live, so Loops can trigger on them.",
     ],
     configure:
-      "In PostHog, create a personal API key with read access to events and persons, then paste it with your project ID.",
+      "In PostHog, add a Webhook destination that posts to the URL below with your secret key.",
   },
   {
     id: "mixpanel",
@@ -271,19 +279,14 @@ export const SOURCES: DataSource[] = [
     name: "Mixpanel",
     kind: "product",
     status: "available",
-    freshness: "scheduled",
+    freshness: "live",
     lane: "product",
-    gives: "Events and user profiles, synced from your project",
+    gives: "Events from your project, posted to us as they happen",
     by: "OnchainSuite",
     about:
-      "Mixpanel's export API is a scheduled read rather than a stream, which is the one thing worth knowing before you build on it: a Loop triggered from Mixpanel data fires on the sync, not on the action.",
-    how: [
-      "We sync events and user profiles from your project on a schedule.",
-      "The window is configurable; the default is hourly.",
-      "Segments and analysis are unaffected. Only trigger latency is.",
-    ],
+      "We don't read from Mixpanel: whatever sends your events there can post them to us too, and they arrive live.",
     configure:
-      "In Mixpanel, create a service account with read access to your project and paste the credentials here.",
+      "Post events to the URL below from a Mixpanel pipeline or your own job, with your secret key.",
   },
   {
     id: "amplitude",
@@ -291,17 +294,17 @@ export const SOURCES: DataSource[] = [
     name: "Amplitude",
     kind: "product",
     status: "available",
-    freshness: "scheduled",
+    freshness: "live",
     lane: "product",
     aka: ["amp"],
-    gives: "Events and behavioural cohorts, synced from your project",
+    gives: "Events from your project, streamed to us as they happen",
   },
   {
     id: "rudderstack",
     domain: "rudderstack.com",
     name: "RudderStack",
     kind: "product",
-    status: "soon",
+    status: "available",
     freshness: "live",
     lane: "product",
     gives: "Warehouse-first CDP events, streamed",
@@ -346,7 +349,7 @@ export const SOURCES: DataSource[] = [
     name: "Formo",
     kind: "product",
     status: "available",
-    freshness: "live",
+    freshness: "one-off",
     lane: "product",
     gives:
       "Wallet-level site analytics: where each wallet came from, and how often it visits",
@@ -368,7 +371,7 @@ export const SOURCES: DataSource[] = [
     id: "csv",
     name: "CSV upload",
     kind: "file",
-    status: "connected",
+    status: "available",
     freshness: "one-off",
     lane: "list",
     aka: ["spreadsheet", "excel"],
@@ -389,10 +392,10 @@ export const SOURCES: DataSource[] = [
     name: "Google Sheets",
     kind: "file",
     status: "available",
-    freshness: "scheduled",
+    freshness: "one-off",
     lane: "list",
     gives:
-      "A sheet that re-syncs on a schedule, for lists a team maintains by hand",
+      "A sheet imported whenever you run it, for lists a team maintains by hand",
   },
   {
     id: "zapier",
@@ -447,7 +450,7 @@ export const SOURCES: DataSource[] = [
       "Anything that can send an HTTP request can send events.",
     ],
     configure:
-      "Post to the endpoint shown after connecting, with the signing secret in the header.",
+      "Post JSON to the URL below with your secret key as a Bearer token.",
   },
 ];
 

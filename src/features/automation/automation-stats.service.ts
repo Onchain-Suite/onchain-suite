@@ -60,8 +60,9 @@ export const automationStatsService = {
   /**
    * `emailKind` / `event` / `eventScope` narrow the series on a backend that
    * supports them (onchain-backend #1115); an older one ignores them and the
-   * chart shows every entry. `from`/`to` are never sent: the series keeps
-   * `period`, and the spike window only narrows the entries list.
+   * chart shows every entry. `period` or `from`/`to` are the chart's own
+   * date range (whole UTC days); the spike window only narrows the entries
+   * list and is never sent here.
    */
   getStatsTimeSeries(
     automationId: string,

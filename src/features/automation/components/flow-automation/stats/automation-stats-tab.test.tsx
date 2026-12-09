@@ -24,6 +24,10 @@ interface ChartStubProps {
   selected: { from: string | null; to: string | null };
   onSelectWindow: (w: DayWindow) => void;
 }
+// The range picker reads the URL; it has its own tests.
+vi.mock("@/automation/components/report-charts/chart-range-picker", () => ({
+  ChartRangePicker: () => null,
+}));
 vi.mock("./performance-chart", () => ({
   PerformanceChart: (props: ChartStubProps) => (
     <div data-testid="chart" data-points={props.data.length}>

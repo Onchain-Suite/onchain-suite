@@ -14,8 +14,10 @@ export type {
   PublicDashboardChart,
   PublicDashboardView,
   PublicDashboardViewChart,
+  PublicDashboardWire,
   PublishBody,
   PublishedLink,
+  PublishPayload,
   UpdateDashboardBody,
 } from "./dashboards";
 export type {

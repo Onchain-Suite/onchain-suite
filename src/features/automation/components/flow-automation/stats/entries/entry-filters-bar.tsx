@@ -14,6 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { NoValue } from "@/automation/components/no-value";
+import { Segmented } from "@/automation/components/segmented";
 import {
   isoToPickedDay,
   isoToPickedLastDay,
@@ -43,49 +44,6 @@ const chipClass = (on: boolean) =>
       ? "border-primary/40 bg-primary/10 text-link"
       : "border-border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground"
   );
-
-interface SegmentedProps<T extends string> {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (value: T) => void;
-}
-
-/** Two-way toggle drawn as joined chips; `aria-pressed` on each half. */
-function Segmented<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: SegmentedProps<T>) {
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      className="inline-flex rounded-lg border border-border bg-background p-0.5"
-    >
-      {options.map((option) => {
-        const on = option.value === value;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={on}
-            onClick={() => onChange(option.value)}
-            className={cn(
-              "rounded-md px-2.5 py-1 text-xs font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              on
-                ? "bg-primary/10 text-link"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {option.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 export interface EntryFiltersBarProps {
   filters: EntryFilters;

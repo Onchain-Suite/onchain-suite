@@ -66,7 +66,8 @@ export function ChannelsTab() {
     );
   }
 
-  const live = readiness.length - outstanding.length;
+  const live = readiness.filter((c) => c.status === "connected").length;
+  const unknown = readiness.filter((c) => c.status === "unknown").length;
 
   return (
     <div className="space-y-5">
@@ -76,7 +77,9 @@ export function ChannelsTab() {
           <p className="max-w-xl text-xs leading-5 text-muted-foreground">
             {isLoading
               ? "Checking which channels can send…"
-              : `${String(live)} of ${String(readiness.length)} can send.`}{" "}
+              : `${String(live)} of ${String(readiness.length)} can send${
+                  unknown > 0 ? `, ${String(unknown)} couldn't be checked` : ""
+                }.`}{" "}
             Each needs one setup. Open a channel to do it, or send the steps to
             whoever holds the keys.
           </p>

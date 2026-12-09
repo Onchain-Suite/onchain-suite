@@ -16,13 +16,8 @@ export const CHART_HEIGHT = "h-56";
 export const DEFAULT_CHART_LIMIT = 8;
 
 /** Category-axis label budgets (characters) per chart. */
-export const CAPTURED_LABEL_MAX = 22;
+const CAPTURED_LABEL_MAX = 22;
 export const ENGAGEMENT_LABEL_MAX = 14;
-
-export const TREND_CONFIG = {
-  entries: { label: "Enrolments", color: "var(--chart-1)" },
-  delivered: { label: "Delivered", color: "var(--chart-2)" },
-} satisfies ChartConfig;
 
 export const DOMAIN_DESCRIPTION =
   "Every email on file, split by whether the domain belongs to a company.";

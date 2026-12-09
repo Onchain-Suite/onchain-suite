@@ -2,6 +2,9 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { connectionsService } from "./connections.service";
 import { connectorRunsService } from "./connector-runs.service";
+import type { CatalogEnvironment } from "./contracts";
+import { eventsService } from "./events.service";
+import { googleSheetsService } from "./google-sheets.service";
 
 /** Prefix shared with the Settings Telegram/Discord cards, so saving here
  *  refreshes them too (and vice versa). */
@@ -16,8 +19,16 @@ export const connectionsKeys = {
   run: (orgId: string | null, connector: string) =>
     ["organization", "integrations", "run", orgId, connector] as const,
   /** The product-events catalog, shared with the Settings revenue-events card. */
-  eventsCatalog: (orgId: string | null) =>
-    ["events", "catalog", orgId] as const,
+  eventsCatalog: (
+    orgId: string | null,
+    environment: CatalogEnvironment = "live"
+  ) =>
+    environment === "live"
+      ? (["events", "catalog", orgId] as const)
+      : (["events", "catalog", orgId, environment] as const),
+  /** Which Google service account a sheet must be shared with. */
+  sheetsConfig: (orgId: string | null) =>
+    [...CONNECTIONS_PREFIX, "google-sheets-config", orgId] as const,
 };
 
 export const connectionsQueries = {
@@ -30,12 +41,24 @@ export const connectionsQueries = {
       queryFn: () => connectionsService.list(undefined, orgId ?? undefined),
     }),
 
-  eventsCatalog: (orgId: string | null) =>
+  eventsCatalog: (
+    orgId: string | null,
+    environment: CatalogEnvironment = "live"
+  ) =>
     queryOptions({
-      queryKey: connectionsKeys.eventsCatalog(orgId),
+      queryKey: connectionsKeys.eventsCatalog(orgId, environment),
       retry: false,
       staleTime: 5 * 60_000,
-      queryFn: () => connectionsService.eventsCatalog(orgId ?? undefined),
+      queryFn: () => eventsService.catalog(orgId ?? undefined, environment),
+    }),
+
+  /** Deployment-level: changes only when ops change the service account. */
+  sheetsConfig: (orgId: string | null) =>
+    queryOptions({
+      queryKey: connectionsKeys.sheetsConfig(orgId),
+      retry: false,
+      staleTime: 60 * 60_000,
+      queryFn: () => googleSheetsService.config(orgId ?? undefined),
     }),
 
   /** `refetchInterval` (polling while live) stays at the call site. */

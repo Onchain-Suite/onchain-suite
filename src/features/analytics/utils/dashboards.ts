@@ -1,13 +1,10 @@
 import type {
   BuiltInDashboardId,
-  ChartKind,
   ChartSpec,
   Dashboard,
   DashboardSummary,
-  MetricId,
   PublishedLink,
 } from "../contracts";
-import { metricDef } from "../data/metric-catalog";
 
 /**
  * Dashboard operations as pure functions over a saved state, shared by the
@@ -160,60 +157,6 @@ export function deleteDashboard(
     links: state.links.filter((l) => l.dashboardId !== id),
   };
 }
-
-/** A new chart for a measure, drawn the way that measure reads best. */
-export function newChartSpec(
-  metric: MetricId = "reach_over_time",
-  chart?: ChartKind
-): ChartSpec {
-  const def = metricDef(metric);
-  return {
-    id: makeId("c"),
-    title: def.label,
-    metric,
-    chart:
-      chart && def.charts.includes(chart) ? chart : (def.charts[0] ?? "bar"),
-  };
-}
-
-/** "Wallets reached, as a line chart": how a chart describes itself. */
-export function describeChart(spec: ChartSpec): string {
-  const def = metricDef(spec.metric);
-  return def.periodic
-    ? `${def.label} · follows the period`
-    : `${def.label} · latest`;
-}
-
-export interface PublishResult {
-  state: DashboardsState;
-  link: PublishedLink;
-}
-
-export function publish(
-  state: DashboardsState,
-  dashboardId: string,
-  title: string,
-  origin: string,
-  now = new Date().toISOString()
-): PublishResult {
-  const token = makeId("p");
-  const link: PublishedLink = {
-    token,
-    dashboardId,
-    title: title.trim() || "Dashboard",
-    url: `${origin}/d/${token}`,
-    createdAt: now,
-  };
-  return { state: { ...state, links: [...state.links, link] }, link };
-}
-
-export const revoke = (
-  state: DashboardsState,
-  token: string
-): DashboardsState => ({
-  ...state,
-  links: state.links.filter((l) => l.token !== token),
-});
 
 /** Reads saved state defensively: anything malformed starts clean. */
 export function parseState(raw: string | null): DashboardsState {

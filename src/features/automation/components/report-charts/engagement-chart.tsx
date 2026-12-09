@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 import type { CapturedByAutomationChartProps } from "./captured-chart";
 import { ChartCard } from "./chart-card";
-import { ChartLegend } from "./chart-legend";
+import { Legend } from "./legend";
 import { NoValue } from "@/automation/components/no-value";
 import {
   CHART_HEIGHT,
@@ -83,7 +83,7 @@ export function EngagementByAutomationChart({
           />
         </BarChart>
       </ChartContainer>
-      <ChartLegend
+      <Legend
         className="mt-4"
         items={[
           { label: SERIES.open.label, color: SERIES.open.color },

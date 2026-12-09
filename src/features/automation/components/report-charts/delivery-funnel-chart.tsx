@@ -14,7 +14,7 @@ import {
   FUNNEL_CONFIG,
 } from "@/automation/constants/report-charts";
 import { useFunnelChartData } from "@/automation/hooks/use-report-chart-data";
-import { formatCount } from "@/automation/utils/report-charts";
+import { formatCount } from "@/automation/utils/report-chart-format";
 
 export interface DeliveryFunnelChartProps {
   delivered: number;

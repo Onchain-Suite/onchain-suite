@@ -6,7 +6,6 @@ import type {
   ConsentImportResult,
   DataSyncResult,
   DiscordImportResult,
-  EventsCatalog,
   IdentitySyncResult,
   IterableJob,
   IterableJobState,
@@ -323,15 +322,5 @@ export function toDiscordImport(raw: unknown): DiscordImportResult {
     pages: n(o.pages),
     hasMore: o.hasMore === true,
     nextCursor: nullableStr(o.nextCursor),
-  };
-}
-
-export function toEventsCatalog(raw: unknown): EventsCatalog {
-  const o = obj(raw);
-  return {
-    events: arr(o.events)
-      .map((e) => ({ event: str(obj(e).event), count: n(obj(e).count) }))
-      .filter((e) => e.event),
-    windowDays: n(o.windowDays) || 30,
   };
 }

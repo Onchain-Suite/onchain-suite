@@ -1,4 +1,4 @@
-import { AnalyticsDashboard } from "@/analytics/analytics-dashboard";
+import { AnalyticsDashboard } from "@/analytics/pages/analytics-dashboard";
 
 export const dynamic = "force-dynamic";
 

@@ -9,12 +9,12 @@
 export interface RetentionCohort {
   /** ISO date (YYYY-MM-DD) of the Monday the cohort's contacts were created. */
   cohortWeek: string;
-  size: number;
+  size: number | null;
   /**
    * Contacts still active at week 0, 1, 2…: "active in week k or later", so it
    * never rises. Its length is the weeks observable so far for this cohort.
    */
-  retained: number[];
+  retained: (number | null)[];
 }
 
 /** `GET /analytics/reports/retention-cohorts?weeks=8` */
@@ -26,11 +26,11 @@ export interface SegmentEngagementRow {
   segmentId: string;
   name: string;
   /** Emails delivered to the segment's members. */
-  sent: number;
-  openRate: number;
-  clickRate: number;
+  sent: number | null;
+  openRate: number | null;
+  clickRate: number | null;
   /** Always 0 today: in-app views live outside delivery events. */
-  pushViewRate: number;
+  pushViewRate: number | null;
 }
 
 /** `GET /analytics/reports/engagement-by-segment`: email only for now. */
@@ -40,14 +40,14 @@ export interface EngagementBySegmentReport {
 
 export interface HolderBucket {
   range: string;
-  wallets: number;
-  pctSupply: number;
+  wallets: number | null;
+  pctSupply: number | null;
 }
 
 export interface TopHolder {
   wallet: string;
-  balance: number;
-  pctSupply: number;
+  balance: number | null;
+  pctSupply: number | null;
 }
 
 /** `GET /analytics/reports/holder-distribution?token=&limit=` */
@@ -55,9 +55,9 @@ export interface HolderDistributionReport {
   /** Fixed balance bands: 0–1, 1–10, 10–100, 100–1K, 1K–10K, 10K+. */
   buckets: HolderBucket[];
   topHolders: TopHolder[];
-  concentration: { top10Pct: number; hhi: number };
-  totalHolders: number;
-  totalSupply: number;
+  concentration: { top10Pct: number | null; hhi: number | null };
+  totalHolders: number | null;
+  totalSupply: number | null;
 }
 
 export interface CampaignReportRow {
@@ -98,28 +98,28 @@ export interface AutomationPerformanceReport {
 
 export interface AudienceGrowthPoint {
   weekStart: string;
-  newContacts: number;
+  newContacts: number | null;
 }
 
 export interface AudienceEventCount {
   eventType: string;
-  count: number;
+  count: number | null;
 }
 
 export interface AudienceTopSegment {
   id: string;
   name: string;
-  count: number;
+  count: number | null;
 }
 
 /** `GET /audience/report` */
 export interface AudienceReport {
   totals: {
-    contacts: number;
-    pushReachable: number;
-    emailReachable: number;
-    walletOnly: number;
-    bothChannels: number;
+    contacts: number | null;
+    pushReachable: number | null;
+    emailReachable: number | null;
+    walletOnly: number | null;
+    bothChannels: number | null;
   };
   growthWeekly: AudienceGrowthPoint[];
   engagement30d: AudienceEventCount[];

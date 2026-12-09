@@ -49,10 +49,60 @@ export function ExportRun({
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  // The job being watched. "Check again" reads it rather than starting a new
+  // export: once a job has finished the backend would queue a whole new one.
+  const jobIdRef = useRef<string | null>(null);
+
+  const watch = useCallback(
+    async (jobId: string) => {
+      abortRef.current?.abort();
+      const ctrl = new AbortController();
+      abortRef.current = ctrl;
+      setStatus("running");
+      setError(null);
+      try {
+        for (let i = 0; i < MAX_POLLS; i++) {
+          if (i > 0) {
+            await new Promise<void>((resolve, reject) => {
+              const t = setTimeout(resolve, POLL_MS);
+              ctrl.signal.addEventListener("abort", () => {
+                clearTimeout(t);
+                reject(new DOMException("Stopped", "AbortError"));
+              });
+            });
+          }
+          const s = await connectorRunsService.exportStatus(
+            def.id,
+            jobId,
+            ctrl.signal
+          );
+          setJob(s);
+          if (s.state === "completed") {
+            setStatus("done");
+            qc.invalidateQueries({ queryKey: audienceKeys.all });
+            return;
+          }
+          if (s.state === "failed") {
+            setStatus("error");
+            setError(s.failedReason ?? `${def.label}'s export failed.`);
+            return;
+          }
+        }
+        setStatus("stopped");
+      } catch (e) {
+        if (ctrl.signal.aborted) {
+          setStatus("stopped");
+          return;
+        }
+        setStatus("error");
+        setError(e instanceof Error ? e.message : String(e));
+      }
+    },
+    [qc, def.id, def.label]
+  );
+
   const start = useCallback(async () => {
     abortRef.current?.abort();
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
     setStatus("running");
     setError(null);
     setJob(null);
@@ -61,42 +111,19 @@ export function ExportRun({
         def.id,
         declaration
       );
+      jobIdRef.current = started.jobId;
       setListName(started.listName);
-      for (let i = 0; i < MAX_POLLS; i++) {
-        await new Promise<void>((resolve, reject) => {
-          const t = setTimeout(resolve, POLL_MS);
-          ctrl.signal.addEventListener("abort", () => {
-            clearTimeout(t);
-            reject(new DOMException("Stopped", "AbortError"));
-          });
-        });
-        const s = await connectorRunsService.exportStatus(
-          def.id,
-          started.jobId,
-          ctrl.signal
-        );
-        setJob(s);
-        if (s.state === "completed") {
-          setStatus("done");
-          qc.invalidateQueries({ queryKey: audienceKeys.all });
-          return;
-        }
-        if (s.state === "failed") {
-          setStatus("error");
-          setError(s.failedReason ?? `${def.label}'s export failed.`);
-          return;
-        }
-      }
-      setStatus("stopped");
+      await watch(started.jobId);
     } catch (e) {
-      if (ctrl.signal.aborted) {
-        setStatus("stopped");
-        return;
-      }
       setStatus("error");
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [qc, def.id, def.label, declaration]);
+  }, [def.id, declaration, watch]);
+
+  const checkAgain = useCallback(() => {
+    if (jobIdRef.current) return watch(jobIdRef.current);
+    return start();
+  }, [start, watch]);
 
   const result = job?.result;
   const waiting = job ? job.state : "queued";
@@ -105,7 +132,11 @@ export function ExportRun({
     <div className="space-y-3">
       {status === "idle" ? consent : null}
       {status !== "running" ? (
-        <Button size="sm" onClick={start} disabled={!agreed}>
+        <Button
+          size="sm"
+          onClick={status === "stopped" ? checkAgain : start}
+          disabled={!agreed}
+        >
           <Icon
             icon={ArrowDataTransferHorizontalIcon}
             className="mr-1.5 size-4"
@@ -114,14 +145,17 @@ export function ExportRun({
             ? "Start migration"
             : status === "done"
               ? "Run again"
-              : "Check again"}
+              : status === "stopped"
+                ? "Check again"
+                : "Try again"}
         </Button>
       ) : null}
       {status === "running" && !result ? (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/20 p-3 text-sm text-foreground">
           <span className="min-w-0 flex-1">
             {def.label} is exporting your contacts ({waiting}). This can take a
-            while; you can close this and come back.
+            while. If you close this, the export still finishes and its contacts
+            land in the list.
           </span>
           <Button
             size="sm"

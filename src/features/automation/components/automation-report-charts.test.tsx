@@ -1,5 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { AutomationReportRow } from "../automation-report.service";
 import {
@@ -33,18 +33,30 @@ const row = (over: Partial<AutomationReportRow>): AutomationReportRow => ({
 const legendItem = (label: string) =>
   screen.getByText(label).closest("li") as HTMLElement;
 
+const useAutomationTrend = vi.fn();
+vi.mock("@/automation/hooks/use-automation-trend", () => ({
+  useAutomationTrend: () => useAutomationTrend(),
+}));
+// The range picker reads the URL; it has its own tests.
+vi.mock("./report-charts/chart-range-picker", () => ({
+  ChartRangePicker: () => null,
+}));
+
+const RANGE = { kind: "preset", preset: "30d" } as const;
+const trendState = (trend: Record<string, unknown>) =>
+  useAutomationTrend.mockReturnValue({ range: RANGE, trend });
+
 describe("AutomationTrendChart", () => {
   it("shows the card and a legend with the summed totals", () => {
-    render(
-      <AutomationTrendChart
-        series={
-          [
-            { date: "2026-10-26", entries: 1200, delivered: 3 },
-            { date: "2026-10-27", entries: 34, delivered: 4 },
-          ] as never
-        }
-      />
-    );
+    trendState({
+      isPending: false,
+      isError: false,
+      data: [
+        { date: "2026-10-26", entries: 1200, delivered: 3 },
+        { date: "2026-10-27", entries: 34, delivered: 4 },
+      ],
+    });
+    render(<AutomationTrendChart />);
     expect(
       screen.getByRole("heading", { name: "Enrolments & deliveries over time" })
     ).toBeInTheDocument();
@@ -52,36 +64,37 @@ describe("AutomationTrendChart", () => {
       within(legendItem("Enrolments")).getByText("1,234")
     ).toBeInTheDocument();
     expect(within(legendItem("Delivered")).getByText("7")).toBeInTheDocument();
-    expect(
-      screen.queryByText("No automation activity in this window yet")
-    ).toBeNull();
+  });
+
+  it("says it is loading, never reads as no activity, while pending", () => {
+    trendState({ isPending: true, isError: false, data: undefined });
+    render(<AutomationTrendChart />);
+    expect(screen.getByText("Loading...")).toBeInTheDocument();
+    expect(screen.queryByText(/No automation activity/)).toBeNull();
+  });
+
+  it("says the read failed instead of showing an empty plot", () => {
+    trendState({ isPending: false, isError: true, data: undefined });
+    render(<AutomationTrendChart />);
+    expect(screen.getByText(/Couldn't load this chart/)).toBeInTheDocument();
   });
 
   it("shows the empty state for no points and for all-zero points", () => {
-    const { rerender } = render(<AutomationTrendChart series={[]} />);
+    trendState({ isPending: false, isError: false, data: [] });
+    const { unmount } = render(<AutomationTrendChart />);
     expect(
-      screen.getByText("No automation activity in this window yet")
+      screen.getByText(/No automation activity in this range/)
     ).toBeInTheDocument();
-    rerender(
-      <AutomationTrendChart
-        series={[{ date: "2026-10-26", entries: 0, delivered: 0 }] as never}
-      />
-    );
+    unmount();
+    trendState({
+      isPending: false,
+      isError: false,
+      data: [{ date: "2026-10-26", entries: 0, delivered: 0 }],
+    });
+    render(<AutomationTrendChart />);
     expect(
-      screen.getByText("No automation activity in this window yet")
+      screen.getByText(/No automation activity in this range/)
     ).toBeInTheDocument();
-  });
-
-  it("keeps a real zero in the legend when only one series has data", () => {
-    render(
-      <AutomationTrendChart
-        series={[{ date: "2026-10-26", entries: 5, delivered: 0 }] as never}
-      />
-    );
-    expect(within(legendItem("Enrolments")).getByText("5")).toBeInTheDocument();
-    // formatCount(0) is "0", but the legend hides falsy value strings only,
-    // and "0" is a non-empty string, so it renders.
-    expect(within(legendItem("Delivered")).getByText("0")).toBeInTheDocument();
   });
 });
 

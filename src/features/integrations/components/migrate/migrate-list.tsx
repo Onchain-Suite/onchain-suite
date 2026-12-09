@@ -170,7 +170,8 @@ export function MigrateList({ reopen = null }: { reopen?: string | null }) {
             {asked ? (
               <p className="inline-flex items-center gap-1.5 text-sm text-success">
                 <Icon icon={CheckmarkCircle02Icon} className="size-4" />
-                Asked for. We&rsquo;ll email you when it lands.
+                Noted in this browser. To have it counted, tell us at
+                support@onchainsuite.com.
               </p>
             ) : (
               <Button

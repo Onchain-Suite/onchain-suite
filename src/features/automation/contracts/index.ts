@@ -84,11 +84,14 @@ export type {
   AutomationGoalReport,
   AutomationRevenueStats,
   AutomationStatsOverview,
+  EmailKindCounts,
+  MessageNodeStats,
+} from "./stats";
+export type { AutomationSunsetSetting } from "./sunset";
+export type {
   AutomationTimeSeriesPeriod,
   AutomationTimeSeriesPoint,
   AutomationTimeSeriesResponse,
-  EmailKindCounts,
-  MessageNodeStats,
   StatsTimeSeriesParams,
-} from "./stats";
-export type { AutomationSunsetSetting } from "./sunset";
+  TimeSeriesRangeQuery,
+} from "./time-series";

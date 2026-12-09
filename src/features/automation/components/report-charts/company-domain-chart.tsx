@@ -9,7 +9,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { ChartCard } from "./chart-card";
-import { ChartLegend } from "./chart-legend";
+import { Legend } from "./legend";
 import { NoValue } from "@/automation/components/no-value";
 import {
   CHART_HEIGHT,
@@ -17,7 +17,8 @@ import {
   DOMAIN_DESCRIPTION,
   SERIES,
 } from "@/automation/constants/report-charts";
-import { companyShare, formatCount } from "@/automation/utils/report-charts";
+import { formatCount } from "@/automation/utils/report-chart-format";
+import { companyShare } from "@/automation/utils/report-charts";
 
 export interface CompanyDomainChartProps {
   /** Null when the domain lookup failed or is pending (unknown, not 0). */
@@ -89,7 +90,7 @@ export function CompanyDomainChart({
           <span className="text-xs text-muted-foreground">emails on file</span>
         </div>
       </div>
-      <ChartLegend
+      <Legend
         className="mt-4"
         items={[
           {

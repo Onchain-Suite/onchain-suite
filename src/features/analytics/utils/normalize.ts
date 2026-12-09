@@ -1,54 +1,26 @@
-import { isJsonObject } from "@/lib/utils";
-
 import type {
   AnalyticsPeriod,
-  AudienceReport,
-  EngagementBySegmentReport,
-  HolderDistributionReport,
-  KpiValue,
   OrgAnalyticsOverview,
   OrgAnalyticsTimeseries,
   OrgAttribution,
   OrgOnchainActivity,
   OrgPushDelivery,
-  RetentionCohortsReport,
 } from "../contracts";
+import {
+  arr,
+  count,
+  kpi,
+  notes,
+  num,
+  obj,
+  period,
+  str,
+} from "./normalize-readers";
 
 /*
  * Coercion for analytics responses, so a missing or malformed field becomes
  * an honest `null` or empty list instead of a crash or a fake zero. Pure.
  */
-
-type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj => (isJsonObject(v) ? v : {});
-const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown): string => (typeof v === "string" ? v : "");
-
-/** A finite number, else null. Numeric strings count. */
-export const num = (v: unknown): number | null => {
-  if (typeof v === "number" && Number.isFinite(v)) return v;
-  if (typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v))) {
-    return Number(v);
-  }
-  return null;
-};
-const count = (v: unknown): number => num(v) ?? 0;
-
-const PERIODS: AnalyticsPeriod[] = ["7d", "30d", "90d"];
-const period = (v: unknown, fallback: AnalyticsPeriod): AnalyticsPeriod =>
-  PERIODS.includes(v as AnalyticsPeriod) ? (v as AnalyticsPeriod) : fallback;
-
-const notes = (v: unknown): string[] =>
-  arr(obj(v).notes).filter((n): n is string => typeof n === "string");
-
-const kpi = (v: unknown): KpiValue => {
-  const o = obj(v);
-  return {
-    value: num(o.value),
-    previous: num(o.previous),
-    changePct: num(o.changePct),
-  };
-};
 
 export function toOverview(
   raw: unknown,
@@ -164,82 +136,5 @@ export function toAttribution(
         .filter((e) => e.event),
     },
     meta: { notes: notes(o.meta) },
-  };
-}
-
-export function toCohorts(raw: unknown): RetentionCohortsReport {
-  return {
-    cohorts: arr(obj(raw).cohorts).map((c) => {
-      const o = obj(c);
-      return {
-        cohortWeek: str(o.cohortWeek),
-        size: count(o.size),
-        retained: arr(o.retained).map(count),
-      };
-    }),
-  };
-}
-
-export function toSegmentEngagement(raw: unknown): EngagementBySegmentReport {
-  return {
-    rows: arr(obj(raw).rows).map((r) => {
-      const o = obj(r);
-      return {
-        segmentId: str(o.segmentId),
-        name: str(o.name) || "Untitled segment",
-        sent: count(o.sent),
-        openRate: count(o.openRate),
-        clickRate: count(o.clickRate),
-        pushViewRate: count(o.pushViewRate),
-      };
-    }),
-  };
-}
-
-export function toHolderDistribution(raw: unknown): HolderDistributionReport {
-  const o = obj(raw);
-  const c = obj(o.concentration);
-  return {
-    buckets: arr(o.buckets).map((b) => ({
-      range: str(obj(b).range),
-      wallets: count(obj(b).wallets),
-      pctSupply: count(obj(b).pctSupply),
-    })),
-    topHolders: arr(o.topHolders).map((h) => ({
-      wallet: str(obj(h).wallet),
-      balance: count(obj(h).balance),
-      pctSupply: count(obj(h).pctSupply),
-    })),
-    concentration: { top10Pct: count(c.top10Pct), hhi: count(c.hhi) },
-    totalHolders: count(o.totalHolders),
-    totalSupply: count(o.totalSupply),
-  };
-}
-
-export function toAudienceReport(raw: unknown): AudienceReport {
-  const o = obj(raw);
-  const t = obj(o.totals);
-  return {
-    totals: {
-      contacts: count(t.contacts),
-      pushReachable: count(t.pushReachable),
-      emailReachable: count(t.emailReachable),
-      walletOnly: count(t.walletOnly),
-      bothChannels: count(t.bothChannels),
-    },
-    growthWeekly: arr(o.growthWeekly).map((g) => ({
-      weekStart: str(obj(g).weekStart),
-      newContacts: count(obj(g).newContacts),
-    })),
-    engagement30d: arr(o.engagement30d).map((e) => ({
-      eventType: str(obj(e).eventType),
-      count: count(obj(e).count),
-    })),
-    topSegments: arr(o.topSegments).map((s) => ({
-      id: str(obj(s).id),
-      name: str(obj(s).name),
-      count: count(obj(s).count),
-    })),
-    updatedAt: str(o.updatedAt) || undefined,
   };
 }

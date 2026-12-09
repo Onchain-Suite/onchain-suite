@@ -168,3 +168,19 @@ export interface ChartData {
   /** Why there is nothing to draw, when there is nothing. */
   emptyReason?: string;
 }
+
+/** The public read as it arrives: `workspaceName` and `computedAt` may be absent. */
+export interface PublicDashboardWire extends Omit<
+  PublicDashboard,
+  "workspaceName" | "computedAt"
+> {
+  workspaceName?: string;
+  computedAt?: string;
+}
+
+/** What a link publishes: the period and the chart specs. The backend computes
+ *  each chart's data live at read time; no numbers are sent or stored. */
+export interface PublishPayload {
+  period: AnalyticsPeriod;
+  charts: ChartSpec[];
+}

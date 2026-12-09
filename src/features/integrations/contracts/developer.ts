@@ -5,7 +5,11 @@
  */
 
 export type KeyEnvironment = "live" | "test";
-export type KeyScope = "read_write" | "read_only";
+/**
+ * `send_only`: may send (POST /emails, /emails/batch, /emails/otp) and nothing
+ * else, for servers, CI and agents. The backend refuses it on every read.
+ */
+export type KeyScope = "read_write" | "read_only" | "send_only";
 export type KeyStatus = "active" | "expiring" | "revoked";
 
 /** A secret key as returned by list/create/roll (masked apart from `prefix`). */
@@ -81,8 +85,16 @@ export interface UpdateWebhookInput {
   events?: string[];
 }
 
-/** `POST /developer/webhooks/{id}/test`: how the endpoint answered the ping. */
+/**
+ * `POST /developer/webhooks/{id}/test`: how the endpoint answered the ping.
+ * Since 2026-12-09 (backend #1142) a failed test is a 200 carrying
+ * `{ ok: false, status, error }`, not a 500.
+ */
 export interface WebhookTestResult {
   ok: boolean;
+  /** The endpoint's HTTP status. `0` means it never answered (timeout,
+   * unreachable, or a private address that is never called). */
   status: number;
+  /** Why the test failed, said for a person. Absent when `ok`. */
+  error?: string;
 }

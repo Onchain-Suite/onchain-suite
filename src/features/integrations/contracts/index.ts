@@ -19,8 +19,6 @@ export type {
   DataSyncResult,
   DiscordImportBody,
   DiscordImportResult,
-  EventsCatalog,
-  EventsCatalogEntry,
   IdentitySyncResult,
   IterableJob,
   IterableJobState,
@@ -59,6 +57,12 @@ export type {
   WebhookStatus,
   WebhookTestResult,
 } from "./developer";
+export type {
+  CatalogEnvironment,
+  EventsCatalog,
+  EventsCatalogEntry,
+} from "./events";
+export type { GoogleSheetsConfig } from "./google-sheets";
 export type {
   ConnectorRunStartOptions,
   ConnectorRunState,

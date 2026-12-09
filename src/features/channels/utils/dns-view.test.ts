@@ -206,6 +206,26 @@ describe("dnsProgress", () => {
     expect(progressPercent(p)).toBe(40);
   });
 
+  it("leaves optional records out of every count", () => {
+    const p = dnsProgress([
+      { verified: true },
+      { verified: true },
+      { optional: true, verificationLabel: "Not started" },
+    ]);
+    expect(p).toMatchObject({ total: 2, found: 2, left: 0 });
+    expect(progressPercent(p)).toBe(100);
+  });
+
+  it("groups the OnchainSuite verification TXT as optional verification", () => {
+    expect(
+      dnsGroupOf({
+        host: "@",
+        type: "TXT",
+        value: "onchainsuite-verification=abc123",
+      })
+    ).toBe("verify");
+  });
+
   it("knows when nothing has been looked up yet", () => {
     expect(dnsProgress([{}, {}]).unchecked).toBe(true);
     // An empty "current" means DNS was read and nothing was there.

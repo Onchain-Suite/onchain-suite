@@ -13,7 +13,7 @@ import {
   FALLBACK_STATUS_TONE,
   STATUS_TONE,
 } from "@/automation/constants/stats-view";
-import { formatCount } from "@/automation/utils/report-charts";
+import { formatCount } from "@/automation/utils/report-chart-format";
 import { formatPercent } from "@/automation/utils/stats-view";
 
 const ArrowTopRightOnSquareIcon = hugeicon(

@@ -1,6 +1,8 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { resolveHostRouting } from "./host-routing";
+import { isAppPath, resolveHostRouting } from "./host-routing";
 
 const APP = "app.onchainsuite.com";
 const STAGING = "staging.onchainsuite.com";
@@ -139,6 +141,20 @@ describe("resolveHostRouting", () => {
         location: "/dashboard",
         permanent: false,
       });
+    });
+  });
+
+  // A dashboard route missing from APP_PREFIXES is sent to the marketing site
+  // on app hosts and 404s there (/transactional did, 2026-12-09).
+  it("treats every dashboard route as an app path", () => {
+    const dashboard = join(process.cwd(), "src/app/(dashboard)");
+    const routes = readdirSync(dashboard, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith("("))
+      .map((entry) => `/${entry.name}`);
+    expect(routes.length).toBeGreaterThan(5);
+    expect(routes.filter((route) => !isAppPath(route))).toEqual([]);
+    expect(resolveHostRouting(STAGING, "/transactional", "")).toEqual({
+      kind: "next",
     });
   });
 });

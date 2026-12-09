@@ -64,6 +64,8 @@ export function RollKeyDialog({ keyRow, onOpenChange }: RollKeyDialogProps) {
   });
 
   const handleOpenChange = (next: boolean) => {
+    // The replacement key is shown once: stay open until the roll settles.
+    if (!next && mutation.isPending) return;
     if (!next) reset();
     onOpenChange(next);
   };

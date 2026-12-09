@@ -7,6 +7,7 @@ import { PerformanceChartLazy } from "./performance-chart-lazy";
 import { SplitReports } from "./split-reports";
 import { StatsOverviewCards } from "./stats-overview-cards";
 import { EmailKindsPanel } from "@/automation/components/email-kinds-panel";
+import { ChartRangePicker } from "@/automation/components/report-charts/chart-range-picker";
 import type { AutomationStats } from "@/automation/hooks/use-automation-stats";
 import { useStatsTab } from "@/automation/hooks/use-stats-tab";
 
@@ -54,7 +55,10 @@ export function AutomationStatsTab({
 
         <div className="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-semibold">Performance over time</h3>
+            <div className="flex flex-wrap items-center gap-3">
+              <h3 className="font-semibold">Performance over time</h3>
+              <ChartRangePicker />
+            </div>
             <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
               <WindowPill window={entryFilters} onClear={clearWindow} />
               <span className="flex items-center gap-1.5">

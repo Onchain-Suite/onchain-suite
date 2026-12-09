@@ -6,6 +6,7 @@ import {
   fetchEmailDomainSummary,
   type ReportProgress,
 } from "./automation-report.service";
+import type { TimeSeriesRangeQuery } from "./contracts";
 
 /**
  * Keys and `queryOptions` for the Stats tab's workspace-wide report. Every key
@@ -18,8 +19,13 @@ export const automationReportKeys = {
     [...automationReportKeys.all, "summary", organizationId] as const,
   emailDomains: (organizationId: string | null) =>
     [...automationReportKeys.all, "email-domains", organizationId] as const,
-  timeSeries: (organizationId: string | null) =>
-    [...automationReportKeys.all, "time-series", organizationId] as const,
+  timeSeries: (organizationId: string | null, range: TimeSeriesRangeQuery) =>
+    [
+      ...automationReportKeys.all,
+      "time-series",
+      organizationId,
+      range,
+    ] as const,
 };
 
 /** A failed report read shows its empty state; the data is cached for a minute. */
@@ -47,10 +53,10 @@ export const automationReportQueries = {
       queryFn: ({ signal }) => fetchEmailDomainSummary({ signal }),
     }),
 
-  timeSeries: (organizationId: string | null) =>
+  timeSeries: (organizationId: string | null, range: TimeSeriesRangeQuery) =>
     queryOptions({
       ...REPORT_DEFAULTS,
-      queryKey: automationReportKeys.timeSeries(organizationId),
-      queryFn: ({ signal }) => fetchAutomationTimeSeries("30days", { signal }),
+      queryKey: automationReportKeys.timeSeries(organizationId, range),
+      queryFn: ({ signal }) => fetchAutomationTimeSeries(range, { signal }),
     }),
 };

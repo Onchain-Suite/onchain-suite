@@ -39,7 +39,7 @@ import { CommandPaletteProvider } from "@/components/common/command-palette";
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 import type * as LibUtils from "@/lib/utils";
 
-import { AnalyticsDashboard } from "@/analytics/analytics-dashboard";
+import { AnalyticsDashboard } from "@/analytics/pages/analytics-dashboard";
 import { AudiencePages } from "@/audience/pages";
 import { AutomationsPage } from "@/automation/pages";
 import { CampaignsListsView } from "@/campaigns/pages";
@@ -239,13 +239,15 @@ describe("dashboard surfaces smoke", () => {
 
   it("AnalyticsDashboard mounts", async () => {
     renderWithClient(<AnalyticsDashboard dash="overview" />);
-    expect(
-      await screen.findByRole(
-        "heading",
-        { name: /analytics/i },
-        HEADING_TIMEOUT
-      )
-    ).toBeInTheDocument();
+    // The page swaps to its empty state once the workspace mode resolves, so
+    // re-query rather than hold the first heading node.
+    await waitFor(
+      () =>
+        expect(
+          screen.getByRole("heading", { name: /analytics/i })
+        ).toBeInTheDocument(),
+      HEADING_TIMEOUT
+    );
   });
 
   it("InboxPages mounts", async () => {

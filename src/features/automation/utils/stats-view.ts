@@ -1,5 +1,5 @@
 import type { AutomationReportTotals } from "../automation-report.service";
-import { formatCount } from "./report-charts";
+import { formatCount } from "./report-chart-format";
 import type { EmailDomainSummary } from "@/audience";
 
 /** A figure that is unknown is `null` (rendered as "-"), never 0. */

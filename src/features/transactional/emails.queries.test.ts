@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { emailLogKeys, emailLogQueries, overviewKeys } from "./emails.queries";
+import { emailLogKeys, emailLogQueries } from "./emails.queries";
 import { DeveloperApiError } from "@/integrations";
 
 const list = vi.hoisted(() => vi.fn());
@@ -44,21 +44,13 @@ describe("emailLogKeys", () => {
       "detail",
       "e1",
     ]);
-    expect(overviewKeys.today("o", "2026-01-01")).toEqual([
-      "emails-api",
-      "log",
-      "o",
-      "overview",
-      "2026-01-01",
-    ]);
   });
 
-  it("all() is a prefix of list, detail and overview keys", () => {
+  it("all() is a prefix of list and detail keys", () => {
     const prefix = emailLogKeys.all("o");
     for (const key of [
       emailLogKeys.list("o", {}),
       emailLogKeys.detail("o", "e"),
-      overviewKeys.today("o", "s"),
     ]) {
       expect(key.slice(0, prefix.length)).toEqual([...prefix]);
     }
@@ -74,16 +66,12 @@ describe("emailLogQueries", () => {
     expect(emailLogQueries.detail("o", "e").queryKey).toEqual(
       emailLogKeys.detail("o", "e")
     );
-    expect(emailLogQueries.today("o", "s").queryKey).toEqual(
-      overviewKeys.today("o", "s")
-    );
   });
 
   it("is disabled without an org or id", () => {
     expect(emailLogQueries.list(null, {}).enabled).toBe(false);
     expect(emailLogQueries.detail("o", null).enabled).toBe(false);
     expect(emailLogQueries.detail(null, "e").enabled).toBe(false);
-    expect(emailLogQueries.today(null, "s").enabled).toBe(false);
     expect(emailLogQueries.detail("o", "e").enabled).toBe(true);
   });
 
@@ -94,14 +82,6 @@ describe("emailLogQueries", () => {
       signal,
     });
     expect(list).toHaveBeenCalledWith({ status: "sent" }, "c1", "o", signal);
-    await call(emailLogQueries.today("o", "since"), { signal });
-    expect(list).toHaveBeenLastCalledWith(
-      { created_after: "since" },
-      null,
-      "o",
-      signal,
-      100
-    );
     await call(emailLogQueries.detail("o", "e1"), { signal });
     expect(get).toHaveBeenCalledWith("e1", "o", signal);
   });

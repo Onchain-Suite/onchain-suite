@@ -3,8 +3,10 @@ import Link from "next/link";
 import { CopyButton } from "@/components/common/copy-button";
 import { Button } from "@/components/ui/button";
 
+import { API_BASE_URL } from "@/integrations/data/api-reference";
+
 /** Same base the API tab shows. */
-const EVENTS_URL = "https://api.onchainsuite.com/api/v1/events";
+const EVENTS_URL = `${API_BASE_URL}/events`;
 
 const EXAMPLE = `curl -X POST ${EVENTS_URL} \\
   -H "Authorization: Bearer sk_live_…" \\

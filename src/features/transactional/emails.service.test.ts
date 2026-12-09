@@ -80,10 +80,24 @@ describe("emailsService.list", () => {
     expect(new URL(lastUrl(), "http://x").searchParams.get("cursor")).toBe(
       "cur_1"
     );
+    // An older backend leaves the template out; it reads as "no template".
     expect(page).toEqual({
-      data: [ROW],
+      data: [{ ...ROW, template_id: null, template_version: null }],
       has_more: true,
       next_cursor: "cur_2",
+    });
+  });
+
+  it("keeps the template a row was sent by", async () => {
+    respond({
+      data: [{ ...ROW, template_id: "cm1", template_version: 3 }],
+      has_more: false,
+      next_cursor: null,
+    });
+    const page = await emailsService.list({}, null, "org_1");
+    expect(page.data[0]).toMatchObject({
+      template_id: "cm1",
+      template_version: 3,
     });
   });
 

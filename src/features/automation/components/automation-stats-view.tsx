@@ -26,7 +26,7 @@ export function AutomationStatsView(): ReactElement {
     return <StatsErrorState message={view.message} onRetry={view.refresh} />;
   }
 
-  const { report, domains, trend } = view;
+  const { report, domains } = view;
   const { totals, rows } = report;
 
   return (
@@ -44,12 +44,7 @@ export function AutomationStatsView(): ReactElement {
           this is not the sum of each automation's own figure. */}
       <EmailKindsPanel kinds={totals.emailKinds} scope={EMAIL_KINDS_SCOPE} />
 
-      <StatsCharts
-        trend={trend}
-        domains={domains}
-        totals={totals}
-        rows={rows}
-      />
+      <StatsCharts domains={domains} totals={totals} rows={rows} />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {view.meters.map((meter) => (

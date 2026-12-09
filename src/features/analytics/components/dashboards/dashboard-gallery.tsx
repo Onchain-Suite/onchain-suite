@@ -1,43 +1,15 @@
 "use client";
 
-import {
-  ArrowRight01Icon,
-  ChartIncreaseIcon,
-  Copy01Icon,
-  Delete02Icon,
-  Edit02Icon,
-  HeartCheckIcon,
-  MoreHorizontalIcon,
-  PlusSignIcon,
-} from "@hugeicons/core-free-icons";
-import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
+import { PlusSignIcon } from "@hugeicons/core-free-icons";
 
 import { Icon } from "@/components/common";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
-import { analyticsQueries } from "@/analytics/analytics.queries";
-import type { DashboardSummary } from "@/analytics/contracts";
-import {
-  chartsLabel,
-  DEFAULT_DASHBOARDS,
-  type DefaultDashboard,
-  type GalleryStat,
-  headlineFor,
-} from "@/analytics/utils/gallery";
-
-export interface DashboardGalleryProps {
-  dashboards: DashboardSummary[];
-  onNew: () => void;
-  onRename: (d: DashboardSummary) => void;
-  onDuplicate: (d: DashboardSummary) => void;
-  onDelete: (d: DashboardSummary) => void;
-}
+import { DefaultCard } from "./gallery/default-card";
+import { OwnCard } from "./gallery/own-card";
+import { useAnalyticsView } from "@/analytics/hooks/use-analytics-view";
+import { useGalleryOverview } from "@/analytics/hooks/use-gallery-overview";
+import { useDashboardDialogs } from "@/analytics/stores/dashboard-dialogs.store";
+import { DEFAULT_DASHBOARDS } from "@/analytics/utils/gallery";
 
 /*
  * All dashboards, as a gallery (2.7, 7 Nov 2026). Analytics opens here, so it
@@ -46,28 +18,17 @@ export interface DashboardGalleryProps {
  * the trend, and a way straight into each tab. Dashboards people made follow
  * as cards, and a new one is a card in the same grid, where people look.
  */
-export function DashboardGallery({
-  dashboards,
-  onNew,
-  onRename,
-  onDuplicate,
-  onDelete,
-}: DashboardGalleryProps) {
-  // Same key as Home's report line: one request serves both.
-  const overview = useQuery(analyticsQueries.dashboardOverview());
+export function DashboardGallery() {
+  const { dashboards } = useAnalyticsView();
+  const openNewDashboard = useDashboardDialogs((s) => s.openNewDashboard);
+  const numbersFor = useGalleryOverview();
   const own = dashboards.filter((d) => !d.builtIn);
-  const trend = (overview.data?.messagesSent.series ?? []).map((p) => p.value);
 
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-4 lg:grid-cols-2">
         {DEFAULT_DASHBOARDS.map((d) => (
-          <DefaultCard
-            key={d.id}
-            dashboard={d}
-            headline={headlineFor(d.id, overview.data)}
-            trend={d.id === "growth" ? trend : []}
-          />
+          <DefaultCard key={d.id} dashboard={d} {...numbersFor(d.id)} />
         ))}
       </div>
 
@@ -80,17 +41,11 @@ export function DashboardGallery({
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {own.map((d) => (
-            <OwnCard
-              key={d.id}
-              dashboard={d}
-              onRename={() => onRename(d)}
-              onDuplicate={() => onDuplicate(d)}
-              onDelete={() => onDelete(d)}
-            />
+            <OwnCard key={d.id} dashboard={d} />
           ))}
           <button
             type="button"
-            onClick={onNew}
+            onClick={openNewDashboard}
             className="flex min-h-[132px] flex-col items-start justify-center gap-1.5 rounded-xl border border-dashed border-border bg-transparent p-4 text-left transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           >
             <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -106,185 +61,5 @@ export function DashboardGallery({
         </div>
       </section>
     </div>
-  );
-}
-
-interface DefaultCardProps {
-  dashboard: DefaultDashboard;
-  headline: GalleryStat[];
-  trend: number[];
-}
-
-function DefaultCard({ dashboard, headline, trend }: DefaultCardProps) {
-  const [first] = dashboard.tabs;
-  return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-line-subtle bg-card shadow-(--elevation-xs)">
-      <div className="flex flex-1 flex-col gap-2 p-5">
-        <span className="inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-link">
-          <Icon
-            icon={
-              dashboard.id === "growth" ? ChartIncreaseIcon : HeartCheckIcon
-            }
-            className="size-3"
-          />
-          Default
-        </span>
-        <h2 className="text-lg font-semibold tracking-tight text-foreground">
-          {first ? (
-            <Link href={`/analytics/${first.id}`} className="hover:underline">
-              {dashboard.name}
-            </Link>
-          ) : (
-            dashboard.name
-          )}
-        </h2>
-        <p className="text-[13.5px] leading-relaxed text-ink-secondary">
-          {dashboard.desc}
-        </p>
-        {headline.length > 0 ? (
-          <p className="text-[13px] text-ink-secondary">
-            {headline.map((h, i) => (
-              <span key={h.label}>
-                {i > 0 ? " · " : null}
-                <b className="font-semibold text-foreground tabular-nums">
-                  {h.value}
-                </b>{" "}
-                {h.label}
-              </span>
-            ))}
-            <span className="text-ink-tertiary"> · last 30 days</span>
-          </p>
-        ) : null}
-        {dashboard.tabs.length > 1 ? (
-          <nav
-            aria-label={`${dashboard.name} tabs`}
-            className="mt-1 flex flex-wrap gap-1.5"
-          >
-            {dashboard.tabs.map((t) => (
-              <Link
-                key={t.id}
-                href={`/analytics/${t.id}`}
-                className="inline-flex items-center gap-1 rounded-md border border-line-subtle px-2 py-1 text-xs font-medium text-ink-secondary transition-colors hover:border-primary/40 hover:text-link"
-              >
-                {t.label}
-                <Icon icon={ArrowRight01Icon} className="size-3" />
-              </Link>
-            ))}
-          </nav>
-        ) : first ? (
-          <Link
-            href={`/analytics/${first.id}`}
-            className="mt-1 inline-flex w-fit items-center gap-1 text-[13px] font-medium text-link hover:underline"
-          >
-            Open
-            <Icon icon={ArrowRight01Icon} className="size-3.5" />
-          </Link>
-        ) : null}
-      </div>
-      {trend.length > 1 ? <Spark values={trend} /> : null}
-    </article>
-  );
-}
-
-/** A small line from a series: a glimpse, decorative; the card says the numbers. */
-function Spark({ values }: { values: number[] }) {
-  const w = 280;
-  const h = 56;
-  const hi = Math.max(...values, 1);
-  const lo = Math.min(...values);
-  const min = Math.max(0, lo - (hi - lo) * 0.6);
-  const span = hi - min || 1;
-  const points = values.map((v, i) => [
-    (i / Math.max(values.length - 1, 1)) * w,
-    h - 4 - ((v - min) / span) * (h - 10),
-  ]);
-  const line = points
-    .map(([x, y], i) => `${i ? "L" : "M"}${x?.toFixed(1)} ${y?.toFixed(1)}`)
-    .join(" ");
-  return (
-    <svg
-      viewBox={`0 0 ${w} ${h}`}
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      className="h-14 w-full text-primary"
-    >
-      <path
-        d={`${line} L${w} ${h} L0 ${h} Z`}
-        fill="currentColor"
-        opacity={0.08}
-      />
-      <path
-        d={line}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
-}
-
-interface OwnCardProps {
-  dashboard: DashboardSummary;
-  onRename: () => void;
-  onDuplicate: () => void;
-  onDelete: () => void;
-}
-
-function OwnCard({ dashboard, onRename, onDuplicate, onDelete }: OwnCardProps) {
-  const created = dashboard.createdAt
-    ? new Date(dashboard.createdAt).toLocaleDateString("en-US", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
-    : null;
-  return (
-    <article className="relative flex min-h-[132px] flex-col gap-1.5 rounded-xl border border-line-subtle bg-card p-4 shadow-(--elevation-xs) transition-[border-color,box-shadow] hover:border-border hover:shadow-(--elevation-1)">
-      <div className="flex items-start justify-between gap-2">
-        <Link
-          href={`/analytics/${dashboard.id}`}
-          className="min-w-0 truncate text-sm font-semibold text-foreground after:absolute after:inset-0 hover:underline"
-        >
-          {dashboard.name}
-        </Link>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              aria-label={`More for ${dashboard.name}`}
-              className="relative z-10 -mt-1 -mr-1 flex size-7 items-center justify-center rounded-md text-ink-tertiary hover:bg-tint-hover hover:text-foreground"
-            >
-              <Icon icon={MoreHorizontalIcon} className="size-4" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={onRename}>
-              <Icon icon={Edit02Icon} className="mr-2 size-4" />
-              Rename
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onDuplicate}>
-              <Icon icon={Copy01Icon} className="mr-2 size-4" />
-              Duplicate
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={onDelete}
-              className="text-destructive focus:text-destructive"
-            >
-              <Icon icon={Delete02Icon} className="mr-2 size-4" />
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-      <span className="text-[13px] text-ink-secondary">
-        {chartsLabel(dashboard.chartCount)}
-      </span>
-      {created ? (
-        <span className="mt-auto text-xs text-ink-tertiary">
-          Made {created}
-        </span>
-      ) : null}
-    </article>
   );
 }

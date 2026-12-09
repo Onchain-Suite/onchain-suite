@@ -217,7 +217,7 @@ const DEFS: ConnectorDef[] = [
     connect: "paste",
     fields: [
       text("spreadsheetId", "Spreadsheet ID", {
-        hint: "The long id in the sheet's URL. Share the sheet with our service account first.",
+        hint: "The long id in the sheet's URL. Share the sheet with the address above first.",
       }),
       optional(text("sheetName", "Sheet name", { placeholder: "Sheet1" })),
       optional(text("range", "Range", { placeholder: "A1:Z" })),

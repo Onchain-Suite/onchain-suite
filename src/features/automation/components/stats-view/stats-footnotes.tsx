@@ -10,7 +10,7 @@ import { hugeicon } from "@/components/common";
 import type { EmailDomainSummary } from "@/audience";
 import type { AutomationReport } from "@/automation/automation-report.service";
 import { domainSummaryExclusions } from "@/automation/utils/email-kinds";
-import { formatCount } from "@/automation/utils/report-charts";
+import { formatCount } from "@/automation/utils/report-chart-format";
 
 const BuildingOffice2Icon = hugeicon(Building03Icon, "BuildingOffice2Icon");
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");

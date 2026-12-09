@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type {
@@ -76,9 +77,11 @@ const domains = {
 
 const renderView = () =>
   render(
-    <QueryClientProvider client={new QueryClient()}>
-      <AutomationStatsView />
-    </QueryClientProvider>
+    <NuqsTestingAdapter>
+      <QueryClientProvider client={new QueryClient()}>
+        <AutomationStatsView />
+      </QueryClientProvider>
+    </NuqsTestingAdapter>
   );
 
 const labelP = (label: string) =>
@@ -132,7 +135,14 @@ describe("AutomationStatsView", () => {
     it("reads all three endpoints once for the org", async () => {
       await loaded();
       expect(buildReport).toHaveBeenCalledTimes(1);
-      expect(fetchSeries).toHaveBeenCalledWith("30days", expect.anything());
+      // The trend card fetches its own range (the 30 day preset by default).
+      // The charts are lazy-loaded, so the read starts a tick later.
+      await waitFor(() =>
+        expect(fetchSeries).toHaveBeenCalledWith(
+          { period: "30days" },
+          expect.anything()
+        )
+      );
       expect(fetchDomains).toHaveBeenCalledTimes(1);
     });
   });
@@ -356,15 +366,17 @@ describe("AutomationStatsView", () => {
       ).toBeInTheDocument();
     });
 
-    it("leaves out the trend chart when the series fails", async () => {
+    it("says the trend read failed instead of hiding the card", async () => {
       fetchSeries.mockRejectedValue(new Error("no series"));
       await loaded();
-      await waitFor(() => expect(fetchSeries).toHaveBeenCalled());
       expect(
-        screen.queryByRole("heading", {
+        await screen.findByText(/Couldn't load this chart/)
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", {
           name: "Enrolments & deliveries over time",
         })
-      ).toBeNull();
+      ).toBeInTheDocument();
     });
 
     it("warns when the automations were truncated", async () => {

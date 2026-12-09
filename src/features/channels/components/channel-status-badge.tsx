@@ -13,6 +13,7 @@ const STATUS: Record<ChannelReadinessStatus, StatusBadgeStyle> = {
     cls: "border-warning/40 text-warning",
   },
   none: { label: "Not set up", cls: "text-muted-foreground" },
+  unknown: { label: "Unknown", cls: "text-muted-foreground" },
 };
 
 /** Whether a channel can send right now, as one word. */

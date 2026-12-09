@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import type { ReportProgress } from "@/automation/automation-report.service";
-import { formatCount } from "@/automation/utils/report-charts";
+import { formatCount } from "@/automation/utils/report-chart-format";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 

@@ -81,6 +81,11 @@ const normalizeSummary = (raw: unknown): EmailSummary | null => {
     scheduled_at: asNullableString(raw.scheduled_at),
     recipient_count: asCount(raw.recipient_count),
     tags: normalizeTags(raw.tags),
+    template_id: asNullableString(raw.template_id),
+    template_version:
+      typeof raw.template_version === "number" && raw.template_version > 0
+        ? raw.template_version
+        : null,
   };
 };
 
@@ -190,6 +195,8 @@ export const emailsService = {
       status: summary?.status ?? "queued",
       scheduled_at: summary?.scheduled_at ?? null,
       tags: summary?.tags ?? [],
+      template_id: summary?.template_id ?? null,
+      template_version: summary?.template_version ?? null,
       recipients,
       events,
     };

@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   toAttribution,
-  toCohorts,
   toOverview,
   toPushDelivery,
   toTimeseries,
 } from "./normalize";
+import { toCohorts } from "./normalize-reports";
 
 describe("analytics normalizers", () => {
   it("keeps nulls honest instead of turning them into zeros", () => {

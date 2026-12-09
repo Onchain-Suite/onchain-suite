@@ -1,14 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
-
 import { Skeleton } from "@/components/ui/skeleton";
 
 import "../analytics.css";
 import { MetricCard } from "../metric-card";
-import { analyticsQueries } from "@/analytics/analytics.queries";
-import { dashboardsApi } from "@/analytics/dashboards.service";
+import { AnalyticsPeriodContext } from "@/analytics/hooks/use-analytics-period";
+import { usePublishedDashboard } from "@/analytics/hooks/use-published-dashboard";
 
 /**
  * A published dashboard, read-only and without the app shell. Each chart is
@@ -16,15 +13,7 @@ import { dashboardsApi } from "@/analytics/dashboards.service";
  * computes it for an anonymous viewer). Branded with the workspace's name.
  */
 export function PublicDashboard({ token }: { token: string }) {
-  const q = useQuery(analyticsQueries.published(token));
-
-  // Count this open (anonymous, deduped per visit); never blocks the render.
-  const recordedToken = useRef<string | null>(null);
-  useEffect(() => {
-    if (recordedToken.current === token) return;
-    recordedToken.current = token;
-    dashboardsApi.recordView(token).catch(() => {});
-  }, [token]);
+  const q = usePublishedDashboard(token);
 
   if (q.isLoading) {
     return (
@@ -70,19 +59,20 @@ export function PublicDashboard({ token }: { token: string }) {
           <b>Nothing on this dashboard yet</b>
         </div>
       ) : (
-        <div className="an-bento">
-          {charts.map((c) => (
-            <MetricCard
-              key={c.spec.id}
-              title={c.spec.title}
-              meta={c.meta}
-              metric={c.spec.metric}
-              chart={c.spec.chart}
-              period={period}
-              data={c.data}
-            />
-          ))}
-        </div>
+        <AnalyticsPeriodContext value={period}>
+          <div className="an-bento">
+            {charts.map((c) => (
+              <MetricCard
+                key={c.spec.id}
+                title={c.spec.title}
+                meta={c.meta}
+                metric={c.spec.metric}
+                chart={c.spec.chart}
+                data={c.data}
+              />
+            ))}
+          </div>
+        </AnalyticsPeriodContext>
       )}
       <p className="an-public__foot">
         Totals only. No individual contact is shown on a published dashboard.

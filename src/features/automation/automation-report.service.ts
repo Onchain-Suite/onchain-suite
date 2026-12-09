@@ -13,15 +13,13 @@
  * `/audience/profiles` at `limit=200`, and firing hundreds of pages at once is
  * what trips the backend's 30-requests-per-10-seconds limiter.
  */
-import type {
-  AutomationTimeSeriesPeriod,
-  AutomationTimeSeriesPoint,
-} from "./automation.service";
+import type { AutomationTimeSeriesPoint } from "./automation.service";
 import { automationService } from "./automation.service";
 import {
   fetchAllAutomations,
   fetchMessageTotals,
 } from "./automation-report-fetch.service";
+import type { TimeSeriesRangeQuery } from "./contracts";
 import type {
   AutomationReport,
   AutomationReportRow,
@@ -128,10 +126,10 @@ export type { AutomationTimeSeriesPoint, EmailDomainSummary };
  * automation fan-out.
  */
 export async function fetchAutomationTimeSeries(
-  period: AutomationTimeSeriesPeriod,
+  range: TimeSeriesRangeQuery,
   options?: { signal?: AbortSignal }
 ): Promise<AutomationTimeSeriesPoint[]> {
-  const res = await automationService.getMetricsTimeSeries(period, {
+  const res = await automationService.getMetricsTimeSeries(range, {
     signal: options?.signal,
   });
   return Array.isArray(res?.series) ? res.series : [];

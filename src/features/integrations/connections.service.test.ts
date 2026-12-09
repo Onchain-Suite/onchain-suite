@@ -82,6 +82,27 @@ describe("errors", () => {
     expect((err as ConnectionsError).message).toBe(NOT_DEPLOYED_MESSAGE);
   });
 
+  it("treats Nest's unknown-route 404 as not deployed", async () => {
+    requestSpy.mockRejectedValueOnce(
+      axiosError(404, { message: "Cannot GET /api/v1/organization/x" })
+    );
+    const err = await connectionsService.list().catch((e: unknown) => e);
+    expect((err as ConnectionsError).code).toBe("NOT_DEPLOYED");
+  });
+
+  it("keeps a handler's own 404, such as an expired job", async () => {
+    requestSpy.mockRejectedValueOnce(
+      axiosError(404, {
+        success: false,
+        error: { code: "NOT_FOUND", message: "No export job abc." },
+      })
+    );
+    const err = await connectionsService.list().catch((e: unknown) => e);
+    expect((err as ConnectionsError).code).toBe("NOT_FOUND");
+    expect((err as ConnectionsError).message).toBe("No export job abc.");
+    expect((err as ConnectionsError).status).toBe(404);
+  });
+
   it("keeps the backend's code and message", async () => {
     requestSpy.mockRejectedValueOnce(
       axiosError(400, {

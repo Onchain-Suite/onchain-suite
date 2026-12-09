@@ -2,14 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import type { AutomationReportRow } from "../automation-report.service";
 import {
-  axisLabel,
   buildCapturedData,
   buildEngagementData,
   buildFunnelData,
-  buildTrendData,
   companyShare,
-  formatCount,
-  trendDateLabel,
 } from "./report-charts";
 
 const row = (over: Partial<AutomationReportRow> = {}): AutomationReportRow => ({
@@ -26,43 +22,6 @@ const row = (over: Partial<AutomationReportRow> = {}): AutomationReportRow => ({
   clickRate: 5,
   statsAvailable: true,
   ...over,
-});
-
-describe("axisLabel", () => {
-  it("keeps names at the limit and truncates beyond it", () => {
-    expect(axisLabel("abcd", 4)).toBe("abcd");
-    expect(axisLabel("abcde", 4)).toBe("abc…");
-    expect(axisLabel("")).toBe("");
-  });
-});
-
-describe("trendDateLabel", () => {
-  it("returns malformed input unchanged", () => {
-    expect(trendDateLabel("not-a-date")).toBe("not-a-date");
-    expect(trendDateLabel("")).toBe("");
-  });
-  it("formats a UTC day", () => {
-    expect(trendDateLabel("2026-10-26")).toMatch(/26/);
-  });
-});
-
-describe("buildTrendData", () => {
-  it("sums totals and keeps real zeros", () => {
-    const out = buildTrendData([
-      { date: "2026-10-26", entries: 0, delivered: 0, opened: 0, clicked: 0 },
-      { date: "2026-10-27", entries: 3, delivered: 2, opened: 0, clicked: 0 },
-    ]);
-    expect(out.totalEntries).toBe(3);
-    expect(out.totalDelivered).toBe(2);
-    expect(out.data[0].entries).toBe(0);
-  });
-  it("handles an empty series", () => {
-    expect(buildTrendData([])).toEqual({
-      data: [],
-      totalEntries: 0,
-      totalDelivered: 0,
-    });
-  });
 });
 
 describe("companyShare", () => {
@@ -123,11 +82,5 @@ describe("buildEngagementData", () => {
     );
     expect(out.map((o) => o.name)).toEqual(["b", "c"]);
     expect(out[0].openRate).toBe(50.1);
-  });
-});
-
-describe("formatCount", () => {
-  it("formats zero", () => {
-    expect(formatCount(0)).toBe("0");
   });
 });

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { OAuthConsentView } from "@/features/oauth/components/oauth-consent-view";
+import { OAuthConsentView } from "@/oauth/components/oauth-consent-view";
 
 export const dynamic = "force-dynamic";
 

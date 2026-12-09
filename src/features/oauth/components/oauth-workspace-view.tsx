@@ -4,8 +4,12 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
-import { type Workspace, chooseWorkspace, listWorkspaces } from "../oauth.service";
-import { OAuthShell, OAuthSpinner, currentOAuthQuery } from "./oauth-shell";
+import {
+  chooseWorkspace,
+  listWorkspaces,
+  type Workspace,
+} from "../oauth.service";
+import { currentOAuthQuery, OAuthShell, OAuthSpinner } from "./oauth-shell";
 
 /**
  * Step 2 of connecting an app: the member picks the ONE workspace it may act
@@ -36,7 +40,8 @@ export function OAuthWorkspaceView() {
     }
   };
 
-  if (!workspaces && !error) return <OAuthSpinner label="Loading workspaces…" />;
+  if (!workspaces && !error)
+    return <OAuthSpinner label="Loading workspaces…" />;
 
   return (
     <OAuthShell
@@ -46,7 +51,7 @@ export function OAuthWorkspaceView() {
       {error ? <p className="mt-4 text-sm text-error">{error}</p> : null}
       {workspaces && workspaces.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">
-          You aren't a member of any workspace yet. Create one in the dashboard
+          You are not a member of any workspace yet. Create one in the dashboard
           first.
         </p>
       ) : null}

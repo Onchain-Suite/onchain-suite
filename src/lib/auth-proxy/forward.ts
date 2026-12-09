@@ -21,16 +21,16 @@ import {
   withAuthHeaders,
 } from "./headers";
 import {
+  handleOAuthAuthorize,
+  isOAuthAuthorizeRequest,
+} from "./oauth-authorize";
+import {
   extractSessionTokenFromResponse,
   getRedirectUrlFromResponse,
   normalizeUserFromResponse,
   toAbsoluteUrl,
 } from "./payload";
 import { getSessionCache } from "./session-cache";
-import {
-  handleOAuthAuthorize,
-  isOAuthAuthorizeRequest,
-} from "./oauth-authorize";
 import { handleVerifyEmail, isVerifyEmailRequest } from "./verify-email";
 
 /**

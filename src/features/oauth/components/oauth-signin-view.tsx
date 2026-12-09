@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { AUTH_ROUTES } from "@/config/app-routes";
 import { useSession } from "@/lib/auth-client";
 
-import { OAuthShell, OAuthSpinner, currentOAuthQuery } from "./oauth-shell";
+import { currentOAuthQuery, OAuthShell, OAuthSpinner } from "./oauth-shell";
 
 const LOOP_KEY = "oauth-signin-hops";
 const LOOP_WINDOW_MS = 30_000;
@@ -53,7 +53,7 @@ export function OAuthSignInView() {
   if (looping) {
     return (
       <OAuthShell
-        title="We couldn't confirm your sign-in"
+        title="We could not confirm your sign-in"
         subtitle="Sign out of the dashboard, sign in again, then retry connecting the app."
       />
     );

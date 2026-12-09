@@ -6,9 +6,13 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 
-import { type OAuthClientInfo, answerConsent, getClient } from "../oauth.service";
-import { IDENTITY_SCOPES, defaultSelected, describeScopes } from "../scopes";
-import { OAuthShell, OAuthSpinner, currentOAuthQuery } from "./oauth-shell";
+import {
+  answerConsent,
+  getClient,
+  type OAuthClientInfo,
+} from "../oauth.service";
+import { defaultSelected, describeScopes, IDENTITY_SCOPES } from "../scopes";
+import { currentOAuthQuery, OAuthShell, OAuthSpinner } from "./oauth-shell";
 
 /**
  * Step 3: what the app may do in the chosen workspace. Read access is ticked

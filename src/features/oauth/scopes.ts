@@ -24,7 +24,12 @@ const AREAS: Record<string, string> = {
   settings: "Workspace settings",
 };
 
-const LEVELS: Record<string, { label: string; detail: string }> = {
+interface LevelWording {
+  label: string;
+  detail: string;
+}
+
+const LEVELS: Record<string, LevelWording> = {
   read: { label: "View", detail: "Read only. Changes nothing." },
   write: {
     label: "Create and edit",
@@ -32,7 +37,8 @@ const LEVELS: Record<string, { label: string; detail: string }> = {
   },
   send: {
     label: "Send and publish",
-    detail: "Can launch campaigns and turn on automations. Reaches real people.",
+    detail:
+      "Can launch campaigns and turn on automations. Reaches real people.",
   },
 };
 

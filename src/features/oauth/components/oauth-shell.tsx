@@ -1,15 +1,17 @@
 import type { ReactNode } from "react";
 
-/** The card every hosted-MCP sign-in step renders in. */
-export function OAuthShell({
-  title,
-  subtitle,
-  children,
-}: {
+interface OAuthShellProps {
   title: string;
   subtitle?: ReactNode;
   children?: ReactNode;
-}) {
+}
+
+interface OAuthSpinnerProps {
+  label: string;
+}
+
+/** The card every hosted-MCP sign-in step renders in. */
+export function OAuthShell({ title, subtitle, children }: OAuthShellProps) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-sm">
@@ -23,7 +25,7 @@ export function OAuthShell({
   );
 }
 
-export function OAuthSpinner({ label }: { label: string }) {
+export function OAuthSpinner({ label }: OAuthSpinnerProps) {
   return (
     <OAuthShell title={label}>
       <div

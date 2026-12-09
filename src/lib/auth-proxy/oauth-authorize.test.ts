@@ -4,11 +4,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { AuthProxyContext } from "./context";
-import { handleOAuthAuthorize, isOAuthAuthorizeRequest } from "./oauth-authorize";
+import {
+  handleOAuthAuthorize,
+  isOAuthAuthorizeRequest,
+} from "./oauth-authorize";
 
 const ctx = (): AuthProxyContext =>
   ({
-    url: new URL("https://app.onchainsuite.com/api/v1/auth/oauth2/authorize?x=1"),
+    url: new URL(
+      "https://app.onchainsuite.com/api/v1/auth/oauth2/authorize?x=1"
+    ),
     targetUrl: "https://api.onchainsuite.com/api/v1/auth/oauth2/authorize?x=1",
     upstreamHeaders: new Headers({ cookie: "s=1" }),
   }) as unknown as AuthProxyContext;
@@ -18,7 +23,9 @@ afterEach(() => vi.unstubAllGlobals());
 describe("isOAuthAuthorizeRequest", () => {
   it("matches only GET oauth2/authorize", () => {
     expect(isOAuthAuthorizeRequest("GET", ["oauth2", "authorize"])).toBe(true);
-    expect(isOAuthAuthorizeRequest("POST", ["oauth2", "authorize"])).toBe(false);
+    expect(isOAuthAuthorizeRequest("POST", ["oauth2", "authorize"])).toBe(
+      false
+    );
     expect(isOAuthAuthorizeRequest("GET", ["oauth2", "consent"])).toBe(false);
   });
 });

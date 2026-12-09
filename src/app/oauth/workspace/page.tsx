@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { OAuthWorkspaceView } from "@/features/oauth/components/oauth-workspace-view";
+import { OAuthWorkspaceView } from "@/oauth/components/oauth-workspace-view";
 
 export const dynamic = "force-dynamic";
 

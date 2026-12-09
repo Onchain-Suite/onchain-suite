@@ -5,10 +5,11 @@ import { useMemo } from "react";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
-import type { ChannelReadiness, SocialChannelId } from "../types/channel";
+import type { ChannelReadiness, SocialChannelId,ChannelId } from "../types/channel";
 import {
   deriveChannelReadiness,
   type ReadinessInputs,
+  type UnreadableReason,
 } from "../utils/readiness";
 import { useSenderDomains } from "./use-sender-domains";
 import { connectionState, useConnections } from "@/integrations";
@@ -28,7 +29,11 @@ export interface UseChannelReadinessResult {
  */
 export function useChannelReadiness(): UseChannelReadinessResult {
   const { organizationId } = useAccountOrg();
-  const enabled = Boolean(organizationId);
+  // The social channels' saved connections, shared with the connect panels.
+  // It also says whether this viewer may read push, in-app and connections at
+  // all: those reads are owner/admin only, so other roles skip them.
+  const social = useConnections();
+  const enabled = Boolean(organizationId) && social.canManage;
 
   // Shared with the email panel, so a domain verified there shows here at once.
   const { query: domainsQuery } = useSenderDomains();
@@ -45,9 +50,6 @@ export function useChannelReadiness(): UseChannelReadinessResult {
     enabled,
   });
 
-  // The social channels' saved connections, shared with the connect panels.
-  const social = useConnections();
-
   const inputs = useMemo((): ReadinessInputs => {
     const domainStatuses = (domainsQuery.data ?? []).map((d) => d.status);
     const status = inappQuery.data;
@@ -59,7 +61,26 @@ export function useChannelReadiness(): UseChannelReadinessResult {
     const stateOf = (id: SocialChannelId) =>
       connectionState(list.find((c) => c.connector === id));
 
+    const unreadable: Partial<Record<ChannelId, UnreadableReason>> = {};
+    const socialIds: SocialChannelId[] = [
+      "x",
+      "whatsapp",
+      "sms",
+      "telegram",
+      "discord",
+      "farcaster",
+    ];
+    if (domainsQuery.isError) unreadable.email = "error";
+    if (!social.roleLoading && !social.canManage) {
+      unreadable.push = "role";
+      for (const id of socialIds) unreadable[id] = "role";
+    } else {
+      if (inappQuery.isError || pushQuery.isError) unreadable.push = "error";
+      if (social.error) for (const id of socialIds) unreadable[id] = "error";
+    }
+
     return {
+      unreadable,
       domainStatuses,
       webPush: { hasKey, sessionCount: status?.sessionCount ?? null },
       mobilePush: {
@@ -75,7 +96,18 @@ export function useChannelReadiness(): UseChannelReadinessResult {
         farcaster: stateOf("farcaster"),
       },
     };
-  }, [domainsQuery.data, inappQuery.data, pushQuery.data, social.connections]);
+  }, [
+    domainsQuery.data,
+    domainsQuery.isError,
+    inappQuery.data,
+    inappQuery.isError,
+    pushQuery.data,
+    pushQuery.isError,
+    social.connections,
+    social.canManage,
+    social.roleLoading,
+    social.error,
+  ]);
   const readiness = useMemo(() => deriveChannelReadiness(inputs), [inputs]);
 
   return {
@@ -83,8 +115,7 @@ export function useChannelReadiness(): UseChannelReadinessResult {
     inputs,
     isLoading:
       domainsQuery.isLoading ||
-      inappQuery.isLoading ||
-      pushQuery.isLoading ||
+      (enabled && (inappQuery.isLoading || pushQuery.isLoading)) ||
       social.isLoading,
   };
 }

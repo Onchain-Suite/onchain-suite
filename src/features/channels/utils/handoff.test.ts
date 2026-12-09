@@ -62,3 +62,15 @@ describe("handoffText", () => {
     );
   });
 });
+
+describe("outstandingChannels - unknown setups", () => {
+  it("leaves out channels whose setup could not be read", () => {
+    expect(
+      outstandingChannels([
+        { id: "email", label: "Email", status: "none", blocker: null },
+        { id: "push", label: "Push", status: "unknown", blocker: null },
+        { id: "x", label: "X", status: "pending", blocker: null },
+      ])
+    ).toEqual(["email", "x"]);
+  });
+});

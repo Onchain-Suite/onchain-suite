@@ -12,11 +12,16 @@ import { channelSetupHref } from "../data/channels";
 import { SETUP_GUIDES } from "../data/setup-guides";
 import type { ChannelId, ChannelReadiness } from "../types/channel";
 
-/** Channels still to set up, in the order the list shows them. */
+/**
+ * Channels still to set up, in the order the list shows them. A channel whose
+ * setup could not be read is left out: it may well be done already.
+ */
 export function outstandingChannels(
   readiness: readonly ChannelReadiness[]
 ): ChannelId[] {
-  return readiness.filter((c) => c.status !== "connected").map((c) => c.id);
+  return readiness
+    .filter((c) => c.status === "pending" || c.status === "none")
+    .map((c) => c.id);
 }
 
 /** Total time asked of whoever receives it, said before it is sent. */

@@ -45,6 +45,7 @@ const APP_PREFIXES = [
   "/intelligence",
   "/analytics",
   "/integrations",
+  "/transactional",
   "/settings",
   "/community",
   "/billing",

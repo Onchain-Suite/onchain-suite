@@ -52,24 +52,32 @@ export function SourceDetail({
         Sources
       </Button>
 
-      <header className="flex flex-wrap items-center gap-4">
-        <SourceMark source={source} className="size-14 rounded-xl text-lg" />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground">
-              {source.name}
-            </h2>
-            {effective === "connected" ? (
-              <Badge variant="success-light" radius="full">
-                Connected
-              </Badge>
-            ) : effective === "soon" ? (
-              <Badge variant="outline" radius="full">
-                Not available yet
-              </Badge>
-            ) : null}
+      {/* The action drops under the title on a phone rather than squeezing it. */}
+      <header className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
+          <SourceMark
+            source={source}
+            className="size-14 shrink-0 rounded-xl text-lg"
+          />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                {source.name}
+              </h2>
+              {effective === "connected" ? (
+                <Badge variant="success-light" radius="full">
+                  Connected
+                </Badge>
+              ) : effective === "soon" ? (
+                <Badge variant="outline" radius="full">
+                  Not available yet
+                </Badge>
+              ) : null}
+            </div>
+            <p className="max-w-2xl text-sm text-muted-foreground">
+              {source.gives}
+            </p>
           </div>
-          <p className="text-sm text-muted-foreground">{source.gives}</p>
         </div>
         {effective === "connected" ? (
           connectorFor(source.id) ? (

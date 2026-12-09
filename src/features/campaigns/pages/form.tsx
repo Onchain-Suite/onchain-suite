@@ -57,6 +57,7 @@ import {
   type PushTrigger,
 } from "@/features/campaigns/campaigns.service";
 import { AudienceStep } from "@/features/campaigns/components/campaign-form/audience-step";
+import { BootstrapNotice } from "@/features/campaigns/components/campaign-form/bootstrap-notice";
 import { ConfirmationPage } from "@/features/campaigns/components/campaign-form/campaign-confirmation";
 import {
   InAppMessageStep,
@@ -67,6 +68,7 @@ import { TemplateStep } from "@/features/campaigns/components/campaign-form/temp
 import { WizardStepRail } from "@/features/campaigns/components/campaign-form/wizard-step-rail";
 import { WizardSummary } from "@/features/campaigns/components/campaign-form/wizard-summary";
 import { useInAppReadiness } from "@/features/campaigns/hooks/use-inapp-readiness";
+import { useLazyCampaignDraft } from "@/features/campaigns/hooks/use-lazy-campaign-draft";
 import {
   ALL_CONTACTS_SELECTION_ID,
   parseReachable,
@@ -1138,11 +1140,6 @@ export function CreateCampaignPage() {
   const [isEditingName, setIsEditingName] = useState(false);
   // Lifted from AudienceStep so the summary rail shows the estimate on every step.
   const [wizEstimate, setWizEstimate] = useState<number | null>(null);
-  const [campaignId, setCampaignId] = useState<string | undefined>(
-    initialCampaignFromUrl
-  );
-  const [isBootstrappingCampaign, setIsBootstrappingCampaign] = useState(false);
-  const [bootstrapError, setBootstrapError] = useState<string | null>(null);
   const [isHydratingCampaign, setIsHydratingCampaign] = useState(false);
   const [hasHydratedCampaign, setHasHydratedCampaign] = useState(false);
   // Hydration completing (Promise.allSettled) is not the same as it
@@ -1152,11 +1149,8 @@ export function CreateCampaignPage() {
   const [audienceHydrationOk, setAudienceHydrationOk] = useState(false);
   const [contentHydrationOk, setContentHydrationOk] = useState(false);
 
-  const campaignIdRef = useRef<string | undefined>(campaignId);
   const currentStepRef = useRef<number>(currentStep);
   const isHydratingRef = useRef<boolean>(isHydratingCampaign);
-  const isBootstrappingRef = useRef<boolean>(isBootstrappingCampaign);
-  const isBootstrappingInFlightRef = useRef<boolean>(false);
   const lastAutosavePayloadRef = useRef<string>("");
 
   const form = useForm<CampaignFormData>({
@@ -1187,6 +1181,24 @@ export function CreateCampaignPage() {
       timezone: "UTC",
     },
   });
+
+  // The draft is created on the user's first change or Continue, never on
+  // page load (see useLazyCampaignDraft).
+  const {
+    campaignId,
+    isBootstrappingCampaign,
+    bootstrapError,
+    ensureCampaign,
+    retryBootstrap,
+  } = useLazyCampaignDraft({
+    form,
+    initialCampaignFromUrl,
+    safeSearchParams,
+    currentStep,
+    currentStepRef,
+  });
+  const campaignIdRef = useRef<string | undefined>(campaignId);
+  const isBootstrappingRef = useRef<boolean>(isBootstrappingCampaign);
 
   useEffect(() => {
     const syncSelectedOrgId = () => {
@@ -1496,53 +1508,19 @@ export function CreateCampaignPage() {
   }, [isBootstrappingCampaign]);
 
   useEffect(() => {
-    const ensureCampaign = async () => {
-      if (campaignIdRef.current) return;
-      if (isBootstrappingInFlightRef.current) return;
-      if (bootstrapError) return;
-
-      isBootstrappingInFlightRef.current = true;
-      setIsBootstrappingCampaign(true);
-      setBootstrapError(null);
-      try {
-        const created = await campaignsService.createCampaign({
-          name: "Untitled campaign",
-          type: form.getValues("campaignType"),
-          status: "draft",
-        });
-        if (!created?.id) throw new Error("Failed to create campaign draft");
-        setCampaignId(created.id);
-
-        const next = new URLSearchParams(safeSearchParams.toString());
-        next.set("campaign", created.id);
-        next.set("step", String(currentStepRef.current));
-        router.replace(`/campaigns/new?${next.toString()}`);
-      } catch (e) {
-        const message =
-          e instanceof Error ? e.message : "Failed to create campaign";
-        setBootstrapError(message);
-        toast.error(message);
-      } finally {
-        setIsBootstrappingCampaign(false);
-        isBootstrappingInFlightRef.current = false;
-      }
-    };
-
-    ensureCampaign().catch(() => undefined);
-  }, [bootstrapError, form, router, safeSearchParams]);
-
-  useEffect(() => {
     const hydrate = async () => {
-      if (!campaignId) return;
       if (hasHydratedCampaign) return;
 
       if (!initialCampaignFromUrl) {
-        // Nothing to load - the form defaults are the source of truth.
+        // A new campaign: nothing to load, the form defaults are the source of
+        // truth. Settled up front, not once the draft exists, because the
+        // draft is only created on the user's first change or Continue.
         setAudienceHydrationOk(true);
         setContentHydrationOk(true);
         setHasHydratedCampaign(true);
         return;
       }
+      if (!campaignId) return;
 
       setIsHydratingCampaign(true);
       try {
@@ -1805,10 +1783,13 @@ export function CreateCampaignPage() {
     }
   }, [form, safeSearchParams]);
 
-  const syncUrlStep = (nextStep: number) => {
+  const syncUrlStep = (
+    nextStep: number,
+    id: string | undefined = campaignId
+  ) => {
     const next = new URLSearchParams(safeSearchParams.toString());
     next.set("step", String(nextStep));
-    if (campaignId) next.set("campaign", campaignId);
+    if (id) next.set("campaign", id);
     router.replace(`/campaigns/new?${next.toString()}`);
   };
 
@@ -1845,14 +1826,10 @@ export function CreateCampaignPage() {
       }
       return;
     }
-    if (!campaignId) {
-      if (bootstrapError) {
-        toast.error(bootstrapError);
-        return;
-      }
-      toast.error("Campaign is still being created. Try again in a moment.");
-      return;
-    }
+    // The draft is created lazily; Continue is the point it must exist.
+    // ensureCampaign already surfaced any failure.
+    const id = campaignId ?? (await ensureCampaign());
+    if (!id) return;
 
     try {
       if (currentStep === 1) {
@@ -1865,20 +1842,20 @@ export function CreateCampaignPage() {
           form.getValues()
         );
         try {
-          await syncAudienceSettings(campaignId, audiencePayload);
+          await syncAudienceSettings(id, audiencePayload);
         } catch (e) {
           if (!isRateLimitError(e)) throw e;
           await new Promise((resolve) => {
             window.setTimeout(resolve, 11_000);
           });
-          await syncAudienceSettings(campaignId, audiencePayload);
+          await syncAudienceSettings(id, audiencePayload);
         }
       }
 
       if (currentStep === 2) {
         // Persist the message + template before moving to the preview so it
         // renders the current edits.
-        await persistCampaignContent(campaignId, form.getValues());
+        await persistCampaignContent(id, form.getValues());
       }
     } catch (e) {
       const message = e instanceof Error ? e.message : "Failed to save step";
@@ -1889,7 +1866,7 @@ export function CreateCampaignPage() {
     if (currentStep < TOTAL_STEPS) {
       const nextStep = currentStep + 1;
       setCurrentStep(nextStep);
-      syncUrlStep(nextStep);
+      syncUrlStep(nextStep, id);
     }
   };
 
@@ -2418,27 +2395,10 @@ export function CreateCampaignPage() {
                 />
                 <div className="min-w-0">
                   <div className="rounded-2xl border border-border bg-card shadow-sm transition-all duration-300">
-                    {!campaignId && (
-                      <div className="border-b border-border p-6 md:p-8 lg:p-10">
-                        <div className="text-sm text-muted-foreground">
-                          {bootstrapError ?? "Creating campaign draft…"}
-                        </div>
-                        {bootstrapError && (
-                          <div className="mt-4">
-                            <Button
-                              type="button"
-                              onClick={() => {
-                                setBootstrapError(null);
-                                isBootstrappingInFlightRef.current = false;
-                              }}
-                              className="rounded-xl"
-                            >
-                              Retry
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    )}
+                    <BootstrapNotice
+                      bootstrapError={campaignId ? null : bootstrapError}
+                      onRetry={retryBootstrap}
+                    />
                     {currentStep === 1 && (
                       <AudienceStep
                         form={form}
@@ -2544,7 +2504,9 @@ export function CreateCampaignPage() {
                           type="button"
                           onClick={handleNext}
                           disabled={
-                            !campaignId ||
+                            // No `!campaignId` here: a new campaign's draft is
+                            // created by this very click (useLazyCampaignDraft),
+                            // not on page load.
                             isBootstrappingCampaign ||
                             isHydratingCampaign ||
                             // Continue persists from the form (audience on step

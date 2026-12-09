@@ -137,4 +137,16 @@ describe("indexesRefetchInterval", () => {
       5_000
     );
   });
+  it("polls slowly while an index only waits for a retry", () => {
+    const waiting = {
+      phase: "live",
+      nextRetryAt: "2026-12-09T12:05:00Z",
+    } as ContractIndexView;
+    const failed = {
+      phase: "failed",
+      nextRetryAt: "2026-12-09T12:05:00Z",
+    } as ContractIndexView;
+    expect(indexesRefetchInterval([view("live"), waiting])).toBe(30_000);
+    expect(indexesRefetchInterval([failed])).toBe(false);
+  });
 });

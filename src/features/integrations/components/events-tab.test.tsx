@@ -103,6 +103,13 @@ describe("EventsTab", () => {
     expect(await screen.findByText("Backfilling")).toBeInTheDocument();
     expect(screen.getByText("1,234 events · 42%")).toBeInTheDocument();
     expect(screen.getByText("Holders only")).toBeInTheDocument();
+    // A running index can be stopped from its row; holders-only rows cannot.
+    expect(
+      screen.getByRole("button", { name: "Stop indexing AcmePacks" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("button", { name: /^Stop indexing/ })
+    ).toHaveLength(1);
   });
 
   it("switches to product events in the same space", async () => {

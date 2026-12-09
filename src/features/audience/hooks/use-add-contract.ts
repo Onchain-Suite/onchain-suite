@@ -132,7 +132,11 @@ export function useAddContract(orgId: string | null, enabled: boolean) {
         {
           chain: effectiveChain,
           address: target,
-          label: label.trim() || undefined,
+          // The field shows the contract's name as its placeholder; left as
+          // is, that name is the label, not nothing.
+          label: [label, detail?.name ?? ""]
+            .map((value) => value.trim())
+            .find(Boolean),
           topics: selectedTopics,
           abi: detail ? undefined : (pastedAbi ?? undefined),
           startMode,

@@ -6,6 +6,11 @@ import { isIndexMoving } from "./utils/contract-index";
 
 /** While any index is still reading history, re-read the list this often. */
 export const CONTRACT_INDEX_POLL_MS = 5_000;
+/**
+ * While an index only waits (an automatic retry or a provider backoff, which
+ * last 30s to 30 minutes), re-read slowly so the countdown resolves on time.
+ */
+export const CONTRACT_INDEX_WAIT_POLL_MS = 30_000;
 const CHAINS_STALE_MS = 60 * 60 * 1000;
 const LOOKUP_STALE_MS = 10 * 60 * 1000;
 
@@ -25,13 +30,23 @@ export const contractIndexKeys = {
     [...contractIndexKeys.all, "indexes", orgId] as const,
 };
 
-/** Poll only while something is pending or backfilling; idle lists stay quiet. */
+const isIndexWaiting = (index: ContractIndexView) =>
+  index.phase !== "stopped" &&
+  index.phase !== "failed" &&
+  Boolean(index.nextRetryAt ?? index.backoffUntil);
+
+/**
+ * Poll while something is pending or backfilling, slowly while one only waits
+ * for a retry; idle lists stay quiet.
+ */
 export const indexesRefetchInterval = (
   indexes: ContractIndexView[] | undefined
-): number | false =>
-  indexes?.some((index) => isIndexMoving(index.phase))
-    ? CONTRACT_INDEX_POLL_MS
-    : false;
+): number | false => {
+  if (indexes?.some((index) => isIndexMoving(index.phase))) {
+    return CONTRACT_INDEX_POLL_MS;
+  }
+  return indexes?.some(isIndexWaiting) ? CONTRACT_INDEX_WAIT_POLL_MS : false;
+};
 
 export const contractIndexQueries = {
   chains: (orgId: string | null) =>

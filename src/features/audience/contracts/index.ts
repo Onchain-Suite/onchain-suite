@@ -22,6 +22,8 @@ export type {
 export type {
   ContractAbiSource,
   ContractExplorerDetail,
+  ContractIndexAction,
+  ContractIndexActionErrorCode,
   ContractIndexEventCount,
   ContractIndexPhase,
   ContractIndexStartMode,

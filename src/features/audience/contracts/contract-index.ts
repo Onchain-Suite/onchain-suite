@@ -1,7 +1,9 @@
 // Add contract: the explorer lookup and contract event indexes.
 // Mirrors onchain-backend `GET /contracts/explorer/chains`,
 // `GET /contracts/explorer/lookup`, `GET|POST /contracts/indexes` and
-// `DELETE /contracts/indexes/:id` (2026-12-09). Types only.
+// `POST /contracts/indexes/:id/{stop,resume,retry}` (2026-12-09, stop and
+// retry added in onchain-backend feat/contract-index-stop-retry; the older
+// `DELETE /contracts/indexes/:id` is the same stop). Types only.
 
 /** A chain whose contract events can be indexed (EVM, live RPC, eth_getLogs). */
 export interface IndexableChain {
@@ -124,8 +126,47 @@ export interface ContractIndexView {
   lastSliceAt: string | null;
   /** Why it failed, or a warning on a running index (e.g. the event cap). */
   error: string | null;
+  /**
+   * 1-based attempt: 1, then 2 and 3 for the two automatic retries. With
+   * `nextRetryAt` set, the attempt the index is waiting to start.
+   */
+  attempt: number;
+  /** Attempts before the index is failed (3: the first plus two retries). */
+  maxAttempts: number;
+  /** Automatic retries used so far. Reset by a good slice or a manual retry. */
+  retryCount: number;
+  /**
+   * When the scheduled automatic retry runs (ISO), after six fatal errors in
+   * a row: 5 minutes, then 30. Null when none is scheduled. The phase stays
+   * pending, backfilling or live while it waits.
+   */
+  nextRetryAt: string | null;
+  /**
+   * Backing off from a transient provider error (timeout, 429, 5xx) until
+   * this time (ISO). Never fails the index; null when not backing off.
+   */
+  backoffUntil: string | null;
+  /** Human readable reason of the last failed read, no secrets; null when clean. */
+  lastError: string | null;
   createdAt: string;
 }
+
+/**
+ * Lifecycle failures (409, `error.code`):
+ * - INDEX_NOT_STOPPED: resume on an index that is not stopped.
+ * - INDEX_STOPPED: retry on a stopped index (resume it instead).
+ * - EVENT_CAP_REACHED: retry on an index that hit its event limit.
+ * - ALREADY_INDEXED: resume or retry while the contract was added again since.
+ * - INDEX_BUSY: a slice kept writing; try again in a moment.
+ */
+export type ContractIndexActionErrorCode =
+  | "INDEX_NOT_STOPPED"
+  | "INDEX_STOPPED"
+  | "EVENT_CAP_REACHED"
+  | "ALREADY_INDEXED"
+  | "INDEX_BUSY";
+
+export type ContractIndexAction = "stop" | "resume" | "retry";
 
 /**
  * `POST /contracts/indexes`. Errors: ALREADY_INDEXED (409, `details.indexId`),

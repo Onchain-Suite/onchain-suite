@@ -94,6 +94,12 @@ describe("Add contract", () => {
       lastEventAt: null,
       lastSliceAt: null,
       error: null,
+      attempt: 1,
+      maxAttempts: 3,
+      retryCount: 0,
+      nextRetryAt: null,
+      backoffUntil: null,
+      lastError: null,
       createdAt: "2026-12-09T00:00:00Z",
     }));
 
@@ -125,12 +131,50 @@ describe("Add contract", () => {
           address: USDC,
           topics: [TRANSFER],
           startMode: "deployment",
+          // The Label field showed the contract name as its placeholder and
+          // was left alone: that name is the label, not null.
+          label: "FiatTokenProxy",
         }),
         "org_1"
       )
     );
     expect(await screen.findByText("Pending")).toBeInTheDocument();
     expect(screen.getByText("0 events indexed")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Stop indexing FiatTokenProxy" })
+    ).toBeInTheDocument();
+  });
+
+  it("sends a typed label over the contract name", async () => {
+    service.lookup.mockResolvedValue({
+      chain: "eth-mainnet",
+      chainLabel: "Ethereum",
+      chainId: 1,
+      address: USDC,
+      name: "FiatTokenProxy",
+      verified: true,
+      source: "sourcify",
+      proxy: null,
+      compilerVersion: null,
+      deployment: { blockNumber: 6082465, txHash: null },
+      events: [event("Transfer", TRANSFER)],
+    });
+    service.create.mockRejectedValue(new Error("stop here"));
+
+    renderDialog();
+    fireEvent.change(await screen.findByLabelText("Contract address"), {
+      target: { value: USDC },
+    });
+    const label = await screen.findByPlaceholderText("FiatTokenProxy");
+    fireEvent.change(label, { target: { value: "  Treasury USDC " } });
+    fireEvent.click(screen.getByRole("button", { name: "Index 1 event" }));
+
+    await waitFor(() =>
+      expect(service.create).toHaveBeenCalledWith(
+        expect.objectContaining({ label: "Treasury USDC" }),
+        "org_1"
+      )
+    );
   });
 
   it("offers the paste box for an unverified contract", async () => {

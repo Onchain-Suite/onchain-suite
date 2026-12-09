@@ -7,9 +7,12 @@ import { Icon } from "@/components/common";
 import { Frame, FramePanel } from "@/components/reui/frame";
 import { Progress } from "@/components/ui/progress";
 
+import { ContractIndexActions } from "./contract-index-actions";
 import { ContractIndexPhaseBadge } from "./contract-index-phase-badge";
+import { ContractIndexRetryNotice } from "./contract-index-retry-notice";
 import { contractIndexQueries } from "@/audience/contract-index.queries";
 import type { ContractIndexView } from "@/audience/contracts";
+import { useContractIndexAction } from "@/audience/hooks/use-contract-index-action";
 import {
   formatCount,
   PHASE_PRESENTATION,
@@ -22,7 +25,10 @@ export interface ContractIndexStatusProps {
   created: ContractIndexView;
 }
 
-/** After submit: the index's phase, events indexed and progress, kept fresh. */
+/**
+ * After submit: the index's phase, events indexed and progress, kept fresh,
+ * with Stop / Resume, and the retry state (Retry lives in the failed alert).
+ */
 export function ContractIndexStatus({
   orgId,
   created,
@@ -31,7 +37,10 @@ export function ContractIndexStatus({
     ...contractIndexQueries.indexes(orgId),
     enabled: Boolean(orgId),
   });
-  const index = listQuery.data?.find((i) => i.id === created.id) ?? created;
+  const action = useContractIndexAction(orgId);
+  const answered = action.result?.id === created.id ? action.result : null;
+  const index =
+    listQuery.data?.find((i) => i.id === created.id) ?? answered ?? created;
   const percent = progressPercent(index.progress);
 
   return (
@@ -77,9 +86,19 @@ export function ContractIndexStatus({
               </span>
             </div>
           ) : null}
-          {index.error ? (
+          {index.error &&
+          index.phase !== "failed" &&
+          index.error !== index.lastError ? (
             <p className="mt-2 text-xs text-destructive">{index.error}</p>
           ) : null}
+          <div className="mt-3 flex flex-col gap-2 empty:hidden">
+            <ContractIndexRetryNotice index={index} action={action} />
+            <ContractIndexActions
+              index={index}
+              action={action}
+              only={["stop", "resume"]}
+            />
+          </div>
           {index.events.length > 0 ? (
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               {index.events.map((event) => (

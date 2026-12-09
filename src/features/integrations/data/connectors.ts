@@ -121,7 +121,7 @@ const DEFS: ConnectorDef[] = [
   },
   {
     id: "dynamic",
-    label: "Dynamic",
+    label: "Fireblocks",
     connect: "paste",
     fields: [
       text("environmentId", "Environment ID"),
@@ -129,7 +129,7 @@ const DEFS: ConnectorDef[] = [
     ],
     action: "identity-sync",
     scheduled: true,
-    where: "Dynamic dashboard → Developers → API.",
+    where: "Fireblocks (formerly Dynamic) dashboard → Developers → API.",
   },
   {
     id: "clerk",

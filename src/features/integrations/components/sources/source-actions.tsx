@@ -107,7 +107,7 @@ function IdentitySync({ def }: { def: ConnectorDef }) {
           notes={[
             ...(t.truncatedAtCap
               ? [
-                  "Dynamic's API stops at 10,000 users. The rest arrive as they sign in.",
+                  "Fireblocks' API stops at 10,000 users. The rest arrive as they sign in.",
                 ]
               : []),
             ...(t.warnings ?? []),

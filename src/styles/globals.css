@@ -708,6 +708,35 @@ body {
     @apply bg-background text-foreground;
   }
 
+  /* Site-wide scrollbars: slim, on a transparent track, with a neutral thumb
+     that firms up on hover. Firefox reads scrollbar-*; WebKit/Blink read the
+     pseudo-elements. Base layer, so `.scrollbar-sleek` and `scrollbar-*`
+     utilities still win where a surface wants its own. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(
+        in oklch,
+        var(--muted-foreground) 35%,
+        transparent
+      )
+      transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: color-mix(in oklch, var(--muted-foreground) 35%, transparent);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklch, var(--muted-foreground) 60%, transparent);
+  }
+
   /* Every interactive control shows a pointer. Tailwind v4 dropped the
      preflight `cursor: pointer` on buttons, and Radix menus/options/tabs are
      plain elements with roles, so this is opted into here once. A utility

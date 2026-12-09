@@ -38,7 +38,7 @@ export interface IdentitySyncResult {
   pages: number;
   hasMore: boolean;
   nextCursor: string | null;
-  /** Dynamic only: its API stops at offset 10,000. */
+  /** Fireblocks (formerly Dynamic, connector id `dynamic`) only: its API stops at offset 10,000. */
   truncatedAtCap?: boolean;
   warnings?: string[];
 }

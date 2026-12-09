@@ -2,7 +2,7 @@ import type { ConnectionSummary } from "../contracts";
 import { connectorFor } from "../data/connectors";
 import { MIGRATIONS } from "../data/migrations";
 import { pushIngestFor } from "../data/push-sources";
-import { FALLBACK_IDS, SETUP_DOC_BASE, SOURCES } from "../data/sources";
+import { FALLBACK_IDS, SOURCES } from "../data/sources";
 import type {
   DataSource,
   Migration,
@@ -34,9 +34,6 @@ export const fallbackSources = (): DataSource[] =>
   FALLBACK_IDS.map((id) => SOURCES.find((s) => s.id === id)).filter(
     (s): s is DataSource => Boolean(s)
   );
-
-export const setupDocUrl = (id: string): string =>
-  `https://${SETUP_DOC_BASE}/${id}.md`;
 
 export const searchMigrations = (q: string): Migration[] => {
   const t = q.trim().toLowerCase();

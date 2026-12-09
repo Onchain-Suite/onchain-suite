@@ -5,7 +5,7 @@ import type { ConnectorDef } from "../types/connectors";
  * differently and the sentence has to be true of the one on screen:
  *
  *  - a table (a Dune query, a sheet) is re-read whole each time;
- *  - a user directory (Privy, Clerk, Dynamic) is read whole once, then kept
+ *  - a user directory (Privy, Clerk, Fireblocks) is read whole once, then kept
  *    current by the server every 6 hours; one with no schedule (Formo, a
  *    subgraph) is a pull each time it is asked for;
  *  - a chain (the customer's RPC endpoint) is read from the contract's first

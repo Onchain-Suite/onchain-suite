@@ -3,7 +3,6 @@
 import { ArrowLeft01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 
 import { hugeicon } from "@/components/common";
-import { CopyButton } from "@/components/common/copy-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -15,7 +14,6 @@ import {
   SOURCE_KINDS,
 } from "@/integrations/data/sources";
 import type { DataSource, SourceStatus } from "@/integrations/types/sources";
-import { setupDocUrl } from "@/integrations/utils/sources";
 
 const ArrowLeftIcon = hugeicon(ArrowLeft01Icon, "ArrowLeftIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
@@ -91,18 +89,6 @@ export function SourceDetail({
             value={FRESHNESS[source.freshness].label}
           />
           <MetaRow label="Contributes" value={LANE_LABEL[source.lane]} />
-          <div className="space-y-0.5">
-            <div className="text-xs text-muted-foreground">Setup guide</div>
-            <div className="flex items-center gap-1.5">
-              <code className="truncate rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
-                {setupDocUrl(source.id)}
-              </code>
-              <CopyButton
-                value={setupDocUrl(source.id)}
-                label="Copy setup link"
-              />
-            </div>
-          </div>
         </aside>
 
         <div className="space-y-4 text-sm leading-relaxed text-foreground">

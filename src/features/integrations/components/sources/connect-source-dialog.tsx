@@ -8,7 +8,6 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { hugeicon } from "@/components/common";
-import { CopyButton } from "@/components/common/copy-button";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -29,7 +28,7 @@ import { pushIngestFor } from "@/integrations/data/push-sources";
 import { FRESHNESS } from "@/integrations/data/sources";
 import { requestSource } from "@/integrations/hooks/use-requested-sources";
 import type { DataSource } from "@/integrations/types/sources";
-import { setupDocUrl, SOURCE_PAGE } from "@/integrations/utils/sources";
+import { SOURCE_PAGE } from "@/integrations/utils/sources";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
 const PlusIcon = hugeicon(PlusSignIcon, "PlusIcon");
@@ -131,17 +130,6 @@ function NotBuilt({ source }: { source: DataSource }) {
           Ask for {source.name}
         </Button>
       )}
-      <div className="space-y-1.5 rounded-lg border border-border bg-muted/30 p-3">
-        <div className="text-xs text-muted-foreground">
-          The setup guide, for whoever does the integration:
-        </div>
-        <div className="flex items-center gap-1.5">
-          <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1 text-xs text-foreground">
-            {setupDocUrl(source.id)}
-          </code>
-          <CopyButton value={setupDocUrl(source.id)} label="Copy setup link" />
-        </div>
-      </div>
     </div>
   );
 }

@@ -17,7 +17,7 @@ export interface ConnectorField {
 
 /** What a connected connector can be asked to do. */
 export type ConnectorAction =
-  /** A pull of people or wallets (Privy, Clerk, Dynamic, Formo, a subgraph). */
+  /** A pull of people or wallets (Privy, Clerk, Fireblocks, Formo, a subgraph). */
   | "identity-sync"
   /** A pull of rows (a Dune query, a Google Sheet, an RPC log read). */
   | "data-sync"

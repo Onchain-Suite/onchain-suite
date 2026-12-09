@@ -1,12 +1,17 @@
 "use client";
 
-import { ArrowReloadHorizontalIcon } from "@hugeicons/core-free-icons";
+import {
+  Alert02Icon,
+  ArrowReloadHorizontalIcon,
+} from "@hugeicons/core-free-icons";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
 
 import { Icon } from "@/components/common";
+import { Alert, AlertDescription } from "@/components/reui/alert";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { RunProgress } from "../connect/run-progress";
 import { RunStatusError } from "../connect/run-status-error";
@@ -61,21 +66,26 @@ export function SourceRun({ def, intro, fallback }: SourceRunProps) {
   const t = syncTotals(r.run?.totals ?? {});
   const shown = r.run && r.run.state !== "idle";
   return (
-    <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">{intro}</p>
-      {r.isLoading ? (
-        <div
-          className="h-9 w-28 animate-pulse rounded-md bg-muted"
-          aria-hidden="true"
-        />
-      ) : !live ? (
-        <Button size="sm" onClick={() => r.start({})} disabled={r.isStarting}>
-          <Icon icon={ArrowReloadHorizontalIcon} className="mr-1.5 size-4" />
-          {runStartLabel(r.run, VERBS)}
-        </Button>
-      ) : null}
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-sm font-medium text-foreground">Sync</span>
+          <p className="text-xs text-muted-foreground">{intro}</p>
+        </div>
+        {r.isLoading ? (
+          <Skeleton className="h-8 w-28" />
+        ) : !live ? (
+          <Button size="sm" onClick={() => r.start({})} disabled={r.isStarting}>
+            <Icon icon={ArrowReloadHorizontalIcon} className="mr-1.5 size-4" />
+            {runStartLabel(r.run, VERBS)}
+          </Button>
+        ) : null}
+      </div>
       {r.actionError ? (
-        <p className="text-xs text-destructive">{r.actionError}</p>
+        <Alert variant="destructive">
+          <Icon icon={Alert02Icon} />
+          <AlertDescription>{r.actionError}</AlertDescription>
+        </Alert>
       ) : null}
       {shown && r.run ? (
         <RunProgress
@@ -87,6 +97,7 @@ export function SourceRun({ def, intro, fallback }: SourceRunProps) {
           }
           done="Up to date."
           error={r.run.error}
+          inPanel
           onStop={r.isStopping ? undefined : () => r.stop()}
           stats={[
             { label: "Read", value: t.read },

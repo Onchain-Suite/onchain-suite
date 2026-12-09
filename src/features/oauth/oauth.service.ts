@@ -24,20 +24,18 @@ export async function listWorkspaces(): Promise<Workspace[]> {
   let root = unwrap(res.data);
   if (isJsonObject(root) && Array.isArray(root.data)) root = root.data;
   const rows = Array.isArray(root) ? root : [];
-  return rows
-    .map((row) => {
-      const r = isJsonObject(row) ? row : {};
-      const id = r.id ?? r.organizationId;
-      const name = r.name ?? r.organizationName ?? r.slug;
-      return typeof id === "string"
-        ? {
-            id,
-            name: typeof name === "string" && name ? name : "Workspace",
-            role: typeof r.role === "string" ? r.role : undefined,
-          }
-        : null;
-    })
-    .filter((w): w is Workspace => w !== null);
+  return rows.flatMap((row): Workspace[] => {
+    const r = isJsonObject(row) ? row : {};
+    const id = r.id ?? r.organizationId;
+    if (typeof id !== "string") return [];
+    const name = r.name ?? r.organizationName ?? r.slug;
+    const workspace: Workspace = {
+      id,
+      name: typeof name === "string" && name ? name : "Workspace",
+    };
+    if (typeof r.role === "string") workspace.role = r.role;
+    return [workspace];
+  });
 }
 
 /** The app asking for access, as it describes itself. */

@@ -61,6 +61,8 @@
       "@/intelligence/*": ["./src/features/intelligence/*"],
       "@/notifications": ["./src/features/notifications"],
       "@/notifications/*": ["./src/features/notifications/*"],
+      "@/oauth": ["./src/features/oauth"],
+      "@/oauth/*": ["./src/features/oauth/*"],
       "@/onboarding": ["./src/features/onboarding"],
       "@/onboarding/*": ["./src/features/onboarding/*"],
       "@/onboarding-flow": ["./src/features/onboarding-flow"],

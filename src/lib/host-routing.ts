@@ -52,6 +52,8 @@ const APP_PREFIXES = [
   "/payment",
   "/invite",
   "/invites",
+  // Hosted MCP sign-in: workspace picker and consent (backend OAuth server).
+  "/oauth",
   "/onboarding",
   "/auth",
   "/verify-email",

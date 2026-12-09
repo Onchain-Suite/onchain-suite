@@ -21,6 +21,10 @@ import {
   withAuthHeaders,
 } from "./headers";
 import {
+  handleOAuthAuthorize,
+  isOAuthAuthorizeRequest,
+} from "./oauth-authorize";
+import {
   extractSessionTokenFromResponse,
   getRedirectUrlFromResponse,
   normalizeUserFromResponse,
@@ -183,6 +187,10 @@ export const forwardAuthRequest = async (
 
   if (isVerifyEmailRequest(method, path)) {
     return handleVerifyEmail(ctx);
+  }
+
+  if (isOAuthAuthorizeRequest(method, path)) {
+    return handleOAuthAuthorize(ctx);
   }
 
   return proxyGeneric(ctx);

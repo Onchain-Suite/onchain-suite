@@ -23,6 +23,11 @@ export interface DnsRecordRow {
   /** The always-safe-to-paste value (e.g. a merged SPF record). */
   recommended?: string;
   conflict?: DnsConflict;
+  /**
+   * Nice to have, never needed to send (the OnchainSuite verification TXT).
+   * Left out of the found/left counts so it can't hold a domain at "5 of 6".
+   */
+  optional?: boolean;
 }
 
 export interface DnsConflictAction {
@@ -240,6 +245,7 @@ export function parseDomainDns(payload: unknown): DomainDnsData {
           : undefined,
         recommended: str(entry.recommended),
         conflict: parseConflict(entry.conflict),
+        ...(boolish(entry.optional) === true ? { optional: true } : {}),
       };
     })
     .filter((r): r is DnsRecordRow => r !== null);

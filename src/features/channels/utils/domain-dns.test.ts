@@ -70,3 +70,23 @@ describe("parseDomainDns conflict partitioning", () => {
     expect(row.verificationLabel).toBe("Not started");
   });
 });
+
+describe("parseDomainDns optional records", () => {
+  it("keeps the backend's optional flag, and only when set", () => {
+    const parsed = parseDomainDns({
+      records: [
+        {
+          host: "@",
+          type: "TXT",
+          value: "onchainsuite-verification=abc123",
+          status: "Recommended",
+          optional: true,
+          verification: "NotStarted",
+        },
+        { host: "bounce", type: "MX", value: "10 feedback-smtp.x.com" },
+      ],
+    });
+    expect(parsed.records[0].optional).toBe(true);
+    expect(parsed.records[1].optional).toBeUndefined();
+  });
+});

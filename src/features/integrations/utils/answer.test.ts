@@ -53,3 +53,15 @@ describe("integrationsAnswer", () => {
     expect(a?.push).toBe("is not installed yet");
   });
 });
+
+describe("integrationsAnswer - unreadable channels", () => {
+  it("says a channel could not be checked rather than that it is off", () => {
+    const answer = integrationsAnswer({
+      contracts: 1,
+      email: "unknown",
+      push: "unknown",
+    });
+    expect(answer?.email).toBe("could not be checked");
+    expect(answer?.push).toBe("could not be checked");
+  });
+});

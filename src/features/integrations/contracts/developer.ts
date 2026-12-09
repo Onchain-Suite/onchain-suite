@@ -5,7 +5,11 @@
  */
 
 export type KeyEnvironment = "live" | "test";
-export type KeyScope = "read_write" | "read_only";
+/**
+ * `send_only`: may send (POST /emails, /emails/batch, /emails/otp) and nothing
+ * else, for servers, CI and agents. The backend refuses it on every read.
+ */
+export type KeyScope = "read_write" | "read_only" | "send_only";
 export type KeyStatus = "active" | "expiring" | "revoked";
 
 /** A secret key as returned by list/create/roll (masked apart from `prefix`). */

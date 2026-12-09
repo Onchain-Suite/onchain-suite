@@ -2,6 +2,7 @@
 
 import { SourceCodeIcon } from "@hugeicons/core-free-icons";
 
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { EventsApiPanel } from "../sources/events-api-panel";
@@ -14,6 +15,10 @@ const fmt = new Intl.NumberFormat("en-US");
 export interface ProductEventsProps {
   catalog: EventsCatalog | undefined;
   isLoading: boolean;
+  /** A background re-read is in flight. */
+  isRefreshing: boolean;
+  /** Read the catalog again: a first event shows without a page reload. */
+  onRefresh: () => void;
   error: string | null;
 }
 
@@ -25,6 +30,8 @@ export interface ProductEventsProps {
 export function ProductEvents({
   catalog,
   isLoading,
+  isRefreshing,
+  onRefresh,
   error,
 }: ProductEventsProps) {
   const days = catalog?.windowDays ?? 30;
@@ -34,6 +41,18 @@ export function ProductEvents({
       icon={SourceCodeIcon}
       title="Product events"
       blurb="What customers do in your own app, sent through the SDK or the events API. The other half of every segment that crosses both lanes."
+      action={
+        isLoading ? null : (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onRefresh}
+            disabled={isRefreshing}
+          >
+            {isRefreshing ? "Refreshing…" : error ? "Retry" : "Refresh"}
+          </Button>
+        )
+      }
     >
       {isLoading ? (
         <div className="flex flex-col gap-2" aria-hidden="true">

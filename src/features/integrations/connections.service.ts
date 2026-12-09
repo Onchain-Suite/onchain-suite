@@ -1,6 +1,6 @@
 "use client";
 
-import type { AxiosError, AxiosRequestConfig } from "axios";
+import type { AxiosRequestConfig } from "axios";
 
 import { API_BASE_URL, apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
@@ -32,6 +32,7 @@ import type {
   WhatsAppOptInLink,
   WhatsAppWebhookSetup,
 } from "./contracts";
+import { ConnectionsError, toError } from "./utils/connection-errors";
 import {
   toAvailableSmsNumbers,
   toConnection,
@@ -55,6 +56,11 @@ import {
 } from "./utils/normalize-connections";
 
 export type * from "./contracts/connections";
+export {
+  ConnectionsError,
+  isMissingRoute,
+  NOT_DEPLOYED_MESSAGE,
+} from "./utils/connection-errors";
 
 /**
  * Connections and integrations (staging-only backend, 2026-10-22): save and
@@ -69,50 +75,11 @@ export type * from "./contracts/connections";
 /** Paged migrations do up to 50 provider pages per call. */
 const LONG_TIMEOUT_MS = 120_000;
 
-export class ConnectionsError extends Error {
-  readonly code: string;
-  readonly status: number | null;
-  constructor(message: string, code: string, status: number | null) {
-    super(message);
-    this.name = "ConnectionsError";
-    this.code = code;
-    this.status = status;
-  }
-}
-
-export const NOT_DEPLOYED_MESSAGE =
-  "This isn't available on this server yet. It is live on staging.";
-
 const pickOrgId = (orgId?: string) =>
   orgId ?? getSelectedOrganizationId() ?? null;
 
 const unwrap = (payload: unknown): unknown =>
   isJsonObject(payload) && "data" in payload ? payload.data : payload;
-
-function toError(e: unknown): ConnectionsError {
-  const err = e as AxiosError<unknown>;
-  if (err?.name === "CanceledError" || err?.code === "ERR_CANCELED") {
-    return new ConnectionsError("Stopped.", "CANCELED", null);
-  }
-  const status = err?.response?.status ?? null;
-  if (status === 404) {
-    return new ConnectionsError(NOT_DEPLOYED_MESSAGE, "NOT_DEPLOYED", 404);
-  }
-  const data = err?.response?.data;
-  const nested =
-    isJsonObject(data) && isJsonObject(data.error) ? data.error : {};
-  const rawMessage =
-    nested.message ?? (isJsonObject(data) ? data.message : undefined);
-  const message = Array.isArray(rawMessage)
-    ? rawMessage.join(" ")
-    : typeof rawMessage === "string" && rawMessage
-      ? rawMessage
-      : err?.code === "ECONNABORTED"
-        ? "The request timed out."
-        : (err?.message ?? "Request failed.");
-  const code = typeof nested.code === "string" ? nested.code : "REQUEST_FAILED";
-  return new ConnectionsError(message, code, status);
-}
 
 /** Shared with the other integration services so the envelope, the org
  *  header and the error mapping are written once. */

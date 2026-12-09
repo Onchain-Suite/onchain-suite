@@ -13,10 +13,19 @@ export interface HealthTile {
 const count = new Intl.NumberFormat("en-US");
 
 /** `null` while the contracts are still loading. */
-export function contractsTile(contracts: number | null): HealthTile {
+export function contractsTile(
+  contracts: number | null | undefined
+): HealthTile {
   const label = "Contracts";
-  if (contracts === null) {
+  if (contracts === undefined) {
     return { label, headline: "Checking…", detail: "Reading your contracts" };
+  }
+  if (contracts === null) {
+    return {
+      label,
+      headline: "Could not check",
+      detail: "Your contracts did not load. Try again in a moment",
+    };
   }
   if (contracts === 0) {
     return {

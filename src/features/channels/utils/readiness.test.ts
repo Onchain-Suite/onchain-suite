@@ -130,3 +130,35 @@ describe("deriveChannelReadiness - all channels", () => {
     expect(r.telegram.blocker).toBeNull();
   });
 });
+
+describe("deriveChannelReadiness - unreadable setups", () => {
+  const base = {
+    domainStatuses: [],
+    webPush: { hasKey: false, sessionCount: null },
+    mobilePush: { hasCredential: false, hasVerified: false },
+  };
+
+  it("reads unknown, not 'not set up', when the viewer may not read it", () => {
+    const list = deriveChannelReadiness({
+      ...base,
+      unreadable: { push: "role", telegram: "role" },
+    });
+    const byId = Object.fromEntries(list.map((c) => [c.id, c]));
+    expect(byId.push.status).toBe("unknown");
+    expect(byId.push.blocker).toMatch(/owner or admin/);
+    expect(byId.telegram.status).toBe("unknown");
+    expect(byId.email.status).toBe("none");
+  });
+
+  it("says the read failed, and keeps a channel already proven connected", () => {
+    const list = deriveChannelReadiness({
+      ...base,
+      domainStatuses: ["verified"],
+      unreadable: { email: "error", discord: "error" },
+    });
+    const byId = Object.fromEntries(list.map((c) => [c.id, c]));
+    expect(byId.email.status).toBe("connected");
+    expect(byId.discord.status).toBe("unknown");
+    expect(byId.discord.blocker).toMatch(/Couldn't check/);
+  });
+});

@@ -167,7 +167,7 @@ const asStringArray = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
 
 const KEY_ENVIRONMENTS = new Set<KeyEnvironment>(["live", "test"]);
-const KEY_SCOPES = new Set<KeyScope>(["read_write", "read_only"]);
+const KEY_SCOPES = new Set<KeyScope>(["read_write", "read_only", "send_only"]);
 const KEY_STATUSES = new Set<KeyStatus>(["active", "expiring", "revoked"]);
 const WEBHOOK_STATUSES = new Set<WebhookStatus>([
   "active",

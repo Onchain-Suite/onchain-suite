@@ -13,6 +13,7 @@ const EMAIL: Record<ChannelReadinessStatus, string> = {
   connected: "is ready to send",
   pending: "has a sending domain waiting to verify",
   none: "has no verified sending domain yet",
+  unknown: "could not be checked",
 };
 
 export interface IntegrationsAnswerParams {
@@ -37,6 +38,11 @@ export function integrationsAnswer(
         ? "No contracts indexed yet"
         : `${contracts.toLocaleString("en-US")} ${contracts === 1 ? "contract" : "contracts"} indexed`,
     email: EMAIL[email],
-    push: push === "connected" ? "is installed" : "is not installed yet",
+    push:
+      push === "connected"
+        ? "is installed"
+        : push === "unknown"
+          ? "could not be checked"
+          : "is not installed yet",
   };
 }

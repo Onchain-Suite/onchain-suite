@@ -26,7 +26,20 @@ export interface ReadinessInputs {
    * verified, saved but rejected by the platform, or absent. Missing = absent.
    */
   social?: Partial<Record<SocialChannelId, SocialConnectionState>>;
+  /**
+   * Channels whose setup could not be read, and why. A channel listed here
+   * reads `unknown` unless what could be read already proves it connected.
+   */
+  unreadable?: Partial<Record<ChannelId, UnreadableReason>>;
 }
+
+/** Why a channel's setup could not be read. */
+export type UnreadableReason = "role" | "error";
+
+const UNREADABLE_BLOCKER: Record<UnreadableReason, string> = {
+  role: "Only an owner or admin can see this setup",
+  error: "Couldn't check this setup. Reload to try again",
+};
 
 const entry = (
   id: ChannelId,
@@ -136,5 +149,10 @@ export function deriveChannelReadiness(
     discord: socialEntry("discord", inputs.social?.discord),
     farcaster: socialEntry("farcaster", inputs.social?.farcaster),
   };
-  return CHANNEL_ORDER.map((id) => byId[id]);
+  return CHANNEL_ORDER.map((id) => {
+    const reason = inputs.unreadable?.[id];
+    const known = byId[id];
+    if (!reason || known.status === "connected") return known;
+    return entry(id, "unknown", UNREADABLE_BLOCKER[reason]);
+  });
 }

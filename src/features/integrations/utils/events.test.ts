@@ -4,7 +4,8 @@ import { contractsTile, productEventsTile, shortAddress } from "./events";
 
 describe("contractsTile", () => {
   it("does not say 'none' before it knows", () => {
-    expect(contractsTile(null).headline).toBe("Checking…");
+    expect(contractsTile(undefined).headline).toBe("Checking…");
+    expect(contractsTile(null).headline).toBe("Could not check");
   });
 
   it("says indexing is optional when there is no contract", () => {

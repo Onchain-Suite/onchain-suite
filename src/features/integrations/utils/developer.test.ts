@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import type { WebhookEndpoint } from "../contracts";
-import { API_BASE_URL, API_ENDPOINTS } from "../data/api-reference";
+import {
+  API_BASE_URL,
+  API_ENDPOINTS,
+  publicApiBaseUrl,
+} from "../data/api-reference";
 import {
   curlFor,
   groupEndpoints,
@@ -171,15 +175,24 @@ describe("the endpoint catalog", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("marks every POST as needing a read and write key", () => {
+  it("never offers a read-only key a write, nor a send-only key the rest of the API", () => {
     for (const e of API_ENDPOINTS) {
-      expect(e.scope, e.path).toBe(e.method === "POST" ? "write" : "read");
+      const transactional = e.path.startsWith("/emails");
+      if (e.method !== "GET") {
+        expect(e.scope, e.path).toBe(transactional ? "send" : "write");
+      } else {
+        expect(e.scope, e.path).toBe(transactional ? "any" : "read");
+      }
     }
   });
 
   it("finds endpoints by path, method, group or summary", () => {
     expect(searchEndpoints("").length).toBe(API_ENDPOINTS.length);
-    expect(searchEndpoints("batch").map((e) => e.id)).toEqual(["events-batch"]);
+    expect(searchEndpoints("batch").map((e) => e.id)).toEqual([
+      "contacts-batch",
+      "events-batch",
+      "emails-batch",
+    ]);
     expect(searchEndpoints("GET").every((e) => e.method === "GET")).toBe(true);
     expect(searchEndpoints("nothing-like-this")).toEqual([]);
   });
@@ -190,6 +203,24 @@ describe("the endpoint catalog", () => {
       "Events",
       "Messages",
       "Campaigns",
+      "Transactional email",
     ]);
+  });
+});
+
+describe("publicApiBaseUrl", () => {
+  it("uses the deployment's backend when it is a full URL", () => {
+    expect(publicApiBaseUrl("https://api-next.onchainsuite.com/api/v1/")).toBe(
+      "https://api-next.onchainsuite.com/api/v1"
+    );
+  });
+
+  it("falls back to production when unset or relative", () => {
+    expect(publicApiBaseUrl(undefined)).toBe(
+      "https://api.onchainsuite.com/api/v1"
+    );
+    expect(publicApiBaseUrl("/api/v1")).toBe(
+      "https://api.onchainsuite.com/api/v1"
+    );
   });
 });

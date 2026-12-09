@@ -10,6 +10,10 @@ const NAMES: Record<TransactionalPart, string> = {
   templates: "Templates",
   otp: "One-time codes",
   settings: "Transactional settings",
+  layouts: "Layouts",
+  triggers: "Chain triggers",
+  simulator: "Test addresses",
+  templateFilter: "Filtering the log by template",
 };
 
 export interface PartGateProps {

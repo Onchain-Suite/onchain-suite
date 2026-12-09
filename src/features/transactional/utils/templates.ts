@@ -122,6 +122,9 @@ export function toUpdateInput(draft: DraftFields): UpdateTemplateInput {
       required: v.required,
       ...(v.default !== null && v.default !== "" ? { default: v.default } : {}),
     })),
+    // Draft T2/T3: sent only once the backend has them on the draft.
+    ...(draft.preheader !== undefined ? { preheader: draft.preheader } : {}),
+    ...(draft.layout_id !== undefined ? { layout_id: draft.layout_id } : {}),
   };
 }
 
@@ -147,6 +150,8 @@ export function hasUnpublishedChanges(
     draft.subject !== latest.subject ||
     (draft.html ?? "") !== (latest.html ?? "") ||
     (draft.text ?? "") !== (latest.text ?? "") ||
+    (draft.preheader ?? "") !== (latest.preheader ?? "") ||
+    (draft.layout_id ?? "") !== (latest.layout_id ?? "") ||
     !sameVariables(draft.variables, latest.variables)
   );
 }

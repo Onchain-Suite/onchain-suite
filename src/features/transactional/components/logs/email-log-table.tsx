@@ -7,10 +7,11 @@ import { formatDateTime, formatRelativeTime } from "@/lib/date";
 import { ToneBadge } from "@/integrations/client";
 import type { EmailSummary } from "@/transactional/contracts";
 import { emailStatusBadge } from "@/transactional/utils/email-log";
+import { originLabel, templateLabel } from "@/transactional/utils/email-origin";
 
-/* Status, subject, from, recipients, environment, time. */
+/* Status, subject, template, sent by, recipients, time. */
 const COLUMNS =
-  "[grid-template-columns:128px_minmax(160px,2fr)_minmax(140px,1.3fr)_88px_64px_150px]";
+  "[grid-template-columns:128px_minmax(160px,2fr)_minmax(120px,1.1fr)_minmax(120px,1.1fr)_88px_150px]";
 const HEAD = `sticky top-0 z-[1] grid ${COLUMNS} items-center gap-3.5 border-b border-line-subtle bg-sunken px-4 py-2.5 text-[11px] font-semibold tracking-[0.3px] text-ink-tertiary uppercase`;
 const ROW = `grid w-full ${COLUMNS} items-center gap-3.5 border-b border-line-subtle px-4 py-3 text-left text-[13px] text-ink-secondary transition-colors hover:bg-tint-hover focus-visible:bg-tint-hover focus-visible:outline-none`;
 
@@ -35,10 +36,15 @@ function When({ email }: { email: EmailSummary }) {
 
 interface EmailRowProps {
   email: EmailSummary;
+  names: ReadonlyMap<string, string>;
   onOpen: (id: string) => void;
 }
 
-const EmailRow = memo(function EmailRow({ email, onOpen }: EmailRowProps) {
+const EmailRow = memo(function EmailRow({
+  email,
+  names,
+  onOpen,
+}: EmailRowProps) {
   const status = emailStatusBadge(email.status);
   const n = email.recipient_count;
   return (
@@ -51,14 +57,10 @@ const EmailRow = memo(function EmailRow({ email, onOpen }: EmailRowProps) {
       <span className="truncate font-medium text-foreground">
         {email.subject || "(no subject)"}
       </span>
-      <span className="truncate">{email.from}</span>
+      <span className="truncate">{templateLabel(email, names) || "None"}</span>
+      <span className="truncate">{originLabel(email)}</span>
       <span className="tabular-nums">
         {n} {n === 1 ? "recipient" : "recipients"}
-      </span>
-      <span>
-        <ToneBadge tone={email.environment === "live" ? "info" : "neutral"}>
-          {email.environment === "live" ? "Live" : "Test"}
-        </ToneBadge>
       </span>
       <When email={email} />
     </button>
@@ -67,6 +69,8 @@ const EmailRow = memo(function EmailRow({ email, onOpen }: EmailRowProps) {
 
 export interface EmailLogTableProps {
   emails: EmailSummary[];
+  /** Template id to name, for the Template column. */
+  names: ReadonlyMap<string, string>;
   onOpen: (id: string) => void;
   footer?: React.ReactNode;
 }
@@ -76,22 +80,27 @@ export interface EmailLogTableProps {
  * held. Narrower, it scrolls sideways rather than squeezing six columns.
  * Each row opens the email.
  */
-export function EmailLogTable({ emails, onOpen, footer }: EmailLogTableProps) {
+export function EmailLogTable({
+  emails,
+  names,
+  onOpen,
+  footer,
+}: EmailLogTableProps) {
   return (
     <div className="min-h-0 flex-1 overflow-x-auto rounded-xl border border-line-subtle bg-card md:overflow-y-auto">
       <div className="min-w-[760px]">
         <div className={HEAD}>
           <span>Status</span>
           <span>Subject</span>
-          <span>From</span>
+          <span>Template</span>
+          <span>Sent by</span>
           <span>To</span>
-          <span>Env</span>
           <span>When</span>
         </div>
         <ul className="[&>li:last-child>button]:border-0">
           {emails.map((e) => (
             <li key={e.id}>
-              <EmailRow email={e} onOpen={onOpen} />
+              <EmailRow email={e} names={names} onOpen={onOpen} />
             </li>
           ))}
         </ul>

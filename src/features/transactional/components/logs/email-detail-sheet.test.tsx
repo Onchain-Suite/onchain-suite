@@ -31,6 +31,8 @@ const SCHEDULED: EmailDetail = {
   status: "scheduled",
   scheduled_at: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
   tags: [],
+  template_id: null,
+  template_version: null,
   recipients: [
     {
       id: "r1",

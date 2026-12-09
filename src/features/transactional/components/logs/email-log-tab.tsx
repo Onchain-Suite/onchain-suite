@@ -1,19 +1,20 @@
 "use client";
 
-import { Mail01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { useTransactionalPage } from "../shell/transactional-context";
 import { EmailDetailSheet } from "./email-detail-sheet";
 import { EmailLogFilters } from "./email-log-filters";
 import { EmailLogTable } from "./email-log-table";
-import { EventsPane } from "@/integrations/client";
 import type { EmailSummary } from "@/transactional/contracts";
 import { toEmailFailure } from "@/transactional/emails.service";
+import { useTransactionalCapabilities } from "@/transactional/hooks/use-capabilities";
 import { useEmailLog } from "@/transactional/hooks/use-email-log";
+import { useTemplateList } from "@/transactional/hooks/use-templates";
 import {
   emailErrorCopy,
   type EmailLogFilterInput,
@@ -21,21 +22,50 @@ import {
   hasFilters,
   toListFilters,
 } from "@/transactional/utils/email-log";
+import { emailsToCsv } from "@/transactional/utils/email-origin";
 import { API_KEYS_HREF } from "@/transactional/utils/routes";
+
+/** Saves the CSV in the browser; nothing leaves it. */
+function download(csv: string, mode: string) {
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `transactional-${mode}-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 const BOX =
   "rounded-xl border border-dashed border-border px-6 py-10 text-center text-[13px] leading-relaxed text-ink-secondary";
 
 /**
- * Logs (2.7): every email sent through the transactional Email API, newest
- * first. Moved here from Integrations; `/integrations?tab=emails` redirects.
- * Filters narrow on the server; "Load more" follows the cursor. A row opens
- * the email, where a scheduled send can be moved or canceled.
+ * Message log (2.7): every transactional email, newest first, for the page's
+ * Live or Test mode. Filters narrow on the server; "Load more" follows the
+ * cursor. A row opens the email, where a scheduled send can be moved or
+ * canceled. Export saves the rows loaded so far.
  */
 export function EmailLogTab() {
+  const { mode } = useTransactionalPage();
+  const capabilities = useTransactionalCapabilities();
   const [input, setInput] = useState<EmailLogFilterInput>(EMPTY_FILTERS);
   const [openId, setOpenId] = useState<string | null>(null);
-  const filters = useMemo(() => toListFilters(input), [input]);
+  const filters = useMemo(
+    () => ({ ...toListFilters(input), environment: mode }),
+    [input, mode]
+  );
+  const templates = useTemplateList("");
+  const templateRows = useMemo(
+    () =>
+      (templates.data?.pages.flatMap((p) => p.data) ?? []).map((t) => ({
+        id: t.id,
+        name: t.name,
+      })),
+    [templates.data]
+  );
+  const names = useMemo(
+    () => new Map(templateRows.map((t) => [t.id, t.name])),
+    [templateRows]
+  );
   const query = useEmailLog(filters);
   const filtered = hasFilters(input);
 
@@ -111,7 +141,10 @@ export function EmailLogTab() {
           </Link>{" "}
           and call <code className="font-mono">POST /emails</code> from your
           server. Each email, its recipients and every delivery event will show
-          up here. Emails sent with a test key appear too, marked Test.
+          up here.{" "}
+          {mode === "live"
+            ? "Sends made with a test key are under Test."
+            : "Test sends are the ones made with an sk_test_ key or simulated."}
         </p>
       </div>
     );
@@ -119,6 +152,7 @@ export function EmailLogTab() {
     body = (
       <EmailLogTable
         emails={emails}
+        names={names}
         onOpen={onOpen}
         footer={
           query.hasNextPage ? (
@@ -140,14 +174,27 @@ export function EmailLogTab() {
   }
 
   return (
-    <EventsPane
-      icon={Mail01Icon}
-      title="Email logs"
-      blurb="Every email sent through the Email API: who it went to, what happened to each recipient, and when. Wallet recipients show the wallet, never the address it resolved to."
-    >
-      <EmailLogFilters value={input} onChange={setInput} />
+    <section className="flex min-h-0 flex-1 flex-col">
+      <div className="flex shrink-0 flex-wrap items-end justify-between gap-2.5">
+        <EmailLogFilters
+          value={input}
+          onChange={setInput}
+          templates={
+            capabilities.templateFilter === "available" ? templateRows : null
+          }
+        />
+        <Button
+          variant="outline"
+          size="sm"
+          className="mb-3"
+          disabled={!emails.length}
+          onClick={() => download(emailsToCsv(emails, names), mode)}
+        >
+          Export CSV
+        </Button>
+      </div>
       {body}
       <EmailDetailSheet emailId={openId} onClose={onClose} />
-    </EventsPane>
+    </section>
   );
 }

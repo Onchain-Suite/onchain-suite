@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
+import type { EmailLayout } from "@/transactional/contracts";
 import type { DraftFields } from "@/transactional/utils/templates";
 
 type Body = "html" | "text";
@@ -29,6 +30,8 @@ export interface TemplateFieldsProps {
   draft: DraftFields;
   errors: Partial<Record<string, string>>;
   onChange: (patch: Partial<DraftFields>) => void;
+  /** The workspace's layouts once served (draft T3); null hides the picker. */
+  layouts?: EmailLayout[] | null;
 }
 
 /**
@@ -39,6 +42,7 @@ export const TemplateFields = memo(function TemplateFields({
   draft,
   errors,
   onChange,
+  layouts = null,
 }: TemplateFieldsProps) {
   const [body, setBody] = useState<Body>("html");
   return (
@@ -74,6 +78,41 @@ export const TemplateFields = memo(function TemplateFields({
         />
         <FieldError>{errors.subject}</FieldError>
       </div>
+      {draft.preheader !== undefined ? (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="tpl-edit-preheader">Preheader</Label>
+          <Input
+            id="tpl-edit-preheader"
+            value={draft.preheader ?? ""}
+            onChange={(e) => onChange({ preheader: e.target.value || null })}
+          />
+          <p className="text-[12px] text-ink-tertiary">
+            The line inboxes show after the subject. Optional.
+          </p>
+        </div>
+      ) : null}
+      {draft.layout_id !== undefined && layouts ? (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="tpl-edit-layout">Layout</Label>
+          <select
+            id="tpl-edit-layout"
+            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+            value={draft.layout_id ?? ""}
+            onChange={(e) => onChange({ layout_id: e.target.value || null })}
+          >
+            <option value="">No layout</option>
+            {layouts.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+          <p className="text-[12px] text-ink-tertiary">
+            Shared HTML around this template&apos;s HTML. Edit layouts on the
+            Templates tab.
+          </p>
+        </div>
+      ) : null}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-3">
           <Label htmlFor={`tpl-edit-${body}`}>Body</Label>

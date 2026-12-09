@@ -87,3 +87,19 @@ export function parseRetentionForm(
   if (!log.ok) errors.log_retention_days = log.error;
   return { ok: false, errors };
 }
+
+/**
+ * What the Email API enforces, as the backend serves it today (emails-API
+ * reference, 2 Dec 2026). Shown as facts, not settings: none is adjustable
+ * from the dashboard.
+ */
+export const SEND_LIMITS: readonly { label: string; value: string }[] = [
+  { label: "Rate", value: "10 requests a second per key, bursts up to 100" },
+  { label: "Over the rate", value: "429 with Retry-After" },
+  { label: "Batch", value: "Up to 100 emails per POST /emails/batch" },
+  { label: "Daily", value: "10,000 live recipients per UTC day" },
+  { label: "Idempotency", value: "Idempotency-Key is honoured for 24 hours" },
+  { label: "Scheduling", value: "Up to 72 hours ahead" },
+  { label: "Size", value: "HTML and text up to 1,000,000 characters each" },
+  { label: "Attachments", value: "Up to 10 MB in total" },
+];

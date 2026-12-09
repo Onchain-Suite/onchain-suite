@@ -19,11 +19,18 @@ export type {
   RescheduleResult,
   SuspensionReason,
 } from "./emails";
+export type { EmailLayout, SaveLayoutInput } from "./layouts";
 export type { OtpPurpose, SendOtpInput, SendOtpResult } from "./otp";
-export type { EmailSettings, UpdateEmailSettingsInput } from "./settings";
+export type {
+  EmailSettings,
+  SimulatorAddresses,
+  UpdateEmailSettingsInput,
+} from "./settings";
 export type {
   CreateTemplateInput,
   EmailTemplate,
+  NoticeClass,
+  SendTemplateTestInput,
   TemplateContent,
   TemplateListPage,
   TemplateRender,
@@ -34,3 +41,9 @@ export type {
   UpdateTemplateInput,
   ValidateTemplateInput,
 } from "./templates";
+export type {
+  ChainTrigger,
+  CreateTriggerInput,
+  SimulateTriggerInput,
+  SimulateTriggerResult,
+} from "./triggers";

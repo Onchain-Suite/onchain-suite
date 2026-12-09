@@ -5,7 +5,6 @@ import {
   fallbackSources,
   searchMigrations,
   searchSources,
-  setupDocUrl,
   sourceCount,
   sourcesOfKind,
   sourceStatus,
@@ -46,14 +45,6 @@ describe("sourcesOfKind / sourceCount", () => {
 describe("fallbackSources", () => {
   it("resolves the inbound webhook and SDK, in order", () => {
     expect(fallbackSources().map((s) => s.id)).toEqual(["webhook-in", "sdk"]);
-  });
-});
-
-describe("setupDocUrl", () => {
-  it("builds a versioned https doc url per id", () => {
-    expect(setupDocUrl("privy")).toBe(
-      "https://onchainsuite.xyz/setup/privy.md"
-    );
   });
 });
 

@@ -91,23 +91,23 @@ export const SOURCES: DataSource[] = [
   },
   {
     id: "dynamic",
-    domain: "dynamic.xyz",
-    name: "Dynamic",
+    domain: "fireblocks.com",
+    name: "Fireblocks",
     kind: "wallet-auth",
     status: "available",
     freshness: "scheduled",
     lane: "identity",
     gives: "Wallet sessions with verified email and social handles",
-    by: "Dynamic",
+    by: "Fireblocks",
     about:
-      "Dynamic handles wallet sessions and verifies emails and social handles alongside them. Connecting it means every wallet that has ever signed in arrives with whatever identity it carried.",
+      "Fireblocks (formerly Dynamic) handles wallet sessions and verifies emails and social handles alongside them. Connecting it means every wallet that has ever signed in arrives with whatever identity it carried.",
     how: [
       "We read your environment's users, wallets and verified contact details.",
       "New users arrive with the next sync, every 6 hours, or straight away when you run one.",
       "Verification status travels with the record, so you can segment on it.",
     ],
     configure:
-      "Create a read-only API token in Dynamic's dashboard under Developers, and paste it here.",
+      "Create a read-only API token in the Fireblocks (formerly Dynamic) dashboard under Developers, and paste it here.",
   },
   {
     id: "web3auth",
@@ -453,13 +453,6 @@ export const SOURCES: DataSource[] = [
       "Post JSON to the URL below with your secret key as a Bearer token.",
   },
 ];
-
-/**
- * Setup instructions live at versioned URLs, not pasted into the UI. They change
- * whenever a third-party API does (Apple's APNs, the X developer portal), and
- * this way fixing them does not mean shipping the app.
- */
-export const SETUP_DOC_BASE = "onchainsuite.xyz/setup";
 
 /**
  * The two universal routes in. Every tool can POST to a URL and every app can

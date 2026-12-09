@@ -22,11 +22,17 @@ export function useUpdateEmailSettings() {
   return useMutation({
     mutationFn: (input: UpdateEmailSettingsInput) =>
       emailSettingsService.update(input, organizationId ?? undefined),
-    onSuccess: (saved) => {
+    onSuccess: (saved, input) => {
       queryClient.setQueryData(settingsKeys.detail(organizationId), saved);
-      toast.success("Retention saved.", {
-        description: "The hourly purge applies it from its next run.",
-      });
+      const retention =
+        "body_retention_days" in input || "log_retention_days" in input;
+      if (retention) {
+        toast.success("Retention saved.", {
+          description: "The hourly purge applies it from its next run.",
+        });
+      } else {
+        toast.success("Settings saved.");
+      }
     },
     onError: (err) => {
       const failure = toEmailFailure(err);

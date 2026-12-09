@@ -378,6 +378,7 @@
         "src/features/settings/components/color-picker.tsx",
         "src/features/email-editor/**",
         "src/features/transactional/components/templates/template-preview.tsx",
+        "src/features/transactional/components/templates/layout-dialog.tsx",
         "src/features/campaigns/components/campaign-form/preview/discord-mockup.tsx",
         "src/features/campaigns/components/campaign-form/preview/email-preview-frame.tsx",
         "src/features/campaigns/components/campaign-form/preview/telegram-mockup.tsx",

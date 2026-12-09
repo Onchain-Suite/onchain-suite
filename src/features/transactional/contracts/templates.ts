@@ -23,7 +23,20 @@ export interface TemplateContent {
   html: string | null;
   text: string | null;
   variables: TemplateVariable[];
+  /**
+   * The inbox preview line. Absent (undefined) until the backend serves it
+   * (migration/transactional-api-draft.md T2); null when it is served but empty.
+   */
+  preheader?: string | null;
+  /** The layout wrapping `html` (draft T3). Absent until served. */
+  layout_id?: string | null;
 }
+
+/**
+ * Required notices (receipts, codes, security alerts) always send. Optional
+ * ones are factual updates a person may turn off. Draft T2: absent until served.
+ */
+export type NoticeClass = "required" | "optional";
 
 export interface EmailTemplate {
   id: string;
@@ -37,11 +50,23 @@ export interface EmailTemplate {
   updated_at: string;
   /** Set once archived; its versions stay readable for old sends. */
   archived_at: string | null;
+  /** Draft T2. Absent until the backend serves it. */
+  notice?: NoticeClass;
 }
 
 /** A row of `GET /emails/templates`. */
 export type TemplateSummary = Omit<EmailTemplate, "draft"> & {
   subject: string;
+  /*
+   * Draft T1 (migration/transactional-api-draft.md). Each is absent until the
+   * backend serves it; the table shows its column only then.
+   */
+  has_html?: boolean;
+  has_text?: boolean;
+  /** The draft differs from `latest_version`. */
+  has_unpublished_changes?: boolean;
+  /** Live emails by this template that went out in the last 30 days. */
+  sent_30d?: number;
 };
 
 /** `GET /emails/templates` → `data`. Cursor pagination, like the email log. */
@@ -65,6 +90,10 @@ export interface CreateTemplateInput {
   html?: string;
   text?: string;
   variables?: { name: string; required?: boolean; default?: string }[];
+  /** Draft T2/T3: send only when the backend serves them. */
+  preheader?: string | null;
+  notice?: NoticeClass;
+  layout_id?: string | null;
 }
 
 /** `PATCH /emails/templates/:idOrAlias`: edits the draft only. */
@@ -93,4 +122,16 @@ export interface TemplateRender {
   /** Variables passed that the template does not declare. */
   unknown: string[];
   warnings: TemplateWarning[];
+}
+
+/**
+ * `POST /emails/templates/:idOrAlias/test` (dashboard session only). Sends ONE
+ * email to `to`, which must be an active member of the workspace (or, once
+ * draft T6 is served, a simulator address). Renders the draft unless `version`.
+ */
+export interface SendTemplateTestInput {
+  to: string;
+  from?: string;
+  variables?: Record<string, string>;
+  version?: number;
 }

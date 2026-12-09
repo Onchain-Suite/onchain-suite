@@ -13,6 +13,7 @@ import { useAccountOrg } from "@/hooks/client/use-account-org";
 import type {
   CreateTemplateInput,
   EmailTemplate,
+  SendTemplateTestInput,
   UpdateTemplateInput,
 } from "../contracts";
 import { toEmailFailure } from "../emails.service";
@@ -124,5 +125,20 @@ export function useTemplateActions() {
     onError: reportTemplateError,
   });
 
-  return { create, save, publish, archive };
+  const sendTest = useMutation({
+    mutationFn: ({ key, input }: SendTestArgs) =>
+      templatesService.sendTest(key, input, orgId),
+    onSuccess: (_r, { input }) =>
+      toast.success(`Test sent to ${input.to}.`, {
+        description: "It is in the message log with the live sends.",
+      }),
+    onError: reportTemplateError,
+  });
+
+  return { create, save, publish, archive, sendTest };
+}
+
+interface SendTestArgs {
+  key: string;
+  input: SendTemplateTestInput;
 }

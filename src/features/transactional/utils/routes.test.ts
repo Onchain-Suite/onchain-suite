@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { capabilityFrom, isShown } from "./capabilities";
 import {
+  LEGACY_ROUTES,
   legacyEmailLogRedirect,
   sectionForPath,
   TRANSACTIONAL_ROUTES,
@@ -9,17 +10,23 @@ import {
 
 describe("sectionForPath", () => {
   it("maps each route, and a template's own page, to its tab", () => {
-    expect(sectionForPath("/transactional")).toBe("overview");
-    expect(sectionForPath("/transactional/")).toBe("overview");
-    expect(sectionForPath("/transactional/logs")).toBe("logs");
-    expect(sectionForPath("/transactional/templates")).toBe("templates");
+    expect(sectionForPath("/transactional")).toBe("templates");
+    expect(sectionForPath("/transactional/")).toBe("templates");
     expect(sectionForPath("/transactional/templates/welcome")).toBe(
       "templates"
     );
-    expect(sectionForPath("/transactional/one-time-codes")).toBe("otp");
+    expect(sectionForPath("/transactional/triggers")).toBe("triggers");
+    expect(sectionForPath("/transactional/logs")).toBe("logs");
     expect(sectionForPath("/transactional/settings")).toBe("settings");
-    expect(sectionForPath("/transactional/logsx")).toBe("overview");
-    expect(sectionForPath(null)).toBe("overview");
+    expect(sectionForPath("/transactional/logsx")).toBe("templates");
+    expect(sectionForPath(null)).toBe("templates");
+  });
+
+  it("sends the pre-2.7 addresses to where their content lives now", () => {
+    expect(LEGACY_ROUTES["/transactional/templates"]).toBe("/transactional");
+    expect(LEGACY_ROUTES["/transactional/one-time-codes"]).toBe(
+      "/transactional/triggers#codes"
+    );
   });
 
   it("encodes a template key in its link", () => {
@@ -49,6 +56,15 @@ describe("capabilityFrom", () => {
     for (const status of [401, 403, 422, 500, undefined]) {
       expect(capabilityFrom({ ok: false, status })).toBe("available");
     }
+  });
+
+  it("can read a refused parameter as missing too (the log's template filter)", () => {
+    expect(capabilityFrom({ ok: false, status: 422 }, [404, 422])).toBe(
+      "missing"
+    );
+    expect(capabilityFrom({ ok: false, status: 500 }, [404, 422])).toBe(
+      "available"
+    );
   });
 
   it("shows a part only once it is known to be there", () => {

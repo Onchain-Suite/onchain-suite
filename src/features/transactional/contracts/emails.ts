@@ -70,6 +70,9 @@ export interface EmailSummary {
   scheduled_at: string | null;
   recipient_count: number;
   tags: EmailTag[];
+  /** The template it was sent by (the id, even when sent by alias), else null. */
+  template_id: string | null;
+  template_version: number | null;
 }
 
 /** `GET /emails` → `data`. Cursor pagination: pass `next_cursor` back as `cursor`. */
@@ -89,6 +92,11 @@ export interface EmailListFilters {
   tag?: string;
   /** An EVM or Solana wallet the email was addressed to. */
   wallet?: string;
+  /**
+   * A template id or alias. Draft T4: until served, the backend refuses it
+   * with 422, so it is sent only once the capability probe says it is there.
+   */
+  template?: string;
 }
 
 export interface EmailRecipient {

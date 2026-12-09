@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Frame, FramePanel } from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,51 +25,17 @@ import {
 } from "@/components/ui/select";
 
 import { channelsQueries } from "@/channels/channels.queries";
+import {
+  COUNTRIES,
+  hasAreaCode,
+  TYPES,
+} from "@/channels/constants/sms-numbers";
 import type { AvailableSmsNumber, SmsNumberType } from "@/integrations";
 import {
   connectionsKeys,
   connectionsService,
   useConnection,
 } from "@/integrations";
-
-interface CountryOption {
-  code: string;
-  name: string;
-}
-
-interface NumberTypeOption {
-  value: SmsNumberType;
-  label: string;
-}
-
-/** Countries offered first. Twilio sells in more; the server checks each one. */
-const COUNTRIES: ReadonlyArray<CountryOption> = [
-  { code: "US", name: "United States" },
-  { code: "CA", name: "Canada" },
-  { code: "GB", name: "United Kingdom" },
-  { code: "AU", name: "Australia" },
-  { code: "IE", name: "Ireland" },
-  { code: "DE", name: "Germany" },
-  { code: "FR", name: "France" },
-  { code: "NL", name: "Netherlands" },
-  { code: "SE", name: "Sweden" },
-  { code: "ES", name: "Spain" },
-  { code: "PL", name: "Poland" },
-  { code: "BR", name: "Brazil" },
-  { code: "MX", name: "Mexico" },
-  { code: "ZA", name: "South Africa" },
-  { code: "SG", name: "Singapore" },
-  { code: "HK", name: "Hong Kong" },
-];
-
-const TYPES: ReadonlyArray<NumberTypeOption> = [
-  { value: "local", label: "Local" },
-  { value: "mobile", label: "Mobile" },
-  { value: "tollfree", label: "Toll-free" },
-];
-
-/** Area codes exist for North American numbers; elsewhere the field is noise. */
-const hasAreaCode = (country: string) => country === "US" || country === "CA";
 
 /**
  * "No Twilio account? We'll set one up." Shown only before SMS is connected, and
@@ -88,25 +55,27 @@ export function SmsManagedSetup() {
   if (!status.data?.enabled || status.data.connected || connection) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-      <div className="min-w-0 space-y-1">
-        <h3 className="text-sm font-medium text-foreground">
-          No Twilio account?
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          Pick a number and we&apos;ll create the account, buy the number and
-          connect it for you. Replies and STOP are wired up automatically.
-        </p>
-      </div>
-      <Button size="sm" onClick={() => setOpen(true)}>
-        Get a number
-      </Button>
-      <SmsNumberDialog
-        open={open}
-        onOpenChange={setOpen}
-        organizationId={organizationId}
-      />
-    </div>
+    <Frame spacing="default">
+      <FramePanel className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h3 className="text-sm font-medium text-foreground">
+            No Twilio account?
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            Pick a number and we&apos;ll create the account, buy the number and
+            connect it for you. Replies and STOP are wired up automatically.
+          </p>
+        </div>
+        <Button size="sm" onClick={() => setOpen(true)}>
+          Get a number
+        </Button>
+        <SmsNumberDialog
+          open={open}
+          onOpenChange={setOpen}
+          organizationId={organizationId}
+        />
+      </FramePanel>
+    </Frame>
   );
 }
 

@@ -18,7 +18,12 @@ import { Badge } from "@/components/reui/badge";
 import { cn } from "@/lib/utils";
 
 import { FRESHNESS } from "@/integrations/data/sources";
-import type { Freshness, SourceKindIcon } from "@/integrations/types/sources";
+import type {
+  DataSource,
+  Freshness,
+  SourceKindIcon,
+} from "@/integrations/types/sources";
+import { markSrc } from "@/integrations/utils/sources";
 
 /** SourceKindIcon (data-layer key) -> icon, so the data stays React-free. */
 export const KIND_ICON: Record<SourceKindIcon, IconSvgElement> = {
@@ -29,15 +34,15 @@ export const KIND_ICON: Record<SourceKindIcon, IconSvgElement> = {
   "arrow-left-right": ArrowDataTransferHorizontalIcon,
 };
 
-const FRESH_ICON: Record<Freshness, IconSvgElement> = {
+export const FRESH_ICON: Record<Freshness, IconSvgElement> = {
   live: FlashIcon,
   scheduled: Clock01Icon,
   "one-off": Upload04Icon,
 };
 
 export interface SourceMarkProps {
-  /** Anything with a name and, when it is a vendor's, their domain. */
-  source: { name: string; domain?: string };
+  /** Anything with a catalog id, a name and, when it is a vendor's, their domain. */
+  source: Pick<DataSource, "id" | "name" | "domain">;
   className?: string;
 }
 
@@ -51,7 +56,8 @@ export interface SourceMarkProps {
  */
 export function SourceMark({ source, className }: SourceMarkProps) {
   const [failed, setFailed] = useState(false);
-  const show = Boolean(source.domain) && !failed;
+  const src = markSrc(source);
+  const show = src !== null && !failed;
   return (
     <span
       aria-hidden="true"
@@ -64,11 +70,11 @@ export function SourceMark({ source, className }: SourceMarkProps) {
         // Vendor favicon by domain, painted over the monogram; falls back on error.
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={`https://icons.duckduckgo.com/ip3/${source.domain}.ico`}
+          src={src}
           alt=""
           loading="lazy"
           decoding="async"
-          className="size-5 object-contain"
+          className="size-1/2 object-contain"
           onError={() => setFailed(true)}
         />
       ) : (

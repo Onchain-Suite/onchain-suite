@@ -62,12 +62,12 @@ export function DiscordImport() {
   const t = run.totals;
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">
         Import your server&apos;s members as contacts. Turn on the Server
         Members intent for the bot first.
       </p>
-      <div className="space-y-1.5">
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor={id} className="text-xs">
           Server ID
           <span className="ml-1 font-normal text-muted-foreground">

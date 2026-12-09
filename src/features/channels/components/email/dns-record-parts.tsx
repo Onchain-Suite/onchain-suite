@@ -34,7 +34,7 @@ export function ConflictBox({
             .join("|")}
           className="mt-1.5 flex flex-wrap items-center gap-1.5"
         >
-          <span className="inline-flex rounded-full border border-border/70 bg-background/70 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase">
+          <span className="inline-flex rounded-full border border-border/70 bg-background/70 px-1.5 py-0.5 font-mono text-xs font-semibold uppercase">
             {action.action}
           </span>
           {action.host && action.newHost ? (
@@ -42,11 +42,11 @@ export function ConflictBox({
             // (typically the zone appended twice). Show where it is now, and
             // the exact name to type instead.
             <span className="flex flex-wrap items-center gap-1">
-              <code className="break-all rounded bg-muted px-1.5 py-0.5 text-[11px] line-through opacity-70">
+              <code className="break-all rounded bg-muted px-1.5 py-0.5 text-xs line-through opacity-70">
                 {action.host}
               </code>
               <span aria-hidden>→</span>
-              <code className="break-all rounded bg-muted px-1.5 py-0.5 text-[11px]">
+              <code className="break-all rounded bg-muted px-1.5 py-0.5 text-xs">
                 {action.newHost}
               </code>
               <CopyButton value={action.newHost} label="Copy" />
@@ -60,20 +60,20 @@ export function ConflictBox({
             // a record NAME, not a value - the value is already on the card.
             // Show the full name to act on, with a copy button to find it.
             <span className="flex items-center gap-1">
-              <code className="break-all rounded bg-muted px-1.5 py-0.5 text-[11px]">
+              <code className="break-all rounded bg-muted px-1.5 py-0.5 text-xs">
                 {action.host}
               </code>
               <CopyButton value={action.host} label="Copy" />
             </span>
           ) : null}
           {action.currentValue ? (
-            <code className="break-all rounded bg-muted px-1.5 py-0.5 text-[11px] line-through opacity-70">
+            <code className="break-all rounded bg-muted px-1.5 py-0.5 text-xs line-through opacity-70">
               {action.currentValue}
             </code>
           ) : null}
           {action.newValue ? (
             <span className="flex items-center gap-1">
-              <code className="break-all rounded bg-muted px-1.5 py-0.5 text-[11px]">
+              <code className="break-all rounded bg-muted px-1.5 py-0.5 text-xs">
                 {action.newValue}
               </code>
               <CopyButton value={action.newValue} label="Copy" />

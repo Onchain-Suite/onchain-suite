@@ -46,7 +46,7 @@ export function SmsUsageCard() {
   const { currentPeriod: cur, history } = u;
 
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+    <section className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-sm font-medium text-foreground">Texting usage</h3>
         <span className="text-xs text-muted-foreground">Billed monthly</span>
@@ -60,7 +60,7 @@ export function SmsUsageCard() {
         </span>
       </div>
       {cur.items.length > 0 ? (
-        <ul className="space-y-0.5 text-xs text-muted-foreground">
+        <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
           {cur.items.map((i) => (
             <li key={i.description} className="flex justify-between gap-3">
               <span>{i.description}</span>
@@ -91,6 +91,6 @@ export function SmsUsageCard() {
           </tbody>
         </table>
       ) : null}
-    </div>
+    </section>
   );
 }

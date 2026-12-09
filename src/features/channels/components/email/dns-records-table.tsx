@@ -85,7 +85,7 @@ function RecordRow({
     <div role="row" className={cn(ROW, !first && "border-t border-border")}>
       <span
         role="cell"
-        className="justify-self-start rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground"
+        className="justify-self-start rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-muted-foreground"
       >
         {type}
       </span>
@@ -135,10 +135,7 @@ function RecordRow({
         >
           In your DNS now:{" "}
           {live.map((value) => (
-            <code
-              key={value}
-              className="mr-1.5 break-all font-mono text-[11px]"
-            >
+            <code key={value} className="mr-1.5 break-all font-mono text-xs">
               {value}
             </code>
           ))}
@@ -182,7 +179,7 @@ export function DnsRecordsTable({
     r.value.trim().toLowerCase().replace(/^"/, "").startsWith("v=spf1")
   );
   return (
-    <div className="@container space-y-2.5">
+    <div className="@container flex flex-col gap-2.5">
       {zone ? (
         <div className="flex flex-wrap items-center gap-3">
           <div
@@ -231,12 +228,12 @@ export function DnsRecordsTable({
       <div
         role="table"
         aria-label={`DNS records for ${domain}`}
-        className="overflow-hidden rounded-xl border border-border bg-card"
+        className="overflow-hidden rounded-lg border border-border"
       >
         <div
           role="row"
           className={cn(
-            "hidden gap-x-3 border-b border-border bg-muted/50 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground @2xl:grid",
+            "hidden gap-x-3 border-b border-border bg-muted/50 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground @2xl:grid",
             COLUMNS
           )}
         >

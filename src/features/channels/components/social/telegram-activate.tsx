@@ -33,7 +33,7 @@ export function TelegramActivate() {
   const since = telegramOptInSince(connection);
 
   return (
-    <div className="space-y-2">
+    <div className="flex flex-col gap-2">
       <p className="text-sm text-muted-foreground">
         Telegram can&apos;t message anyone first. Turn on opt-ins so a person
         who starts your bot can be reached from then on.

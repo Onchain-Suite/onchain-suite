@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import { MIGRATIONS } from "../data/migrations";
 import { SOURCES } from "../data/sources";
 import {
   fallbackSources,
+  markSrc,
   searchMigrations,
   searchSources,
   sourceCount,
@@ -119,6 +121,28 @@ describe("sourceStatus", () => {
       "webhook-in",
     ]) {
       expect(sourceStatus(byId(id), [], 0), id).toBe("available");
+    }
+  });
+});
+
+describe("markSrc", () => {
+  it("prefers the vendor's own logo file over the domain favicon", () => {
+    expect(markSrc({ id: "substack", domain: "substack.com" })).toMatch(
+      /^https:\/\/substackcdn\.com\//
+    );
+    expect(markSrc({ id: "mailchimp", domain: "mailchimp.com" })).toBe(
+      "https://icons.duckduckgo.com/ip3/mailchimp.com.ico"
+    );
+    expect(markSrc({ id: "csv" })).toBeNull();
+  });
+
+  // DuckDuckGo answers these with a generic placeholder (or a white mark that
+  // vanishes on a light tile), so each carries its own logo file.
+  it("covers every catalog entry that needs one", () => {
+    const ids = new Set([...SOURCES, ...MIGRATIONS].map((e) => e.id));
+    for (const id of ["substack", "iterable", "ga4", "sheets", "dune"]) {
+      expect(ids.has(id)).toBe(true);
+      expect(markSrc({ id, domain: "x.com" })).not.toContain("duckduckgo");
     }
   });
 });

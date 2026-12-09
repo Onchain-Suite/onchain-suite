@@ -90,11 +90,11 @@ const APP_CSP_REPORT_ONLY = [
   // www.googletagmanager.com: gtag.js for GA4 (shared/components/google-analytics).
   `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://*.clarity.ms https://cdn.databuddy.cc https://connect.facebook.net https://www.googletagmanager.com${posthogCspSources.script}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  // Logo CDNs for the audience on-chain columns: chain/protocol icons from
-  // DefiLlama, token icons from Covalent (the latter already loaded via
-  // backend-provided logoUrl); vendor favicons for the integrations connector
-  // cards from DuckDuckGo. Declared so they survive the flip to enforce.
-  "img-src 'self' data: blob: https://res.cloudinary.com https://*.clarity.ms https://icons.llamao.fi https://logos.covalenthq.com https://icons.duckduckgo.com https://*.google-analytics.com https://*.googletagmanager.com",
+  // Logo CDNs: chain/protocol icons from DefiLlama, token icons from Covalent
+  // (audience on-chain columns); connector-card favicons from DuckDuckGo plus
+  // vendor logo files it lacks (integrations/data/vendor-logos.ts). Declared
+  // so they survive the flip to enforce.
+  "img-src 'self' data: blob: https://res.cloudinary.com https://*.clarity.ms https://icons.llamao.fi https://logos.covalenthq.com https://icons.duckduckgo.com https://substackcdn.com https://iterable.com https://dune.com https://www.gstatic.com https://*.google-analytics.com https://*.googletagmanager.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   // basket.databuddy.cc is Databuddy's event + session-replay ingest endpoint.
   // *.ingest.de.sentry.io: Sentry error reports (the org's EU ingest host, from

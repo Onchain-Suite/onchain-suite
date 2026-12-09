@@ -28,7 +28,7 @@ export function SmsWebhook() {
   if (!query.data) return null;
 
   return (
-    <div className="space-y-2">
+    <div className="flex flex-col gap-2">
       <p className="text-sm text-muted-foreground">
         In Twilio, set your number&apos;s{" "}
         <span className="font-medium text-foreground">
@@ -36,7 +36,7 @@ export function SmsWebhook() {
         </span>{" "}
         webhook (HTTP POST) to this URL. It handles opt-in replies and STOP.
       </p>
-      <div className="space-y-1">
+      <div className="flex flex-col gap-1">
         <div className="text-xs text-muted-foreground">Webhook URL</div>
         <div className="flex items-center gap-1.5">
           <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1 text-xs text-foreground">

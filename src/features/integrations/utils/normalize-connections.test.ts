@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   toConnection,
   toConnectionList,
-  toEventsCatalog,
   toIdentitySync,
   toIterableStatus,
   toMigrationResult,
@@ -94,15 +93,5 @@ describe("toIterableStatus", () => {
     });
     expect(done.result?.created).toBe(5);
     expect(done.result?.held.invalid).toBe(0);
-  });
-});
-
-describe("toEventsCatalog", () => {
-  it("drops nameless events and defaults the window", () => {
-    expect(
-      toEventsCatalog({
-        events: [{ event: "deposit", count: 4 }, { count: 2 }],
-      })
-    ).toEqual({ events: [{ event: "deposit", count: 4 }], windowDays: 30 });
   });
 });

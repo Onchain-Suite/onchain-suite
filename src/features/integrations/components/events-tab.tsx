@@ -44,7 +44,7 @@ export function EventsTab() {
   // Read here, not in the pane, so the health tile and the tab's count are
   // right before the Product events view is opened.
   const catalogQuery = useQuery({
-    ...connectionsQueries.eventsCatalog(organizationId),
+    ...connectionsQueries.eventsCatalog(organizationId, "all"),
     enabled,
   });
 

@@ -1,4 +1,6 @@
-import type { EventsCatalog } from "../contracts";
+import { isJsonObject } from "@/lib/utils";
+
+import type { EventsCatalog, EventsCatalogEntry } from "../contracts";
 
 /* Pure rules behind the Events tab: what each health tile says. */
 
@@ -57,15 +59,22 @@ export function productEventsTile(
     };
   }
   const days = catalog.windowDays || 30;
-  const names = catalog.events.length;
+  // The tab asks for every environment; the tile counts live traffic only,
+  // so a developer's test events never read as real ones (backend #1146).
+  const live = catalog.events.filter((e) => !e.test);
+  const names = live.length;
   if (names === 0) {
+    const tests = catalog.events.length;
     return {
       label,
-      headline: "None yet",
-      detail: `Nothing has arrived in the last ${days} days`,
+      headline: tests > 0 ? "Only test events" : "None yet",
+      detail:
+        tests > 0
+          ? `${count.format(tests)} sent with a test key, nothing live in the last ${days} days`
+          : `Nothing has arrived in the last ${days} days`,
     };
   }
-  const total = catalog.events.reduce((sum, e) => sum + (e.count || 0), 0);
+  const total = live.reduce((sum, e) => sum + (e.liveCount ?? e.count), 0);
   return {
     label,
     headline: `${count.format(names)} ${names === 1 ? "event" : "events"} arriving`,
@@ -78,3 +87,29 @@ export const shortAddress = (address: string): string =>
   address.length > 18
     ? `${address.slice(0, 10)}…${address.slice(-6)}`
     : address;
+
+const num = (v: unknown): number =>
+  typeof v === "number" && Number.isFinite(v) ? v : 0;
+
+function catalogEntry(e: Record<string, unknown>): EventsCatalogEntry {
+  const entry: EventsCatalogEntry = {
+    event: typeof e.event === "string" ? e.event : "",
+    count: num(e.count),
+  };
+  if (typeof e.liveCount === "number") entry.liveCount = num(e.liveCount);
+  if (typeof e.testCount === "number") entry.testCount = num(e.testCount);
+  if (e.test === true) entry.test = true;
+  return entry;
+}
+
+/** `GET /events/catalog` → typed catalog; nameless rows are dropped. */
+export function toEventsCatalog(raw: unknown): EventsCatalog {
+  const o = isJsonObject(raw) ? raw : {};
+  const events = Array.isArray(o.events) ? o.events : [];
+  return {
+    events: events
+      .map((e) => catalogEntry(isJsonObject(e) ? e : {}))
+      .filter((e) => e.event),
+    windowDays: num(o.windowDays) || 30,
+  };
+}

@@ -11,6 +11,12 @@ export type InAppOrigin = {
 export type InAppStatus = {
   publishableKeys: { production?: string; test?: string };
   sessionCount: number | null;
+  /**
+   * Push is installed for the org (backend #1145): an SDK has connected once,
+   * a device registered, or a mobile credential verified. `null` when the
+   * backend did not say. Readiness reads this, not `sessionCount`.
+   */
+  installed: boolean | null;
   usage: Record<string, unknown> | null;
 };
 
@@ -37,6 +43,7 @@ export const normalizeInAppStatus = (input: unknown): InAppStatus => {
     return {
       publishableKeys: {},
       sessionCount: null,
+      installed: null,
       usage: null,
     };
   }
@@ -106,7 +113,9 @@ export const normalizeInAppStatus = (input: unknown): InAppStatus => {
   if (production) publishableKeys.production = production;
   if (test) publishableKeys.test = test;
 
-  return { publishableKeys, sessionCount, usage };
+  const installed = typeof data.installed === "boolean" ? data.installed : null;
+
+  return { publishableKeys, sessionCount, installed, usage };
 };
 
 /** Normalize `GET /integrations/inapp/origins` (array, `{ data: [] }`, or

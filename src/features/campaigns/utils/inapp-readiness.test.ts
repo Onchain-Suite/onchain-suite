@@ -6,6 +6,7 @@ import type { InAppStatus, PushCredential } from "@/settings";
 const status = (over: Partial<InAppStatus> = {}): InAppStatus => ({
   publishableKeys: {},
   sessionCount: null,
+  installed: null,
   usage: null,
   ...over,
 });

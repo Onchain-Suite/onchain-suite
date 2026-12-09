@@ -2,6 +2,7 @@
 
 import { SourceCodeIcon } from "@hugeicons/core-free-icons";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -80,9 +81,16 @@ export function ProductEvents({
         >
           {events.map((e) => (
             <EventsRow key={e.event}>
-              <code className="truncate font-mono text-[13px] text-foreground">
-                {e.event}
-              </code>
+              <span className="flex min-w-0 items-center gap-2">
+                <code className="truncate font-mono text-[13px] text-foreground">
+                  {e.event}
+                </code>
+                {e.test ? (
+                  <Badge variant="outline" className="shrink-0">
+                    Test
+                  </Badge>
+                ) : null}
+              </span>
               <span className="text-right tabular-nums">
                 {fmt.format(e.count)}
               </span>

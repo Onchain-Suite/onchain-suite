@@ -25,6 +25,26 @@ describe("webPushStatus", () => {
   });
 });
 
+describe("webPushStatus with the backend's installed flag", () => {
+  it("trusts installed over the live session count", () => {
+    expect(
+      webPushStatus({ hasKey: true, sessionCount: 0, installed: true })
+    ).toBe("connected");
+    expect(
+      webPushStatus({ hasKey: true, sessionCount: 4, installed: false })
+    ).toBe("pending");
+  });
+
+  it("still needs a key, and falls back to sessions when installed is null", () => {
+    expect(
+      webPushStatus({ hasKey: false, sessionCount: 0, installed: true })
+    ).toBe("none");
+    expect(
+      webPushStatus({ hasKey: true, sessionCount: 2, installed: null })
+    ).toBe("connected");
+  });
+});
+
 describe("mobilePushStatus", () => {
   it("needs a verified credential to read connected", () => {
     expect(mobilePushStatus({ hasCredential: false, hasVerified: false })).toBe(

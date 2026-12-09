@@ -1,4 +1,8 @@
-import type { KeyScope, WebhookEndpoint } from "../contracts";
+import type {
+  KeyScope,
+  WebhookEndpoint,
+  WebhookTestResult,
+} from "../contracts";
 import { API_ENDPOINTS, type ApiEndpoint } from "../data/api-reference";
 import { TOPIC_DESCRIPTIONS, TOPIC_GROUPS } from "../data/webhook-topics";
 
@@ -132,3 +136,31 @@ export const KEY_SCOPE_ORDER: readonly KeyScope[] = [
   "read_only",
   "send_only",
 ];
+
+export interface WebhookTestMessage {
+  tone: "success" | "error";
+  text: string;
+}
+
+/**
+ * What a webhook test said, for a toast. A failed test arrives as a result,
+ * not an error (backend #1142): `status` 0 means the endpoint never answered.
+ */
+export function webhookTestMessage(
+  result: WebhookTestResult
+): WebhookTestMessage {
+  if (result.ok) {
+    return {
+      tone: "success",
+      text: `Test delivered: your endpoint answered ${String(result.status)}.`,
+    };
+  }
+  if (result.error) return { tone: "error", text: result.error };
+  return {
+    tone: "error",
+    text:
+      result.status === 0
+        ? "Your endpoint did not answer the test."
+        : `Your endpoint answered ${String(result.status)}. Expected a 2xx.`,
+  };
+}

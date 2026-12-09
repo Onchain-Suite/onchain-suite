@@ -86,7 +86,11 @@ export function useChannelReadiness(): UseChannelReadinessResult {
     return {
       unreadable,
       domainStatuses,
-      webPush: { hasKey, sessionCount: status?.sessionCount ?? null },
+      webPush: {
+        hasKey,
+        sessionCount: status?.sessionCount ?? null,
+        installed: status?.installed ?? null,
+      },
       mobilePush: {
         hasCredential: creds.length > 0,
         hasVerified: creds.some((c) => c.verified),

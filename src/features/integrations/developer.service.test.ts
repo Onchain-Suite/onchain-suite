@@ -59,21 +59,29 @@ describe("developerService webhooks", () => {
     ).resolves.toEqual({ ok: true, status: 204 });
   });
 
-  it("rejects a failed test with the backend's reason", async () => {
-    request.mockRejectedValueOnce({
-      message: "Request failed",
-      response: {
-        status: 500,
-        data: { message: "Webhook delivery failed with status 500" },
-      },
+  it("returns a failed test as a result with the backend's reason", async () => {
+    respond({
+      ok: false,
+      status: 0,
+      error: "Your endpoint did not answer within 10 seconds.",
     });
     await expect(
       developerService.testWebhook("wh_1", "org_1")
-    ).rejects.toMatchObject({
-      name: "DeveloperApiError",
-      message: "Webhook delivery failed with status 500",
-      status: 500,
+    ).resolves.toEqual({
+      ok: false,
+      status: 0,
+      error: "Your endpoint did not answer within 10 seconds.",
     });
+  });
+
+  it("still rejects when the request itself fails", async () => {
+    request.mockRejectedValueOnce({
+      message: "Request failed",
+      response: { status: 404, data: { message: "Webhook not found" } },
+    });
+    await expect(
+      developerService.testWebhook("wh_1", "org_1")
+    ).rejects.toMatchObject({ name: "DeveloperApiError", status: 404 });
   });
 
   it("returns the signing secret from create, once", async () => {

@@ -21,6 +21,7 @@ import {
 import { ConnectorPanel } from "../connect/connector-panel";
 import { EventsApiPanel } from "./events-api-panel";
 import { PushSourcePanel } from "./push-source-panel";
+import { SheetsShareNotice } from "./sheets-share-notice";
 import { SourceActions } from "./source-actions";
 import { FreshChip } from "./source-visuals";
 import { connectorFor } from "@/integrations/data/connectors";
@@ -79,9 +80,12 @@ export function ConnectSourceDialog({
             ) : push ? (
               <PushSourcePanel ingest={push} />
             ) : def ? (
-              <ConnectorPanel def={def}>
-                {() => <SourceActions def={def} />}
-              </ConnectorPanel>
+              <>
+                {def.id === "googlesheets" ? <SheetsShareNotice /> : null}
+                <ConnectorPanel def={def}>
+                  {() => <SourceActions def={def} />}
+                </ConnectorPanel>
+              </>
             ) : EVENTS_API_SOURCES.has(source.id) ? (
               <EventsApiPanel />
             ) : (

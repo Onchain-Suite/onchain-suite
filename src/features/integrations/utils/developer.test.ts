@@ -15,6 +15,7 @@ import {
   searchEndpoints,
   webhookHealth,
   webhookSummary,
+  webhookTestMessage,
 } from "./developer";
 
 const hook = (over: Partial<WebhookEndpoint> = {}): WebhookEndpoint => ({
@@ -221,6 +222,30 @@ describe("publicApiBaseUrl", () => {
     );
     expect(publicApiBaseUrl("/api/v1")).toBe(
       "https://api.onchainsuite.com/api/v1"
+    );
+  });
+});
+
+describe("webhookTestMessage", () => {
+  it("reports a delivered test with the endpoint's status", () => {
+    expect(webhookTestMessage({ ok: true, status: 204 })).toEqual({
+      tone: "success",
+      text: "Test delivered: your endpoint answered 204.",
+    });
+  });
+
+  it("uses the backend's reason when it gives one", () => {
+    expect(
+      webhookTestMessage({ ok: false, status: 500, error: "Answered 500." })
+    ).toEqual({ tone: "error", text: "Answered 500." });
+  });
+
+  it("says status 0 is no answer, and names any other status", () => {
+    expect(webhookTestMessage({ ok: false, status: 0 }).text).toBe(
+      "Your endpoint did not answer the test."
+    );
+    expect(webhookTestMessage({ ok: false, status: 404 }).text).toBe(
+      "Your endpoint answered 404. Expected a 2xx."
     );
   });
 });

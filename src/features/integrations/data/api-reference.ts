@@ -73,7 +73,7 @@ export const API_ENDPOINTS: ApiEndpoint[] = [
     notes: [
       "At least one of email, walletAddress or externalId. An identifier the contact already holds differently is never overwritten: it comes back in `warnings`.",
       "Identifiers that point at two different contacts are a 409 IDENTITY_CONFLICT. They are never merged.",
-      "A test key writes the values but starts no Loops.",
+      "A test key saves nothing: it answers `test: true` with what a live call would have done.",
     ],
     body: {
       email: "ada@example.com",
@@ -171,7 +171,7 @@ export const API_ENDPOINTS: ApiEndpoint[] = [
     scope: "write",
     summary: "Send a campaign prepared in the dashboard to its audience.",
     notes: [
-      "This launches a real send, whichever key calls it: test keys are not checked here yet, so use a test workspace to try it.",
+      "A test key launches nothing: it answers `test: true` and `launched: false`.",
     ],
   },
   {

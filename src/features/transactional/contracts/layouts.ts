@@ -1,8 +1,8 @@
 /*
  * Wire contract for transactional layouts (`/emails/layouts`): shared HTML
- * wrapped around a template's HTML part. Draft T3 in
- * migration/transactional-api-draft.md (2026-12-09), not served yet: the page
- * probes the list route and shows layouts only once it answers. Types only.
+ * wrapped around a template's HTML part. Served on staging since backend #1152
+ * (2026-12-09; T3 in migration/transactional-api-draft.md). The page still
+ * probes the list route, so a backend without it hides layouts. Types only.
  */
 
 export interface EmailLayout {

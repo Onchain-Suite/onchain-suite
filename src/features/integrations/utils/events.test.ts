@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { contractsTile, productEventsTile, shortAddress } from "./events";
+import {
+  contractsTile,
+  productEventsTile,
+  shortAddress,
+  toEventsCatalog,
+} from "./events";
 
 describe("contractsTile", () => {
   it("does not say 'none' before it knows", () => {
@@ -58,6 +63,30 @@ describe("productEventsTile", () => {
       detail: "1 in the last 7 days",
     });
   });
+
+  it("counts live traffic only and says when there are only test events", () => {
+    expect(
+      productEventsTile({
+        events: [
+          { event: "swap", count: 6, liveCount: 2, testCount: 4 },
+          { event: "first_deposit", count: 5, testCount: 5, test: true },
+        ],
+        windowDays: 30,
+      })
+    ).toMatchObject({
+      headline: "1 event arriving",
+      detail: "2 in the last 30 days",
+    });
+    expect(
+      productEventsTile({
+        events: [{ event: "first_deposit", count: 5, test: true }],
+        windowDays: 30,
+      })
+    ).toMatchObject({
+      headline: "Only test events",
+      detail: "1 sent with a test key, nothing live in the last 30 days",
+    });
+  });
 });
 
 describe("shortAddress", () => {
@@ -66,5 +95,30 @@ describe("shortAddress", () => {
       "0x1f9840a8…01f984"
     );
     expect(shortAddress("vault.eth")).toBe("vault.eth");
+  });
+});
+
+describe("toEventsCatalog", () => {
+  it("drops nameless events and defaults the window", () => {
+    expect(
+      toEventsCatalog({
+        events: [{ event: "deposit", count: 4 }, { count: 2 }],
+      })
+    ).toEqual({ events: [{ event: "deposit", count: 4 }], windowDays: 30 });
+  });
+
+  it("keeps the live/test split and the test flag", () => {
+    expect(
+      toEventsCatalog({
+        events: [
+          { event: "a", count: 6, liveCount: 2, testCount: 4, test: false },
+          { event: "b", count: 5, liveCount: 0, testCount: 5, test: true },
+        ],
+        windowDays: 30,
+      }).events
+    ).toEqual([
+      { event: "a", count: 6, liveCount: 2, testCount: 4 },
+      { event: "b", count: 5, liveCount: 0, testCount: 5, test: true },
+    ]);
   });
 });

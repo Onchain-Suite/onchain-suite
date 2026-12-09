@@ -59,6 +59,12 @@ describe("searchMigrations", () => {
     expect(searchMigrations("klaviyo").map((m) => m.id)).toEqual(["klaviyo"]);
     expect(searchMigrations("consent").map((m) => m.id)).toContain("klaviyo");
   });
+
+  // Mirror rebranded to Paragraph: one entry, still found under the old name.
+  it("finds Paragraph when someone searches for Mirror", () => {
+    expect(searchMigrations("mirror").map((m) => m.id)).toEqual(["paragraph"]);
+    expect(MIGRATIONS.filter((m) => /mirror/i.test(m.name))).toEqual([]);
+  });
 });
 
 describe("sourceStatus", () => {

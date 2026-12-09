@@ -9,18 +9,20 @@ import {
   Frame,
   FrameDescription,
   FrameHeader,
-  FramePanel,
   FrameTitle,
 } from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+
+import { cn } from "@/lib/utils";
 
 import { CHANNEL_META } from "../data/channels";
 import { useChannelReadiness } from "../hooks/use-channel-readiness";
 import type { ChannelId } from "../types/channel";
+import { groupChannels } from "../utils/channel-groups";
 import { outstandingChannels } from "../utils/handoff";
+import { ChannelCard } from "./channel-card";
 import { ChannelDetail } from "./channel-detail";
-import { ChannelRow } from "./channel-row";
+import { ChannelGridSkeleton } from "./channel-grid-skeleton";
 import { HandoffDialog } from "./setup/handoff-dialog";
 
 const isChannelId = (value: string | null): value is ChannelId =>
@@ -28,10 +30,11 @@ const isChannelId = (value: string | null): value is ChannelId =>
 
 /**
  * Integrations -> Channels: where messages go out. The state of every channel
- * first, one row each, with what is blocking it in plain words; open a row for
- * its setup. The open channel is in the address (`?channel=email`), so a link
- * from the setup checklist, a campaign or a handed-over task lands on it, and
- * Back returns to the list.
+ * first, a card each in a grid grouped by how the channel reaches people, with
+ * what is blocking it in plain words; open a card for its setup. The open
+ * channel is in the address (`?channel=email`), so a link from the setup
+ * checklist, a campaign or a handed-over task lands on it, and Back returns to
+ * the list.
  */
 export function ChannelsTab() {
   const { readiness, inputs, isLoading } = useChannelReadiness();
@@ -60,6 +63,7 @@ export function ChannelsTab() {
     () => outstandingChannels(readiness),
     [readiness]
   );
+  const groups = useMemo(() => groupChannels(readiness), [readiness]);
 
   const current = readiness.find((c) => c.id === open);
   if (current) {
@@ -100,31 +104,41 @@ export function ChannelsTab() {
         ) : null}
       </FrameHeader>
 
-      {/* A list of full-width rows, so the panel's own inset goes. */}
-      <FramePanel className="p-0">
-        {isLoading ? (
-          <ul aria-busy="true" className="divide-y divide-border">
-            {[0, 1, 2].map((i) => (
-              <li key={i} className="flex items-center gap-3 px-4 py-3">
-                <Skeleton className="size-9 rounded-lg" />
-                <span className="flex flex-1 flex-col gap-1.5">
-                  <Skeleton className="h-4 w-28" />
-                  <Skeleton className="h-3 w-56 max-w-full" />
-                </span>
-                <Skeleton className="h-5 w-16 rounded-full" />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <ul className="divide-y divide-border">
-            {readiness.map((c) => (
-              <li key={c.id}>
-                <ChannelRow channel={c} onOpen={setOpen} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </FramePanel>
+      {isLoading ? (
+        <ChannelGridSkeleton />
+      ) : (
+        // Two-channel groups pair up side by side on wide screens and a longer
+        // group takes the full row, so the grid keeps four even columns.
+        <div className="grid gap-4 xl:grid-cols-2">
+          {groups.map((g) => (
+            <section
+              key={g.id}
+              aria-labelledby={`channels-${g.id}`}
+              className={cn(
+                "flex min-w-0 flex-col gap-1.5",
+                g.channels.length > 2 && "xl:col-span-2"
+              )}
+            >
+              <h3
+                id={`channels-${g.id}`}
+                className="px-(--frame-panel-header-px) text-xs font-medium text-muted-foreground"
+              >
+                {g.label}
+              </h3>
+              <div
+                className={cn(
+                  "grid gap-2 sm:grid-cols-2",
+                  g.channels.length > 2 && "xl:grid-cols-4"
+                )}
+              >
+                {g.channels.map((c) => (
+                  <ChannelCard key={c.id} channel={c} onOpen={setOpen} />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
 
       {handing ? (
         <HandoffDialog open onOpenChange={setHanding} channels={outstanding} />

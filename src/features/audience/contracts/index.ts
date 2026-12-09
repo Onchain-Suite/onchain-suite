@@ -24,6 +24,7 @@ export type {
   ContractExplorerDetail,
   ContractIndexAction,
   ContractIndexActionErrorCode,
+  ContractIndexDeleteResult,
   ContractIndexEventCount,
   ContractIndexPhase,
   ContractIndexStartMode,

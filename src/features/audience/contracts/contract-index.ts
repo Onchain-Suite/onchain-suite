@@ -169,6 +169,24 @@ export type ContractIndexActionErrorCode =
 export type ContractIndexAction = "stop" | "resume" | "retry";
 
 /**
+ * `DELETE /contracts/indexes/:id` (onchain-backend, 2026-12-12): Remove. It
+ * permanently deletes the index and every `onchain_events` row it wrote;
+ * `POST .../stop` is the one that keeps them. 404 for an unknown index and
+ * for one already deleted (a repeat is a no-op). 409 INDEX_BUSY when slices
+ * kept winning the claim.
+ */
+export interface ContractIndexDeleteResult {
+  deleted: true;
+  /** Events the index had written when the delete claimed it; all are deleted. */
+  eventsDeleted: number;
+  /**
+   * True for a large index: it is already gone from the list, and the
+   * backend worker removes the rest of its events within a minute or two.
+   */
+  pending: boolean;
+}
+
+/**
  * `POST /contracts/indexes`. Errors: ALREADY_INDEXED (409, `details.indexId`),
  * EVENT_NOT_IN_ABI, START_BLOCK_INVALID, DEPLOYMENT_UNKNOWN, ABI_INVALID,
  * ABI_HAS_NO_EVENTS, CHAIN_UNREACHABLE (400), plus the lookup codes.

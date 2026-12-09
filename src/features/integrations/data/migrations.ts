@@ -97,19 +97,16 @@ export const MIGRATIONS: Migration[] = [
     category: "email",
     brings: "The subscriber export, as a contact list",
   },
+  // Mirror rebranded to Paragraph (mirror.xyz now redirects there), so the
+  // two are one entry, still found by searching "mirror". The old "mirror"
+  // entry had no importer, so nothing was ever saved against its id.
   {
     id: "paragraph",
     domain: "paragraph.com",
     name: "Paragraph",
+    aka: ["Mirror", "mirror.xyz"],
     category: "web3",
-    brings: "Subscribers and the wallets linked to them",
-  },
-  {
-    id: "mirror",
-    domain: "mirror.xyz",
-    name: "Mirror",
-    category: "web3",
-    brings: "Subscribers and collector addresses",
+    brings: "Subscribers and the wallets linked to them (formerly Mirror)",
   },
   {
     id: "emailoctopus",

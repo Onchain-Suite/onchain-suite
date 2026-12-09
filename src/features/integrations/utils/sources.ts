@@ -40,7 +40,9 @@ export const searchMigrations = (q: string): Migration[] => {
   const t = q.trim().toLowerCase();
   if (!t) return MIGRATIONS;
   return MIGRATIONS.filter((m) =>
-    `${m.name} ${m.brings}`.toLowerCase().includes(t)
+    [m.name, ...(m.aka ?? []), m.brings].some((v) =>
+      v.toLowerCase().includes(t)
+    )
   );
 };
 

@@ -53,6 +53,10 @@ export interface SourceMarkProps {
  * request fails - some block hotlinking, some have no icon at that size - so the
  * card looks finished either way. Anything we build ourselves has no domain and
  * makes no request.
+ *
+ * Vendor logos are drawn for a light background, and plenty are dark or white
+ * marks, so in dark mode a logo sits on a near-white plate (`logo-plate`). The
+ * monogram keeps the dark tile: it is our own text and reads there already.
  */
 export function SourceMark({ source, className }: SourceMarkProps) {
   const [failed, setFailed] = useState(false);
@@ -63,6 +67,7 @@ export function SourceMark({ source, className }: SourceMarkProps) {
       aria-hidden="true"
       className={cn(
         "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted text-sm font-semibold text-muted-foreground",
+        show && "dark:border-logo-plate-border dark:bg-logo-plate",
         className
       )}
     >

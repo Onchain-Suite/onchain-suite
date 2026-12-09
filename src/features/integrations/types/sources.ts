@@ -81,6 +81,8 @@ export type MigrationCategory = "email" | "lifecycle" | "crm" | "web3" | "file";
 export interface Migration {
   id: string;
   name: string;
+  /** Other names people search for it by, such as a name it had before. */
+  aka?: string[];
   /** Which kind of tool this is, for the category filter. */
   category: MigrationCategory;
   /** The vendor's own domain, which is where its icon comes from. */

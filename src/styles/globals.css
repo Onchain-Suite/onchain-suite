@@ -120,6 +120,10 @@
   --email-canvas: #ffffff;
   /* A QR code scans only on a light quiet zone, in either theme. */
   --qr-canvas: #ffffff;
+  /* Vendor logos are drawn for light backgrounds: the plate behind one in
+     dark mode (read under `dark:` only). Like the canvases, theme-free. */
+  --logo-plate: var(--neutral-50);
+  --logo-plate-border: var(--neutral-200);
   --text-link: var(--blue-600);
   --text-link-hover: var(--orange-600);
 
@@ -450,8 +454,6 @@
   --popover-foreground: var(--text-primary);
   --primary: var(--action-primary);
   --primary-foreground: #ffffff;
-  --email-canvas: #ffffff;
-  --qr-canvas: #ffffff;
   --secondary: #2b2f35;
   --secondary-foreground: var(--text-primary);
   --muted: var(--bg-surface);
@@ -501,11 +503,6 @@
     0rem 0.25rem 0.5rem 0.125rem hsl(222 48% 10% / 0.32),
     0rem 8px 10px -0.875px hsl(222 48% 10% / 0.24);
   --shadow-2xl: 0rem 0.25rem 0.5rem 0.125rem hsl(222 48% 10% / 0.5);
-  /* Thinking orb: screen-blended spheres, same in both themes. */
-  --orb-highlight: #ffffff;
-  --orb-blue: #96aaff;
-  --orb-pink: #ff96be;
-  --orb-glow: #c8beff;
 }
 
 @theme inline {
@@ -515,6 +512,8 @@
   --color-card-foreground: var(--card-foreground);
   --color-email-canvas: var(--email-canvas);
   --color-qr-canvas: var(--qr-canvas);
+  --color-logo-plate: var(--logo-plate);
+  --color-logo-plate-border: var(--logo-plate-border);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);

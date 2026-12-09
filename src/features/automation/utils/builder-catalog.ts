@@ -24,12 +24,9 @@ export {
 } from "@/automation/utils/builder-catalog-svm";
 export {
   COSMOS_SOVREN_TRIGGER_TYPES,
-  GENERIC_ONCHAIN_TRIGGER_TYPES,
   nodeIsTrigger,
   NON_ONCHAIN_TRIGGER_TYPES,
   ON_CHAIN_TRIGGER_TYPES,
-  TRIGGER_NODE_TYPES,
-  TRIGGER_TO_GOAL_EVENT,
 } from "@/automation/utils/builder-catalog-triggers";
 
 /** One entry from a builder catalog endpoint (`GET /automations/builder/triggers`

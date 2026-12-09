@@ -148,11 +148,6 @@ export function nudgeStep<N extends FlowNodeLike, E extends FlowEdgeLike>(
   return moveStep(g, id, slots, makeEdge);
 }
 
-export {
-  branchContents,
-  branchJoin,
-  canNudge,
-  forkPaths,
-} from "./flow-edit-find";
+export { canNudge, forkPaths } from "./flow-edit-find";
 export type { Graph, MakeEdge } from "./flow-edit-types";
 export { setWaitMode } from "./flow-edit-wait";

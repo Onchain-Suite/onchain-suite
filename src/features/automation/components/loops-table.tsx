@@ -26,7 +26,7 @@ const BADGE: Record<LoopStatus, string> = {
   draft: "border-line-subtle bg-card text-ink-secondary",
 };
 
-export function LoopStatusBadge({ status }: { status: LoopStatus }) {
+function LoopStatusBadge({ status }: { status: LoopStatus }) {
   return (
     <span
       className={cn(

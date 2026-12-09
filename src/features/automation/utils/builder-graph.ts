@@ -8,7 +8,6 @@ import type { WireEdgeLike, WireNodeLike } from "./builder-graph-types";
 import { fillBranchTargets } from "./data-steps/branch-rules";
 
 export {
-  ACTION_RENDERER_BY_TYPE,
   KNOWN_ACTION_TYPES,
   KNOWN_TRIGGER_TYPES,
 } from "./builder-graph-catalog";
@@ -56,7 +55,7 @@ export const canonicalNodeType = (node: WireNodeLike): string => {
 };
 
 /** The renderer key for a node that arrived carrying a canonical type. */
-export const rendererNodeType = (node: WireNodeLike): string => {
+const rendererNodeType = (node: WireNodeLike): string => {
   const type = asText(node.type);
   if (type.length === 0) return type;
   const data = isJsonObject(node.data) ? node.data : {};

@@ -7,10 +7,10 @@ import { withApiErrorFields } from "./utils/builder-issues";
 
 /** Internal transport shared by the automation-*.service.ts family files. */
 
-export const pickOrgId = (orgId?: string) =>
+const pickOrgId = (orgId?: string) =>
   orgId ?? getSelectedOrganizationId() ?? null;
 
-export const extractData = <T>(payload: unknown): T => {
+const extractData = <T>(payload: unknown): T => {
   if (isJsonObject(payload) && "data" in payload) {
     return payload.data as T;
   }
@@ -23,7 +23,7 @@ export const extractData = <T>(payload: unknown): T => {
  * (`{ success, data: { items }, meta }`), so unwrapping `data` alone drops
  * the page count and the entries filter echo (`meta.filters`). Put it back.
  */
-export const extractPaged = <T>(payload: unknown): T => {
+const extractPaged = <T>(payload: unknown): T => {
   if (!isJsonObject(payload) || !("data" in payload)) return payload as T;
   const data = isJsonObject(payload.data)
     ? payload.data

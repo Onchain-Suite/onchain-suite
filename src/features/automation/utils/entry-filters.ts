@@ -43,7 +43,7 @@ export const EMPTY_ENTRY_FILTERS: EntryFilters = {
 };
 
 /** The URL keys this state owns; every other search param is left alone. */
-export const ENTRY_FILTER_PARAMS = [
+const ENTRY_FILTER_PARAMS = [
   "emailKind",
   "event",
   "eventScope",

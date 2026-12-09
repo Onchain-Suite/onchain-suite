@@ -7,7 +7,6 @@ export type { BranchIssues, BranchPathIssues } from "./branch-rules-issues";
 export { branchIssuesOf } from "./branch-rules-issues";
 export {
   convertLegacyPath,
-  hasConditionPaths,
   newConditionPath,
   readBranchPaths,
   writeBranchPaths,

@@ -1,12 +1,12 @@
 import { isJsonObject } from "@/lib/utils";
 
-export const sleep = (ms: number) =>
+const sleep = (ms: number) =>
   new Promise<void>((resolve) => {
     setTimeout(resolve, ms);
   });
 
 /** HTTP status off an axios error, wherever it happens to be nested. */
-export const statusOf = (error: unknown): number | null => {
+const statusOf = (error: unknown): number | null => {
   const err = error as {
     cause?: unknown;
     response?: { status?: unknown };

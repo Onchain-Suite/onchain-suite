@@ -86,5 +86,3 @@ export function NewAutomationPage() {
     </div>
   );
 }
-
-export default NewAutomationPage;

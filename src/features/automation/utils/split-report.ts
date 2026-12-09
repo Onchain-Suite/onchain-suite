@@ -7,7 +7,6 @@
 export {
   describeRecommendation,
   describeWinnerMetric,
-  WINNER_METRIC_LABEL,
 } from "@/automation/utils/split-report-describe";
 export type { WinnerMetricOption } from "@/automation/utils/split-report-options";
 export {
@@ -16,7 +15,4 @@ export {
   winnerMetricOptions,
   winnerMetricPatch,
 } from "@/automation/utils/split-report-options";
-export {
-  readSplitReports,
-  readWinnerMetric,
-} from "@/automation/utils/split-report-read";
+export { readSplitReports } from "@/automation/utils/split-report-read";

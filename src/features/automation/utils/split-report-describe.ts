@@ -4,7 +4,7 @@ import type {
   SplitWinnerMetric,
 } from "@/automation/contracts";
 
-export const WINNER_METRIC_LABEL: Record<SplitWinnerMetric, string> = {
+const WINNER_METRIC_LABEL: Record<SplitWinnerMetric, string> = {
   clicks: "clicks",
   goal_conversions: "goal conversions",
 };

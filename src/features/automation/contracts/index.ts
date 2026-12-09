@@ -3,7 +3,6 @@
 export type {
   AutomationBuilderResponse,
   AutomationWatchesResponse,
-  AutomationWatchSkip,
   AutomationWatchTrigger,
   BuilderProjectContract,
   BuilderProjectContractsResponse,
@@ -12,33 +11,24 @@ export type {
   NodeEmailEditorSession,
 } from "./builder";
 export type {
-  AllGroup,
-  AnyGroup,
-  ConditionIssueWire,
   ConditionNode,
   ConditionValue,
   ContactCondition,
   EventCondition,
   EventOp,
-  EventSince,
   EventWhere,
   EventWhereOp,
   FieldCondition,
   FieldOp,
-  GoalAndExitSettings,
   GoalSettings,
-  LegacyGoalSettings,
 } from "./conditions";
 export type {
   ContactFieldDefinition,
-  ContactFieldOption,
-  ContactFieldsResponseWire,
   ContactFieldType,
 } from "./contact-fields";
 export type {
   ContractEventOption,
   ContractEventsResponse,
-  ContractInterfaceEvent,
   ContractSuggestion,
   DiscoveredContract,
   PresetEventMatch,
@@ -53,28 +43,20 @@ export type {
   AutomationsListParams,
   AutomationsMetricsResponse,
   AutomationsSearchParams,
-  AutomationsStatus,
   AutomationStatusUpdateBody,
   DescribeAutomationResponse,
 } from "./crud";
 export type {
-  BranchConditionRule,
-  BranchNodeData,
-  CustomEventTriggerData,
   CustomEventTriggerFilter,
   FieldChangedTriggerData,
   FieldTriggerOp,
-  LegacyBranchRule,
   WaitMode,
-  WaitNodeData,
 } from "./data-steps";
 export type {
   EmailKind,
   EntryEventScope,
   EntryFacets,
   EntryGroupBy,
-  EntryListItem,
-  EntryListMeta,
   EntryListQuery,
 } from "./entry-list";
 export type {
@@ -89,7 +71,6 @@ export type {
   FormSubmittedTriggerBody,
   HealthThresholdTriggerBody,
   OnchainEventTriggerBody,
-  RuntimeTriggerBase,
   SegmentTriggerBody,
 } from "./runtime";
 export type {
@@ -110,7 +91,4 @@ export type {
   MessageNodeStats,
   StatsTimeSeriesParams,
 } from "./stats";
-export type {
-  AutomationSunsetSetting,
-  UpdateAutomationSunsetBody,
-} from "./sunset";
+export type { AutomationSunsetSetting } from "./sunset";

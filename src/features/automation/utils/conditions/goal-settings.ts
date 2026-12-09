@@ -36,7 +36,7 @@ export const clampWindowDays = (value: unknown): number => {
  * A structural check, not validation: enough to know the editor can render
  * it. The backend validates the contents and reports problems by path.
  */
-export const isConditionNode = (value: unknown): value is ConditionNode => {
+const isConditionNode = (value: unknown): value is ConditionNode => {
   if (!isJsonObject(value)) return false;
   if (Array.isArray(value.all) || Array.isArray(value.any)) return true;
   return value.kind === "event" || value.kind === "field";
@@ -71,9 +71,7 @@ export const readGoal = (
 };
 
 /** The new-shape goal for settings. Always written whole, never merged. */
-export const goalToSettings = (
-  goal: Omit<GoalState, "legacy">
-): GoalSettings => ({
+const goalToSettings = (goal: Omit<GoalState, "legacy">): GoalSettings => ({
   condition: goal.condition,
   windowDays: clampWindowDays(goal.windowDays),
   exitOnConversion: goal.exitOnConversion,

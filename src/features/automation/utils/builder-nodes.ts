@@ -13,7 +13,6 @@ export type { CanvasNodeContext } from "@/automation/utils/builder-nodes-canvas"
 export {
   buildIssuesByNodeId,
   decorateCanvasNodes,
-  inspectNode,
 } from "@/automation/utils/builder-nodes-canvas";
 export type { EmailNodeIds } from "@/automation/utils/builder-nodes-flow";
 export {
@@ -26,7 +25,7 @@ export {
 } from "@/automation/utils/builder-nodes-flow";
 
 /** The label a step shows: its own, else its kind. */
-export const nodeDisplayLabel = (node: Pick<Node, "type" | "data">): string => {
+const nodeDisplayLabel = (node: Pick<Node, "type" | "data">): string => {
   const label = (
     isJsonObject(node.data) ? asString(node.data.label) : ""
   ).trim();

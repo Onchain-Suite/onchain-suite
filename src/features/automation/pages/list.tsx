@@ -63,5 +63,3 @@ export function AutomationsListView() {
     </div>
   );
 }
-
-export default AutomationsListView;

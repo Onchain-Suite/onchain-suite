@@ -5,9 +5,9 @@
  * the same rule and stored lower-case: what the user sees is what matches.
  */
 
-export const EVENT_NAME_PATTERN = /^[a-zA-Z0-9_.:-]{1,64}$/;
+const EVENT_NAME_PATTERN = /^[a-zA-Z0-9_.:-]{1,64}$/;
 
-export const EVENT_NAME_RULE =
+const EVENT_NAME_RULE =
   "Use letters, numbers, _ . : or -, up to 64 characters.";
 
 export type EventNameCheck =

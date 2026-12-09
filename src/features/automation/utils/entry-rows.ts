@@ -18,11 +18,7 @@ import {
   dateOrNull,
 } from "@/automation/utils/entry-rows-primitives";
 
-export type {
-  FacetsView,
-  WindowEmailKindsParams,
-  WindowEmailKindsResult,
-} from "@/automation/utils/entry-rows-facets";
+export type { FacetsView } from "@/automation/utils/entry-rows-facets";
 export {
   EMPTY_FACETS,
   formatFacetCount,

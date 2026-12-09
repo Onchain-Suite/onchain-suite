@@ -7,13 +7,13 @@ import type {
 export const BRANCH_HANDLES: BranchHandle[] = ["yes", "no"];
 
 /** A wait-until-event's two outcomes, matched first. */
-export const WAIT_HANDLES: BranchHandle[] = ["matched", "timeout"];
+const WAIT_HANDLES: BranchHandle[] = ["matched", "timeout"];
 
 /** How many OR-joined triggers one automation may have (mirrors the 2.7 cap). */
 export const MAX_TRIGGERS = 3;
 
 /** A wait that parks until an event, with a timeout path of its own. */
-export const isUntilEventWait = (n: FlowNodeLike | undefined): boolean =>
+const isUntilEventWait = (n: FlowNodeLike | undefined): boolean =>
   n?.type === "wait" &&
   typeof n.data === "object" &&
   n.data !== null &&

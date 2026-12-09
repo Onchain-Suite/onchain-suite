@@ -12,8 +12,8 @@ import { parseDurationToSeconds } from "@/automation/utils/wait-duration";
 const DAY_SECONDS = 86_400;
 
 /** The backend's ceilings (`WAIT_DURATION_TOO_LONG`). */
-export const MAX_TIMED_WAIT_DAYS = 365;
-export const MAX_UNTIL_EVENT_WAIT_DAYS = 90;
+const MAX_TIMED_WAIT_DAYS = 365;
+const MAX_UNTIL_EVENT_WAIT_DAYS = 90;
 
 /** Built-in events a wait can be woken by (`BUILT_IN_WAIT_EVENTS`). They
  *  carry no properties to the wait, so they take no filter. */

@@ -4,7 +4,7 @@ import type {
   TemplateStep,
 } from "@/automation/data/protocol-templates";
 
-export const EDGE_COLORS = {
+const EDGE_COLORS = {
   default: "#6366f1",
   success: "#10b981",
   danger: "#ef4444",

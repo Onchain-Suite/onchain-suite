@@ -20,7 +20,7 @@ import type {
 import { asString } from "@/automation/utils/coerce";
 
 /** The chain a trigger watches when none is chosen. */
-export const DEFAULT_TRIGGER_CHAIN = "eth-mainnet";
+const DEFAULT_TRIGGER_CHAIN = "eth-mainnet";
 
 /** The contract address as typed (untrimmed), for controlled inputs. */
 export const readContractValue = (nodeData: Record<string, unknown>): string =>

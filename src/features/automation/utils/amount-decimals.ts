@@ -1,5 +1,5 @@
 /** Decimals assumed for a node that never set any (most ERC-20s). */
-export const DEFAULT_AMOUNT_DECIMALS = 18;
+const DEFAULT_AMOUNT_DECIMALS = 18;
 const MAX_AMOUNT_DECIMALS = 36;
 
 /**

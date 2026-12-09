@@ -17,7 +17,7 @@ import { nodeTriggerType } from "@/automation/utils/trigger-type";
  * orange dot on the canvas, the issues list, and the go-live gate can never
  * disagree - and so each reason carries the backend's own code.
  */
-export function inspectNode(
+function inspectNode(
   node: Pick<Node, "type" | "data">,
   outgoingEdgeCount = 0
 ): NodeSetupIssue | null {

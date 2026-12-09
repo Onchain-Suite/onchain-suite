@@ -4,8 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { answerConsent, getClient } from "../oauth.service";
 import { OAuthConsentView } from "./oauth-consent-view";
 
-const QUERY =
-  "client_id=claude&scope=openid+offline_access+campaigns%3Aread+campaigns%3Awrite+campaigns%3Asend&sig=s";
+const REDIRECT = { value: "https://claude.ai/api/mcp/auth_callback" };
+const query = () =>
+  `client_id=claude&redirect_uri=${encodeURIComponent(REDIRECT.value)}&scope=openid+offline_access+campaigns%3Aread+campaigns%3Awrite+campaigns%3Asend&sig=s`;
+let QUERY = query();
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(QUERY),
@@ -20,6 +22,8 @@ const assign = vi.fn();
 
 beforeEach(() => {
   vi.clearAllMocks();
+  REDIRECT.value = "https://claude.ai/api/mcp/auth_callback";
+  QUERY = query();
   vi.mocked(getClient).mockResolvedValue({ name: "Claude" });
   vi.mocked(answerConsent).mockResolvedValue("https://claude.ai/cb?code=x");
   assign.mockReset();
@@ -71,5 +75,23 @@ describe("OAuthConsentView", () => {
       )
     );
     expect(vi.mocked(answerConsent).mock.calls[0][0]).toBe(false);
+  });
+
+  it("says where access goes, and warns when that is not an app it knows", async () => {
+    render(<OAuthConsentView />);
+    await screen.findByText("Allow Claude to use OnchainSuite?");
+    expect(screen.getByText("claude.ai")).toBeTruthy();
+    expect(screen.queryByText(/has not verified this app/)).toBeNull();
+  });
+
+  it("warns that a self-registered app's name is unchecked", async () => {
+    REDIRECT.value = "https://claude.ai.evil.example/cb";
+    QUERY = query();
+    render(<OAuthConsentView />);
+    await screen.findByText("Allow Claude to use OnchainSuite?");
+    expect(screen.getByText(/has not verified this app/)).toBeTruthy();
+    expect(
+      screen.getAllByText(/claude\.ai\.evil\.example/).length
+    ).toBeGreaterThan(0);
   });
 });

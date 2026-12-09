@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 
+import { describeDestination } from "../destination";
 import {
   answerConsent,
   getClient,
@@ -28,6 +29,10 @@ export function OAuthConsentView() {
     [params]
   );
   const views = useMemo(() => describeScopes(requested), [requested]);
+  const destination = useMemo(
+    () => describeDestination(params?.get("redirect_uri")),
+    [params]
+  );
   const [selected, setSelected] = useState<Set<string>>(() =>
     defaultSelected(views)
   );
@@ -92,6 +97,22 @@ export function OAuthConsentView() {
           alt=""
           className="mt-4 h-10 w-10 rounded-md border border-border"
         />
+      ) : null}
+      {destination ? (
+        <p className="mt-4 text-sm text-muted-foreground">
+          Access goes to{" "}
+          <span className="font-medium text-foreground">
+            {destination.label}
+          </span>
+          .
+        </p>
+      ) : null}
+      {destination?.kind === "unknown" ? (
+        <p className="mt-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm text-foreground">
+          OnchainSuite has not verified this app, and its name is whatever it
+          chose. Allow it only if you started connecting it yourself and you
+          recognise {destination.label}.
+        </p>
       ) : null}
       <ul className="mt-6 space-y-3">
         {views.map((v) => (

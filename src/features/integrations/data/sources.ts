@@ -152,12 +152,20 @@ export const SOURCES: DataSource[] = [
     domain: "thirdweb.com",
     name: "thirdweb",
     kind: "wallet-auth",
-    status: "soon",
-    freshness: "live",
+    status: "available",
+    freshness: "scheduled",
     lane: "identity",
-    gives: "In-app wallets plus the contracts they were minted from",
+    gives: "In-app wallets, with the email, phone or social login behind each",
+    by: "thirdweb",
     about:
-      "We check the key you paste and keep it, but we don't read users from thirdweb yet. Until we do, wallets arrive when your app sends them with our SDK or the /identify API.",
+      "thirdweb in-app wallets let people sign into your app with an email, a phone number, a social account or a passkey, and give each of them a wallet. Connecting it brings every one of those wallets in as a contact, with whatever sign-in it was made with.",
+    how: [
+      "We read your project's in-app wallet users. Each one arrives as a contact keyed on their wallet (the smart account, if your app uses one).",
+      "Email, phone, and X, Telegram, Discord or Farcaster handles come along when the user signed in with them. A wallet with none of them still arrives.",
+      "New users arrive with the next sync, every 6 hours, or straight away when you run one.",
+    ],
+    configure:
+      "In the thirdweb dashboard, open your project's settings and copy its secret key. We only read the user list with it; nothing is written back to thirdweb. Ecosystem wallets are not read yet.",
   },
   {
     id: "clerk",

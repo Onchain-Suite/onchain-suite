@@ -165,12 +165,18 @@ const DEFS: ConnectorDef[] = [
     label: "thirdweb",
     connect: "paste",
     fields: [
-      secret("secretKey", "Secret key"),
-      optional(text("clientId", "Client ID")),
+      secret("secretKey", "Secret key", {
+        hint: "Your project's secret key. Kept encrypted and used only to read your users.",
+      }),
+      optional(
+        text("clientId", "Client ID", {
+          hint: "Public, the one your app already ships. Optional.",
+        })
+      ),
     ],
-    action: "none",
-    where:
-      "thirdweb dashboard → Settings → API keys. Wallets arrive through the SDK.",
+    action: "identity-sync",
+    scheduled: true,
+    where: "thirdweb dashboard → your project → Settings → API keys.",
   },
   {
     id: "web3auth",

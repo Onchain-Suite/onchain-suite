@@ -18,9 +18,21 @@ const toStringMap = (value: unknown): Record<string, string> | undefined => {
   return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 };
 
+const nonEmpty = (value: unknown): string | null =>
+  typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+
+const toStringList = (value: unknown): string[] | undefined => {
+  if (!Array.isArray(value)) return undefined;
+  const list = value
+    .map(nonEmpty)
+    .filter((item): item is string => item !== null);
+  return list.length > 0 ? list : undefined;
+};
+
 /**
  * Normalize `GET /audience/imports/presets` into {@link AudienceImportPreset}
- * rows. Accepts an array of preset objects, an array of platform ids, a
+ * rows. The backend sends `{ presets: [{ key, label, mappedColumns }] }`;
+ * also accepts an array of preset objects, an array of platform ids, a
  * `{ presets | platforms: [...] }` wrapper, or a platform-keyed object.
  */
 export const normalizeImportPresets = (
@@ -48,22 +60,19 @@ export const normalizeImportPresets = (
         return { platform, label: prettifyPlatformId(platform) };
       }
       if (!isJsonObject(entry)) return null;
+      // The backend sends the id as `key`; `platform`/`id` are older shapes.
       const platform =
-        typeof entry.platform === "string" && entry.platform.trim().length > 0
-          ? entry.platform.trim()
-          : typeof entry.id === "string" && entry.id.trim().length > 0
-            ? entry.id.trim()
-            : null;
+        nonEmpty(entry.key) ?? nonEmpty(entry.platform) ?? nonEmpty(entry.id);
       if (!platform) return null;
+      const mappedColumns = toStringList(entry.mappedColumns);
       return {
         platform,
         label:
-          typeof entry.label === "string" && entry.label.trim().length > 0
-            ? entry.label.trim()
-            : typeof entry.name === "string" && entry.name.trim().length > 0
-              ? entry.name.trim()
-              : prettifyPlatformId(platform),
+          nonEmpty(entry.label) ??
+          nonEmpty(entry.name) ??
+          prettifyPlatformId(platform),
         mapping: toStringMap(entry.mapping ?? entry.headers),
+        ...(mappedColumns ? { mappedColumns } : {}),
       };
     })
     .filter((row): row is AudienceImportPreset => row !== null);

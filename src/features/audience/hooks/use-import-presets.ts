@@ -28,12 +28,18 @@ export function useImportPresets() {
     [importPresets, importPlatform]
   );
 
-  // Headers the selected preset pre-maps (case-insensitive), when the
-  // discovery payload exposes the header map - used purely as a visual hint.
+  // Headers the selected preset maps (lowercased, trimmed): the backend's
+  // `mappedColumns` plus any header map it exposes. The wizard leaves these
+  // columns unmapped so the server-side preset applies to them.
   const presetHeaderSet = useMemo(() => {
     const set = new Set<string>();
-    for (const header of Object.keys(selectedPreset?.mapping ?? {})) {
-      set.add(header.trim().toLowerCase());
+    const headers = [
+      ...(selectedPreset?.mappedColumns ?? []),
+      ...Object.keys(selectedPreset?.mapping ?? {}),
+    ];
+    for (const header of headers) {
+      const key = header.trim().toLowerCase();
+      if (key) set.add(key);
     }
     return set;
   }, [selectedPreset]);

@@ -69,3 +69,29 @@ describe("useImportFile with a Substack export ZIP", () => {
     expect(hook.result.current.uploadedFile).toBeNull();
   });
 });
+
+describe("useImportFile preset columns", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("bumps columnsVersion per parsed file and clears preset-covered columns", async () => {
+    const { hook } = setup();
+    const csv = new Blob([SUBSCRIBERS], { type: "text/csv" });
+
+    act(() => hook.result.current.handleFileInput(picked(csv, "subs.csv")));
+    await waitFor(() => expect(hook.result.current.columnsVersion).toBe(1));
+    const email = () =>
+      hook.result.current.csvColumns.find((c) => c.header === "email");
+    expect(email()?.mappedTo).toBe("email");
+
+    act(() => hook.result.current.clearPresetColumns(new Set(["email"])));
+    expect(email()?.mappedTo).toBe("");
+
+    // A manual change afterwards sticks; the version only moves on a new file.
+    act(() => hook.result.current.updateMapping(0, "email"));
+    expect(email()?.mappedTo).toBe("email");
+    expect(hook.result.current.columnsVersion).toBe(1);
+
+    act(() => hook.result.current.handleFileInput(picked(csv, "subs.csv")));
+    await waitFor(() => expect(hook.result.current.columnsVersion).toBe(2));
+  });
+});

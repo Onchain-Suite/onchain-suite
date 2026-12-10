@@ -86,6 +86,7 @@ export type {
   AudienceChannels,
   AudienceOnchain,
   AudienceProfile,
+  AudienceProfileAttributes,
   AudienceProfileWallet,
   AudienceSuccessResult,
   DeleteAllProfilesResult,

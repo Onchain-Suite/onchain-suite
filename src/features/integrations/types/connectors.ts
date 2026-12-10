@@ -48,12 +48,7 @@ export interface ConnectorDef {
   /** The backend connector id (`/organization/connections/:id`). */
   id: string;
   label: string;
-  /**
-   * `sdk`: nothing to paste. The vendor has no user API, so wallets arrive
-   * through our SDK; the entry stays so a key an org saved before keeps its
-   * label and connected state.
-   */
-  connect: "paste" | "oauth" | "sdk";
+  connect: "paste" | "oauth";
   fields: ConnectorField[];
   action: ConnectorAction;
   /** Path segment under `/organization/integrations/` when it differs from

@@ -2,6 +2,7 @@ import {
   extractWalletFields,
   isSyntheticWalletEmail,
 } from "@/audience/utils/contact-identity";
+import { emailOptOut } from "@/audience/utils/email-opt-out";
 
 export interface ProfileChannels {
   email?: boolean;
@@ -38,23 +39,29 @@ export interface ProfileReachResult {
  * presence: email = a present, non-synthetic email OR a ZK-verified wallet
  * identity; push = a connected wallet. This is why an imported contact with a
  * plain email counts as email-reachable even though `/audience/overview`'s strict
- * aggregate reads it as 0.
+ * aggregate reads it as 0. Either way an unsubscribed or suppressed contact is
+ * not email-reachable: `channels.email` stays true for them, so the opt-out
+ * ({@link emailOptOut}) is subtracted here.
  */
 export function profileReach(input: unknown): ProfileReachResult {
   const obj =
     input && typeof input === "object"
       ? (input as Record<string, unknown>)
       : {};
+  const optedOut = emailOptOut(input) !== null;
   const channels = readChannels(input);
   if (channels) {
-    return { email: Boolean(channels.email), push: Boolean(channels.inapp) };
+    return {
+      email: Boolean(channels.email) && !optedOut,
+      push: Boolean(channels.inapp),
+    };
   }
   const { walletFull } = extractWalletFields(input);
   const rawEmail = typeof obj.email === "string" ? obj.email : undefined;
   const hasRealEmail = Boolean(rawEmail && !isSyntheticWalletEmail(rawEmail));
   const verified = obj.status === "verified";
   return {
-    email: hasRealEmail || (verified && Boolean(walletFull)),
+    email: (hasRealEmail || (verified && Boolean(walletFull))) && !optedOut,
     push: Boolean(walletFull),
   };
 }

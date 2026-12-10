@@ -128,16 +128,18 @@ describe("sourceStatus", () => {
     }
   });
 
-  // An SDK-only vendor is set up in the app, not here, so it is offered
-  // without a key; an org that saved one before still reads as connected.
-  it("offers the SDK-only vendors and keeps a key saved before", () => {
+  // Wallet kits with no user API are not sources: a search for one finds the
+  // Our SDK card, which carries their setup.
+  it("lists no wallet kit without a user API, and finds Our SDK for them", () => {
     for (const id of ["web3auth", "reown", "magic"]) {
-      expect(byId(id).freshness, id).toBe("on-connect");
-      expect(sourceStatus(byId(id), [], 0), id).toBe("available");
       expect(
-        sourceStatus(byId(id), [{ ...verified, connector: id }], 0),
+        SOURCES.some((s) => s.id === id),
         id
-      ).toBe("connected");
+      ).toBe(false);
+      expect(
+        searchSources(id).map((s) => s.id),
+        id
+      ).toContain("sdk");
     }
   });
 

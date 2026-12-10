@@ -136,15 +136,11 @@ describe("connectors", () => {
     });
   });
 
-  // No user API and no signup webhooks: nothing to paste or run, but an org
-  // that saved a key before still finds the connector by id.
-  it("asks Web3Auth, Reown and Magic for nothing", () => {
+  // No user API: their wallets come in through our SDK, so there is no
+  // connector, and a key an org saved before is simply not read.
+  it("has no connector for Web3Auth, Reown or Magic", () => {
     for (const id of ["web3auth", "reown", "magic"]) {
-      expect(connectorFor(id)).toMatchObject({
-        connect: "sdk",
-        fields: [],
-        action: "none",
-      });
+      expect(connectorFor(id), id).toBeNull();
     }
   });
 

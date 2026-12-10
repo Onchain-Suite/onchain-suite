@@ -21,14 +21,12 @@ import { ConnectorPanel } from "../connect/connector-panel";
 import { EventsApiPanel } from "./events-api-panel";
 import { LiveUpdates } from "./live-updates";
 import { PushSourcePanel } from "./push-source-panel";
-import { SdkCapturePanel } from "./sdk-capture-panel";
 import { SheetsShareNotice } from "./sheets-share-notice";
 import { SourceActions } from "./source-actions";
 import { FreshBadge, SourceMark } from "./source-visuals";
 import { connectorFor } from "@/integrations/data/connectors";
 import { identityWebhookFor } from "@/integrations/data/identity-webhooks";
 import { pushIngestFor } from "@/integrations/data/push-sources";
-import { sdkCaptureFor } from "@/integrations/data/sdk-capture";
 import { FRESHNESS } from "@/integrations/data/sources";
 import { requestSource } from "@/integrations/hooks/use-requested-sources";
 import type { DataSource } from "@/integrations/types/sources";
@@ -56,10 +54,8 @@ export function ConnectSourceDialog({
   onOpenChange,
 }: ConnectSourceDialogProps) {
   const push = source ? pushIngestFor(source.id) : null;
-  // Heard from only through our SDK: setup steps, not a form.
-  const sdk = source ? sdkCaptureFor(source.id) : null;
   // A source that pushes to us has nothing to save: show its URL, not a form.
-  const def = source && !push && !sdk ? connectorFor(source.id) : null;
+  const def = source && !push ? connectorFor(source.id) : null;
   const webhook = def ? identityWebhookFor(def.id) : null;
 
   return (
@@ -70,9 +66,7 @@ export function ConnectSourceDialog({
             <DialogHeader className="flex-row items-start gap-3 text-left">
               <SourceMark source={source} />
               <div className="flex min-w-0 flex-col gap-0.5">
-                <DialogTitle>
-                  {sdk ? "Set up" : "Connect"} {source.name}
-                </DialogTitle>
+                <DialogTitle>Connect {source.name}</DialogTitle>
                 <DialogDescription>
                   {source.configure ?? source.about ?? source.gives}
                 </DialogDescription>
@@ -92,8 +86,6 @@ export function ConnectSourceDialog({
               </Button>
             ) : push ? (
               <PushSourcePanel ingest={push} />
-            ) : sdk ? (
-              <SdkCapturePanel source={source} guide={sdk} />
             ) : def ? (
               <>
                 {def.id === "googlesheets" ? <SheetsShareNotice /> : null}

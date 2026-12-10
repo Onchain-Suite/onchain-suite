@@ -4,11 +4,9 @@ import type { DataSource } from "../types/sources";
  * The Wallet & identity lane of the catalog. Split out of ./sources.ts to keep
  * that file within budget; it is spread into SOURCES in place.
  *
- * Two kinds sit here. Vendors with an API that lists users (Privy, Fireblocks,
- * thirdweb, Para, Coinbase CDP, Clerk) sync on a schedule. Vendors with no
- * such API and no signup webhooks (Web3Auth, Reown, Magic) can only be heard
- * from when a wallet connects in the customer's app, through our SDK, so they
- * say "On connect" rather than claim a sync that cannot happen.
+ * Every vendor here has an API that lists users and syncs on a schedule.
+ * Wallet kits with no such API are not sources: their wallets come in through
+ * our SDK, whose card carries the setup (see ./wallet-kits.ts).
  */
 export const IDENTITY_SOURCES: DataSource[] = [
   {
@@ -133,66 +131,5 @@ export const IDENTITY_SOURCES: DataSource[] = [
     ],
     configure:
       "In the Clerk dashboard, open API keys and copy the secret key (sk_live_…). We only read users with it; nothing is written back to Clerk.",
-  },
-  {
-    id: "web3auth",
-    domain: "web3auth.io",
-    name: "Web3Auth",
-    kind: "wallet-auth",
-    status: "available",
-    freshness: "on-connect",
-    lane: "identity",
-    gives: "Wallets from social logins, captured by our SDK when they connect",
-    by: "OnchainSuite",
-    about:
-      "Web3Auth has no API that lists your users and sends no signup webhooks, so there is nothing for us to read. A wallet arrives when it connects in your app and your app hands its address to our SDK.",
-    how: [
-      "After someone signs in with Web3Auth, your app passes their address to our SDK.",
-      "The wallet arrives as a contact straight away. Only the wallet comes through: the email or social login stays with Web3Auth.",
-      "People who signed up before you add the SDK arrive the next time they connect.",
-    ],
-    configure:
-      "Install @onchainsuite/sdk and call it after Web3Auth connects, as below. It needs the publishable key (pk_live_…) from Channels → Push.",
-  },
-  {
-    id: "reown",
-    domain: "reown.com",
-    name: "Reown",
-    kind: "wallet-auth",
-    status: "available",
-    freshness: "on-connect",
-    lane: "identity",
-    aka: ["WalletConnect", "AppKit"],
-    gives: "Wallets that connect through WalletConnect, captured by our SDK",
-    by: "OnchainSuite",
-    about:
-      "Reown has no API that lists your users, and its webhooks are not out yet, so there is nothing for us to read. A wallet arrives when it connects in your app and your app hands its address to our SDK.",
-    how: [
-      "When a wallet connects through AppKit, your app passes its address to our SDK.",
-      "The wallet arrives as a contact straight away. Only the wallet comes through.",
-      "Wallets that connected before you add the SDK arrive the next time they connect.",
-    ],
-    configure:
-      "Install @onchainsuite/sdk and call it once AppKit reports a connected account, as below. It needs the publishable key (pk_live_…) from Channels → Push.",
-  },
-  {
-    id: "magic",
-    domain: "magic.link",
-    name: "Magic",
-    kind: "wallet-auth",
-    status: "available",
-    freshness: "on-connect",
-    lane: "identity",
-    gives: "Email-first wallets, captured by our SDK when they sign in",
-    by: "OnchainSuite",
-    about:
-      "Magic has no API that lists your users and sends no signup webhooks, so there is nothing for us to read. A wallet arrives when someone signs in to your app and your app hands its address to our SDK.",
-    how: [
-      "After someone logs in with Magic, your app passes their address to our SDK.",
-      "The wallet arrives as a contact straight away. Only the wallet comes through: the email stays with Magic.",
-      "People who signed up before you add the SDK arrive the next time they log in.",
-    ],
-    configure:
-      "Install @onchainsuite/sdk and call it after a Magic login, as below. It needs the publishable key (pk_live_…) from Channels → Push.",
   },
 ];

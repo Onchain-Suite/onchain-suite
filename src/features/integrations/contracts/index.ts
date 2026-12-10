@@ -68,7 +68,16 @@ export type {
   EventsCatalog,
   EventsCatalogEntry,
 } from "./events";
-export type { GoogleSheetsConfig } from "./google-sheets";
+export type { Ga4ConnectionBody, Ga4ServiceAccount } from "./ga4";
+export type {
+  GoogleSheetsAuth,
+  GoogleSheetsConfig,
+  GoogleSheetsConnectionBody,
+  GoogleSheetsOauthStart,
+  GoogleSheetsOauthStartBody,
+  GoogleSheetsOauthStatus,
+  GoogleSheetsPickerToken,
+} from "./google-sheets";
 export type {
   IdentityWebhook,
   IdentityWebhookSecretBody,

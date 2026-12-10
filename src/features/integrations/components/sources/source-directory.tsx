@@ -6,7 +6,7 @@ import {
   PlusSignIcon,
 } from "@hugeicons/core-free-icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Icon } from "@/components/common";
@@ -37,6 +37,7 @@ import {
   fallbackSources,
   searchSources,
   sourceCount,
+  sourceForParam,
   sourcesOfKind,
   sourceStatus,
 } from "@/integrations/utils/sources";
@@ -67,11 +68,16 @@ const RAIL: RailItem<SourceKind | "all">[] = [
  * miss records the tool name (the honest ranking of what to build next) and
  * offers the two universal fallbacks.
  */
-export function SourceDirectory() {
+export function SourceDirectory({ reopen = null }: { reopen?: string | null }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<SourceKind | "all">("all");
   const [detail, setDetail] = useState<DataSource | null>(null);
   const [connecting, setConnecting] = useState<DataSource | null>(null);
+  // `?source=`: open that source's dialog (back from Google sign-in).
+  useEffect(() => {
+    const s = reopen ? sourceForParam(reopen) : null;
+    if (s) setConnecting(s);
+  }, [reopen]);
   const [contractsOpen, setContractsOpen] = useState(false);
   const requested = useRequestedSources();
 

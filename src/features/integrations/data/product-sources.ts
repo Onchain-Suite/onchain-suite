@@ -127,14 +127,14 @@ export const PRODUCT_SOURCES: DataSource[] = [
       "First-touch source, medium and campaign, and recent sessions, for every wallet your site records",
     by: "OnchainSuite",
     about:
-      "Your Google Analytics 4 property, read with a service account. Matched on the wallet your site sends to GA4, never on email.",
+      "Your Google Analytics 4 property, read with Viewer access. Matched on the wallet your site sends to GA4, never on email.",
     how: [
       "Your site sets the signed-in wallet as a GA4 user property, registered as a custom dimension.",
       "We read first-touch source, medium, campaign and session counts per wallet, every 6 hours.",
       "GA4 takes 24 to 48 hours to process a day, so the newest visits arrive late. Visitors with no wallet are not read.",
     ],
     configure:
-      "Create a Google Cloud service account with a JSON key, enable the Google Analytics Data API, add the account as a Viewer on the property, then paste the property ID and key.",
+      "Give us Viewer access to the property in GA4 Admin, then enter its property ID. The connect form shows which account to add.",
   },
   {
     id: "formo",

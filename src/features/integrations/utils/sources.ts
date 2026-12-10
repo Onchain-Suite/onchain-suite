@@ -31,6 +31,18 @@ export function searchSources(q: string): DataSource[] {
 }
 
 /** The two universal fallbacks (inbound webhook + SDK), in order. */
+/**
+ * The source a `?source=` deep link names, by catalog id or backend connector
+ * id (`googlesheets` is the catalog's `sheets`). "Your contracts" opens its
+ * own import dialog, not the connect one, so it is never returned.
+ */
+export const sourceForParam = (param: string): DataSource | null =>
+  SOURCES.find(
+    (s) =>
+      s.id !== "contracts" &&
+      (s.id === param || connectorFor(s.id)?.id === param)
+  ) ?? null;
+
 export const fallbackSources = (): DataSource[] =>
   FALLBACK_IDS.map((id) => SOURCES.find((s) => s.id === id)).filter(
     (s): s is DataSource => Boolean(s)

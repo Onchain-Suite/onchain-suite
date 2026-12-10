@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import { ConnectionForm } from "./connection-form";
+import { ConnectionForm, type ConnectionFormProps } from "./connection-form";
 import { ConnectionStatus } from "./connection-status";
 import type { ConnectionSummary } from "@/integrations/contracts";
 import {
@@ -34,6 +34,9 @@ export interface ConnectorPanelProps {
   /** More panels once connected, below the actions. Each renders its own
    *  FramePanel, or nothing. */
   extra?: ReactNode;
+  /** A connector-specific form in place of the generic one (GA4's workspace
+   *  account steps). Gets the same props the generic form would. */
+  renderForm?: (props: ConnectionFormProps) => ReactNode;
 }
 
 /**
@@ -41,7 +44,12 @@ export interface ConnectorPanelProps {
  * verified or rejected state, replace and disconnect. What a connected
  * connector can then do (sync, migrate, opt-in) comes in as `children`.
  */
-export function ConnectorPanel({ def, children, extra }: ConnectorPanelProps) {
+export function ConnectorPanel({
+  def,
+  children,
+  extra,
+  renderForm,
+}: ConnectorPanelProps) {
   const { connection, canManage, isLoading, error, organizationId } =
     useConnection(def.id);
   const { remove } = useConnectionMutations();
@@ -71,16 +79,19 @@ export function ConnectorPanel({ def, children, extra }: ConnectorPanelProps) {
   const state = connectionState(connection);
 
   if (!connection || replacing) {
-    return (
-      <ConnectionForm
-        def={def}
-        orgId={organizationId}
-        onCancel={replacing ? () => setReplacing(false) : undefined}
-        onSaved={(conn) => {
-          setReplacing(false);
-          if (conn.verified) toast.success(`${def.label} connected`);
-        }}
-      />
+    const formProps: ConnectionFormProps = {
+      def,
+      orgId: organizationId,
+      onCancel: replacing ? () => setReplacing(false) : undefined,
+      onSaved: (conn) => {
+        setReplacing(false);
+        if (conn.verified) toast.success(`${def.label} connected`);
+      },
+    };
+    return renderForm ? (
+      renderForm(formProps)
+    ) : (
+      <ConnectionForm {...formProps} />
     );
   }
 

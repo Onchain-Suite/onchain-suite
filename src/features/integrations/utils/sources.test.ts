@@ -8,6 +8,7 @@ import {
   searchMigrations,
   searchSources,
   sourceCount,
+  sourceForParam,
   sourcesOfKind,
   sourceStatus,
 } from "./sources";
@@ -181,5 +182,18 @@ describe("markSrc", () => {
       expect(ids.has(id)).toBe(true);
       expect(markSrc({ id, domain: "x.com" })).not.toContain("duckduckgo");
     }
+  });
+});
+
+describe("sourceForParam", () => {
+  it("finds a source by catalog or connector id", () => {
+    expect(sourceForParam("sheets")?.id).toBe("sheets");
+    expect(sourceForParam("googlesheets")?.id).toBe("sheets");
+    expect(sourceForParam("ga4")?.id).toBe("ga4");
+  });
+
+  it("never opens the connect dialog for contracts or an unknown id", () => {
+    expect(sourceForParam("contracts")).toBeNull();
+    expect(sourceForParam("nope")).toBeNull();
   });
 });

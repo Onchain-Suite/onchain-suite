@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ContractIndexView } from "../contracts";
 import {
   indexDisplayName,
+  isDeleteResult,
   isIndexAlreadyGone,
   removeConfirmCopy,
   removedMessage,
@@ -127,5 +128,24 @@ describe("removeIndexErrorMessage", () => {
     ).toMatch(/took too long/);
     expect(removeIndexErrorMessage(new Error("Forbidden"))).toBe("Forbidden");
     expect(removeIndexErrorMessage(null)).toBe("Could not remove this index.");
+  });
+});
+
+describe("isDeleteResult", () => {
+  it("accepts a real delete answer", () => {
+    expect(
+      isDeleteResult({ deleted: true, eventsDeleted: 65, pending: false })
+    ).toBe(true);
+    expect(isDeleteResult({ deleted: true, eventsDeleted: 0 })).toBe(true);
+  });
+
+  it("rejects the old soft-stop answer and anything without a count", () => {
+    expect(isDeleteResult({ id: "x", phase: "stopped" })).toBe(false);
+    expect(isDeleteResult({ deleted: true })).toBe(false);
+    expect(isDeleteResult({ deleted: true, eventsDeleted: Number.NaN })).toBe(
+      false
+    );
+    expect(isDeleteResult(null)).toBe(false);
+    expect(isDeleteResult(undefined)).toBe(false);
   });
 });

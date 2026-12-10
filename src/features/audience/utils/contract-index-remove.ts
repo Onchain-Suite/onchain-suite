@@ -41,6 +41,27 @@ export interface RemoveConfirmCopy {
   confirm: string;
 }
 
+/**
+ * True only for a real delete answer. A backend that predates full delete
+ * answers DELETE with a plain stop (no `deleted`, no `eventsDeleted`), which
+ * left the index in place while the app said it was removed, with "NaN
+ * indexed events". Anything else is treated as a failed remove.
+ */
+export function isDeleteResult(
+  value: unknown
+): value is ContractIndexDeleteResult {
+  const v = value as Partial<ContractIndexDeleteResult> | null;
+  return (
+    v?.deleted === true &&
+    typeof v.eventsDeleted === "number" &&
+    Number.isFinite(v.eventsDeleted)
+  );
+}
+
+/** Shown when the server answered DELETE without deleting. */
+export const NOT_DELETED_MESSAGE =
+  "The server did not delete this index. It may still be updating; try again in a few minutes.";
+
 /** The confirm dialog's words. Destructive, so it says exactly what goes. */
 export function removeConfirmCopy(index: ContractIndexView): RemoveConfirmCopy {
   return {

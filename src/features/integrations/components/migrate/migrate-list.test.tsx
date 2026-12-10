@@ -42,7 +42,7 @@ describe("MigrateList", () => {
 
     // Mailchimp has an importer and leaves campaign history behind.
     expect(card("Mailchimp")).toHaveTextContent("Some data stays behind");
-    expect(within(card("Mailchimp")).getByLabelText("Connected")).toBeTruthy();
+    expect(within(card("Mailchimp")).getByText("Connected")).toBeTruthy();
     // No importer: it comes in as a file, so nothing is promised.
     expect(card("Substack")).toHaveTextContent("Comes in as a CSV export");
     expect(card("Substack")).not.toHaveTextContent("Everything comes across");

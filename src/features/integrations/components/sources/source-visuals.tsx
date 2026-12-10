@@ -14,6 +14,7 @@ import { useState } from "react";
 
 import { Icon, type IconSvgElement } from "@/components/common";
 import { Badge } from "@/components/reui/badge";
+import { IconTile } from "@/components/reui/icon-tile";
 
 import { cn } from "@/lib/utils";
 
@@ -43,6 +44,8 @@ export const FRESH_ICON: Record<Freshness, IconSvgElement> = {
 export interface SourceMarkProps {
   /** Anything with a catalog id, a name and, when it is a vendor's, their domain. */
   source: Pick<DataSource, "id" | "name" | "domain">;
+  /** `tile` puts the mark in ReUI's elevated IconTile, for catalog cards. */
+  variant?: "plain" | "tile";
   className?: string;
 }
 
@@ -58,33 +61,56 @@ export interface SourceMarkProps {
  * marks, so in dark mode a logo sits on a near-white plate (`logo-plate`). The
  * monogram keeps the dark tile: it is our own text and reads there already.
  */
-export function SourceMark({ source, className }: SourceMarkProps) {
+export function SourceMark({
+  source,
+  variant = "plain",
+  className,
+}: SourceMarkProps) {
   const [failed, setFailed] = useState(false);
   const src = markSrc(source);
   const show = src !== null && !failed;
+  const content = show ? (
+    // Vendor favicon by domain, painted over the monogram; falls back on error.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      className="size-1/2 object-contain"
+      onError={() => setFailed(true)}
+    />
+  ) : (
+    source.name[0]?.toUpperCase()
+  );
+  const plate = show && "dark:border-logo-plate-border dark:bg-logo-plate";
+
+  if (variant === "tile") {
+    return (
+      <IconTile
+        aria-hidden="true"
+        variant="elevated"
+        className={cn(
+          "overflow-hidden text-sm font-semibold text-muted-foreground",
+          plate,
+          className
+        )}
+      >
+        {content}
+      </IconTile>
+    );
+  }
+
   return (
     <span
       aria-hidden="true"
       className={cn(
         "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted text-sm font-semibold text-muted-foreground",
-        show && "dark:border-logo-plate-border dark:bg-logo-plate",
+        plate,
         className
       )}
     >
-      {show ? (
-        // Vendor favicon by domain, painted over the monogram; falls back on error.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={src}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="size-1/2 object-contain"
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        source.name[0]?.toUpperCase()
-      )}
+      {content}
     </span>
   );
 }
@@ -94,9 +120,9 @@ export function FreshChip({ freshness }: { freshness: Freshness }) {
   return (
     <span
       title={FRESHNESS[freshness].can}
-      className="inline-flex items-center gap-1 text-[11px] text-muted-foreground"
+      className="inline-flex items-center gap-1 text-xs text-muted-foreground"
     >
-      <Icon icon={FRESH_ICON[freshness]} className="size-3" />
+      <Icon icon={FRESH_ICON[freshness]} className="size-3.5" />
       {FRESHNESS[freshness].label}
     </span>
   );

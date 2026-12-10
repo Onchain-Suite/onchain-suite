@@ -26,6 +26,36 @@ describe("contractsTile", () => {
   });
 });
 
+describe("tile state", () => {
+  // The badge is only as sure as the data: no badge while checking.
+  it("claims nothing while checking and flags a failed read", () => {
+    expect(contractsTile(undefined).state).toBe("checking");
+    expect(productEventsTile(undefined).state).toBe("checking");
+    expect(contractsTile(null).state).toBe("error");
+    expect(productEventsTile(null).state).toBe("error");
+  });
+
+  it("tells not set up, waiting, test-only and live apart", () => {
+    expect(contractsTile(0).state).toBe("none");
+    expect(contractsTile(2).state).toBe("live");
+    expect(productEventsTile({ events: [], windowDays: 30 }).state).toBe(
+      "waiting"
+    );
+    expect(
+      productEventsTile({
+        events: [{ event: "swap", count: 3, test: true }],
+        windowDays: 30,
+      }).state
+    ).toBe("test");
+    expect(
+      productEventsTile({
+        events: [{ event: "swap", count: 3 }],
+        windowDays: 30,
+      }).state
+    ).toBe("live");
+  });
+});
+
 describe("productEventsTile", () => {
   it("tells loading, a failed read and an empty catalog apart", () => {
     expect(productEventsTile(undefined).headline).toBe("Checking…");
@@ -47,6 +77,7 @@ describe("productEventsTile", () => {
       })
     ).toEqual({
       label: "Product events",
+      state: "live",
       headline: "2 events arriving",
       detail: "1,234 in the last 30 days",
     });

@@ -40,4 +40,18 @@ describe("SourceMark", () => {
       "dark:bg-logo-plate"
     );
   });
+
+  // Catalog cards put the mark in ReUI's elevated IconTile; the plate stays.
+  it("keeps the dark-mode plate inside the icon tile", () => {
+    const { container } = render(
+      <SourceMark
+        source={{ id: "attio", name: "Attio", domain: "attio.com" }}
+        variant="tile"
+      />
+    );
+    const tile = container.firstElementChild;
+    expect(tile?.getAttribute("data-slot")).toBe("icon-tile");
+    expect(tile?.getAttribute("data-variant")).toBe("elevated");
+    expect(tile?.className).toContain("dark:bg-logo-plate");
+  });
 });

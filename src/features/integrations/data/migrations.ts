@@ -96,6 +96,14 @@ export const MIGRATIONS: Migration[] = [
     name: "Substack",
     category: "email",
     brings: "The subscriber export, as a contact list",
+    // Substack has no subscriber API. Its export is a ZIP, which the audience
+    // import unpacks to the subscriber CSV inside (email_list.<pub>.csv).
+    fileExport: {
+      label: "Upload the ZIP Substack gives you",
+      guide:
+        "Substack has no subscriber API, so this comes from its export. In Substack, open Settings, then Exports, create a new export and download it. Upload the ZIP Substack gives you as it is: the subscriber list inside is found for you and matched with the Substack columns.",
+      action: "Upload the Substack ZIP",
+    },
   },
   // Mirror rebranded to Paragraph (mirror.xyz now redirects there), so the
   // two are one entry, still found by searching "mirror". The old "mirror"

@@ -60,7 +60,11 @@ export function MigrationCard({
   connected,
   onOpen,
 }: MigrationCardProps) {
-  const c = COVERAGE[coverage];
+  const base = COVERAGE[coverage];
+  const c =
+    coverage === "file" && migration.fileExport
+      ? { ...base, label: migration.fileExport.label }
+      : base;
   return (
     <CatalogCard
       mark={<SourceMark source={migration} variant="tile" />}

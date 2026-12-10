@@ -91,4 +91,18 @@ export interface Migration {
   brings: string;
   /** What does not, stated rather than discovered. */
   leaves?: string;
+  /**
+   * For a tool with no importer whose export is not a plain CSV: what the
+   * card says, how to get the file, and the button that goes to the import.
+   */
+  fileExport?: MigrationFileExport;
+}
+
+export interface MigrationFileExport {
+  /** Card footer, in place of the generic "Comes in as a CSV export". */
+  label: string;
+  /** How to get the export and what to upload. */
+  guide: string;
+  /** The button that opens the import. */
+  action: string;
 }

@@ -43,8 +43,12 @@ describe("MigrateList", () => {
     // Mailchimp has an importer and leaves campaign history behind.
     expect(card("Mailchimp")).toHaveTextContent("Some data stays behind");
     expect(within(card("Mailchimp")).getByText("Connected")).toBeTruthy();
-    // No importer: it comes in as a file, so nothing is promised.
-    expect(card("Substack")).toHaveTextContent("Comes in as a CSV export");
+    // No importer: it comes in as a file, so nothing is promised. Substack's
+    // file is the ZIP its export gives, uploaded as is.
+    expect(card("Substack")).toHaveTextContent(
+      "Upload the ZIP Substack gives you"
+    );
+    expect(card("Substack")).not.toHaveTextContent("Comes in as a CSV export");
     expect(card("Substack")).not.toHaveTextContent("Everything comes across");
     // Klaviyo, Customer.io, Braze and Paragraph have importers on the server.
     for (const name of ["Klaviyo", "Customer.io", "Braze", "Paragraph"]) {

@@ -34,7 +34,7 @@ export const ImportUploadSection = memo(function ImportUploadSection({
       <input
         ref={file.fileInputRef}
         type="file"
-        accept=".csv,.json"
+        accept=".csv,.json,.zip"
         onChange={file.handleFileInput}
         className="hidden"
       />

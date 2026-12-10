@@ -229,7 +229,9 @@ describe("InAppIntegration", () => {
     render(wrap(<InAppIntegration />));
 
     fireEvent.click(screen.getByRole("button", { name: "Manage origins" }));
-    const input = await screen.findByPlaceholderText("https://app.example.com");
+    const input = await screen.findByPlaceholderText(
+      "https://app.example.com or app://com.example.app"
+    );
     fireEvent.change(input, { target: { value: "app.test.dev" } });
     fireEvent.click(screen.getByRole("button", { name: "Add" }));
 

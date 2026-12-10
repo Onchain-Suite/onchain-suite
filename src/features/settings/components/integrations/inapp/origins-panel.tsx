@@ -53,13 +53,19 @@ const OriginsPanel = memo(function OriginsPanel({
         }}
       >
         <div className="space-y-2">
-          <Label className="text-sm font-medium text-foreground">Origin</Label>
+          <Label className="text-sm font-medium text-foreground">
+            Website or app
+          </Label>
           <Input
             value={originInput}
             onChange={(e) => setOriginInput(e.target.value)}
-            placeholder="https://app.example.com"
+            placeholder="https://app.example.com or app://com.example.app"
             className="h-10"
           />
+          <p className="text-xs text-muted-foreground">
+            For a mobile app, enter app:// followed by its iOS bundle ID or
+            Android application ID.
+          </p>
         </div>
         <div className="space-y-2">
           <Label className="text-sm font-medium text-foreground">

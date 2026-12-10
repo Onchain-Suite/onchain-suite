@@ -6,6 +6,7 @@ import {
   migrationTotals,
   runPanelStatus,
   runStartLabel,
+  syncStats,
   syncTotals,
   toRunStatus,
 } from "./runs";
@@ -141,5 +142,26 @@ describe("totals", () => {
   it("never lets a hostile number through", () => {
     const t = syncTotals({ scanned: NaN, created: -5, skipped: Infinity });
     expect(t).toMatchObject({ read: 0, created: 0, skipped: 0 });
+  });
+});
+
+describe("syncStats", () => {
+  it("shows New contacts for a source that creates them", () => {
+    const labels = syncStats(syncTotals({ scanned: 9, created: 4 })).map(
+      (s) => s.label
+    );
+    expect(labels).toEqual(["Read", "New contacts", "Already here", "Skipped"]);
+  });
+
+  it("shows Updated for a source that refreshes contacts (GA4)", () => {
+    const stats = syncStats(
+      syncTotals({ scanned: 12, rows: 30, updated: 5, alreadySynced: 7 })
+    );
+    expect(stats).toEqual([
+      { label: "Read", value: 12 },
+      { label: "Updated", value: 5 },
+      { label: "Already here", value: 7 },
+      { label: "Skipped", value: 0 },
+    ]);
   });
 });

@@ -46,4 +46,6 @@ export interface ConnectorDef {
   scheduled?: boolean;
   /** Where to get the credential, shown under the form. */
   where?: string;
+  /** What a sync of this source does, when the generic sentence is not true of it. */
+  intro?: string;
 }

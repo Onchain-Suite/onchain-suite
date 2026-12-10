@@ -108,7 +108,12 @@ describe("sourceStatus", () => {
   });
 
   it("reads anything with no backend as soon, but keeps the events API and CSV", () => {
-    expect(sourceStatus(byId("ga4"), [], 0)).toBe("soon");
+    // Every catalog source has a backend now (GA4 and Spindl were the last,
+    // 2026-12-10), so the rule is checked on one that does not exist.
+    expect(sourceStatus({ ...byId("ga4"), id: "no-backend" }, [], 0)).toBe(
+      "soon"
+    );
+    expect(sourceStatus(byId("ga4"), [], 0)).toBe("available");
     expect(sourceStatus(byId("sdk"), [], 0)).toBe("available");
     expect(sourceStatus(byId("csv"), [], 0)).toBe("available");
   });
@@ -125,6 +130,7 @@ describe("sourceStatus", () => {
       "n8n",
       "indexer",
       "webhook-in",
+      "spindl",
     ]) {
       expect(sourceStatus(byId(id), [], 0), id).toBe("available");
     }

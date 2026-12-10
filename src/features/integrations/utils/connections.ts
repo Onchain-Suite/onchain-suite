@@ -33,6 +33,17 @@ export function connectionLabel(
   return pick ?? null;
 }
 
+/**
+ * A sentence the server's check left about what it saw when connecting (GA4:
+ * how many wallets were on the site in the last 30 minutes). Null when none.
+ */
+export function connectionNote(
+  c: ConnectionSummary | null | undefined
+): string | null {
+  const note = c?.config.checkNote;
+  return typeof note === "string" && note.trim() ? note.trim() : null;
+}
+
 export const findConnection = (
   list: ConnectionSummary[] | undefined,
   connector: string

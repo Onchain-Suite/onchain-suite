@@ -115,6 +115,7 @@ export function toDataSync(raw: unknown): DataSyncResult {
   return {
     rows: n(o.rows),
     created: n(o.created),
+    updated: typeof o.updated === "number" ? n(o.updated) : null,
     alreadySynced: n(o.alreadySynced),
     skipped: n(o.skipped),
   };

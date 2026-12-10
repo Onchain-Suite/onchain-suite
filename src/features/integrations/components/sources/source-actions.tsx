@@ -128,10 +128,7 @@ function DataSync({ def }: { def: ConnectorDef }) {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">
-        Pull the rows in as contacts. Up to 10,000 rows and 50 columns; rows
-        already here are matched, not duplicated.
-      </p>
+      <p className="text-sm text-muted-foreground">{syncIntro(def)}</p>
       <Button size="sm" onClick={() => sync.mutate()} disabled={sync.isPending}>
         <ArrowPathIcon
           aria-hidden="true"
@@ -149,7 +146,9 @@ function DataSync({ def }: { def: ConnectorDef }) {
             r
               ? [
                   { label: "Rows", value: r.rows },
-                  { label: "New contacts", value: r.created },
+                  r.updated === null
+                    ? { label: "New contacts", value: r.created }
+                    : { label: "Updated", value: r.updated },
                   { label: "Already here", value: r.alreadySynced },
                   { label: "Skipped", value: r.skipped },
                 ]

@@ -39,6 +39,17 @@ export function PushSourcePanel({ ingest }: PushSourcePanelProps) {
       <p className="text-sm text-muted-foreground">{ingest.where}</p>
       <CopyRow label="URL" value={`${API_BASE_URL}${ingest.path}`} />
       <CopyRow label="Header" value={AUTH_HEADER} />
+      {ingest.example ? (
+        <div className="space-y-1">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-xs text-muted-foreground">Example body</span>
+            <CopyButton value={ingest.example} label="Copy example body" />
+          </div>
+          <pre className="max-h-56 overflow-auto rounded bg-muted px-2 py-1.5 text-xs text-foreground">
+            {ingest.example}
+          </pre>
+        </div>
+      ) : null}
       <p className="text-xs text-muted-foreground">
         Use a secret key with write access. A test key is accepted and stores
         nothing, so you can check the setup first.

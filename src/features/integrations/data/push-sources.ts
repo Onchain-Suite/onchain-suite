@@ -3,7 +3,8 @@
  * workspace's sk_ key as a Bearer token. Nothing is saved on our side, so
  * there is no credential form and no "connected" state, only the URL and
  * where to paste it. Paths mirror the backend's ingest controllers (staging,
- * 2026-12-09: src/events/sources/*, src/automations/indexer/indexer-ingest).
+ * 2026-12-09: src/events/sources/*, src/automations/indexer/indexer-ingest;
+ * Spindl 2026-12-10: src/modules/integrations/spindl).
  * A sk_test_ key is accepted and dry-runs.
  */
 
@@ -12,7 +13,24 @@ export interface PushIngest {
   path: string;
   /** Where, in the other tool, the URL and key go. */
   where: string;
+  /** A body to copy, when the shape is ours rather than the other tool's. */
+  example?: string;
 }
+
+const SPINDL_EXAMPLE = `{
+  "attributions": [
+    {
+      "address": "0x1111111111111111111111111111111111111111",
+      "referrerAddress": "0x2222222222222222222222222222222222222222",
+      "referralCode": "kunal",
+      "campaign": "Summer swap",
+      "source": "x",
+      "medium": "social",
+      "link": "https://spindl.link/abcd",
+      "attributedAt": "2026-12-01T10:00:00Z"
+    }
+  ]
+}`;
 
 export const PUSH_INGEST: Record<string, PushIngest> = {
   segment: {
@@ -59,6 +77,12 @@ export const PUSH_INGEST: Record<string, PushIngest> = {
     path: "/integrations/webhook/events",
     where:
       "POST JSON to this URL from your backend, with the Authorization header below.",
+  },
+  spindl: {
+    path: "/integrations/spindl/attributions",
+    where:
+      'Spindl has no API we can read, so post its attribution rows here: from Spindl\'s daily data export, or from your app when it sees a ?ref= code. Only address is required. Up to 100 rows a request, or 1,000 with "history": true for a past export (stored without starting Loops).',
+    example: SPINDL_EXAMPLE,
   },
   indexer: {
     path: "/integrations/indexer/{provider}/events",

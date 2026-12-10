@@ -14,7 +14,10 @@ import { Button } from "@/components/ui/button";
 
 import type { ConnectionSummary } from "@/integrations/contracts";
 import type { ConnectorDef } from "@/integrations/types/connectors";
-import { connectionLabel } from "@/integrations/utils/connections";
+import {
+  connectionLabel,
+  connectionNote,
+} from "@/integrations/utils/connections";
 
 const dateFmt = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -68,6 +71,7 @@ export function ConnectionStatus({
 
   const label = connectionLabel(connection);
   const verified = verifiedOn(connection.verifiedAt);
+  const note = connectionNote(connection);
   return (
     <div className="flex flex-wrap items-center gap-3">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -83,6 +87,9 @@ export function ConnectionStatus({
           <span className="text-xs text-muted-foreground">
             Credential verified {verified}
           </span>
+        ) : null}
+        {note ? (
+          <span className="text-xs text-muted-foreground">{note}</span>
         ) : null}
       </div>
       <div className="flex items-center gap-1">

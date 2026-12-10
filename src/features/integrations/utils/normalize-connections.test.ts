@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   toConnection,
   toConnectionList,
+  toDataSync,
   toIdentitySync,
   toIterableStatus,
   toMigrationResult,
@@ -93,5 +94,18 @@ describe("toIterableStatus", () => {
     });
     expect(done.result?.created).toBe(5);
     expect(done.result?.held.invalid).toBe(0);
+  });
+});
+
+describe("toDataSync", () => {
+  it("keeps updated only when the server sent it (GA4)", () => {
+    expect(toDataSync({ rows: 30, updated: 5, alreadySynced: 7 })).toEqual({
+      rows: 30,
+      created: 0,
+      updated: 5,
+      alreadySynced: 7,
+      skipped: 0,
+    });
+    expect(toDataSync({ rows: 3, created: 2 }).updated).toBeNull();
   });
 });

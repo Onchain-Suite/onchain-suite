@@ -45,6 +45,12 @@ describe("connectors", () => {
     expect(keys("formo")).toEqual(["apiKey"]);
     expect(keys("subgraph")).toEqual(["subgraphUrl", "entity", "walletField"]);
     expect(keys("rpc")).toEqual(["rpcUrl", "contractAddress", "startBlock"]);
+    expect(keys("ga4")).toEqual([
+      "propertyId",
+      "serviceAccountKey",
+      "walletDimension",
+      "lookbackDays",
+    ]);
   });
 
   it("marks only the syncs the server also runs on a schedule", () => {
@@ -52,7 +58,24 @@ describe("connectors", () => {
       .filter((c) => c.scheduled)
       .map((c) => c.id)
       .sort();
-    expect(scheduled).toEqual(["clerk", "dynamic", "privy", "rpc"]);
+    expect(scheduled).toEqual(["clerk", "dynamic", "ga4", "privy", "rpc"]);
+  });
+
+  it("connects GA4 with a secret key file and two optional fields", () => {
+    const ga4 = connectorFor("ga4");
+    expect(ga4).toMatchObject({ action: "data-sync", scheduled: true });
+    const fields = Object.fromEntries(
+      (ga4?.fields ?? []).map((f) => [f.key, f])
+    );
+    expect(fields.propertyId).toMatchObject({ type: "text", required: true });
+    expect(fields.serviceAccountKey).toMatchObject({
+      type: "secret",
+      required: true,
+    });
+    expect(fields.walletDimension?.required).toBe(false);
+    expect(fields.lookbackDays?.required).toBe(false);
+    // Spindl has no API to read, so it is a push source, not a connect form.
+    expect(connectorFor("spindl")).toBeNull();
   });
 
   it("still resolves the catalog ids that differ from the backend's", () => {

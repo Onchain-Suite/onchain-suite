@@ -126,9 +126,27 @@ export function syncTotals(totals: Record<string, unknown>) {
   return {
     read: num(totals.scanned) || num(totals.rows) || num(totals.wallets),
     created: num(totals.created),
+    // GA4 refreshes attributes on contacts rather than creating them, so it
+    // reports how many it changed. `null` when the connector does not say.
+    updated: typeof totals.updated === "number" ? num(totals.updated) : null,
     alreadySynced: num(totals.alreadySynced),
     skipped: num(totals.skipped),
     truncated: totals.truncatedAtCap === true || totals.truncated === true,
     warnings: notices(totals.warnings),
   };
+}
+
+/**
+ * The four numbers a sync run shows. A source that refreshes contacts rather
+ * than creating them (GA4) reports `updated`, shown in place of "New contacts".
+ */
+export function syncStats(t: ReturnType<typeof syncTotals>) {
+  return [
+    { label: "Read", value: t.read },
+    t.updated === null
+      ? { label: "New contacts", value: t.created }
+      : { label: "Updated", value: t.updated },
+    { label: "Already here", value: t.alreadySynced },
+    { label: "Skipped", value: t.skipped },
+  ];
 }

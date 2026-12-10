@@ -4,6 +4,7 @@ import type { ConnectionSummary, MigrationResult } from "../contracts";
 import { connectorFor, CONNECTORS } from "../data/connectors";
 import {
   connectionLabel,
+  connectionNote,
   connectionState,
   EMPTY_MIGRATION,
   EMPTY_SYNC,
@@ -60,6 +61,17 @@ describe("connectionLabel", () => {
       "My app"
     );
     expect(connectionLabel(conn({ config: {} }))).toBeNull();
+  });
+});
+
+describe("connectionNote", () => {
+  it("reads the note the server's check left, and nothing else", () => {
+    expect(
+      connectionNote(conn({ config: { checkNote: " 3 wallets active. " } }))
+    ).toBe("3 wallets active.");
+    expect(connectionNote(conn({ config: { checkNote: 3 } }))).toBeNull();
+    expect(connectionNote(conn({ config: {} }))).toBeNull();
+    expect(connectionNote(null)).toBeNull();
   });
 });
 

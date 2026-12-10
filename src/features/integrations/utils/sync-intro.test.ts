@@ -34,4 +34,11 @@ describe("syncIntro", () => {
     expect(intro("formo")).toMatch(/Pull everyone Formo holds/);
     expect(intro("subgraph")).toMatch(/Pull everyone Subgraph holds/);
   });
+
+  it("says GA4 reads a report window, not a contract or a table", () => {
+    const text = intro("ga4");
+    expect(text).toMatch(/every 6 hours/);
+    expect(text).toMatch(/24 to 48 hours/);
+    expect(text).not.toMatch(/contract|rows/);
+  });
 });

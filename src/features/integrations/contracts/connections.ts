@@ -47,6 +47,9 @@ export interface IdentitySyncResult {
 export interface DataSyncResult {
   rows: number;
   created: number;
+  /** Contacts whose attributes changed. Only GA4 reports it (2026-12-10);
+   *  null for a source that creates contacts instead. */
+  updated: number | null;
   alreadySynced: number;
   skipped: number;
 }

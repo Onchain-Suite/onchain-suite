@@ -22,6 +22,7 @@ import {
   isRunLive,
   runPanelStatus,
   runStartLabel,
+  syncStats,
   syncTotals,
 } from "@/integrations/utils/runs";
 
@@ -99,12 +100,7 @@ export function SourceRun({ def, intro, fallback }: SourceRunProps) {
           error={r.run.error}
           inPanel
           onStop={r.isStopping ? undefined : () => r.stop()}
-          stats={[
-            { label: "Read", value: t.read },
-            { label: "New contacts", value: t.created },
-            { label: "Already here", value: t.alreadySynced },
-            { label: "Skipped", value: t.skipped },
-          ]}
+          stats={syncStats(t)}
           notes={[
             ...(r.run.incomplete
               ? [

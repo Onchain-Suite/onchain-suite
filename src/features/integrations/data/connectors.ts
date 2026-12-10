@@ -226,6 +226,39 @@ const DEFS: ConnectorDef[] = [
     route: "google-sheets",
   },
   {
+    id: "ga4",
+    label: "Google Analytics 4",
+    connect: "paste",
+    fields: [
+      text("propertyId", "Property ID", {
+        placeholder: "412345678",
+        hint: "GA4 Admin → Property details. The number, not the G- measurement ID.",
+      }),
+      secret("serviceAccountKey", "Service account key (JSON)", {
+        placeholder: '{"type": "service_account", …}',
+        hint: "Paste the whole .json key file. Its client_email must be a Viewer on the property.",
+      }),
+      optional(
+        text("walletDimension", "Wallet dimension", {
+          placeholder: "customUser:wallet_address",
+          hint: "The custom dimension that holds the signed-in wallet. Blank uses customUser:wallet_address.",
+        })
+      ),
+      optional(
+        text("lookbackDays", "Days to read", {
+          placeholder: "90",
+          hint: "Each sync reads this many recent days, 1 to 365. Blank uses 90.",
+        })
+      ),
+    ],
+    action: "data-sync",
+    scheduled: true,
+    where:
+      "Google Cloud → IAM → Service accounts: create one, then Keys → Add key → JSON, and enable the Google Analytics Data API in that project. In GA4 Admin → Property access management, add the account's email with the Viewer role.",
+    intro:
+      "Reads first-touch source, medium and campaign, and recent sessions, for every wallet your property records, then refreshes every 6 hours. GA4 takes 24 to 48 hours to process a day, so the newest visits arrive late.",
+  },
+  {
     id: "formo",
     label: "Formo",
     connect: "paste",

@@ -13,11 +13,13 @@ import { ContractIndexRetryNotice } from "./contract-index-retry-notice";
 import { contractIndexQueries } from "@/audience/contract-index.queries";
 import type { ContractIndexView } from "@/audience/contracts";
 import { useContractIndexAction } from "@/audience/hooks/use-contract-index-action";
+import { useRemoveContractIndex } from "@/audience/hooks/use-remove-contract-index";
 import {
   formatCount,
   PHASE_PRESENTATION,
   progressPercent,
 } from "@/audience/utils/contract-index";
+import { removedMessage } from "@/audience/utils/contract-index-remove";
 
 export interface ContractIndexStatusProps {
   orgId: string | null;
@@ -27,7 +29,8 @@ export interface ContractIndexStatusProps {
 
 /**
  * After submit: the index's phase, events indexed and progress, kept fresh,
- * with Stop / Resume, and the retry state (Retry lives in the failed alert).
+ * with Stop / Resume / Remove, and the retry state (Retry lives in the failed
+ * alert). Once removed, it says what was deleted instead.
  */
 export function ContractIndexStatus({
   orgId,
@@ -41,7 +44,16 @@ export function ContractIndexStatus({
   const answered = action.result?.id === created.id ? action.result : null;
   const index =
     listQuery.data?.find((i) => i.id === created.id) ?? answered ?? created;
+  const removal = useRemoveContractIndex(orgId);
   const percent = progressPercent(index.progress);
+
+  if (removal.removed?.id === created.id) {
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        {removedMessage(index, removal.removed.result)}
+      </p>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -97,6 +109,7 @@ export function ContractIndexStatus({
               index={index}
               action={action}
               only={["stop", "resume"]}
+              removal={removal}
             />
           </div>
           {index.events.length > 0 ? (

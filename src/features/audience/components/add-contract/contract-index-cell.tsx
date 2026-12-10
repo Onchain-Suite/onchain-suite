@@ -6,6 +6,7 @@ import { ContractIndexActions } from "./contract-index-actions";
 import { ContractIndexPhaseBadge } from "./contract-index-phase-badge";
 import type { ContractIndexView } from "@/audience/contracts";
 import { useContractIndexAction } from "@/audience/hooks/use-contract-index-action";
+import { useRemoveContractIndex } from "@/audience/hooks/use-remove-contract-index";
 import { formatCount, progressPercent } from "@/audience/utils/contract-index";
 import {
   indexRetryState,
@@ -14,7 +15,8 @@ import {
 
 /**
  * The Indexing column: phase, events indexed and, while backfilling,
- * progress; the retry state or why it failed; Stop, Resume or Retry.
+ * progress; the retry state or why it failed; Stop, Resume or Retry, and
+ * Remove.
  */
 export function ContractIndexCell({
   index,
@@ -30,6 +32,7 @@ export function ContractIndexCell({
 function IndexedCell({ index }: { index: ContractIndexView }) {
   const { organizationId } = useAccountOrg();
   const action = useContractIndexAction(organizationId ?? null);
+  const removal = useRemoveContractIndex(organizationId ?? null);
   const percent = progressPercent(index.progress);
   const retry = indexRetryState(index);
   const note =
@@ -61,7 +64,7 @@ function IndexedCell({ index }: { index: ContractIndexView }) {
           {note}
         </span>
       ) : null}
-      <ContractIndexActions index={index} action={action} />
+      <ContractIndexActions index={index} action={action} removal={removal} />
     </span>
   );
 }

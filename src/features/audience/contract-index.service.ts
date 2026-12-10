@@ -2,6 +2,7 @@ import { request } from "./audience-request";
 import type {
   ContractExplorerDetail,
   ContractIndexAction,
+  ContractIndexDeleteResult,
   ContractIndexView,
   CreateContractIndexInput,
   IndexableChain,
@@ -11,6 +12,7 @@ import type {
 export type {
   ContractExplorerDetail,
   ContractIndexAction,
+  ContractIndexDeleteResult,
   ContractIndexView,
   CreateContractIndexInput,
   IndexableChain,
@@ -25,6 +27,11 @@ export type {
  */
 export const CONTRACT_LOOKUP_TIMEOUT_MS = 30_000;
 export const CONTRACT_INDEX_CREATE_TIMEOUT_MS = 45_000;
+/**
+ * Remove deletes up to a batch of events in one transaction and keeps going
+ * for about 8s before the worker takes over, so 30s bounds it with room.
+ */
+export const CONTRACT_INDEX_DELETE_TIMEOUT_MS = 30_000;
 const DEFAULT_TIMEOUT_MS = 15_000;
 
 /** `POST /contracts/indexes/:id/{action}`; 409 codes in ContractIndexActionErrorCode. */
@@ -121,6 +128,21 @@ export const contractIndexService = {
    */
   stop(indexId: string, orgId?: string): Promise<ContractIndexView> {
     return postIndexAction("stop", indexId, orgId);
+  },
+
+  /**
+   * Remove: permanently delete the index and every event it wrote. Not
+   * reversible; Stop is the one that keeps the events.
+   */
+  remove(indexId: string, orgId?: string): Promise<ContractIndexDeleteResult> {
+    return request<ContractIndexDeleteResult>(
+      {
+        method: "DELETE",
+        url: `/contracts/indexes/${encodeURIComponent(indexId)}`,
+        timeout: CONTRACT_INDEX_DELETE_TIMEOUT_MS,
+      },
+      orgId
+    );
   },
 
   /** Start a stopped index again from where it stopped. */

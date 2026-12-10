@@ -16,9 +16,10 @@ import { Button } from "@/components/ui/button";
 
 import { SourceFacts } from "./source-facts";
 import { FRESH_ICON, SourceMark } from "./source-visuals";
+import { WalletKitSnippets } from "./wallet-kit-snippets";
 import { connectorFor } from "@/integrations/data/connectors";
-import { sdkCaptureFor } from "@/integrations/data/sdk-capture";
 import { FRESHNESS } from "@/integrations/data/sources";
+import { WALLET_KIT_SOURCE_ID } from "@/integrations/data/wallet-kits";
 import type { DataSource, SourceStatus } from "@/integrations/types/sources";
 
 export interface SourceDetailProps {
@@ -93,7 +94,7 @@ export function SourceDetail({
         ) : effective === "soon" ? null : (
           <Button size="sm" onClick={() => onConnect(source)}>
             <Icon icon={PlusSignIcon} />
-            {sdkCaptureFor(source.id) ? "Set up" : "Connect"}
+            Connect
           </Button>
         )}
       </header>
@@ -129,6 +130,12 @@ export function SourceDetail({
               <p className="text-sm leading-relaxed text-muted-foreground">
                 {source.configure}
               </p>
+            </Section>
+          ) : null}
+
+          {source.id === WALLET_KIT_SOURCE_ID ? (
+            <Section title="Works with your wallet kit">
+              <WalletKitSnippets />
             </Section>
           ) : null}
         </Frame>

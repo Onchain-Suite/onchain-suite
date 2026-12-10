@@ -19,7 +19,7 @@ import {
   isAddressLike,
   isSyntheticWalletEmail,
   portfolioUsd,
-  readChannels,
+  profileReach,
 } from "../utils";
 
 const DevicePhoneMobileIcon = hugeicon(
@@ -50,20 +50,17 @@ export function toDetailMemberFromProfile(p: AudienceProfile): DetailMember {
     rawEmail && !isSyntheticWalletEmail(rawEmail) ? rawEmail : undefined;
   const nameField = typeof p.name === "string" ? p.name.trim() : "";
   const name = nameField && !isAddressLike(nameField) ? nameField : undefined;
-  const verified = p.status === "verified";
-  // Prefer the server's real per-channel reachability; fall back to a heuristic
-  // only when the API didn't return a `channels` object.
-  const channels = readChannels(p);
+  // The shared definition: the server's channels, else presence, and an
+  // unsubscribed or suppressed email is off.
+  const reach = profileReach(p);
   return {
     id: p.id,
     name,
     email,
     walletFull,
     walletShort: wallet,
-    emailReachable: channels
-      ? Boolean(channels.email)
-      : Boolean(email) || (verified && Boolean(walletFull)),
-    pushReachable: channels ? Boolean(channels.inapp) : Boolean(walletFull),
+    emailReachable: reach.email,
+    pushReachable: reach.push,
     portfolioUsd: portfolioUsd(p),
   };
 }

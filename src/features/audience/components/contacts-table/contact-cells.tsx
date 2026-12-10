@@ -18,9 +18,12 @@ const DASH = (
 
 /** The channels this contact can be reached on now; "None" when it has none. */
 export const ReachCell = memo(function ReachCell({ row }: { row: ContactRow }) {
-  const any = row.reach.email || row.reach.push || row.reach.x;
+  // An opted-out email still shows, muted, so the address is not mistaken
+  // for a contact with no email at all.
+  const any =
+    row.reach.email || row.reach.push || row.reach.x || row.emailOptOut;
   return any ? (
-    <ChannelDots reach={row.reach} />
+    <ChannelDots reach={row.reach} emailOptOut={row.emailOptOut} />
   ) : (
     <span className="text-xs text-muted-foreground">None</span>
   );

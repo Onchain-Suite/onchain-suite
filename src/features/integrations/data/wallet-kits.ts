@@ -1,21 +1,27 @@
-import type { SdkCaptureGuide } from "../types/sources";
+import type { WalletKitSnippet } from "../types/sources";
 
 /**
- * Setup for the wallet-auth vendors we can only hear from through our SDK
- * (no user API, no signup webhooks). Each snippet takes the address from the
- * vendor's own client and hands it to `os.start(address)`, with the vendor's
- * EIP-1193 provider as the signer (`provider` in @onchainsuite/sdk's
- * options). Init and start are copied from the SDK README; nothing else is
- * sent, so only the wallet comes through.
+ * Setup for the wallet kits that have no user API and no signup webhooks
+ * (Reown, Web3Auth, Magic). They are not sources of their own: the Our SDK
+ * card shows these under "Works with your wallet kit". Each snippet takes the
+ * address from the kit's own client and hands it to `os.start(address)`, with
+ * the kit's EIP-1193 provider as the signer (`provider` in
+ * @onchainsuite/sdk's options). Init and start are copied from the SDK
+ * README; nothing else is sent, so only the wallet comes through.
  */
+
+/** The catalog source whose detail page carries the wallet-kit setup. */
+export const WALLET_KIT_SOURCE_ID = "sdk";
 
 const INIT = `const os = new OnchainSuite("pk_live_…", {
   apiBaseUrl: "https://api.onchainsuite.com",`;
 
 export const SDK_INSTALL = "npm i @onchainsuite/sdk";
 
-export const SDK_CAPTURE: Readonly<Record<string, SdkCaptureGuide>> = {
-  reown: {
+export const WALLET_KITS: readonly WalletKitSnippet[] = [
+  {
+    id: "reown",
+    name: "Reown",
     hook: "useAppKitAccount()",
     snippet: `import { useAppKitAccount, useAppKitProvider } from "@reown/appkit/react";
 import { OnchainSuite } from "@onchainsuite/sdk";
@@ -37,7 +43,9 @@ export function OnchainSuiteBridge() {
   return null;
 }`,
   },
-  web3auth: {
+  {
+    id: "web3auth",
+    name: "Web3Auth",
     hook: "useWeb3Auth()",
     snippet: `import { useWeb3Auth } from "@web3auth/modal/react";
 import { OnchainSuite } from "@onchainsuite/sdk";
@@ -61,7 +69,9 @@ export function OnchainSuiteBridge() {
   return null;
 }`,
   },
-  magic: {
+  {
+    id: "magic",
+    name: "Magic",
     hook: "magic.user.getInfo()",
     snippet: `import { Magic } from "magic-sdk";
 import { OnchainSuite } from "@onchainsuite/sdk";
@@ -75,10 +85,4 @@ ${INIT}
 });
 await os.start(publicAddress);`,
   },
-};
-
-/** The SDK setup for a catalog source, or null when it has a real connector. */
-export const sdkCaptureFor = (id: string): SdkCaptureGuide | null =>
-  Object.prototype.hasOwnProperty.call(SDK_CAPTURE, id)
-    ? SDK_CAPTURE[id]
-    : null;
+];

@@ -16,10 +16,8 @@ export type SourceStatus = "connected" | "available" | "soon";
 /**
  * How fresh the data is, which is not a preference: a nightly export cannot fire
  * a Loop the moment someone acts, and the UI says so at connect time.
- * `on-connect` is a vendor with no user API: a wallet arrives only when it
- * connects in the customer's app with our SDK installed.
  */
-export type Freshness = "live" | "scheduled" | "one-off" | "on-connect";
+export type Freshness = "live" | "scheduled" | "one-off";
 
 /** Copy for one freshness level: its label and what it can do. */
 export interface FreshnessMeta {
@@ -73,14 +71,18 @@ export interface DataSource {
 }
 
 /**
- * A wallet-auth vendor with no server API that lists users and no signup
- * webhooks (Reown, Web3Auth, Magic): the only way in is our SDK, called with
- * the address the vendor's client hands over after connect.
+ * A wallet kit with no server API that lists users (Reown, Web3Auth, Magic):
+ * not a source of its own, so its setup lives on the Our SDK card as a snippet
+ * that hands the address the kit gives after connect to our SDK.
  */
-export interface SdkCaptureGuide {
-  /** The vendor's own client call that yields the address, named in copy. */
+export interface WalletKitSnippet {
+  /** Stable key for the tab. */
+  id: string;
+  /** The kit's name, as its docs spell it. */
+  name: string;
+  /** The kit's own client call that yields the address, named in copy. */
   hook: string;
-  /** A paste-ready snippet: the vendor hook, then `os.start(address)`. */
+  /** A paste-ready snippet: the kit's hook, then `os.start(address)`. */
   snippet: string;
 }
 

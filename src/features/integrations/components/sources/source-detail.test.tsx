@@ -66,6 +66,28 @@ describe("SourceDetail", () => {
     expect(screen.queryByRole("button", { name: "Connect" })).toBeNull();
   });
 
+  // Wallet kits with no user API are set up on the Our SDK card instead.
+  it("shows the wallet-kit snippets on Our SDK only", () => {
+    const sdk = SOURCES.find((s) => s.id === "sdk") as DataSource;
+    render(<SourceDetail source={sdk} onBack={vi.fn()} onConnect={vi.fn()} />);
+    expect(
+      screen.getByRole("heading", { name: "Works with your wallet kit" })
+    ).toBeTruthy();
+    for (const kit of ["Reown", "Web3Auth", "Magic"]) {
+      expect(screen.getByRole("tab", { name: kit })).toBeTruthy();
+    }
+    expect(
+      screen.getByText(/useAppKitAccount\(\) gives the address/)
+    ).toBeTruthy();
+  });
+
+  it("has no wallet-kit section on other sources", () => {
+    renderDetail();
+    expect(
+      screen.queryByRole("heading", { name: "Works with your wallet kit" })
+    ).toBeNull();
+  });
+
   it("goes back to the directory", () => {
     const { onBack } = renderDetail();
     fireEvent.click(screen.getByRole("button", { name: "Sources" }));

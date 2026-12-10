@@ -1,6 +1,7 @@
 import type { AudienceProfile } from "../audience.service";
 import type { ContactFieldValues } from "../contracts";
 import { readFieldValues } from "./contact-fields";
+import { type EmailOptOut, emailOptOut } from "./email-opt-out";
 import {
   deriveDisplayName,
   extractChain,
@@ -39,6 +40,8 @@ export interface ContactRow {
   /** 0-100 health score, when the backend has scored the contact. */
   health?: number;
   reach: { email: boolean; push: boolean; x: boolean };
+  /** Why email is off although the address is on file, else null. */
+  emailOptOut: EmailOptOut | null;
   /** Captured social handles (X/Telegram/Discord/Farcaster), for row glyphs. */
   socials: SocialHandles;
   /** Derived lifecycle stage (FE-first; see utils/lifecycle). */
@@ -102,6 +105,7 @@ export const toContactRow = (p: AudienceProfile): ContactRow => {
       ...profileReach(p),
       x: channels ? Boolean(channels.x) : Boolean(socials.twitter),
     },
+    emailOptOut: emailOptOut(p),
     socials,
     stage: stageForProfile(p),
     fields: readFieldValues(p.fields),

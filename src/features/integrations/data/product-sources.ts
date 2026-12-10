@@ -91,7 +91,16 @@ export const PRODUCT_SOURCES: DataSource[] = [
     status: "available",
     freshness: "live",
     lane: "product",
-    aka: ["track", "javascript", "custom events"],
+    // Wallet kits with no user API are set up here, not as sources.
+    aka: [
+      "track",
+      "javascript",
+      "custom events",
+      "Reown",
+      "WalletConnect",
+      "Web3Auth",
+      "Magic",
+    ],
     gives:
       "track() from your own app: custom events, no limits, needs an engineer",
     by: "OnchainSuite",

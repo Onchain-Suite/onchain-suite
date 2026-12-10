@@ -28,10 +28,6 @@ export const FRESHNESS: Record<Freshness, FreshnessMeta> = {
     label: "One-off",
     can: "A single import. Nothing arrives after it unless you import again.",
   },
-  "on-connect": {
-    label: "On connect",
-    can: "A wallet arrives when it connects in your app with our SDK installed. There is no user list to read, so only the wallet comes through.",
-  },
 };
 
 export const LANE_LABEL: Record<Lane, string> = {

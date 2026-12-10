@@ -1,4 +1,4 @@
-import type { ConnectorDef, ConnectorField } from "../types/connectors";
+import type { ConnectorField } from "../types/connectors";
 
 /* Builders for a connector's credential fields. */
 
@@ -72,15 +72,3 @@ export const throughputFields = (): ConnectorField[] => [
     })
   ),
 ];
-
-/**
- * A wallet-auth vendor we can only hear from through our SDK: nothing to paste
- * and nothing to run (see `connect: "sdk"`).
- */
-export const sdkCapture = (id: string, label: string): ConnectorDef => ({
-  id,
-  label,
-  connect: "sdk",
-  fields: [],
-  action: "none",
-});

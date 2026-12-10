@@ -9,7 +9,6 @@ import {
   FlashIcon,
   Globe02Icon,
   Upload04Icon,
-  Wallet01Icon,
 } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 
@@ -40,7 +39,6 @@ export const FRESH_ICON: Record<Freshness, IconSvgElement> = {
   live: FlashIcon,
   scheduled: Clock01Icon,
   "one-off": Upload04Icon,
-  "on-connect": Wallet01Icon,
 };
 
 export interface SourceMarkProps {

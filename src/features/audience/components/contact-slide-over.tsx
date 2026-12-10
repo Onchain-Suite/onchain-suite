@@ -40,10 +40,12 @@ import {
   isSyntheticWalletEmail,
   normalizeTags,
   portfolioUsd,
+  profileReach,
   readChannels,
   readOnchainFreshness,
 } from "../utils";
 import { readFieldValues } from "../utils/contact-fields";
+import { emailChannelStatus, emailOptOut } from "../utils/email-opt-out";
 import { stageForProfile } from "../utils/lifecycle";
 import { ApplyTagsPopover } from "./apply-tags-popover";
 import { ContactConsentPanel } from "./consent/contact-consent-panel";
@@ -114,11 +116,10 @@ export function ContactSlideOver({
       ? (profile.wallets.find((w) => w?.isPrimary) ?? profile.wallets[0])
       : undefined;
     const chain = getChainMeta(primaryWallet?.chain);
-    // Prefer the server's real per-channel reachability; fall back to a
-    // heuristic only when the API didn't return a `channels` object.
+    // Social rows read the server's channels; email and push the shared reach.
     const channels = readChannels(profile);
-    // Identity source from data, not a hardcoded literal. Fall back to an
-    // honest inference from what we do know rather than claiming "ZK-verified".
+    const reach = profileReach(profile);
+    // Identity source from data, else an honest inference (never "ZK-verified").
     const rawSource =
       typeof profile.identitySource === "string"
         ? profile.identitySource.trim()
@@ -144,10 +145,9 @@ export function ContactSlideOver({
       channels,
       socials,
       identitySource,
-      emailLinked: channels
-        ? Boolean(channels.email)
-        : Boolean(email) || verified,
-      hasPush: channels ? Boolean(channels.inapp) : Boolean(walletFull),
+      emailLinked: reach.email,
+      emailStatus: emailChannelStatus(email, emailOptOut(profile)),
+      hasPush: reach.push,
     };
   }, [profile]);
 
@@ -303,7 +303,7 @@ export function ContactSlideOver({
                       <EnvelopeIcon className="size-4" aria-hidden="true" />
                     }
                     label="Email"
-                    status={derived.email ?? "ZK-protected · identity hidden"}
+                    status={derived.emailStatus}
                     linked={derived.emailLinked}
                   />
                   <ContactChannel

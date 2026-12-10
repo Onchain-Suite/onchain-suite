@@ -77,6 +77,26 @@ export interface AudienceProfileWallet {
   isPrimary?: boolean;
 }
 
+/**
+ * The contact metadata a profile row carries under `attributes`
+ * (`include=attributes`). Only the keys the UI reads are named; the rest pass
+ * through. `channels.email` stays true for an opted-out contact (checked on
+ * staging 2026-12-10), so these flags are what say the send path skips them:
+ * the backend's `unsendableReason` reads `suppressed` before
+ * `emailUnsubscribed`.
+ */
+export interface AudienceProfileAttributes {
+  /** Hard bounce, complaint or a manual suppression. */
+  suppressed?: boolean;
+  suppressedAt?: string;
+  /** `"<eventType>:<detail>"`, e.g. `email.bounce:...`. */
+  suppressedReason?: string;
+  /** Set by the unsubscribe link. The address stays on the contact. */
+  emailUnsubscribed?: boolean;
+  emailUnsubscribedAt?: string;
+  [key: string]: unknown;
+}
+
 export interface AudienceProfile {
   id: string;
   name?: string;
@@ -88,7 +108,7 @@ export interface AudienceProfile {
   healthScore?: number;
   engagement?: string;
   tags?: string[] | Array<Record<string, unknown>>;
-  attributes?: Record<string, unknown>;
+  attributes?: AudienceProfileAttributes;
   lastAction?: Record<string, unknown>;
   channels?: AudienceChannels;
   zkProtected?: boolean;

@@ -1,7 +1,6 @@
 import type { ConnectorDef } from "../types/connectors";
 import {
   optional,
-  sdkCapture,
   secret,
   select,
   text,
@@ -196,11 +195,6 @@ const DEFS: ConnectorDef[] = [
     scheduled: true,
     where: "thirdweb dashboard → your project → Settings → API keys.",
   },
-  // No user API and no signup webhooks: wallets arrive through our SDK. Kept so
-  // an org that saved a key before still reads as connected.
-  sdkCapture("magic", "Magic"),
-  sdkCapture("reown", "Reown"),
-  sdkCapture("web3auth", "Web3Auth"),
 
   // Analytics and data
   {

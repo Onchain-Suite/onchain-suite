@@ -10,7 +10,9 @@ import type {
   ContractIndexView,
 } from "../contracts";
 import {
+  isDeleteResult,
   isIndexAlreadyGone,
+  NOT_DELETED_MESSAGE,
   removedMessage,
   removeIndexErrorMessage,
   withoutIndex,
@@ -37,12 +39,20 @@ export function useRemoveContractIndex(orgId: string | null) {
     mutationFn: async (
       index: ContractIndexView
     ): Promise<ContractIndexDeleteResult | null> => {
+      let result: unknown;
       try {
-        return await contractIndexService.remove(index.id, orgId ?? undefined);
+        result = await contractIndexService.remove(
+          index.id,
+          orgId ?? undefined
+        );
       } catch (error) {
         if (isIndexAlreadyGone(error)) return null;
         throw error;
       }
+      // Fail loudly (and roll the row back) rather than claim a delete the
+      // server did not do.
+      if (!isDeleteResult(result)) throw new Error(NOT_DELETED_MESSAGE);
+      return result;
     },
     onMutate: async (index) => {
       // A poll landing mid-mutation would put the row back.

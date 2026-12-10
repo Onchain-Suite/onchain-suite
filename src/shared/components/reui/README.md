@@ -22,6 +22,12 @@ ReUI's `text-<state>-foreground` to `text-<state>`, because our theme's
 `@/components/ui/badge` stays for existing call sites; new state badges use
 this one for its `-light` and `-outline` variants.
 
+Added 2026-12-10 for the Integrations cards: `icon-tile`. Its `elevated`
+variant is the icon box the `card-30` stat tiles draw by hand, so the cards
+use it instead of copying those classes. The Integrations stat tiles follow
+`card-30`; the catalog cards follow `card-30` with `card-16`'s dotted header
+(see `@/components/common/dot-field`).
+
 Left out on purpose, add them only when a table needs them:
 
 - `data-grid-table-dnd-rows`: row drag and drop.

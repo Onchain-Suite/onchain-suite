@@ -4,8 +4,16 @@ import type { EventsCatalog, EventsCatalogEntry } from "../contracts";
 
 /* Pure rules behind the Events tab: what each health tile says. */
 
+/**
+ * What the tile's data says about the source, as a badge can show it.
+ * `checking` has no badge: nothing is known yet, so nothing is claimed.
+ */
+export type HealthState =
+  "checking" | "error" | "none" | "waiting" | "test" | "live";
+
 export interface HealthTile {
   label: string;
+  state: HealthState;
   /** The one thing to know. */
   headline: string;
   /** What that means, or what to do about it. */
@@ -20,11 +28,17 @@ export function contractsTile(
 ): HealthTile {
   const label = "Contracts";
   if (contracts === undefined) {
-    return { label, headline: "Checking…", detail: "Reading your contracts" };
+    return {
+      label,
+      state: "checking",
+      headline: "Checking…",
+      detail: "Reading your contracts",
+    };
   }
   if (contracts === null) {
     return {
       label,
+      state: "error",
       headline: "Could not check",
       detail: "Your contracts did not load. Try again in a moment",
     };
@@ -32,12 +46,14 @@ export function contractsTile(
   if (contracts === 0) {
     return {
       label,
+      state: "none",
       headline: "None indexed",
       detail: "Optional: adds on-chain data to segments and Loops",
     };
   }
   return {
     label,
+    state: "live",
     headline: `${count.format(contracts)} indexed`,
     detail: "Read from the chain as blocks land",
   };
@@ -49,11 +65,17 @@ export function productEventsTile(
 ): HealthTile {
   const label = "Product events";
   if (catalog === undefined) {
-    return { label, headline: "Checking…", detail: "Reading your events" };
+    return {
+      label,
+      state: "checking",
+      headline: "Checking…",
+      detail: "Reading your events",
+    };
   }
   if (catalog === null) {
     return {
       label,
+      state: "error",
       headline: "Could not check",
       detail: "The event list did not load. Try again in a moment",
     };
@@ -67,6 +89,7 @@ export function productEventsTile(
     const tests = catalog.events.length;
     return {
       label,
+      state: tests > 0 ? "test" : "waiting",
       headline: tests > 0 ? "Only test events" : "None yet",
       detail:
         tests > 0
@@ -77,6 +100,7 @@ export function productEventsTile(
   const total = live.reduce((sum, e) => sum + (e.liveCount ?? e.count), 0);
   return {
     label,
+    state: "live",
     headline: `${count.format(names)} ${names === 1 ? "event" : "events"} arriving`,
     detail: `${count.format(total)} in the last ${days} days`,
   };

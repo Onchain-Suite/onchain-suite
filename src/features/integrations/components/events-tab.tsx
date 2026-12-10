@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  FlashIcon,
+  PlusSignIcon,
+  RefreshIcon,
+  SourceCodeIcon,
+  ViewIcon,
+} from "@hugeicons/core-free-icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
@@ -72,16 +79,51 @@ export function EventsTab() {
   }, [chainsQuery.data]);
 
   const eventCount = catalogQuery.data?.events.length;
-  const tiles = useMemo(
+  const refetchCatalog = catalogQuery.refetch;
+  const health = useMemo(
     () => [
-      contractsTile(
-        settingsQuery.isError
-          ? null
-          : settingsQuery.isSuccess
-            ? contracts.length
-            : undefined
-      ),
-      productEventsTile(catalogQuery.isError ? null : catalogQuery.data),
+      {
+        tile: contractsTile(
+          settingsQuery.isError
+            ? null
+            : settingsQuery.isSuccess
+              ? contracts.length
+              : undefined
+        ),
+        icon: FlashIcon,
+        actions: [
+          {
+            label: "Show contracts",
+            icon: ViewIcon,
+            onSelect: () => setView("contracts"),
+          },
+          {
+            label: "Add contract",
+            icon: PlusSignIcon,
+            onSelect: () => setAdding(true),
+          },
+        ],
+      },
+      {
+        tile: productEventsTile(
+          catalogQuery.isError ? null : catalogQuery.data
+        ),
+        icon: SourceCodeIcon,
+        actions: [
+          {
+            label: "Show events",
+            icon: ViewIcon,
+            onSelect: () => setView("product"),
+          },
+          {
+            label: "Refresh",
+            icon: RefreshIcon,
+            onSelect: () => {
+              refetchCatalog().catch(() => undefined);
+            },
+          },
+        ],
+      },
     ],
     [
       settingsQuery.isError,
@@ -89,6 +131,7 @@ export function EventsTab() {
       contracts.length,
       catalogQuery.isError,
       catalogQuery.data,
+      refetchCatalog,
     ]
   );
 
@@ -114,7 +157,7 @@ export function EventsTab() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3.5">
       <div className="shrink-0">
-        <EventsHealth tiles={tiles} />
+        <EventsHealth items={health} />
       </div>
       <Segmented
         className="shrink-0 self-start"

@@ -5,6 +5,7 @@ import type {
   Lane,
   SourceKindMeta,
 } from "../types/sources";
+import { IDENTITY_SOURCES } from "./identity-sources";
 import { PRODUCT_SOURCES } from "./product-sources";
 
 /**
@@ -26,6 +27,10 @@ export const FRESHNESS: Record<Freshness, FreshnessMeta> = {
   "one-off": {
     label: "One-off",
     can: "A single import. Nothing arrives after it unless you import again.",
+  },
+  "on-connect": {
+    label: "On connect",
+    can: "A wallet arrives when it connects in your app with our SDK installed. There is no user list to read, so only the wallet comes through.",
   },
 };
 
@@ -70,113 +75,7 @@ export const SOURCE_KINDS: SourceKindMeta[] = [
 ];
 
 export const SOURCES: DataSource[] = [
-  {
-    id: "privy",
-    domain: "privy.io",
-    name: "Privy",
-    kind: "wallet-auth",
-    status: "available",
-    freshness: "scheduled",
-    lane: "identity",
-    gives: "Email and social logins already linked to embedded wallets",
-    by: "Privy",
-    about:
-      "Privy signs people into your dApp with an email, a social account or a wallet, and keeps the link between them. That link is the join key this product is built on. Without it, product events and on-chain events are two datasets about the same person with no way to become one record.",
-    how: [
-      "We read your Privy app's users and the wallets linked to each.",
-      "Linked emails arrive with the consent Privy already captured, so nothing has to be re-collected.",
-      "New sign-ins arrive with the next sync, every 6 hours, or straight away when you run one.",
-    ],
-    configure:
-      "In Privy's dashboard, create a read-only API key for your app and paste it here. Nothing is written back to Privy.",
-  },
-  {
-    id: "dynamic",
-    domain: "fireblocks.com",
-    name: "Fireblocks",
-    kind: "wallet-auth",
-    status: "available",
-    freshness: "scheduled",
-    lane: "identity",
-    gives: "Wallet sessions with verified email and social handles",
-    by: "Fireblocks",
-    about:
-      "Fireblocks (formerly Dynamic) handles wallet sessions and verifies emails and social handles alongside them. Connecting it means every wallet that has ever signed in arrives with whatever identity it carried.",
-    how: [
-      "We read your environment's users, wallets and verified contact details.",
-      "New users arrive with the next sync, every 6 hours, or straight away when you run one.",
-      "Verification status travels with the record, so you can segment on it.",
-    ],
-    configure:
-      "Create a read-only API token in the Fireblocks (formerly Dynamic) dashboard under Developers, and paste it here.",
-  },
-  {
-    id: "web3auth",
-    domain: "web3auth.io",
-    name: "Web3Auth",
-    kind: "wallet-auth",
-    status: "available",
-    freshness: "live",
-    lane: "identity",
-    gives: "Social login → wallet mapping, with the proof intact",
-    about:
-      "We check the key you paste and keep it, but we don't read users from Web3Auth yet. Until we do, wallets arrive when your app sends them with our SDK or the /identify API.",
-  },
-  {
-    id: "reown",
-    domain: "reown.com",
-    name: "Reown",
-    kind: "wallet-auth",
-    status: "available",
-    freshness: "live",
-    lane: "identity",
-    aka: ["WalletConnect"],
-    gives: "Connected sessions across every wallet that speaks WalletConnect",
-    about:
-      "We check the key you paste and keep it, but we don't read users from Reown yet. Until we do, wallets arrive when your app sends them with our SDK or the /identify API.",
-  },
-  {
-    id: "magic",
-    domain: "magic.link",
-    name: "Magic",
-    kind: "wallet-auth",
-    status: "soon",
-    freshness: "live",
-    lane: "identity",
-    gives: "Email-first wallets for people who never held a seed phrase",
-    about:
-      "We check the key you paste and keep it, but we don't read users from Magic yet. Until we do, wallets arrive when your app sends them with our SDK or the /identify API.",
-  },
-  {
-    id: "thirdweb",
-    domain: "thirdweb.com",
-    name: "thirdweb",
-    kind: "wallet-auth",
-    status: "available",
-    freshness: "scheduled",
-    lane: "identity",
-    gives: "In-app wallets, with the email, phone or social login behind each",
-    by: "thirdweb",
-    about:
-      "thirdweb in-app wallets let people sign into your app with an email, a phone number, a social account or a passkey, and give each of them a wallet. Connecting it brings every one of those wallets in as a contact, with whatever sign-in it was made with.",
-    how: [
-      "We read your project's in-app wallet users. Each one arrives as a contact keyed on their wallet (the smart account, if your app uses one).",
-      "Email, phone, and X, Telegram, Discord or Farcaster handles come along when the user signed in with them. A wallet with none of them still arrives.",
-      "New users arrive with the next sync, every 6 hours, or straight away when you run one.",
-    ],
-    configure:
-      "In the thirdweb dashboard, open your project's settings and copy its secret key. We only read the user list with it; nothing is written back to thirdweb. Ecosystem wallets are not read yet.",
-  },
-  {
-    id: "clerk",
-    domain: "clerk.com",
-    name: "Clerk",
-    kind: "wallet-auth",
-    status: "soon",
-    freshness: "scheduled",
-    lane: "identity",
-    gives: "Accounts and sessions for apps whose login is not wallet-first",
-  },
+  ...IDENTITY_SOURCES,
   {
     id: "contracts",
     name: "Your contracts",

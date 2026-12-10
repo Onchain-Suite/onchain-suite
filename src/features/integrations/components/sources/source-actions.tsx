@@ -23,20 +23,10 @@ import { syncIntro } from "@/integrations/utils/sync-intro";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 
-/** What a connected source does next, for the ones with nothing to run. */
-const AFTER_CONNECT: Record<string, string> = {
-  magic:
-    "Saved. We don't read users from Magic yet: send each wallet that signs in with our SDK or the /identify API.",
-  reown:
-    "Saved. We don't read sessions from Reown yet: send each connected wallet with our SDK or the /identify API.",
-  web3auth:
-    "Saved. We don't read logins from Web3Auth yet: send each wallet that signs in with our SDK or the /identify API.",
-};
-
 /**
  * The run controls for a connected source: a sync that runs on the server
- * (identities, a Dune query, a sheet, a subgraph), or a note on how data
- * arrives when there is nothing to run. The in-browser loops below are only
+ * (identities, a Dune query, a sheet, a subgraph). Nothing when there is
+ * nothing to run. The in-browser loops below are only
  * for a server that has no background runs yet.
  */
 export function SourceActions({ def }: { def: ConnectorDef }) {
@@ -55,8 +45,7 @@ export function SourceActions({ def }: { def: ConnectorDef }) {
       />
     );
   }
-  const note = AFTER_CONNECT[def.id];
-  return note ? <p className="text-sm text-muted-foreground">{note}</p> : null;
+  return null;
 }
 
 function IdentitySync({ def }: { def: ConnectorDef }) {

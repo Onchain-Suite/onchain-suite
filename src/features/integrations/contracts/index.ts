@@ -70,6 +70,10 @@ export type {
 } from "./events";
 export type { GoogleSheetsConfig } from "./google-sheets";
 export type {
+  IdentityWebhook,
+  IdentityWebhookSecretBody,
+} from "./identity-webhooks";
+export type {
   ConnectorRunStartOptions,
   ConnectorRunState,
   ConnectorRunStatus,

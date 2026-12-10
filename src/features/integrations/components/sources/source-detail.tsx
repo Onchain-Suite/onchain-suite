@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { SourceFacts } from "./source-facts";
 import { FRESH_ICON, SourceMark } from "./source-visuals";
 import { connectorFor } from "@/integrations/data/connectors";
+import { sdkCaptureFor } from "@/integrations/data/sdk-capture";
 import { FRESHNESS } from "@/integrations/data/sources";
 import type { DataSource, SourceStatus } from "@/integrations/types/sources";
 
@@ -92,7 +93,7 @@ export function SourceDetail({
         ) : effective === "soon" ? null : (
           <Button size="sm" onClick={() => onConnect(source)}>
             <Icon icon={PlusSignIcon} />
-            Connect
+            {sdkCaptureFor(source.id) ? "Set up" : "Connect"}
           </Button>
         )}
       </header>

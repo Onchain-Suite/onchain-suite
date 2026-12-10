@@ -118,6 +118,29 @@ describe("sourceStatus", () => {
     expect(sourceStatus(byId("csv"), [], 0)).toBe("available");
   });
 
+  it("offers Clerk, Para and Coinbase CDP as user syncs", () => {
+    for (const id of ["clerk", "para", "cdp"]) {
+      expect(sourceStatus(byId(id), [], 0), id).toBe("available");
+      expect(byId(id)).toMatchObject({
+        kind: "wallet-auth",
+        freshness: "scheduled",
+      });
+    }
+  });
+
+  // An SDK-only vendor is set up in the app, not here, so it is offered
+  // without a key; an org that saved one before still reads as connected.
+  it("offers the SDK-only vendors and keeps a key saved before", () => {
+    for (const id of ["web3auth", "reown", "magic"]) {
+      expect(byId(id).freshness, id).toBe("on-connect");
+      expect(sourceStatus(byId(id), [], 0), id).toBe("available");
+      expect(
+        sourceStatus(byId(id), [{ ...verified, connector: id }], 0),
+        id
+      ).toBe("connected");
+    }
+  });
+
   it("offers every source that pushes to an ingest URL", () => {
     for (const id of [
       "segment",

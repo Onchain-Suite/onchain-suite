@@ -5,6 +5,7 @@ import { connectorRunsService } from "./connector-runs.service";
 import type { CatalogEnvironment } from "./contracts";
 import { eventsService } from "./events.service";
 import { googleSheetsService } from "./google-sheets.service";
+import { identityWebhooksService } from "./identity-webhooks.service";
 
 /** Prefix shared with the Settings Telegram/Discord cards, so saving here
  *  refreshes them too (and vice versa). */
@@ -26,6 +27,9 @@ export const connectionsKeys = {
     environment === "live"
       ? (["events", "catalog", orgId] as const)
       : (["events", "catalog", orgId, environment] as const),
+  /** An identity provider's live-updates webhook (URL, secret state). */
+  identityWebhook: (orgId: string | null, connector: string) =>
+    [...CONNECTIONS_PREFIX, "webhook", orgId, connector] as const,
   /** Which Google service account a sheet must be shared with. */
   sheetsConfig: (orgId: string | null) =>
     [...CONNECTIONS_PREFIX, "google-sheets-config", orgId] as const,
@@ -59,6 +63,16 @@ export const connectionsQueries = {
       retry: false,
       staleTime: 60 * 60_000,
       queryFn: () => googleSheetsService.config(orgId ?? undefined),
+    }),
+
+  /** Null when the server has no webhook route for the connector. */
+  identityWebhook: (orgId: string | null, connector: string) =>
+    queryOptions({
+      queryKey: connectionsKeys.identityWebhook(orgId, connector),
+      retry: false,
+      staleTime: 60_000,
+      queryFn: ({ signal }) =>
+        identityWebhooksService.get(connector, signal, orgId ?? undefined),
     }),
 
   /** `refetchInterval` (polling while live) stays at the call site. */

@@ -44,6 +44,9 @@ describe("connectors", () => {
     expect(keys("braze")).toEqual(["baseUrl", "apiKey", "segmentId"]);
     expect(keys("formo")).toEqual(["apiKey"]);
     expect(keys("thirdweb")).toEqual(["secretKey", "clientId"]);
+    expect(keys("clerk")).toEqual(["secretKey"]);
+    expect(keys("para")).toEqual(["apiKey", "environment"]);
+    expect(keys("cdp")).toEqual(["apiKeyId", "apiKeySecret"]);
     expect(keys("subgraph")).toEqual(["subgraphUrl", "entity", "walletField"]);
     expect(keys("rpc")).toEqual(["rpcUrl", "contractAddress", "startBlock"]);
     expect(keys("ga4")).toEqual([
@@ -60,9 +63,11 @@ describe("connectors", () => {
       .map((c) => c.id)
       .sort();
     expect(scheduled).toEqual([
+      "cdp",
       "clerk",
       "dynamic",
       "ga4",
+      "para",
       "privy",
       "rpc",
       "thirdweb",
@@ -98,6 +103,49 @@ describe("connectors", () => {
     expect(fields.lookbackDays?.required).toBe(false);
     // Spindl has no API to read, so it is a push source, not a connect form.
     expect(connectorFor("spindl")).toBeNull();
+  });
+
+  it("connects Para with a secret key and an environment choice", () => {
+    const para = connectorFor("para");
+    expect(para).toMatchObject({ action: "identity-sync", scheduled: true });
+    const [apiKey, environment] = para?.fields ?? [];
+    expect(apiKey).toMatchObject({ type: "secret", required: true });
+    expect(environment).toMatchObject({
+      type: "select",
+      required: true,
+      defaultValue: "production",
+    });
+    expect(environment?.options?.map((o) => o.value)).toEqual([
+      "production",
+      "beta",
+    ]);
+  });
+
+  // CDP secrets can be a multi-line PEM, so the secret is a textarea.
+  it("connects Coinbase CDP with a key id and a multi-line secret", () => {
+    const cdp = connectorFor("cdp");
+    expect(cdp).toMatchObject({
+      label: "Coinbase CDP",
+      action: "identity-sync",
+      scheduled: true,
+    });
+    expect(cdp?.fields[1]).toMatchObject({
+      type: "secret",
+      multiline: true,
+      required: true,
+    });
+  });
+
+  // No user API and no signup webhooks: nothing to paste or run, but an org
+  // that saved a key before still finds the connector by id.
+  it("asks Web3Auth, Reown and Magic for nothing", () => {
+    for (const id of ["web3auth", "reown", "magic"]) {
+      expect(connectorFor(id)).toMatchObject({
+        connect: "sdk",
+        fields: [],
+        action: "none",
+      });
+    }
   });
 
   it("still resolves the catalog ids that differ from the backend's", () => {

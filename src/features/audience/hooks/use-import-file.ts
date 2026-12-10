@@ -10,7 +10,10 @@ import {
   SNIPPET_READ_BYTES,
 } from "@/audience/constants/import-export";
 import type { CSVColumn, PreviewTable } from "@/audience/types/import-export";
-import { parseCsvColumns } from "@/audience/utils/import-export/csv-columns";
+import {
+  clearPresetMappedColumns,
+  parseCsvColumns,
+} from "@/audience/utils/import-export/csv-columns";
 import { detectImportFormat } from "@/audience/utils/import-export/import-format";
 import {
   buildSnippetPreview,
@@ -40,6 +43,10 @@ export function useImportFile({
   const [dragActive, setDragActive] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [csvColumns, setCsvColumns] = useState<CSVColumn[]>([]);
+  // Bumped each time a file's columns are parsed, so the wizard can re-apply
+  // the platform preset to a new file (even one with the same headers) without
+  // reacting to every manual mapping change.
+  const [columnsVersion, setColumnsVersion] = useState(0);
   const [filePreviewText, setFilePreviewText] = useState<string>("");
   const [filePreviewError, setFilePreviewError] = useState<string>("");
   const [previewTable, setPreviewTable] = useState<PreviewTable | null>(null);
@@ -88,6 +95,7 @@ export function useImportFile({
         const text = e.target?.result as string;
         if (file.name.toLowerCase().endsWith(".csv")) {
           setCsvColumns(parseCsvColumns(text));
+          setColumnsVersion((v) => v + 1);
           setPreviewTable(csvToTable(text));
           onReady();
           return;
@@ -176,6 +184,14 @@ export function useImportFile({
     );
   }, []);
 
+  /** Unmap the columns a platform preset covers (lowercased headers). */
+  const clearPresetColumns = useCallback(
+    (presetHeaders: ReadonlySet<string>) => {
+      setCsvColumns((prev) => clearPresetMappedColumns(prev, presetHeaders));
+    },
+    []
+  );
+
   const openFilePicker = useCallback(() => {
     fileInputRef.current?.click();
   }, []);
@@ -192,6 +208,7 @@ export function useImportFile({
     dragActive,
     uploadedFile,
     csvColumns,
+    columnsVersion,
     filePreviewText,
     filePreviewError,
     previewTable,
@@ -202,6 +219,7 @@ export function useImportFile({
     handleDrop,
     handleFileInput,
     updateMapping,
+    clearPresetColumns,
     openFilePicker,
     resetFile,
   };

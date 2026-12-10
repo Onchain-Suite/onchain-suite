@@ -17,7 +17,8 @@ export type AudienceImportPlatform =
   | "sendgrid"
   | "sparkpost"
   | "postmark"
-  | "hubspot";
+  | "hubspot"
+  | "substack";
 
 /** A CSV/JSON file plus how to read it, shared by every upload-style import call. */
 export interface ImportUploadInput {
@@ -150,10 +151,13 @@ export interface ImportUpgradeCheckout {
 
 /** One platform preset from `GET /audience/imports/presets`. */
 export interface AudienceImportPreset {
+  /** Platform id. The backend sends it as `key` (verified 2026-12-10). */
   platform: AudienceImportPlatform | string;
   label: string;
   /** CSV header → audience field map, when the backend exposes it. */
   mapping?: Record<string, string>;
+  /** Export headers the preset maps ("Email Address", ...); names only, no targets (2026-12-10). */
+  mappedColumns?: string[];
 }
 
 export type AudienceJobState =

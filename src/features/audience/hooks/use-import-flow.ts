@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { useImportDestination } from "./use-import-destination";
 import { useImportFile } from "./use-import-file";
@@ -36,7 +36,7 @@ export function useImportFlow() {
   const onAccepted = useCallback(() => setImportJobId(null), [setImportJobId]);
   const onReady = useCallback(() => setImportStep("mapping"), [setImportStep]);
   const presets = useImportPresets();
-  const { importPresets, setImportPlatform } = presets;
+  const { importPresets, setImportPlatform, presetHeaderSet } = presets;
   // A Substack export ZIP picks the Substack column preset, when offered.
   const onSubstackExport = useCallback(() => {
     if (importPresets.some((p) => p.platform === "substack")) {
@@ -45,6 +45,15 @@ export function useImportFlow() {
   }, [importPresets, setImportPlatform]);
   const file = useImportFile({ onAccepted, onReady, onSubstackExport });
   const destination = useImportDestination();
+
+  // An explicit column mapping beats the platform preset server-side, so the
+  // columns a preset covers must go out unmapped. Re-run when the preset
+  // changes or a new file's columns are parsed, never on a manual change, so a
+  // column the user maps by hand afterwards keeps that choice.
+  const { clearPresetColumns, columnsVersion } = file;
+  useEffect(() => {
+    clearPresetColumns(presetHeaderSet);
+  }, [clearPresetColumns, presetHeaderSet, columnsVersion]);
 
   // See `isChainRequired`: the picker is only meaningful when the file carries
   // wallets and nothing else says which chain they are on. Email-only imports

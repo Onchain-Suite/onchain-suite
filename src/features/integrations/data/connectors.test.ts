@@ -43,6 +43,7 @@ describe("connectors", () => {
     expect(keys("customerio")).toEqual(["apiKey", "segmentId", "region"]);
     expect(keys("braze")).toEqual(["baseUrl", "apiKey", "segmentId"]);
     expect(keys("formo")).toEqual(["apiKey"]);
+    expect(keys("thirdweb")).toEqual(["secretKey", "clientId"]);
     expect(keys("subgraph")).toEqual(["subgraphUrl", "entity", "walletField"]);
     expect(keys("rpc")).toEqual(["rpcUrl", "contractAddress", "startBlock"]);
     expect(keys("ga4")).toEqual([
@@ -58,7 +59,28 @@ describe("connectors", () => {
       .filter((c) => c.scheduled)
       .map((c) => c.id)
       .sort();
-    expect(scheduled).toEqual(["clerk", "dynamic", "ga4", "privy", "rpc"]);
+    expect(scheduled).toEqual([
+      "clerk",
+      "dynamic",
+      "ga4",
+      "privy",
+      "rpc",
+      "thirdweb",
+    ]);
+  });
+
+  // thirdweb used to be key-check only; it now pulls users like Privy.
+  it("connects thirdweb as a user sync: secret key required, client id optional", () => {
+    const tw = connectorFor("thirdweb");
+    expect(tw).toMatchObject({ action: "identity-sync", scheduled: true });
+    const fields = Object.fromEntries(
+      (tw?.fields ?? []).map((f) => [f.key, f])
+    );
+    expect(fields.secretKey).toMatchObject({ type: "secret", required: true });
+    expect(fields.clientId).toMatchObject({ type: "text", required: false });
+    expect(SOURCES.find((s) => s.id === "thirdweb")).toMatchObject({
+      freshness: "scheduled",
+    });
   });
 
   it("connects GA4 with a secret key file and two optional fields", () => {

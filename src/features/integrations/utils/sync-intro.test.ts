@@ -17,9 +17,20 @@ describe("syncIntro", () => {
   });
 
   it("says a user directory keeps itself current", () => {
-    for (const id of ["privy", "clerk", "dynamic"]) {
+    for (const id of ["privy", "clerk", "dynamic", "thirdweb"]) {
       expect(intro(id)).toMatch(/users sync every 6 hours/);
     }
+  });
+
+  it("says thirdweb brings every wallet, with handles only when there are some", () => {
+    const text = intro("thirdweb");
+    expect(text).toMatch(/^Every in-app wallet in your thirdweb project/);
+    expect(text).toMatch(/when the user signed in with one/);
+    expect(text).toMatch(/New thirdweb users sync every 6 hours/);
+    // The lead is thirdweb's own; the other directories keep their sentence.
+    expect(intro("privy")).toBe(
+      "New Privy users sync every 6 hours. Sync now to pull everyone in straight away."
+    );
   });
 
   it("says the RPC source reads the whole history once, then only new blocks", () => {

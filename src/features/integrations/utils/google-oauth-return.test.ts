@@ -6,26 +6,32 @@ import {
 } from "./google-oauth-return";
 
 describe("sheetsOauthReturnTo", () => {
-  it("returns to the Sources tab with the Sheets dialog asked for", () => {
-    const url = new URL(
-      sheetsOauthReturnTo("https://app.onchainsuite.com/integrations?tab=api#x")
-    );
-    expect(url.origin).toBe("https://app.onchainsuite.com");
-    expect(url.pathname).toBe("/integrations");
-    expect(url.searchParams.get("tab")).toBe("sources");
-    expect(url.searchParams.get("source")).toBe("googlesheets");
-    expect(url.hash).toBe("");
+  it("is a relative app path back to the Sources tab with the Sheets dialog", () => {
+    const to = sheetsOauthReturnTo("/integrations", "?tab=api");
+    expect(to.startsWith("/integrations?")).toBe(true);
+    expect(to).not.toMatch(/^\/\//);
+    expect(to).not.toMatch(/^[a-z]+:/i);
+    const params = new URLSearchParams(to.slice(to.indexOf("?")));
+    expect(params.get("tab")).toBe("sources");
+    expect(params.get("source")).toBe("googlesheets");
   });
 
   it("drops the result of an earlier round trip and keeps other params", () => {
-    const url = new URL(
-      sheetsOauthReturnTo(
-        "http://localhost:3000/integrations?sheets_oauth=error&reason=access_denied&q=1"
-      )
+    const to = sheetsOauthReturnTo(
+      "/integrations",
+      "?sheets_oauth=error&reason=access_denied&q=1"
     );
-    expect(url.searchParams.get("sheets_oauth")).toBeNull();
-    expect(url.searchParams.get("reason")).toBeNull();
-    expect(url.searchParams.get("q")).toBe("1");
+    const params = new URLSearchParams(to.slice(to.indexOf("?")));
+    expect(params.get("sheets_oauth")).toBeNull();
+    expect(params.get("reason")).toBeNull();
+    expect(params.get("q")).toBe("1");
+  });
+
+  it("never starts with two slashes, so it cannot name another host", () => {
+    expect(sheetsOauthReturnTo("//evil.test/x", "")).toBe(
+      "/evil.test/x?tab=sources&source=googlesheets"
+    );
+    expect(sheetsOauthReturnTo("", "").startsWith("/?")).toBe(true);
   });
 });
 

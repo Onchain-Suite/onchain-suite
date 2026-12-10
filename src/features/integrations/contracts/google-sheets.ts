@@ -47,7 +47,9 @@ export interface GoogleSheetsOauthStatus {
 /** `POST /organization/integrations/google-sheets/oauth/start` body. */
 export interface GoogleSheetsOauthStartBody {
   /** Where Google sends the person back, with `sheets_oauth=ok` or
-   *  `sheets_oauth=error&reason=…` added. */
+   *  `sheets_oauth=error&reason=…` added. A relative app path only (one
+   *  leading `/`, no scheme, no `//`): the server prefixes its own app URL,
+   *  so it cannot be turned into an open redirect. */
   returnTo: string;
 }
 

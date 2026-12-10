@@ -8,17 +8,21 @@ export const SHEETS_SOURCE_PARAM = "googlesheets";
 export const SHEETS_RETURN_PARAMS = ["sheets_oauth", "reason", "source"];
 
 /**
- * The address Google sends the person back to: this page on the Sources tab,
- * with `source` set so the Sheets dialog opens again. Any result of an
- * earlier round trip is dropped so it is not read twice.
+ * Where Google sends the person back, as an app path (`/integrations?…`):
+ * this page on the Sources tab, with `source` set so the Sheets dialog opens
+ * again. The server accepts only a relative path starting with one `/` and
+ * prefixes its own app URL, so there is no scheme or host to redirect
+ * elsewhere. Any result of an earlier round trip is dropped so it is not
+ * read twice.
  */
-export function sheetsOauthReturnTo(href: string): string {
-  const url = new URL(href);
-  for (const k of SHEETS_RETURN_PARAMS) url.searchParams.delete(k);
-  url.searchParams.set("tab", "sources");
-  url.searchParams.set("source", SHEETS_SOURCE_PARAM);
-  url.hash = "";
-  return url.toString();
+export function sheetsOauthReturnTo(pathname: string, search: string): string {
+  const params = new URLSearchParams(search);
+  for (const k of SHEETS_RETURN_PARAMS) params.delete(k);
+  params.set("tab", "sources");
+  params.set("source", SHEETS_SOURCE_PARAM);
+  // One leading slash only: "//host" would read as another origin.
+  const path = `/${pathname.replace(/^\/+/, "")}`;
+  return `${path}?${params.toString()}`;
 }
 
 export type SheetsOauthReturn =

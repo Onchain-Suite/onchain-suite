@@ -48,7 +48,7 @@ export function SheetsGooglePicker({
   const signIn = useMutation({
     mutationFn: () =>
       googleSheetsService.startOauth(
-        sheetsOauthReturnTo(window.location.href),
+        sheetsOauthReturnTo(window.location.pathname, window.location.search),
         organizationId ?? undefined
       ),
     onSuccess: (url) => window.location.assign(url),

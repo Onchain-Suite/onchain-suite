@@ -110,7 +110,10 @@ describe("GoogleSheetsSource", () => {
       expect(assign).toHaveBeenCalledWith("https://accounts.google.com/consent")
     );
     const [[returnTo]] = startOauth.mock.calls;
-    expect(new URL(returnTo).searchParams.get("source")).toBe("googlesheets");
+    expect(returnTo).toMatch(/^\/[^/]/);
+    expect(new URL(returnTo, "https://x.test").searchParams.get("source")).toBe(
+      "googlesheets"
+    );
 
     fireEvent.click(
       screen.getByRole("button", {

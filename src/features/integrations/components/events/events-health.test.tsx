@@ -3,7 +3,17 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { EventsHealth } from "./events-health";
+import type { ContractIndexView } from "@/audience/contracts";
+import type { IndexedContractRow } from "@/integrations/utils/contract-rows";
 import { contractsTile, productEventsTile } from "@/integrations/utils/events";
+
+const liveRow = (address: string): IndexedContractRow => ({
+  key: address,
+  chain: "base-mainnet",
+  address,
+  label: null,
+  index: { id: address, phase: "live" } as ContractIndexView,
+});
 
 describe("EventsHealth", () => {
   it("shows a state badge only once the data says something", () => {
@@ -11,7 +21,10 @@ describe("EventsHealth", () => {
       <EventsHealth
         items={[
           { tile: contractsTile(undefined), icon: FlashIcon },
-          { tile: contractsTile(2), icon: FlashIcon },
+          {
+            tile: contractsTile([liveRow("0xa"), liveRow("0xb")]),
+            icon: FlashIcon,
+          },
         ]}
       />
     );
@@ -27,7 +40,7 @@ describe("EventsHealth", () => {
       <EventsHealth
         items={[
           { tile: contractsTile(null), icon: FlashIcon },
-          { tile: contractsTile(0), icon: FlashIcon },
+          { tile: contractsTile([]), icon: FlashIcon },
           {
             tile: productEventsTile({ events: [], windowDays: 30 }),
             icon: FlashIcon,
@@ -45,7 +58,7 @@ describe("EventsHealth", () => {
       <EventsHealth
         items={[
           {
-            tile: contractsTile(1),
+            tile: contractsTile([liveRow("0xa")]),
             icon: FlashIcon,
             actions: [{ label: "Show", icon: ViewIcon, onSelect: vi.fn() }],
           },

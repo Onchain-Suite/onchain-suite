@@ -81,7 +81,15 @@ describe("EventsTab", () => {
   it("says how current each source is before any list is opened", async () => {
     renderTab();
 
-    expect(await screen.findByText("2 indexed")).toBeInTheDocument();
+    // One real index (backfilling) and one holders-only contract: only the
+    // index counts, and it is not live yet.
+    expect(await screen.findByText("1 indexed")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Reading past blocks, live once caught up. 1 contract tracked for holders only"
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText("Waiting")).toBeInTheDocument();
     // The catalog is read up front, so this is right without opening its view.
     expect(await screen.findByText("2 events arriving")).toBeInTheDocument();
     expect(screen.getByText("1,234 in the last 30 days")).toBeInTheDocument();

@@ -78,10 +78,13 @@ export function MigrateDialog({ migration, onOpenChange }: MigrateDialogProps) {
                 <p className="text-sm text-muted-foreground">
                   {isFile
                     ? "Upload the file, match its columns to contact attributes, and preview the totals before anything imports."
-                    : `There's no direct importer for ${migration.name} yet. Export your contacts from it as a CSV and import that: a wallet or email column, one row per contact.`}
+                    : (migration.fileExport?.guide ??
+                      `There's no direct importer for ${migration.name} yet. Export your contacts from it as a CSV and import that: a wallet or email column, one row per contact.`)}
                 </p>
                 <Button asChild size="sm">
-                  <Link href="/audience/import-export">Import a CSV</Link>
+                  <Link href="/audience/import-export">
+                    {migration.fileExport?.action ?? "Import a CSV"}
+                  </Link>
                 </Button>
               </div>
             )}

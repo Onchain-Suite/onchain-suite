@@ -34,7 +34,7 @@ export const ImportDropzone = memo(function ImportDropzone({
       />
       <p className="text-lg font-medium">Drop files here or click to upload</p>
       <p className="mt-2 text-sm text-muted-foreground">
-        Supports CSV and JSON formats
+        Supports CSV and JSON, or the ZIP Substack exports
       </p>
       <button
         onClick={onSelectFile}

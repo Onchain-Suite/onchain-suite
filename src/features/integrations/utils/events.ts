@@ -1,6 +1,7 @@
 import { isJsonObject } from "@/lib/utils";
 
 import type { EventsCatalog, EventsCatalogEntry } from "../contracts";
+import type { IndexedContractRow } from "./contract-rows";
 
 /* Pure rules behind the Events tab: what each health tile says. */
 
@@ -22,12 +23,21 @@ export interface HealthTile {
 
 const count = new Intl.NumberFormat("en-US");
 
-/** `null` while the contracts are still loading. */
+const plural = (n: number, one: string, many: string) =>
+  `${count.format(n)} ${n === 1 ? one : many}`;
+
+/**
+ * The Contracts tile from the merged rows (tracked contracts joined to their
+ * event indexes). `undefined` while either list is loading, `null` when one
+ * failed. Only a real event index counts as indexed: a contract tracked in
+ * project settings with no index ("Holders only") is named as tracked, never
+ * as indexed, and never makes the tile Live.
+ */
 export function contractsTile(
-  contracts: number | null | undefined
+  rows: readonly IndexedContractRow[] | null | undefined
 ): HealthTile {
   const label = "Contracts";
-  if (contracts === undefined) {
+  if (rows === undefined) {
     return {
       label,
       state: "checking",
@@ -35,7 +45,7 @@ export function contractsTile(
       detail: "Reading your contracts",
     };
   }
-  if (contracts === null) {
+  if (rows === null) {
     return {
       label,
       state: "error",
@@ -43,7 +53,7 @@ export function contractsTile(
       detail: "Your contracts did not load. Try again in a moment",
     };
   }
-  if (contracts === 0) {
+  if (rows.length === 0) {
     return {
       label,
       state: "none",
@@ -51,11 +61,61 @@ export function contractsTile(
       detail: "Optional: adds on-chain data to segments and Loops",
     };
   }
+
+  const phases = rows.flatMap((r) => (r.index ? [r.index.phase] : []));
+  const running = phases.filter(
+    (p) => p === "live" || p === "backfilling" || p === "pending"
+  ).length;
+  const live = phases.filter((p) => p === "live").length;
+  const failed = phases.filter((p) => p === "failed").length;
+  const holdersOnly = rows.length - phases.length;
+  const holdersNote =
+    holdersOnly > 0
+      ? `${plural(holdersOnly, "contract", "contracts")} tracked for holders only`
+      : null;
+  const failedNote = failed > 0 ? `${count.format(failed)} failed` : null;
+  const join = (...parts: (string | null)[]) =>
+    parts.filter((p): p is string => p !== null).join(". ");
+
+  if (running === 0) {
+    if (failed > 0) {
+      return {
+        label,
+        state: "error",
+        headline: "0 indexed",
+        detail: join(
+          `${plural(failed, "index", "indexes")} failed. Retry from its row`,
+          holdersNote
+        ),
+      };
+    }
+    return {
+      label,
+      state: "none",
+      headline: "0 indexed",
+      detail:
+        holdersOnly > 0
+          ? `${plural(holdersOnly, "contract is", "contracts are")} tracked for holders only. Index events to use them in Loops`
+          : "Indexing is stopped. Resume it from its row",
+    };
+  }
+  if (live === 0) {
+    return {
+      label,
+      state: "waiting",
+      headline: `${count.format(running)} indexed`,
+      detail: join(
+        "Reading past blocks, live once caught up",
+        failedNote,
+        holdersNote
+      ),
+    };
+  }
   return {
     label,
     state: "live",
-    headline: `${count.format(contracts)} indexed`,
-    detail: "Read from the chain as blocks land",
+    headline: `${count.format(running)} indexed`,
+    detail: join("Read from the chain as blocks land", failedNote, holdersNote),
   };
 }
 

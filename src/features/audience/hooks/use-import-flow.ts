@@ -35,9 +35,16 @@ export function useImportFlow() {
 
   const onAccepted = useCallback(() => setImportJobId(null), [setImportJobId]);
   const onReady = useCallback(() => setImportStep("mapping"), [setImportStep]);
-  const file = useImportFile({ onAccepted, onReady });
-  const destination = useImportDestination();
   const presets = useImportPresets();
+  const { importPresets, setImportPlatform } = presets;
+  // A Substack export ZIP picks the Substack column preset, when offered.
+  const onSubstackExport = useCallback(() => {
+    if (importPresets.some((p) => p.platform === "substack")) {
+      setImportPlatform("substack");
+    }
+  }, [importPresets, setImportPlatform]);
+  const file = useImportFile({ onAccepted, onReady, onSubstackExport });
+  const destination = useImportDestination();
 
   // See `isChainRequired`: the picker is only meaningful when the file carries
   // wallets and nothing else says which chain they are on. Email-only imports

@@ -17,16 +17,26 @@ import {
   csvToTable,
 } from "@/audience/utils/import-export/preview-table";
 import { readFileSnippetText } from "@/audience/utils/import-export/read-file";
+import {
+  extractSubstackSubscriberCsv,
+  isZipFile,
+} from "@/audience/utils/import-export/substack-export";
 
 interface UseImportFileOptions {
   /** A valid file was picked; the previous job (if any) no longer applies. */
   onAccepted: () => void;
   /** The file was read and the mapping step can show. */
   onReady: () => void;
+  /** A Substack export ZIP was unpacked to its subscriber CSV. */
+  onSubstackExport?: () => void;
 }
 
 /** The chosen file, its preview, the CSV column mapping and drag-drop state. */
-export function useImportFile({ onAccepted, onReady }: UseImportFileOptions) {
+export function useImportFile({
+  onAccepted,
+  onReady,
+  onSubstackExport,
+}: UseImportFileOptions) {
   const [dragActive, setDragActive] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [csvColumns, setCsvColumns] = useState<CSVColumn[]>([]);
@@ -34,6 +44,9 @@ export function useImportFile({ onAccepted, onReady }: UseImportFileOptions) {
   const [filePreviewError, setFilePreviewError] = useState<string>("");
   const [previewTable, setPreviewTable] = useState<PreviewTable | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // The latest pick wins: a ZIP still unpacking must not replace a file
+  // chosen after it.
+  const pickRef = useRef(0);
 
   const selectedImportFormat = uploadedFile
     ? (detectImportFormat(uploadedFile.name) ?? null)
@@ -50,10 +63,12 @@ export function useImportFile({ onAccepted, onReady }: UseImportFileOptions) {
     }
   }, []);
 
-  const handleFileSelect = useCallback(
+  const acceptFile = useCallback(
     (file: File) => {
       if (!detectImportFormat(file.name)) {
-        toast.error("Only CSV and JSON files are supported");
+        toast.error(
+          "Only CSV and JSON files, or the ZIP Substack exports, are supported"
+        );
         return;
       }
       if (file.size > MAX_UPLOAD_BYTES) {
@@ -103,6 +118,36 @@ export function useImportFile({ onAccepted, onReady }: UseImportFileOptions) {
       })().catch(() => undefined);
     },
     [onAccepted, onReady]
+  );
+
+  const handleFileSelect = useCallback(
+    (file: File) => {
+      const pick = ++pickRef.current;
+      if (!isZipFile(file.name)) {
+        acceptFile(file);
+        return;
+      }
+      // Substack's export is a ZIP; the subscriber CSV inside is the import.
+      const toastId = toast.loading("Finding the subscriber list in the ZIP…");
+      extractSubstackSubscriberCsv(file, { maxBytes: MAX_UPLOAD_BYTES })
+        .then((csv) => {
+          toast.dismiss(toastId);
+          if (pick !== pickRef.current) return;
+          onSubstackExport?.();
+          acceptFile(csv);
+        })
+        .catch((e: unknown) => {
+          if (pick !== pickRef.current) {
+            toast.dismiss(toastId);
+            return;
+          }
+          toast.error(
+            e instanceof Error ? e.message : "This ZIP could not be read",
+            { id: toastId }
+          );
+        });
+    },
+    [acceptFile, onSubstackExport]
   );
 
   const handleDrop = useCallback(

@@ -83,11 +83,12 @@ export function EventsTab() {
   const health = useMemo(
     () => [
       {
+        // Indexed means a real event index, so the tile waits for both lists.
         tile: contractsTile(
-          settingsQuery.isError
+          settingsQuery.isError || indexesQuery.isError
             ? null
-            : settingsQuery.isSuccess
-              ? contracts.length
+            : settingsQuery.isSuccess && indexesQuery.isSuccess
+              ? contracts
               : undefined
         ),
         icon: FlashIcon,
@@ -128,7 +129,9 @@ export function EventsTab() {
     [
       settingsQuery.isError,
       settingsQuery.isSuccess,
-      contracts.length,
+      indexesQuery.isError,
+      indexesQuery.isSuccess,
+      contracts,
       catalogQuery.isError,
       catalogQuery.data,
       refetchCatalog,

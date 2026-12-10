@@ -149,18 +149,27 @@ export function SuppressedTab() {
                     {formatSince(item.suppressedAt)}
                   </td>
                   <td className="px-4 py-4 text-right">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="rounded-lg"
-                      disabled={
-                        reinstateMutation.isPending &&
-                        reinstateMutation.variables === item.contactId
-                      }
-                      onClick={() => reinstateMutation.mutate(item.contactId)}
-                    >
-                      Reinstate
-                    </Button>
+                    {/* An unsubscribe is the person's own choice: only they can
+                        undo it, so there is nothing to reinstate here (the
+                        backend refuses it with a 400). */}
+                    {item.reason === "unsubscribe" ? (
+                      <span className="text-xs text-muted-foreground">
+                        Opted out
+                      </span>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="rounded-lg"
+                        disabled={
+                          reinstateMutation.isPending &&
+                          reinstateMutation.variables === item.contactId
+                        }
+                        onClick={() => reinstateMutation.mutate(item.contactId)}
+                      >
+                        Reinstate
+                      </Button>
+                    )}
                   </td>
                 </tr>
               );

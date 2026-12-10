@@ -1,11 +1,27 @@
 import { describe, expect, it } from "vitest";
 
+import type { IndexedContractRow } from "./contract-rows";
 import {
   contractsTile,
   productEventsTile,
   shortAddress,
   toEventsCatalog,
 } from "./events";
+import type {
+  ContractIndexPhase,
+  ContractIndexView,
+} from "@/audience/contracts";
+
+const row = (
+  address: string,
+  phase?: ContractIndexPhase
+): IndexedContractRow => ({
+  key: `base-mainnet:${address}`,
+  chain: "base-mainnet",
+  address,
+  label: null,
+  index: phase ? ({ id: `idx_${address}`, phase } as ContractIndexView) : null,
+});
 
 describe("contractsTile", () => {
   it("does not say 'none' before it knows", () => {
@@ -14,15 +30,74 @@ describe("contractsTile", () => {
   });
 
   it("says indexing is optional when there is no contract", () => {
-    expect(contractsTile(0)).toMatchObject({
+    expect(contractsTile([])).toMatchObject({
       headline: "None indexed",
       detail: expect.stringContaining("Optional"),
     });
   });
 
   it("counts what is indexed", () => {
-    expect(contractsTile(3).headline).toBe("3 indexed");
-    expect(contractsTile(1200).headline).toBe("1,200 indexed");
+    expect(contractsTile([row("0xa", "live")]).headline).toBe("1 indexed");
+    expect(
+      contractsTile(
+        Array.from({ length: 1200 }, (_, i) => row(`0x${i}`, "live"))
+      ).headline
+    ).toBe("1,200 indexed");
+  });
+
+  // Staging showed "1 indexed · Live" for a single holders-only contract
+  // while GET /contracts/indexes returned nothing.
+  it("never counts a holders-only contract as indexed or live", () => {
+    expect(contractsTile([row("0xa")])).toEqual({
+      label: "Contracts",
+      state: "none",
+      headline: "0 indexed",
+      detail:
+        "1 contract is tracked for holders only. Index events to use them in Loops",
+    });
+    expect(contractsTile([row("0xa"), row("0xb")]).detail).toBe(
+      "2 contracts are tracked for holders only. Index events to use them in Loops"
+    );
+  });
+
+  it("counts only the indexes beside tracked-only contracts", () => {
+    expect(contractsTile([row("0xa", "live"), row("0xb")])).toEqual({
+      label: "Contracts",
+      state: "live",
+      headline: "1 indexed",
+      detail:
+        "Read from the chain as blocks land. 1 contract tracked for holders only",
+    });
+  });
+
+  it("waits while indexes catch up and flags failed ones", () => {
+    expect(contractsTile([row("0xa", "backfilling")])).toMatchObject({
+      state: "waiting",
+      headline: "1 indexed",
+      detail: "Reading past blocks, live once caught up",
+    });
+    expect(
+      contractsTile([row("0xa", "live"), row("0xb", "failed")])
+    ).toMatchObject({
+      state: "live",
+      headline: "1 indexed",
+      detail: "Read from the chain as blocks land. 1 failed",
+    });
+    expect(contractsTile([row("0xa", "failed"), row("0xb")])).toEqual({
+      label: "Contracts",
+      state: "error",
+      headline: "0 indexed",
+      detail:
+        "1 index failed. Retry from its row. 1 contract tracked for holders only",
+    });
+  });
+
+  it("does not count stopped indexes", () => {
+    expect(contractsTile([row("0xa", "stopped")])).toMatchObject({
+      state: "none",
+      headline: "0 indexed",
+      detail: "Indexing is stopped. Resume it from its row",
+    });
   });
 });
 
@@ -36,8 +111,8 @@ describe("tile state", () => {
   });
 
   it("tells not set up, waiting, test-only and live apart", () => {
-    expect(contractsTile(0).state).toBe("none");
-    expect(contractsTile(2).state).toBe("live");
+    expect(contractsTile([]).state).toBe("none");
+    expect(contractsTile([row("0xa", "live")]).state).toBe("live");
     expect(productEventsTile({ events: [], windowDays: 30 }).state).toBe(
       "waiting"
     );

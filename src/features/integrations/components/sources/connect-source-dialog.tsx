@@ -5,7 +5,7 @@ import {
   PlusSignIcon,
 } from "@hugeicons/core-free-icons";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -19,9 +19,10 @@ import {
 
 import { ConnectorPanel } from "../connect/connector-panel";
 import { EventsApiPanel } from "./events-api-panel";
+import { Ga4ConnectForm } from "./ga4-connect-form";
+import { GoogleSheetsSource } from "./google-sheets-source";
 import { LiveUpdates } from "./live-updates";
 import { PushSourcePanel } from "./push-source-panel";
-import { SheetsShareNotice } from "./sheets-share-notice";
 import { SourceActions } from "./source-actions";
 import { FreshBadge, SourceMark } from "./source-visuals";
 import { connectorFor } from "@/integrations/data/connectors";
@@ -29,6 +30,7 @@ import { identityWebhookFor } from "@/integrations/data/identity-webhooks";
 import { pushIngestFor } from "@/integrations/data/push-sources";
 import { FRESHNESS } from "@/integrations/data/sources";
 import { requestSource } from "@/integrations/hooks/use-requested-sources";
+import { useSheetsPicker } from "@/integrations/hooks/use-sheets-picker";
 import type { DataSource } from "@/integrations/types/sources";
 import { SOURCE_PAGE } from "@/integrations/utils/sources";
 
@@ -57,9 +59,20 @@ export function ConnectSourceDialog({
   // A source that pushes to us has nothing to save: show its URL, not a form.
   const def = source && !push ? connectorFor(source.id) : null;
   const webhook = def ? identityWebhookFor(def.id) : null;
+  // Google's picker opens over the page; the dialog steps aside while it is up
+  // and comes back with the sheet saved.
+  const picker = useSheetsPicker();
+  const { reset } = picker;
+  const sourceId = source?.id ?? null;
+  useEffect(() => {
+    if (!sourceId) reset();
+  }, [sourceId, reset]);
 
   return (
-    <Dialog open={Boolean(source)} onOpenChange={onOpenChange}>
+    <Dialog
+      open={Boolean(source) && !picker.isOpen}
+      onOpenChange={onOpenChange}
+    >
       <DialogContent className="max-h-[90vh] gap-5 overflow-y-auto sm:max-w-xl">
         {source ? (
           <>
@@ -86,18 +99,22 @@ export function ConnectSourceDialog({
               </Button>
             ) : push ? (
               <PushSourcePanel ingest={push} />
+            ) : def?.id === "googlesheets" ? (
+              <GoogleSheetsSource def={def} picker={picker} />
             ) : def ? (
-              <>
-                {def.id === "googlesheets" ? <SheetsShareNotice /> : null}
-                <ConnectorPanel
-                  def={def}
-                  extra={
-                    webhook ? <LiveUpdates def={def} vendor={webhook} /> : null
-                  }
-                >
-                  {() => <SourceActions def={def} />}
-                </ConnectorPanel>
-              </>
+              <ConnectorPanel
+                def={def}
+                renderForm={
+                  def.id === "ga4"
+                    ? (props) => <Ga4ConnectForm {...props} />
+                    : undefined
+                }
+                extra={
+                  webhook ? <LiveUpdates def={def} vendor={webhook} /> : null
+                }
+              >
+                {() => <SourceActions def={def} />}
+              </ConnectorPanel>
             ) : EVENTS_API_SOURCES.has(source.id) ? (
               <EventsApiPanel />
             ) : (

@@ -4,6 +4,7 @@ import { connectionsService } from "./connections.service";
 import { connectorRunsService } from "./connector-runs.service";
 import type { CatalogEnvironment } from "./contracts";
 import { eventsService } from "./events.service";
+import { ga4Service } from "./ga4.service";
 import { googleSheetsService } from "./google-sheets.service";
 import { identityWebhooksService } from "./identity-webhooks.service";
 
@@ -33,6 +34,14 @@ export const connectionsKeys = {
   /** Which Google service account a sheet must be shared with. */
   sheetsConfig: (orgId: string | null) =>
     [...CONNECTIONS_PREFIX, "google-sheets-config", orgId] as const,
+  /** Whether Google sign-in for Sheets is offered, and who is signed in.
+   *  Outside the connections prefix: a save must not re-read it. */
+  sheetsOauth: (orgId: string | null) =>
+    ["organization", "integrations", "google-sheets-oauth", orgId] as const,
+  /** The workspace's GA4 service account. Outside the connections prefix for
+   *  the same reason. */
+  ga4ServiceAccount: (orgId: string | null) =>
+    ["organization", "integrations", "ga4-service-account", orgId] as const,
 };
 
 export const connectionsQueries = {
@@ -63,6 +72,25 @@ export const connectionsQueries = {
       retry: false,
       staleTime: 60 * 60_000,
       queryFn: () => googleSheetsService.config(orgId ?? undefined),
+    }),
+
+  /** OWNER/ADMIN only: gate with `enabled`. A 404 reads as unavailable. */
+  sheetsOauth: (orgId: string | null) =>
+    queryOptions({
+      queryKey: connectionsKeys.sheetsOauth(orgId),
+      retry: false,
+      staleTime: 5 * 60_000,
+      queryFn: () => googleSheetsService.oauthStatus(orgId ?? undefined),
+    }),
+
+  /** OWNER/ADMIN only: gate with `enabled`. The account never changes once
+   *  made, so it is read once a session. A 404 reads as unavailable. */
+  ga4ServiceAccount: (orgId: string | null) =>
+    queryOptions({
+      queryKey: connectionsKeys.ga4ServiceAccount(orgId),
+      retry: false,
+      staleTime: Infinity,
+      queryFn: () => ga4Service.serviceAccount(orgId ?? undefined),
     }),
 
   /** Null when the server has no webhook route for the connector. */

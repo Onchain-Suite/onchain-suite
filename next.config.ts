@@ -88,7 +88,9 @@ const APP_CSP_REPORT_ONLY = [
   // (databuddy.js / replay.js), mounted app-wide in the root layout.
   // connect.facebook.net: the Facebook JS SDK for WhatsApp Embedded Signup.
   // www.googletagmanager.com: gtag.js for GA4 (shared/components/google-analytics).
-  `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://*.clarity.ms https://cdn.databuddy.cc https://connect.facebook.net https://www.googletagmanager.com${posthogCspSources.script}`,
+  // apis.google.com: the Google Picker loader, fetched only when someone
+  // chooses a sheet (integrations/utils/load-google-picker.ts).
+  `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://*.clarity.ms https://cdn.databuddy.cc https://connect.facebook.net https://www.googletagmanager.com https://apis.google.com${posthogCspSources.script}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   // Logo CDNs: chain/protocol icons from DefiLlama, token icons from Covalent
   // (audience on-chain columns); connector-card favicons from DuckDuckGo plus
@@ -101,7 +103,8 @@ const APP_CSP_REPORT_ONLY = [
   // NEXT_PUBLIC_SENTRY_DSN; see src/instrumentation-client.ts).
   `connect-src 'self' https://*.clarity.ms https://challenges.cloudflare.com https://basket.databuddy.cc https://*.ingest.de.sentry.io https://*.facebook.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com${posthogCspSources.connect}`,
   // *.facebook.com: the SDK's cross-domain frames for the Embedded Signup popup.
-  "frame-src 'self' https://challenges.cloudflare.com https://*.facebook.com",
+  // docs.google.com: the Google Picker's frame (choose a sheet to import).
+  "frame-src 'self' https://challenges.cloudflare.com https://*.facebook.com https://docs.google.com",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "report-uri /api/csp-report",

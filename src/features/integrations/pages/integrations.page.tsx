@@ -24,6 +24,7 @@ import { IntegrationsAnswerLine } from "../components/integrations-answer-line";
 import { MigrateList } from "../components/migrate/migrate-list";
 import { SourceDirectory } from "../components/sources/source-directory";
 import { CONNECTORS } from "../data/connectors";
+import { useSourceDeepLink } from "../hooks/use-source-deep-link";
 import { oauthReturnMessage } from "../utils/connections";
 import { ChannelsTab } from "@/channels/client";
 
@@ -82,6 +83,8 @@ export default function IntegrationsPage() {
   // params so a reload doesn't repeat it.
   const oauthHandled = useRef(false);
   const [reopen, setReopen] = useState<string | null>(null);
+  // `?source=` (and the Sheets Google sign-in's return) reopens that source.
+  const reopenSource = useSourceDeepLink();
   useEffect(() => {
     if (oauthHandled.current) return;
     const params = new URLSearchParams(searchParamsString);
@@ -138,7 +141,9 @@ export default function IntegrationsPage() {
           !SELF_SCROLLING.has(activeTab) && "md:overflow-y-auto md:pr-1"
         )}
       >
-        {activeTab === "sources" ? <SourceDirectory /> : null}
+        {activeTab === "sources" ? (
+          <SourceDirectory reopen={reopenSource} />
+        ) : null}
         {activeTab === "events" ? <EventsTab /> : null}
         {activeTab === "migrate" ? <MigrateList reopen={reopen} /> : null}
         {activeTab === "channels" ? <ChannelsTab /> : null}

@@ -11,6 +11,8 @@ const svc = vi.hoisted(() => ({
   list: vi.fn(),
   eventsCatalog: vi.fn(),
   status: vi.fn(),
+  oauthStatus: vi.fn(),
+  serviceAccount: vi.fn(),
 }));
 vi.mock("./connections.service", () => ({ connectionsService: svc }));
 vi.mock("./connector-runs.service", () => ({ connectorRunsService: svc }));
@@ -18,7 +20,10 @@ vi.mock("./events.service", () => ({
   eventsService: { catalog: svc.eventsCatalog },
 }));
 vi.mock("./google-sheets.service", () => ({
-  googleSheetsService: { config: vi.fn() },
+  googleSheetsService: { config: vi.fn(), oauthStatus: svc.oauthStatus },
+}));
+vi.mock("./ga4.service", () => ({
+  ga4Service: { serviceAccount: svc.serviceAccount },
 }));
 
 const client = () =>
@@ -51,6 +56,18 @@ describe("connectionsKeys", () => {
 
   it("the connections prefix refreshes the list", () => {
     expect(connectionsKeys.list("o").slice(0, 2)).toEqual(connectionsKeys.all);
+  });
+
+  it("Google sign-in and the GA4 account are not re-read by a save", () => {
+    expect(connectionsKeys.sheetsOauth("o")).toEqual([
+      "organization",
+      "integrations",
+      "google-sheets-oauth",
+      "o",
+    ]);
+    expect(connectionsKeys.ga4ServiceAccount("o").slice(0, 2)).not.toEqual(
+      connectionsKeys.all
+    );
   });
 
   it("a run is not under the connections prefix", () => {
@@ -87,6 +104,17 @@ describe("connectionsQueries", () => {
       expect.any(AbortSignal),
       "o"
     );
+  });
+
+  it("reads Google sign-in and the GA4 account for the org, without retry", async () => {
+    svc.oauthStatus.mockResolvedValue({ available: false });
+    svc.serviceAccount.mockResolvedValue({ available: false });
+    await client().fetchQuery(connectionsQueries.sheetsOauth("o"));
+    await client().fetchQuery(connectionsQueries.ga4ServiceAccount("o"));
+    expect(svc.oauthStatus).toHaveBeenCalledWith("o");
+    expect(svc.serviceAccount).toHaveBeenCalledWith("o");
+    expect(connectionsQueries.sheetsOauth("o").retry).toBe(false);
+    expect(connectionsQueries.ga4ServiceAccount("o").retry).toBe(false);
   });
 
   it("propagates a service rejection", async () => {

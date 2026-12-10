@@ -24,5 +24,5 @@ export const ORIGIN_ENVIRONMENT_OPTIONS: OriginEnvironmentOption[] = [
   { value: "development", label: "Development" },
 ];
 
-export type InAppPanel = "keys" | "origins" | "test";
-export type InAppCopyKind = "pk" | "curl";
+export type InAppPanel = "keys" | "origins" | "identity" | "test";
+export type InAppCopyKind = "pk" | "curl" | "secret" | "snippet";

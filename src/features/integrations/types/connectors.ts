@@ -8,11 +8,24 @@ export interface ConnectorField {
   /** The key the backend reads from the `PUT` body. */
   key: string;
   label: string;
-  /** Secrets render as password inputs and are never echoed back. */
-  type: "secret" | "text";
+  /** Secrets render as password inputs and are never echoed back. A
+   *  `select` offers `options` and nothing else. */
+  type: "secret" | "text" | "select";
   required: boolean;
+  /** The choices of a `select` field. */
+  options?: ConnectorFieldOption[];
+  /** What the field starts as, e.g. a select's usual choice. */
+  defaultValue?: string;
+  /** A credential that can span lines (a PEM key): a textarea, not a
+   *  one-line input. */
+  multiline?: boolean;
   hint?: string;
   placeholder?: string;
+}
+
+export interface ConnectorFieldOption {
+  value: string;
+  label: string;
 }
 
 /** What a connected connector can be asked to do. */
@@ -35,7 +48,12 @@ export interface ConnectorDef {
   /** The backend connector id (`/organization/connections/:id`). */
   id: string;
   label: string;
-  connect: "paste" | "oauth";
+  /**
+   * `sdk`: nothing to paste. The vendor has no user API, so wallets arrive
+   * through our SDK; the entry stays so a key an org saved before keeps its
+   * label and connected state.
+   */
+  connect: "paste" | "oauth" | "sdk";
   fields: ConnectorField[];
   action: ConnectorAction;
   /** Path segment under `/organization/integrations/` when it differs from
@@ -48,4 +66,12 @@ export interface ConnectorDef {
   where?: string;
   /** What a sync of this source does, when the generic sentence is not true of it. */
   intro?: string;
+}
+
+/** Where an identity provider's webhooks are set up, for the live-updates steps. */
+export interface IdentityWebhookVendor {
+  /** The path through the provider's dashboard to its webhooks page. */
+  where: string;
+  /** What the signing secret looks like, when the provider says. */
+  secretPrefix?: string;
 }

@@ -1,4 +1,4 @@
-import type { ConnectorField } from "../types/connectors";
+import type { ConnectorDef, ConnectorField } from "../types/connectors";
 
 /* Builders for a connector's credential fields. */
 
@@ -13,6 +13,21 @@ export const text = (
   label: string,
   extra: Partial<ConnectorField> = {}
 ): ConnectorField => ({ key, label, type: "text", required: true, ...extra });
+
+export const select = (
+  key: string,
+  label: string,
+  options: ConnectorField["options"],
+  extra: Partial<ConnectorField> = {}
+): ConnectorField => ({
+  key,
+  label,
+  type: "select",
+  required: true,
+  options,
+  defaultValue: options?.[0]?.value,
+  ...extra,
+});
 
 export const optional = (f: ConnectorField): ConnectorField => ({
   ...f,
@@ -57,3 +72,15 @@ export const throughputFields = (): ConnectorField[] => [
     })
   ),
 ];
+
+/**
+ * A wallet-auth vendor we can only hear from through our SDK: nothing to paste
+ * and nothing to run (see `connect: "sdk"`).
+ */
+export const sdkCapture = (id: string, label: string): ConnectorDef => ({
+  id,
+  label,
+  connect: "sdk",
+  fields: [],
+  action: "none",
+});

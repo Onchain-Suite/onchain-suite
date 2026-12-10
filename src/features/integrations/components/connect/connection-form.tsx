@@ -6,14 +6,18 @@ import { useId, useState } from "react";
 
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+import { ConnectorFieldInput } from "./connector-field-input";
 import { connectionsService } from "@/integrations/connections.service";
 import type { ConnectionSummary } from "@/integrations/contracts";
 import { useConnectionMutations } from "@/integrations/hooks/use-connections";
 import type { ConnectorDef } from "@/integrations/types/connectors";
-import { missingFields, toCredentials } from "@/integrations/utils/connections";
+import {
+  initialValues,
+  missingFields,
+  toCredentials,
+} from "@/integrations/utils/connections";
 
 const ArrowTopRightOnSquareIcon = hugeicon(
   ArrowUpRight03Icon,
@@ -41,7 +45,9 @@ export function ConnectionForm({
 }: ConnectionFormProps) {
   const formId = useId();
   const { save } = useConnectionMutations();
-  const [values, setValues] = useState<Record<string, string>>({});
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    initialValues(def)
+  );
   const [touched, setTouched] = useState(false);
 
   if (def.connect === "oauth") {
@@ -86,7 +92,7 @@ export function ConnectionForm({
       { connector: def.id, credentials: toCredentials(def, values) },
       {
         onSuccess: (conn) => {
-          setValues({});
+          setValues(initialValues(def));
           setTouched(false);
           onSaved?.(conn);
         },
@@ -109,17 +115,12 @@ export function ConnectionForm({
                 </span>
               )}
             </Label>
-            <Input
+            <ConnectorFieldInput
               id={id}
-              type={f.type === "secret" ? "password" : "text"}
-              autoComplete="off"
-              spellCheck={false}
-              placeholder={f.placeholder}
+              field={f}
               value={values[f.key] ?? ""}
-              aria-invalid={blank || undefined}
-              onChange={(e) =>
-                setValues((v) => ({ ...v, [f.key]: e.target.value }))
-              }
+              invalid={blank}
+              onChange={(v) => setValues((prev) => ({ ...prev, [f.key]: v }))}
             />
             {f.hint ? (
               <p className="text-xs text-muted-foreground">{f.hint}</p>

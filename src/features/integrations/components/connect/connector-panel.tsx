@@ -31,6 +31,9 @@ import { connectionState } from "@/integrations/utils/connections";
 export interface ConnectorPanelProps {
   def: ConnectorDef;
   children?: (conn: ConnectionSummary) => ReactNode;
+  /** More panels once connected, below the actions. Each renders its own
+   *  FramePanel, or nothing. */
+  extra?: ReactNode;
 }
 
 /**
@@ -38,7 +41,7 @@ export interface ConnectorPanelProps {
  * verified or rejected state, replace and disconnect. What a connected
  * connector can then do (sync, migrate, opt-in) comes in as `children`.
  */
-export function ConnectorPanel({ def, children }: ConnectorPanelProps) {
+export function ConnectorPanel({ def, children, extra }: ConnectorPanelProps) {
   const { connection, canManage, isLoading, error, organizationId } =
     useConnection(def.id);
   const { remove } = useConnectionMutations();
@@ -95,6 +98,7 @@ export function ConnectorPanel({ def, children }: ConnectorPanelProps) {
       {state === "connected" && children ? (
         <FramePanel>{children(connection)}</FramePanel>
       ) : null}
+      {state === "connected" ? extra : null}
 
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent>

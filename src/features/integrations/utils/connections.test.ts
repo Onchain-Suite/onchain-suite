@@ -10,6 +10,7 @@ import {
   EMPTY_SYNC,
   findConnection,
   heldTotal,
+  initialValues,
   madeProgress,
   mergeMigration,
   mergeSync,
@@ -95,6 +96,15 @@ describe("credential form", () => {
     expect(
       privy && missingFields(privy, { appId: "a", appSecret: "b" })
     ).toEqual([]);
+  });
+
+  it("starts a select on its default and leaves the rest blank", () => {
+    const para = CONNECTORS.get("para");
+    expect(para && initialValues(para)).toEqual({ environment: "production" });
+    expect(privy && initialValues(privy)).toEqual({});
+    expect(
+      para && toCredentials(para, { ...initialValues(para), apiKey: " k " })
+    ).toEqual({ apiKey: "k", environment: "production" });
   });
 
   it("sends only the connector's own trimmed fields, dropping blank optionals", () => {

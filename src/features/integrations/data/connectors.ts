@@ -1,5 +1,12 @@
 import type { ConnectorDef } from "../types/connectors";
-import { optional, secret, text, throughputFields } from "./connector-fields";
+import {
+  optional,
+  sdkCapture,
+  secret,
+  select,
+  text,
+  throughputFields,
+} from "./connector-fields";
 import { MIGRATION_CONNECTORS } from "./migration-connectors";
 
 /**
@@ -141,24 +148,35 @@ const DEFS: ConnectorDef[] = [
     where: "Clerk dashboard → API keys.",
   },
   {
-    id: "magic",
-    label: "Magic",
-    connect: "paste",
-    fields: [secret("secretKey", "Secret key", { placeholder: "sk_live_…" })],
-    action: "none",
-    where:
-      "Magic dashboard → API keys. Sign-ins arrive through the SDK once it is installed.",
-  },
-  {
-    id: "reown",
-    label: "Reown",
+    id: "para",
+    label: "Para",
     connect: "paste",
     fields: [
-      text("projectId", "Project ID", { hint: "32 hexadecimal characters." }),
+      secret("apiKey", "Secret API key"),
+      select("environment", "Environment", [
+        { value: "production", label: "Production" },
+        { value: "beta", label: "Beta" },
+      ]),
     ],
-    action: "none",
+    action: "identity-sync",
+    scheduled: true,
     where:
-      "Reown Cloud → your project. Sessions arrive through the SDK once it is installed.",
+      "Para developer portal → your project → API keys. Pick the environment the key belongs to.",
+  },
+  {
+    id: "cdp",
+    label: "Coinbase CDP",
+    connect: "paste",
+    fields: [
+      text("apiKeyId", "API key ID"),
+      secret("apiKeySecret", "API key secret", {
+        multiline: true,
+        hint: "Paste the whole secret, PEM or base64, as CDP gave it.",
+      }),
+    ],
+    action: "identity-sync",
+    scheduled: true,
+    where: "CDP Portal → API keys → Secret API keys. Read access is enough.",
   },
   {
     id: "thirdweb",
@@ -178,15 +196,11 @@ const DEFS: ConnectorDef[] = [
     scheduled: true,
     where: "thirdweb dashboard → your project → Settings → API keys.",
   },
-  {
-    id: "web3auth",
-    label: "Web3Auth",
-    connect: "paste",
-    fields: [text("clientId", "Client ID")],
-    action: "none",
-    where:
-      "Web3Auth dashboard → your project. Logins arrive through the SDK once it is installed.",
-  },
+  // No user API and no signup webhooks: wallets arrive through our SDK. Kept so
+  // an org that saved a key before still reads as connected.
+  sdkCapture("magic", "Magic"),
+  sdkCapture("reown", "Reown"),
+  sdkCapture("web3auth", "Web3Auth"),
 
   // Analytics and data
   {

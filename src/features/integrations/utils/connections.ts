@@ -50,6 +50,14 @@ export const findConnection = (
 ): ConnectionSummary | null =>
   list?.find((c) => c.connector === connector) ?? null;
 
+/** What the form starts with: each field's default (a select's usual
+ *  choice), nothing for the rest. */
+export function initialValues(def: ConnectorDef): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const f of def.fields) if (f.defaultValue) out[f.key] = f.defaultValue;
+  return out;
+}
+
 /** Required fields the person has left blank, by label. */
 export function missingFields(
   def: ConnectorDef,

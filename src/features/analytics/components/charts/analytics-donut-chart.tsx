@@ -1,6 +1,6 @@
 "use client";
 
-import { Cell, Pie, PieChart } from "recharts";
+import { Cell, LabelList, Pie, PieChart } from "recharts";
 
 import {
   ChartContainer,
@@ -13,6 +13,9 @@ import {
 import { cn } from "@/lib/utils";
 
 import { type ChartRow, seriesConfig } from "./chart-series";
+
+const compact = new Intl.NumberFormat("en", { notation: "compact" });
+const compactCount = (v: unknown) => compact.format(Number(v));
 
 export interface AnalyticsDonutChartProps {
   data: ChartRow[];
@@ -38,6 +41,8 @@ export function AnalyticsDonutChart({
       value: Number(r[valueKey] ?? 0),
     }))
     .filter((s) => s.value > 0);
+  // One slice is the whole ring: no gap or rounded ends, or a seam shows.
+  const whole = slices.length < 2;
   const config = seriesConfig(
     slices.map((s) => ({ key: s.key, label: s.label }))
   );
@@ -56,12 +61,23 @@ export function AnalyticsDonutChart({
           nameKey="key"
           innerRadius={hollow ? "55%" : 0}
           outerRadius="85%"
-          paddingAngle={2}
-          strokeWidth={0}
+          paddingAngle={whole ? 0 : 2}
+          cornerRadius={whole ? 0 : 6}
+          stroke="var(--card)"
+          strokeWidth={whole ? 0 : 3}
+          isAnimationActive={false}
         >
           {slices.map((s) => (
             <Cell key={s.key} fill={`var(--color-${s.key})`} />
           ))}
+          <LabelList
+            dataKey="value"
+            stroke="none"
+            fontSize={11}
+            fontWeight={600}
+            fill="var(--primary-foreground)"
+            formatter={compactCount}
+          />
         </Pie>
         <ChartLegend content={<ChartLegendContent nameKey="key" />} />
       </PieChart>

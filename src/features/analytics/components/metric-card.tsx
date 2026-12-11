@@ -68,7 +68,6 @@ export interface MetricCardProps {
   chart: ChartKind;
   span?: CardSpan;
   foot?: string;
-  own?: boolean;
   onEdit?: () => void;
   /** A frozen snapshot (published link); omit for the live app. */
   data?: ChartData | null;
@@ -82,7 +81,6 @@ export function MetricCard({
   chart,
   span = 1,
   foot,
-  own,
   onEdit,
   data,
 }: MetricCardProps) {
@@ -92,7 +90,6 @@ export function MetricCard({
       meta={meta}
       span={span}
       foot={foot}
-      own={own}
       onEdit={onEdit}
     >
       <MetricBody metric={metric} chart={chart} data={data} />

@@ -28,7 +28,6 @@ export function StoredChartCard({ chart }: StoredChartCardProps) {
       title={chart.title}
       meta={describeChart(chart)}
       span={toCardSpan(chart.span)}
-      own
       onEdit={locked ? undefined : () => editChart(chart)}
     >
       {isPending ? (

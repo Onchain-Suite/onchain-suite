@@ -9,6 +9,20 @@ export interface Crumb {
 // "Home" in the authenticated shell is the dashboard, not the marketing landing.
 const HOME: Required<Crumb> = { label: "Home", href: PRIVATE_ROUTES.DASHBOARD };
 
+/** Page names the address does not carry, keyed by the id in the path. */
+export type PageNames = Readonly<Record<string, string>>;
+
+/**
+ * The built-in dashboards, which have no entry in the saved list. Mirrors the
+ * built-in pages of the analytics feature (`constants/built-in-pages.ts`).
+ */
+const BUILT_IN_DASHBOARDS: PageNames = {
+  overview: "Overview",
+  engagement: "Engagement",
+  conversions: "Conversions",
+  retention: "Retention",
+};
+
 interface Section {
   /** The section's root path; everything under it belongs to the section. */
   prefix: string;
@@ -16,9 +30,10 @@ interface Section {
   /**
    * The name of a page one level down, from the path after the prefix
    * (`/new`, `/abc123`). Null when that path is still the section itself, as
-   * with a tab that lives in the address.
+   * with a tab that lives in the address. `names` holds names the address
+   * cannot carry (a dashboard's), by the id in the path.
    */
-  child?: (rest: string) => string | null;
+  child?: (rest: string, names: PageNames) => string | null;
 }
 
 /**
@@ -49,8 +64,17 @@ const SECTIONS: Section[] = [
     child: (rest) => (rest.startsWith("/new") ? "New Loop" : "Loop"),
   },
   { prefix: "/forms", label: "Forms", child: () => "Form" },
-  // Analytics tabs and dashboards are views of one page, not pages under it.
-  { prefix: "/analytics", label: "Analytics" },
+  {
+    prefix: "/analytics",
+    label: "Analytics",
+    // `/analytics/all` is the gallery, the section itself; every other id is
+    // one dashboard: a built-in page, or one a workspace made.
+    child: (rest, names) => {
+      const id = rest.split("/")[1] ?? "";
+      if (!id || id === "all") return null;
+      return names[id] ?? BUILT_IN_DASHBOARDS[id] ?? "Dashboard";
+    },
+  },
   {
     prefix: "/intelligence",
     label: "Intelligence",
@@ -85,7 +109,10 @@ const under = (pathname: string, prefix: string) =>
  * inside it. On Home itself the trail is the single word, since "Home / Home"
  * says nothing twice. A route no section claims still gets the way home.
  */
-export function breadcrumbsFor(pathname: string): Crumb[] {
+export function breadcrumbsFor(
+  pathname: string,
+  names: PageNames = {}
+): Crumb[] {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (under(path, PRIVATE_ROUTES.DASHBOARD)) return [{ label: HOME.label }];
 
@@ -93,7 +120,7 @@ export function breadcrumbsFor(pathname: string): Crumb[] {
   if (!section) return [HOME];
 
   const rest = path.slice(section.prefix.length);
-  const page = rest.length > 1 ? (section.child?.(rest) ?? null) : null;
+  const page = rest.length > 1 ? (section.child?.(rest, names) ?? null) : null;
   if (page === null) return [HOME, { label: section.label }];
   return [
     HOME,

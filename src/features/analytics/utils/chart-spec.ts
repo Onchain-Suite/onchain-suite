@@ -1,4 +1,5 @@
-import type { ChartKind, ChartSpec, MetricId } from "../contracts";
+import type { CardSpan } from "../components/analytics-card";
+import type { ChartKind, ChartSpan, ChartSpec, MetricId } from "../contracts";
 import { metricDef } from "../data/metric-catalog";
 import { makeId } from "./dashboards";
 
@@ -14,6 +15,7 @@ export function newChartSpec(
     metric,
     chart:
       chart && def.charts.includes(chart) ? chart : (def.charts[0] ?? "bar"),
+    span: 1,
   };
 }
 
@@ -24,3 +26,7 @@ export function describeChart(spec: ChartSpec): string {
     ? `${def.label} · follows the period`
     : `${def.label} · latest`;
 }
+
+/** A saved width (1, 2 or 3 columns) as the card grid names it. */
+export const toCardSpan = (span: ChartSpan): CardSpan =>
+  span === 3 ? "full" : span;

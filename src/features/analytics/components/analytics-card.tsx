@@ -8,7 +8,17 @@ import {
 import type { ReactNode } from "react";
 
 import { hugeicon } from "@/components/common";
+import {
+  Frame,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/reui/frame";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+
+import { cn } from "@/lib/utils";
 
 import { CARD_SPAN_CLASS } from "../constants/cards";
 
@@ -26,8 +36,6 @@ export interface AnalyticsCardProps {
   meta?: ReactNode;
   span?: CardSpan;
   foot?: ReactNode;
-  /** A chart someone added, rather than a built-in one. */
-  own?: boolean;
   onEdit?: () => void;
   children: ReactNode;
 }
@@ -38,32 +46,44 @@ export function AnalyticsCard({
   meta,
   span = 1,
   foot,
-  own = false,
   onEdit,
   children,
 }: AnalyticsCardProps) {
   return (
-    <section
-      className={`an-card ${CARD_SPAN_CLASS[`${span}`]}${own ? " an-card--own" : ""}`}
+    <Frame
+      role="region"
       aria-label={title}
+      spacing="sm"
+      className={cn("min-w-0", CARD_SPAN_CLASS[`${span}`])}
     >
-      <header className="an-card__head">
-        <h2>{title}</h2>
-        {meta ? <span className="an-card__meta">{meta}</span> : null}
+      <FrameHeader className="flex-row items-center gap-2">
+        <FrameTitle>{title}</FrameTitle>
+        {meta ? (
+          <span className="text-muted-foreground ml-auto text-right text-xs">
+            {meta}
+          </span>
+        ) : null}
         {onEdit ? (
-          <button
-            type="button"
-            className="an-card__edit"
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className={meta ? undefined : "ml-auto"}
             aria-label={`Edit ${title}`}
             onClick={onEdit}
           >
             <PencilSquareIcon aria-hidden="true" />
-          </button>
+          </Button>
         ) : null}
-      </header>
-      <div className="an-card__body">{children}</div>
-      {foot ? <p className="an-card__foot">{foot}</p> : null}
-    </section>
+      </FrameHeader>
+      <FramePanel className="flex min-h-0 flex-1 flex-col justify-center">
+        {children}
+      </FramePanel>
+      {foot ? (
+        <FrameFooter className="text-muted-foreground text-xs">
+          {foot}
+        </FrameFooter>
+      ) : null}
+    </Frame>
   );
 }
 

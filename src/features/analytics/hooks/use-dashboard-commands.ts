@@ -3,8 +3,15 @@
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import type { ChartSpec, DashboardSummary } from "../contracts";
+import type {
+  BuiltInDashboardId,
+  ChartSpec,
+  DashboardSummary,
+} from "../contracts";
 import { useDashboardDialogs } from "../stores/dashboard-dialogs.store";
+import { useDashboardLayout } from "../stores/dashboard-layout.store";
+import { isDashboardLimitError } from "../utils/api-errors";
+import { builtInCharts } from "../utils/built-in-charts";
 import { errorMessage } from "../utils/error-message";
 import { useAnalyticsView } from "./use-analytics-view";
 import { useDashboardActions } from "./use-dashboards";
@@ -19,6 +26,7 @@ export function useDashboardCommands() {
   const { dash, dashboard } = useAnalyticsView();
   const actions = useDashboardActions();
   const dialogs = useDashboardDialogs;
+  const layout = useDashboardLayout;
 
   const saveChart = async (spec: ChartSpec) => {
     if (!dashboard) return;
@@ -34,12 +42,17 @@ export function useDashboardCommands() {
 
   const removeChart = async (chartId: string) => {
     if (!dashboard) return;
-    await actions.removeChart(dashboard, chartId);
-    dialogs.getState().closeBuilder();
-    toast.success("Chart removed");
+    try {
+      await actions.removeChart(dashboard, chartId);
+      dialogs.getState().closeBuilder();
+      toast.success("Chart removed");
+    } catch (e) {
+      toast.error(errorMessage(e, "Couldn't remove the chart"));
+    }
   };
 
-  const confirmName = async (name: string) => {
+  /** Creates a dashboard; `startFrom` copies a built-in page's chart cards into it. */
+  const confirmName = async (name: string, startFrom?: BuiltInDashboardId) => {
     const { naming } = dialogs.getState();
     try {
       if (naming?.mode === "rename") {
@@ -49,11 +62,19 @@ export function useDashboardCommands() {
         });
         toast.success("Renamed");
       } else {
-        const created = await actions.create.mutateAsync(name);
+        const created = await actions.create.mutateAsync({
+          name,
+          charts: startFrom ? builtInCharts(startFrom) : undefined,
+        });
         router.push(`/analytics/${created.id}`);
       }
       dialogs.getState().closeNaming();
     } catch (e) {
+      if (isDashboardLimitError(e)) {
+        dialogs.getState().closeNaming();
+        dialogs.getState().openLimit();
+        return;
+      }
       toast.error(errorMessage(e, "Couldn't save the dashboard"));
     }
   };
@@ -62,14 +83,39 @@ export function useDashboardCommands() {
     const { deleting: target } = dialogs.getState();
     if (!target) return;
     dialogs.getState().closeDelete();
-    await actions.remove.mutateAsync(target.id);
-    toast.success(`“${target.name}” deleted`);
-    if (dash === target.id) router.push("/analytics/all");
+    try {
+      await actions.remove.mutateAsync(target.id);
+      toast.success(`“${target.name}” deleted`);
+      if (dash === target.id) router.push("/analytics/all");
+    } catch (e) {
+      toast.error(errorMessage(e, "Couldn't delete the dashboard"));
+    }
   };
 
   const duplicate = async (d: DashboardSummary) => {
-    const copy = await actions.duplicate.mutateAsync(d.id);
-    toast.success(`Made “${copy.name}”`);
+    try {
+      const copy = await actions.duplicate.mutateAsync(d.id);
+      toast.success(`Made “${copy.name}”`);
+    } catch (e) {
+      if (isDashboardLimitError(e)) return dialogs.getState().openLimit();
+      toast.error(errorMessage(e, "Couldn't duplicate the dashboard"));
+    }
+  };
+
+  /** Saves the rearranged layout, then leaves edit mode. */
+  const saveLayout = async () => {
+    const { draft } = layout.getState();
+    if (!dashboard || !draft) return;
+    try {
+      await actions.update.mutateAsync({
+        id: dashboard.id,
+        body: { charts: draft },
+      });
+      layout.getState().end();
+      toast.success("Layout saved");
+    } catch (e) {
+      toast.error(errorMessage(e, "Couldn't save the layout"));
+    }
   };
 
   return {
@@ -78,6 +124,7 @@ export function useDashboardCommands() {
     confirmName,
     confirmDelete,
     duplicate,
+    saveLayout,
     savingChart: actions.update.isPending,
     savingName: actions.create.isPending || actions.update.isPending,
   };

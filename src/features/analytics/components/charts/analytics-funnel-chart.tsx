@@ -1,58 +1,24 @@
 "use client";
 
-import {
-  Layer,
-  Rectangle,
-  ResponsiveContainer,
-  Sankey,
-  Tooltip,
-} from "recharts";
+import { useId, useMemo } from "react";
+import { Sankey } from "recharts";
+
+import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
 
 import { cn } from "@/lib/utils";
 
+import {
+  FunnelTooltip,
+  renderFunnelLink,
+  renderFunnelNode,
+} from "./funnel-parts";
 import type { FunnelStep } from "@/analytics/utils/funnel";
 import { funnelSankey } from "@/analytics/utils/funnel";
 
-interface NodeProps {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  payload: { name: string; value: number; lost?: boolean };
-}
-
-function FunnelNode({ x, y, width, height, payload }: NodeProps) {
-  const lost = payload.lost === true;
-  return (
-    <Layer>
-      <Rectangle
-        x={x}
-        y={y}
-        width={width}
-        height={Math.max(height, 2)}
-        fill={lost ? "var(--neutral-400)" : "var(--chart-2)"}
-        radius={2}
-      />
-      <text
-        x={x + width + 6}
-        y={y + height / 2 - 2}
-        fontSize={12}
-        fontWeight={500}
-        fill="var(--text-primary)"
-      >
-        {payload.name}
-      </text>
-      <text
-        x={x + width + 6}
-        y={y + height / 2 + 12}
-        fontSize={11}
-        fill="var(--text-tertiary)"
-      >
-        {payload.value.toLocaleString("en-US")}
-      </text>
-    </Layer>
-  );
-}
+const CONFIG = {
+  kept: { label: "Continued", color: "var(--chart-2)" },
+  lost: { label: "Lost", color: "var(--destructive)" },
+};
 
 export interface AnalyticsFunnelChartProps {
   steps: FunnelStep[];
@@ -64,21 +30,34 @@ export function AnalyticsFunnelChart({
   steps,
   className,
 }: AnalyticsFunnelChartProps) {
-  const data = funnelSankey(steps);
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const data = useMemo(() => funnelSankey(steps), [steps]);
+  const total = data.nodes[0]?.value ?? 0;
+  const node = useMemo(() => renderFunnelNode(total), [total]);
+  const link = useMemo(
+    () => renderFunnelLink(data.nodes, data.links, uid),
+    [data, uid]
+  );
   return (
-    <div className={cn("h-[240px] w-full", className)}>
-      <ResponsiveContainer width="100%" height="100%">
-        <Sankey
-          data={data}
-          nodePadding={18}
-          nodeWidth={8}
-          margin={{ left: 4, right: 120, top: 8, bottom: 8 }}
-          link={{ stroke: "var(--chart-2)", strokeOpacity: 0.18 }}
-          node={(p: NodeProps) => <FunnelNode {...p} />}
-        >
-          <Tooltip />
-        </Sankey>
-      </ResponsiveContainer>
-    </div>
+    <ChartContainer
+      config={CONFIG}
+      className={cn("aspect-auto h-[240px] w-full", className)}
+    >
+      <Sankey
+        data={data}
+        nodePadding={18}
+        nodeWidth={10}
+        linkCurvature={0.55}
+        margin={{ left: 4, right: 130, top: 8, bottom: 8 }}
+        node={node}
+        link={link}
+      >
+        <ChartTooltip
+          cursor={false}
+          isAnimationActive={false}
+          content={<FunnelTooltip total={total} />}
+        />
+      </Sankey>
+    </ChartContainer>
   );
 }

@@ -6,41 +6,45 @@ import {
 import Link from "next/link";
 
 import { Icon } from "@/components/common";
+import { Badge } from "@/components/reui/badge";
 
 import { Spark } from "./spark";
-import type { DefaultDashboard, GalleryStat } from "@/analytics/utils/gallery";
+import type { BuiltInPage } from "@/analytics/constants/built-in-pages";
+import type { GalleryStat } from "@/analytics/utils/gallery";
 
 interface DefaultCardProps {
-  dashboard: DefaultDashboard;
+  page: BuiltInPage;
   headline: GalleryStat[];
   trend: number[];
 }
 
-export function DefaultCard({ dashboard, headline, trend }: DefaultCardProps) {
-  const [first] = dashboard.tabs;
+/** A built-in page: what it answers, its 30-day headline, and a way in. */
+export function DefaultCard({ page, headline, trend }: DefaultCardProps) {
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-line-subtle bg-card shadow-(--elevation-xs)">
+    <article className="relative flex flex-col overflow-hidden rounded-xl border border-line-subtle bg-card shadow-(--elevation-xs) transition-[border-color,box-shadow] focus-within:ring-2 focus-within:ring-ring/40 hover:border-border hover:shadow-(--elevation-1)">
       <div className="flex flex-1 flex-col gap-2 p-5">
-        <span className="inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-link">
+        <Badge
+          variant="primary-light"
+          size="sm"
+          radius="full"
+          className="w-fit"
+        >
           <Icon
-            icon={
-              dashboard.id === "growth" ? ChartIncreaseIcon : HeartCheckIcon
-            }
+            icon={page.id === "retention" ? HeartCheckIcon : ChartIncreaseIcon}
             className="size-3"
           />
           Default
-        </span>
+        </Badge>
         <h2 className="text-lg font-semibold tracking-tight text-foreground">
-          {first ? (
-            <Link href={`/analytics/${first.id}`} className="hover:underline">
-              {dashboard.name}
-            </Link>
-          ) : (
-            dashboard.name
-          )}
+          <Link
+            href={`/analytics/${page.id}`}
+            className="after:absolute after:inset-0 hover:underline focus-visible:outline-none"
+          >
+            {page.name}
+          </Link>
         </h2>
         <p className="text-[13.5px] leading-relaxed text-ink-secondary">
-          {dashboard.desc}
+          {page.desc}
         </p>
         {headline.length > 0 ? (
           <p className="text-[13px] text-ink-secondary">
@@ -56,31 +60,13 @@ export function DefaultCard({ dashboard, headline, trend }: DefaultCardProps) {
             <span className="text-ink-tertiary"> · last 30 days</span>
           </p>
         ) : null}
-        {dashboard.tabs.length > 1 ? (
-          <nav
-            aria-label={`${dashboard.name} tabs`}
-            className="mt-1 flex flex-wrap gap-1.5"
-          >
-            {dashboard.tabs.map((t) => (
-              <Link
-                key={t.id}
-                href={`/analytics/${t.id}`}
-                className="inline-flex items-center gap-1 rounded-md border border-line-subtle px-2 py-1 text-xs font-medium text-ink-secondary transition-colors hover:border-primary/40 hover:text-link"
-              >
-                {t.label}
-                <Icon icon={ArrowRight01Icon} className="size-3" />
-              </Link>
-            ))}
-          </nav>
-        ) : first ? (
-          <Link
-            href={`/analytics/${first.id}`}
-            className="mt-1 inline-flex w-fit items-center gap-1 text-[13px] font-medium text-link hover:underline"
-          >
-            Open
-            <Icon icon={ArrowRight01Icon} className="size-3.5" />
-          </Link>
-        ) : null}
+        <span
+          aria-hidden="true"
+          className="mt-1 inline-flex w-fit items-center gap-1 text-[13px] font-medium text-link"
+        >
+          Open
+          <Icon icon={ArrowRight01Icon} className="size-3.5" />
+        </span>
       </div>
       {trend.length > 1 ? <Spark values={trend} /> : null}
     </article>

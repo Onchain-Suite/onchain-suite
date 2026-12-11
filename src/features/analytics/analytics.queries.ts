@@ -3,6 +3,8 @@ import { queryOptions } from "@tanstack/react-query";
 import { getSelectedOrganizationId } from "@/lib/utils";
 
 import { analyticsService } from "./analytics.service";
+import { analyticsChartsApi } from "./analytics-charts.service";
+import type { AnalyticsPeriod, ChartDataQuery } from "./contracts";
 import { dashboardsApi } from "./dashboards.service";
 
 const ANALYTICS = "analytics" as const;
@@ -22,7 +24,20 @@ export const analyticsKeys = {
     [...analyticsKeys.dashboards(orgId), "one", id] as const,
   dashboardLinks: (orgId: string, id: string) =>
     [...analyticsKeys.dashboards(orgId), "links", id] as const,
+  catalog: (orgId: string) => [ANALYTICS, "catalog", orgId] as const,
+  chartData: (orgId: string, period: string, charts: string) =>
+    [ANALYTICS, "chart-data", orgId, period, charts] as const,
 };
+
+/**
+ * One cache entry per set of charts, whatever their order: moving a card
+ * around the page must not ask the server for the same numbers again.
+ */
+export const chartSetKey = (charts: readonly ChartDataQuery[]) =>
+  charts
+    .map((c) => `${c.id}:${c.metric}`)
+    .sort()
+    .join(",");
 
 const currentOrg = () => getSelectedOrganizationId() ?? "";
 
@@ -50,6 +65,20 @@ export const analyticsQueries = {
     queryOptions({
       queryKey: analyticsKeys.dashboard(currentOrg(), id),
       queryFn: () => dashboardsApi.get(id),
+    }),
+  catalog: () =>
+    queryOptions({
+      queryKey: analyticsKeys.catalog(currentOrg()),
+      queryFn: () => analyticsChartsApi.catalog(),
+    }),
+  chartData: (period: AnalyticsPeriod, charts: readonly ChartDataQuery[]) =>
+    queryOptions({
+      queryKey: analyticsKeys.chartData(
+        currentOrg(),
+        period,
+        chartSetKey(charts)
+      ),
+      queryFn: () => analyticsChartsApi.chartData(period, [...charts]),
     }),
   dashboardLinks: (id: string) =>
     queryOptions({

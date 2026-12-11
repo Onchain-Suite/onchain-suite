@@ -15,20 +15,20 @@ const base = {
 };
 
 describe("viewHeading", () => {
-  it("counts the defaults and invites a first own dashboard on the index", () => {
+  it("counts the built-ins and invites a first own dashboard on the index", () => {
     expect(viewHeading({ ...base, isIndex: true })).toEqual({
       heading: "Analytics",
-      sub: "2 default dashboards. Make your own for a team, a launch or a weekly review.",
+      sub: "4 built-in dashboards. Make your own for a team, a launch or a weekly review.",
     });
   });
 
   it("counts own dashboards on the index", () => {
     expect(viewHeading({ ...base, isIndex: true, customCount: 3 }).sub).toBe(
-      "2 default dashboards and 3 of your own."
+      "4 built-in dashboards and 3 of your own."
     );
   });
 
-  it("names a built-in tab after its default dashboard", () => {
+  it("names a built-in page by itself, with its one sentence", () => {
     const view = viewHeading({
       ...base,
       dashboard: dashboard({
@@ -37,8 +37,8 @@ describe("viewHeading", () => {
         builtIn: true,
       }),
     });
-    expect(view.heading).toBe("Growth");
-    expect(view.sub).toMatch(/^Your marketing/);
+    expect(view.heading).toBe("Engagement");
+    expect(view.sub).toMatch(/^What people opened/);
   });
 
   it("uses a custom dashboard's own name, with no sentence", () => {

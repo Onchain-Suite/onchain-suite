@@ -2,27 +2,39 @@
 
 import { useState } from "react";
 
-import type { ChartKind, ChartSpec, MetricId } from "../contracts";
-import { metricDef } from "../data/metric-catalog";
+import type { Catalog, ChartKind, ChartSpec, MetricId } from "../contracts";
+import { catalogItem } from "./use-catalog";
 
 interface ChartDraft {
   spec: ChartSpec;
-  /** Once someone types a title, it stops following the measure. */
+  /** Once someone types a title, it stops following the data point. */
   titleTouched: boolean;
+  /** Once someone picks a chart type, it stops following the data's shape. */
+  chartTouched: boolean;
 }
 
 /** The chart being added or edited, before it is saved. */
-export function useChartDraft(initial: ChartSpec, editing: boolean) {
+export function useChartDraft(
+  initial: ChartSpec,
+  editing: boolean,
+  catalog: Catalog | undefined
+) {
   const [draft, setDraft] = useState<ChartDraft>({
     spec: initial,
     titleTouched: editing,
+    chartTouched: editing,
   });
 
   const setMetric = (metric: MetricId) =>
-    setDraft(({ spec, titleTouched }) => {
-      const next = metricDef(metric);
+    setDraft(({ spec, titleTouched, chartTouched }) => {
+      const next = catalogItem(catalog, metric);
+      if (!next)
+        return { spec: { ...spec, metric }, titleTouched, chartTouched };
       return {
         titleTouched,
+        // A new data point has its own shape: let it be fitted again, unless
+        // this is an existing chart whose type is already chosen.
+        chartTouched: chartTouched && editing,
         spec: {
           ...spec,
           metric,
@@ -35,10 +47,16 @@ export function useChartDraft(initial: ChartSpec, editing: boolean) {
     });
 
   const setTitle = (title: string) =>
-    setDraft(({ spec }) => ({ titleTouched: true, spec: { ...spec, title } }));
+    setDraft((d) => ({ ...d, titleTouched: true, spec: { ...d.spec, title } }));
 
   const setChart = (chart: ChartKind) =>
-    setDraft((d) => ({ ...d, spec: { ...d.spec, chart } }));
+    setDraft((d) => ({ ...d, chartTouched: true, spec: { ...d.spec, chart } }));
 
-  return { spec: draft.spec, setMetric, setTitle, setChart };
+  return {
+    spec: draft.spec,
+    chartTouched: draft.chartTouched,
+    setMetric,
+    setTitle,
+    setChart,
+  };
 }

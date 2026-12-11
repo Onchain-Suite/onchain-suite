@@ -13,6 +13,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { type ChartRow, type ChartSeries, seriesConfig } from "./chart-series";
+import { renderPill, renderTrack } from "./pill-bar";
 
 export interface AnalyticsBarChartProps {
   data: ChartRow[];
@@ -35,13 +36,23 @@ export function AnalyticsBarChart({
   className,
 }: AnalyticsBarChartProps) {
   const config = seriesConfig(series);
+  // A track behind each bar only reads with one series; more would overlap.
+  const single = !stacked && series.length === 1;
   return (
     <ChartContainer
       config={config}
       className={cn("aspect-auto h-[240px] w-full", className)}
     >
-      <BarChart data={data} margin={{ left: 4, right: 12, top: 8 }}>
-        <CartesianGrid vertical={false} strokeDasharray="3 3" />
+      <BarChart
+        data={data}
+        margin={{ left: 4, right: 12, top: 8 }}
+        barCategoryGap="30%"
+      >
+        <CartesianGrid
+          vertical={false}
+          strokeDasharray="3 3"
+          stroke="var(--border)"
+        />
         <XAxis
           dataKey={categoryKey}
           tickLine={false}
@@ -59,13 +70,13 @@ export function AnalyticsBarChart({
             dataKey={s.key}
             stackId={stacked ? "stack" : undefined}
             fill={`var(--color-${s.key})`}
+            maxBarSize={32}
+            // Stacked bars keep square joins and round only the top.
             radius={
-              stacked
-                ? i === series.length - 1
-                  ? [4, 4, 0, 0]
-                  : [0, 0, 0, 0]
-                : [4, 4, 0, 0]
+              stacked ? (i === series.length - 1 ? [8, 8, 0, 0] : 0) : undefined
             }
+            shape={stacked ? undefined : renderPill}
+            background={single ? renderTrack : undefined}
           />
         ))}
       </BarChart>

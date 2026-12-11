@@ -27,17 +27,32 @@
 
 import type { AnalyticsPeriod } from "./org-analytics";
 
-/** A chart someone added: which measure, drawn how. */
+/** Card width on the 3-column grid: 1, 2 or all 3 (full). */
+export type ChartSpan = 1 | 2 | 3;
+
+/** A chart someone added: which data point, drawn how, and how wide. */
 export interface ChartSpec {
   id: string;
   title: string;
-  /** A key of the metric catalog (`data/metric-catalog.ts`). */
+  /** A data point of the catalog (`GET /analytics/catalog`). */
   metric: MetricId;
   chart: ChartKind;
+  /** Order on the page is the order of the list; width is this. */
+  span: ChartSpan;
 }
 
 export type ChartKind =
-  "line" | "area" | "bar" | "stacked" | "hbar" | "donut" | "number" | "table";
+  | "line"
+  | "area"
+  | "bar"
+  | "stacked"
+  | "hbar"
+  | "donut"
+  | "pie"
+  | "radar"
+  | "radial"
+  | "number"
+  | "table";
 
 /**
  * Every measure a chart can show. Each maps to an endpoint that exists today,
@@ -57,7 +72,9 @@ export type MetricId =
   | "lifecycle"
   | "segment_engagement"
   | "holders_by_balance"
-  | "cohort_retention";
+  | "cohort_retention"
+  | "campaign_performance"
+  | "loops_performance";
 
 export type BuiltInDashboardId =
   "overview" | "conversions" | "engagement" | "retention";
@@ -69,6 +86,23 @@ export interface DashboardSummary {
   chartCount: number;
   createdAt: string | null;
   updatedAt: string | null;
+  /**
+   * Over the plan's custom dashboard limit (after a downgrade): it can be
+   * viewed, exported and deleted, but not edited (`403 DASHBOARD_LOCKED`).
+   */
+  locked: boolean;
+}
+
+/** Custom dashboards in use against the plan's limit; -1 means unlimited. */
+export interface DashboardUsage {
+  used: number;
+  limit: number;
+}
+
+/** `GET /analytics/dashboards`: the built-in pages first, then custom ones. */
+export interface DashboardList {
+  dashboards: DashboardSummary[];
+  usage: DashboardUsage;
 }
 
 export interface Dashboard extends DashboardSummary {

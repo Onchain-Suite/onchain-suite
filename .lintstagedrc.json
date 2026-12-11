@@ -1,4 +1,7 @@
 {
-  "*.{js,jsx,ts,tsx,mjs}": ["prettier --write", "oxlint --fix"],
+  "*.{js,jsx,ts,tsx,mjs}": [
+    "prettier --write",
+    "oxlint --fix --no-error-on-unmatched-pattern"
+  ],
   "*.{json,md,yml,yaml,css,scss,html}": ["prettier --write"]
 }

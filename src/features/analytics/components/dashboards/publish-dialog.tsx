@@ -48,8 +48,7 @@ interface PublishFormProps {
 function PublishForm({ dashboard }: PublishFormProps) {
   const [title, setTitle] = useState(dashboard.name);
   const setPublishing = useDashboardDialogs((s) => s.setPublishing);
-  const { links, local, creating, create, copy, turnOff } =
-    usePublishLinks(dashboard);
+  const { links, creating, create, copy, turnOff } = usePublishLinks(dashboard);
   const { what, nothing } = publishSummary(dashboard);
 
   return (
@@ -68,9 +67,8 @@ function PublishForm({ dashboard }: PublishFormProps) {
       />
       <p className="an-pub__warn">
         <ExclamationTriangleIcon aria-hidden="true" />
-        {local
-          ? "Sharing needs the backend, which isn't live yet. Links you make now open only in this browser, for people signed in to this workspace."
-          : "Anyone with the link can read it without signing in. It shows live totals, never individual contacts."}
+        Anyone with the link can read it without signing in. It shows live
+        totals, never individual contacts.
       </p>
       {links.length > 0 ? (
         <ul className="an-pub__links" aria-label="Live links">

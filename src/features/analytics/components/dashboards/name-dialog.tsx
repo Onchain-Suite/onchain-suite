@@ -11,8 +11,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
+import { BUILT_IN_PAGES } from "@/analytics/constants/built-in-pages";
 import { NAME_DIALOG_COPY } from "@/analytics/constants/dialog-copy";
+import type { BuiltInDashboardId } from "@/analytics/contracts";
 import { useDashboardCommands } from "@/analytics/hooks/use-dashboard-commands";
 import { useDashboardDialogs } from "@/analytics/stores/dashboard-dialogs.store";
 
@@ -36,8 +45,18 @@ interface NameFormProps {
   initial: string;
 }
 
+interface NameDraft {
+  name: string;
+  /** "empty", or a built-in page whose charts the new dashboard starts with. */
+  startFrom: "empty" | BuiltInDashboardId;
+}
+
 function NameForm({ initial }: NameFormProps) {
-  const [name, setName] = useState(initial);
+  const [draft, setDraft] = useState<NameDraft>({
+    name: initial,
+    startFrom: "empty",
+  });
+  const { name, startFrom } = draft;
   const mode = useDashboardDialogs((s) => s.naming?.mode ?? "new");
   const closeNaming = useDashboardDialogs((s) => s.closeNaming);
   const { confirmName, savingName } = useDashboardCommands();
@@ -46,7 +65,12 @@ function NameForm({ initial }: NameFormProps) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (name.trim()) confirmName(name.trim());
+        if (name.trim()) {
+          confirmName(
+            name.trim(),
+            startFrom === "empty" ? undefined : startFrom
+          );
+        }
       }}
       className="grid gap-4"
     >
@@ -60,8 +84,31 @@ function NameForm({ initial }: NameFormProps) {
         className="an-input"
         placeholder="Weekly growth review"
         value={name}
-        onChange={(e) => setName(e.target.value)}
+        onChange={(e) => setDraft({ ...draft, name: e.target.value })}
       />
+      {mode === "new" ? (
+        <div className="grid gap-1.5 text-[13px] font-medium text-foreground">
+          <span aria-hidden="true">Start with</span>
+          <Select
+            value={startFrom}
+            onValueChange={(v) =>
+              setDraft({ ...draft, startFrom: v as NameDraft["startFrom"] })
+            }
+          >
+            <SelectTrigger aria-label="Start with" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="empty">An empty dashboard</SelectItem>
+              {BUILT_IN_PAGES.map((p) => (
+                <SelectItem key={p.id} value={p.id}>
+                  The charts from {p.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      ) : null}
       <DialogFooter>
         <Button type="button" variant="outline" onClick={closeNaming}>
           Cancel

@@ -50,17 +50,21 @@ export function AnalyticsAreaChart({
               <stop
                 offset="5%"
                 stopColor={`var(--color-${s.key})`}
-                stopOpacity={0.35}
+                stopOpacity={0.6}
               />
               <stop
                 offset="95%"
                 stopColor={`var(--color-${s.key})`}
-                stopOpacity={0.02}
+                stopOpacity={0.05}
               />
             </linearGradient>
           ))}
         </defs>
-        <CartesianGrid vertical={false} strokeDasharray="3 3" />
+        <CartesianGrid
+          vertical={false}
+          strokeDasharray="3 3"
+          stroke="var(--border)"
+        />
         <XAxis
           dataKey={xKey}
           tickLine={false}

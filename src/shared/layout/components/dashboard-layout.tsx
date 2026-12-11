@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,7 +23,7 @@ import {
 
 import { NAV_SECTIONS } from "../data/nav-sections";
 import { useAppShortcuts } from "../hooks/use-app-shortcuts";
-import { breadcrumbsFor } from "../utils/breadcrumbs";
+import { useBreadcrumbs } from "../hooks/use-breadcrumbs";
 import { hasActiveOrg } from "../utils/org-gate";
 import { ComingSoonSection } from "./coming-soon-section";
 import { DashboardHeader } from "./dashboard-header";
@@ -118,10 +118,7 @@ function DashboardLayoutInner({
     isSwitchingOrg,
   });
 
-  const breadcrumbs = useMemo(
-    () => breadcrumbsFor(pathname ?? "/"),
-    [pathname]
-  );
+  const breadcrumbs = useBreadcrumbs();
 
   // Some accounts have no display name - fall back to first/last name the way
   // the campaigns page did before the shell was hoisted to the group layout.

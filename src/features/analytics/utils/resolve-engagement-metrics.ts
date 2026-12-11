@@ -40,22 +40,24 @@ export function engagementRates(d: Partial<SourceData>): ChartData {
   // Only a known zero on both channels means nothing was delivered.
   if (num(e.delivered) === 0 && num(p.delivered) === 0)
     return empty("metric", "percent", "Nothing was delivered in this period.");
+  // A rate over a channel that delivered nothing is unknown, not 0%.
+  const email = (num(e.delivered) ?? 0) > 0;
+  const push = (num(p.delivered) ?? 0) > 0;
+  const rate = (known: boolean, v: unknown) =>
+    known && typeof v === "number" ? v : null;
   const rows: Row[] = [
     {
       metric: "Email open rate",
-      value: e.openRateOfDelivered ?? e.openRate ?? null,
+      value: rate(email, e.openRateOfDelivered ?? e.openRate),
     },
-    { metric: "Push view rate", value: p.viewRate ?? null },
+    { metric: "Push view rate", value: rate(push, p.viewRate) },
     {
       metric: "Email click rate",
-      value: e.clickRateOfDelivered ?? e.clickRate ?? null,
+      value: rate(email, e.clickRateOfDelivered ?? e.clickRate),
     },
-    { metric: "Push click rate", value: p.clickRate ?? null },
-    { metric: "Unsubscribe rate", value: e.unsubscribeRate ?? null },
-  ].map((r) => ({
-    ...r,
-    value: typeof r.value === "number" ? r.value : null,
-  }));
+    { metric: "Push click rate", value: rate(push, p.clickRate) },
+    { metric: "Unsubscribe rate", value: rate(email, e.unsubscribeRate) },
+  ];
   return {
     categoryKey: "metric",
     rows,

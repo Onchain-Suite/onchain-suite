@@ -13,7 +13,15 @@ export function composeCharts(dashboard: Dashboard): ChartSpec[] {
   const builtIns: ChartSpec[] = isBuiltIn(dashboard.id)
     ? BUILT_IN_LAYOUTS[dashboard.id].flatMap((c) =>
         c.kind === "metric"
-          ? [{ id: c.title, title: c.title, metric: c.metric, chart: c.chart }]
+          ? [
+              {
+                id: c.title,
+                title: c.title,
+                metric: c.metric,
+                chart: c.chart,
+                span: c.span === "full" ? (3 as const) : c.span,
+              },
+            ]
           : []
       )
     : [];

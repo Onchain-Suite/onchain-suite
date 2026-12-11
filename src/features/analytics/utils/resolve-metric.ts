@@ -29,7 +29,8 @@ import {
 
 type Resolver = (d: Partial<SourceData>) => ChartData;
 
-const RESOLVERS: Record<MetricId, Resolver> = {
+/** The measures the app resolves itself; the rest come from the server. */
+const RESOLVERS: Partial<Record<MetricId, Resolver>> = {
   reach_over_time: reachOverTime,
   conversions_over_time: conversionsOverTime,
   conversion_rate_over_time: conversionRateOverTime,

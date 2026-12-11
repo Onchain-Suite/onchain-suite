@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { metricDef } from "../data/metric-catalog";
-import { builtInCharts } from "./built-in-charts";
+import { builtInCharts, copiedSpan } from "./built-in-charts";
 import { BUILT_IN_IDS } from "./dashboards";
 
 describe("builtInCharts", () => {
@@ -32,5 +32,20 @@ describe("builtInCharts", () => {
     const [a] = builtInCharts("overview");
     const [b] = builtInCharts("overview");
     expect(a?.id).not.toBe(b?.id);
+  });
+
+  it("starts category charts narrow, and keeps width only for time axes and tables", () => {
+    expect(copiedSpan("bar", 3)).toBe(1);
+    expect(copiedSpan("hbar", 2)).toBe(1);
+    expect(copiedSpan("donut", 3)).toBe(1);
+    expect(copiedSpan("line", 3)).toBe(3);
+    expect(copiedSpan("area", 2)).toBe(2);
+    expect(copiedSpan("table", 3)).toBe(3);
+    for (const id of BUILT_IN_IDS) {
+      for (const c of builtInCharts(id)) {
+        if (!["line", "area", "table"].includes(c.chart))
+          expect(c.span).toBe(1);
+      }
+    }
   });
 });

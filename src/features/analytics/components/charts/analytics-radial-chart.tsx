@@ -1,15 +1,12 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Cell, PolarAngleAxis, RadialBar, RadialBarChart } from "recharts";
 
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@/components/ui/chart";
+import { ChartContainer } from "@/components/ui/chart";
 
 import { cn } from "@/lib/utils";
+import { formatCount, formatPercent } from "@/utils/number-format";
 
 import { type ChartRow, seriesConfig } from "./chart-series";
 import { hatchFill, HatchPatterns } from "./hatch";
@@ -17,7 +14,7 @@ import { hatchFill, HatchPatterns } from "./hatch";
 /** The chart is a fixed square so each ring's name can sit at its start. */
 const SIZE = 240;
 const CENTER = SIZE / 2;
-const RING = { inner: 40, outer: 118 };
+const RING = { inner: 52, outer: 118 };
 
 /** A ring's midline: recharts gives each ring one band, centred. */
 const radiusOf = (index: number, count: number) =>
@@ -29,6 +26,8 @@ export interface AnalyticsRadialChartProps {
   valueKey: string;
   /** The value a full ring stands for: 100 for percentages. */
   max?: number;
+  /** How the figures read in the middle: a percentage or a count. */
+  unit?: "count" | "percent" | "seconds";
   className?: string;
 }
 
@@ -38,8 +37,10 @@ export function AnalyticsRadialChart({
   labelKey,
   valueKey,
   max,
+  unit = "count",
   className,
 }: AnalyticsRadialChartProps) {
+  const [focus, setFocus] = useState<string | null>(null);
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const rings = data.flatMap((r, i) => {
     const value = r[valueKey];
@@ -51,6 +52,7 @@ export function AnalyticsRadialChart({
   const config = seriesConfig(
     rings.map((r) => ({ key: r.key, label: r.label }))
   );
+  const shown = rings.find((r) => r.key === focus) ?? rings[0];
   const band = (RING.outer - RING.inner) / Math.max(rings.length, 1);
   return (
     <div
@@ -79,10 +81,6 @@ export function AnalyticsRadialChart({
               tick={false}
               axisLine={false}
             />
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent nameKey="key" hideLabel />}
-            />
             <RadialBar
               dataKey="value"
               background={{
@@ -92,6 +90,8 @@ export function AnalyticsRadialChart({
               }}
               cornerRadius={6}
               isAnimationActive={false}
+              onMouseEnter={(_, index) => setFocus(rings[index]?.key ?? null)}
+              onMouseLeave={() => setFocus(null)}
             >
               {rings.map((r) => (
                 <Cell key={r.key} fill={hatchFill(uid, r.key)} />
@@ -99,6 +99,21 @@ export function AnalyticsRadialChart({
             </RadialBar>
           </RadialBarChart>
         </ChartContainer>
+        {shown ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 text-center"
+          >
+            <span className="text-muted-foreground line-clamp-2 max-w-20 text-[11px] leading-tight">
+              {shown.label}
+            </span>
+            <span className="text-xl leading-none font-semibold tracking-tight tabular-nums">
+              {unit === "percent"
+                ? formatPercent(shown.value)
+                : formatCount(shown.value)}
+            </span>
+          </div>
+        ) : null}
         {/* Ring names in the open quarter, each ending where its ring starts. */}
         <div
           aria-hidden="true"

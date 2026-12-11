@@ -1,13 +1,9 @@
 "use client";
 
-import { useId } from "react";
+import { useCallback, useId, useState } from "react";
 import { Cell, Pie, PieChart } from "recharts";
 
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@/components/ui/chart";
+import { ChartContainer } from "@/components/ui/chart";
 
 import { cn } from "@/lib/utils";
 import { formatCount, formatRatioAsPercent } from "@/utils/number-format";
@@ -24,6 +20,11 @@ export interface AnalyticsDonutChartProps {
   valueKey: string;
   /** What the figures count, in the centre ("Sent"). */
   valueLabel?: string;
+  /**
+   * The real whole, when the backend states one. Slices can overlap (a contact
+   * reachable by email and push is in both), so summing them would double-count.
+   */
+  total?: number | null;
   /** A thin ring by default; false draws a thick one, a pie. */
   hollow?: boolean;
   className?: string;
@@ -35,10 +36,18 @@ export function AnalyticsDonutChart({
   labelKey,
   valueKey,
   valueLabel,
+  total: statedTotal,
   hollow = true,
   className,
 }: AnalyticsDonutChartProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  // The hovered slice by position, so the handlers never change identity.
+  const [focus, setFocus] = useState<number | null>(null);
+  const pointAt = useCallback(
+    (_: unknown, index: number) => setFocus(index),
+    []
+  );
+  const leave = useCallback(() => setFocus(null), []);
   const slices = data
     .map((r, i) => ({
       key: `s${i}`,
@@ -46,8 +55,19 @@ export function AnalyticsDonutChart({
       value: Number(r[valueKey] ?? 0),
     }))
     .filter((s) => s.value > 0);
-  const total = slices.reduce((sum, s) => sum + s.value, 0);
+  const total = statedTotal ?? slices.reduce((sum, s) => sum + s.value, 0);
   const top = slices.reduce((a, b) => (b.value > a.value ? b : a), slices[0]);
+  const lit = focus === null ? undefined : slices[focus];
+  // The readout: the whole at rest, the hovered slice's share while hovered.
+  const heading = lit ? lit.label : valueLabel;
+  const figure = lit
+    ? formatRatioAsPercent(lit.value / total)
+    : formatCount(total, { compact: true });
+  const caption = lit
+    ? `${formatCount(lit.value)} ${valueLabel?.toLowerCase() ?? ""}`.trim()
+    : top
+      ? `${formatRatioAsPercent(top.value / total)} ${top.label}`
+      : null;
   const config = seriesConfig(
     slices.map((s) => ({ key: s.key, label: s.label }))
   );
@@ -68,9 +88,6 @@ export function AnalyticsDonutChart({
         >
           <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
             <HatchPatterns uid={uid} keys={slices.map((s) => s.key)} />
-            <ChartTooltip
-              content={<ChartTooltipContent nameKey="key" hideLabel />}
-            />
             <Pie
               data={slices}
               dataKey="value"
@@ -84,9 +101,23 @@ export function AnalyticsDonutChart({
               stroke="var(--card)"
               strokeWidth={whole ? 0 : 2}
               isAnimationActive={false}
+              onMouseEnter={pointAt}
+              onMouseLeave={leave}
             >
-              {slices.map((s) => (
-                <Cell key={s.key} fill={hatchFill(uid, s.key)} />
+              {slices.map((s, i) => (
+                <Cell
+                  key={s.key}
+                  fill={hatchFill(uid, s.key)}
+                  className={cn(
+                    "transition-[opacity,transform] duration-150 motion-reduce:transition-none",
+                    focus !== null && focus !== i && "opacity-30"
+                  )}
+                  style={{
+                    transformOrigin: "50% 50%",
+                    transformBox: "view-box",
+                    transform: focus === i ? "scale(1.04)" : undefined,
+                  }}
+                />
               ))}
             </Pie>
           </PieChart>
@@ -110,9 +141,9 @@ export function AnalyticsDonutChart({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center"
         >
-          {hollow && valueLabel ? (
+          {hollow && heading ? (
             <span className="text-muted-foreground max-w-24 truncate text-xs">
-              {valueLabel}
+              {heading}
             </span>
           ) : null}
           <span
@@ -121,18 +152,23 @@ export function AnalyticsDonutChart({
               hollow ? "text-3xl" : "text-xl"
             )}
           >
-            {formatCount(total, { compact: true })}
+            {figure}
           </span>
-          {hollow && top ? (
+          {hollow && caption ? (
             <span className="text-muted-foreground max-w-24 truncate text-xs tabular-nums">
-              {formatRatioAsPercent(top.value / total)} {top.label}
+              {caption}
             </span>
           ) : null}
         </div>
       </div>
       <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
-        {slices.map((s) => (
-          <li key={s.key} className="flex items-center gap-1.5">
+        {slices.map((s, i) => (
+          <li
+            key={s.key}
+            className="flex items-center gap-1.5"
+            onMouseEnter={() => setFocus(i)}
+            onMouseLeave={leave}
+          >
             <span
               className="size-2 rounded-[2px]"
               style={{ backgroundColor: config[s.key]?.color }}

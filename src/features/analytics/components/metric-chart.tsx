@@ -91,6 +91,7 @@ export function MetricChart({ data, chart, className }: MetricChartProps) {
         labelKey={categoryKey}
         valueKey={first.key}
         valueLabel={first.label}
+        total={data.total}
         hollow={chart === "donut"}
         className={className}
       />
@@ -113,6 +114,7 @@ export function MetricChart({ data, chart, className }: MetricChartProps) {
         labelKey={categoryKey}
         valueKey={first.key}
         max={unit === "percent" ? 100 : undefined}
+        unit={unit}
         className={className}
       />
     );

@@ -98,6 +98,16 @@ describe("sourceStatus", () => {
     ).toBe("available");
   });
 
+  it("reads a push source as connected once it is receiving", () => {
+    expect(sourceStatus(byId("zapier"), [], 0)).toBe("available");
+    expect(sourceStatus(byId("zapier"), [], 0, new Set(["zapier"]))).toBe(
+      "connected"
+    );
+    expect(sourceStatus(byId("webhook-in"), [], 0, new Set(["zapier"]))).toBe(
+      "available"
+    );
+  });
+
   it("matches Google Sheets by its backend id", () => {
     expect(
       sourceStatus(

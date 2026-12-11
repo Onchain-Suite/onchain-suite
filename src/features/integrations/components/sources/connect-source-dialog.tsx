@@ -101,7 +101,7 @@ export function ConnectSourceDialog({
             ) : push && source.id === "indexer" ? (
               <IndexerStreamsPanel fallback={push} />
             ) : push ? (
-              <PushSourcePanel ingest={push} />
+              <PushSourcePanel ingest={push} sourceId={source.id} />
             ) : def?.id === "googlesheets" ? (
               <GoogleSheetsSource def={def} picker={picker} />
             ) : def ? (

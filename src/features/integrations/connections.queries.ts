@@ -8,6 +8,7 @@ import { ga4Service } from "./ga4.service";
 import { googleSheetsService } from "./google-sheets.service";
 import { identityWebhooksService } from "./identity-webhooks.service";
 import { indexerStreamsService } from "./indexer-streams.service";
+import { pushSourcesService } from "./push-sources.service";
 
 /** Prefix shared with the Settings Telegram/Discord cards, so saving here
  *  refreshes them too (and vice versa). */
@@ -46,6 +47,9 @@ export const connectionsKeys = {
   /** The workspace's indexer stream webhook URLs, one per provider. */
   indexerEndpoints: (orgId: string | null) =>
     ["organization", "integrations", "indexer-endpoints", orgId] as const,
+  /** What each push source last sent (counts, times). */
+  pushSourceStatus: (orgId: string | null) =>
+    ["organization", "integrations", "push-source-status", orgId] as const,
 };
 
 export const connectionsQueries = {
@@ -109,6 +113,17 @@ export const connectionsQueries = {
       staleTime: 60_000,
       queryFn: ({ signal }) =>
         indexerStreamsService.list(signal, orgId ?? undefined),
+    }),
+
+  /** Null when the server has no route yet (a 404). Polling while a dialog
+   *  waits for the first request stays at the call site. */
+  pushSourceStatus: (orgId: string | null) =>
+    queryOptions({
+      queryKey: connectionsKeys.pushSourceStatus(orgId),
+      retry: false,
+      staleTime: 60_000,
+      queryFn: ({ signal }) =>
+        pushSourcesService.status(signal, orgId ?? undefined),
     }),
 
   /** Null when the server has no webhook route for the connector. */

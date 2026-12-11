@@ -1,8 +1,9 @@
 /*
  * Sources that push to us: the tool sends events to an ingest URL with the
  * workspace's sk_ key as a Bearer token. Nothing is saved on our side, so
- * there is no credential form and no "connected" state, only the URL and
- * where to paste it. Paths mirror the backend's ingest controllers (staging,
+ * there is no credential form, only the URL and where to paste it; a source
+ * reads as connected once a live request has arrived
+ * (push-sources.service.ts). Paths mirror the backend's ingest controllers (staging,
  * 2026-12-09: src/events/sources/*, src/automations/indexer/indexer-ingest;
  * Spindl 2026-12-10: src/modules/integrations/spindl).
  * A sk_test_ key is accepted and dry-runs.
@@ -17,7 +18,33 @@ export interface PushIngest {
   where: string;
   /** A body to copy, when the shape is ours rather than the other tool's. */
   example?: string;
+  /** One line about the body: what it needs, or that the tool's own format
+   *  is read as-is. */
+  bodyNote?: string;
 }
+
+/*
+ * The generic matcher (Zapier, Make, n8n, the inbound webhook) reads the
+ * event name from `event`, `event_type`, `name` or `type`, and needs one
+ * identity: `userId`, `email` or `wallet` (and their usual aliases), at the
+ * top level or under `properties`. Anything else is kept as properties.
+ */
+const GENERIC_EXAMPLE = `{
+  "event": "deposit_made",
+  "wallet": "0x1111111111111111111111111111111111111111",
+  "email": "ada@example.com",
+  "userId": "user_123",
+  "properties": {
+    "amount": 250,
+    "asset": "USDC"
+  }
+}`;
+
+const GENERIC_NOTE =
+  'An event name and at least one of wallet, email or userId are required; anything else goes in properties. Send several at once as { "events": [ ... ] }. A sk_test_ key checks the request without storing anything.';
+
+const nativeNote = (tool: string) =>
+  `${tool} sends its own event format, which is read as-is, so there is no body to write.`;
 
 const SPINDL_EXAMPLE = `{
   "attributions": [
@@ -39,16 +66,19 @@ export const PUSH_INGEST: Record<string, PushIngest> = {
     path: "/integrations/segment/events",
     where:
       "In Segment, add a Webhook destination, set its URL to this address and add the Authorization header below.",
+    bodyNote: nativeNote("Segment"),
   },
   rudderstack: {
     path: "/integrations/rudderstack/events",
     where:
       "In RudderStack, add a Webhook destination with this URL and the Authorization header below.",
+    bodyNote: nativeNote("RudderStack"),
   },
   posthog: {
     path: "/integrations/posthog/events",
     where:
       "In PostHog, add a Webhook destination (Data pipelines) that posts to this URL with the Authorization header below.",
+    bodyNote: nativeNote("PostHog"),
   },
   mixpanel: {
     path: "/integrations/mixpanel/events",
@@ -59,26 +89,35 @@ export const PUSH_INGEST: Record<string, PushIngest> = {
     path: "/integrations/amplitude/events",
     where:
       "Point an Amplitude event streaming webhook at this URL with the Authorization header below.",
+    bodyNote: nativeNote("Amplitude"),
   },
   zapier: {
     path: "/integrations/zapier/events",
     where:
       "In a Zap, add a Webhooks by Zapier POST action to this URL with the Authorization header below.",
+    example: GENERIC_EXAMPLE,
+    bodyNote: GENERIC_NOTE,
   },
   make: {
     path: "/integrations/make/events",
     where:
       "In a Make scenario, add an HTTP module that POSTs JSON to this URL with the Authorization header below.",
+    example: GENERIC_EXAMPLE,
+    bodyNote: GENERIC_NOTE,
   },
   n8n: {
     path: "/integrations/n8n/events",
     where:
       "In an n8n workflow, add an HTTP Request node that POSTs JSON to this URL with the Authorization header below.",
+    example: GENERIC_EXAMPLE,
+    bodyNote: GENERIC_NOTE,
   },
   "webhook-in": {
     path: "/integrations/webhook/events",
     where:
       "POST JSON to this URL from your backend, with the Authorization header below.",
+    example: GENERIC_EXAMPLE,
+    bodyNote: GENERIC_NOTE,
   },
   spindl: {
     path: "/integrations/spindl/attributions",

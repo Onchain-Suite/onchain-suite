@@ -74,3 +74,5 @@ src/migrations/
 src/features/website/components/site/ns.css
 # Compact one-rule-per-line stylesheet ported from the v2.7 reference
 src/features/analytics/components/analytics.css
+# Spec pulled from the backend (bun run api:pull); never reformatted here
+openapi/

@@ -89,6 +89,7 @@ export type {
   IndexerSigningSecretBody,
   IndexerStreamEndpoint,
 } from "./indexer-streams";
+export type { PushSourceKey, PushSourceStatus } from "./push-sources";
 export type {
   ConnectorRunStartOptions,
   ConnectorRunState,

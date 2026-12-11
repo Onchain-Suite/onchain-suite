@@ -89,7 +89,8 @@ const NO_PUSH_CONNECTED: ReadonlySet<string> = new Set();
 
 /**
  * A source's live status. Contracts are connected once any is indexed;
- * indexer streams once the workspace has a webhook URL for any provider; a
+ * indexer streams once the workspace has a webhook URL for any provider;
+ * other push sources once a live-key request has arrived; a
  * backend connector is connected once its credential verifies; a catalog
  * entry with no connector behind it reads as "soon", whatever the catalog
  * hoped, so nothing offers a connect that cannot happen.
@@ -98,14 +99,15 @@ export function sourceStatus(
   source: DataSource,
   connections: ConnectionSummary[] | undefined,
   contractCount: number,
-  /** Push sources with a saved workspace URL (indexer streams). */
+  /** Push sources with a saved workspace URL (indexer streams) or a live
+   *  request received (everything else that pushes). */
   pushConnected: ReadonlySet<string> = NO_PUSH_CONNECTED
 ): SourceStatus {
   if (source.id === "contracts") {
     return contractCount > 0 ? "connected" : "available";
   }
   // Pushes to an ingest URL with the sk_ key: nothing saved, so available,
-  // unless the workspace has created its own URL for the source.
+  // until the workspace has its own URL or a live request has arrived.
   if (pushIngestFor(source.id)) {
     return pushConnected.has(source.id) ? "connected" : "available";
   }

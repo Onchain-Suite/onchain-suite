@@ -6,6 +6,8 @@
  * 2026-12-09: src/events/sources/*, src/automations/indexer/indexer-ingest;
  * Spindl 2026-12-10: src/modules/integrations/spindl).
  * A sk_test_ key is accepted and dry-runs.
+ * Indexer streams also have per-workspace URLs with the secret in the path
+ * (indexer-streams.service.ts); this entry is their header-route fallback.
  */
 
 export interface PushIngest {

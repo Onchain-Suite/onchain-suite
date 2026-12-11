@@ -83,6 +83,13 @@ export type {
   IdentityWebhookSecretBody,
 } from "./identity-webhooks";
 export type {
+  IndexerEndpointCreateBody,
+  IndexerEndpointDeleted,
+  IndexerProvider,
+  IndexerSigningSecretBody,
+  IndexerStreamEndpoint,
+} from "./indexer-streams";
+export type {
   ConnectorRunStartOptions,
   ConnectorRunState,
   ConnectorRunStatus,

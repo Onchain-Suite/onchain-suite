@@ -7,6 +7,7 @@ import { eventsService } from "./events.service";
 import { ga4Service } from "./ga4.service";
 import { googleSheetsService } from "./google-sheets.service";
 import { identityWebhooksService } from "./identity-webhooks.service";
+import { indexerStreamsService } from "./indexer-streams.service";
 
 /** Prefix shared with the Settings Telegram/Discord cards, so saving here
  *  refreshes them too (and vice versa). */
@@ -42,6 +43,9 @@ export const connectionsKeys = {
    *  the same reason. */
   ga4ServiceAccount: (orgId: string | null) =>
     ["organization", "integrations", "ga4-service-account", orgId] as const,
+  /** The workspace's indexer stream webhook URLs, one per provider. */
+  indexerEndpoints: (orgId: string | null) =>
+    ["organization", "integrations", "indexer-endpoints", orgId] as const,
 };
 
 export const connectionsQueries = {
@@ -93,6 +97,18 @@ export const connectionsQueries = {
       retry: false,
       staleTime: Infinity,
       queryFn: () => ga4Service.serviceAccount(orgId ?? undefined),
+    }),
+
+  /** OWNER/ADMIN only: gate with `enabled`. Null when the server has no
+   *  route yet (a 404). Mutations write their answer straight into this key;
+   *  polling while nothing has arrived stays at the call site. */
+  indexerEndpoints: (orgId: string | null) =>
+    queryOptions({
+      queryKey: connectionsKeys.indexerEndpoints(orgId),
+      retry: false,
+      staleTime: 60_000,
+      queryFn: ({ signal }) =>
+        indexerStreamsService.list(signal, orgId ?? undefined),
     }),
 
   /** Null when the server has no webhook route for the connector. */

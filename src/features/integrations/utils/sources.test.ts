@@ -161,6 +161,14 @@ describe("sourceStatus", () => {
       expect(sourceStatus(byId(id), [], 0), id).toBe("available");
     }
   });
+
+  it("reads indexer streams as connected once the workspace has a URL", () => {
+    const live = new Set(["indexer"]);
+    expect(sourceStatus(byId("indexer"), [], 0, live)).toBe("connected");
+    expect(sourceStatus(byId("indexer"), [], 0, new Set())).toBe("available");
+    // Only the named push source: Segment stays available.
+    expect(sourceStatus(byId("segment"), [], 0, live)).toBe("available");
+  });
 });
 
 describe("markSrc", () => {

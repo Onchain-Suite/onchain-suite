@@ -17,10 +17,10 @@ import { Button } from "@/components/ui/button";
 import { SourceFacts } from "./source-facts";
 import { FRESH_ICON, SourceMark } from "./source-visuals";
 import { WalletKitSnippets } from "./wallet-kit-snippets";
-import { connectorFor } from "@/integrations/data/connectors";
 import { FRESHNESS } from "@/integrations/data/sources";
 import { WALLET_KIT_SOURCE_ID } from "@/integrations/data/wallet-kits";
 import type { DataSource, SourceStatus } from "@/integrations/types/sources";
+import { canManageSource } from "@/integrations/utils/sources";
 
 export interface SourceDetailProps {
   source: DataSource;
@@ -82,7 +82,7 @@ export function SourceDetail({
           </div>
         </div>
         {effective === "connected" ? (
-          connectorFor(source.id) ? (
+          canManageSource(source.id) ? (
             <Button
               size="sm"
               variant="outline"

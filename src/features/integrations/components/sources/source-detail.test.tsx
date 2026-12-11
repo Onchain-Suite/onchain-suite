@@ -60,6 +60,26 @@ describe("SourceDetail", () => {
     expect(onConnect).toHaveBeenCalledWith(privy);
   });
 
+  // Push sources have no credential connector, but their dialog (URL, sample
+  // body, last request) is still where you manage them once events arrive.
+  it.each(["zapier", "segment", "indexer"])(
+    "offers Manage on a connected push source (%s)",
+    (id) => {
+      const source = SOURCES.find((s) => s.id === id) as DataSource;
+      const onConnect = vi.fn();
+      render(
+        <SourceDetail
+          source={source}
+          status="connected"
+          onBack={vi.fn()}
+          onConnect={onConnect}
+        />
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Manage" }));
+      expect(onConnect).toHaveBeenCalledWith(source);
+    }
+  );
+
   it("offers nothing to press for a source on the roadmap", () => {
     renderDetail("soon");
     expect(screen.getByText("Not available yet")).toBeTruthy();

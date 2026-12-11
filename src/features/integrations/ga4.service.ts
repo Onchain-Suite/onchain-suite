@@ -48,7 +48,9 @@ export function toGa4ServiceAccount(raw: unknown): Ga4ServiceAccount {
   return { ...GA4_ACCOUNT_UNAVAILABLE, reason: str(o.reason) };
 }
 
-const SERVICE_ACCOUNT = integration("ga4/service-account");
+/** A function, not a constant: computing it at import breaks tests that mock
+ *  connections.service without `integration`. */
+const serviceAccountUrl = () => integration("ga4/service-account");
 
 const isNotFound = (e: unknown) =>
   e instanceof ConnectionsError && e.status === 404;
@@ -59,7 +61,7 @@ export const ga4Service = {
   async serviceAccount(orgId?: string): Promise<Ga4ServiceAccount> {
     try {
       const data = await request(
-        { method: "GET", url: SERVICE_ACCOUNT, timeout: READ_TIMEOUT_MS },
+        { method: "GET", url: serviceAccountUrl(), timeout: READ_TIMEOUT_MS },
         orgId
       );
       return toGa4ServiceAccount(data);
@@ -75,7 +77,11 @@ export const ga4Service = {
   async provisionServiceAccount(orgId?: string): Promise<Ga4ServiceAccount> {
     try {
       const data = await request(
-        { method: "POST", url: SERVICE_ACCOUNT, timeout: PROVISION_TIMEOUT_MS },
+        {
+          method: "POST",
+          url: serviceAccountUrl(),
+          timeout: PROVISION_TIMEOUT_MS,
+        },
         orgId
       );
       return toGa4ServiceAccount(data);

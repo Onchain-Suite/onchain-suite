@@ -11,6 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { type ChartRow, seriesConfig } from "./chart-series";
+import { renderPill, renderTrack } from "./pill-bar";
 
 export interface AnalyticsHBarChartProps {
   data: ChartRow[];
@@ -42,8 +43,17 @@ export function AnalyticsHBarChart({
       config={config}
       className={cn("aspect-auto h-[240px] w-full", className)}
     >
-      <BarChart data={data} layout="vertical" margin={{ left: 8, right: 16 }}>
-        <CartesianGrid horizontal={false} strokeDasharray="3 3" />
+      <BarChart
+        data={data}
+        layout="vertical"
+        margin={{ left: 8, right: 16 }}
+        barCategoryGap="35%"
+      >
+        <CartesianGrid
+          horizontal={false}
+          strokeDasharray="3 3"
+          stroke="var(--border)"
+        />
         <XAxis type="number" tickLine={false} axisLine={false} />
         <YAxis
           type="category"
@@ -56,7 +66,9 @@ export function AnalyticsHBarChart({
         <Bar
           dataKey={valueKey}
           fill={`var(--color-${valueKey})`}
-          radius={[0, 4, 4, 0]}
+          maxBarSize={16}
+          shape={renderPill}
+          background={renderTrack}
         />
       </BarChart>
     </ChartContainer>

@@ -45,8 +45,9 @@ export function AnalyticsRadialChart({
     >
       <RadialBarChart
         data={rings.map((r) => ({ ...r, fill: `var(--color-${r.key})` }))}
-        innerRadius="25%"
-        outerRadius="95%"
+        innerRadius="30%"
+        outerRadius="98%"
+        barSize={12}
         startAngle={90}
         endAngle={-270}
       >
@@ -54,7 +55,15 @@ export function AnalyticsRadialChart({
         <ChartTooltip
           content={<ChartTooltipContent nameKey="key" hideLabel />}
         />
-        <RadialBar dataKey="value" background cornerRadius={6} />
+        <RadialBar
+          dataKey="value"
+          background={{
+            style: {
+              fill: "color-mix(in srgb, var(--muted-foreground) 15%, transparent)",
+            },
+          }}
+          cornerRadius={6}
+        />
         <ChartLegend content={<ChartLegendContent nameKey="key" />} />
       </RadialBarChart>
     </ChartContainer>

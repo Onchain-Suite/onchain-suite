@@ -30,6 +30,7 @@ import { useChartDraft } from "@/analytics/hooks/use-chart-draft";
 import { useChartRoom } from "@/analytics/hooks/use-chart-room";
 import { useDashboardCommands } from "@/analytics/hooks/use-dashboard-commands";
 import { useDashboardDialogs } from "@/analytics/stores/dashboard-dialogs.store";
+import { withFit } from "@/analytics/utils/chart-fit";
 import { kindBlockedReason } from "@/analytics/utils/page-room";
 
 /** The chart builder, open while the dialogs store holds a chart to draft. */
@@ -57,17 +58,20 @@ interface ChartBuilderFormProps {
  */
 function ChartBuilderForm({ initial, editing }: ChartBuilderFormProps) {
   const { data: catalog } = useCatalog();
-  const { spec, setMetric, setTitle, setChart } = useChartDraft(
-    initial,
-    editing,
-    catalog
-  );
+  const draft = useChartDraft(initial, editing, catalog);
+  const { setMetric, setTitle, setChart } = draft;
   const { period } = useAnalyticsView();
+  const preview = useChartPreview(draft.spec.metric, period);
+  const item = catalogItem(catalog, draft.spec.metric);
+  // A new chart follows the shape of its data until a type is chosen.
+  const spec = withFit(draft.spec, {
+    apply: !editing && !draft.chartTouched,
+    allowed: item?.charts,
+    data: preview.data,
+  });
   const room = useChartRoom(editing ? spec.id : undefined);
   const closeBuilder = useDashboardDialogs((s) => s.closeBuilder);
   const { saveChart, removeChart, savingChart } = useDashboardCommands();
-  const preview = useChartPreview(spec.metric, period);
-  const item = catalogItem(catalog, spec.metric);
   const groups = Array.from(
     new Set((catalog?.items ?? []).map((i) => i.group))
   );

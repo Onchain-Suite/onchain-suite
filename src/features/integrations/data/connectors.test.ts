@@ -35,6 +35,15 @@ describe("connectors", () => {
     }
   });
 
+  // Free public RPCs rate-limit or block servers, so the hint asks for a keyed one.
+  it("asks for an RPC endpoint with the person's own API key", () => {
+    const hint = connectorFor("rpc")?.fields.find(
+      (f) => f.key === "rpcUrl"
+    )?.hint;
+    expect(hint).toMatch(/own API key/);
+    expect(hint).toMatch(/rate-limit or block servers/);
+  });
+
   // The backend stores the body as given and each verifier reads these exact
   // keys, so a renamed field here is a connection that can never verify.
   it("sends the field names each backend verifier reads", () => {

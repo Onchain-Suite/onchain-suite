@@ -314,7 +314,7 @@ const DEFS: ConnectorDef[] = [
     fields: [
       text("rpcUrl", "RPC URL", {
         placeholder: "https://…",
-        hint: "Your EVM JSON-RPC endpoint, on any chain.",
+        hint: "Your EVM JSON-RPC endpoint, on any chain. Use one with your own API key: free public endpoints often rate-limit or block servers.",
       }),
       text("contractAddress", "Contract address", { placeholder: "0x…" }),
       optional(

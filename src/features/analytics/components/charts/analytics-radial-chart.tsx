@@ -1,11 +1,10 @@
 "use client";
 
 import { useId } from "react";
-import { PolarAngleAxis, RadialBar, RadialBarChart } from "recharts";
+import { Cell, PolarAngleAxis, RadialBar, RadialBarChart } from "recharts";
 
 import {
   ChartContainer,
-  ChartLegend,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
@@ -13,7 +12,16 @@ import {
 import { cn } from "@/lib/utils";
 
 import { type ChartRow, seriesConfig } from "./chart-series";
-import { hatchFill, hatchLegend, HatchPatterns } from "./hatch";
+import { hatchFill, HatchPatterns } from "./hatch";
+
+/** The chart is a fixed square so each ring's name can sit at its start. */
+const SIZE = 240;
+const CENTER = SIZE / 2;
+const RING = { inner: 40, outer: 118 };
+
+/** A ring's midline: recharts gives each ring one band, centred. */
+const radiusOf = (index: number, count: number) =>
+  RING.inner + ((RING.outer - RING.inner) / count) * (index + 0.5);
 
 export interface AnalyticsRadialChartProps {
   data: ChartRow[];
@@ -40,37 +48,80 @@ export function AnalyticsRadialChart({
       : [];
   });
   const top = max ?? Math.max(1, ...rings.map((r) => r.value));
+  const config = seriesConfig(
+    rings.map((r) => ({ key: r.key, label: r.label }))
+  );
+  const band = (RING.outer - RING.inner) / Math.max(rings.length, 1);
   return (
-    <ChartContainer
-      config={seriesConfig(rings.map((r) => ({ key: r.key, label: r.label })))}
-      className={cn("aspect-auto h-[240px] w-full", className)}
+    <div
+      className={cn(
+        "flex h-[240px] w-full items-center justify-center",
+        className
+      )}
     >
-      <RadialBarChart
-        data={rings.map((r) => ({ ...r, fill: hatchFill(uid, r.key) }))}
-        cy="44%"
-        innerRadius="28%"
-        outerRadius="92%"
-        barSize={14}
-        startAngle={90}
-        endAngle={-270}
-      >
-        <HatchPatterns uid={uid} keys={rings.map((r) => r.key)} />
-        <PolarAngleAxis type="number" domain={[0, top]} tick={false} />
-        <ChartTooltip
-          cursor={false}
-          content={<ChartTooltipContent nameKey="key" hideLabel />}
-        />
-        <RadialBar
-          dataKey="value"
-          background={{
-            style: {
-              fill: "color-mix(in srgb, var(--muted-foreground) 15%, transparent)",
-            },
-          }}
-          cornerRadius={6}
-        />
-        <ChartLegend content={hatchLegend(rings)} />
-      </RadialBarChart>
-    </ChartContainer>
+      <div className="relative" style={{ width: SIZE, height: SIZE }}>
+        <ChartContainer
+          config={config}
+          className="absolute inset-0 aspect-auto size-full"
+        >
+          <RadialBarChart
+            data={rings}
+            startAngle={90}
+            endAngle={-180}
+            innerRadius={RING.inner}
+            outerRadius={RING.outer}
+            barSize={Math.min(12, band - 3)}
+          >
+            <HatchPatterns uid={uid} keys={rings.map((r) => r.key)} />
+            <PolarAngleAxis
+              type="number"
+              domain={[0, top]}
+              tick={false}
+              axisLine={false}
+            />
+            <ChartTooltip
+              cursor={false}
+              content={<ChartTooltipContent nameKey="key" hideLabel />}
+            />
+            <RadialBar
+              dataKey="value"
+              background={{
+                style: {
+                  fill: "color-mix(in srgb, var(--muted-foreground) 15%, transparent)",
+                },
+              }}
+              cornerRadius={6}
+              isAnimationActive={false}
+            >
+              {rings.map((r) => (
+                <Cell key={r.key} fill={hatchFill(uid, r.key)} />
+              ))}
+            </RadialBar>
+          </RadialBarChart>
+        </ChartContainer>
+        {/* Ring names in the open quarter, each ending where its ring starts. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+        >
+          {rings.map((r, i) => (
+            <span
+              key={r.key}
+              className="text-muted-foreground absolute flex h-3 -translate-y-1/2 items-center gap-1.5 text-xs whitespace-nowrap"
+              style={{
+                top: CENTER - radiusOf(i, rings.length),
+                right: CENTER + 8,
+              }}
+            >
+              <span className="max-w-28 truncate">{r.label}</span>
+              <span
+                className="size-1.5 rounded-full"
+                style={{ backgroundColor: config[r.key]?.color }}
+              />
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

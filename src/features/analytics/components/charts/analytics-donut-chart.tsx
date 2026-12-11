@@ -1,38 +1,40 @@
 "use client";
 
 import { useId } from "react";
-import { Cell, Label, LabelList, Pie, PieChart } from "recharts";
+import { Cell, Pie, PieChart } from "recharts";
 
 import {
   ChartContainer,
-  ChartLegend,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
 
 import { cn } from "@/lib/utils";
-import { formatCount } from "@/utils/number-format";
+import { formatCount, formatRatioAsPercent } from "@/utils/number-format";
 
 import { type ChartRow, seriesConfig } from "./chart-series";
-import { hatchFill, hatchLegend, HatchPatterns } from "./hatch";
+import { hatchFill, HatchPatterns } from "./hatch";
 
-const compact = new Intl.NumberFormat("en", { notation: "compact" });
-const compactCount = (v: unknown) => compact.format(Number(v));
+/** Ring thickness: a thin donut, or a thick pie with a small hole. */
+const INNER = { donut: 0.64, pie: 0.4 };
 
 export interface AnalyticsDonutChartProps {
   data: ChartRow[];
   labelKey: string;
   valueKey: string;
-  /** A thin ring with the total in the middle by default; false draws a pie. */
+  /** What the figures count, in the centre ("Sent"). */
+  valueLabel?: string;
+  /** A thin ring by default; false draws a thick one, a pie. */
   hollow?: boolean;
   className?: string;
 }
 
-/** Parts of a whole: one slice per row, labelled by `labelKey`. */
+/** Parts of a whole: one slice per row, the total in the middle. */
 export function AnalyticsDonutChart({
   data,
   labelKey,
   valueKey,
+  valueLabel,
   hollow = true,
   className,
 }: AnalyticsDonutChartProps) {
@@ -44,78 +46,104 @@ export function AnalyticsDonutChart({
       value: Number(r[valueKey] ?? 0),
     }))
     .filter((s) => s.value > 0);
-  // One slice is the whole ring: no gap or rounded ends, or a seam shows.
-  const whole = slices.length < 2;
   const total = slices.reduce((sum, s) => sum + s.value, 0);
+  const top = slices.reduce((a, b) => (b.value > a.value ? b : a), slices[0]);
   const config = seriesConfig(
     slices.map((s) => ({ key: s.key, label: s.label }))
   );
+  // One slice is the whole ring: no gap or rounded ends, or a seam shows.
+  const whole = slices.length < 2;
+  const inner = hollow ? INNER.donut : INNER.pie;
   return (
-    <ChartContainer
-      config={config}
-      className={cn("aspect-auto h-[240px] w-full", className)}
+    <div
+      className={cn(
+        "flex h-[240px] w-full flex-col items-center gap-3",
+        className
+      )}
     >
-      <PieChart>
-        <HatchPatterns uid={uid} keys={slices.map((s) => s.key)} />
-        <ChartTooltip
-          content={<ChartTooltipContent nameKey="key" hideLabel />}
-        />
-        <Pie
-          data={slices}
-          dataKey="value"
-          nameKey="key"
-          innerRadius={hollow ? "70%" : "22%"}
-          outerRadius="92%"
-          paddingAngle={whole ? 0 : 1}
-          cornerRadius={whole ? 0 : 4}
-          stroke="var(--card)"
-          strokeWidth={whole ? 0 : 2}
-          isAnimationActive={false}
+      <div className="relative aspect-square min-h-0 flex-1">
+        <ChartContainer
+          config={config}
+          className="absolute inset-0 aspect-auto size-full"
         >
-          {slices.map((s) => (
-            <Cell key={s.key} fill={hatchFill(uid, s.key)} />
-          ))}
-          {hollow ? (
-            <Label
-              content={({ viewBox }) =>
-                viewBox && "cx" in viewBox ? (
-                  <text
-                    x={viewBox.cx}
-                    y={viewBox.cy}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                  >
-                    <tspan
-                      x={viewBox.cx}
-                      y={(viewBox.cy ?? 0) - 4}
-                      className="fill-foreground text-2xl font-semibold tabular-nums"
-                    >
-                      {formatCount(total, { compact: true })}
-                    </tspan>
-                    <tspan
-                      x={viewBox.cx}
-                      y={(viewBox.cy ?? 0) + 16}
-                      className="fill-muted-foreground text-xs"
-                    >
-                      Total
-                    </tspan>
-                  </text>
-                ) : null
-              }
+          <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+            <HatchPatterns uid={uid} keys={slices.map((s) => s.key)} />
+            <ChartTooltip
+              content={<ChartTooltipContent nameKey="key" hideLabel />}
             />
-          ) : (
-            <LabelList
+            <Pie
+              data={slices}
               dataKey="value"
-              stroke="none"
-              fontSize={11}
-              fontWeight={600}
-              fill="var(--primary-foreground)"
-              formatter={compactCount}
+              nameKey="key"
+              startAngle={90}
+              endAngle={-270}
+              innerRadius={`${inner * 100}%`}
+              outerRadius="88%"
+              paddingAngle={whole ? 0 : 1}
+              cornerRadius={whole ? 0 : 4}
+              stroke="var(--card)"
+              strokeWidth={whole ? 0 : 2}
+              isAnimationActive={false}
+            >
+              {slices.map((s) => (
+                <Cell key={s.key} fill={hatchFill(uid, s.key)} />
+              ))}
+            </Pie>
+          </PieChart>
+        </ChartContainer>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          className="text-border pointer-events-none absolute inset-0 size-full"
+        >
+          <circle
+            cx={50}
+            cy={50}
+            r={50 * inner - 3.5}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={0.6}
+            strokeDasharray="0.6 1.8"
+          />
+        </svg>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center"
+        >
+          {hollow && valueLabel ? (
+            <span className="text-muted-foreground max-w-24 truncate text-xs">
+              {valueLabel}
+            </span>
+          ) : null}
+          <span
+            className={cn(
+              "leading-none font-semibold tracking-tight tabular-nums",
+              hollow ? "text-3xl" : "text-xl"
+            )}
+          >
+            {formatCount(total, { compact: true })}
+          </span>
+          {hollow && top ? (
+            <span className="text-muted-foreground max-w-24 truncate text-xs tabular-nums">
+              {formatRatioAsPercent(top.value / total)} {top.label}
+            </span>
+          ) : null}
+        </div>
+      </div>
+      <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
+        {slices.map((s) => (
+          <li key={s.key} className="flex items-center gap-1.5">
+            <span
+              className="size-2 rounded-[2px]"
+              style={{ backgroundColor: config[s.key]?.color }}
             />
-          )}
-        </Pie>
-        <ChartLegend content={hatchLegend(slices)} />
-      </PieChart>
-    </ChartContainer>
+            <span>{s.label}</span>
+            <span className="text-muted-foreground tabular-nums">
+              {formatRatioAsPercent(s.value / total)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -90,6 +90,7 @@ export function MetricChart({ data, chart, className }: MetricChartProps) {
         data={rows}
         labelKey={categoryKey}
         valueKey={first.key}
+        valueLabel={first.label}
         hollow={chart === "donut"}
         className={className}
       />

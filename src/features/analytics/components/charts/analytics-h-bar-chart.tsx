@@ -62,7 +62,7 @@ export function AnalyticsHBarChart({
           axisLine={false}
           width={132}
         />
-        <ChartTooltip content={<ChartTooltipContent />} />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
         <Bar
           dataKey={valueKey}
           fill={`var(--color-${valueKey})`}

@@ -53,6 +53,7 @@ export function AnalyticsRadialChart({
       >
         <PolarAngleAxis type="number" domain={[0, top]} tick={false} />
         <ChartTooltip
+          cursor={false}
           content={<ChartTooltipContent nameKey="key" hideLabel />}
         />
         <RadialBar

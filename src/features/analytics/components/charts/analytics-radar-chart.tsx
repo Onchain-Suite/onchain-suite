@@ -63,7 +63,7 @@ export function AnalyticsRadarChart({
             </linearGradient>
           ))}
         </defs>
-        <ChartTooltip content={<ChartTooltipContent />} />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
         <PolarAngleAxis dataKey={categoryKey} tick={{ fontSize: 12 }} />
         <PolarGrid strokeDasharray="3 3" />
         {series.map((s) => (

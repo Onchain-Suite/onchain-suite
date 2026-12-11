@@ -60,7 +60,7 @@ export function AnalyticsBarChart({
           tickMargin={8}
         />
         <YAxis tickLine={false} axisLine={false} width={40} />
-        <ChartTooltip content={<ChartTooltipContent />} />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
         {series.length > 1 ? (
           <ChartLegend content={<ChartLegendContent />} />
         ) : null}

@@ -83,8 +83,10 @@ export const connectionsQueries = {
       queryFn: () => googleSheetsService.oauthStatus(orgId ?? undefined),
     }),
 
-  /** OWNER/ADMIN only: gate with `enabled`. The account never changes once
-   *  made, so it is read once a session. A 404 reads as unavailable. */
+  /** OWNER/ADMIN only: gate with `enabled`. Read only (never creates the
+   *  account); creating it writes its answer straight into this key. The
+   *  account never changes once made, so it is read once a session. A 404
+   *  reads as unavailable. */
   ga4ServiceAccount: (orgId: string | null) =>
     queryOptions({
       queryKey: connectionsKeys.ga4ServiceAccount(orgId),

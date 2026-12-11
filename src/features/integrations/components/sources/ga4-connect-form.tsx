@@ -1,9 +1,7 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
-import { CopyButton } from "@/components/common/copy-button";
 import { NumberedStep } from "@/components/common/numbered-steps";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -11,7 +9,8 @@ import {
   ConnectionForm,
   type ConnectionFormProps,
 } from "../connect/connection-form";
-import { connectionsQueries } from "@/integrations/connections.queries";
+import { Ga4AccessEmail } from "./ga4-access-email";
+import { useGa4ServiceAccount } from "@/integrations/hooks/use-ga4-service-account";
 import { ga4WorkspaceDef } from "@/integrations/utils/ga4";
 
 const SWITCH =
@@ -20,24 +19,25 @@ const SWITCH =
 /**
  * Connect GA4. Where the server gives the workspace its own Google service
  * account, the person adds that address to the property and types the
- * property ID: no Google Cloud project, no key file. Their own key stays one
- * click away. Where it does not (or the route is not deployed), this is the
- * key-file form it always was, with the server's reason when it gave one.
+ * property ID: no Google Cloud project, no key file. The account is created
+ * only when they ask for its email (opening the form must not spend one of
+ * the project's capped accounts). Their own key stays one click away. Where
+ * the server has no workspace accounts (or the route is not deployed), this
+ * is the key-file form it always was, with the server's reason when it gave
+ * one.
  */
 export function Ga4ConnectForm(props: ConnectionFormProps) {
   const { def, orgId } = props;
-  const account = useQuery({
-    ...connectionsQueries.ga4ServiceAccount(orgId),
-    enabled: Boolean(orgId),
-  });
+  const { account, provision } = useGa4ServiceAccount(orgId);
   const [ownKey, setOwnKey] = useState(false);
   const workspaceDef = useMemo(() => ga4WorkspaceDef(def), [def]);
 
   if (account.isLoading) return <Skeleton className="h-28 w-full rounded-xl" />;
 
-  const email = account.data?.available ? account.data.email : null;
+  const available = account.data?.available === true;
+  const email = available ? (account.data?.email ?? null) : null;
 
-  if (!email) {
+  if (!available) {
     const reason = account.data?.reason;
     return (
       <div className="flex flex-col gap-3">
@@ -69,15 +69,16 @@ export function Ga4ConnectForm(props: ConnectionFormProps) {
       <ol className="flex flex-col gap-4">
         <NumberedStep n={1}>
           <p>
-            In GA4 Admin → Property access management, add this email as a
-            Viewer:
+            {email
+              ? "In GA4 Admin → Property access management, add this email as a Viewer:"
+              : "Get your workspace's access email, then add it as a Viewer in GA4 Admin → Property access management."}
           </p>
-          <div className="mt-1.5 flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2">
-            <code className="min-w-0 truncate font-mono text-[13px] text-foreground">
-              {email}
-            </code>
-            <CopyButton value={email} label="Copy the GA4 viewer email" />
-          </div>
+          <Ga4AccessEmail
+            email={email}
+            onRequest={() => provision.mutate()}
+            pending={provision.isPending}
+            failed={provision.isError}
+          />
         </NumberedStep>
         <NumberedStep n={2}>
           <p>Send the signed-in wallet as a user-scoped custom dimension.</p>

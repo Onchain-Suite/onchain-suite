@@ -134,3 +134,13 @@ export function markSrc(
     return `https://icons.duckduckgo.com/ip3/${source.domain}.ico`;
   return null;
 }
+
+/**
+ * Whether a connected source still has a dialog worth reopening: a credential
+ * connector (settings, sync controls) or a push source (its URL, sample body,
+ * last request, and for indexer streams the per-provider URLs and secrets).
+ * A connected source with neither has nothing to manage, so its page offers no
+ * button.
+ */
+export const canManageSource = (id: string): boolean =>
+  connectorFor(id) !== null || pushIngestFor(id) !== null;

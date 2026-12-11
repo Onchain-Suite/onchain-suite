@@ -10,17 +10,18 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import { MetricBody } from "../metric-card";
+import { ResolvedChart } from "../resolved-chart";
+import { SetupHint } from "./setup-hint";
 import type { ChartKind, ChartSpec, MetricId } from "@/analytics/contracts";
-import {
-  CHART_LABEL,
-  METRIC_GROUPS,
-  metricDef,
-  METRICS,
-} from "@/analytics/data/metric-catalog";
+import { CHART_LABEL } from "@/analytics/data/metric-catalog";
+import { useAnalyticsView } from "@/analytics/hooks/use-analytics-view";
+import { catalogItem, useCatalog } from "@/analytics/hooks/use-catalog";
+import { useChartPreview } from "@/analytics/hooks/use-chart-data";
 import { useChartDraft } from "@/analytics/hooks/use-chart-draft";
+import { useChartRoom } from "@/analytics/hooks/use-chart-room";
 import { useDashboardCommands } from "@/analytics/hooks/use-dashboard-commands";
 import { useDashboardDialogs } from "@/analytics/stores/dashboard-dialogs.store";
+import { kindBlockedReason } from "@/analytics/utils/page-room";
 
 /** The chart builder, open while the dialogs store holds a chart to draft. */
 export function ChartBuilderDialog() {
@@ -41,17 +42,27 @@ interface ChartBuilderFormProps {
 }
 
 /**
- * Add or edit a chart, in one sentence: "Show [measure] as a [chart]". The
- * preview draws the real numbers, so what is saved is what the card shows.
+ * Add or edit a chart, in one sentence: "Show [data] as a [chart]". The data
+ * points come from the catalog, each with the charts that suit it. The preview
+ * draws the real numbers, so what is saved is what the card shows.
  */
 function ChartBuilderForm({ initial, editing }: ChartBuilderFormProps) {
+  const { data: catalog } = useCatalog();
   const { spec, setMetric, setTitle, setChart } = useChartDraft(
     initial,
-    editing
+    editing,
+    catalog
   );
+  const { period } = useAnalyticsView();
+  const room = useChartRoom(editing ? spec.id : undefined);
   const closeBuilder = useDashboardDialogs((s) => s.closeBuilder);
   const { saveChart, removeChart, savingChart } = useDashboardCommands();
-  const def = metricDef(spec.metric);
+  const preview = useChartPreview(spec.metric, period);
+  const item = catalogItem(catalog, spec.metric);
+  const groups = Array.from(
+    new Set((catalog?.items ?? []).map((i) => i.group))
+  );
+  const blocked = !editing && room.full;
 
   return (
     <Dialog open onOpenChange={(o) => !o && closeBuilder()}>
@@ -59,7 +70,7 @@ function ChartBuilderForm({ initial, editing }: ChartBuilderFormProps) {
         <DialogHeader>
           <DialogTitle>{editing ? "Edit chart" : "New chart"}</DialogTitle>
           <DialogDescription>
-            Pick a measure and how to draw it. It uses the dashboard&apos;s
+            Pick the data and how to draw it. It uses the dashboard&apos;s
             period.
           </DialogDescription>
         </DialogHeader>
@@ -74,17 +85,20 @@ function ChartBuilderForm({ initial, editing }: ChartBuilderFormProps) {
             Show
             <select
               className="an-cb__pick"
-              aria-label="Measure"
+              aria-label="Data"
               value={spec.metric}
               onChange={(e) => setMetric(e.target.value as MetricId)}
             >
-              {METRIC_GROUPS.map((g) => (
+              {groups.map((g) => (
                 <optgroup key={g} label={g}>
-                  {METRICS.filter((m) => m.group === g).map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.label.toLowerCase()}
-                    </option>
-                  ))}
+                  {(catalog?.items ?? [])
+                    .filter((i) => i.group === g)
+                    .map((i) => (
+                      <option key={i.id} value={i.id}>
+                        {i.label.toLowerCase()}
+                        {i.missing.length > 0 ? " (needs setup)" : ""}
+                      </option>
+                    ))}
                 </optgroup>
               ))}
             </select>
@@ -95,25 +109,52 @@ function ChartBuilderForm({ initial, editing }: ChartBuilderFormProps) {
               value={spec.chart}
               onChange={(e) => setChart(e.target.value as ChartKind)}
             >
-              {def.charts.map((c) => (
-                <option key={c} value={c}>
+              {(item?.charts ?? [spec.chart]).map((c) => (
+                <option
+                  key={c}
+                  value={c}
+                  disabled={
+                    c !== spec.chart &&
+                    kindBlockedReason(c, room, room.limits) !== null
+                  }
+                >
                   {CHART_LABEL[c]}
                 </option>
               ))}
             </select>
           </p>
           <p className="an-cb__hint">
-            {def.description}{" "}
-            {def.periodic
+            {item?.description}{" "}
+            {item?.periodic
               ? "Follows the period picker."
               : "Always the latest numbers."}
           </p>
+          <SetupHint missing={item?.missing ?? []} />
+          {room.tablesFull && spec.chart !== "table" ? (
+            <p className="an-cb__hint">
+              A dashboard holds up to {room.limits.maxTables} tables.
+            </p>
+          ) : null}
+          {blocked ? (
+            <p className="an-cb__hint" role="alert">
+              This dashboard has {room.limits.maxCharts} charts, the most a page
+              holds. Remove one to add another.
+            </p>
+          ) : null}
           <div className="an-cb__preview">
-            <MetricBody
-              metric={spec.metric}
-              chart={spec.chart}
-              className="h-[220px]"
-            />
+            {preview.data ? (
+              <ResolvedChart
+                data={preview.data}
+                chart={spec.chart}
+                className="h-[220px]"
+              />
+            ) : (
+              <p className="an-cb__hint">
+                {preview.error
+                  ? "Couldn't load a preview."
+                  : "Loading preview…"}
+              </p>
+            )}
           </div>
         </div>
         <DialogFooter className="gap-2 sm:justify-between">
@@ -133,7 +174,7 @@ function ChartBuilderForm({ initial, editing }: ChartBuilderFormProps) {
               Cancel
             </Button>
             <Button
-              disabled={savingChart || !spec.title.trim()}
+              disabled={savingChart || blocked || !spec.title.trim()}
               onClick={() => saveChart({ ...spec, title: spec.title.trim() })}
             >
               {savingChart ? "Saving…" : "Save to dashboard"}

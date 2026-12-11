@@ -1,14 +1,27 @@
 // Backend contracts of this feature, types only (CLAUDE.md Section 15.2).
 // Import as `@/analytics/contracts`; add a file's types here when you add it.
 export type {
+  Catalog,
+  CatalogItem,
+  ChartDataQuery,
+  ChartDataResponse,
+  ChartDataResult,
+  DashboardLimits,
+  MetricGroup,
+  SetupRequirement,
+} from "./catalog";
+export type {
   BuiltInDashboardId,
   ChartData,
   ChartKind,
   ChartSeries,
+  ChartSpan,
   ChartSpec,
   CreateDashboardBody,
   Dashboard,
+  DashboardList,
   DashboardSummary,
+  DashboardUsage,
   MetricId,
   PublicDashboard,
   PublicDashboardChart,

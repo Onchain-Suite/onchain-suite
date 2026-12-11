@@ -3,11 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { analyticsQueries } from "../analytics.queries";
-import {
-  type DefaultDashboardId,
-  type GalleryStat,
-  headlineFor,
-} from "../utils/gallery";
+import type { BuiltInDashboardId } from "../contracts";
+import { type GalleryStat, headlineFor } from "../utils/gallery";
 
 interface GalleryCardNumbers {
   headline: GalleryStat[];
@@ -20,12 +17,12 @@ interface GalleryCardNumbers {
  * serves both.
  */
 export function useGalleryOverview(): (
-  id: DefaultDashboardId
+  id: BuiltInDashboardId
 ) => GalleryCardNumbers {
   const overview = useQuery(analyticsQueries.dashboardOverview());
   const trend = (overview.data?.messagesSent.series ?? []).map((p) => p.value);
   return (id) => ({
     headline: headlineFor(id, overview.data),
-    trend: id === "growth" ? trend : [],
+    trend: id === "overview" ? trend : [],
   });
 }

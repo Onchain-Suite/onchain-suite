@@ -5,7 +5,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getSelectedOrganizationId } from "@/lib/utils";
 
 import { analyticsKeys, analyticsQueries } from "../analytics.queries";
-import type { ChartSpec, Dashboard, UpdateDashboardBody } from "../contracts";
+import type {
+  ChartSpec,
+  CreateDashboardBody,
+  Dashboard,
+  UpdateDashboardBody,
+} from "../contracts";
 import { dashboardsApi } from "../dashboards.service";
 import { composeCharts } from "../utils/compose-charts";
 
@@ -40,7 +45,7 @@ export function useDashboardActions() {
     });
 
   const create = useMutation({
-    mutationFn: (name: string) => dashboardsApi.create({ name }),
+    mutationFn: (body: CreateDashboardBody) => dashboardsApi.create(body),
     onSuccess: refresh,
   });
   const update = useMutation({
@@ -76,17 +81,13 @@ export function useDashboardActions() {
     onSuccess: refresh,
   });
   const publish = useMutation({
-    // In server mode, publish the specs + period; the backend computes each
-    // chart live for anyone who opens the link (no org access needed). Local
-    // links just draw live in this browser.
+    // Publish the specs + period; the backend computes each chart live for
+    // anyone who opens the link (no org access needed).
     mutationFn: ({ dashboard, title }: PublishDashboardVars) =>
-      dashboardsApi.publish(
-        dashboard.id,
-        title,
-        dashboardsApi.local
-          ? undefined
-          : { period: dashboard.period, charts: composeCharts(dashboard) }
-      ),
+      dashboardsApi.publish(dashboard.id, title, {
+        period: dashboard.period,
+        charts: composeCharts(dashboard),
+      }),
     onSuccess: refresh,
   });
   const revoke = useMutation({
@@ -119,6 +120,5 @@ export function useDashboardActions() {
     revoke,
     saveChart,
     removeChart,
-    local: dashboardsApi.local,
   };
 }

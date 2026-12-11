@@ -6,6 +6,7 @@ import { AnalyticsEmpty } from "../components/dashboard/analytics-empty";
 import { DashboardContent } from "../components/dashboard/dashboard-content";
 import { DashboardHeader } from "../components/dashboard/dashboard-header";
 import { DeleteDashboardDialog } from "../components/dashboards/delete-dialog";
+import { LimitDialog } from "../components/dashboards/limit-dialog";
 import { NameDialog } from "../components/dashboards/name-dialog";
 import { PublishDialog } from "../components/dashboards/publish-dialog";
 import { TabBar } from "../components/tab-bar";
@@ -14,6 +15,7 @@ import {
   AnalyticsDashContext,
   useAnalyticsView,
 } from "../hooks/use-analytics-view";
+import { useLocalDashboardImport } from "../hooks/use-local-dashboard-import";
 import { useWorkspaceMode } from "@/onboarding";
 
 interface AnalyticsDashboardProps {
@@ -34,6 +36,7 @@ export function AnalyticsDashboard({ dash }: AnalyticsDashboardProps) {
 }
 
 function AnalyticsView() {
+  useLocalDashboardImport();
   const { mode } = useWorkspaceMode();
   const { period } = useAnalyticsView();
 
@@ -50,6 +53,7 @@ function AnalyticsView() {
         <NameDialog />
         <DeleteDashboardDialog />
         <PublishDialog />
+        <LimitDialog />
       </div>
     </AnalyticsPeriodContext>
   );

@@ -2,17 +2,21 @@
 
 import { useState } from "react";
 
-import type { ChartKind, ChartSpec, MetricId } from "../contracts";
-import { metricDef } from "../data/metric-catalog";
+import type { Catalog, ChartKind, ChartSpec, MetricId } from "../contracts";
+import { catalogItem } from "./use-catalog";
 
 interface ChartDraft {
   spec: ChartSpec;
-  /** Once someone types a title, it stops following the measure. */
+  /** Once someone types a title, it stops following the data point. */
   titleTouched: boolean;
 }
 
 /** The chart being added or edited, before it is saved. */
-export function useChartDraft(initial: ChartSpec, editing: boolean) {
+export function useChartDraft(
+  initial: ChartSpec,
+  editing: boolean,
+  catalog: Catalog | undefined
+) {
   const [draft, setDraft] = useState<ChartDraft>({
     spec: initial,
     titleTouched: editing,
@@ -20,7 +24,8 @@ export function useChartDraft(initial: ChartSpec, editing: boolean) {
 
   const setMetric = (metric: MetricId) =>
     setDraft(({ spec, titleTouched }) => {
-      const next = metricDef(metric);
+      const next = catalogItem(catalog, metric);
+      if (!next) return { spec: { ...spec, metric }, titleTouched };
       return {
         titleTouched,
         spec: {

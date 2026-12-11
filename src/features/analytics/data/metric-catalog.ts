@@ -70,6 +70,28 @@ export const METRICS: MetricDef[] = [
     charts: ["hbar", "bar", "table"],
     periodic: false,
   },
+  // Server-only: resolved by the backend (`POST /analytics/charts/data`), so
+  // there are no client sources to read.
+  {
+    id: "campaign_performance",
+    label: "Campaign performance",
+    description:
+      "Open and click rate of your largest email campaigns. Email only, over each campaign run.",
+    group: "Engagement",
+    sources: [],
+    charts: ["hbar", "bar", "table"],
+    periodic: false,
+  },
+  {
+    id: "loops_performance",
+    label: "Loops performance",
+    description:
+      "How many people finish each Loop, and its email open and click rate. Email only.",
+    group: "Engagement",
+    sources: [],
+    charts: ["hbar", "bar", "table"],
+    periodic: false,
+  },
   {
     id: "conversions_over_time",
     label: "On-chain conversions",
@@ -172,6 +194,9 @@ export const CHART_LABEL: Record<ChartKind, string> = {
   stacked: "stacked bar chart",
   hbar: "horizontal bars",
   donut: "donut",
+  pie: "pie chart",
+  radar: "radar chart",
+  radial: "radial chart",
   number: "single number",
   table: "table",
 };

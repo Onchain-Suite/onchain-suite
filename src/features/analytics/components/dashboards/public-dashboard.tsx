@@ -6,6 +6,7 @@ import "../analytics.css";
 import { MetricCard } from "../metric-card";
 import { AnalyticsPeriodContext } from "@/analytics/hooks/use-analytics-period";
 import { usePublishedDashboard } from "@/analytics/hooks/use-published-dashboard";
+import { toCardSpan } from "@/analytics/utils/chart-spec";
 
 /**
  * A published dashboard, read-only and without the app shell. Each chart is
@@ -68,6 +69,7 @@ export function PublicDashboard({ token }: { token: string }) {
                 meta={c.meta}
                 metric={c.spec.metric}
                 chart={c.spec.chart}
+                span={toCardSpan(c.spec.span)}
                 data={c.data}
               />
             ))}

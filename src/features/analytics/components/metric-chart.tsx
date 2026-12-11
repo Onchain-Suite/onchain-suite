@@ -2,12 +2,15 @@
 
 import type { ChartData, ChartKind } from "../contracts";
 import { formatValue } from "../utils/format";
+import { sumKnown } from "../utils/metric-helpers";
 import {
   AnalyticsAreaChart,
   AnalyticsBarChart,
   AnalyticsDonutChart,
   AnalyticsHBarChart,
   AnalyticsLineChart,
+  AnalyticsRadarChart,
+  AnalyticsRadialChart,
 } from "./charts";
 
 export interface MetricChartProps {
@@ -25,14 +28,14 @@ export function MetricChart({ data, chart, className }: MetricChartProps) {
   const [first] = series;
 
   if (chart === "number") {
+    // A headline is unknown when any part of it is: never a sum over gaps.
     const value =
       data.total ??
       (first
-        ? rows.reduce(
-            (s, r) =>
-              s +
-              (typeof r[first.key] === "number" ? (r[first.key] as number) : 0),
-            0
+        ? sumKnown(
+            rows.map((r) =>
+              typeof r[first.key] === "number" ? (r[first.key] as number) : null
+            )
           )
         : null);
     return (
@@ -81,12 +84,34 @@ export function MetricChart({ data, chart, className }: MetricChartProps) {
     );
   }
 
-  if (chart === "donut" && first) {
+  if ((chart === "donut" || chart === "pie") && first) {
     return (
       <AnalyticsDonutChart
         data={rows}
         labelKey={categoryKey}
         valueKey={first.key}
+        hollow={chart === "donut"}
+        className={className}
+      />
+    );
+  }
+  if (chart === "radar" && series.length > 0) {
+    return (
+      <AnalyticsRadarChart
+        data={rows}
+        categoryKey={categoryKey}
+        series={series}
+        className={className}
+      />
+    );
+  }
+  if (chart === "radial" && first) {
+    return (
+      <AnalyticsRadialChart
+        data={rows}
+        labelKey={categoryKey}
+        valueKey={first.key}
+        max={unit === "percent" ? 100 : undefined}
         className={className}
       />
     );

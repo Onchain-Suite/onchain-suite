@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
+import { analyticsQueries } from "../analytics.queries";
 import type { AnalyticsPeriod, Dashboard } from "../contracts";
 import { layoutMetrics } from "../data/builtin-layouts";
 import { metricDef } from "../data/metric-catalog";
@@ -28,10 +29,7 @@ export function useAnalyticsExport(
     if (!dashboard) return;
     setBusy(true);
     try {
-      const charts = [
-        ...(isBuiltIn(dashboard.id) ? layoutMetrics(dashboard.id) : []),
-        ...dashboard.charts.map((c) => ({ title: c.title, metric: c.metric })),
-      ];
+      const charts = isBuiltIn(dashboard.id) ? layoutMetrics(dashboard.id) : [];
       const ids = new Set<SourceId>(
         charts.flatMap((c) => metricDef(c.metric).sources)
       );
@@ -44,11 +42,22 @@ export function useAnalyticsExport(
           );
         })
       );
+      // Charts people added are resolved by the server, in one request.
+      const own =
+        dashboard.charts.length > 0
+          ? await qc.ensureQueryData(
+              analyticsQueries.chartData(period, dashboard.charts)
+            )
+          : null;
+      const titles = new Map(dashboard.charts.map((c) => [c.id, c.title]));
       const rows = [
         ["Chart", "Item", `Value (last ${period.replace("d", " days")})`],
         ...(dashboard.id === "overview" ? kpiRows(data.overview) : []),
         ...charts.flatMap((c) =>
           chartRows(c.title, resolveMetric(c.metric, data))
+        ),
+        ...(own?.charts ?? []).flatMap((c) =>
+          chartRows(titles.get(c.id) ?? c.id, c.data)
         ),
       ];
       const url = URL.createObjectURL(

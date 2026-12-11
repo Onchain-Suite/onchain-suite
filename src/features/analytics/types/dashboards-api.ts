@@ -1,25 +1,16 @@
 import type {
   CreateDashboardBody,
   Dashboard,
-  DashboardSummary,
+  DashboardList,
   PublicDashboardView,
   PublishedLink,
   PublishPayload,
   UpdateDashboardBody,
 } from "../contracts";
 
-/**
- * Custom dashboards, saved charts and published links.
- *
- * The backend endpoints are a DRAFT (migration/analytics-api-draft.md), so the app
- * runs on `localDashboardsApi`, which keeps everything in this browser. The
- * HTTP client below is written to the draft contract; set
- * `NEXT_PUBLIC_ANALYTICS_DASHBOARDS_API=1` once the backend ships it.
- */
+/** Dashboards saved to the account, their share links, and the public read. */
 export interface DashboardsApi {
-  /** True while dashboards live in this browser only. */
-  readonly local: boolean;
-  list(): Promise<DashboardSummary[]>;
+  list(): Promise<DashboardList>;
   get(id: string): Promise<Dashboard | null>;
   create(body: CreateDashboardBody): Promise<Dashboard>;
   update(id: string, body: UpdateDashboardBody): Promise<Dashboard>;
@@ -28,7 +19,7 @@ export interface DashboardsApi {
   links(id: string): Promise<PublishedLink[]>;
   /** Every live link in the workspace (the Getting started checklist). */
   allLinks(): Promise<PublishedLink[]>;
-  /** `payload` carries the specs + period to publish (server mode only). */
+  /** `payload` carries the specs + period to publish. */
   publish(
     id: string,
     title: string,
@@ -37,6 +28,6 @@ export interface DashboardsApi {
   revoke(token: string): Promise<void>;
   /** A published dashboard's name, branding and charts, as its link shows them. */
   published(token: string): Promise<PublicDashboardView | null>;
-  /** Record an anonymous view of a published link (server mode only; else no-op). */
+  /** Record an anonymous view of a published link. */
   recordView(token: string): Promise<void>;
 }

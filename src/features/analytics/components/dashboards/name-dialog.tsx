@@ -12,7 +12,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+import { BUILT_IN_PAGES } from "@/analytics/constants/built-in-pages";
 import { NAME_DIALOG_COPY } from "@/analytics/constants/dialog-copy";
+import type { BuiltInDashboardId } from "@/analytics/contracts";
 import { useDashboardCommands } from "@/analytics/hooks/use-dashboard-commands";
 import { useDashboardDialogs } from "@/analytics/stores/dashboard-dialogs.store";
 
@@ -36,8 +38,18 @@ interface NameFormProps {
   initial: string;
 }
 
+interface NameDraft {
+  name: string;
+  /** "empty", or a built-in page whose charts the new dashboard starts with. */
+  startFrom: "empty" | BuiltInDashboardId;
+}
+
 function NameForm({ initial }: NameFormProps) {
-  const [name, setName] = useState(initial);
+  const [draft, setDraft] = useState<NameDraft>({
+    name: initial,
+    startFrom: "empty",
+  });
+  const { name, startFrom } = draft;
   const mode = useDashboardDialogs((s) => s.naming?.mode ?? "new");
   const closeNaming = useDashboardDialogs((s) => s.closeNaming);
   const { confirmName, savingName } = useDashboardCommands();
@@ -46,7 +58,12 @@ function NameForm({ initial }: NameFormProps) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (name.trim()) confirmName(name.trim());
+        if (name.trim()) {
+          confirmName(
+            name.trim(),
+            startFrom === "empty" ? undefined : startFrom
+          );
+        }
       }}
       className="grid gap-4"
     >
@@ -60,8 +77,30 @@ function NameForm({ initial }: NameFormProps) {
         className="an-input"
         placeholder="Weekly growth review"
         value={name}
-        onChange={(e) => setName(e.target.value)}
+        onChange={(e) => setDraft({ ...draft, name: e.target.value })}
       />
+      {mode === "new" ? (
+        <label className="grid gap-1.5 text-[13px] font-medium text-foreground">
+          Start with
+          <select
+            className="an-input"
+            value={startFrom}
+            onChange={(e) =>
+              setDraft({
+                ...draft,
+                startFrom: e.target.value as NameDraft["startFrom"],
+              })
+            }
+          >
+            <option value="empty">An empty dashboard</option>
+            {BUILT_IN_PAGES.map((p) => (
+              <option key={p.id} value={p.id}>
+                The charts from {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <DialogFooter>
         <Button type="button" variant="outline" onClick={closeNaming}>
           Cancel

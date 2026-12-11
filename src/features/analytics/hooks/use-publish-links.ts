@@ -18,7 +18,7 @@ async function copyLink(url: string): Promise<void> {
 /** A dashboard's published links: make one (and copy it), copy, turn off. */
 export function usePublishLinks(dashboard: Dashboard) {
   const links = useDashboardLinks(dashboard.id, true);
-  const { publish, revoke, local } = useDashboardActions();
+  const { publish, revoke } = useDashboardActions();
 
   const create = (title: string) =>
     publish.mutate(
@@ -38,7 +38,6 @@ export function usePublishLinks(dashboard: Dashboard) {
 
   return {
     links: links.data ?? [],
-    local,
     creating: publish.isPending,
     create,
     copy: copyLink,

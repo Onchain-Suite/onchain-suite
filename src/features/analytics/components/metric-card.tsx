@@ -7,30 +7,11 @@ import { useAnalyticsSources } from "../hooks/use-analytics-source";
 import { resolveMetric } from "../utils/resolve-metric";
 import {
   AnalyticsCard,
-  CardEmpty,
   CardError,
   CardLoading,
   type CardSpan,
 } from "./analytics-card";
-import { MetricChart } from "./metric-chart";
-
-interface ResolvedProps {
-  data: ChartData;
-  chart: ChartKind;
-  className?: string;
-}
-
-/** Honest empty, or the chart, from already-resolved data. */
-function Resolved({ data, chart, className }: ResolvedProps) {
-  if (data.emptyReason || data.rows.length === 0) {
-    return (
-      <CardEmpty
-        reason={data.emptyReason ?? "Nothing to show for this period yet."}
-      />
-    );
-  }
-  return <MetricChart data={data} chart={chart} className={className} />;
-}
+import { ResolvedChart } from "./resolved-chart";
 
 interface MetricBodyLiveProps {
   metric: MetricId;
@@ -46,7 +27,7 @@ function MetricBodyLive({ metric, chart, className }: MetricBodyLiveProps) {
   if (loading) return <CardLoading />;
   if (error) return <CardError error={error} />;
   return (
-    <Resolved
+    <ResolvedChart
       data={resolveMetric(metric, data)}
       chart={chart}
       className={className}
@@ -74,7 +55,7 @@ export function MetricBody({
 }: MetricBodyProps) {
   // A snapshot is always a ChartData object; null/undefined means draw live.
   return data ? (
-    <Resolved data={data} chart={chart} className={className} />
+    <ResolvedChart data={data} chart={chart} className={className} />
   ) : (
     <MetricBodyLive metric={metric} chart={chart} className={className} />
   );

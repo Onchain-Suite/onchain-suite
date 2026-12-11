@@ -7,11 +7,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { DashboardGallery } from "../dashboards/dashboard-gallery";
 import { DashboardBody } from "./dashboard-body";
+import { LockedBanner } from "./locked-banner";
 import { useAnalyticsView } from "@/analytics/hooks/use-analytics-view";
 
 /** The index's gallery, or the open dashboard: loading, missing, or its cards. */
 export function DashboardContent() {
-  const { isIndex, isLoading, dashboard } = useAnalyticsView();
+  const { isIndex, isLoading, dashboard, locked } = useAnalyticsView();
   if (isIndex) return <DashboardGallery />;
   if (isLoading) {
     return (
@@ -23,7 +24,12 @@ export function DashboardContent() {
     );
   }
   if (!dashboard) return <DashboardMissing />;
-  return <DashboardBody dashboard={dashboard} />;
+  return (
+    <>
+      {locked ? <LockedBanner /> : null}
+      <DashboardBody dashboard={dashboard} />
+    </>
+  );
 }
 
 function DashboardMissing() {

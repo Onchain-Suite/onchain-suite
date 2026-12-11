@@ -1,5 +1,5 @@
+import { BUILT_IN_PAGES, builtInPage } from "../constants/built-in-pages";
 import type { Dashboard } from "../contracts";
-import { DEFAULT_DASHBOARDS, defaultFor } from "./gallery";
 
 interface ViewHeadingInput {
   isIndex: boolean;
@@ -27,12 +27,12 @@ export function viewHeading({
       : ". Make your own for a team, a launch or a weekly review";
     return {
       heading: "Analytics",
-      sub: `${DEFAULT_DASHBOARDS.length} default dashboards${own}.`,
+      sub: `${BUILT_IN_PAGES.length} built-in dashboards${own}.`,
     };
   }
   if (!dashboard) {
     return { heading: isLoading ? "Analytics" : "Dashboard not found" };
   }
-  const group = dashboard.builtIn ? defaultFor(dashboard.id) : undefined;
-  return { heading: group?.name ?? dashboard.name, sub: group?.desc };
+  const page = dashboard.builtIn ? builtInPage(dashboard.id) : undefined;
+  return { heading: page?.name ?? dashboard.name, sub: page?.desc };
 }

@@ -16,6 +16,8 @@ interface DashboardDialogsState {
   naming: NamingTarget | null;
   deleting: DashboardSummary | null;
   publishing: boolean;
+  /** The custom dashboard limit dialog. */
+  limit: boolean;
   openNewChart: () => void;
   editChart: (spec: ChartSpec) => void;
   closeBuilder: () => void;
@@ -25,6 +27,8 @@ interface DashboardDialogsState {
   openDelete: (target: DashboardSummary) => void;
   closeDelete: () => void;
   setPublishing: (open: boolean) => void;
+  openLimit: () => void;
+  closeLimit: () => void;
   reset: () => void;
 }
 
@@ -33,6 +37,7 @@ const CLOSED = {
   naming: null,
   deleting: null,
   publishing: false,
+  limit: false,
 };
 
 /**
@@ -52,5 +57,7 @@ export const useDashboardDialogs = create<DashboardDialogsState>()((set) => ({
   openDelete: (target) => set({ deleting: target }),
   closeDelete: () => set({ deleting: null }),
   setPublishing: (open) => set({ publishing: open }),
+  openLimit: () => set({ limit: true }),
+  closeLimit: () => set({ limit: false }),
   reset: () => set(CLOSED),
 }));

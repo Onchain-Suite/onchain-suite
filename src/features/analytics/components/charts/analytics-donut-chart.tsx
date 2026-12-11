@@ -18,6 +18,8 @@ export interface AnalyticsDonutChartProps {
   data: ChartRow[];
   labelKey: string;
   valueKey: string;
+  /** A donut by default; false draws a solid pie. */
+  hollow?: boolean;
   className?: string;
 }
 
@@ -26,6 +28,7 @@ export function AnalyticsDonutChart({
   data,
   labelKey,
   valueKey,
+  hollow = true,
   className,
 }: AnalyticsDonutChartProps) {
   const slices = data
@@ -51,7 +54,7 @@ export function AnalyticsDonutChart({
           data={slices}
           dataKey="value"
           nameKey="key"
-          innerRadius="55%"
+          innerRadius={hollow ? "55%" : 0}
           outerRadius="85%"
           paddingAngle={2}
           strokeWidth={0}

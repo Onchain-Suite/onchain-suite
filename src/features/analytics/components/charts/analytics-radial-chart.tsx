@@ -1,11 +1,11 @@
 "use client";
 
+import { useId } from "react";
 import { PolarAngleAxis, RadialBar, RadialBarChart } from "recharts";
 
 import {
   ChartContainer,
   ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
@@ -13,6 +13,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { type ChartRow, seriesConfig } from "./chart-series";
+import { hatchFill, hatchLegend, HatchPatterns } from "./hatch";
 
 export interface AnalyticsRadialChartProps {
   data: ChartRow[];
@@ -31,6 +32,7 @@ export function AnalyticsRadialChart({
   max,
   className,
 }: AnalyticsRadialChartProps) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const rings = data.flatMap((r, i) => {
     const value = r[valueKey];
     return typeof value === "number"
@@ -44,13 +46,15 @@ export function AnalyticsRadialChart({
       className={cn("aspect-auto h-[240px] w-full", className)}
     >
       <RadialBarChart
-        data={rings.map((r) => ({ ...r, fill: `var(--color-${r.key})` }))}
-        innerRadius="30%"
-        outerRadius="98%"
-        barSize={12}
+        data={rings.map((r) => ({ ...r, fill: hatchFill(uid, r.key) }))}
+        cy="44%"
+        innerRadius="28%"
+        outerRadius="92%"
+        barSize={14}
         startAngle={90}
         endAngle={-270}
       >
+        <HatchPatterns uid={uid} keys={rings.map((r) => r.key)} />
         <PolarAngleAxis type="number" domain={[0, top]} tick={false} />
         <ChartTooltip
           cursor={false}
@@ -65,7 +69,7 @@ export function AnalyticsRadialChart({
           }}
           cornerRadius={6}
         />
-        <ChartLegend content={<ChartLegendContent nameKey="key" />} />
+        <ChartLegend content={hatchLegend(rings)} />
       </RadialBarChart>
     </ChartContainer>
   );

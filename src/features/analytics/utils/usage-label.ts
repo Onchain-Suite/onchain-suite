@@ -1,8 +1,14 @@
 import type { DashboardUsage } from "../contracts";
 
-/** "1 of 1 custom dashboards used", or just the count on an unlimited plan. */
+const dashboards = (n: number) =>
+  `${n} custom ${n === 1 ? "dashboard" : "dashboards"}`;
+
+/**
+ * "1 of 1 custom dashboard used"; after a downgrade, when more are saved than
+ * the plan allows, say so plainly; the bare count on an unlimited plan.
+ */
 export function usageLabel({ used, limit }: DashboardUsage): string {
-  if (limit < 0)
-    return `${used} custom ${used === 1 ? "dashboard" : "dashboards"}`;
-  return `${used} of ${limit} custom ${limit === 1 ? "dashboard" : "dashboards"} used`;
+  if (limit < 0) return dashboards(used);
+  if (used > limit) return `${dashboards(used)}, your plan includes ${limit}`;
+  return `${used} of ${dashboards(limit)} used`;
 }

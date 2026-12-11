@@ -16,4 +16,10 @@ describe("usageLabel", () => {
     expect(usageLabel({ used: 1, limit: -1 })).toBe("1 custom dashboard");
     expect(usageLabel({ used: 3, limit: -1 })).toBe("3 custom dashboards");
   });
+
+  it("says it plainly when more are saved than the plan allows", () => {
+    expect(usageLabel({ used: 2, limit: 1 })).toBe(
+      "2 custom dashboards, your plan includes 1"
+    );
+  });
 });

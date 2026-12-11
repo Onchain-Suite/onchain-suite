@@ -104,7 +104,32 @@ describe("breadcrumbsFor", () => {
     ]);
   });
 
-  it("treats a tab in the address as the section itself", () => {
+  it("names the dashboard you are on, under Analytics", () => {
+    expect(labels("/analytics/overview")).toEqual([
+      "Home",
+      "Analytics",
+      "Overview",
+    ]);
+    expect(breadcrumbsFor("/analytics/retention")[1]).toEqual({
+      label: "Analytics",
+      href: "/analytics",
+    });
+  });
+
+  it("uses a custom dashboard's own name, or a plain word until it is known", () => {
+    expect(labels("/analytics/cabc123")).toEqual([
+      "Home",
+      "Analytics",
+      "Dashboard",
+    ]);
+    expect(
+      breadcrumbsFor("/analytics/cabc123", { cabc123: "Weekly review" }).map(
+        (c) => c.label
+      )
+    ).toEqual(["Home", "Analytics", "Weekly review"]);
+  });
+
+  it("treats the gallery as the section itself", () => {
     expect(labels("/analytics/all")).toEqual(["Home", "Analytics"]);
     expect(labels("/intelligence/analytics")).toEqual(["Home", "Intelligence"]);
   });

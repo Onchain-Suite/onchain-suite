@@ -9,7 +9,7 @@ export const NAME_DIALOG_COPY: Record<"new" | "rename", NameDialogCopy> = {
   new: {
     title: "New dashboard",
     description:
-      "Start empty, then add charts from the same measures as the built-in tabs.",
+      "Start empty, then add the charts you want, from the same data as the built-in dashboards.",
     confirmLabel: "Create dashboard",
   },
   rename: {

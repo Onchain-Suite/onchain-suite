@@ -102,4 +102,23 @@ describe("resolvers", () => {
         .emptyReason
     ).toBe("Nothing was delivered in this period.");
   });
+
+  it("leaves a channel's rates unknown when it delivered nothing", () => {
+    const d = {
+      campaigns: {
+        email: {
+          delivered: 300,
+          openRate: 43.3,
+          clickRate: 11.3,
+          unsubscribeRate: 2,
+        },
+        inapp: { delivered: 0, viewRate: 0, clickRate: 0 },
+      },
+    } as unknown as Partial<SourceData>;
+    const { rows } = resolveMetric("engagement_rates", d);
+    const by = Object.fromEntries(rows.map((r) => [r.metric, r.value]));
+    expect(by["Email open rate"]).toBe(43.3);
+    expect(by["Push view rate"]).toBeNull();
+    expect(by["Push click rate"]).toBeNull();
+  });
 });

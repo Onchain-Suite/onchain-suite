@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
 import { useAnalyticsView } from "@/analytics/hooks/use-analytics-view";
 import { useDashboardCommands } from "@/analytics/hooks/use-dashboard-commands";
 import { useDashboardLayout } from "@/analytics/stores/dashboard-layout.store";
@@ -24,29 +26,28 @@ export function LayoutActions() {
   }
   if (!draft) {
     return (
-      <button
-        type="button"
-        className="an-tabs__btn"
+      <Button
+        variant="outline"
+        size="sm"
         onClick={() => begin(dashboard.charts)}
       >
         Edit layout
-      </button>
+      </Button>
     );
   }
   return (
     <>
-      <button type="button" className="an-tabs__btn" onClick={end}>
+      <Button variant="outline" size="sm" onClick={end}>
         Cancel
-      </button>
-      <button
-        type="button"
-        className="an-tabs__btn"
+      </Button>
+      <Button
+        size="sm"
         onClick={() =>
           layoutChanged(dashboard.charts, draft) ? saveLayout() : end()
         }
       >
         Done
-      </button>
+      </Button>
     </>
   );
 }

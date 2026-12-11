@@ -109,6 +109,25 @@ const expectHeading = (text: string) =>
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(text)
   );
 
+/** Opens the "More actions" menu and clicks one of its items. */
+async function chooseFromMenu(name: string | RegExp): Promise<void> {
+  const trigger = await screen.findByRole("button", { name: "More actions" });
+  fireEvent.keyDown(trigger, { key: "Enter" });
+  const menu = await screen.findByRole("menu");
+  fireEvent.click(within(menu).getByRole("menuitem", { name }));
+}
+
+/** Opens a Select by its trigger and picks an option by name. */
+async function pickOption(
+  trigger: HTMLElement,
+  option: string | RegExp
+): Promise<void> {
+  fireEvent.keyDown(trigger, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("option", { name: option }));
+}
+
+const periodSelect = () => screen.findByRole("combobox", { name: "Period" });
+
 const spec = (id: string, over: Partial<ChartSpec> = {}): ChartSpec => ({
   id,
   title: `Chart ${id}`,
@@ -156,16 +175,16 @@ describe("AnalyticsDashboard", () => {
       "engagement"
     );
     expect(screen.queryByRole("link", { name: "Conversions" })).toBeNull();
-    expect(screen.getByLabelText("Period")).toHaveValue("30d");
+    expect(await periodSelect()).toHaveTextContent("Last 30 days");
   });
 
   it("reads the period from the URL and writes a new pick back to it", async () => {
     nav.search = "period=7d";
     renderPage("overview");
-    const picker = await screen.findByLabelText("Period");
-    expect(picker).toHaveValue("7d");
+    const picker = await periodSelect();
+    expect(picker).toHaveTextContent("Last 7 days");
 
-    fireEvent.change(picker, { target: { value: "90d" } });
+    await pickOption(picker, "Last 90 days");
     await waitFor(() => {
       const written = [
         ...nav.replace.mock.calls.map((c) => String(c[0])),
@@ -177,9 +196,7 @@ describe("AnalyticsDashboard", () => {
 
   it("creates a dashboard and opens it", async () => {
     renderPage("overview");
-    fireEvent.click(
-      await screen.findByRole("button", { name: "New dashboard" })
-    );
+    await chooseFromMenu("New dashboard");
     const dialog = await screen.findByRole("dialog");
     fireEvent.change(within(dialog).getByLabelText("Dashboard name"), {
       target: { value: "Launch week" },
@@ -197,16 +214,15 @@ describe("AnalyticsDashboard", () => {
 
   it("can start a new dashboard from the charts of a built-in page", async () => {
     renderPage("overview");
-    fireEvent.click(
-      await screen.findByRole("button", { name: "New dashboard" })
-    );
+    await chooseFromMenu("New dashboard");
     const dialog = await screen.findByRole("dialog");
     fireEvent.change(within(dialog).getByLabelText("Dashboard name"), {
       target: { value: "From overview" },
     });
-    fireEvent.change(within(dialog).getByLabelText("Start with"), {
-      target: { value: "overview" },
-    });
+    await pickOption(
+      within(dialog).getByRole("combobox", { name: "Start with" }),
+      "The charts from Overview"
+    );
     fireEvent.click(
       within(dialog).getByRole("button", { name: "Create dashboard" })
     );
@@ -238,13 +254,13 @@ describe("AnalyticsDashboard", () => {
 
   it("falls back to the limit dialog when the server refuses a create the page did not expect", async () => {
     renderPage("overview");
-    await screen.findByRole("button", { name: "New dashboard" });
+    await screen.findByRole("button", { name: "More actions" });
     await waitFor(() =>
       expect(fakeAnalytics.dashboardsApi.list).toHaveBeenCalled()
     );
     // Another tab used the last slot after this page loaded its usage.
     fakeAnalytics.addCustom("Made elsewhere");
-    fireEvent.click(screen.getByRole("button", { name: "New dashboard" }));
+    await chooseFromMenu("New dashboard");
     const naming = await screen.findByRole("dialog");
     fireEvent.change(within(naming).getByLabelText("Dashboard name"), {
       target: { value: "Too many" },
@@ -275,7 +291,9 @@ describe("AnalyticsDashboard", () => {
     let dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("New chart")).toBeInTheDocument();
     await waitFor(() =>
-      expect(within(dialog).getByLabelText("Data")).toBeEnabled()
+      expect(
+        within(dialog).getByRole("combobox", { name: "Data" })
+      ).toBeEnabled()
     );
     fireEvent.change(within(dialog).getByLabelText("Chart title"), {
       target: { value: "My reach" },
@@ -310,12 +328,9 @@ describe("AnalyticsDashboard", () => {
     renderPage(id);
     fireEvent.click(await screen.findByRole("button", { name: /Add a chart/ }));
     const dialog = await screen.findByRole("dialog");
-    await waitFor(() =>
-      expect(within(dialog).getByLabelText("Data")).toBeEnabled()
-    );
-    fireEvent.change(within(dialog).getByLabelText("Data"), {
-      target: { value: "lifecycle" },
-    });
+    const data = within(dialog).getByRole("combobox", { name: "Data" });
+    await waitFor(() => expect(data).toBeEnabled());
+    await pickOption(data, /Lifecycle stage/);
     expect(
       await within(dialog).findByText(/Needs a contract fee or revenue events/)
     ).toBeInTheDocument();
@@ -338,7 +353,7 @@ describe("AnalyticsDashboard", () => {
   it("renames a custom dashboard, starting from its name", async () => {
     const id = fakeAnalytics.addCustom("Team");
     renderPage(id);
-    fireEvent.click(await screen.findByRole("button", { name: "Rename" }));
+    await chooseFromMenu("Rename");
     const dialog = await screen.findByRole("dialog");
     const input = within(dialog).getByLabelText("Dashboard name");
     expect(input).toHaveValue("Team");
@@ -351,7 +366,7 @@ describe("AnalyticsDashboard", () => {
   it("deletes the open dashboard and returns to the index", async () => {
     const id = fakeAnalytics.addCustom("Team");
     renderPage(id);
-    fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    await chooseFromMenu("Delete");
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByText("Delete “Team”?")).toBeInTheDocument();
     fireEvent.click(
@@ -365,7 +380,7 @@ describe("AnalyticsDashboard", () => {
 
   it("opens the publish dialog with the dashboard's name, without stray quotes", async () => {
     renderPage("overview");
-    fireEvent.click(await screen.findByRole("button", { name: /Publish/ }));
+    await chooseFromMenu("Publish");
     const dialog = await screen.findByRole("dialog");
     expect(
       within(dialog).getByLabelText("Name on the public page")
@@ -396,10 +411,15 @@ describe("AnalyticsDashboard", () => {
     expect(
       await screen.findByText("This dashboard is read-only")
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Rename" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Add a chart/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Edit layout" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
+    const trigger = screen.getByRole("button", { name: "More actions" });
+    fireEvent.keyDown(trigger, { key: "Enter" });
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).queryByRole("menuitem", { name: "Rename" })).toBeNull();
+    expect(
+      within(menu).getByRole("menuitem", { name: "Delete" })
+    ).toBeEnabled();
   });
 
   it("rearranges the layout, saving only on Done", async () => {

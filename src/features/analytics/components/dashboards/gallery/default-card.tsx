@@ -21,7 +21,7 @@ interface DefaultCardProps {
 /** A built-in page: what it answers, its 30-day headline, and a way in. */
 export function DefaultCard({ page, headline, trend }: DefaultCardProps) {
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-line-subtle bg-card shadow-(--elevation-xs)">
+    <article className="relative flex flex-col overflow-hidden rounded-xl border border-line-subtle bg-card shadow-(--elevation-xs) transition-[border-color,box-shadow] focus-within:ring-2 focus-within:ring-ring/40 hover:border-border hover:shadow-(--elevation-1)">
       <div className="flex flex-1 flex-col gap-2 p-5">
         <Badge
           variant="primary-light"
@@ -36,7 +36,10 @@ export function DefaultCard({ page, headline, trend }: DefaultCardProps) {
           Default
         </Badge>
         <h2 className="text-lg font-semibold tracking-tight text-foreground">
-          <Link href={`/analytics/${page.id}`} className="hover:underline">
+          <Link
+            href={`/analytics/${page.id}`}
+            className="after:absolute after:inset-0 hover:underline focus-visible:outline-none"
+          >
             {page.name}
           </Link>
         </h2>
@@ -57,13 +60,13 @@ export function DefaultCard({ page, headline, trend }: DefaultCardProps) {
             <span className="text-ink-tertiary"> · last 30 days</span>
           </p>
         ) : null}
-        <Link
-          href={`/analytics/${page.id}`}
-          className="mt-1 inline-flex w-fit items-center gap-1 text-[13px] font-medium text-link hover:underline"
+        <span
+          aria-hidden="true"
+          className="mt-1 inline-flex w-fit items-center gap-1 text-[13px] font-medium text-link"
         >
           Open
           <Icon icon={ArrowRight01Icon} className="size-3.5" />
-        </Link>
+        </span>
       </div>
       {trend.length > 1 ? <Spark values={trend} /> : null}
     </article>

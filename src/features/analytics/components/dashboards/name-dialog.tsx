@@ -11,6 +11,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 import { BUILT_IN_PAGES } from "@/analytics/constants/built-in-pages";
 import { NAME_DIALOG_COPY } from "@/analytics/constants/dialog-copy";
@@ -80,26 +87,27 @@ function NameForm({ initial }: NameFormProps) {
         onChange={(e) => setDraft({ ...draft, name: e.target.value })}
       />
       {mode === "new" ? (
-        <label className="grid gap-1.5 text-[13px] font-medium text-foreground">
-          Start with
-          <select
-            className="an-input"
+        <div className="grid gap-1.5 text-[13px] font-medium text-foreground">
+          <span aria-hidden="true">Start with</span>
+          <Select
             value={startFrom}
-            onChange={(e) =>
-              setDraft({
-                ...draft,
-                startFrom: e.target.value as NameDraft["startFrom"],
-              })
+            onValueChange={(v) =>
+              setDraft({ ...draft, startFrom: v as NameDraft["startFrom"] })
             }
           >
-            <option value="empty">An empty dashboard</option>
-            {BUILT_IN_PAGES.map((p) => (
-              <option key={p.id} value={p.id}>
-                The charts from {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
+            <SelectTrigger aria-label="Start with" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="empty">An empty dashboard</SelectItem>
+              {BUILT_IN_PAGES.map((p) => (
+                <SelectItem key={p.id} value={p.id}>
+                  The charts from {p.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       ) : null}
       <DialogFooter>
         <Button type="button" variant="outline" onClick={closeNaming}>

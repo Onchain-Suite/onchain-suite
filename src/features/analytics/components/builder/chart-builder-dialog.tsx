@@ -9,6 +9,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 import { ResolvedChart } from "../resolved-chart";
 import { SetupHint } from "./setup-hint";
@@ -81,48 +90,55 @@ function ChartBuilderForm({ initial, editing }: ChartBuilderFormProps) {
             value={spec.title}
             onChange={(e) => setTitle(e.target.value)}
           />
-          <p className="an-cb__sentence">
+          <div className="an-cb__sentence">
             Show
-            <select
-              className="an-cb__pick"
-              aria-label="Data"
+            <Select
               value={spec.metric}
-              onChange={(e) => setMetric(e.target.value as MetricId)}
+              onValueChange={(v) => setMetric(v as MetricId)}
             >
-              {groups.map((g) => (
-                <optgroup key={g} label={g}>
-                  {(catalog?.items ?? [])
-                    .filter((i) => i.group === g)
-                    .map((i) => (
-                      <option key={i.id} value={i.id}>
-                        {i.label.toLowerCase()}
-                        {i.missing.length > 0 ? " (needs setup)" : ""}
-                      </option>
-                    ))}
-                </optgroup>
-              ))}
-            </select>
+              <SelectTrigger size="sm" aria-label="Data" className="min-w-52">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {groups.map((g) => (
+                  <SelectGroup key={g}>
+                    <SelectLabel>{g}</SelectLabel>
+                    {(catalog?.items ?? [])
+                      .filter((i) => i.group === g)
+                      .map((i) => (
+                        <SelectItem key={i.id} value={i.id}>
+                          {i.label}
+                          {i.missing.length > 0 ? " (needs setup)" : ""}
+                        </SelectItem>
+                      ))}
+                  </SelectGroup>
+                ))}
+              </SelectContent>
+            </Select>
             as a
-            <select
-              className="an-cb__pick"
-              aria-label="Chart"
+            <Select
               value={spec.chart}
-              onChange={(e) => setChart(e.target.value as ChartKind)}
+              onValueChange={(v) => setChart(v as ChartKind)}
             >
-              {(item?.charts ?? [spec.chart]).map((c) => (
-                <option
-                  key={c}
-                  value={c}
-                  disabled={
-                    c !== spec.chart &&
-                    kindBlockedReason(c, room, room.limits) !== null
-                  }
-                >
-                  {CHART_LABEL[c]}
-                </option>
-              ))}
-            </select>
-          </p>
+              <SelectTrigger size="sm" aria-label="Chart" className="min-w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(item?.charts ?? [spec.chart]).map((c) => (
+                  <SelectItem
+                    key={c}
+                    value={c}
+                    disabled={
+                      c !== spec.chart &&
+                      kindBlockedReason(c, room, room.limits) !== null
+                    }
+                  >
+                    {CHART_LABEL[c]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <p className="an-cb__hint">
             {item?.description}{" "}
             {item?.periodic

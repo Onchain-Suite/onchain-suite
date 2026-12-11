@@ -9,7 +9,6 @@ import { DeleteDashboardDialog } from "../components/dashboards/delete-dialog";
 import { LimitDialog } from "../components/dashboards/limit-dialog";
 import { NameDialog } from "../components/dashboards/name-dialog";
 import { PublishDialog } from "../components/dashboards/publish-dialog";
-import { TabBar } from "../components/tab-bar";
 import { AnalyticsPeriodContext } from "../hooks/use-analytics-period";
 import {
   AnalyticsDashContext,
@@ -47,7 +46,6 @@ function AnalyticsView() {
     <AnalyticsPeriodContext value={period}>
       <div className="an">
         <DashboardHeader />
-        <TabBar />
         <DashboardContent />
         <ChartBuilderDialog />
         <NameDialog />

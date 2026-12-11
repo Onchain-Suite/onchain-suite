@@ -78,6 +78,14 @@ if (isDom) {
     Element.prototype.scrollIntoView = function scrollIntoView(): void {};
   }
 
+  // jsdom has no pointer capture; Radix Select (the design system's Select)
+  // asks for it when it opens.
+  if (typeof Element.prototype.hasPointerCapture !== "function") {
+    Element.prototype.hasPointerCapture = () => false;
+    Element.prototype.setPointerCapture = () => {};
+    Element.prototype.releasePointerCapture = () => {};
+  }
+
   if (typeof window.scrollTo !== "function") {
     window.scrollTo = (() => {}) as typeof window.scrollTo;
   }

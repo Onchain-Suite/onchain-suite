@@ -85,8 +85,11 @@ export const SOURCE_PAGE: Record<string, string> = {
   csv: "/audience/import-export",
 };
 
+const NO_PUSH_CONNECTED: ReadonlySet<string> = new Set();
+
 /**
- * A source's live status. Contracts are connected once any is indexed; a
+ * A source's live status. Contracts are connected once any is indexed;
+ * indexer streams once the workspace has a webhook URL for any provider; a
  * backend connector is connected once its credential verifies; a catalog
  * entry with no connector behind it reads as "soon", whatever the catalog
  * hoped, so nothing offers a connect that cannot happen.
@@ -94,13 +97,18 @@ export const SOURCE_PAGE: Record<string, string> = {
 export function sourceStatus(
   source: DataSource,
   connections: ConnectionSummary[] | undefined,
-  contractCount: number
+  contractCount: number,
+  /** Push sources with a saved workspace URL (indexer streams). */
+  pushConnected: ReadonlySet<string> = NO_PUSH_CONNECTED
 ): SourceStatus {
   if (source.id === "contracts") {
     return contractCount > 0 ? "connected" : "available";
   }
-  // Pushes to an ingest URL with the sk_ key: always available, never saved.
-  if (pushIngestFor(source.id)) return "available";
+  // Pushes to an ingest URL with the sk_ key: nothing saved, so available,
+  // unless the workspace has created its own URL for the source.
+  if (pushIngestFor(source.id)) {
+    return pushConnected.has(source.id) ? "connected" : "available";
+  }
   const def = connectorFor(source.id);
   if (def) {
     return connections?.some((c) => c.connector === def.id && c.verified)

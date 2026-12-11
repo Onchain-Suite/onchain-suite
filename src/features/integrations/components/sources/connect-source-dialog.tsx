@@ -21,6 +21,7 @@ import { ConnectorPanel } from "../connect/connector-panel";
 import { EventsApiPanel } from "./events-api-panel";
 import { Ga4ConnectForm } from "./ga4-connect-form";
 import { GoogleSheetsSource } from "./google-sheets-source";
+import { IndexerStreamsPanel } from "./indexer/indexer-streams-panel";
 import { LiveUpdates } from "./live-updates";
 import { PushSourcePanel } from "./push-source-panel";
 import { SourceActions } from "./source-actions";
@@ -97,6 +98,8 @@ export function ConnectSourceDialog({
               <Button asChild size="sm" className="self-start">
                 <Link href={SOURCE_PAGE[source.id]}>Import a file</Link>
               </Button>
+            ) : push && source.id === "indexer" ? (
+              <IndexerStreamsPanel fallback={push} />
             ) : push ? (
               <PushSourcePanel ingest={push} />
             ) : def?.id === "googlesheets" ? (

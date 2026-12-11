@@ -5,7 +5,7 @@ import {
   GridViewIcon,
   PlusSignIcon,
 } from "@hugeicons/core-free-icons";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -23,23 +23,18 @@ import { SourceDetail } from "./source-detail";
 import { KIND_ICON } from "./source-visuals";
 import { ImportContractsDialog } from "@/audience/client";
 import { SOURCE_KINDS, SOURCES } from "@/integrations/data/sources";
-import { useConnections } from "@/integrations/hooks/use-connections";
 import {
   requestSource,
   useRequestedSources,
 } from "@/integrations/hooks/use-requested-sources";
-import type {
-  DataSource,
-  SourceKind,
-  SourceStatus,
-} from "@/integrations/types/sources";
+import { useSourceStatus } from "@/integrations/hooks/use-source-status";
+import type { DataSource, SourceKind } from "@/integrations/types/sources";
 import {
   fallbackSources,
   searchSources,
   sourceCount,
   sourceForParam,
   sourcesOfKind,
-  sourceStatus,
 } from "@/integrations/utils/sources";
 import { projectSettingsQueries } from "@/settings";
 
@@ -84,17 +79,7 @@ export function SourceDirectory({ reopen = null }: { reopen?: string | null }) {
   const { organizationId } = useAccountOrg();
   const queryClient = useQueryClient();
 
-  // Live status: contracts from project settings, connectors from the saved
-  // connections; anything with no backend reads as "soon".
-  const settingsQuery = useQuery({
-    ...projectSettingsQueries.detail(organizationId),
-    enabled: Boolean(organizationId),
-  });
-  const contractCount = settingsQuery.data?.contractAddresses?.length ?? 0;
-  const { connections } = useConnections();
-
-  const statusFor = (s: DataSource): SourceStatus =>
-    sourceStatus(s, connections, contractCount);
+  const statusFor = useSourceStatus();
 
   // "Your contracts" opens the contract-import dialog; everything else opens
   // the connect dialog (a real form when the backend has the connector).

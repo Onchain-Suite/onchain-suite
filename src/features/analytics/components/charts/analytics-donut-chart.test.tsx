@@ -41,7 +41,7 @@ describe("AnalyticsDonutChart", () => {
     expect(screen.getByText("470")).toBeTruthy();
   });
 
-  it("shows a slice's name, share and count in the middle while it is hovered", () => {
+  it("shows a hovered slice's own count in the middle, with its share beneath", () => {
     render(
       <AnalyticsDonutChart
         data={[
@@ -55,14 +55,30 @@ describe("AnalyticsDonutChart", () => {
       />
     );
     expect(screen.getByText("470")).toBeTruthy();
-    // The legend row is hovered the same way a slice is.
-    fireEvent.mouseEnter(screen.getByText("In-app push").closest("li")!);
-    expect(screen.getAllByText("In-app push").length).toBeGreaterThan(1);
-    expect(screen.getAllByText("36.2%").length).toBeGreaterThan(1);
-    expect(screen.getByText("170 sent")).toBeTruthy();
-    fireEvent.mouseLeave(
-      screen.getByText("In-app push", { selector: "li *" }).closest("li")!
-    );
+    const row = screen.getByText("In-app push").closest("li")!;
+    fireEvent.mouseEnter(row);
+    // The count is in the legend row and now also the big figure in the middle.
+    expect(screen.getAllByText("170").length).toBe(2);
+    expect(screen.getByText("36.2% of 470")).toBeTruthy();
+    fireEvent.mouseLeave(row);
     expect(screen.getByText("470")).toBeTruthy();
+    expect(screen.queryByText("36.2% of 470")).toBeNull();
+  });
+
+  it("lists each slice's count beside its share", () => {
+    render(
+      <AnalyticsDonutChart
+        data={[
+          { channel: "Email", value: 300 },
+          { channel: "In-app push", value: 170 },
+        ]}
+        labelKey="channel"
+        valueKey="value"
+        total={470}
+      />
+    );
+    const row = screen.getByText("In-app push").closest("li")!;
+    expect(row.textContent).toContain("170");
+    expect(row.textContent).toContain("36.2%");
   });
 });

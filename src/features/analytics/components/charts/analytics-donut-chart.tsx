@@ -58,13 +58,12 @@ export function AnalyticsDonutChart({
   const total = statedTotal ?? slices.reduce((sum, s) => sum + s.value, 0);
   const top = slices.reduce((a, b) => (b.value > a.value ? b : a), slices[0]);
   const lit = focus === null ? undefined : slices[focus];
-  // The readout: the whole at rest, the hovered slice's share while hovered.
+  // The readout: the whole at rest; the hovered slice's own count, with its
+  // share of the whole beneath, while one is hovered.
   const heading = lit ? lit.label : valueLabel;
-  const figure = lit
-    ? formatRatioAsPercent(lit.value / total)
-    : formatCount(total, { compact: true });
+  const figure = formatCount(lit ? lit.value : total, { compact: !lit });
   const caption = lit
-    ? `${formatCount(lit.value)} ${valueLabel?.toLowerCase() ?? ""}`.trim()
+    ? `${formatRatioAsPercent(lit.value / total)} of ${formatCount(total)}`
     : top
       ? `${formatRatioAsPercent(top.value / total)} ${top.label}`
       : null;
@@ -174,6 +173,9 @@ export function AnalyticsDonutChart({
               style={{ backgroundColor: config[s.key]?.color }}
             />
             <span>{s.label}</span>
+            <span className="font-medium tabular-nums">
+              {formatCount(s.value)}
+            </span>
             <span className="text-muted-foreground tabular-nums">
               {formatRatioAsPercent(s.value / total)}
             </span>

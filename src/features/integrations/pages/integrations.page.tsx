@@ -2,6 +2,7 @@
 
 import {
   ArrowDataTransferHorizontalIcon,
+  DashboardSquare01Icon,
   Database01Icon,
   FlashIcon,
   SentIcon,
@@ -9,15 +10,15 @@ import {
   WebhookIcon,
 } from "@hugeicons/core-free-icons";
 import { useQueryClient } from "@tanstack/react-query";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 
 import { PageHeader } from "@/components/page/page-header";
 import { type PillTab, pillTabId, PillTabs } from "@/components/page/pill-tabs";
 
 import { cn } from "@/lib/utils";
 
+import { AppsDirectory } from "../components/apps/apps-directory";
 import { ApiTab } from "../components/developer/api-tab";
 import { WebhooksPanel } from "../components/developer/webhooks-panel";
 import { EventsTab } from "../components/events-tab";
@@ -26,28 +27,28 @@ import { MigrateList } from "../components/migrate/migrate-list";
 import { SourceDirectory } from "../components/sources/source-directory";
 import { connectionsKeys } from "../connections.queries";
 import { CONNECTORS } from "../data/connectors";
+import { appRecipeFor } from "../data/recipes/app-recipes";
+import { useOauthReturn } from "../hooks/use-oauth-return";
 import { useSourceDeepLink } from "../hooks/use-source-deep-link";
-import {
-  OAUTH_RETURN_PARAMS,
-  type OauthReturn,
-  oauthReturnMessage,
-} from "../utils/oauth-return";
+import type { OauthReturn } from "../utils/oauth-return";
 import { ChannelsTab } from "@/channels/client";
 
 /**
  * Integrations (2.7): every connection to something outside, sources in and
- * channels out, on one screen with six tabs. The header and the tabs stay put
+ * channels out, on one screen with seven tabs (Apps joined 2026-12-12). The header and the tabs stay put
  * and each tab moves inside the space under them, so the page fits the window:
- * Sources, Events, Migrate, Webhooks and API lay out their own scrolling boxes,
+ * Sources, Events, Apps, Migrate, Webhooks and API lay out their own scrolling boxes,
  * and Channels scrolls as one. Below md the page scrolls as usual. Email logs
  * moved to Transactional; the route redirects `?tab=emails` there.
  */
 
-type TabId = "sources" | "events" | "migrate" | "channels" | "webhooks" | "api";
+type TabId =
+  "sources" | "events" | "apps" | "migrate" | "channels" | "webhooks" | "api";
 
 const TABS: PillTab<TabId>[] = [
   { key: "sources", label: "Sources", icon: Database01Icon },
   { key: "events", label: "Events", icon: FlashIcon },
+  { key: "apps", label: "Apps", icon: DashboardSquare01Icon },
   { key: "migrate", label: "Migrate", icon: ArrowDataTransferHorizontalIcon },
   { key: "channels", label: "Channels", icon: SentIcon },
   { key: "webhooks", label: "Webhooks", icon: WebhookIcon },
@@ -61,6 +62,7 @@ const isTab = (v: string | null): v is TabId => TABS.some((t) => t.key === v);
 const SELF_SCROLLING = new Set<TabId>([
   "sources",
   "events",
+  "apps",
   "migrate",
   "webhooks",
   "api",
@@ -68,7 +70,6 @@ const SELF_SCROLLING = new Set<TabId>([
 
 export default function IntegrationsPage() {
   const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const tabFromUrl = searchParams?.get("tab") ?? null;
   const searchParamsString = searchParams?.toString() ?? "";
@@ -87,35 +88,25 @@ export default function IntegrationsPage() {
 
   // Back from an OAuth consent screen: say how it went, once, reopen that
   // tool's dialog (with the error inline when it failed), then drop the params
-  // so a reload doesn't repeat it.
+  // so a reload doesn't repeat it. Apps (Slack, Canva, Figma) reopen on the
+  // Apps tab, migrations on Migrate.
   const queryClient = useQueryClient();
-  const oauthHandled = useRef(false);
   const [reopen, setReopen] = useState<OauthReturn | null>(null);
+  const [reopenApp, setReopenApp] = useState<string | null>(null);
   // `?source=` (and the Sheets Google sign-in's return) reopens that source.
   const reopenSource = useSourceDeepLink();
-  useEffect(() => {
-    if (oauthHandled.current) return;
-    const params = new URLSearchParams(searchParamsString);
-    const outcome = oauthReturnMessage({
-      connected: params.get("connected"),
-      error: params.get("error"),
-      connector: params.get("connector"),
-      label: (id) => CONNECTORS.get(id)?.label ?? id,
-    });
-    if (!outcome) return;
-    oauthHandled.current = true;
-    if (outcome.kind === "success") {
-      toast.success(outcome.message);
+  useOauthReturn({
+    label: (id) => CONNECTORS.get(id)?.label ?? appRecipeFor(id)?.name ?? id,
+    onReturn: (outcome) => {
       // The new connection is server-side only: read it so the dialog opens
       // on "Connected" with the import ready to start.
-      queryClient.invalidateQueries({ queryKey: connectionsKeys.all });
-    } else {
-      toast.error(outcome.message);
-    }
-    setReopen(outcome);
-    for (const k of OAUTH_RETURN_PARAMS) params.delete(k);
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  }, [pathname, queryClient, router, searchParamsString]);
+      if (outcome.kind === "success")
+        queryClient.invalidateQueries({ queryKey: connectionsKeys.all });
+      if (outcome.connector && appRecipeFor(outcome.connector))
+        setReopenApp(outcome.connector);
+      else setReopen(outcome);
+    },
+  });
 
   const handleTabChange = useCallback(
     (tab: TabId) => {
@@ -156,6 +147,7 @@ export default function IntegrationsPage() {
           <SourceDirectory reopen={reopenSource} />
         ) : null}
         {activeTab === "events" ? <EventsTab /> : null}
+        {activeTab === "apps" ? <AppsDirectory reopen={reopenApp} /> : null}
         {activeTab === "migrate" ? <MigrateList reopen={reopen} /> : null}
         {activeTab === "channels" ? <ChannelsTab /> : null}
         {activeTab === "webhooks" ? <WebhooksPanel /> : null}

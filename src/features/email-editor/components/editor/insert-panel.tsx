@@ -10,15 +10,25 @@ const isMacPlatform = () =>
   typeof navigator !== "undefined" &&
   /Mac|iPhone|iPad/.test(navigator.userAgent);
 
+export type ImportSource = "canva" | "figma";
+
+const IMPORTS: { id: ImportSource; label: string }[] = [
+  { id: "canva", label: "Import from Canva" },
+  { id: "figma", label: "Import from Figma" },
+];
+
 export interface InsertPanelProps {
   editor: Editor | null;
   disabled: boolean;
+  /** Opens the Canva or Figma import; left out, those buttons are hidden. */
+  onImport?: (source: ImportSource) => void;
 }
 
 /** The left column: every block as a button, and the shortcuts that do the same from the keyboard. */
 export const InsertPanel = memo(function InsertPanel({
   editor,
   disabled,
+  onImport,
 }: InsertPanelProps) {
   // Platform detection is client-only, so render a stable "Ctrl" on the server
   // and first paint, then swap in the Mac symbol after mount to avoid a
@@ -45,6 +55,21 @@ export const InsertPanel = memo(function InsertPanel({
             {b.label}
           </button>
         ))}
+        {onImport
+          ? IMPORTS.map((i) => (
+              <button
+                key={i.id}
+                type="button"
+                className="eed-block"
+                disabled={disabled || !editor}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => onImport(i.id)}
+              >
+                <EditorIcon name="image" size={16} />
+                {i.label}
+              </button>
+            ))
+          : null}
       </div>
       <div className="eed-tips">
         <span className="eed-lbl">Shortcuts</span>

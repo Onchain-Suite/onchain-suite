@@ -59,16 +59,25 @@ export function ButtonView({ node, selected }: NodeViewProps) {
 }
 
 export function ImageView({ node, selected }: NodeViewProps) {
-  const { src, alt, caption } = node.attrs as {
+  const { src, alt, caption, width, height } = node.attrs as {
     src: string;
     alt: string;
     caption: string;
+    width: number | null;
+    height: number | null;
   };
   return (
     <Frame selected={selected} label="Image">
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element -- user content inside the editor, any host
-        <img className="eed-img" src={src} alt={alt} draggable={false} />
+        <img
+          className="eed-img"
+          src={src}
+          alt={alt}
+          width={width ?? undefined}
+          height={height ?? undefined}
+          draggable={false}
+        />
       ) : (
         <div className="eed-imgph">
           <EditorIcon name="image" size={22} />

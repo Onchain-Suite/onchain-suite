@@ -14,11 +14,12 @@ import { FooterPanel } from "../inspector/footer-panel";
 import { PreviewPanel } from "../inspector/preview-panel";
 import { SectionPanel } from "../inspector/section-panel";
 import { TextPanel } from "../inspector/text-panel";
+import { ContentImport } from "./content-import";
 import { EmailCanvas } from "./email-canvas";
 import { EmailPreview, previewAudiences } from "./email-preview";
 import { FormatToolbar, LinkBar } from "./format-toolbar";
 import { ImportHtmlDialog, ViewHtmlDialog } from "./html-dialogs";
-import { InsertPanel } from "./insert-panel";
+import { type ImportSource, InsertPanel } from "./insert-panel";
 import { SuggestionList } from "./suggestion-list";
 import { type EditorDevice, type EditorMode, TopBar } from "./top-bar";
 import { selectedParts } from "@/email-editor/editor/selection";
@@ -48,6 +49,8 @@ export interface EmailEditorProps {
   onChange: (doc: DocNode, footer: string) => void;
   onBack: () => void;
   onDone: () => void;
+  /** Saves now; runs before leaving to connect Canva or Figma. */
+  onBeforeLeave?: () => Promise<boolean>;
 }
 
 /*
@@ -70,6 +73,7 @@ export function EmailEditor(props: EmailEditorProps) {
   const [footerSel, setFooterSel] = useState(false);
   const [link, setLink] = useState<string | null>(null);
   const [dialog, setDialog] = useState<"import" | "html" | null>(null);
+  const [importing, setImporting] = useState<ImportSource | null>(null);
 
   const footerRef = useRef(footer);
   const docRef = useRef(doc);
@@ -216,7 +220,11 @@ export function EmailEditor(props: EmailEditorProps) {
       />
 
       <div className="eed-body">
-        <InsertPanel editor={editor} disabled={mode !== "edit"} />
+        <InsertPanel
+          editor={editor}
+          disabled={mode !== "edit"}
+          onImport={setImporting}
+        />
 
         <div className="eed-center">
           {!editor ? (
@@ -302,6 +310,14 @@ export function EmailEditor(props: EmailEditorProps) {
           editor={editor}
           open={dialog === "import"}
           onClose={closeDialog}
+        />
+      )}
+      {editor && (
+        <ContentImport
+          editor={editor}
+          source={importing}
+          onSource={setImporting}
+          onBeforeLeave={props.onBeforeLeave}
         />
       )}
       <ViewHtmlDialog

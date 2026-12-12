@@ -28,6 +28,7 @@ import { SourceDirectory } from "../components/sources/source-directory";
 import { connectionsKeys } from "../connections.queries";
 import { CONNECTORS } from "../data/connectors";
 import { appRecipeFor } from "../data/recipes/app-recipes";
+import { useConnectDeepLink } from "../hooks/use-connect-deep-link";
 import { useOauthReturn } from "../hooks/use-oauth-return";
 import { useSourceDeepLink } from "../hooks/use-source-deep-link";
 import type { OauthReturn } from "../utils/oauth-return";
@@ -73,11 +74,14 @@ export default function IntegrationsPage() {
   const searchParams = useSearchParams();
   const tabFromUrl = searchParams?.get("tab") ?? null;
   const searchParamsString = searchParams?.toString() ?? "";
+  // `?connect=<id>` from an app store or the support page: open that tool's
+  // dialog on its tab. Opening only; Connect stays the person's click.
+  const connectLink = useConnectDeepLink();
 
   // Read from the address on the first render too, so a deep link to Channels
   // never paints Sources (and fires its reads) first.
-  const [activeTab, setActiveTab] = useState<TabId>(() =>
-    isTab(tabFromUrl) ? tabFromUrl : DEFAULT_TAB
+  const [activeTab, setActiveTab] = useState<TabId>(
+    () => connectLink?.tab ?? (isTab(tabFromUrl) ? tabFromUrl : DEFAULT_TAB)
   );
 
   // The tab is in the address, so "Verify a sending domain" can link straight
@@ -85,6 +89,15 @@ export default function IntegrationsPage() {
   useEffect(() => {
     if (isTab(tabFromUrl)) setActiveTab(tabFromUrl);
   }, [tabFromUrl]);
+  // What the link opens, until the person moves to another tab (so coming
+  // back does not open it again). After the address effect, so a `tab` that
+  // does not hold the id loses.
+  const [opening, setOpening] = useState(connectLink);
+  useEffect(() => {
+    if (!connectLink) return;
+    setOpening(connectLink);
+    setActiveTab(connectLink.tab);
+  }, [connectLink]);
 
   // Back from an OAuth consent screen: say how it went, once, reopen that
   // tool's dialog (with the error inline when it failed), then drop the params
@@ -111,6 +124,8 @@ export default function IntegrationsPage() {
   const handleTabChange = useCallback(
     (tab: TabId) => {
       setActiveTab(tab);
+      setOpening(null);
+      setReopenApp(null);
       const next = new URLSearchParams(searchParamsString);
       next.set("tab", tab);
       router.replace(`/integrations?${next.toString()}`, { scroll: false });
@@ -147,8 +162,17 @@ export default function IntegrationsPage() {
           <SourceDirectory reopen={reopenSource} />
         ) : null}
         {activeTab === "events" ? <EventsTab /> : null}
-        {activeTab === "apps" ? <AppsDirectory reopen={reopenApp} /> : null}
-        {activeTab === "migrate" ? <MigrateList reopen={reopen} /> : null}
+        {activeTab === "apps" ? (
+          <AppsDirectory
+            reopen={reopenApp ?? (opening?.tab === "apps" ? opening.id : null)}
+          />
+        ) : null}
+        {activeTab === "migrate" ? (
+          <MigrateList
+            reopen={reopen}
+            open={opening?.tab === "migrate" ? opening.id : null}
+          />
+        ) : null}
         {activeTab === "channels" ? <ChannelsTab /> : null}
         {activeTab === "webhooks" ? <WebhooksPanel /> : null}
         {activeTab === "api" ? <ApiTab /> : null}

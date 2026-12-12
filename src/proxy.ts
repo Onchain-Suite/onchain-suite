@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { resolveHostRouting } from "@/lib/host-routing";
 
+import { RETURN_PATH_HEADER } from "@/auth/utils/signin-redirect";
 import {
   gatedPath,
   passcodeMatches,
@@ -25,6 +26,18 @@ const SPLIT_ENABLED = process.env.HOST_SPLIT_ENABLED === "true";
  *     same) and the PDF sends them to that form.
  * Anything neither pass claims passes straight through.
  */
+/**
+ * Lets the request through, telling server layouts which page was asked for:
+ * the dashboard's sign-in redirect sends a signed-out visitor back to it, deep
+ * link query and all. Set here, so a client cannot choose the value.
+ */
+function passThrough(request: NextRequest) {
+  const headers = new Headers(request.headers);
+  const { pathname, search } = request.nextUrl;
+  headers.set(RETURN_PATH_HEADER, `${pathname}${search}`);
+  return NextResponse.next({ request: { headers } });
+}
+
 export async function proxy(request: NextRequest) {
   const host = request.headers.get("host") ?? request.nextUrl.host;
   const { pathname, search } = request.nextUrl;
@@ -40,12 +53,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(destination, routing.permanent ? 308 : 307);
   }
 
-  if (!strategyGateOn()) return NextResponse.next();
+  if (!strategyGateOn()) return passThrough(request);
   const gated = gatedPath(pathname);
-  if (!gated) return NextResponse.next();
+  if (!gated) return passThrough(request);
 
   const passcode = request.cookies.get(strategyGateCookie(gated.slug))?.value;
-  if (await passcodeMatches(gated.slug, passcode)) return NextResponse.next();
+  if (await passcodeMatches(gated.slug, passcode)) return passThrough(request);
 
   if (gated.kind === "pdf") {
     return NextResponse.redirect(

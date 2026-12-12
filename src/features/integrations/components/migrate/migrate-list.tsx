@@ -86,9 +86,11 @@ const CSV = MIGRATIONS.find((m) => m.category === "file");
 export interface MigrateListProps {
   /** Back from an OAuth sign-in: the tool to reopen, and how it went. */
   reopen?: OauthReturn | null;
+  /** A deep link's Migrate card id (`?connect=`): open its dialog. */
+  open?: string | null;
 }
 
-export function MigrateList({ reopen = null }: MigrateListProps) {
+export function MigrateList({ reopen = null, open = null }: MigrateListProps) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<MigrationCategory | "all">("all");
   const [picked, setPicked] = useState<Migration | null>(null);
@@ -104,6 +106,13 @@ export function MigrateList({ reopen = null }: MigrateListProps) {
     setPicked(m);
     setOauthError(reopen.kind === "error" ? reopen.message : null);
   }, [reopen]);
+  // A deep link opens the dialog only; Connect is still the person's click.
+  useEffect(() => {
+    const m = open ? MIGRATIONS.find((x) => x.id === open) : null;
+    if (!m) return;
+    setPicked(m);
+    setOauthError(null);
+  }, [open]);
   const { connections } = useConnections();
   const requested = useRequestedSources();
 

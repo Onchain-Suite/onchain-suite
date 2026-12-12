@@ -34,18 +34,6 @@ export type BranchRule = {
   target: string;
 };
 
-export const BRANCH_OPERATORS: { value: string; label: string }[] = [
-  { value: "eq", label: "equals" },
-  { value: "neq", label: "not equals" },
-  { value: "gte", label: "greater or equal" },
-  { value: "lte", label: "less or equal" },
-  { value: "contains", label: "contains" },
-  { value: "exists", label: "exists" },
-];
-
-/** Operators that don't need a comparison value. */
-export const BRANCH_VALUELESS_OPERATORS = new Set(["exists"]);
-
 /** Normalize a persisted branch rule (tolerant of backend/legacy key names). */
 export const normalizeBranchRule = (
   raw: unknown,

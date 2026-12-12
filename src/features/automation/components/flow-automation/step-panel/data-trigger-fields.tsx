@@ -1,37 +1,10 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-
-import { audienceQueries } from "@/audience";
 import { CustomEventTriggerFields } from "@/automation/components/flow-automation/step-panel/custom-event-trigger-fields";
-import { FieldChangedTriggerFields } from "@/automation/components/flow-automation/step-panel/field-changed-trigger-fields";
-import { toBuilderContactFields } from "@/automation/utils/builder-contact-fields";
+import { FieldChangedPanel } from "@/automation/components/flow-automation/step-panel/field-changed-panel";
 import type { BuilderIssue } from "@/automation/utils/builder-issues";
 
-/** Triggers on the contact's own data that have a panel of their own. */
-const DATA_TRIGGER_TYPES = new Set(["field_changed", "custom_event"]);
-
-export const hasDataTriggerPanel = (type: string): boolean =>
-  DATA_TRIGGER_TYPES.has(type);
-
-interface FieldChangedPanelProps {
-  data: Record<string, unknown>;
-  issues: readonly BuilderIssue[];
-  onChange: (patch: Record<string, unknown>) => void;
-}
-
-function FieldChangedPanel(props: FieldChangedPanelProps) {
-  // Same key as `useConditionCatalog`, so the goal panel and this share one
-  // read. Loading is told apart from "this backend has no fields" (null).
-  const query = useQuery({
-    ...audienceQueries.contactFields(),
-    select: toBuilderContactFields,
-  });
-  if (query.isPending) {
-    return <p className="abp-hint">Loading contact fields…</p>;
-  }
-  return <FieldChangedTriggerFields {...props} fields={query.data ?? null} />;
-}
+export { hasDataTriggerPanel } from "@/automation/utils/data-trigger";
 
 export interface DataTriggerFieldsProps {
   type: string;

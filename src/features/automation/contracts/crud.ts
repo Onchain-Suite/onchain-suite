@@ -8,7 +8,7 @@ import type { EmailKindCounts } from "./stats";
  * set on a READ is a wire anomaly: narrow it with `parseAutomationStatus`
  * (`utils/automation-status.ts`), never widen this union back to `string`.
  */
-export type AutomationsStatus = "draft" | "active" | "paused" | "archived";
+type AutomationsStatus = "draft" | "active" | "paused" | "archived";
 
 export type AutomationsListParams = {
   status?: AutomationsStatus;

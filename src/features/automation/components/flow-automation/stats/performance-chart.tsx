@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { useCallback, useId, useState } from "react";
+import { useId } from "react";
 import {
   Area,
   AreaChart,
@@ -13,24 +13,27 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { MouseHandlerDataParam } from "recharts/types/synchronisation/types";
 
+import { PerformanceChartEmpty } from "./performance-chart-empty";
 import {
-  chartIndex,
-  type DayWindow,
-  windowDayRange,
-  windowFromIndices,
+  PERFORMANCE_HINT,
+  TOOLTIP_CONTENT_STYLE,
+  TOOLTIP_CURSOR,
+  TOOLTIP_ITEM_STYLE,
+  TOOLTIP_LABEL_STYLE,
+} from "@/automation/constants/performance-chart";
+import { useChartWindowDrag } from "@/automation/hooks/use-chart-window-drag";
+import type { PerformancePoint } from "@/automation/types/performance-chart";
+import type {
+  DayWindow,
+  IsDayInWindowParams,
 } from "@/automation/utils/chart-window";
 
-export interface PerformancePoint {
-  date: string;
-  entries: number;
-  completed: number;
-}
+export type { PerformancePoint };
 
 export interface PerformanceChartProps {
   data: PerformancePoint[];
-  selected: { from: string | null; to: string | null };
+  selected: IsDayInWindowParams;
   onSelectWindow: (window: DayWindow) => void;
 }
 
@@ -46,58 +49,15 @@ export function PerformanceChart({
 }: PerformanceChartProps) {
   const reduceMotion = useReducedMotion() ?? false;
   const hintId = useId();
-  const [drag, setDrag] = useState<{ anchor: number; current: number } | null>(
-    null
-  );
+  const { shaded, onMouseDown, onMouseMove, onMouseUp, onMouseLeave } =
+    useChartWindowDrag({ data, selected, onSelectWindow });
 
-  const onMouseDown = useCallback((state: MouseHandlerDataParam) => {
-    const index = chartIndex(state?.activeTooltipIndex);
-    if (index !== null) setDrag({ anchor: index, current: index });
-  }, []);
-
-  const onMouseMove = useCallback((state: MouseHandlerDataParam) => {
-    const index = chartIndex(state?.activeTooltipIndex);
-    if (index === null) return;
-    setDrag((d) => (d && d.current !== index ? { ...d, current: index } : d));
-  }, []);
-
-  const onMouseUp = useCallback(() => {
-    if (!drag) return;
-    setDrag(null);
-    // A click is a drag that never moved: anchor === current, one day.
-    const window = windowFromIndices(data, drag.anchor, drag.current);
-    if (window) onSelectWindow(window);
-  }, [data, drag, onSelectWindow]);
-
-  const shaded = drag
-    ? {
-        first: data[Math.min(drag.anchor, drag.current)]?.date,
-        last: data[Math.max(drag.anchor, drag.current)]?.date,
-      }
-    : windowDayRange(data, selected);
-
-  if (data.length === 0) {
-    return (
-      <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-border/70 bg-muted/20 px-6 text-center">
-        <div>
-          <div className="text-sm font-medium text-foreground">
-            No performance data yet
-          </div>
-          <div className="mt-2 text-sm leading-6 text-muted-foreground">
-            Entries and revenue trends appear here once the automation starts
-            processing users.
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (data.length === 0) return <PerformanceChartEmpty />;
 
   return (
     <div className="flex h-full flex-col">
       <p id={hintId} className="sr-only">
-        Drag across the chart, or click a day, to show only the entries enrolled
-        in that window. The date range above the entries table does the same
-        from the keyboard.
+        {PERFORMANCE_HINT}
       </p>
       <div
         className="min-h-0 flex-1 cursor-crosshair select-none"
@@ -109,7 +69,7 @@ export function PerformanceChart({
             onMouseDown={onMouseDown}
             onMouseMove={onMouseMove}
             onMouseUp={onMouseUp}
-            onMouseLeave={() => setDrag(null)}
+            onMouseLeave={onMouseLeave}
           >
             <defs>
               <linearGradient id="colCompleted" x1="0" y1="0" x2="0" y2="1">
@@ -152,21 +112,11 @@ export function PerformanceChart({
               axisLine={false}
               allowDecimals={false}
             />
-            {/*
-                Recharts' default tooltip is a white box with a light-grey
-                label, unreadable in dark mode. Every other element here draws
-                from theme tokens, so the tooltip does too.
-              */}
             <Tooltip
-              contentStyle={{
-                background: "var(--popover)",
-                border: "1px solid var(--border)",
-                borderRadius: "0.5rem",
-                color: "var(--popover-foreground)",
-              }}
-              labelStyle={{ color: "var(--foreground)" }}
-              itemStyle={{ color: "var(--popover-foreground)" }}
-              cursor={{ stroke: "var(--border)" }}
+              contentStyle={TOOLTIP_CONTENT_STYLE}
+              labelStyle={TOOLTIP_LABEL_STYLE}
+              itemStyle={TOOLTIP_ITEM_STYLE}
+              cursor={TOOLTIP_CURSOR}
               isAnimationActive={!reduceMotion}
             />
             {/* One day has no width on a point axis: mark it with a line. */}

@@ -8,15 +8,13 @@ export interface ChartCardProps {
   title: string;
   description: string;
   isEmpty: boolean;
-  emptyLabel: string;
-  children: ReactNode;
+  emptyLabel: ReactNode;
+  children?: ReactNode;
   className?: string;
   /** Controls beside the title, e.g. the date-range picker. */
   action?: ReactNode;
 }
 
-/** A report chart's frame: title, one-line definition, then the plot or why
- *  there is none. */
 export function ChartCard({
   title,
   description,

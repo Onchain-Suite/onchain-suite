@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import type { Edge, Node } from "reactflow";
 import { toast } from "sonner";
 
 import type { AutomationWatchesResponse } from "@/automation/automation.service";
+import type { Edge, Node } from "@/automation/types/flow-graph";
 import {
   type BuilderIssue,
   buildLocalIssues,

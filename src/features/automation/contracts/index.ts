@@ -3,49 +3,39 @@
 export type {
   AutomationBuilderResponse,
   AutomationWatchesResponse,
-  AutomationWatchSkip,
   AutomationWatchTrigger,
   BuilderProjectContract,
   BuilderProjectContractsResponse,
   BuilderValidationIssue,
-  ContractEventOption,
-  ContractEventsResponse,
-  ContractInterfaceEvent,
-  ContractSuggestion,
   DesignEmailContent,
-  DiscoveredContract,
   NodeEmailEditorSession,
-  OnchainCatalogDefinition,
-  OnchainCatalogResponse,
-  PresetEventMatch,
-  SubmitContractInterfaceParams,
-  SubmitContractInterfaceResult,
-  SubmittedInterface,
 } from "./builder";
 export type {
-  AllGroup,
-  AnyGroup,
-  ConditionIssueWire,
   ConditionNode,
   ConditionValue,
   ContactCondition,
   EventCondition,
   EventOp,
-  EventSince,
   EventWhere,
   EventWhereOp,
   FieldCondition,
   FieldOp,
-  GoalAndExitSettings,
   GoalSettings,
-  LegacyGoalSettings,
 } from "./conditions";
 export type {
   ContactFieldDefinition,
-  ContactFieldOption,
-  ContactFieldsResponseWire,
   ContactFieldType,
 } from "./contact-fields";
+export type {
+  ContractEventOption,
+  ContractEventsResponse,
+  ContractSuggestion,
+  DiscoveredContract,
+  PresetEventMatch,
+  SubmitContractInterfaceParams,
+  SubmitContractInterfaceResult,
+  SubmittedInterface,
+} from "./contract-events";
 export type {
   AutomationsCountsResponse,
   AutomationsCreateBody,
@@ -53,21 +43,26 @@ export type {
   AutomationsListParams,
   AutomationsMetricsResponse,
   AutomationsSearchParams,
-  AutomationsStatus,
   AutomationStatusUpdateBody,
   DescribeAutomationResponse,
 } from "./crud";
 export type {
-  BranchConditionRule,
-  BranchNodeData,
-  CustomEventTriggerData,
   CustomEventTriggerFilter,
   FieldChangedTriggerData,
   FieldTriggerOp,
-  LegacyBranchRule,
   WaitMode,
-  WaitNodeData,
 } from "./data-steps";
+export type {
+  EmailKind,
+  EntryEventScope,
+  EntryFacets,
+  EntryGroupBy,
+  EntryListQuery,
+} from "./entry-list";
+export type {
+  OnchainCatalogDefinition,
+  OnchainCatalogResponse,
+} from "./onchain-catalog";
 export type {
   AutomationRuntimeTriggerResponse,
   EmailOpenedTriggerBody,
@@ -76,32 +71,23 @@ export type {
   FormSubmittedTriggerBody,
   HealthThresholdTriggerBody,
   OnchainEventTriggerBody,
-  RuntimeTriggerBase,
   SegmentTriggerBody,
 } from "./runtime";
 export type {
-  AutomationGoalReport,
-  AutomationRevenueStats,
-  AutomationStatsOverview,
-  EmailKind,
-  EmailKindCounts,
-  EntryEventScope,
-  EntryFacets,
-  EntryGroupBy,
-  EntryListItem,
-  EntryListMeta,
-  EntryListQuery,
-  MessageNodeStats,
   SplitRecommendation,
   SplitRecommendationStatus,
   SplitReport,
   SplitVariantReport,
   SplitWinnerMetric,
-} from "./stats";
+} from "./split-stats";
 export type {
-  AutomationSunsetSetting,
-  UpdateAutomationSunsetBody,
-} from "./sunset";
+  AutomationGoalReport,
+  AutomationRevenueStats,
+  AutomationStatsOverview,
+  EmailKindCounts,
+  MessageNodeStats,
+} from "./stats";
+export type { AutomationSunsetSetting } from "./sunset";
 export type {
   AutomationTimeSeriesPeriod,
   AutomationTimeSeriesPoint,

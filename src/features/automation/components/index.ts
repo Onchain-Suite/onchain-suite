@@ -1,1 +1,1 @@
-export { CreateAutomation } from "./flow-automation/create-automations";
+export { CreateAutomationLazy } from "./flow-automation/create-automation-lazy";

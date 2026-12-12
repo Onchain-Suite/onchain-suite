@@ -15,7 +15,7 @@ export type EntryFacetsWindow = Pick<EntryListQuery, "from" | "to">;
  * invalidation still refreshes them. The key shapes match the inline literals
  * they replace.
  */
-export const automationStatsKeys = {
+const automationStatsKeys = {
   overview: (automationId: string) =>
     ["automations", automationId, "stats"] as const,
   performance: (automationId: string) =>

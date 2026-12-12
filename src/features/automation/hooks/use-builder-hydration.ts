@@ -7,11 +7,11 @@ import {
   useCallback,
   useEffect,
 } from "react";
-import type { Edge, Node } from "reactflow";
 
 import { isJsonObject } from "@/lib/utils";
 
 import { automationBuilderQueries } from "@/automation/automation-builder.queries";
+import type { Edge, Node } from "@/automation/types/flow-graph";
 import type { AutomationData } from "@/automation/utils";
 import { fromWireNodes } from "@/automation/utils/builder-graph";
 import type { BuilderIssue } from "@/automation/utils/builder-issues";

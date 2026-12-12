@@ -16,7 +16,7 @@ export interface DayWindow {
 }
 
 /** Midnight UTC of a `YYYY-MM-DD` bucket key, or null for anything else. */
-export const dayStart = (day: unknown): Date | null => {
+const dayStart = (day: unknown): Date | null => {
   if (typeof day !== "string" || !DAY_KEY.test(day)) return null;
   const date = new Date(`${day}T00:00:00Z`);
   return Number.isNaN(date.getTime()) ? null : date;

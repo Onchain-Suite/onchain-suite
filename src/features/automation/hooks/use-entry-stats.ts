@@ -10,7 +10,7 @@ import {
 } from "@/automation/utils/entry-filters";
 import { readEntryFacets, readEntryPage } from "@/automation/utils/entry-rows";
 
-export const ENTRIES_PAGE_SIZE = 25;
+const ENTRIES_PAGE_SIZE = 25;
 
 export interface UseEntryStatsParams {
   automationId: string;

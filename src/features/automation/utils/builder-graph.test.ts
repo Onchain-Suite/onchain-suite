@@ -105,6 +105,16 @@ describe("toWireGraph", () => {
 });
 
 describe("fromWireNodes", () => {
+  it("drops null and non-object entries instead of throwing", () => {
+    const nodes = fromWireNodes([
+      null,
+      { id: "a1", type: "add_tag", data: {} },
+      "oops",
+      undefined,
+    ] as never);
+    expect(nodes.map((n) => n.id)).toEqual(["a1"]);
+  });
+
   it("renders a graph saved by an older build, which stored canonical types", () => {
     const nodes = fromWireNodes([
       {

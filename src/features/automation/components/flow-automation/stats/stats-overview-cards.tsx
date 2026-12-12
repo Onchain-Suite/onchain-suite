@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 
 import { formatRelativeTime } from "@/lib/date";
 
+import { NoValue } from "@/automation/components/no-value";
 import type { AutomationStatsOverview } from "@/automation/contracts";
 import {
   completionDetails,
@@ -21,9 +22,13 @@ const CARD_MOTION = {
 
 interface Card {
   label: string;
-  value: string;
+  /** Null renders the unknown placeholder, never 0. */
+  value: string | null;
   details?: string[];
 }
+
+const percentText = (rate: number | null | undefined): string | null =>
+  rate === null || rate === undefined ? null : `${rate}%`;
 
 const OF_EVERYONE = "of everyone who entered";
 
@@ -54,11 +59,11 @@ export function StatsOverviewCards({
       // filter, so the card is all-time. Only the workspace view
       // (/automations/metrics) is a 30-day window.
       label: "Entries · all time",
-      value: overview.entries.toLocaleString(),
+      value: overview.entries?.toLocaleString() ?? null,
     },
     {
       label: "Completed",
-      value: `${overview.completionRate}%`,
+      value: percentText(overview.completionRate),
       details: completionDetails(overview),
     },
   ];
@@ -68,7 +73,7 @@ export function StatsOverviewCards({
     const median = medianTimeToGoalText(overview);
     cards.push({
       label: goalLabel ? `Goal: ${goalLabel}` : "Goal reached",
-      value: `${rate}%`,
+      value: percentText(rate),
       details: [
         `${reached.toLocaleString()} ${OF_EVERYONE}`,
         ...(median ? [`Median time to goal: ${median}`] : []),
@@ -76,7 +81,7 @@ export function StatsOverviewCards({
     });
   }
   cards.push(
-    { label: "Conversion rate", value: `${overview.conversionRate}%` },
+    { label: "Conversion rate", value: percentText(overview.conversionRate) },
     {
       label: "On-chain conversions",
       value: overview.conversions.toLocaleString(),
@@ -107,7 +112,7 @@ export function StatsOverviewCards({
             {stat.label}
           </span>
           <div className="mt-1.5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            {stat.value}
+            {stat.value ?? <NoValue />}
           </div>
           {stat.details?.map((line) => (
             <div key={line} className="mt-1 text-xs text-muted-foreground">

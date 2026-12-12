@@ -1,4 +1,4 @@
-import type { Edge, Node } from "reactflow";
+import type { Edge, Node } from "@/automation/types/flow-graph";
 
 // Get automation data based on ID
 export const getAutomationData = (id: string) => {
@@ -24,5 +24,3 @@ export type AutomationData = ReturnType<typeof getAutomationData>;
 export const getInitialNodes = (_id: string): Node[] => [];
 
 export const getInitialEdges = (_id: string): Edge[] => [];
-
-export { hasEntryFilterParams } from "./entry-filters";

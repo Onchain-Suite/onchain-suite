@@ -1,9 +1,5 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { toast } from "sonner";
-
 import {
   UNENGAGED_EXPLANATION,
   UnengagedConfirmDialog,
@@ -11,17 +7,11 @@ import {
 
 import { Toggle } from "./step-panel/panel-ui";
 import {
-  automationListKeys,
-  automationListQueries,
-} from "@/automation/automation-list.queries";
-import { automationSunsetService } from "@/automation/automation-sunset.service";
+  useUnengagedSetting,
+  type UseUnengagedSettingParams,
+} from "@/automation/hooks/use-unengaged-setting";
 
-export interface UnengagedSettingProps {
-  /** Undefined until the automation exists on the server. */
-  automationId?: string;
-  settings: Record<string, unknown>;
-  onSettingsChange: (next: Record<string, unknown>) => void;
-}
+export type UnengagedSettingProps = UseUnengagedSettingParams;
 
 /**
  * "Include unengaged contacts" for an automation's email steps.
@@ -33,54 +23,16 @@ export interface UnengagedSettingProps {
  * automation has no id yet, so it only writes `settings.sunset` and the first
  * save carries it.
  */
-export function UnengagedSetting({
-  automationId,
-  settings,
-  onSettingsChange,
-}: UnengagedSettingProps) {
-  const qc = useQueryClient();
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const key = automationListKeys.sunset(automationId);
-
-  const query = useQuery({
-    ...automationListQueries.sunset(automationId),
-    enabled: Boolean(automationId),
-  });
-
-  const mutation = useMutation({
-    mutationFn: (sunset: boolean) =>
-      automationSunsetService.set(automationId ?? "", sunset),
-    onSuccess: (res) => {
-      qc.setQueryData(key, res);
-      onSettingsChange({ ...settings, sunset: res.sunset });
-    },
-    onError: () => {
-      toast.error("Couldn't save that setting. Try again.");
-    },
-  });
-
-  // Server value first, then what the graph says, then the default (skip them).
-  const sunset =
-    query.data?.sunset ??
-    (typeof settings.sunset === "boolean" ? settings.sunset : true);
-  const include = !sunset;
-
-  const apply = (nextInclude: boolean) => {
-    const nextSunset = !nextInclude;
-    if (automationId) mutation.mutate(nextSunset);
-    else onSettingsChange({ ...settings, sunset: nextSunset });
-  };
+export function UnengagedSetting(props: UnengagedSettingProps) {
+  const { include, confirmOpen, setConfirmOpen, onToggle, onConfirm } =
+    useUnengagedSetting(props);
 
   return (
     <div>
       <Toggle
         label="Include unengaged contacts"
         checked={include}
-        onChange={(v) => {
-          if (mutation.isPending) return;
-          if (v) setConfirmOpen(true);
-          else apply(false);
-        }}
+        onChange={onToggle}
       />
       <p className="abp-hint">{UNENGAGED_EXPLANATION}</p>
       {include ? (
@@ -91,10 +43,7 @@ export function UnengagedSetting({
       <UnengagedConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        onConfirm={() => {
-          setConfirmOpen(false);
-          apply(true);
-        }}
+        onConfirm={onConfirm}
       />
     </div>
   );

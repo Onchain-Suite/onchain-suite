@@ -45,7 +45,7 @@ export const parseDayKey = (raw: unknown): number | null => {
 const keyOf = (t: number) => new Date(t).toISOString().slice(0, 10);
 
 /** Today as a UTC day key: the buckets are UTC days. */
-export const todayKey = (now: Date = new Date()): string =>
+const todayKey = (now: Date = new Date()): string =>
   now.toISOString().slice(0, 10);
 
 /**

@@ -49,23 +49,29 @@ const readGoalReport = (
 
 /**
  * `GET /automations/:id/stats` (or the older performance/preview fallbacks)
- * into the typed overview. Missing numbers read 0. A top-level
+ * into the typed overview. Missing counts read 0; a missing entries total or
+ * rate is null (unknown), never 0. A top-level
  * `medianTimeToGoalMs` stays absent unless it is a real number; the v2.5
  * `goal` block carries the median (null when nothing is timed yet).
  */
 export const readStatsOverview = (raw: unknown): AutomationStatsOverview => {
   const r = isJsonObject(raw) ? raw : {};
-  const entries = num(r.entries);
+  const entries = asNullableNumber(r.entries);
   const conversions = num(r.conversions);
   const goalConversions = num(r.goalConversions);
   const median = r.medianTimeToGoalMs;
-  const goalConversionRate =
-    num(r.goalConversionRate) ||
-    (entries > 0 ? Math.round((goalConversions / entries) * 1000) / 10 : 0);
+  // A rate the backend omitted is derived from counts when they are real,
+  // else unknown (null). A real 0 is kept as 0.
+  const rateOf = (sent: unknown, count: number): number | null =>
+    asNullableNumber(sent) ??
+    (entries !== null && entries > 0
+      ? Math.round((count / entries) * 1000) / 10
+      : null);
+  const goalConversionRate = rateOf(r.goalConversionRate, goalConversions);
   const goal = readGoalReport(r.goal, {
-    entries,
+    entries: entries ?? 0,
     reached: goalConversions,
-    rate: goalConversionRate,
+    rate: goalConversionRate ?? 0,
   });
   return {
     entries,
@@ -73,13 +79,11 @@ export const readStatsOverview = (raw: unknown): AutomationStatsOverview => {
     completed: num(r.completed),
     // COMPLETION is reaching the end of the flow; it is not the conversion
     // rate, and the two used to be shown as one.
-    completionRate: num(r.completionRate),
+    completionRate: asNullableNumber(r.completionRate),
     exitedAtGoal: num(r.exitedAtGoal),
     exitedByRule: num(r.exitedByRule),
     conversions,
-    conversionRate:
-      num(r.conversionRate) ||
-      (entries > 0 ? Math.round((conversions / entries) * 1000) / 10 : 0),
+    conversionRate: rateOf(r.conversionRate, conversions),
     revenue: asNullableNumber(r.revenue),
     goalConversions,
     goalConversionRate,

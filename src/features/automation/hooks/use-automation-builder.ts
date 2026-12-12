@@ -3,10 +3,9 @@
 import { useParams } from "next/navigation";
 import { useMemo } from "react";
 
-import { isJsonObject } from "@/lib/utils";
-
 import { useAutomationStats } from "@/automation/hooks/use-automation-stats";
 import { useBuilderCatalogs } from "@/automation/hooks/use-builder-catalogs";
+import { useBuilderGoLive } from "@/automation/hooks/use-builder-go-live";
 import { useBuilderGraph } from "@/automation/hooks/use-builder-graph";
 import { useBuilderHydration } from "@/automation/hooks/use-builder-hydration";
 import { useBuilderIssues } from "@/automation/hooks/use-builder-issues";
@@ -22,15 +21,8 @@ import { useFlowEditing } from "@/automation/hooks/use-flow-editing";
 import { useSelectedStep } from "@/automation/hooks/use-selected-step";
 import { useStepMutations } from "@/automation/hooks/use-step-mutations";
 import type { StepPanelModel } from "@/automation/types/builder";
-import {
-  collectEmailNodeIds,
-  countTriggers,
-  hasEmailNode,
-  hasOnchainTriggerNode,
-  triggerEventTypeOf,
-} from "@/automation/utils/builder-nodes";
-import { asString } from "@/automation/utils/coerce";
-import { EMAIL_SAVE_BLOCKED_REASON, useEmailSaveBlock } from "@/presend";
+import { hasEmailNode } from "@/automation/utils/builder-nodes";
+import { setupHintOf } from "@/automation/utils/setup-hint";
 
 /**
  * Composes the automation builder: the graph, its catalogs and pickers, the
@@ -183,33 +175,11 @@ export function useAutomationBuilder() {
     flowSettings,
   });
 
-  const triggerEventType = useMemo(() => triggerEventTypeOf(nodes), [nodes]);
-  const triggerCount = useMemo(() => countTriggers(nodes), [nodes]);
-  const hasOnchainTrigger = useMemo(
-    () => hasOnchainTriggerNode(nodes),
-    [nodes]
+  const goLive = useBuilderGoLive({ nodes, errorIssues });
+
+  const selectedSetupHint = setupHintOf(
+    selectedNode ? canvas.canvasNodeMap.get(selectedNode)?.data : null
   );
-  // The hosted email editor reports when the backend refused to save a Send
-  // Email step's design; until it clears, publishing would ship the previous
-  // version, so the go-live actions wait.
-  const emailNodeIds = useMemo(() => collectEmailNodeIds(nodes), [nodes]);
-  const emailSaveBlock = useEmailSaveBlock(emailNodeIds);
-  const saveBlockedReason = emailSaveBlock ? EMAIL_SAVE_BLOCKED_REASON : null;
-
-  const stepCount = nodes.length;
-  // A flow may go live only with a trigger, at least one step, NOTHING
-  // half-configured, and a verified sender when it sends email - i.e. no
-  // blocking issue left in the list.
-  const canActivate =
-    stepCount > 0 && triggerCount >= 1 && errorIssues.length === 0;
-
-  const selectedCanvasData = selectedNode
-    ? canvas.canvasNodeMap.get(selectedNode)?.data
-    : null;
-  const selectedSetupHint =
-    isJsonObject(selectedCanvasData) && selectedCanvasData.needsSetup === true
-      ? asString(selectedCanvasData.setupHint)
-      : "";
 
   const stepPanel: StepPanelModel | null =
     selectedNode && step.node
@@ -251,12 +221,7 @@ export function useAutomationBuilder() {
     canvas,
     automationStats,
     stepPanel,
-    triggerEventType,
-    hasOnchainTrigger,
-    emailSaveBlock,
-    saveBlockedReason,
-    stepCount,
-    canActivate,
+    ...goLive,
   };
 }
 

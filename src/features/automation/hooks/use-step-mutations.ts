@@ -1,11 +1,11 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { Node } from "reactflow";
 import { toast } from "sonner";
 
 import { audienceKeys, audienceQueries, audienceService } from "@/audience";
 import { automationService } from "@/automation/automation.service";
+import type { Node } from "@/automation/types/flow-graph";
 import type { StepSelection } from "@/automation/utils/builder-selection";
 import { runtimeTriggerTypeFor } from "@/automation/utils/builder-selection";
 import { asNumber, asString } from "@/automation/utils/coerce";

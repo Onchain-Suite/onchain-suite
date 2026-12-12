@@ -2,13 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { createElement, useMemo } from "react";
-import type { Node } from "reactflow";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { automationBuilderQueries } from "@/automation/automation-builder.queries";
 import { LibraryIcon } from "@/automation/components/flow-automation/node-icons";
 import { mockContracts } from "@/automation/data";
+import type { Node } from "@/automation/types/flow-graph";
 import {
   buildCatalog,
   type CatalogEntry,

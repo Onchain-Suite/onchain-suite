@@ -566,6 +566,3 @@ export const protocolTemplates: ProtocolTemplate[] = [
     ],
   },
 ];
-
-export const protocolTemplatesByFamily = (family: ProtocolTemplateFamily) =>
-  protocolTemplates.filter((t) => t.family === family);

@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useAutoGrow } from "@/automation/hooks/use-auto-grow";
 
-type AutoGrowTextareaProps = Omit<
+interface AutoGrowTextareaProps extends Omit<
   React.TextareaHTMLAttributes<HTMLTextAreaElement>,
   "ref"
-> & {
+> {
   /** Minimum height in px before content forces it taller. */
   minHeight?: number;
   /** Cap the auto-grow; beyond this it scrolls. 0 = uncapped. */
   maxHeight?: number;
-};
+}
 
 /**
  * Textarea that grows to fit its content so the full value is visible without
@@ -25,19 +25,7 @@ export function AutoGrowTextarea({
   className = "",
   ...rest
 }: AutoGrowTextareaProps) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-
-  const resize = () => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.height = "auto";
-    const next = Math.max(minHeight, el.scrollHeight);
-    const capped = maxHeight > 0 ? Math.min(next, maxHeight) : next;
-    el.style.height = `${capped}px`;
-    el.style.overflowY = maxHeight > 0 && next > maxHeight ? "auto" : "hidden";
-  };
-
-  useEffect(resize, [value, minHeight, maxHeight]);
+  const { ref, resize } = useAutoGrow({ value, minHeight, maxHeight });
 
   return (
     <textarea

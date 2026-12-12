@@ -9,7 +9,6 @@ import {
   useRef,
   useState,
 } from "react";
-import type { Node } from "reactflow";
 import { toast } from "sonner";
 
 import { isJsonObject } from "@/lib/utils";
@@ -17,6 +16,7 @@ import { subscribeEmailDesignSaved } from "@/utils/email-design-channel";
 
 import { automationBuilderKeys } from "@/automation/automation-builder.queries";
 import type { EmailTemplateOption } from "@/automation/types";
+import type { Node } from "@/automation/types/flow-graph";
 import { asString } from "@/automation/utils/coerce";
 import {
   emailNodePatch,

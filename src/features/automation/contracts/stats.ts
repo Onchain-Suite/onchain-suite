@@ -1,10 +1,13 @@
+import type { SplitReport } from "@/automation/contracts/split-stats";
+
 /**
  * `GET /automations/:id/stats` (onchain-backend `stats/entry-stats.ts`,
  * `src/automations/API.md` "Journey report", v2.5 2026-11-30).
  * Rates are percentages with two decimals (`12.5` means 12.5%).
  */
 export interface AutomationStatsOverview {
-  entries: number;
+  /** Null when the backend did not send it (unknown), never 0. */
+  entries: number | null;
   /** Opt-in confirmation sends for this flow's source forms. */
   optInEmailsSent: number;
   /**
@@ -13,19 +16,19 @@ export interface AutomationStatsOverview {
    */
   completed: number;
   /** `completed / entries`: the same denominator as the goal rate. */
-  completionRate: number;
+  completionRate: number | null;
   /** Left early because the goal was met. 0 on an older backend. */
   exitedAtGoal: number;
   /** Left early because an exit rule matched. 0 on an older backend. */
   exitedByRule: number;
   conversions: number;
-  conversionRate: number;
+  conversionRate: number | null;
   /** Attributed revenue; null when unknown or not served (older backend). */
   revenue: number | null;
   /** Distinct entries that met the journey goal. */
   goalConversions: number;
   /** `goalConversions / entries`, as a percentage. */
-  goalConversionRate: number;
+  goalConversionRate: number | null;
   /**
    * Median time from entry to goal. Absent on an older backend; null when no
    * conversion carries a time yet.
@@ -69,130 +72,6 @@ export interface AutomationGoalReport {
   /** How many conversions the median is over (older ones carry no time). */
   timedConversions: number;
   denominator: "entries";
-}
-
-/** What decides a split's winner. Never opens: Apple MPP opens every mail. */
-export type SplitWinnerMetric = "clicks" | "goal_conversions";
-
-export interface SplitVariantReport {
-  /** The variant's label, e.g. "A" or "holdout". */
-  variant: string;
-  /** Labelled `control` or `holdout`. */
-  isControl: boolean;
-  /** False: assigned in the past, no longer a variant of the node. */
-  inGraph: boolean;
-  entries: number;
-  /** Entries with at least one human email click after assignment. */
-  clicks: number;
-  clickRate: number;
-  /** Entries that reached the goal after assignment. */
-  goalConversions: number;
-  conversionRate: number;
-}
-
-export type SplitRecommendationStatus =
-  "winner" | "no_clear_winner" | "insufficient_data" | "not_applicable";
-
-export interface SplitRecommendation {
-  metric: SplitWinnerMetric;
-  status: SplitRecommendationStatus;
-  /** Only when `status` is `winner`. */
-  winner: string | null;
-  /** Leader vs runner-up; null when not computed. */
-  z: number | null;
-  /** The backend's own sentence, e.g. `"A" beats "B" on goal conversions…`. */
-  reason: string;
-  rule: {
-    minEntriesPerVariant: number;
-    minSuccesses: number;
-    /** 0-1, e.g. 0.95. */
-    confidence: number;
-  };
-}
-
-export interface SplitReport {
-  nodeId: string;
-  winnerMetric: SplitWinnerMetric;
-  /** `default` when the node has no `winnerMetric` of its own. */
-  winnerMetricSource: "configured" | "default";
-  variants: SplitVariantReport[];
-  recommendation: SplitRecommendation;
-}
-
-/** The email kinds the classifier assigns (`EmailKindCounts` minus `total`). */
-export type EmailKind =
-  | "company"
-  | "personal"
-  | "disposable"
-  | "wallet_placeholder"
-  | "invalid"
-  | "unknown";
-
-/** `eventScope`: only events after the contact enrolled, or ever. */
-export type EntryEventScope = "after_entry" | "any";
-
-/** `groupBy`: one row per enrolment, or one row per contact. */
-export type EntryGroupBy = "entry" | "contact";
-
-/**
- * Query for `GET /automations/:id/stats/entries` (onchain-backend, entry
- * filters, 2026-12-04). Every filter is optional; an older backend ignores
- * them all and returns unfiltered entries without `meta.filters`.
- */
-export interface EntryListQuery {
-  page?: number;
-  limit?: number;
-  sort?: string;
-  /** Comma list of `EmailKind`. */
-  emailKind?: string;
-  /** Contacts who did this event. */
-  event?: string;
-  eventScope?: EntryEventScope;
-  /** ISO; enrolments with createdAt in [from, to). */
-  from?: string;
-  to?: string;
-  groupBy?: EntryGroupBy;
-}
-
-/** One item of `/stats/entries`. Fields after `path` are absent on prod today. */
-export interface EntryListItem {
-  id: string;
-  wallet: string | null;
-  email: string | null;
-  /** Alias of `enrolledAt`, kept for older readers. */
-  timestamp: string;
-  outcome: string;
-  /** Null when the conversion could not be valued. */
-  revenue: number | null;
-  path: string;
-  enrolledAt?: string;
-  contactId?: string | null;
-  emailKind?: EmailKind | null;
-  matchedEvent?: { name: string; occurredAt: string } | null;
-  /** `groupBy=contact` only. */
-  firstEnrolledAt?: string;
-  lastEnrolledAt?: string;
-  enrolments?: number;
-}
-
-export interface EntryListMeta {
-  page: number;
-  limit: number;
-  totalItems: number;
-  totalPages: number;
-  /** The filters the backend parsed and applied. Absent on an older backend. */
-  filters?: Record<string, unknown>;
-}
-
-/**
- * `GET /automations/:id/stats/entry-facets?from&to`: counts to label the
- * filter controls with. 404 on an older backend.
- */
-export interface EntryFacets {
-  emailKinds: Record<EmailKind, number>;
-  /** Event names seen on enrolled contacts, with distinct contacts each. */
-  events: { name: string; contacts: number }[];
-  window: { from: string | null; to: string | null };
 }
 
 /**

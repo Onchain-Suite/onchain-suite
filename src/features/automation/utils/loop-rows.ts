@@ -50,7 +50,7 @@ export const readTotal = (res: unknown): number | undefined => {
   return undefined;
 };
 
-export const humanizeTrigger = (type: string) => {
+const humanizeTrigger = (type: string) => {
   if (!type || type === "onchain") return "On-chain event";
   return type.replace(/[_-]+/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 };

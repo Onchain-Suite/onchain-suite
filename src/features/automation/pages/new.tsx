@@ -2,54 +2,24 @@
 
 import {
   ArrowLeft02Icon,
-  ChartDecreaseIcon,
-  CursorMagicSelection01Icon,
-  Diamond01Icon,
-  GiftIcon,
-  Moon02Icon,
   PlusSignIcon,
   SparklesIcon,
-  TaskDaily01Icon,
-  Undo02Icon,
-  Wallet01Icon,
-  WavingHand01Icon,
-  WorkflowSquare10Icon,
 } from "@hugeicons/core-free-icons";
-import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
 
-import { Icon, type IconSvgElement } from "@/components/common";
+import { Icon } from "@/components/common";
 
-import { isJsonObject } from "@/lib/utils";
-
-import { automationService } from "../automation.service";
 import { DescribeLoopDialog } from "../components/describe-loop-dialog";
 import { LoopStartCard } from "../components/loop-start-card";
+import { LoopGroupSection } from "../components/new-loop/loop-group-section";
 import {
-  buildProtocolAutomation,
-  type ProtocolTemplate,
-  protocolTemplates,
-} from "../data/protocol-templates";
-import { standardLoopSummary } from "../data/standard-loops";
-import { groupPlaysByFamily } from "../utils/plays";
-
-/** A line icon per standard Loop; anything new gets the generic one. */
-const LOOP_ICON: Record<string, IconSvgElement> = {
-  "welcome-series": WavingHand01Icon,
-  "new-holder-onboarding": Wallet01Icon,
-  "lead-nurture": TaskDaily01Icon,
-  "after-a-purchase": GiftIcon,
-  "follow-up-on-interest": CursorMagicSelection01Icon,
-  "vip-holders": Diamond01Icon,
-  "win-back-quiet-wallets": Undo02Icon,
-  "save-a-withdrawal": ChartDecreaseIcon,
-  "sunset-unengaged": Moon02Icon,
-};
-
-const GROUPS = groupPlaysByFamily(protocolTemplates);
+  LOOP_GROUPS,
+  NEW_LOOP_COPY,
+  NEW_LOOP_SCRATCH_HREF,
+} from "../constants/new-loop";
+import { useStartProtocolLoop } from "../hooks/use-start-protocol-loop";
 
 /**
  * New Loop (2.7): describe it, start from scratch, or pick one of the standard
@@ -58,39 +28,8 @@ const GROUPS = groupPlaysByFamily(protocolTemplates);
  */
 export function NewAutomationPage() {
   const router = useRouter();
-  const [pending, setPending] = useState<string | null>(null);
   const [describeOpen, setDescribeOpen] = useState(false);
-
-  const create = useMutation({
-    mutationFn: (template: ProtocolTemplate) =>
-      automationService.createAutomation(
-        buildProtocolAutomation(template, Date.now())
-      ),
-    onSuccess: (res) => {
-      const id = isJsonObject(res) ? res.automationId : undefined;
-      if (typeof id === "string" && id) {
-        router.push(`/automations/${id}`);
-        return;
-      }
-      setPending(null);
-      toast.error("The Loop was created, but the builder could not open it.");
-    },
-    onError: (err: unknown) => {
-      setPending(null);
-      toast.error(
-        err instanceof Error ? err.message : "Couldn't create the Loop"
-      );
-    },
-  });
-
-  const start = (template: ProtocolTemplate) => {
-    // One at a time: a second click would create a second draft.
-    if (pending) return;
-    setPending(template.id);
-    create.mutate(template);
-  };
-
-  const busy = pending !== null;
+  const { start, pending, busy } = useStartProtocolLoop();
 
   return (
     <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-6">
@@ -107,7 +46,7 @@ export function NewAutomationPage() {
           New Loop
         </h1>
         <p className="mt-1.5 text-[15px] text-ink-secondary">
-          Describe it, start from a standard Loop, or build it step by step.
+          {NEW_LOOP_COPY.subtitle}
         </p>
       </header>
 
@@ -116,8 +55,8 @@ export function NewAutomationPage() {
           tone="feature"
           size="large"
           icon={SparklesIcon}
-          title="Describe it"
-          description="Write the flow in a few sentences and get a Loop to adjust."
+          title={NEW_LOOP_COPY.describe.title}
+          description={NEW_LOOP_COPY.describe.description}
           disabled={busy}
           onClick={() => setDescribeOpen(true)}
         />
@@ -125,44 +64,25 @@ export function NewAutomationPage() {
           tone="muted"
           size="large"
           icon={PlusSignIcon}
-          title="Start from scratch"
-          description="Pick how people come in, then add steps with the + where they go."
+          title={NEW_LOOP_COPY.scratch.title}
+          description={NEW_LOOP_COPY.scratch.description}
           disabled={busy}
-          onClick={() => router.push("/automations/new-id")}
+          onClick={() => router.push(NEW_LOOP_SCRATCH_HREF)}
         />
       </div>
 
-      {GROUPS.map((group) => (
-        <section
+      {LOOP_GROUPS.map((group) => (
+        <LoopGroupSection
           key={group.family.id}
-          aria-labelledby={`loops-${group.family.id}`}
-          className="flex flex-col gap-2.5"
-        >
-          <h2
-            id={`loops-${group.family.id}`}
-            className="text-xs font-semibold tracking-[0.3px] text-ink-tertiary uppercase"
-          >
-            {group.family.label}
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {group.plays.map((play) => (
-              <LoopStartCard
-                key={play.id}
-                icon={LOOP_ICON[play.id] ?? WorkflowSquare10Icon}
-                title={play.name}
-                description={standardLoopSummary(play.id)}
-                busy={pending === play.id}
-                disabled={busy}
-                onClick={() => start(play)}
-              />
-            ))}
-          </div>
-        </section>
+          label={group.family.label}
+          familyId={group.family.id}
+          plays={group.plays}
+          pending={pending}
+          onStart={start}
+        />
       ))}
 
       <DescribeLoopDialog open={describeOpen} onOpenChange={setDescribeOpen} />
     </div>
   );
 }
-
-export default NewAutomationPage;

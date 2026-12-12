@@ -3,7 +3,7 @@ import { parseAsString, parseAsStringLiteral } from "nuqs/server";
 import type { AutomationTimeSeriesPeriod } from "@/automation/contracts";
 
 /** Quick ranges offered on both automation charts, newest day = today. */
-export const CHART_RANGE_PRESETS = ["7d", "30d", "90d"] as const;
+const CHART_RANGE_PRESETS = ["7d", "30d", "90d"] as const;
 export type ChartRangePreset = (typeof CHART_RANGE_PRESETS)[number];
 
 export const DEFAULT_CHART_RANGE_PRESET: ChartRangePreset = "30d";

@@ -43,10 +43,13 @@ describe("readStatsOverview", () => {
     ).toBe(33.3);
   });
 
-  it("is all zeros for nothing, and keeps a real median only", () => {
+  it("is unknown (null) for nothing, never 0, and keeps a real median only", () => {
     expect(readStatsOverview(undefined)).toMatchObject({
-      entries: 0,
-      goalConversionRate: 0,
+      entries: null,
+      completionRate: null,
+      conversionRate: null,
+      goalConversionRate: null,
+      conversions: 0,
     });
     expect(
       readStatsOverview({ medianTimeToGoalMs: null }).medianTimeToGoalMs
@@ -57,6 +60,23 @@ describe("readStatsOverview", () => {
     expect(
       readStatsOverview({ medianTimeToGoalMs: 5000 }).medianTimeToGoalMs
     ).toBe(5000);
+  });
+});
+
+describe("readStatsOverview unknown vs zero", () => {
+  it("keeps a real 0 entries and 0 rates as 0", () => {
+    expect(
+      readStatsOverview({ entries: 0, completionRate: 0, conversionRate: 0 })
+    ).toMatchObject({ entries: 0, completionRate: 0, conversionRate: 0 });
+  });
+
+  it("derives a missing rate from real counts and leaves it unknown otherwise", () => {
+    expect(
+      readStatsOverview({ entries: 200, conversions: 50 }).conversionRate
+    ).toBe(25);
+    expect(
+      readStatsOverview({ entries: 0, conversions: 5 }).conversionRate
+    ).toBeNull();
   });
 });
 

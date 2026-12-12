@@ -17,7 +17,7 @@ export const OFFCHAIN_FORM_TRIGGER_TYPES = new Set(["form_submitted"]);
 
 /**
  * Maps an action catalog `type` (from GET /automations/builder/actions) to the
- * ReactFlow node renderer key above. Anything not listed falls through to its
+ * node renderer key above. Anything not listed falls through to its
  * own type (e.g. `wait`, `branch`). Triggers never use this - they all render
  * with the `trigger` node.
  */

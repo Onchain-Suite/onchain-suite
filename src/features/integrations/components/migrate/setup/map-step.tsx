@@ -15,6 +15,9 @@ export interface MapStepProps {
   label: string;
   fields: readonly MigrateSourceField[];
   fieldMap: readonly MigrateFieldMapping[];
+  /** False when this source's runs ignore the map (Braze, Customer.io,
+   *  Iterable): a note instead of rows. */
+  applies: boolean;
   /** Stable: rows are memoized against it. */
   onMappingChange: (next: MigrateFieldMapping) => void;
 }
@@ -27,6 +30,7 @@ export function MapStep({
   label,
   fields,
   fieldMap,
+  applies,
   onMappingChange,
 }: MapStepProps) {
   const [limit, setLimit] = useState(LIST_PAGE);
@@ -35,6 +39,15 @@ export function MapStep({
     [fieldMap]
   );
   const mapped = fieldMap.filter((m) => m.target !== null).length;
+
+  if (!applies) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Field mapping doesn&apos;t apply to {label} yet: its export brings its
+        own attributes across as they are.
+      </p>
+    );
+  }
 
   if (fields.length === 0) {
     return (

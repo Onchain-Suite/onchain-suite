@@ -5,6 +5,7 @@ import {
   capGroups,
   groupCollections,
   keyedPreviewRows,
+  savedLabel,
   settingsSummary,
 } from "./migrate-display";
 import {
@@ -92,6 +93,13 @@ describe("defaultSettings", () => {
 });
 
 describe("mergeSettings", () => {
+  it("prefills the map from suggestions when the saved one is empty", () => {
+    const saved = { ...defaultSettings("kit", discovery()), fieldMap: [] };
+    expect(mergeSettings("kit", discovery(), saved).fieldMap).toEqual(
+      defaultSettings("kit", discovery()).fieldMap
+    );
+  });
+
   it("is the defaults when nothing is saved", () => {
     expect(mergeSettings("kit", discovery(), null)).toEqual(
       defaultSettings("kit", discovery())
@@ -182,6 +190,10 @@ describe("stepError", () => {
     expect(stepError("choose", base)).toBeNull();
   });
 
+  it("checks nothing on the map for a source whose runs ignore it", () => {
+    expect(stepError("map", { ...base, fieldMap: [] }, false)).toBeNull();
+  });
+
   it("needs email or wallet, and one field per target", () => {
     expect(stepError("map", base)).toBeNull();
     expect(
@@ -231,8 +243,30 @@ describe("helpers", () => {
   });
 
   it("summarises saved settings in one line", () => {
-    expect(settingsSummary(defaultSettings("kit", discovery()))).toBe(
-      "Everything, 3 fields mapped, updates existing contacts, runs once."
+    const defaults = defaultSettings("kit", discovery());
+    expect(
+      settingsSummary({ ...defaults, saved: false, updatedAt: null })
+    ).toBe(
+      "Not saved yet: the defaults apply: everything, 3 fields mapped, updates existing contacts, runs once."
+    );
+    const twoHoursAgo = new Date(Date.now() - 2 * 3_600_000).toISOString();
+    expect(
+      settingsSummary(
+        { ...defaults, saved: true, updatedAt: twoHoursAgo },
+        false
+      )
+    ).toBe(
+      "Settings saved 2 hours ago: everything, updates existing contacts, runs once."
+    );
+  });
+
+  it("says saved without a time when the server has none", () => {
+    const defaults = defaultSettings("kit", discovery());
+    expect(savedLabel({ ...defaults, saved: true, updatedAt: null })).toBe(
+      "Settings saved"
+    );
+    expect(savedLabel({ ...defaults, saved: null, updatedAt: null })).toBe(
+      "Settings saved"
     );
   });
 });

@@ -10,6 +10,7 @@ import type {
   MigrateSettings,
 } from "../contracts";
 import { migrateSetupService } from "../migrate-setup.service";
+import type { MigrateSettingsRead } from "../types/migrate-setup";
 
 export const migrateSetupKeys = {
   all: (connector: string) => ["integrations", "migrate", connector] as const,
@@ -29,7 +30,9 @@ export interface MigrateSetupState {
   /** The server has no setup for this connector (a 404): one-click only. */
   unavailable: boolean;
   discovery: MigrateDiscovery | null;
-  saved: MigrateSettings | null;
+  /** The settings the server holds: saved ones, or its defaults with
+   *  `saved: false`. */
+  stored: MigrateSettingsRead | null;
   error: string | null;
   retry: () => void;
 }
@@ -69,7 +72,7 @@ export function useMigrateSetup(
     isLoading: on && (discover.isLoading || settings.isLoading),
     unavailable: discover.data === null || settings.data === null,
     discovery: discover.data ?? null,
-    saved: settings.data ?? null,
+    stored: settings.data ?? null,
     error: failed ? failed.message : null,
     retry: () => {
       if (discover.isError) discover.refetch();

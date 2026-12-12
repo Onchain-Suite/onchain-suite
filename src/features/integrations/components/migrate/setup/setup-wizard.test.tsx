@@ -6,6 +6,7 @@ import { SetupWizard } from "./setup-wizard";
 import type { MigrateDiscovery } from "@/integrations/contracts";
 import { migrateSetupService } from "@/integrations/migrate-setup.service";
 import type { ConnectorDef } from "@/integrations/types/connectors";
+import type { MigrateSettingsRead } from "@/integrations/types/migrate-setup";
 
 vi.mock("@/integrations/migrate-setup.service", () => ({
   migrateSetupService: {
@@ -59,16 +60,26 @@ const discovery: MigrateDiscovery = {
   supports: { unsubscribed: true, activeSince: true, schedule: true },
 };
 
-function renderWizard(onDone = vi.fn(), onClose = vi.fn()) {
+interface RenderOptions {
+  as?: ConnectorDef;
+  from?: MigrateDiscovery;
+  saved?: MigrateSettingsRead | null;
+}
+
+function renderWizard(
+  onDone = vi.fn(),
+  onClose = vi.fn(),
+  { as = def, from = discovery, saved = null }: RenderOptions = {}
+) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   render(
     <QueryClientProvider client={client}>
       <SetupWizard
-        def={def}
-        discovery={discovery}
-        saved={null}
+        def={as}
+        discovery={from}
+        saved={saved}
         onDone={onDone}
         onClose={onClose}
         closeLabel="Skip setup"
@@ -142,7 +153,11 @@ describe("SetupWizard", () => {
   });
 
   it("saves the whole draft in one PUT, then hands back", async () => {
-    save.mockImplementation(async (_c, s) => s);
+    save.mockImplementation(async (_c, s) => ({
+      ...s,
+      saved: true,
+      updatedAt: null,
+    }));
     const { onDone } = renderWizard();
 
     fireEvent.click(
@@ -159,7 +174,9 @@ describe("SetupWizard", () => {
     const tag = screen.getByLabelText(/Tag every imported contact/);
     fireEvent.change(tag, { target: { value: "  mc-import  " } });
     fireEvent.click(
-      screen.getByRole("radio", { name: /^Ask them to confirm/ })
+      screen.getByRole("radio", {
+        name: /^Mark as pending double opt-in \(no confirmation email is sent yet\)/,
+      })
     );
     next();
 
@@ -220,5 +237,109 @@ describe("SetupWizard", () => {
     const { onClose } = renderWizard();
     fireEvent.click(screen.getByRole("button", { name: "Skip setup" }));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("sends a full field map even when the saved one is empty", async () => {
+    save.mockImplementation(async (_c, s) => ({
+      ...s,
+      saved: true,
+      updatedAt: null,
+    }));
+    const { onDone } = renderWizard(vi.fn(), vi.fn(), {
+      saved: {
+        selection: { mode: "all", collectionIds: [] },
+        includeUnsubscribed: false,
+        activeSinceDays: null,
+        fieldMap: [],
+        duplicates: "update",
+        sourceTag: "from-mailchimp",
+        consent: "keep",
+        schedule: "once",
+        saved: false,
+        updatedAt: null,
+      },
+    });
+    next();
+    next();
+    next();
+    await screen.findByText("1,212 contacts. The first 1:");
+    const sent = [
+      { source: "EMAIL", target: "email", createField: false },
+      { source: "FNAME", target: "name", createField: false },
+    ];
+    expect(preview.mock.calls[0]?.[1].fieldMap).toEqual(sent);
+    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(save.mock.calls[0]?.[1].fieldMap).toEqual(sent);
+  });
+
+  it("shows no count when the source has none, never 0", () => {
+    renderWizard(vi.fn(), vi.fn(), {
+      as: { ...def, id: "klaviyo", label: "Klaviyo" },
+      from: {
+        ...discovery,
+        collections: [
+          { id: "list:L1", name: "Newsletter", kind: "list", count: null },
+        ],
+      },
+    });
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Everything in Klaviyo" })
+    );
+    expect(screen.getByRole("checkbox", { name: "Newsletter" })).toBeVisible();
+    expect(screen.queryByText("0")).toBeNull();
+  });
+
+  it("says Braze has no preview and skips its field map", async () => {
+    renderWizard(vi.fn(), vi.fn(), {
+      as: { ...def, id: "braze", label: "Braze", connect: "paste" },
+    });
+    next();
+    expect(
+      screen.getByText(/Field mapping doesn't apply to Braze yet/)
+    ).toBeInTheDocument();
+    next();
+    next();
+    expect(
+      screen.getByText(
+        "Preview isn't available for Braze; the import follows these settings."
+      )
+    ).toBeInTheDocument();
+    expect(preview).not.toHaveBeenCalled();
+  });
+
+  it("previews Iterable only once a list is chosen", async () => {
+    const iterable = { ...def, id: "iterable", label: "Iterable" };
+    const lists: MigrateDiscovery = {
+      ...discovery,
+      collections: [
+        { id: "list:7", name: "Customers", kind: "list", count: 40 },
+      ],
+    };
+    renderWizard(vi.fn(), vi.fn(), { as: iterable, from: lists });
+    next();
+    next();
+    next();
+    expect(
+      screen.getByText(/Pick at least one list in the first step/)
+    ).toBeInTheDocument();
+    expect(preview).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Everything in Iterable" })
+    );
+    fireEvent.click(screen.getByRole("checkbox", { name: "Customers" }));
+    next();
+    next();
+    next();
+    await screen.findByText("1,212 contacts. The first 1:");
+    // The opaque id goes back exactly as discover gave it.
+    expect(preview.mock.calls[0]?.[1].selection).toEqual({
+      mode: "some",
+      collectionIds: ["list:7"],
+    });
   });
 });

@@ -14,6 +14,7 @@ import type {
   MigrateSettings,
   MigrateSourceField,
 } from "../contracts";
+import type { MigrateSettingsRead } from "../types/migrate-setup";
 
 /* The migrate setup bodies as the wizard uses them. Pure: no network. Anything
  * malformed is dropped or read as its safe default, never guessed at. */
@@ -109,6 +110,20 @@ function toMapping(raw: unknown): MigrateFieldMapping | null {
     source,
     target: str(raw.target),
     createField: raw.createField === true,
+  };
+}
+
+/** A settings state (`GET`/`PUT` settings). Null when it is not settings at
+ *  all. `saved` is null when the server did not send it. */
+export function toSettingsRead(raw: unknown): MigrateSettingsRead | null {
+  const settings = toSettings(raw);
+  if (!settings || !isJsonObject(raw)) return null;
+  const updatedAt = str(raw.updatedAt);
+  return {
+    ...settings,
+    saved: typeof raw.saved === "boolean" ? raw.saved : null,
+    updatedAt:
+      updatedAt && !Number.isNaN(Date.parse(updatedAt)) ? updatedAt : null,
   };
 }
 

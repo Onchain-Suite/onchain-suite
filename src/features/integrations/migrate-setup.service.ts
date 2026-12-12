@@ -6,8 +6,13 @@ import type {
   MigratePreview,
   MigrateSettings,
 } from "./contracts";
+import type { MigrateSettingsRead } from "./types/migrate-setup";
 import { ConnectionsError } from "./utils/connection-errors";
-import { toDiscovery, toPreview, toSettings } from "./utils/migrate-setup-wire";
+import {
+  toDiscovery,
+  toPreview,
+  toSettingsRead,
+} from "./utils/migrate-setup-wire";
 
 export type * from "./contracts/migrate-setup";
 
@@ -58,7 +63,7 @@ export const migrateSetupService = {
     connector: string,
     signal?: AbortSignal,
     orgId?: string
-  ): Promise<MigrateSettings | null> {
+  ): Promise<MigrateSettingsRead | null> {
     try {
       const data = await request(
         {
@@ -69,19 +74,20 @@ export const migrateSetupService = {
         },
         orgId
       );
-      return toSettings(data);
+      return toSettingsRead(data);
     } catch (e) {
       if (isNotFound(e)) return null;
       throw e;
     }
   },
 
-  /** OWNER/ADMIN only. Answers with the settings as saved. */
+  /** OWNER/ADMIN only. Answers with the settings as saved. Send a full
+   *  `fieldMap`, never an empty one (see the contract). */
   async saveSettings(
     connector: string,
     settings: MigrateSettings,
     orgId?: string
-  ): Promise<MigrateSettings> {
+  ): Promise<MigrateSettingsRead> {
     const data = await request(
       {
         method: "PUT",
@@ -91,7 +97,13 @@ export const migrateSetupService = {
       },
       orgId
     );
-    return toSettings(data) ?? settings;
+    return (
+      toSettingsRead(data) ?? {
+        ...settings,
+        saved: true,
+        updatedAt: new Date().toISOString(),
+      }
+    );
   },
 
   async preview(

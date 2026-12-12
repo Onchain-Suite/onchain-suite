@@ -94,9 +94,29 @@ describe("migrateSetupService.settings", () => {
     ).resolves.toBeNull();
   });
 
+  it("reads saved and updatedAt from the settings state", async () => {
+    requestSpy.mockResolvedValueOnce({
+      data: {
+        success: true,
+        data: { ...settings, fieldMap: [], saved: false, updatedAt: null },
+      },
+    });
+    const s = await migrateSetupService.settings("kit", undefined, "org_1");
+    expect(s?.saved).toBe(false);
+    expect(s?.updatedAt).toBeNull();
+  });
+
   it("PUTs the settings and reads the saved answer", async () => {
     requestSpy.mockResolvedValueOnce({
-      data: { success: true, data: { ...settings, schedule: "daily" } },
+      data: {
+        success: true,
+        data: {
+          ...settings,
+          schedule: "daily",
+          saved: true,
+          updatedAt: "2026-12-12T09:00:00.000Z",
+        },
+      },
     });
     const out = await migrateSetupService.saveSettings(
       "kit",
@@ -104,6 +124,8 @@ describe("migrateSetupService.settings", () => {
       "org_1"
     );
     expect(out.schedule).toBe("daily");
+    expect(out.saved).toBe(true);
+    expect(out.updatedAt).toBe("2026-12-12T09:00:00.000Z");
     const config = requestSpy.mock.calls[0]?.[0];
     expect(config?.method).toBe("PUT");
     expect(config?.url).toBe("/organization/integrations/migrate/kit/settings");

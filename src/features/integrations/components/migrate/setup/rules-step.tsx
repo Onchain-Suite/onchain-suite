@@ -42,8 +42,8 @@ const CONSENT: readonly {
   },
   {
     value: "double_opt_in",
-    label: "Ask them to confirm",
-    hint: "Contacts arrive pending until they confirm by email.",
+    label: "Mark as pending double opt-in (no confirmation email is sent yet)",
+    hint: "New contacts stay pending and can't be mailed.",
   },
 ];
 

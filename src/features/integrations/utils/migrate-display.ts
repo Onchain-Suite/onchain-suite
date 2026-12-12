@@ -1,9 +1,11 @@
+import { formatRelativeTime } from "@/lib/date";
+
 import type {
   MigrateCollection,
   MigrateCollectionKind,
   MigratePreviewRow,
-  MigrateSettings,
 } from "../contracts";
+import type { MigrateSettingsRead } from "../types/migrate-setup";
 
 /* How the setup wizard lays out what a source holds and what was saved.
  * Pure: no React, no network. */
@@ -60,27 +62,46 @@ export function capGroups(
   return out;
 }
 
-const SCHEDULE_LABEL: Record<MigrateSettings["schedule"], string> = {
+const SCHEDULE_LABEL: Record<MigrateSettingsRead["schedule"], string> = {
   once: "runs once",
   hourly: "runs every hour",
   daily: "runs every day",
 };
 
-const DUPLICATE_LABEL: Record<MigrateSettings["duplicates"], string> = {
+const DUPLICATE_LABEL: Record<MigrateSettingsRead["duplicates"], string> = {
   fill_empty: "fills in blanks",
   update: "updates existing contacts",
   skip: "skips existing contacts",
 };
 
-/** One line for the saved settings, beside "Edit import settings". */
-export function settingsSummary(s: MigrateSettings): string {
+/** When the settings were saved: "Settings saved 2 hours ago", or that
+ *  these are still the defaults. */
+export function savedLabel(s: MigrateSettingsRead): string {
+  if (s.saved === false) return "Not saved yet: the defaults apply";
+  const when = s.updatedAt ? formatRelativeTime(s.updatedAt) : "";
+  return when ? `Settings saved ${when}` : "Settings saved";
+}
+
+/** One line for the saved settings, beside "Edit import settings". The field
+ *  count is left out for a source whose runs ignore the map. */
+export function settingsSummary(
+  s: MigrateSettingsRead,
+  mapApplies = true
+): string {
   const what =
     s.selection.mode === "all"
-      ? "Everything"
+      ? "everything"
       : `${s.selection.collectionIds.length} chosen`;
   const mapped = s.fieldMap.filter((m) => m.target !== null).length;
-  const fields = `${mapped} ${mapped === 1 ? "field" : "fields"} mapped`;
-  return `${what}, ${fields}, ${DUPLICATE_LABEL[s.duplicates]}, ${SCHEDULE_LABEL[s.schedule]}.`;
+  const parts = [
+    what,
+    ...(mapApplies
+      ? [`${mapped} ${mapped === 1 ? "field" : "fields"} mapped`]
+      : []),
+    DUPLICATE_LABEL[s.duplicates],
+    SCHEDULE_LABEL[s.schedule],
+  ];
+  return `${savedLabel(s)}: ${parts.join(", ")}.`;
 }
 
 /**

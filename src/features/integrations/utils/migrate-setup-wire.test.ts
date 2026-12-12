@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toDiscovery, toSettings } from "./migrate-setup-wire";
+import { toDiscovery, toSettings, toSettingsRead } from "./migrate-setup-wire";
 
 describe("toDiscovery", () => {
   it("reads a malformed body as an empty source that supports nothing", () => {
@@ -58,5 +58,25 @@ describe("toSettings", () => {
       schedule: "once",
       sourceTag: null,
     });
+  });
+});
+
+describe("toSettingsRead", () => {
+  it("keeps saved and updatedAt", () => {
+    const s = toSettingsRead({
+      selection: { mode: "some", collectionIds: ["list:42", "a1:s9"] },
+      saved: true,
+      updatedAt: "2026-12-12T09:00:00.000Z",
+    });
+    expect(s?.saved).toBe(true);
+    expect(s?.updatedAt).toBe("2026-12-12T09:00:00.000Z");
+    // Collection ids are opaque: round-tripped exactly.
+    expect(s?.selection.collectionIds).toEqual(["list:42", "a1:s9"]);
+  });
+
+  it("reads a missing saved flag as unknown and a bad date as none", () => {
+    const s = toSettingsRead({ updatedAt: "yesterday-ish" });
+    expect(s?.saved).toBeNull();
+    expect(s?.updatedAt).toBeNull();
   });
 });

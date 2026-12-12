@@ -16,6 +16,7 @@ import type {
   MigrateFieldMapping,
   MigrateSettings,
 } from "@/integrations/contracts";
+import { setupLimitsFor } from "@/integrations/data/recipes/migrate-setup-limits";
 import { useSaveMigrateSettings } from "@/integrations/hooks/use-migrate-setup";
 import type { ConnectorDef } from "@/integrations/types/connectors";
 import {
@@ -39,7 +40,9 @@ export interface SetupWizardProps {
 /**
  * Choose, map, rules, schedule: four steps inside the migrate dialog, saved
  * in one PUT at the end. The draft lives here until then; nothing is written
- * on Next. Saving is OWNER/ADMIN only, as connecting is.
+ * on Next. Saving is OWNER/ADMIN only, as connecting is. The PUT and the
+ * preview always carry a full field map, prefilled from the suggestions, so
+ * a run brings across what the preview showed.
  */
 export function SetupWizard({
   def,
@@ -58,9 +61,10 @@ export function SetupWizard({
   const { role } = useMyOrgRole();
   const canSave = role === "OWNER" || role === "ADMIN";
 
+  const limits = setupLimitsFor(def.id);
   const step = SETUP_STEPS[at]?.id ?? "choose";
   const last = at === SETUP_STEPS.length - 1;
-  const error = stepError(step, draft);
+  const error = stepError(step, draft, limits.fieldMap);
   const payload = useMemo(() => toSettingsPayload(draft), [draft]);
 
   const patch = useCallback(
@@ -113,6 +117,7 @@ export function SetupWizard({
           label={def.label}
           fields={discovery.fields}
           fieldMap={draft.fieldMap}
+          applies={limits.fieldMap}
           onMappingChange={setMapping}
         />
       ) : null}
@@ -124,6 +129,7 @@ export function SetupWizard({
           connector={def.id}
           label={def.label}
           canSchedule={discovery.supports.schedule}
+          preview={limits.preview}
           payload={payload}
           onChange={patch}
         />

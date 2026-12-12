@@ -15,6 +15,7 @@ import { SetupSkeleton } from "./setup/setup-skeleton";
 import { SetupWizard } from "./setup/setup-wizard";
 import { connectionsQueries } from "@/integrations/connections.queries";
 import { migrateRecipeFor } from "@/integrations/data/recipes/migrate-recipes";
+import { setupLimitsFor } from "@/integrations/data/recipes/migrate-setup-limits";
 import { useMigrateSetup } from "@/integrations/hooks/use-migrate-setup";
 import type { ConnectorDef } from "@/integrations/types/connectors";
 import { settingsSummary } from "@/integrations/utils/migrate-display";
@@ -23,19 +24,26 @@ type View = "wizard" | "editing" | "run";
 
 /**
  * What a connected migration shows. A source with a setup recipe opens the
- * setup wizard first (choose, map, rules, schedule); once it is saved, or a
- * run already exists, the migration itself shows with "Edit import settings"
- * beside it. A source with no recipe, or a server with no setup routes yet
- * (a 404), gets the one-click migration as before.
+ * setup wizard first (choose, map, rules, schedule) until its settings are
+ * saved; then the migration itself shows with "Edit import settings" beside
+ * it. A server that does not say whether settings were saved falls back to
+ * "a run already exists". A source with no recipe, or a server with no setup
+ * routes yet (a 404), gets the one-click migration as before.
  */
 export function MigrateConnected({ def }: { def: ConnectorDef }) {
   const supports = Boolean(migrateRecipeFor(def.id)?.supportsSetup);
   const setup = useMigrateSetup(def.id, supports);
   const { organizationId } = useAccountOrg();
-  // Read only, no polling: the run panel below polls the same key.
+  const savedKnown = typeof setup.stored?.saved === "boolean";
+  // Only when the server did not say whether settings were saved. Read only,
+  // no polling: the run panel below polls the same key.
   const run = useQuery({
     ...connectionsQueries.run(organizationId, def.id),
-    enabled: supports && Boolean(organizationId),
+    enabled:
+      supports &&
+      Boolean(organizationId) &&
+      Boolean(setup.stored) &&
+      !savedKnown,
   });
   const [view, setView] = useState<View | null>(null);
 
@@ -58,15 +66,18 @@ export function MigrateConnected({ def }: { def: ConnectorDef }) {
     );
   }
 
-  const hasRun = Boolean(run.data && run.data.state !== "idle");
-  const current = view ?? (hasRun ? "run" : "wizard");
+  const settled = savedKnown
+    ? setup.stored?.saved === true
+    : Boolean(run.data && run.data.state !== "idle");
+  const current = view ?? (settled ? "run" : "wizard");
+  const mapApplies = setupLimitsFor(def.id).fieldMap;
 
   if (current !== "run") {
     return (
       <SetupWizard
         def={def}
         discovery={setup.discovery}
-        saved={setup.saved}
+        saved={setup.stored}
         onDone={() => setView("run")}
         onClose={() => setView("run")}
         closeLabel={current === "editing" ? "Cancel" : "Skip setup"}
@@ -78,7 +89,7 @@ export function MigrateConnected({ def }: { def: ConnectorDef }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="min-w-0 text-xs text-muted-foreground">
-          {setup.saved ? settingsSummary(setup.saved) : null}
+          {setup.stored ? settingsSummary(setup.stored, mapApplies) : null}
         </p>
         <Button size="sm" variant="outline" onClick={() => setView("editing")}>
           <Icon icon={Settings02Icon} className="mr-1.5 size-4" />

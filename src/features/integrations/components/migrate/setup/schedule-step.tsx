@@ -13,6 +13,7 @@ import type {
   MigrateSettings,
 } from "@/integrations/contracts";
 import { useMigratePreview } from "@/integrations/hooks/use-migrate-setup";
+import type { MigrateSetupLimits } from "@/integrations/types/migrate-setup";
 
 const SCHEDULES: readonly { value: MigrateSchedule; label: string }[] = [
   { value: "once", label: "Once" },
@@ -24,6 +25,8 @@ export interface ScheduleStepProps {
   connector: string;
   label: string;
   canSchedule: boolean;
+  /** What preview this source can give (see migrate-setup-limits). */
+  preview: MigrateSetupLimits["preview"];
   /** The settings as they would be saved; the preview reads with them. */
   payload: MigrateSettings;
   onChange: (patch: Partial<MigrateSettings>) => void;
@@ -37,11 +40,17 @@ export function ScheduleStep({
   connector,
   label,
   canSchedule,
+  preview: previewKind,
   payload,
   onChange,
 }: ScheduleStepProps) {
   const ids = useId();
-  const preview = useMigratePreview(connector, payload, true);
+  const chosen =
+    payload.selection.mode === "some" &&
+    payload.selection.collectionIds.length > 0;
+  const canPreview =
+    previewKind === "full" || (previewKind === "needs-selection" && chosen);
+  const preview = useMigratePreview(connector, payload, canPreview);
 
   return (
     <div className="space-y-4 text-sm">
@@ -80,7 +89,17 @@ export function ScheduleStep({
         </p>
       )}
 
-      {preview.isLoading ? (
+      {previewKind === "none" ? (
+        <p className="text-muted-foreground">
+          Preview isn&apos;t available for {label}; the import follows these
+          settings.
+        </p>
+      ) : !canPreview ? (
+        <p className="text-muted-foreground">
+          Pick at least one list in the first step to see a preview from {label}
+          .
+        </p>
+      ) : preview.isLoading ? (
         <div
           role="status"
           aria-label="Loading a preview"

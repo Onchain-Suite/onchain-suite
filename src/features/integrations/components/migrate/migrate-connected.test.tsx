@@ -96,7 +96,8 @@ describe("MigrateConnected", () => {
   it("opens the wizard first, then the run with Edit import settings", async () => {
     discover.mockResolvedValue(discovery);
     settings.mockResolvedValue(null);
-    // Saved settings would be read back here; the defaults stand in.
+    // The server's defaults, never saved: the wizard opens even though a
+    // run exists.
     settings.mockResolvedValueOnce({
       selection: { mode: "all", collectionIds: [] },
       includeUnsubscribed: false,
@@ -106,6 +107,12 @@ describe("MigrateConnected", () => {
       sourceTag: "from-mailchimp",
       consent: "keep",
       schedule: "once",
+      saved: false,
+      updatedAt: null,
+    });
+    runStatus.mockResolvedValue({
+      ...toRunStatus({}, "mailchimp"),
+      state: "completed",
     });
     renderFor("mailchimp");
 
@@ -117,7 +124,7 @@ describe("MigrateConnected", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Everything, 1 field mapped, fills in blanks, runs once."
+        "Not saved yet: the defaults apply: everything, 1 field mapped, fills in blanks, runs once."
       )
     ).toBeInTheDocument();
     fireEvent.click(
@@ -127,7 +134,36 @@ describe("MigrateConnected", () => {
     expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
   });
 
-  it("goes straight to the run when one already exists", async () => {
+  it("goes straight to the run once settings are saved", async () => {
+    discover.mockResolvedValue(discovery);
+    settings.mockResolvedValue({
+      selection: { mode: "all", collectionIds: [] },
+      includeUnsubscribed: false,
+      activeSinceDays: null,
+      fieldMap: [{ source: "email", target: "email", createField: false }],
+      duplicates: "update",
+      sourceTag: null,
+      consent: "keep",
+      schedule: "once",
+      saved: true,
+      updatedAt: new Date(Date.now() - 3 * 60_000).toISOString(),
+    });
+    renderFor("mailchimp");
+
+    expect(
+      await screen.findByRole("button", { name: "Edit import settings" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Settings saved 3 minutes ago: everything, 1 field mapped, updates existing contacts, runs once."
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Set up the import")).toBeNull();
+    // The saved flag decides: no run read is needed.
+    expect(runStatus).not.toHaveBeenCalled();
+  });
+
+  it("falls back to an existing run when the server does not say", async () => {
     discover.mockResolvedValue(discovery);
     settings.mockResolvedValue(null);
     settings.mockResolvedValueOnce({
@@ -139,6 +175,8 @@ describe("MigrateConnected", () => {
       sourceTag: null,
       consent: "keep",
       schedule: "once",
+      saved: null,
+      updatedAt: null,
     });
     runStatus.mockResolvedValue({
       ...toRunStatus({}, "mailchimp"),
@@ -164,6 +202,8 @@ describe("MigrateConnected", () => {
       sourceTag: null,
       consent: "keep",
       schedule: "once",
+      saved: false,
+      updatedAt: null,
     });
     renderFor("mailchimp");
 

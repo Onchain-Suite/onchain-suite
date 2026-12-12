@@ -164,13 +164,19 @@ export const SETUP_STEPS: readonly { id: SetupStep; label: string }[] = [
 ];
 
 /** Why a step cannot be left yet, or null when it can. */
-export function stepError(step: SetupStep, s: MigrateSettings): string | null {
+export function stepError(
+  step: SetupStep,
+  s: MigrateSettings,
+  /** False for a source whose runs ignore the field map: nothing to check. */
+  mapApplies = true
+): string | null {
   if (step === "choose") {
     return s.selection.mode === "some" && s.selection.collectionIds.length === 0
       ? "Pick at least one, or choose Everything."
       : null;
   }
   if (step === "map") {
+    if (!mapApplies) return null;
     const targets = s.fieldMap
       .map((m) => m.target)
       .filter((t): t is string => t !== null);

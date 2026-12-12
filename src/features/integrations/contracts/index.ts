@@ -103,6 +103,7 @@ export type {
   MigrateSchedule,
   MigrateSelection,
   MigrateSettings,
+  MigrateSettingsState,
   MigrateSourceField,
   MigrateSupports,
 } from "./migrate-setup";

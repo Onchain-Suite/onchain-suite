@@ -1,0 +1,83 @@
+/* What the OAuth callback's redirect means, for a toast and the reopened
+ * dialog. Pure: no React, no network. */
+
+/** The params the backend adds to `/integrations?tab=migrate`. */
+export const OAUTH_RETURN_PARAMS = ["connected", "error", "connector"] as const;
+
+export interface OauthReturnParams {
+  connected?: string | null;
+  error?: string | null;
+  connector?: string | null;
+  /** Display name for a connector id; the id itself when it has none. */
+  label?: (id: string) => string;
+}
+
+export interface OauthReturn {
+  kind: "success" | "error";
+  /** The tool to reopen, when the redirect named one. */
+  connector: string | null;
+  message: string;
+}
+
+/**
+ * Friendly copy per callback code. `name` is the tool's display name, or null
+ * when the redirect did not say which tool (a provider's own error can come
+ * back without `connector`). Any code not listed (`provider_error`, or a
+ * provider's own string) is a generic failure: the raw code is never shown.
+ */
+export function oauthErrorMessage(code: string, name: string | null): string {
+  switch (code) {
+    case "access_denied":
+      return name
+        ? `You cancelled on ${name}. Nothing was connected.`
+        : "You cancelled the sign-in. Nothing was connected.";
+    case "not_configured":
+      return `Connecting ${name ?? "this tool"} isn't ready on our side yet. Nothing was connected.`;
+    case "connect_failed":
+      return name
+        ? `${name} didn't accept the connection. Try again, or ask your ${name} admin.`
+        : "The connection wasn't accepted. Try again, or ask your admin.";
+    case "verify_failed":
+      return name
+        ? `We connected to ${name} but couldn't read your contacts. Check the connecting user has access to contacts, then try again.`
+        : "We connected but couldn't read your contacts. Check the connecting user has access to contacts, then try again.";
+    case "invalid_state":
+    case "missing_code":
+      return "The sign-in link expired. Start again.";
+    default:
+      return name
+        ? `Couldn't connect ${name}. Try again, or ask your ${name} admin.`
+        : "Couldn't connect. Try again.";
+  }
+}
+
+/** A param's value, or null when it is missing or blank. */
+function present(value?: string | null): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+  return trimmed;
+}
+
+/** Null when the address carries neither `connected` nor `error`. */
+export function oauthReturnMessage(
+  params: OauthReturnParams
+): OauthReturn | null {
+  const nameOf = (id: string | null) =>
+    id ? (params.label?.(id) ?? id) : null;
+  const connected = present(params.connected);
+  if (connected) {
+    return {
+      kind: "success",
+      connector: connected,
+      message: `${nameOf(connected)} connected`,
+    };
+  }
+  const error = present(params.error);
+  if (!error) return null;
+  const connector = present(params.connector);
+  return {
+    kind: "error",
+    connector,
+    message: oauthErrorMessage(error, nameOf(connector)),
+  };
+}

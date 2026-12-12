@@ -2,7 +2,7 @@
 
 import type { AxiosRequestConfig } from "axios";
 
-import { API_BASE_URL, apiClient } from "@/lib/api-client";
+import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
 import type {
@@ -201,17 +201,6 @@ export const connectionsService = {
       orgId
     );
     return toMigrationResult(data);
-  },
-
-  /**
-   * OAuth has to be a top-level navigation (the backend answers with a 302 to
-   * the provider). The proxy turns `orgId` into the `x-org-id` header, since a
-   * navigation cannot carry one.
-   */
-  oauthAuthorizeUrl(connector: string, orgId?: string): string {
-    const resolved = pickOrgId(orgId);
-    const qs = resolved ? `?orgId=${encodeURIComponent(resolved)}` : "";
-    return `${API_BASE_URL}${integration(`oauth/${connector}/authorize`)}${qs}`;
   },
 
   async whatsappWebhookSetup(orgId?: string): Promise<WhatsAppWebhookSetup> {

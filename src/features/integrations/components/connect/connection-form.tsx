@@ -1,15 +1,13 @@
 "use client";
 
-import { ArrowUpRight03Icon } from "@hugeicons/core-free-icons";
 import type { FormEvent } from "react";
 import { useId, useState } from "react";
 
-import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
 import { ConnectorFieldInput } from "./connector-field-input";
-import { connectionsService } from "@/integrations/connections.service";
+import { OauthConnectPanel } from "./oauth-connect-panel";
 import type { ConnectionSummary } from "@/integrations/contracts";
 import { useConnectionMutations } from "@/integrations/hooks/use-connections";
 import type { ConnectorDef } from "@/integrations/types/connectors";
@@ -18,11 +16,6 @@ import {
   missingFields,
   toCredentials,
 } from "@/integrations/utils/connections";
-
-const ArrowTopRightOnSquareIcon = hugeicon(
-  ArrowUpRight03Icon,
-  "ArrowTopRightOnSquareIcon"
-);
 
 export interface ConnectionFormProps {
   def: ConnectorDef;
@@ -51,35 +44,7 @@ export function ConnectionForm({
   const [touched, setTouched] = useState(false);
 
   if (def.connect === "oauth") {
-    return (
-      <div className="space-y-3">
-        <p className="text-sm text-muted-foreground">
-          You&apos;ll sign in to {def.label} and approve read access, then come
-          straight back here.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            onClick={() =>
-              window.location.assign(
-                connectionsService.oauthAuthorizeUrl(def.id, orgId ?? undefined)
-              )
-            }
-          >
-            <ArrowTopRightOnSquareIcon
-              aria-hidden="true"
-              className="mr-1.5 size-4"
-            />
-            Continue to {def.label}
-          </Button>
-          {onCancel ? (
-            <Button size="sm" variant="outline" onClick={onCancel}>
-              Cancel
-            </Button>
-          ) : null}
-        </div>
-      </div>
-    );
+    return <OauthConnectPanel def={def} orgId={orgId} onCancel={onCancel} />;
   }
 
   const missing = missingFields(def, values);

@@ -8,6 +8,7 @@ import { ga4Service } from "./ga4.service";
 import { googleSheetsService } from "./google-sheets.service";
 import { identityWebhooksService } from "./identity-webhooks.service";
 import { indexerStreamsService } from "./indexer-streams.service";
+import { oauthService } from "./oauth.service";
 import { pushSourcesService } from "./push-sources.service";
 
 /** Prefix shared with the Settings Telegram/Discord cards, so saving here
@@ -40,6 +41,10 @@ export const connectionsKeys = {
    *  Outside the connections prefix: a save must not re-read it. */
   sheetsOauth: (orgId: string | null) =>
     ["organization", "integrations", "google-sheets-oauth", orgId] as const,
+  /** Which OAuth providers (HubSpot, Salesforce, Intercom) this server can
+   *  connect. Outside the connections prefix: a save must not re-read it. */
+  oauthStatus: (orgId: string | null) =>
+    ["organization", "integrations", "oauth-status", orgId] as const,
   /** The workspace's GA4 service account. Outside the connections prefix for
    *  the same reason. */
   ga4ServiceAccount: (orgId: string | null) =>
@@ -89,6 +94,16 @@ export const connectionsQueries = {
       retry: false,
       staleTime: 5 * 60_000,
       queryFn: () => googleSheetsService.oauthStatus(orgId ?? undefined),
+    }),
+
+  /** Any org member. Null when the server has no route yet (a 404), which
+   *  callers read as "unknown". Changes only when ops add an OAuth app. */
+  oauthStatus: (orgId: string | null) =>
+    queryOptions({
+      queryKey: connectionsKeys.oauthStatus(orgId),
+      retry: false,
+      staleTime: 30 * 60_000,
+      queryFn: ({ signal }) => oauthService.status(signal, orgId ?? undefined),
     }),
 
   /** OWNER/ADMIN only: gate with `enabled`. Read only (never creates the

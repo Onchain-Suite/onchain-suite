@@ -8,6 +8,7 @@ import {
   SourceCodeIcon,
   WebhookIcon,
 } from "@hugeicons/core-free-icons";
+import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -23,9 +24,14 @@ import { EventsTab } from "../components/events-tab";
 import { IntegrationsAnswerLine } from "../components/integrations-answer-line";
 import { MigrateList } from "../components/migrate/migrate-list";
 import { SourceDirectory } from "../components/sources/source-directory";
+import { connectionsKeys } from "../connections.queries";
 import { CONNECTORS } from "../data/connectors";
 import { useSourceDeepLink } from "../hooks/use-source-deep-link";
-import { oauthReturnMessage } from "../utils/connections";
+import {
+  OAUTH_RETURN_PARAMS,
+  type OauthReturn,
+  oauthReturnMessage,
+} from "../utils/oauth-return";
 import { ChannelsTab } from "@/channels/client";
 
 /**
@@ -79,10 +85,12 @@ export default function IntegrationsPage() {
     if (isTab(tabFromUrl)) setActiveTab(tabFromUrl);
   }, [tabFromUrl]);
 
-  // Back from an OAuth consent screen: say how it went, once, then drop the
-  // params so a reload doesn't repeat it.
+  // Back from an OAuth consent screen: say how it went, once, reopen that
+  // tool's dialog (with the error inline when it failed), then drop the params
+  // so a reload doesn't repeat it.
+  const queryClient = useQueryClient();
   const oauthHandled = useRef(false);
-  const [reopen, setReopen] = useState<string | null>(null);
+  const [reopen, setReopen] = useState<OauthReturn | null>(null);
   // `?source=` (and the Sheets Google sign-in's return) reopens that source.
   const reopenSource = useSourceDeepLink();
   useEffect(() => {
@@ -98,13 +106,16 @@ export default function IntegrationsPage() {
     oauthHandled.current = true;
     if (outcome.kind === "success") {
       toast.success(outcome.message);
-      setReopen(params.get("connected"));
+      // The new connection is server-side only: read it so the dialog opens
+      // on "Connected" with the import ready to start.
+      queryClient.invalidateQueries({ queryKey: connectionsKeys.all });
     } else {
       toast.error(outcome.message);
     }
-    for (const k of ["connected", "error", "connector"]) params.delete(k);
+    setReopen(outcome);
+    for (const k of OAUTH_RETURN_PARAMS) params.delete(k);
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  }, [pathname, router, searchParamsString]);
+  }, [pathname, queryClient, router, searchParamsString]);
 
   const handleTabChange = useCallback(
     (tab: TabId) => {

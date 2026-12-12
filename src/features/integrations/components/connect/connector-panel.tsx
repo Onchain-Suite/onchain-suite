@@ -62,7 +62,9 @@ export function ConnectorPanel({
     return (
       <Alert>
         <AlertDescription>
-          Only a workspace owner or admin can connect {def.label}.
+          {def.connect === "oauth"
+            ? `Ask a workspace owner or admin to connect ${def.label}.`
+            : `Only a workspace owner or admin can connect ${def.label}.`}
         </AlertDescription>
       </Alert>
     );

@@ -3,7 +3,8 @@
 import { Alert02Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
-import { hugeicon } from "@/components/common";
+import { hugeicon, Icon } from "@/components/common";
+import { Alert, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -26,6 +27,9 @@ const ExclamationTriangleIcon = hugeicon(
 
 export interface MigrateDialogProps {
   migration: Migration | null;
+  /** Why the last OAuth sign-in for this tool failed, shown above the
+   *  connect button. Cleared when the dialog closes. */
+  oauthError?: string | null;
   onOpenChange: (open: boolean) => void;
 }
 
@@ -33,7 +37,11 @@ export interface MigrateDialogProps {
  * Migrating from one tool: what comes across and what does not, then connect
  * and run. Tools with no importer yet get the CSV route, said plainly.
  */
-export function MigrateDialog({ migration, onOpenChange }: MigrateDialogProps) {
+export function MigrateDialog({
+  migration,
+  oauthError = null,
+  onOpenChange,
+}: MigrateDialogProps) {
   const def = migration ? connectorFor(migration.id) : null;
   const isFile = migration?.category === "file";
 
@@ -68,6 +76,14 @@ export function MigrateDialog({ migration, onOpenChange }: MigrateDialogProps) {
               ) : null}
               <p className="text-muted-foreground">{MIGRATION_CONSENT}</p>
             </div>
+
+            {def && oauthError ? (
+              <Alert variant="destructive">
+                <Icon icon={Alert02Icon} />
+                <AlertTitle>{def.label} wasn&apos;t connected</AlertTitle>
+                <AlertDescription>{oauthError}</AlertDescription>
+              </Alert>
+            ) : null}
 
             {def ? (
               <ConnectorPanel def={def}>

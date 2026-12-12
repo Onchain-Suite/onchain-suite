@@ -89,6 +89,13 @@ export type {
   IndexerSigningSecretBody,
   IndexerStreamEndpoint,
 } from "./indexer-streams";
+export type {
+  OauthAuthorizeOptions,
+  OauthConnector,
+  OauthProviderStatus,
+  OauthReturnErrorCode,
+  OauthStatus,
+} from "./oauth";
 export type { PushSourceKey, PushSourceStatus } from "./push-sources";
 export type {
   ConnectorRunStartOptions,

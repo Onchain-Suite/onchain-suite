@@ -37,6 +37,7 @@ import type {
   MigrationCategory,
 } from "@/integrations/types/sources";
 import { findConnection } from "@/integrations/utils/connections";
+import type { OauthReturn } from "@/integrations/utils/oauth-return";
 import {
   migrationCoverage,
   migrationsOfCategory,
@@ -82,15 +83,26 @@ const CSV = MIGRATIONS.find((m) => m.category === "file");
  * with a backend importer connect and run in the dialog; the rest take the CSV
  * route, and their cards say so.
  */
-export function MigrateList({ reopen = null }: { reopen?: string | null }) {
+export interface MigrateListProps {
+  /** Back from an OAuth sign-in: the tool to reopen, and how it went. */
+  reopen?: OauthReturn | null;
+}
+
+export function MigrateList({ reopen = null }: MigrateListProps) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<MigrationCategory | "all">("all");
   const [picked, setPicked] = useState<Migration | null>(null);
-  // Back from OAuth: reopen that tool's dialog so the migration can start.
+  const [oauthError, setOauthError] = useState<string | null>(null);
+  // Back from OAuth: reopen that tool's dialog so the migration can start,
+  // or so the person sees what went wrong next to the button to try again.
   useEffect(() => {
-    if (!reopen) return;
-    const m = MIGRATIONS.find((x) => connectorFor(x.id)?.id === reopen);
-    if (m) setPicked(m);
+    if (!reopen?.connector) return;
+    const m = MIGRATIONS.find(
+      (x) => connectorFor(x.id)?.id === reopen.connector
+    );
+    if (!m) return;
+    setPicked(m);
+    setOauthError(reopen.kind === "error" ? reopen.message : null);
   }, [reopen]);
   const { connections } = useConnections();
   const requested = useRequestedSources();
@@ -202,8 +214,11 @@ export function MigrateList({ reopen = null }: { reopen?: string | null }) {
 
       <MigrateDialog
         migration={picked}
+        oauthError={oauthError}
         onOpenChange={(open) => {
-          if (!open) setPicked(null);
+          if (open) return;
+          setPicked(null);
+          setOauthError(null);
         }}
       />
     </>

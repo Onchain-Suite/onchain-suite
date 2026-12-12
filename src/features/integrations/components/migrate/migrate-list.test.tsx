@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { MigrateList } from "./migrate-list";
 import { MIGRATIONS } from "@/integrations/data/migrations";
+import type { Migration } from "@/integrations/types/sources";
 
 vi.mock("@/integrations/hooks/use-connections", () => ({
   useConnections: () => ({
@@ -12,9 +13,19 @@ vi.mock("@/integrations/hooks/use-connections", () => ({
 }));
 
 // The dialog connects and runs a migration; the list only has to open it.
+interface DialogStubProps {
+  migration: Migration | null;
+  oauthError?: string | null;
+}
+
 vi.mock("./migrate-dialog", () => ({
-  MigrateDialog: ({ migration }: { migration: { name: string } | null }) =>
-    migration ? <div role="dialog">Migrate from {migration.name}</div> : null,
+  MigrateDialog: ({ migration, oauthError }: DialogStubProps) =>
+    migration ? (
+      <div role="dialog">
+        Migrate from {migration.name}
+        {oauthError ? <p>{oauthError}</p> : null}
+      </div>
+    ) : null,
 }));
 
 const card = (name: string) =>
@@ -90,5 +101,37 @@ describe("MigrateList", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent(
       "Migrate from Mailchimp"
     );
+  });
+
+  it("reopens the tool after OAuth, with the failure inline", () => {
+    render(
+      <MigrateList
+        reopen={{
+          kind: "error",
+          connector: "hubspot",
+          message: "You cancelled on HubSpot. Nothing was connected.",
+        }}
+      />
+    );
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("Migrate from HubSpot");
+    expect(dialog).toHaveTextContent("You cancelled on HubSpot.");
+  });
+
+  it("reopens the tool after a successful OAuth without an error", () => {
+    render(
+      <MigrateList
+        reopen={{
+          kind: "success",
+          connector: "salesforce",
+          message: "Salesforce connected",
+        }}
+      />
+    );
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("Migrate from Salesforce");
+    expect(dialog).not.toHaveTextContent("Salesforce connected");
   });
 });

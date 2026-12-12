@@ -22,6 +22,7 @@ export function BrandLogoImage({ logo, box }: BrandLogoImageProps) {
       alt=""
       width={size.width}
       height={size.height}
+      unoptimized={logo.unoptimized}
       className={`sp-logo sp-logo-${logo.kind}`}
     />
   );

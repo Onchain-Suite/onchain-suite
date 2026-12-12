@@ -3,6 +3,8 @@ import type { CSSProperties } from "react";
 import { BrandLogoImage } from "./brand-logo-image";
 import { PlayWhenVisible } from "./play-when-visible";
 import {
+  type BrandLogo,
+  logoFor,
   ORBIT_INNER,
   ORBIT_OUTER,
   type OrbitLogo,
@@ -24,6 +26,7 @@ const INNER_RY = 0.48;
 
 interface PlacedLogo extends OrbitNode {
   item: OrbitLogo;
+  logo: BrandLogo | null;
 }
 
 interface Ring {
@@ -36,6 +39,7 @@ const place = (items: ReadonlyArray<OrbitLogo>, ring: Ring): PlacedLogo[] =>
   orbitLayout(items.length, { width: W, height: H, ...ring }).map((n, i) => ({
     ...n,
     item: items[i],
+    logo: logoFor(items[i].id),
   }));
 
 const PLACED: ReadonlyArray<PlacedLogo> = [
@@ -150,7 +154,7 @@ export function SupportOrbit() {
           }
         >
           <span className="sp-node-tile">
-            <BrandLogoImage logo={n.item.logo} box={32} />
+            {n.logo ? <BrandLogoImage logo={n.logo} box={32} /> : null}
           </span>
         </div>
       ))}

@@ -1,0 +1,135 @@
+/* /support integration grid: the connecting steps, category chips and the
+   grouped tiles. Split from support.css to keep each file in budget; same
+   conventions (scoped under .ns, theme tokens only). */
+.ns .steps3n.sp-steps {
+  margin-top: 0;
+  margin-bottom: 56px;
+}
+.ns .logos.sp-int > * {
+  flex-direction: column;
+  gap: 10px;
+  height: 116px;
+  font-size: 15.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: center;
+  padding: 0 12px;
+}
+.ns .logos.sp-int img,
+.ns .logos.sp-int .sp-mono,
+.ns .logos.sp-int .sp-ours {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  flex: none;
+}
+/* A brand's own square icon fills the box under the same rounded mask; in
+   the dark theme it needs no light plate (it brings its own colour). */
+.ns .logos.sp-int img.sp-logo-tile {
+  object-fit: cover;
+  padding: 0;
+  background: none;
+}
+.ns .sp-mono {
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--grey);
+}
+/* Built by us (contracts, SDK, CSV, webhooks): our own mark on a plate. */
+.ns .sp-ours {
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.ns .sp-ours-mark {
+  width: 14px;
+  height: 21px;
+}
+.ns .logos.sp-int > a:focus-visible {
+  outline-offset: -3px;
+  border-radius: 0;
+}
+
+/* Category chips: one row above the groups. The groups all show until a chip
+   is picked, and with scripting off there are no chips at all. */
+.ns .sp-chips,
+.ns .sp-group-h {
+  /* In line with the section heading and steps above (.log-h). */
+  padding-inline: 56px;
+}
+.ns .sp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+.ns .sp-chips .btn {
+  flex: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.ns .sp-chips .btn[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.ns .sp-chips .btn[aria-pressed="true"] .sp-chip-n {
+  color: inherit;
+  opacity: 0.7;
+}
+.ns .sp-chip-n {
+  font: 500 12px var(--mono);
+  color: var(--grey);
+  margin-left: 2px;
+}
+@media (scripting: none) {
+  .ns .sp-chips {
+    display: none;
+  }
+}
+.ns .sp-groups {
+  display: grid;
+  gap: 44px;
+}
+.ns .sp-group-h {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ns .logos.sp-int > .sp-fill-mob {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .ns .logos.sp-int > .sp-fill-mob {
+    display: block;
+    border-left: 1px solid var(--line);
+  }
+  .ns .steps3n.sp-steps {
+    margin-top: 0;
+    margin-bottom: 40px;
+  }
+  /* One scrolling row on small screens instead of three wrapped ones. */
+  .ns .sp-chips,
+  .ns .sp-group-h {
+    padding-inline: 20px;
+  }
+  .ns .sp-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-bottom: 24px;
+  }
+  .ns .sp-groups {
+    gap: 32px;
+  }
+}

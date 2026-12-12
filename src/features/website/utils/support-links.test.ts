@@ -2,33 +2,41 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { fitBox, integrationConnectUrl, orbitLayout } from "./support-links";
+import { fitBox, integrationUrl, orbitLayout } from "./support-links";
+import { VENDOR_LOGOS } from "@/integrations";
 import {
   HELP_CHANNELS,
   SUPPORT_FAQ,
   SUPPORT_HERO,
 } from "@/website/data/support-copy";
 import {
+  logoFor,
   LOGOS,
   ORBIT_INNER,
+  ORBIT_LABEL,
   ORBIT_OUTER,
-  SUPPORT_INTEGRATIONS,
 } from "@/website/data/support-integrations";
 
 const PUBLIC = path.resolve(__dirname, "../../../../public");
 
-describe("integrationConnectUrl", () => {
-  it("opens the right Integrations tab with the connect id", () => {
-    expect(integrationConnectUrl("migrate", "hubspot")).toBe(
+describe("integrationUrl", () => {
+  it("opens the right Integrations tab with the id to open", () => {
+    expect(integrationUrl("migrate", { param: "connect", id: "hubspot" })).toBe(
       "https://app.onchainsuite.com/integrations?tab=migrate&connect=hubspot"
     );
-    expect(integrationConnectUrl("apps", "google-lead-ads")).toBe(
-      "https://app.onchainsuite.com/integrations?tab=apps&connect=google-lead-ads"
+    expect(integrationUrl("sources", { param: "source", id: "ga4" })).toBe(
+      "https://app.onchainsuite.com/integrations?tab=sources&source=ga4"
+    );
+  });
+
+  it("opens just the tab when there is nothing to open", () => {
+    expect(integrationUrl("sources", null)).toBe(
+      "https://app.onchainsuite.com/integrations?tab=sources"
     );
   });
 
   it("encodes an id rather than letting it break the query", () => {
-    expect(integrationConnectUrl("apps", "a&b=c")).toBe(
+    expect(integrationUrl("apps", { param: "connect", id: "a&b=c" })).toBe(
       "https://app.onchainsuite.com/integrations?tab=apps&connect=a%26b%3Dc"
     );
   });
@@ -97,11 +105,6 @@ describe("fitBox", () => {
 });
 
 describe("support copy", () => {
-  it("has a unique id per integration tile", () => {
-    const ids = SUPPORT_INTEGRATIONS.map((i) => i.id);
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-
   it("points local logos at files that exist in /public", () => {
     for (const logo of Object.values(LOGOS)) {
       if (logo.src.startsWith("/")) {
@@ -110,30 +113,44 @@ describe("support copy", () => {
     }
   });
 
-  it("loads remote logos only from the company's Cloudinary folder", () => {
+  it("loads remote logos only from our Cloudinary or the app's logo map", () => {
+    const vendorFiles = new Set(Object.values(VENDOR_LOGOS));
     for (const logo of Object.values(LOGOS)) {
       if (logo.src.startsWith("/")) continue;
-      expect(
-        logo.src.startsWith(
-          "https://res.cloudinary.com/dwnkqkx8q/image/upload/"
-        )
-      ).toBe(true);
+      const ours = logo.src.startsWith(
+        "https://res.cloudinary.com/dwnkqkx8q/image/upload/"
+      );
+      expect(ours || vendorFiles.has(logo.src)).toBe(true);
+      // Only Cloudinary is an image-optimizer origin (next.config).
+      expect(Boolean(logo.unoptimized)).toBe(!ours);
     }
   });
 
-  it("puts every hero logo on exactly one ring", () => {
-    const names = [...ORBIT_OUTER, ...ORBIT_INNER].map((o) => o.name);
-    expect(new Set(names).size).toBe(names.length);
+  it("puts every hero logo on exactly one ring, each with a logo", () => {
+    const ring = [...ORBIT_OUTER, ...ORBIT_INNER];
+    expect(new Set(ring.map((o) => o.name)).size).toBe(ring.length);
+    for (const o of ring) expect(logoFor(o.id)).not.toBeNull();
+    // The pulse order in support-orbit.tsx has one slot per spoke.
+    expect(ring).toHaveLength(12);
+  });
+
+  it("shows GA4 with Google's own mark, as the app does", () => {
+    expect(logoFor("ga4")?.src).toBe(VENDOR_LOGOS.ga4);
+  });
+
+  it("names every hero logo in the text equivalent", () => {
+    for (const o of [...ORBIT_OUTER, ...ORBIT_INNER])
+      expect(ORBIT_LABEL).toContain(o.name);
   });
 
   it("uses no em-dash anywhere in the copy", () => {
     const text = JSON.stringify({
       SUPPORT_HERO,
       HELP_CHANNELS,
-      SUPPORT_INTEGRATIONS,
       SUPPORT_FAQ,
       ORBIT_OUTER,
       ORBIT_INNER,
+      ORBIT_LABEL,
     });
     expect(text.includes(String.fromCharCode(0x2014))).toBe(false);
   });

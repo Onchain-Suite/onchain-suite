@@ -108,6 +108,9 @@ export const COMPANY = {
   based: "Birmingham, United Kingdom",
   /** Registered with the ICO as a data protection fee payer (confirmed 22 Nov 2026). */
   icoRegistration: "ZC229106",
+  /** Where security issues and suspicious messages are reported (confirmed
+   * as an address we own, 12 Dec 2026). Same as site-bundle.jsx COMPANY. */
+  securityEmail: "security@onchainsuite.com",
 } as const;
 
 /** F12. /about has no numbers section (Olusegun, 25 Nov 2026). */

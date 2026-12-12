@@ -1,0 +1,313 @@
+/* /support page. Scoped under .ns and built only on the site's own tokens
+   (ns.css: --ink, --grey, --soft, --line, --panel, --bg, --sky, --accent), so
+   the dark theme in ns-dark.css re-colours it with no extra work beyond the
+   logo plates at the bottom.
+
+   Motion rule: every element's resting style is the finished picture and the
+   keyframes only describe how it gets there or how it breathes. ns.css turns
+   all animation off under prefers-reduced-motion, which therefore leaves the
+   static composition, and [data-paused] (set by PlayWhenVisible while the art
+   is off screen) freezes the loops. */
+
+@keyframes sp-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes sp-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+@keyframes sp-float {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes sp-flow {
+  to {
+    stroke-dashoffset: -400;
+  }
+}
+@keyframes sp-twinkle {
+  50% {
+    opacity: 0.15;
+  }
+}
+@keyframes sp-ripple {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.5;
+  }
+  60%,
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+/* One trip inward per cycle: the dash enters at the logo, reaches the mark at
+   ~38% of the loop, then rests out of sight until the next turn. */
+@keyframes sp-pulse {
+  0% {
+    stroke-dashoffset: 0.12;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  34% {
+    opacity: 1;
+  }
+  38%,
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+
+.ns .sp-hero {
+  padding-bottom: 40px;
+}
+.ns .sp-hero .tag {
+  margin-bottom: 22px;
+}
+
+/* ---------- hero art ---------- */
+.ns .sp-orbit {
+  --sp-spoke: color-mix(in oklab, var(--sky) 38%, var(--line));
+  --sp-tile: clamp(40px, 6.2vw, 60px);
+  position: relative;
+  width: min(880px, 100%);
+  aspect-ratio: 1000 / 560;
+  margin: 56px auto 0;
+}
+.ns .sp-orbit[data-paused] * {
+  animation-play-state: paused !important;
+}
+.ns .sp-orbit-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ns .sp-orbit-svg * {
+  vector-effect: non-scaling-stroke;
+}
+.ns .sp-guide {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 9;
+  animation: sp-flow 90s linear infinite;
+}
+.ns .sp-guide-in {
+  animation-direction: reverse;
+  animation-duration: 120s;
+}
+.ns .sp-star {
+  fill: var(--sky);
+  opacity: 0.45;
+  animation: sp-twinkle 7s ease-in-out calc(var(--i) * -0.9s) infinite;
+}
+.ns .sp-spoke {
+  fill: none;
+  stroke: var(--sp-spoke);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: sp-draw 1.3s cubic-bezier(0.2, 0.8, 0.2, 1)
+    calc(0.35s + var(--i) * 0.07s) both;
+}
+.ns .sp-pulse {
+  fill: none;
+  stroke: var(--sky);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.12 2;
+  stroke-dashoffset: -1;
+  opacity: 0;
+  /* Twelve spokes, one slot each: a pulse lands about once a second. */
+  animation: sp-pulse 12s cubic-bezier(0.45, 0, 0.3, 1) calc(2s + var(--p) * 1s)
+    infinite;
+}
+
+.ns .sp-hub {
+  --sp-hub: calc(var(--sp-tile) * 1.65);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--sp-hub);
+  height: var(--sp-hub);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+}
+.ns .sp-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 30%;
+  border: 1px solid var(--sky);
+  opacity: 0;
+  animation: sp-ripple 4.8s ease-out 2.4s infinite;
+}
+.ns .sp-ripple-2 {
+  animation-delay: 4.8s;
+}
+.ns .sp-hub-tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 28%;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 0 0 8px color-mix(in oklab, var(--sky) 9%, transparent),
+    0 24px 48px -24px rgba(23, 39, 224, 0.45);
+  animation: sp-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+}
+.ns .sp-hub-mark {
+  width: calc(var(--sp-hub) * 0.3);
+  height: calc(var(--sp-hub) * 0.45);
+}
+
+.ns .sp-node {
+  position: absolute;
+  width: var(--sp-tile);
+  height: var(--sp-tile);
+  transform: translate(-50%, -50%);
+}
+.ns .sp-node-tile {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 28px -18px rgba(16, 24, 40, 0.35);
+  animation:
+    sp-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.5s + var(--i) * 0.08s) both,
+    sp-float 8s ease-in-out calc(var(--i) * -1.1s) infinite;
+  transition:
+    translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.3s,
+    border-color 0.3s;
+}
+.ns .sp-node:hover .sp-node-tile {
+  translate: 0 -4px;
+  border-color: color-mix(in oklab, var(--sky) 45%, var(--line));
+  box-shadow: 0 18px 32px -18px rgba(23, 39, 224, 0.45);
+}
+.ns .sp-node-tile .sp-logo-tile {
+  width: 52%;
+  height: 52%;
+  border-radius: 24%;
+  object-fit: cover;
+}
+.ns .sp-node-tile .sp-logo-mark {
+  width: 46%;
+  height: 46%;
+  object-fit: contain;
+}
+
+/* ---------- ways to get help ---------- */
+.ns .cards.sp-ways > div {
+  padding-bottom: 28px;
+  gap: 12px;
+}
+.ns .sp-ways .h4 {
+  font-weight: 600;
+}
+.ns .sp-ways p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--soft);
+}
+.ns .sp-ways ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.ns .sp-ways .sp-ic {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.ns .sp-ways .sp-ic svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Inline links in body copy: ink with a sky underline reads in both themes. */
+.ns .sp-link {
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--sky) 60%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+.ns .sp-link:hover {
+  text-decoration-color: var(--sky);
+}
+
+/* ---------- faq ---------- */
+.ns .faq.sp-faq details p:has(+ .sp-faq-links) {
+  margin-bottom: 10px;
+}
+.ns .faq.sp-faq .sp-faq-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+@media (max-width: 1000px) {
+  .ns .sp-orbit {
+    margin-top: 40px;
+  }
+  .ns .sp-node-tile {
+    border-radius: 12px;
+  }
+}
+@media (max-width: 520px) {
+  /* Taller box on phones: the SVG stretches with it (preserveAspectRatio
+     none, non-scaling strokes) and the logo layer is in percentages, so the
+     spokes still meet their logos. */
+  .ns .sp-orbit {
+    --sp-tile: 34px;
+    aspect-ratio: 1000 / 760;
+  }
+  .ns .sp-hub {
+    --sp-hub: calc(var(--sp-tile) * 1.5);
+  }
+  .ns .sp-hub-tile {
+    box-shadow:
+      0 0 0 5px color-mix(in oklab, var(--sky) 9%, transparent),
+      0 16px 32px -20px rgba(23, 39, 224, 0.45);
+  }
+}
+
+/* Partner logos are other companies' artwork, some dark-on-transparent: like
+   the site's .logos tiles, they sit on a light plate in the dark theme. */
+:where([data-ns-theme="dark"]) .ns .sp-node-tile {
+  background: var(--dark-ink);
+}
+@media (prefers-color-scheme: dark) {
+  :where([data-ns-theme="system"]) .ns .sp-node-tile {
+    background: var(--dark-ink);
+  }
+}

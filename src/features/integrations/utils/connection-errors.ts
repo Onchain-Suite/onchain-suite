@@ -61,23 +61,28 @@ export function toError(e: unknown): ConnectionsError {
 export const isNotDeployed = (e: unknown): boolean =>
   e instanceof ConnectionsError && e.code === "NOT_DEPLOYED";
 
-/** Slack rejected the stored token (`SLACK_RECONNECT_REQUIRED`): connect
- *  again rather than show an error. */
-export const isReconnectRequired = (e: unknown): boolean =>
-  e instanceof ConnectionsError && /RECONNECT_REQUIRED/i.test(e.code);
+/** The app has never been connected for this workspace (backend, 2026-12-12). */
+const NOT_CONNECTED_CODES: ReadonlySet<string> = new Set([
+  "SLACK_NOT_CONNECTED",
+  "CANVA_NOT_CONNECTED",
+  "FIGMA_NOT_CONNECTED",
+]);
 
-/**
- * The app is not connected for this workspace (Canva, Figma, Slack). The
- * backend's code is not pinned down yet, so a `*NOT_CONNECTED*` code or a
- * "not connected" message on a 4xx both count.
- */
-export function isNotConnected(e: unknown): boolean {
-  if (!(e instanceof ConnectionsError)) return false;
-  if (/NOT_CONNECTED|NO_CONNECTION/i.test(e.code)) return true;
-  return (
-    e.status !== null &&
-    e.status >= 400 &&
-    e.status < 500 &&
-    /not connected/i.test(e.message)
-  );
-}
+/** The provider rejected the stored token: connect again. */
+const RECONNECT_CODES: ReadonlySet<string> = new Set([
+  "SLACK_RECONNECT_REQUIRED",
+  "CANVA_RECONNECT_REQUIRED",
+  "FIGMA_RECONNECT_REQUIRED",
+]);
+
+/** Not connected for this workspace: show Connect, not an error. */
+export const isNotConnected = (e: unknown): boolean =>
+  e instanceof ConnectionsError && NOT_CONNECTED_CODES.has(e.code);
+
+/** The token was rejected: show Connect with a Reconnect note, not an error. */
+export const isReconnectRequired = (e: unknown): boolean =>
+  e instanceof ConnectionsError && RECONNECT_CODES.has(e.code);
+
+/** Either way the answer is the Connect panel. */
+export const needsConnect = (e: unknown): boolean =>
+  isNotConnected(e) || isReconnectRequired(e);

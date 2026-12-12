@@ -143,6 +143,7 @@ export type {
 } from "./runs";
 export type {
   SlackAlertRule,
+  SlackAlertRuleInput,
   SlackAlerts,
   SlackAlertsBody,
   SlackAlertThreshold,

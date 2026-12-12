@@ -113,6 +113,9 @@ describe("safeReturnTo", () => {
       "/campaigns/c1/edit?step=message"
     );
     expect(safeReturnTo("/campaigns")).toBe("/campaigns");
+    expect(safeReturnTo("/automations/a1/builder?node=n2")).toBe(
+      "/automations/a1/builder?node=n2"
+    );
   });
 
   it("leaves off what the backend would refuse", () => {
@@ -121,8 +124,9 @@ describe("safeReturnTo", () => {
       "",
       "https://evil.example/integrations",
       "//evil.example",
-      "/automations/a1",
       "/integrationsx",
+      "/settings/team",
+      "/automations/../settings",
       "/campaigns/../settings",
       "/campaigns/%2F%2Fevil",
       "/campaigns/a%5Cb",

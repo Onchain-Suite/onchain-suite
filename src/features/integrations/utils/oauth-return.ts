@@ -94,11 +94,11 @@ export function withoutOauthParams(search: string): string {
 }
 
 /** Where the backend lets a provider hand the person back to (2026-12-12). */
-const RETURN_ROOTS = ["/integrations", "/campaigns"];
+const RETURN_ROOTS = ["/integrations", "/campaigns", "/automations"];
 
 /**
  * `returnTo` as the backend will accept it, or null to leave it off: a clean
- * path plus query under `/integrations` or `/campaigns`, with no `..`, no
+ * path plus query under `/integrations`, `/campaigns` or `/automations`, with no `..`, no
  * encoded or doubled slashes, no backslash and no fragment. Anything else the
  * backend would refuse, so it is never sent.
  */

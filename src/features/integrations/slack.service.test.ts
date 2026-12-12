@@ -42,7 +42,7 @@ describe("slackService", () => {
     expect(config?.headers).toMatchObject({ "x-org-id": "org_1" });
   });
 
-  it("saves every rule in one PUT", async () => {
+  it("saves every rule in one PUT, without the read-only error", async () => {
     requestSpy.mockResolvedValueOnce({
       data: { success: true, data: { team: null, rules: [] } },
     });
@@ -58,7 +58,10 @@ describe("slackService", () => {
     expect(requestSpy.mock.calls[0]?.[0]).toMatchObject({
       method: "PUT",
       url: "/organization/integrations/slack/alerts",
-      data: { rules },
+    });
+    // The read-only error is not sent back.
+    expect(requestSpy.mock.calls[0]?.[0]?.data).toEqual({
+      rules: [{ topic: "import.completed", channelId: "C9", enabled: true }],
     });
   });
 

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ConnectionsError } from "../utils/connection-errors";
-import { type ImportedImage, importFailure } from "../utils/content-import";
+import { importFailure } from "../utils/content-errors";
+import type { ImportedImage } from "../utils/content-import";
 
 export type ImportState =
   | { status: "idle" }

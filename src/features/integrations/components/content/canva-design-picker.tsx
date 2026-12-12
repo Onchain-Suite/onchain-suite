@@ -18,9 +18,11 @@ import { useConnections } from "@/integrations/hooks/use-connections";
 import { useDebouncedValue } from "@/integrations/hooks/use-debounced-value";
 import type { ContentImage } from "@/integrations/types/content-image";
 import {
-  isNotConnected,
   isNotDeployed,
+  isReconnectRequired,
+  needsConnect,
 } from "@/integrations/utils/connection-errors";
+import { importFailure } from "@/integrations/utils/content-errors";
 
 /** Search waits this long after the last keystroke. */
 export const CANVA_SEARCH_DEBOUNCE_MS = 300;
@@ -64,9 +66,14 @@ export function CanvaDesignPicker({
 
   const { error } = designs;
   if (error && isNotDeployed(error)) return <NotAvailable name="Canva" />;
-  if (error && isNotConnected(error)) {
+  if (error && needsConnect(error)) {
     return (
-      <ContentConnect id="canva" name="Canva" onBeforeLeave={onBeforeLeave} />
+      <ContentConnect
+        id="canva"
+        name="Canva"
+        onBeforeLeave={onBeforeLeave}
+        reconnect={isReconnectRequired(error)}
+      />
     );
   }
 
@@ -93,7 +100,7 @@ export function CanvaDesignPicker({
 
       {error ? (
         <p className="text-sm text-destructive" role="alert">
-          {error.message}
+          {importFailure(error).message}
         </p>
       ) : designs.isLoading ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

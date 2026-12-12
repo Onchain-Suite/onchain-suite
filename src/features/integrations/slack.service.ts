@@ -9,6 +9,7 @@ import type {
 } from "./contracts";
 import {
   toSlackAlerts,
+  toSlackAlertsBody,
   toSlackChannels,
   toSlackTestResult,
 } from "./utils/slack-alerts";
@@ -53,7 +54,7 @@ export const slackService = {
       {
         method: "PUT",
         url: url("alerts"),
-        data: { rules },
+        data: toSlackAlertsBody(rules),
         timeout: TIMEOUT_MS,
       },
       orgId

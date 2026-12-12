@@ -17,9 +17,11 @@ import { useAbortableImport } from "@/integrations/hooks/use-abortable-import";
 import { useConnections } from "@/integrations/hooks/use-connections";
 import type { ContentImage } from "@/integrations/types/content-image";
 import {
-  isNotConnected,
   isNotDeployed,
+  isReconnectRequired,
+  needsConnect,
 } from "@/integrations/utils/connection-errors";
+import { importFailure } from "@/integrations/utils/content-errors";
 import { framesByPage, linkedFrame } from "@/integrations/utils/content-import";
 import { checkFigmaLink } from "@/integrations/utils/figma-link";
 
@@ -82,9 +84,14 @@ export function FigmaFramePicker({
 
   const { error } = frames;
   if (error && isNotDeployed(error)) return <NotAvailable name="Figma" />;
-  if (error && isNotConnected(error)) {
+  if (error && needsConnect(error)) {
     return (
-      <ContentConnect id="figma" name="Figma" onBeforeLeave={onBeforeLeave} />
+      <ContentConnect
+        id="figma"
+        name="Figma"
+        onBeforeLeave={onBeforeLeave}
+        reconnect={isReconnectRequired(error)}
+      />
     );
   }
   if (state.status === "running" && picked) {
@@ -135,7 +142,7 @@ export function FigmaFramePicker({
         <Skeleton className="h-40 w-full rounded-lg" />
       ) : error ? (
         <p className="text-sm text-destructive" role="alert">
-          {error.message}
+          {importFailure(error).message}
         </p>
       ) : pages.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">

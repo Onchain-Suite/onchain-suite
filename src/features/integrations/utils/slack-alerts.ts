@@ -3,6 +3,7 @@ import { isJsonObject } from "@/lib/utils";
 import type {
   SlackAlertRule,
   SlackAlerts,
+  SlackAlertsBody,
   SlackAlertTopic,
   SlackChannel,
   SlackTestResult,
@@ -180,4 +181,18 @@ export function slackTestMessage(result: SlackTestResult): string {
   return result.error
     ? slackErrorMessage(result.error)
     : "Slack didn't take the test message. Try again.";
+}
+
+/** The PUT body: every rule, without the read-only `error`. */
+export function toSlackAlertsBody(
+  rules: readonly SlackAlertRule[]
+): SlackAlertsBody {
+  return {
+    rules: rules.map((r) => ({
+      topic: r.topic,
+      channelId: r.channelId,
+      enabled: r.enabled,
+      ...(r.threshold === undefined ? {} : { threshold: r.threshold }),
+    })),
+  };
 }

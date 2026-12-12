@@ -14,9 +14,9 @@ import { OauthConnectPanel } from "@/integrations/components/connect/oauth-conne
 import { useConnection } from "@/integrations/hooks/use-connections";
 import { useSlackAlerts } from "@/integrations/hooks/use-slack-alerts";
 import {
-  isNotConnected,
   isNotDeployed,
   isReconnectRequired,
+  needsConnect,
 } from "@/integrations/utils/connection-errors";
 import { connectionLabel } from "@/integrations/utils/connections";
 import { APPS_RETURN_TO } from "@/integrations/utils/oauth-return";
@@ -63,7 +63,7 @@ function SlackAlerts({ orgId, fallbackTeam }: SlackAlertsProps) {
     return <NotAvailable name="Slack alerts" />;
   // Not connected after all, or Slack rejected the token: connect again,
   // which is a state to act on, not an error.
-  if (error && (isNotConnected(error) || isReconnectRequired(error))) {
+  if (error && needsConnect(error)) {
     return (
       <div className="flex flex-col gap-3">
         {isReconnectRequired(error) ? (

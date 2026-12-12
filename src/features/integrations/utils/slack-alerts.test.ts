@@ -6,6 +6,7 @@ import {
   slackErrorMessage,
   slackTestMessage,
   toSlackAlerts,
+  toSlackAlertsBody,
   updateRule,
 } from "./slack-alerts";
 
@@ -166,5 +167,34 @@ describe("large transfer alerts", () => {
     expect(
       limited.find((r) => r.topic === "wallet.large_transfer")?.enabled
     ).toBe(true);
+  });
+});
+
+describe("toSlackAlertsBody", () => {
+  it("drops the read-only error and keeps a threshold where there is one", () => {
+    const body = toSlackAlertsBody([
+      {
+        topic: "campaign.sent",
+        channelId: "C1",
+        enabled: true,
+        error: "is_archived",
+      },
+      {
+        topic: "wallet.large_transfer",
+        channelId: "C2",
+        enabled: true,
+        error: null,
+        threshold: { minUsd: 5000, tokenAddress: null, minTokenAmount: null },
+      },
+    ]);
+    expect(body.rules).toEqual([
+      { topic: "campaign.sent", channelId: "C1", enabled: true },
+      {
+        topic: "wallet.large_transfer",
+        channelId: "C2",
+        enabled: true,
+        threshold: { minUsd: 5000, tokenAddress: null, minTokenAmount: null },
+      },
+    ]);
   });
 });

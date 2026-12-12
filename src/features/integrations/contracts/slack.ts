@@ -64,9 +64,12 @@ export interface SlackAlerts {
   rules: SlackAlertRule[];
 }
 
+/** A rule as sent: the server keeps `error`, so it is not sent back. */
+export type SlackAlertRuleInput = Omit<SlackAlertRule, "error">;
+
 /** `PUT /organization/integrations/slack/alerts` body: every rule. */
 export interface SlackAlertsBody {
-  rules: SlackAlertRule[];
+  rules: SlackAlertRuleInput[];
 }
 
 /** `POST /organization/integrations/slack/test` body. */

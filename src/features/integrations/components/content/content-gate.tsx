@@ -15,6 +15,8 @@ export interface ContentConnectProps {
   name: string;
   /** Save the email before leaving for the provider. */
   onBeforeLeave?: () => Promise<boolean>;
+  /** The provider rejected the stored token: say so above Connect. */
+  reconnect?: boolean;
 }
 
 /** Where the person is now, so consent brings them back to the editor. */
@@ -29,15 +31,24 @@ export function ContentConnect({
   id,
   name,
   onBeforeLeave,
+  reconnect = false,
 }: ContentConnectProps) {
   const { organizationId } = useConnection(id);
   return (
-    <OauthConnectPanel
-      def={{ id, label: name }}
-      orgId={organizationId}
-      returnTo={here()}
-      onBeforeLeave={onBeforeLeave}
-    />
+    <div className="flex flex-col gap-3">
+      {reconnect ? (
+        <p className="text-sm text-muted-foreground">
+          {name} stopped accepting this connection. Reconnect {name} to keep
+          importing.
+        </p>
+      ) : null}
+      <OauthConnectPanel
+        def={{ id, label: name }}
+        orgId={organizationId}
+        returnTo={here()}
+        onBeforeLeave={onBeforeLeave}
+      />
+    </div>
   );
 }
 

@@ -6,7 +6,8 @@
 /** The connectors the backend can run an OAuth flow for. HubSpot, Salesforce
  *  and Intercom connect only this way; Mailchimp, Klaviyo, Kit, Attio and
  *  beehiiv fall back to a pasted key while the server has no OAuth app for
- *  them (2026-12-12). */
+ *  them. Slack, Canva and Figma (apps, not migrations) also connect only this
+ *  way (2026-12-12). */
 export type OauthConnector =
   | "hubspot"
   | "salesforce"
@@ -15,7 +16,10 @@ export type OauthConnector =
   | "klaviyo"
   | "kit"
   | "attio"
-  | "beehiiv";
+  | "beehiiv"
+  | "slack"
+  | "canva"
+  | "figma";
 
 /** One provider in `GET /organization/integrations/oauth/status`. */
 export interface OauthProviderStatus {
@@ -43,6 +47,13 @@ export interface OauthStatus {
  */
 export interface OauthAuthorizeOptions {
   sandbox?: boolean;
+  /**
+   * An app path to come back to instead of the Migrate tab (2026-12-12), such
+   * as `/integrations?tab=apps` or the email editor. The backend only honours
+   * allowlisted paths and appends the same `connected` / `error` /
+   * `connector` params to it.
+   */
+  returnTo?: string;
 }
 
 /**

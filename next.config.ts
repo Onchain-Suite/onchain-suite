@@ -95,8 +95,10 @@ const APP_CSP_REPORT_ONLY = [
   // Logo CDNs: chain/protocol icons from DefiLlama, token icons from Covalent
   // (audience on-chain columns); connector-card favicons from DuckDuckGo plus
   // vendor logo files it lacks (integrations/data/vendor-logos.ts). Declared
-  // so they survive the flip to enforce.
-  "img-src 'self' data: blob: https://res.cloudinary.com https://*.clarity.ms https://icons.llamao.fi https://logos.covalenthq.com https://icons.duckduckgo.com https://substackcdn.com https://iterable.com https://dune.com https://www.gstatic.com https://*.google-analytics.com https://*.googletagmanager.com",
+  // so they survive the flip to enforce. *.canva.com, *.figma.com and Figma's
+  // render bucket: design and frame thumbnails in the email editor's Import
+  // from Canva / Figma pickers (integrations/components/content).
+  "img-src 'self' data: blob: https://res.cloudinary.com https://*.clarity.ms https://icons.llamao.fi https://logos.covalenthq.com https://icons.duckduckgo.com https://substackcdn.com https://iterable.com https://dune.com https://www.gstatic.com https://*.google-analytics.com https://*.googletagmanager.com https://*.canva.com https://*.figma.com https://figma-alpha-api.s3.us-west-2.amazonaws.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   // basket.databuddy.cc is Databuddy's event + session-replay ingest endpoint.
   // *.ingest.de.sentry.io: Sentry error reports (the org's EU ingest host, from

@@ -6,6 +6,7 @@ import {
 } from "../data/merge-tags";
 import type { DocMark, DocNode, SocialLink } from "../types/email-doc";
 import { sectionRule, sectionShows } from "./doc-text";
+import { emailImageLink, emailImageTag } from "./email-image";
 import { safeHref, safeSrc, sanitizeEmailHtml } from "./email-safety";
 
 /**
@@ -202,12 +203,9 @@ export function renderEmailHtml(doc: DocNode, opts: RenderOptions): string {
         const caption = String(n.attrs?.caption ?? "");
         const link = n.attrs?.href ? safeHref(n.attrs.href) : "";
         const img = src
-          ? `<img src="${escAttr(src)}" alt="${alt}" width="552" style="display:block;width:100%;max-width:552px;border:0;border-radius:6px">`
+          ? emailImageTag(escAttr(src), alt, n.attrs?.width)
           : `<div style="padding:48px 16px;background-color:#eef1fb;border-radius:6px;text-align:center;${font(13, 500)};color:${accent}">${alt || "Image"}</div>`;
-        /* The link goes inside the cell: Outlook ignores links wrapped around tables. */
-        const linked = link
-          ? `<a href="${escAttr(fill(link))}" style="text-decoration:none">${img}</a>`
-          : img;
+        const linked = emailImageLink(link && escAttr(fill(link)), img);
         const cap = caption
           ? `<p style="margin:8px 0 0;${font(13, 400, 1.5)};color:${MUTED};text-align:center">${escText(fill(caption))}</p>`
           : "";

@@ -6,6 +6,7 @@ import { getSelectedOrganizationId } from "@/lib/utils";
 import { integration, request } from "./connections.service";
 import type { OauthAuthorizeOptions, OauthStatus } from "./contracts";
 import { ConnectionsError } from "./utils/connection-errors";
+import { safeReturnTo } from "./utils/oauth-return";
 import { toOauthStatus } from "./utils/oauth-status";
 
 export type * from "./contracts/oauth";
@@ -14,9 +15,9 @@ export type * from "./contracts/oauth";
 const READ_TIMEOUT_MS = 15_000;
 
 /**
- * OAuth connect for HubSpot, Salesforce and Intercom (docs/backend.md,
- * 2026-12-12): which providers this server can run a flow for, and the URL
- * that starts one.
+ * OAuth connect for HubSpot, Salesforce, Intercom, Slack, Canva and Figma
+ * (docs/backend.md, 2026-12-12): which providers this server can run a flow
+ * for, and the URL that starts one.
  */
 export const oauthService = {
   /**
@@ -48,7 +49,8 @@ export const oauthService = {
   /**
    * OAuth has to be a top-level navigation (the backend answers with a 302 to
    * the provider). The proxy turns `orgId` into the `x-org-id` header, since a
-   * navigation cannot carry one.
+   * navigation cannot carry one. `returnTo` is sent only when the backend
+   * allowlist would take it (see `safeReturnTo`); otherwise it is left off.
    */
   authorizeUrl(
     connector: string,
@@ -56,9 +58,11 @@ export const oauthService = {
     options: OauthAuthorizeOptions = {}
   ): string {
     const resolved = orgId ?? getSelectedOrganizationId() ?? null;
+    const returnTo = safeReturnTo(options.returnTo);
     const query = [
       ...(resolved ? [`orgId=${encodeURIComponent(resolved)}`] : []),
       ...(options.sandbox && connector === "salesforce" ? ["sandbox=1"] : []),
+      ...(returnTo ? [`returnTo=${encodeURIComponent(returnTo)}`] : []),
     ].join("&");
     const path = integration(`oauth/${connector}/authorize`);
     return `${API_BASE_URL}${path}${query ? `?${query}` : ""}`;

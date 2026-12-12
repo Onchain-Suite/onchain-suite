@@ -2,7 +2,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { OauthConnectPanel } from "./oauth-connect-panel";
+import {
+  OauthConnectPanel,
+  type OauthConnectPanelProps,
+} from "./oauth-connect-panel";
 import { connectorFor } from "@/integrations/data/connectors";
 import type * as OauthServiceModule from "@/integrations/oauth.service";
 import { oauthService } from "@/integrations/oauth.service";
@@ -24,9 +27,9 @@ const status = vi.mocked(oauthService.status);
 const def = (id: string) => connectorFor(id) as ConnectorDef;
 
 const providers = (available: boolean) => ({
-  providers: (["hubspot", "salesforce", "intercom"] as const).map(
-    (connector) => ({ connector, available, redirectUri: "" })
-  ),
+  providers: (
+    ["hubspot", "salesforce", "intercom", "slack", "canva", "figma"] as const
+  ).map((connector) => ({ connector, available, redirectUri: "" })),
 });
 
 function renderPanel(id: string, onCancel?: () => void) {
@@ -36,6 +39,21 @@ function renderPanel(id: string, onCancel?: () => void) {
   return render(
     <QueryClientProvider client={client}>
       <OauthConnectPanel def={def(id)} orgId="org_1" onCancel={onCancel} />
+    </QueryClientProvider>
+  );
+}
+
+function renderApp(
+  id: string,
+  label: string,
+  extra: Pick<OauthConnectPanelProps, "returnTo" | "onBeforeLeave"> = {}
+) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <OauthConnectPanel def={{ id, label }} orgId="org_1" {...extra} />
     </QueryClientProvider>
   );
 }
@@ -156,5 +174,36 @@ describe("OauthConnectPanel", () => {
     renderPanel("salesforce");
 
     expect(await connectLink("Salesforce")).toBeInTheDocument();
+  });
+
+  it("says what an app writes and returns to where it started", async () => {
+    status.mockResolvedValue(providers(true));
+    renderApp("slack", "Slack", { returnTo: "/integrations?tab=apps" });
+
+    const link = await connectLink("Slack");
+    expect(link.getAttribute("href")).toContain(
+      "returnTo=%2Fintegrations%3Ftab%3Dapps"
+    );
+    expect(screen.getByText("What we do there")).toBeInTheDocument();
+    expect(screen.queryByText(/We only read from Slack/)).toBeNull();
+  });
+
+  it("is quietly not available for an app with no OAuth app: no CSV", async () => {
+    status.mockResolvedValue(providers(false));
+    renderApp("canva", "Canva");
+
+    expect(await screen.findByText("Not available yet")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Import a CSV" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Connect Canva/ })).toBeNull();
+  });
+
+  it("saves before leaving, and stays when the save fails", async () => {
+    status.mockResolvedValue(providers(true));
+    const onBeforeLeave = vi.fn(async () => false);
+    renderApp("figma", "Figma", { onBeforeLeave });
+
+    fireEvent.click(await connectLink("Figma"));
+    expect(onBeforeLeave).toHaveBeenCalledTimes(1);
+    expect(await connectLink("Figma")).not.toHaveAttribute("aria-disabled");
   });
 });

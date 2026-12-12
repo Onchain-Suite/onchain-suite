@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { oauthErrorMessage, oauthReturnMessage } from "./oauth-return";
+import {
+  oauthErrorMessage,
+  oauthReturnMessage,
+  oauthReturnPath,
+  safeReturnTo,
+  withoutOauthParams,
+} from "./oauth-return";
 
 const label = (id: string) =>
   ({ hubspot: "HubSpot", salesforce: "Salesforce" })[id] ?? id;
@@ -77,5 +83,58 @@ describe("oauthErrorMessage", () => {
     expect(oauthErrorMessage("server_error_xyz", null)).toBe(
       "Couldn't connect. Try again."
     );
+  });
+});
+
+describe("oauthReturnPath", () => {
+  it("keeps the page and its own params", () => {
+    expect(
+      oauthReturnPath("/campaigns/editor", "?campaign=c1&returnTo=%2Fcampaigns")
+    ).toBe("/campaigns/editor?campaign=c1&returnTo=%2Fcampaigns");
+  });
+
+  it("drops callback params from an earlier round trip", () => {
+    expect(
+      oauthReturnPath(
+        "/campaigns/editor",
+        "?campaign=c1&connected=canva&error=x&connector=canva"
+      )
+    ).toBe("/campaigns/editor?campaign=c1");
+    expect(withoutOauthParams("?connected=figma")).toBe("");
+  });
+});
+
+describe("safeReturnTo", () => {
+  it("keeps clean paths under /integrations and /campaigns", () => {
+    expect(safeReturnTo("/integrations?tab=apps")).toBe(
+      "/integrations?tab=apps"
+    );
+    expect(safeReturnTo("/campaigns/c1/edit?step=message")).toBe(
+      "/campaigns/c1/edit?step=message"
+    );
+    expect(safeReturnTo("/campaigns")).toBe("/campaigns");
+    expect(safeReturnTo("/automations/a1/builder?node=n2")).toBe(
+      "/automations/a1/builder?node=n2"
+    );
+  });
+
+  it("leaves off what the backend would refuse", () => {
+    for (const bad of [
+      undefined,
+      "",
+      "https://evil.example/integrations",
+      "//evil.example",
+      "/integrationsx",
+      "/settings/team",
+      "/automations/../settings",
+      "/campaigns/../settings",
+      "/campaigns/%2F%2Fevil",
+      "/campaigns/a%5Cb",
+      "/campaigns\\evil",
+      "/campaigns/c1#top",
+      "/campaigns//c1",
+    ]) {
+      expect(safeReturnTo(bad)).toBeNull();
+    }
   });
 });

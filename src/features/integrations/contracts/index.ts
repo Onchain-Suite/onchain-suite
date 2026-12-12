@@ -9,6 +9,12 @@ export type {
   CalcomWebhookEnvelope,
 } from "./calcom";
 export type {
+  CanvaDesign,
+  CanvaDesignPage,
+  CanvaExport,
+  CanvaExportBody,
+} from "./canva";
+export type {
   AvailableSmsNumber,
   ConnectionCredentials,
   ConnectionKind,
@@ -68,7 +74,21 @@ export type {
   EventsCatalog,
   EventsCatalogEntry,
 } from "./events";
+export type {
+  FigmaFrame,
+  FigmaFrameList,
+  FigmaImport,
+  FigmaImportBody,
+  FigmaScale,
+} from "./figma";
 export type { Ga4ConnectionBody, Ga4ServiceAccount } from "./ga4";
+export type {
+  LeadAdsEndpoint,
+  LeadAdsEndpointDeleted,
+  LeadAdsForm,
+  LeadAdsFormBody,
+  LeadAdsFormList,
+} from "./google-lead-ads";
 export type {
   GoogleSheetsAuth,
   GoogleSheetsConfig,
@@ -121,3 +141,15 @@ export type {
   ConnectorRunStatus,
   ExportJob,
 } from "./runs";
+export type {
+  SlackAlertRule,
+  SlackAlertRuleInput,
+  SlackAlerts,
+  SlackAlertsBody,
+  SlackAlertThreshold,
+  SlackAlertTopic,
+  SlackChannel,
+  SlackChannelList,
+  SlackTestBody,
+  SlackTestResult,
+} from "./slack";

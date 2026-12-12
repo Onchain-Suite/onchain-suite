@@ -158,6 +158,10 @@ export const EmailImage = Node.create({
       alt: { default: "" },
       caption: { default: "" },
       href: { default: "" },
+      /* The source's own pixel size, when known (Canva and Figma imports):
+         it reserves the image's shape in the editor before it loads. */
+      width: { default: null },
+      height: { default: null },
     };
   },
   /* Pasted and imported <img> tags land here, so a pasted email keeps its pictures. */

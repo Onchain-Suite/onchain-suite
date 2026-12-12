@@ -30,6 +30,9 @@ export interface MigrateDialogProps {
   /** Why the last OAuth sign-in for this tool failed, shown above the
    *  connect button. Cleared when the dialog closes. */
   oauthError?: string | null;
+  /** Opened from a `?connect=` link: a connected tool starts on its setup
+   *  wizard, even when its settings are already saved. */
+  openSetup?: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
@@ -40,6 +43,7 @@ export interface MigrateDialogProps {
 export function MigrateDialog({
   migration,
   oauthError = null,
+  openSetup = false,
   onOpenChange,
 }: MigrateDialogProps) {
   const def = migration ? connectorFor(migration.id) : null;
@@ -87,7 +91,7 @@ export function MigrateDialog({
 
             {def ? (
               <ConnectorPanel def={def}>
-                {() => <MigrateConnected def={def} />}
+                {() => <MigrateConnected def={def} openSetup={openSetup} />}
               </ConnectorPanel>
             ) : (
               <div className="space-y-3">

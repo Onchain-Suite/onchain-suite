@@ -220,6 +220,7 @@ export function CampaignEmailEditor({
           onChange={onChange}
           onBack={back}
           onDone={done}
+          onBeforeLeave={flush}
         />
       </div>
     </div>

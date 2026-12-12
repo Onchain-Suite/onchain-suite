@@ -24,21 +24,30 @@ import type { ConnectorDef } from "@/integrations/types/connectors";
 import { isOauthConnector } from "@/integrations/utils/oauth-status";
 
 export interface OauthConnectPanelProps {
-  def: ConnectorDef;
+  /** The tool: a connector, or an app recipe (only the id and name count). */
+  def: Pick<ConnectorDef, "id" | "label">;
   orgId: string | null;
   onCancel?: () => void;
   /** The guided key form, for a provider that can also connect by key
    *  (Mailchimp, Klaviyo, Kit, Attio, beehiiv). Shown in place of the hand-off
    *  whenever the server cannot confirm the provider's OAuth app. */
   keyFallback?: ReactNode;
+  /** An app path to come back to after consent (`/integrations?tab=apps`, the
+   *  email editor). Left out, the backend returns to the Migrate tab. */
+  returnTo?: string;
+  /** Runs before leaving for the provider, e.g. to save the email being
+   *  edited. Resolving false stays on the page. */
+  onBeforeLeave?: () => Promise<boolean>;
 }
 
 /**
  * Connecting a tool by consent (HubSpot, Salesforce, Intercom): who on their
  * side can approve it and what we read, then a full-page hand-off to the
- * provider, offered to owners and admins only. When this server has no OAuth
- * app for the provider yet, there is no button to a dead end: a provider with
- * a key fallback offers the guided key form, the rest the CSV route. A server
+ * provider, offered to owners and admins only. Apps (Slack, Canva, Figma)
+ * pass `returnTo` so the person lands back where they started. When this
+ * server has no OAuth app for the provider yet, there is no button to a dead
+ * end: a provider with a key fallback offers the guided key form, another
+ * migration the CSV route, and an app says it is not available yet. A server
  * too old to say keeps the button, as before, unless a key fallback exists:
  * that provider only gained OAuth with the status route, so the key form is
  * the safe answer.
@@ -48,6 +57,8 @@ export function OauthConnectPanel({
   orgId,
   onCancel,
   keyFallback,
+  returnTo,
+  onBeforeLeave,
 }: OauthConnectPanelProps) {
   const { isLoading, availability } = useOauthAvailability(orgId, def.id);
   // Authorize is OWNER/ADMIN only; anyone else would land on a JSON 403.
@@ -115,6 +126,21 @@ export function OauthConnectPanel({
     );
   }
 
+  const copy = isOauthConnector(def.id) ? OAUTH_PROVIDER_COPY[def.id] : null;
+
+  if (availability === "unavailable" && copy && !copy.csvFallback) {
+    return (
+      <Alert variant="info">
+        <Icon icon={InformationCircleIcon} />
+        <AlertTitle>Not available yet</AlertTitle>
+        <AlertDescription>
+          We&apos;re still finishing the {def.label} connection on our side.
+          Nothing to do here for now.
+        </AlertDescription>
+      </Alert>
+    );
+  }
+
   if (availability === "unavailable") {
     return (
       <div className="space-y-3">
@@ -137,9 +163,9 @@ export function OauthConnectPanel({
     );
   }
 
-  const copy = isOauthConnector(def.id) ? OAUTH_PROVIDER_COPY[def.id] : null;
   const href = oauthService.authorizeUrl(def.id, orgId ?? undefined, {
     sandbox: def.id === "salesforce" && sandbox,
+    returnTo,
   });
 
   // A full-page navigation: the first click starts it, any further click
@@ -150,13 +176,20 @@ export function OauthConnectPanel({
       return;
     }
     setPending(true);
+    if (!onBeforeLeave) return;
+    // Save first (the email being edited), then leave; stay if it failed.
+    e.preventDefault();
+    onBeforeLeave().then((ok) => {
+      if (ok) window.location.assign(href);
+      else setPending(false);
+    });
   };
 
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
         You&apos;ll sign in at {def.label}, approve access, and come back here.
-        We only read from {def.label}, never write.
+        {copy?.writes ? "" : ` We only read from ${def.label}, never write.`}
       </p>
 
       {copy ? (
@@ -173,6 +206,14 @@ export function OauthConnectPanel({
             </dt>
             <dd className="text-muted-foreground">{copy.reads}</dd>
           </div>
+          {copy.writes ? (
+            <div className="space-y-0.5">
+              <dt className="text-xs font-medium text-foreground">
+                What we do there
+              </dt>
+              <dd className="text-muted-foreground">{copy.writes}</dd>
+            </div>
+          ) : null}
         </dl>
       ) : null}
 

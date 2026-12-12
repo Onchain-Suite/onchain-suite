@@ -81,4 +81,19 @@ describe("oauthService.authorizeUrl", () => {
       oauthService.authorizeUrl("hubspot", "org_1", { sandbox: true })
     ).not.toContain("sandbox");
   });
+
+  it("adds an app path to come back to, and only an app path", () => {
+    expect(
+      oauthService.authorizeUrl("canva", "org_1", {
+        returnTo: "/campaigns/editor?campaign=c1",
+      })
+    ).toBe(
+      "/api/v1/organization/integrations/oauth/canva/authorize?orgId=org_1&returnTo=%2Fcampaigns%2Feditor%3Fcampaign%3Dc1"
+    );
+    expect(
+      oauthService.authorizeUrl("slack", "org_1", {
+        returnTo: "https://evil.example",
+      })
+    ).not.toContain("returnTo");
+  });
 });

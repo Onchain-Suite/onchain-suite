@@ -86,13 +86,17 @@ const CSV = MIGRATIONS.find((m) => m.category === "file");
 export interface MigrateListProps {
   /** Back from an OAuth sign-in: the tool to reopen, and how it went. */
   reopen?: OauthReturn | null;
+  /** A deep link's Migrate card id (`?connect=`): open its dialog. */
+  open?: string | null;
 }
 
-export function MigrateList({ reopen = null }: MigrateListProps) {
+export function MigrateList({ reopen = null, open = null }: MigrateListProps) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<MigrationCategory | "all">("all");
   const [picked, setPicked] = useState<Migration | null>(null);
   const [oauthError, setOauthError] = useState<string | null>(null);
+  // Opened from a `?connect=` link: a connected tool starts on its setup.
+  const [fromLink, setFromLink] = useState(false);
   // Back from OAuth: reopen that tool's dialog so the migration can start,
   // or so the person sees what went wrong next to the button to try again.
   useEffect(() => {
@@ -102,8 +106,17 @@ export function MigrateList({ reopen = null }: MigrateListProps) {
     );
     if (!m) return;
     setPicked(m);
+    setFromLink(false);
     setOauthError(reopen.kind === "error" ? reopen.message : null);
   }, [reopen]);
+  // A deep link opens the dialog only; Connect is still the person's click.
+  useEffect(() => {
+    const m = open ? MIGRATIONS.find((x) => x.id === open) : null;
+    if (!m) return;
+    setPicked(m);
+    setFromLink(true);
+    setOauthError(null);
+  }, [open]);
   const { connections } = useConnections();
   const requested = useRequestedSources();
 
@@ -138,7 +151,10 @@ export function MigrateList({ reopen = null }: MigrateListProps) {
         connected={
           def ? Boolean(findConnection(connections, def.id)?.verified) : false
         }
-        onOpen={setPicked}
+        onOpen={(m) => {
+          setPicked(m);
+          setFromLink(false);
+        }}
       />
     );
   };
@@ -215,6 +231,7 @@ export function MigrateList({ reopen = null }: MigrateListProps) {
       <MigrateDialog
         migration={picked}
         oauthError={oauthError}
+        openSetup={fromLink}
         onOpenChange={(open) => {
           if (open) return;
           setPicked(null);

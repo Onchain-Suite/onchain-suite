@@ -137,6 +137,7 @@ export function MetricChart({ data, chart, className }: MetricChartProps) {
         data={rows}
         xKey={categoryKey}
         series={series}
+        unit={unit}
         className={className}
       />
     );
@@ -146,6 +147,7 @@ export function MetricChart({ data, chart, className }: MetricChartProps) {
         data={rows}
         xKey={categoryKey}
         series={series}
+        unit={unit}
         className={className}
       />
     );

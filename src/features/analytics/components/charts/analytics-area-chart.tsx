@@ -13,12 +13,19 @@ import {
 import { cn } from "@/lib/utils";
 
 import { type ChartRow, type ChartSeries, seriesConfig } from "./chart-series";
+import {
+  activeDot,
+  formatPlotValue,
+  PLOT_CURSOR,
+  type PlotUnit,
+} from "./plot-style";
 
 export interface AnalyticsAreaChartProps {
   data: ChartRow[];
   xKey: string;
   series: ChartSeries[];
   stacked?: boolean;
+  unit?: PlotUnit;
   className?: string;
 }
 
@@ -28,6 +35,7 @@ export function AnalyticsAreaChart({
   xKey,
   series,
   stacked = false,
+  unit = "count",
   className,
 }: AnalyticsAreaChartProps) {
   const config = seriesConfig(series);
@@ -50,7 +58,7 @@ export function AnalyticsAreaChart({
               <stop
                 offset="5%"
                 stopColor={`var(--color-${s.key})`}
-                stopOpacity={0.6}
+                stopOpacity={0.4}
               />
               <stop
                 offset="95%"
@@ -60,11 +68,7 @@ export function AnalyticsAreaChart({
             </linearGradient>
           ))}
         </defs>
-        <CartesianGrid
-          vertical={false}
-          strokeDasharray="3 3"
-          stroke="var(--border)"
-        />
+        <CartesianGrid vertical={false} />
         <XAxis
           dataKey={xKey}
           tickLine={false}
@@ -72,20 +76,42 @@ export function AnalyticsAreaChart({
           tickMargin={8}
           minTickGap={16}
         />
-        <YAxis tickLine={false} axisLine={false} width={40} />
-        <ChartTooltip content={<ChartTooltipContent />} />
+        <YAxis
+          tickLine={false}
+          axisLine={false}
+          width={44}
+          tickMargin={6}
+          tickFormatter={(v) => formatPlotValue(v, unit)}
+        />
+        <ChartTooltip
+          cursor={PLOT_CURSOR}
+          isAnimationActive={false}
+          content={<ChartTooltipContent />}
+        />
         {series.length > 1 ? (
           <ChartLegend content={<ChartLegendContent />} />
         ) : null}
         {series.map((s) => (
           <Area
             key={s.key}
-            type="monotone"
+            type="linear"
             dataKey={s.key}
             stackId={stacked ? "stack" : undefined}
             stroke={`var(--color-${s.key})`}
             fill={`url(#an-fill-${s.key})`}
-            strokeWidth={2}
+            strokeWidth={1.5}
+            // A dot on every point while there are few enough to count.
+            dot={
+              data.length <= 16
+                ? {
+                    r: 2.5,
+                    fill: "var(--card)",
+                    stroke: `var(--color-${s.key})`,
+                    strokeWidth: 1.5,
+                  }
+                : false
+            }
+            activeDot={activeDot(`var(--color-${s.key})`)}
             connectNulls
           />
         ))}

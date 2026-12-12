@@ -157,11 +157,3 @@ describe("runs", () => {
     );
   });
 });
-
-describe("oauthAuthorizeUrl", () => {
-  it("navigates through the proxy with the org as a query param", () => {
-    expect(connectionsService.oauthAuthorizeUrl("hubspot", "org 1")).toBe(
-      "/api/v1/organization/integrations/oauth/hubspot/authorize?orgId=org%201"
-    );
-  });
-});

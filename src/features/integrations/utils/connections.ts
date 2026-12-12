@@ -184,31 +184,3 @@ export function mergeSync(
 
 export const heldTotal = (h: MigrationResult["held"]) =>
   h.unsubscribed + h.unconfirmed + h.invalid + h.unreachable;
-
-export interface OauthReturnMessageParams {
-  connected?: string | null;
-  error?: string | null;
-  connector?: string | null;
-  label?: (id: string) => string;
-}
-
-/** What the OAuth callback's redirect params mean, for a toast. */
-export function oauthReturnMessage(
-  params: OauthReturnMessageParams
-): { kind: "success" | "error"; message: string } | null {
-  const name = (id?: string | null) =>
-    id ? (params.label?.(id) ?? id) : "the tool";
-  if (params.connected) {
-    return { kind: "success", message: `${name(params.connected)} connected` };
-  }
-  if (!params.error) return null;
-  const message =
-    params.error === "invalid_state"
-      ? "That sign-in link expired. Start connecting again."
-      : params.error === "missing_code"
-        ? "The approval didn't come back. Start connecting again."
-        : params.error === "connect_failed"
-          ? `Couldn't save the ${name(params.connector)} connection. Try again.`
-          : `Couldn't connect: ${params.error}`;
-  return { kind: "error", message };
-}

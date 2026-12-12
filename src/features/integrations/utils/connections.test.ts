@@ -17,7 +17,6 @@ import {
   missingFields,
   nextMigrationBody,
   nextSyncBody,
-  oauthReturnMessage,
   toCredentials,
 } from "./connections";
 
@@ -204,36 +203,5 @@ describe("merging slices", () => {
   it("treats a slice that read nothing as no progress", () => {
     expect(madeProgress({ scanned: 0, pages: 0 })).toBe(false);
     expect(madeProgress({ scanned: 0, pages: 1 })).toBe(true);
-  });
-});
-
-describe("oauthReturnMessage", () => {
-  const label = (id: string) => (id === "hubspot" ? "HubSpot" : id);
-
-  it("names the connected tool", () => {
-    expect(oauthReturnMessage({ connected: "hubspot", label })).toEqual({
-      kind: "success",
-      message: "HubSpot connected",
-    });
-  });
-
-  it("explains each failure", () => {
-    expect(oauthReturnMessage({ error: "invalid_state" })?.message).toMatch(
-      /expired/
-    );
-    expect(
-      oauthReturnMessage({
-        error: "connect_failed",
-        connector: "hubspot",
-        label,
-      })?.message
-    ).toMatch(/HubSpot/);
-    expect(oauthReturnMessage({ error: "access_denied" })?.message).toBe(
-      "Couldn't connect: access_denied"
-    );
-  });
-
-  it("is silent without either param", () => {
-    expect(oauthReturnMessage({})).toBeNull();
   });
 });

@@ -1,0 +1,46 @@
+/**
+ * OAuth connect for the migration tools that connect by consent (HubSpot,
+ * Salesforce, Intercom), per docs/backend.md (2026-12-12). Types only.
+ */
+
+/** The connectors the backend can run an OAuth flow for. */
+export type OauthConnector = "hubspot" | "salesforce" | "intercom";
+
+/** One provider in `GET /organization/integrations/oauth/status`. */
+export interface OauthProviderStatus {
+  connector: OauthConnector;
+  /** False when this server has no OAuth app (client id and secret) for the
+   *  provider yet: starting the flow would only come back `not_configured`. */
+  available: boolean;
+  /** The callback URL registered on the provider's OAuth app. For support,
+   *  never shown to customers. */
+  redirectUri: string;
+}
+
+/** `GET /organization/integrations/oauth/status` (any org member). */
+export interface OauthStatus {
+  providers: OauthProviderStatus[];
+}
+
+/**
+ * Query for `GET /organization/integrations/oauth/:connector/authorize`, a
+ * full-page navigation that 302s to the provider. `sandbox=1` is Salesforce
+ * only: it signs in at test.salesforce.com instead of login.salesforce.com.
+ */
+export interface OauthAuthorizeOptions {
+  sandbox?: boolean;
+}
+
+/**
+ * Where the backend sends the person back after the provider:
+ * `/integrations?tab=migrate&connected=<connector>` on success, or
+ * `&error=<code>&connector=<connector>` on failure. A provider can also send
+ * its own error string (`access_denied` when the person cancels), so any other
+ * code is possible and reads as a generic failure.
+ */
+export type OauthReturnErrorCode =
+  | "not_configured"
+  | "access_denied"
+  | "invalid_state"
+  | "missing_code"
+  | "connect_failed";

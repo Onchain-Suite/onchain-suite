@@ -1754,6 +1754,7 @@ var FOOT = [
     items: [
       { label: "Docs", href: DOC },
       { label: "Help centre", href: `${DOC}/help/faq` },
+      { label: "Support", href: "/support" },
       { label: "Free tools", href: "/tools" },
     ],
   },

@@ -1,30 +1,24 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
-
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 
-import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
-
-import { campaignKeys } from "@/campaigns";
+import { SettingsHeaderChip } from "./form-parts/settings-header-chip";
+import { SettingsLoadError } from "./form-parts/settings-load-error";
+import { SettingsSaveFooter } from "./form-parts/settings-save-footer";
+import { SettingsToggleLabel } from "./form-parts/settings-toggle-label";
+import { SmartSendingWindowField } from "./smart-sending-window-field";
 import { SettingsCard } from "@/settings/components/settings-card";
 import {
-  smartSendingKeys,
-  smartSendingQueries,
-} from "@/settings/smart-sending.queries";
+  SMART_SENDING_READ_ONLY_NOTE,
+  SMART_SENDING_TOAST,
+} from "@/settings/constants/smart-sending";
+import { useSmartSending } from "@/settings/hooks/use-smart-sending";
 import {
-  SMART_SENDING_MAX_HOURS,
-  SMART_SENDING_MIN_HOURS,
-  smartSendingService,
-} from "@/settings/smart-sending.service";
-
-const hoursLabel = (hours: number) => `${hours}h`;
+  describeSmartSendingWindow,
+  formatHours,
+} from "@/settings/utils/smart-sending-window";
 
 /**
  * Org-wide Smart Sending settings - the "account settings" destination the
@@ -34,181 +28,75 @@ const hoursLabel = (hours: number) => `${hours}h`;
  * send time and in the recipient estimate alike.
  */
 export function SmartSendingCard() {
-  const queryClient = useQueryClient();
-  const { role } = useMyOrgRole();
-  // Writes are OWNER/ADMIN only (the backend enforces it); everyone can read.
-  const canEdit = role === "OWNER" || role === "ADMIN";
-
-  const settingsQuery = useQuery({
-    ...smartSendingQueries.settings(),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const settings = settingsQuery.data;
-  const [windowDraft, setWindowDraft] = useState("");
-  const [enabledByDefault, setEnabledByDefault] = useState(false);
-
-  // Seed the form once the saved settings land.
-  useEffect(() => {
-    if (!settings) return;
-    setWindowDraft(String(settings.windowHours));
-    setEnabledByDefault(settings.enabledByDefault);
-  }, [settings]);
-
-  const parsedWindow = Number(windowDraft);
-  const windowIsValid =
-    Number.isInteger(parsedWindow) &&
-    parsedWindow >= SMART_SENDING_MIN_HOURS &&
-    parsedWindow <= SMART_SENDING_MAX_HOURS;
-
-  const isDirty =
-    settings !== undefined &&
-    (parsedWindow !== settings.windowHours ||
-      enabledByDefault !== settings.enabledByDefault);
-
-  const saveMutation = useMutation({
-    mutationFn: () =>
-      smartSendingService.updateSettings({
-        windowHours: parsedWindow,
-        enabledByDefault,
-      }),
-    onSuccess: async (next) => {
-      queryClient.setQueryData(smartSendingKeys.settings(), next);
-      // The recipient estimate resolves the same window, so refresh it.
-      await queryClient.invalidateQueries({ queryKey: campaignKeys.all });
-      toast.success(
-        `Smart Sending window set to ${hoursLabel(next.windowHours)}.`
-      );
-    },
-    onError: (err) => {
-      toast.error(
-        err instanceof Error ? err.message : "Couldn't save Smart Sending."
-      );
-    },
-  });
-
-  const resetToDefault = () => {
-    if (!settings) return;
-    setWindowDraft(String(settings.defaultWindowHours));
-  };
+  const s = useSmartSending();
+  const locked = !s.canEdit || s.isSaving;
 
   return (
     <SettingsCard
       title="Smart Sending"
       description="Skip contacts who were messaged recently, so the same people aren't over-contacted."
       action={
-        settings ? (
-          <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-            {hoursLabel(settings.windowHours)}
-            {settings.isCustomWindow ? "" : " (default)"}
-          </span>
+        s.settings ? (
+          <SettingsHeaderChip>
+            {describeSmartSendingWindow(s.settings)}
+          </SettingsHeaderChip>
         ) : undefined
       }
     >
-      {settingsQuery.isPending ? (
+      {s.isPending ? (
         <div className="space-y-4">
           <Skeleton className="h-10 w-full max-w-xs rounded-lg" />
           <Skeleton className="h-6 w-64 rounded-lg" />
         </div>
-      ) : settingsQuery.isError ? (
-        <p className="text-sm text-warning">
-          Couldn&apos;t load Smart Sending settings.{" "}
-          <button
-            type="button"
-            onClick={() => settingsQuery.refetch()}
-            className="font-medium text-link hover:underline"
-          >
-            Retry
-          </button>
-        </p>
+      ) : s.isError ? (
+        <SettingsLoadError
+          message={SMART_SENDING_TOAST.loadFailed}
+          onRetry={s.retry}
+        />
       ) : (
         <div className="space-y-5">
-          <section className="space-y-2">
-            <Label htmlFor="smart-sending-window">Suppression window</Label>
-            <div className="flex flex-wrap items-center gap-2">
-              <Input
-                id="smart-sending-window"
-                type="number"
-                inputMode="numeric"
-                min={SMART_SENDING_MIN_HOURS}
-                max={SMART_SENDING_MAX_HOURS}
-                step={1}
-                value={windowDraft}
-                disabled={!canEdit || saveMutation.isPending}
-                onChange={(e) => setWindowDraft(e.target.value)}
-                className="h-10 w-28 rounded-lg"
-                aria-describedby="smart-sending-window-help"
-              />
-              <span className="text-sm text-muted-foreground">hours</span>
-              {settings?.isCustomWindow && canEdit ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="rounded-lg"
-                  disabled={saveMutation.isPending}
-                  onClick={resetToDefault}
-                >
-                  Reset to {hoursLabel(settings.defaultWindowHours)} default
-                </Button>
-              ) : null}
-            </div>
-            <p
-              id="smart-sending-window-help"
-              className="text-xs text-muted-foreground"
-            >
-              A campaign won&apos;t send to anyone who received a message from
-              you within this window. Between {SMART_SENDING_MIN_HOURS} and{" "}
-              {SMART_SENDING_MAX_HOURS} hours. A campaign can override this for
-              itself.
-            </p>
-            {!windowIsValid && windowDraft.trim().length > 0 ? (
-              <p className="text-xs text-destructive">
-                Enter a whole number between {SMART_SENDING_MIN_HOURS} and{" "}
-                {SMART_SENDING_MAX_HOURS}.
-              </p>
+          <SmartSendingWindowField
+            value={s.windowText}
+            onChange={s.setWindowText}
+            disabled={locked}
+            invalid={s.showWindowError}
+          >
+            {s.settings?.isCustomWindow && s.canEdit ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="rounded-lg"
+                disabled={s.isSaving}
+                onClick={s.resetToDefault}
+              >
+                Reset to {formatHours(s.settings.defaultWindowHours)} default
+              </Button>
             ) : null}
-          </section>
+          </SmartSendingWindowField>
 
           <section className="flex items-start justify-between gap-4 border-t border-border/50 pt-5">
-            <div className="space-y-1">
-              <Label
-                htmlFor="smart-sending-default"
-                className="cursor-pointer text-sm font-medium"
-              >
-                On by default for new campaigns
-              </Label>
-              <p className="text-xs text-muted-foreground">
-                Applies to campaigns that never saved a tracking config. A
-                campaign&apos;s own Smart Sending toggle always wins.
-              </p>
-            </div>
+            <SettingsToggleLabel
+              htmlFor="smart-sending-default"
+              label="On by default for new campaigns"
+              description="Applies to campaigns that never saved a tracking config. A campaign's own Smart Sending toggle always wins."
+            />
             <Switch
               id="smart-sending-default"
-              checked={enabledByDefault}
-              disabled={!canEdit || saveMutation.isPending}
-              onCheckedChange={setEnabledByDefault}
+              checked={s.enabledByDefault}
+              disabled={locked}
+              onCheckedChange={s.setEnabledByDefault}
               className="data-[state=checked]:bg-primary"
             />
           </section>
 
-          {canEdit ? (
-            <div className="flex justify-end">
-              <Button
-                type="button"
-                className="rounded-xl"
-                disabled={!isDirty || !windowIsValid || saveMutation.isPending}
-                onClick={() => saveMutation.mutate()}
-              >
-                {saveMutation.isPending ? "Saving…" : "Save changes"}
-              </Button>
-            </div>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              Only owners and admins can change Smart Sending.
-            </p>
-          )}
+          <SettingsSaveFooter
+            canEdit={s.canEdit}
+            disabled={!s.isDirty || !s.windowIsValid || s.isSaving}
+            pending={s.isSaving}
+            onSave={s.save}
+            readOnlyNote={SMART_SENDING_READ_ONLY_NOTE}
+          />
         </div>
       )}
     </SettingsCard>

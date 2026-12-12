@@ -1,6 +1,4 @@
 import { RefreshIcon } from "@hugeicons/core-free-icons";
-import { motion } from "motion/react";
-import { useState } from "react";
 
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -13,6 +11,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+
+import { ColorPresets } from "./color-picker/color-presets";
+import { useColorPicker } from "@/settings/hooks/use-color-picker";
 
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 
@@ -28,19 +29,14 @@ const ColorPicker = ({
   open,
   onOpenChange,
   type,
-  defaultColor = "#000000",
+  defaultColor,
   onColorChange,
 }: ColorPickerProps) => {
-  const [color, setColor] = useState(defaultColor);
-  const [saving, setSaving] = useState(false);
-
-  const handleSave = async (callback: () => void) => {
-    setSaving(true);
-    await new Promise((r) => setTimeout(r, 1000));
-    setSaving(false);
-    if (onColorChange) onColorChange(color);
-    callback();
-  };
+  const { color, setColor, saving, cancel, save } = useColorPicker({
+    defaultColor,
+    onColorChange,
+    onOpenChange,
+  });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -67,41 +63,18 @@ const ColorPicker = ({
               className="h-12 flex-1 border-border/80 font-mono uppercase"
             />
           </div>
-          <div>
-            <p className="mb-3 text-sm font-medium text-foreground">Presets</p>
-            <div className="flex flex-wrap gap-2">
-              {[
-                "#10b981",
-                "#6366f1",
-                "#f59e0b",
-                "#ec4899",
-                "#8b5cf6",
-                "#14b8a6",
-                "#f43f5e",
-                "#3b82f6",
-              ].map((presetColor) => (
-                <motion.button
-                  key={presetColor}
-                  onClick={() => setColor(presetColor)}
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="h-10 w-10 rounded-lg shadow-md transition-transform"
-                  style={{ backgroundColor: presetColor }}
-                />
-              ))}
-            </div>
-          </div>
+          <ColorPresets onSelect={setColor} />
         </div>
         <DialogFooter className="mt-6">
           <Button
             variant="outline"
-            onClick={() => onOpenChange(false)}
+            onClick={cancel}
             className="border-border/80"
           >
             Cancel
           </Button>
           <Button
-            onClick={() => handleSave(() => onOpenChange(false))}
+            onClick={save}
             disabled={saving}
             className="bg-primary text-primary-foreground hover:bg-primary/90"
           >

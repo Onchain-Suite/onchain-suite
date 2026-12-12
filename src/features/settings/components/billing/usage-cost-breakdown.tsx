@@ -1,11 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-
-import { getSelectedOrganizationId } from "@/lib/utils";
-import { formatCount as formatNum, formatUsd } from "@/utils/number-format";
-
-import { billingQueries } from "@/billing";
+import { UsageCostEnrichment } from "./usage-cost-enrichment";
+import { UsageCostTable } from "./usage-cost-table";
+import { usePricedUsage } from "@/settings/hooks/use-priced-usage";
 
 /**
  * Itemised usage→cost breakdown for the current org: each meter's usage priced
@@ -14,19 +11,7 @@ import { billingQueries } from "@/billing";
  * the billing page was missing - usage and cost finally in one place.
  */
 export function UsageCostBreakdown() {
-  const orgId = getSelectedOrganizationId();
-  const query = useQuery({
-    ...billingQueries.pricedUsage(orgId),
-    staleTime: 60_000,
-  });
-
-  // Only treat the response as usable when it actually carries the shape we
-  // render - a partial/empty payload (or an error) falls back rather than
-  // throwing on data.plan.label / data.lines.map.
-  const data =
-    query.data?.plan && Array.isArray(query.data.lines)
-      ? query.data
-      : undefined;
+  const { data, isLoading } = usePricedUsage();
 
   return (
     <div className="rounded-2xl border border-border bg-card p-5">
@@ -42,7 +27,7 @@ export function UsageCostBreakdown() {
         What you&rsquo;ve used, priced at your rate card.
       </p>
 
-      {query.isLoading ? (
+      {isLoading ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
           Loading cost breakdown&hellip;
         </p>
@@ -52,63 +37,9 @@ export function UsageCostBreakdown() {
         </p>
       ) : (
         <>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                <th className="pb-2 font-medium">Item</th>
-                <th className="pb-2 text-right font-medium">Used</th>
-                <th className="pb-2 text-right font-medium">Rate</th>
-                <th className="pb-2 text-right font-medium">Cost</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-b border-border/60">
-                <td className="py-2 text-foreground">{data.plan.label} plan</td>
-                <td className="py-2 text-right text-muted-foreground">-</td>
-                <td className="py-2 text-right text-muted-foreground">base</td>
-                <td className="py-2 text-right tabular-nums text-foreground">
-                  {formatUsd(data.planPriceUsd)}
-                </td>
-              </tr>
-              {data.lines.map((line) => (
-                <tr key={line.meter} className="border-b border-border/60">
-                  <td className="py-2 text-foreground">{line.label}</td>
-                  <td className="py-2 text-right tabular-nums text-muted-foreground">
-                    {formatNum(line.used)}{" "}
-                    <span className="text-xs">{line.unit}</span>
-                  </td>
-                  <td className="py-2 text-right tabular-nums text-muted-foreground">
-                    {formatUsd(line.unitCostUsd)}/{line.unit.replace(/s$/, "")}
-                  </td>
-                  <td className="py-2 text-right tabular-nums text-foreground">
-                    {formatUsd(line.costUsd)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <td
-                  className="pt-3 text-sm font-medium text-foreground"
-                  colSpan={3}
-                >
-                  Total this period
-                </td>
-                <td className="pt-3 text-right text-sm font-semibold tabular-nums text-foreground">
-                  {formatUsd(data.totalUsd)}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-
+          <UsageCostTable data={data} />
           {data.enrichment ? (
-            <div className="mt-4 rounded-lg border border-border bg-muted/30 px-3 py-2.5 text-xs text-muted-foreground">
-              <span className="font-medium text-foreground">
-                {formatNum(data.enrichment.walletsEnriched)}
-              </span>{" "}
-              wallets enriched (~{formatUsd(data.enrichment.estCostUsd)} of the
-              On-chain data line). {data.enrichment.note}
-            </div>
+            <UsageCostEnrichment enrichment={data.enrichment} />
           ) : null}
         </>
       )}

@@ -1,14 +1,20 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import type { ReactNode } from "react";
+import {
+  fireEvent,
+  render as rtlRender,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import type { ReactElement, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import SettingsPage from "./page";
 
-const { replace, router, nav, state } = vi.hoisted(() => {
+const { replace, nav, state } = vi.hoisted(() => {
   const replace = vi.fn();
   return {
     replace,
-    router: { replace },
     nav: { params: new URLSearchParams() as URLSearchParams | null },
     state: {
       role: null as string | null,
@@ -19,10 +25,6 @@ const { replace, router, nav, state } = vi.hoisted(() => {
   };
 });
 
-vi.mock("next/navigation", () => ({
-  useRouter: () => router,
-  useSearchParams: () => nav.params,
-}));
 interface MotionDivStubProps {
   children: ReactNode;
   className?: string;
@@ -79,6 +81,30 @@ vi.mock("@/settings/components/team/team", () => ({
 vi.mock("@/settings/pages/company-settings-view", () => ({
   default: () => <div>Account panel</div>,
 }));
+
+// The tab lives in the URL through nuqs. The adapter feeds `nav.params` in and
+// reports every URL write as `/settings?...`, which `replace` records, so the
+// URL assertions below read the same as when the page called router.replace.
+interface UrlWrapperProps {
+  children: ReactNode;
+}
+
+const UrlWrapper = ({ children }: UrlWrapperProps) => (
+  <NuqsTestingAdapter
+    hasMemory
+    searchParams={nav.params ?? ""}
+    onUrlUpdate={({ queryString }) => replace(`/settings${queryString}`)}
+  >
+    {children}
+  </NuqsTestingAdapter>
+);
+
+// nuqs writes the URL on a queued timer, so URL assertions wait for it.
+const URL_QUEUE_SETTLE_MS = 100;
+const settleUrlWrites = () =>
+  new Promise((resolve) => setTimeout(resolve, URL_QUEUE_SETTLE_MS));
+
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: UrlWrapper });
 
 const PANELS = [
   "Profile panel",
@@ -272,9 +298,10 @@ describe("SettingsPage: role gating", () => {
     expect(navLabels()).not.toContain("Billing");
   });
 
-  it("does not redirect the URL when it bounces a tab", () => {
+  it("does not redirect the URL when it bounces a tab", async () => {
     setUrl("tab=billing");
     render(<SettingsPage />);
+    await settleUrlWrites();
     expect(replace).not.toHaveBeenCalled();
   });
 });
@@ -342,45 +369,55 @@ describe("SettingsPage: contact fields tab", () => {
 });
 
 describe("SettingsPage: switching tabs", () => {
-  it("shows the clicked tab and writes it to the URL", () => {
+  it("shows the clicked tab and writes it to the URL", async () => {
     render(<SettingsPage />);
     fireEvent.click(navButton("Team & access"));
     expect(shownPanels()).toEqual(["Team panel"]);
     expect(activeNav()).toEqual(["Team & access"]);
-    expect(replace).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(replace).toHaveBeenCalledTimes(1));
     expect(replace).toHaveBeenCalledWith("/settings?tab=team");
   });
 
-  it("keeps other query params and replaces the existing tab value in place", () => {
+  it("keeps other query params and replaces the existing tab value in place", async () => {
     setUrl("tab=account&section=contracts");
     render(<SettingsPage />);
     fireEvent.click(navButton("Privacy & Identity"));
-    expect(replace).toHaveBeenCalledWith(
-      "/settings?tab=privacy&section=contracts"
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith(
+        "/settings?tab=privacy&section=contracts"
+      )
     );
   });
 
-  it("appends the tab after existing params when the URL had none", () => {
+  it("appends the tab after existing params when the URL had none", async () => {
     setUrl("section=contracts");
     render(<SettingsPage />);
     fireEvent.click(navButton("Rewards"));
-    expect(replace).toHaveBeenCalledWith(
-      "/settings?section=contracts&tab=rewards"
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith(
+        "/settings?section=contracts&tab=rewards"
+      )
     );
   });
 
-  it("writes the tab when search params are missing", () => {
+  it("writes the tab when search params are missing", async () => {
     nav.params = null;
     render(<SettingsPage />);
     fireEvent.click(navButton("Account"));
-    expect(replace).toHaveBeenCalledWith("/settings?tab=account");
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/settings?tab=account")
+    );
   });
 
-  it("navigates between tabs in sequence", () => {
+  it("navigates between tabs in sequence", async () => {
     render(<SettingsPage />);
+    // nuqs coalesces writes made in the same tick, so let each one land.
     fireEvent.click(navButton("Account"));
+    await waitFor(() => expect(replace).toHaveBeenCalledTimes(1));
     fireEvent.click(navButton("Rewards"));
+    await waitFor(() => expect(replace).toHaveBeenCalledTimes(2));
     fireEvent.click(navButton("Profile"));
+    await waitFor(() => expect(replace).toHaveBeenCalledTimes(3));
     expect(shownPanels()).toEqual(["Profile panel"]);
     expect(replace.mock.calls.map((c) => c[0])).toEqual([
       "/settings?tab=account",
@@ -397,12 +434,14 @@ describe("SettingsPage: switching tabs", () => {
     expect(shownPanels()).toEqual(["Rewards panel"]);
   });
 
-  it("can switch to the tabs that are only visible for the role", () => {
+  it("can switch to the tabs that are only visible for the role", async () => {
     state.role = "OWNER";
     render(<SettingsPage />);
     fireEvent.click(navButton("Billing"));
     expect(shownPanels()).toEqual(["Billing panel"]);
-    expect(replace).toHaveBeenCalledWith("/settings?tab=billing");
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/settings?tab=billing")
+    );
     fireEvent.click(navButton("Audit log"));
     expect(shownPanels()).toEqual(["Audit log panel"]);
   });

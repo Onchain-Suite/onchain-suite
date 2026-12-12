@@ -1,42 +1,23 @@
 "use client";
 
 import { CubeIcon } from "@hugeicons/core-free-icons";
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
 import { hugeicon } from "@/components/common";
 
-import { useAccountOrg } from "@/hooks/client/use-account-org";
 import { cn } from "@/lib/utils";
 
 import {
-  projectSettingsQueries,
-  projectSettingsSelectors,
-} from "../project-settings.service";
+  CONTRACT_NUDGE_COPY,
+  type ContractNudgeContext,
+  SETTINGS_CONTRACTS_HREF,
+} from "../constants/contract-nudge";
+import { useContractNudgeVisible } from "../hooks/use-contract-nudge-visible";
+
+export { SETTINGS_CONTRACTS_HREF };
+export type { ContractNudgeContext };
 
 const CubeTransparentIcon = hugeicon(CubeIcon, "CubeTransparentIcon");
-
-/** Contracts card within the Account tab (scroll-anchored). */
-export const SETTINGS_CONTRACTS_HREF =
-  "/settings?tab=account&section=contracts";
-
-export type ContractNudgeContext = "intelligence" | "automation";
-
-interface NudgeCopy {
-  title: string;
-  body: string;
-}
-
-const COPY: Record<ContractNudgeContext, NudgeCopy> = {
-  intelligence: {
-    title: "Add a contract address to enrich your data",
-    body: "The AI agent and SQL queries return real onchain metrics once we've indexed your protocol's contracts and enriched the holder wallets.",
-  },
-  automation: {
-    title: "Add a contract address for onchain triggers",
-    body: "Onchain triggers fire from wallet activity we enrich off your protocol's contracts. Add at least one so these steps have data to run on.",
-  },
-};
 
 export interface ContractAddressNudgeProps {
   context: ContractNudgeContext;
@@ -58,22 +39,10 @@ export function ContractAddressNudge({
   hasContracts,
   className,
 }: ContractAddressNudgeProps) {
-  const provided = typeof hasContracts === "boolean";
-  const { organizationId } = useAccountOrg();
+  const visible = useContractNudgeVisible(hasContracts);
+  if (!visible) return null;
 
-  const query = useQuery({
-    ...projectSettingsQueries.detail(organizationId),
-    enabled: !provided && Boolean(organizationId),
-    select: projectSettingsSelectors.hasContracts,
-  });
-
-  const resolvedHasContracts = provided ? hasContracts : query.data === true;
-  const loading = provided ? false : query.isLoading;
-
-  // Never nag while loading or once at least one contract is saved.
-  if (loading || resolvedHasContracts) return null;
-
-  const copy = COPY[context];
+  const copy = CONTRACT_NUDGE_COPY[context];
 
   return (
     <div

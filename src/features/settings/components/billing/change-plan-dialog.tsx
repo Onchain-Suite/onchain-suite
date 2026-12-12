@@ -1,8 +1,6 @@
 "use client";
 
 import { SparklesIcon as SparklesGlyph } from "@hugeicons/core-free-icons";
-import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -15,8 +13,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-import { billingKeys, useCurrentPlanSize } from "@/billing";
 import { PlanPicker } from "@/billing/client";
+import { useChangePlanDialog } from "@/settings/hooks/use-change-plan-dialog";
 
 const SparklesIcon = hugeicon(SparklesGlyph, "SparklesIcon");
 
@@ -34,9 +32,7 @@ export default function ChangePlanDialog({
   currentPlan,
   trigger,
 }: ChangePlanDialogProps) {
-  const [open, setOpen] = useState(false);
-  const queryClient = useQueryClient();
-  const current = useCurrentPlanSize();
+  const { open, setOpen, current, onCompleted } = useChangePlanDialog();
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -64,10 +60,7 @@ export default function ChangePlanDialog({
           currentPlan={currentPlan}
           current={current}
           submitLabel="Upgrade to"
-          onCompleted={() => {
-            queryClient.invalidateQueries({ queryKey: billingKeys.all });
-            setOpen(false);
-          }}
+          onCompleted={onCompleted}
         />
       </DialogContent>
     </Dialog>

@@ -1,25 +1,16 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
-
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 
-import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
-
+import { AiWhoSelect } from "./ai-who-select";
+import { SettingsFormSkeleton } from "./form-parts/settings-form-skeleton";
+import { SettingsHeaderChip } from "./form-parts/settings-header-chip";
+import { SettingsLoadError } from "./form-parts/settings-load-error";
+import { SettingsSaveFooter } from "./form-parts/settings-save-footer";
+import { SettingsToggleLabel } from "./form-parts/settings-toggle-label";
 import { SettingsCard } from "@/settings/components/settings-card";
-import {
-  messagingSettingsKeys,
-  messagingSettingsQueries,
-} from "@/settings/messaging-settings.queries";
-import {
-  type AiSettings,
-  messagingSettingsService,
-} from "@/settings/messaging-settings.service";
+import { AI_SETTINGS_COPY } from "@/settings/constants/ai-settings";
+import { useAiSettings } from "@/settings/hooks/use-ai-settings";
 
 /**
  * Intelligence/AI settings. Whether Intelligence answers questions with an AI
@@ -29,126 +20,60 @@ import {
  * segments still work by hand. Owner/admin only to change.
  */
 export function AiSettingsCard() {
-  const queryClient = useQueryClient();
-  const { role } = useMyOrgRole();
-  const canEdit = role === "OWNER" || role === "ADMIN";
-
-  const settingsQuery = useQuery({
-    ...messagingSettingsQueries.ai(),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const settings = settingsQuery.data;
-  const [enabled, setEnabled] = useState(true);
-  const [who, setWho] = useState<AiSettings["who"]>("everyone");
-
-  useEffect(() => {
-    if (!settings) return;
-    setEnabled(settings.enabled);
-    setWho(settings.who);
-  }, [settings]);
-
-  const isDirty =
-    settings !== undefined &&
-    (enabled !== settings.enabled || who !== settings.who);
-
-  const saveMutation = useMutation({
-    mutationFn: () => messagingSettingsService.updateAi({ enabled, who }),
-    onSuccess: (next) => {
-      queryClient.setQueryData(messagingSettingsKeys.ai(), next);
-      toast.success("AI settings saved.");
-    },
-    onError: (err) =>
-      toast.error(
-        err instanceof Error ? err.message : "Couldn't save the AI settings."
-      ),
-  });
+  const ai = useAiSettings();
+  const locked = !ai.canEdit || ai.isSaving;
 
   return (
     <SettingsCard
       title="Intelligence AI"
       description="Intelligence can turn a question into a query with an AI model. The model sees your question and the names of your tables and lists, never the rows."
       action={
-        settings ? (
-          <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-            {settings.enabled ? "On" : "Off"}
-          </span>
+        ai.settings ? (
+          <SettingsHeaderChip>
+            {ai.settings.enabled ? "On" : "Off"}
+          </SettingsHeaderChip>
         ) : undefined
       }
     >
-      {settingsQuery.isPending ? (
-        <div className="space-y-4">
-          <Skeleton className="h-6 w-full max-w-sm rounded-lg" />
-          <Skeleton className="h-10 w-48 rounded-lg" />
-        </div>
-      ) : settingsQuery.isError || !settings ? (
-        <p className="text-sm text-warning">
-          Couldn&apos;t load the AI settings.{" "}
-          <button
-            type="button"
-            onClick={() => settingsQuery.refetch()}
-            className="font-medium text-link hover:underline"
-          >
-            Retry
-          </button>
-        </p>
+      {ai.isPending ? (
+        <SettingsFormSkeleton />
+      ) : ai.isError || !ai.settings ? (
+        <SettingsLoadError
+          message={AI_SETTINGS_COPY.loadFailed}
+          onRetry={ai.retry}
+        />
       ) : (
         <div className="space-y-5">
           <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <Label
-                htmlFor="ai-enabled"
-                className="cursor-pointer text-sm font-medium"
-              >
-                Let Intelligence answer questions with AI
-              </Label>
-              <p className="text-xs text-muted-foreground">
-                Turned off, Intelligence still runs segments and saved queries
-                by hand, and AI fields stop filling.
-              </p>
-            </div>
+            <SettingsToggleLabel
+              htmlFor="ai-enabled"
+              label="Let Intelligence answer questions with AI"
+              description="Turned off, Intelligence still runs segments and saved queries by hand, and AI fields stop filling."
+            />
             <Switch
               id="ai-enabled"
-              checked={enabled}
-              disabled={!canEdit || saveMutation.isPending}
-              onCheckedChange={setEnabled}
+              checked={ai.draft.enabled}
+              disabled={locked}
+              onCheckedChange={ai.setEnabled}
               className="data-[state=checked]:bg-primary"
             />
           </div>
 
-          {enabled ? (
-            <div className="space-y-2 border-t border-border/50 pt-5">
-              <Label htmlFor="ai-who">Who can ask</Label>
-              <select
-                id="ai-who"
-                value={who}
-                disabled={!canEdit || saveMutation.isPending}
-                onChange={(e) => setWho(e.target.value as AiSettings["who"])}
-                className="h-10 w-full max-w-xs rounded-lg border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-60"
-              >
-                <option value="everyone">Everyone in the workspace</option>
-                <option value="admins">Admins only</option>
-              </select>
-            </div>
+          {ai.draft.enabled ? (
+            <AiWhoSelect
+              value={ai.draft.who}
+              onChange={ai.setWho}
+              disabled={locked}
+            />
           ) : null}
 
-          {canEdit ? (
-            <div className="flex justify-end">
-              <Button
-                type="button"
-                className="rounded-xl"
-                disabled={!isDirty || saveMutation.isPending}
-                onClick={() => saveMutation.mutate()}
-              >
-                {saveMutation.isPending ? "Saving…" : "Save changes"}
-              </Button>
-            </div>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              Only owners and admins can change the AI settings.
-            </p>
-          )}
+          <SettingsSaveFooter
+            canEdit={ai.canEdit}
+            disabled={!ai.isDirty || ai.isSaving}
+            pending={ai.isSaving}
+            onSave={ai.save}
+            readOnlyNote={AI_SETTINGS_COPY.readOnlyNote}
+          />
         </div>
       )}
     </SettingsCard>

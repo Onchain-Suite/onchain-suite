@@ -89,7 +89,7 @@ const toNumber = (value: unknown, fallback: number): number =>
   typeof value === "number" && Number.isFinite(value) ? value : fallback;
 
 /** Normalize the response so callers always get concrete values. */
-export const normalizeSmartSendingSettings = (
+const normalizeSmartSendingSettings = (
   payload: unknown
 ): SmartSendingSettings => {
   const root = extractData<unknown>(payload);

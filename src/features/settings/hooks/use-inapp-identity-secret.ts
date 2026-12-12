@@ -15,7 +15,7 @@ import {
 
 const IDENTITY_URL = "/api/v1/integrations/inapp/identity";
 
-export const inAppIdentityKey = (orgId: string | null) =>
+const inAppIdentityKey = (orgId: string | null) =>
   [...inAppKeys.all, "identity", orgId] as const;
 
 /**

@@ -65,5 +65,3 @@ export function TeamCard() {
     </SettingsCard>
   );
 }
-
-export default TeamCard;

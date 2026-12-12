@@ -4,7 +4,7 @@ import {
   toTitle,
 } from "@/settings/utils/subscription-status";
 
-export type PlanStatusTone = "success" | "danger" | "pending";
+type PlanStatusTone = "success" | "danger" | "pending";
 
 export interface PlanStatusView {
   /** Empty when there is no status: rendered as a dash. */

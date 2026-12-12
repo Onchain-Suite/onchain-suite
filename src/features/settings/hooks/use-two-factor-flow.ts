@@ -1,19 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { useStableCallback } from "@/hooks/client/use-stable-callback";
 import { authClient } from "@/lib/auth-client";
-import { getSecurityStatus } from "@/lib/passkey";
 
 import { TWO_FACTOR_ERRORS, TWO_FACTOR_TOASTS } from "../constants/two-factor";
-import type { TwoFactorAction, TwoFactorStep } from "../types/two-factor";
+import type { TwoFactorAction } from "../types/two-factor";
 import {
   canSkipPasswordStep,
-  extractTotpSecret,
   isCompleteTotpCode,
-  sanitizeTotpCode,
   twoFactorErrorMessage,
 } from "../utils/two-factor";
+import { useTwoFactorFieldHandlers } from "./use-two-factor-field-handlers";
+import { useTwoFactorState } from "./use-two-factor-state";
 
 interface UseTwoFactorFlowParams {
   open: boolean;
@@ -29,36 +27,26 @@ export function useTwoFactorFlow({
   onStatusChange,
 }: UseTwoFactorFlowParams) {
   const { data: session } = authClient.useSession();
-  const [twoFACode, setTwoFACode] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [step, setStep] = useState<TwoFactorStep>("initial");
-  const [pendingAction, setPendingAction] = useState<TwoFactorAction>("enable");
-  const [totpURI, setTotpURI] = useState("");
-  const [backupCodes, setBackupCodes] = useState<string[]>([]);
-  const [error, setError] = useState("");
-  // Default true so we never wrongly enable-without-password for a real
-  // password user.
-  const [hasPassword, setHasPassword] = useState(true);
-
-  const totpSecret = useMemo(() => extractTotpSecret(totpURI), [totpURI]);
-
-  // Reset state when the modal opens, and learn whether this account has a
-  // password (enable-with-password vs the passwordless OAuth path).
-  useEffect(() => {
-    if (!open) return;
-    setStep("initial");
-    setPendingAction("enable");
-    setTwoFACode("");
-    setPassword("");
-    setTotpURI("");
-    setBackupCodes([]);
-    setError("");
-    setLoading(false);
-    getSecurityStatus()
-      .then((status) => setHasPassword(status.hasPassword))
-      .catch(() => setHasPassword(true));
-  }, [open]);
+  const {
+    twoFACode,
+    setTwoFACode,
+    password,
+    setPassword,
+    loading,
+    setLoading,
+    step,
+    setStep,
+    pendingAction,
+    setPendingAction,
+    totpURI,
+    setTotpURI,
+    backupCodes,
+    setBackupCodes,
+    error,
+    setError,
+    hasPassword,
+    totpSecret,
+  } = useTwoFactorState(open);
 
   const fail = (err: unknown, fallback: string) => {
     const message = twoFactorErrorMessage(err, fallback);
@@ -176,27 +164,15 @@ export function useTwoFactorFlow({
     verify().catch(() => undefined);
   });
 
-  const changePassword = useStableCallback((value: string) => {
-    setPassword(value);
-  });
-
-  const changeCode = useStableCallback((raw: string) => {
-    setTwoFACode(sanitizeTotpCode(raw));
-    if (error) setError("");
-  });
-
-  const cancelPassword = useStableCallback(() => {
-    setError("");
-    setStep("initial");
-  });
-
-  const cancelCode = useStableCallback(() => {
-    setError("");
-    setTwoFACode("");
-    setStep("initial");
-  });
-
-  const close = useStableCallback(() => onOpenChange(false));
+  const { changePassword, changeCode, cancelPassword, cancelCode, close } =
+    useTwoFactorFieldHandlers({
+      error,
+      setError,
+      setPassword,
+      setTwoFACode,
+      setStep,
+      onOpenChange,
+    });
 
   return {
     isEnabled: Boolean(session?.user?.twoFactorEnabled),

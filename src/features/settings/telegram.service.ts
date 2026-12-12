@@ -5,6 +5,17 @@ import type { AxiosError, AxiosRequestConfig } from "axios";
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
+import type {
+  TelegramConnection,
+  TelegramOptInLink,
+} from "@/settings/types/telegram";
+
+export type {
+  TelegramConnection,
+  TelegramOptInLink,
+} from "@/settings/types/telegram";
+export { explainTelegramError } from "@/settings/utils/telegram-explain";
+
 /**
  * Telegram channel connection for a workspace (connect-existing / BYO bot).
  *
@@ -20,24 +31,6 @@ import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
  */
 
 const CONNECTOR = "telegram";
-
-export interface TelegramConnection {
-  /** Non-secret bot info the API echoes back, e.g. `{ username, botId }`. */
-  config: Record<string, unknown>;
-  /** Short hash of the installed token so it's identifiable without exposing it. */
-  fingerprint: string;
-  verified: boolean;
-  verifiedAt: string | null;
-  /** Verbatim Telegram error when `verified` is false. */
-  lastError: string | null;
-  updatedAt: string;
-}
-
-export interface TelegramOptInLink {
-  url: string;
-  payload: string;
-  expiresInSeconds: number;
-}
 
 const pickOrgId = (orgId?: string) =>
   orgId ?? getSelectedOrganizationId() ?? null;
@@ -190,23 +183,3 @@ export const telegramService = {
     );
   },
 };
-
-/** Map an opaque Telegram error to plain-language guidance. */
-export function explainTelegramError(lastError: string | null): string | null {
-  if (!lastError) return null;
-  const map: [RegExp, string][] = [
-    [
-      /unauthorized|401|invalid token/i,
-      "Telegram rejected this token. Copy it again from @BotFather.",
-    ],
-    [
-      /not found|404/i,
-      "That bot doesn't exist. Check the token from @BotFather.",
-    ],
-    [/TELEGRAM_NOT_CONNECTED/i, "Connect the bot token first, then activate."],
-  ];
-  for (const [re, msg] of map) {
-    if (re.test(lastError)) return msg;
-  }
-  return null;
-}

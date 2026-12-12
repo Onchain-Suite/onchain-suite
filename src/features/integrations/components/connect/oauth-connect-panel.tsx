@@ -5,7 +5,7 @@ import {
   InformationCircleIcon,
 } from "@hugeicons/core-free-icons";
 import Link from "next/link";
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { useEffect, useId, useState } from "react";
 
 import { Icon } from "@/components/common";
@@ -27,19 +27,27 @@ export interface OauthConnectPanelProps {
   def: ConnectorDef;
   orgId: string | null;
   onCancel?: () => void;
+  /** The guided key form, for a provider that can also connect by key
+   *  (Mailchimp, Klaviyo, Kit, Attio, beehiiv). Shown in place of the hand-off
+   *  whenever the server cannot confirm the provider's OAuth app. */
+  keyFallback?: ReactNode;
 }
 
 /**
  * Connecting a tool by consent (HubSpot, Salesforce, Intercom): who on their
  * side can approve it and what we read, then a full-page hand-off to the
- * provider, offered to owners and admins only. When this server has no OAuth app for the provider yet, there is
- * no button to a dead end: the CSV route is offered instead. A server too old
- * to say keeps the button, as before.
+ * provider, offered to owners and admins only. When this server has no OAuth
+ * app for the provider yet, there is no button to a dead end: a provider with
+ * a key fallback offers the guided key form, the rest the CSV route. A server
+ * too old to say keeps the button, as before, unless a key fallback exists:
+ * that provider only gained OAuth with the status route, so the key form is
+ * the safe answer.
  */
 export function OauthConnectPanel({
   def,
   orgId,
   onCancel,
+  keyFallback,
 }: OauthConnectPanelProps) {
   const { isLoading, availability } = useOauthAvailability(orgId, def.id);
   // Authorize is OWNER/ADMIN only; anyone else would land on a JSON 403.
@@ -86,6 +94,24 @@ export function OauthConnectPanel({
           Ask a workspace owner or admin to connect {def.label}.
         </AlertDescription>
       </Alert>
+    );
+  }
+
+  if (keyFallback && availability !== "available") {
+    return (
+      <div className="space-y-3">
+        {availability === "unavailable" ? (
+          <p className="text-sm text-muted-foreground">
+            Signing in with {def.label} isn&apos;t switched on here yet.
+          </p>
+        ) : null}
+        <h3 className="text-sm font-medium text-foreground">
+          {availability === "unavailable"
+            ? "Or connect with a key"
+            : "Connect with a key"}
+        </h3>
+        {keyFallback}
+      </div>
     );
   }
 

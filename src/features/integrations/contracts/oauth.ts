@@ -1,10 +1,21 @@
 /**
- * OAuth connect for the migration tools that connect by consent (HubSpot,
- * Salesforce, Intercom), per docs/backend.md (2026-12-12). Types only.
+ * OAuth connect for the migration tools that connect by consent, per
+ * docs/backend.md (2026-12-12). Types only.
  */
 
-/** The connectors the backend can run an OAuth flow for. */
-export type OauthConnector = "hubspot" | "salesforce" | "intercom";
+/** The connectors the backend can run an OAuth flow for. HubSpot, Salesforce
+ *  and Intercom connect only this way; Mailchimp, Klaviyo, Kit, Attio and
+ *  beehiiv fall back to a pasted key while the server has no OAuth app for
+ *  them (2026-12-12). */
+export type OauthConnector =
+  | "hubspot"
+  | "salesforce"
+  | "intercom"
+  | "mailchimp"
+  | "klaviyo"
+  | "kit"
+  | "attio"
+  | "beehiiv";
 
 /** One provider in `GET /organization/integrations/oauth/status`. */
 export interface OauthProviderStatus {
@@ -17,8 +28,9 @@ export interface OauthProviderStatus {
   redirectUri: string;
 }
 
-/** `GET /organization/integrations/oauth/status` (any org member). Lists
- *  hubspot, salesforce, intercom in that order. */
+/** `GET /organization/integrations/oauth/status` (any org member). An older
+ *  server lists only hubspot, salesforce and intercom; a provider it leaves
+ *  out reads as unknown. */
 export interface OauthStatus {
   providers: OauthProviderStatus[];
 }

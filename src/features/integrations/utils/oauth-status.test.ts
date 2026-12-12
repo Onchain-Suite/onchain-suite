@@ -25,6 +25,14 @@ describe("toOauthStatus", () => {
     });
   });
 
+  it("keeps the providers that gained OAuth with a key fallback", () => {
+    expect(
+      toOauthStatus({
+        providers: [{ connector: "mailchimp", available: true }],
+      }).providers.map((p) => p.connector)
+    ).toEqual(["mailchimp"]);
+  });
+
   it("reads a malformed body as no providers", () => {
     expect(toOauthStatus(null)).toEqual({ providers: [] });
     expect(toOauthStatus({ providers: "nope" })).toEqual({ providers: [] });

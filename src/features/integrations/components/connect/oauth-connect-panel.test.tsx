@@ -15,6 +15,11 @@ vi.mock("@/integrations/oauth.service", async (importOriginal) => {
   };
 });
 
+const role = vi.hoisted(() => ({ current: "ADMIN" as string | null }));
+vi.mock("@/hooks/client/use-my-org-role", () => ({
+  useMyOrgRole: () => ({ role: role.current, loading: false }),
+}));
+
 const status = vi.mocked(oauthService.status);
 const def = (id: string) => connectorFor(id) as ConnectorDef;
 
@@ -41,6 +46,20 @@ const connectLink = (name: string) =>
 describe("OauthConnectPanel", () => {
   beforeEach(() => {
     status.mockReset();
+    role.current = "ADMIN";
+  });
+
+  it("asks a member to find an owner or admin, with no button", async () => {
+    role.current = "MEMBER";
+    status.mockResolvedValue(providers(true));
+    renderPanel("hubspot");
+
+    expect(
+      await screen.findByText(
+        "Ask a workspace owner or admin to connect HubSpot."
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("link")).toBeNull();
   });
 
   it("shows a skeleton while it checks the provider", () => {

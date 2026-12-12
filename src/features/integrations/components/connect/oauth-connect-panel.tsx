@@ -15,6 +15,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
+
 import { OAUTH_PROVIDER_COPY } from "@/integrations/data/oauth-providers";
 import { useOauthAvailability } from "@/integrations/hooks/use-oauth-status";
 import { oauthService } from "@/integrations/oauth.service";
@@ -30,7 +32,7 @@ export interface OauthConnectPanelProps {
 /**
  * Connecting a tool by consent (HubSpot, Salesforce, Intercom): who on their
  * side can approve it and what we read, then a full-page hand-off to the
- * provider. When this server has no OAuth app for the provider yet, there is
+ * provider, offered to owners and admins only. When this server has no OAuth app for the provider yet, there is
  * no button to a dead end: the CSV route is offered instead. A server too old
  * to say keeps the button, as before.
  */
@@ -40,6 +42,9 @@ export function OauthConnectPanel({
   onCancel,
 }: OauthConnectPanelProps) {
   const { isLoading, availability } = useOauthAvailability(orgId, def.id);
+  // Authorize is OWNER/ADMIN only; anyone else would land on a JSON 403.
+  const { role, loading: roleLoading } = useMyOrgRole();
+  const canConnect = role === "OWNER" || role === "ADMIN";
   const [pending, setPending] = useState(false);
   const [sandbox, setSandbox] = useState(false);
   const sandboxId = useId();
@@ -60,7 +65,7 @@ export function OauthConnectPanel({
     </Button>
   ) : null;
 
-  if (isLoading) {
+  if (isLoading || roleLoading) {
     return (
       <div
         role="status"
@@ -71,6 +76,16 @@ export function OauthConnectPanel({
         <Skeleton className="h-12 w-full" />
         <Skeleton className="h-8 w-40" />
       </div>
+    );
+  }
+
+  if (!canConnect) {
+    return (
+      <Alert>
+        <AlertDescription>
+          Ask a workspace owner or admin to connect {def.label}.
+        </AlertDescription>
+      </Alert>
     );
   }
 

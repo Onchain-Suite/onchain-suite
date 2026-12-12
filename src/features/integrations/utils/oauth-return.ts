@@ -22,8 +22,8 @@ export interface OauthReturn {
 /**
  * Friendly copy per callback code. `name` is the tool's display name, or null
  * when the redirect did not say which tool (a provider's own error can come
- * back without `connector`). Any code not listed is a generic failure: a
- * provider's raw error string is never shown.
+ * back without `connector`). Any code not listed (`provider_error`, or a
+ * provider's own string) is a generic failure: the raw code is never shown.
  */
 export function oauthErrorMessage(code: string, name: string | null): string {
   switch (code) {
@@ -37,6 +37,10 @@ export function oauthErrorMessage(code: string, name: string | null): string {
       return name
         ? `${name} didn't accept the connection. Try again, or ask your ${name} admin.`
         : "The connection wasn't accepted. Try again, or ask your admin.";
+    case "verify_failed":
+      return name
+        ? `We connected to ${name} but couldn't read your contacts. Check the connecting user has access to contacts, then try again.`
+        : "We connected but couldn't read your contacts. Check the connecting user has access to contacts, then try again.";
     case "invalid_state":
     case "missing_code":
       return "The sign-in link expired. Start again.";

@@ -54,6 +54,14 @@ describe("oauthErrorMessage", () => {
       "connect_failed",
       "HubSpot didn't accept the connection. Try again, or ask your HubSpot admin.",
     ],
+    [
+      "verify_failed",
+      "We connected to HubSpot but couldn't read your contacts. Check the connecting user has access to contacts, then try again.",
+    ],
+    [
+      "provider_error",
+      "Couldn't connect HubSpot. Try again, or ask your HubSpot admin.",
+    ],
     ["invalid_state", "The sign-in link expired. Start again."],
     ["missing_code", "The sign-in link expired. Start again."],
   ])("%s", (code, message) => {

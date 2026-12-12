@@ -17,14 +17,16 @@ export interface OauthProviderStatus {
   redirectUri: string;
 }
 
-/** `GET /organization/integrations/oauth/status` (any org member). */
+/** `GET /organization/integrations/oauth/status` (any org member). Lists
+ *  hubspot, salesforce, intercom in that order. */
 export interface OauthStatus {
   providers: OauthProviderStatus[];
 }
 
 /**
  * Query for `GET /organization/integrations/oauth/:connector/authorize`, a
- * full-page navigation that 302s to the provider. `sandbox=1` is Salesforce
+ * full-page navigation that 302s to the provider. OWNER/ADMIN only: anyone
+ * else gets a JSON 401/403 page, so the UI never offers it to them. `sandbox=1` is Salesforce
  * only: it signs in at test.salesforce.com instead of login.salesforce.com.
  */
 export interface OauthAuthorizeOptions {
@@ -40,6 +42,10 @@ export interface OauthAuthorizeOptions {
  */
 export type OauthReturnErrorCode =
   | "not_configured"
+  /** Tokens were saved but the connector's check read failed (2026-12-12). */
+  | "verify_failed"
+  /** The provider answered with some other error (2026-12-12). */
+  | "provider_error"
   | "access_denied"
   | "invalid_state"
   | "missing_code"

@@ -17,6 +17,9 @@ const OAUTH_CONNECTORS: readonly OauthConnector[] = [
   "kit",
   "attio",
   "beehiiv",
+  "slack",
+  "canva",
+  "figma",
 ];
 
 export const isOauthConnector = (id: string): id is OauthConnector =>

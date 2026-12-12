@@ -56,3 +56,23 @@ export function toError(e: unknown): ConnectionsError {
   const code = typeof nested.code === "string" ? nested.code : "REQUEST_FAILED";
   return new ConnectionsError(message, code, status);
 }
+
+/** The route is not on this server yet: the UI says "Not available yet". */
+export const isNotDeployed = (e: unknown): boolean =>
+  e instanceof ConnectionsError && e.code === "NOT_DEPLOYED";
+
+/**
+ * The app is not connected for this workspace (Canva, Figma, Slack). The
+ * backend's code is not pinned down yet, so a `*NOT_CONNECTED*` code or a
+ * "not connected" message on a 4xx both count.
+ */
+export function isNotConnected(e: unknown): boolean {
+  if (!(e instanceof ConnectionsError)) return false;
+  if (/NOT_CONNECTED|NO_CONNECTION/i.test(e.code)) return true;
+  return (
+    e.status !== null &&
+    e.status >= 400 &&
+    e.status < 500 &&
+    /not connected/i.test(e.message)
+  );
+}

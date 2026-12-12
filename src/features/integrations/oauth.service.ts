@@ -14,9 +14,9 @@ export type * from "./contracts/oauth";
 const READ_TIMEOUT_MS = 15_000;
 
 /**
- * OAuth connect for HubSpot, Salesforce and Intercom (docs/backend.md,
- * 2026-12-12): which providers this server can run a flow for, and the URL
- * that starts one.
+ * OAuth connect for HubSpot, Salesforce, Intercom, Slack, Canva and Figma
+ * (docs/backend.md, 2026-12-12): which providers this server can run a flow
+ * for, and the URL that starts one.
  */
 export const oauthService = {
   /**
@@ -48,7 +48,8 @@ export const oauthService = {
   /**
    * OAuth has to be a top-level navigation (the backend answers with a 302 to
    * the provider). The proxy turns `orgId` into the `x-org-id` header, since a
-   * navigation cannot carry one.
+   * navigation cannot carry one. `returnTo` must be an app path (it starts
+   * with `/`); anything else is left off rather than sent.
    */
   authorizeUrl(
     connector: string,
@@ -59,6 +60,9 @@ export const oauthService = {
     const query = [
       ...(resolved ? [`orgId=${encodeURIComponent(resolved)}`] : []),
       ...(options.sandbox && connector === "salesforce" ? ["sandbox=1"] : []),
+      ...(options.returnTo?.startsWith("/")
+        ? [`returnTo=${encodeURIComponent(options.returnTo)}`]
+        : []),
     ].join("&");
     const path = integration(`oauth/${connector}/authorize`);
     return `${API_BASE_URL}${path}${query ? `?${query}` : ""}`;

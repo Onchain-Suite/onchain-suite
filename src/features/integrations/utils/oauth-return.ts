@@ -1,6 +1,9 @@
 /* What the OAuth callback's redirect means, for a toast and the reopened
  * dialog. Pure: no React, no network. */
 
+/** Where an app connected from the Apps tab comes back to. */
+export const APPS_RETURN_TO = "/integrations?tab=apps";
+
 /** The params the backend adds to `/integrations?tab=migrate`. */
 export const OAUTH_RETURN_PARAMS = ["connected", "error", "connector"] as const;
 
@@ -80,4 +83,20 @@ export function oauthReturnMessage(
     connector,
     message: oauthErrorMessage(error, nameOf(connector)),
   };
+}
+
+/** The query string without the callback's params, `?`-prefixed or empty. */
+export function withoutOauthParams(search: string): string {
+  const params = new URLSearchParams(search);
+  for (const k of OAUTH_RETURN_PARAMS) params.delete(k);
+  const rest = params.toString();
+  return rest ? `?${rest}` : "";
+}
+
+/**
+ * The path to hand the backend as `returnTo`: where the person is now, minus
+ * any callback params left from an earlier round trip, so they never stack.
+ */
+export function oauthReturnPath(pathname: string, search: string): string {
+  return `${pathname}${withoutOauthParams(search)}`;
 }

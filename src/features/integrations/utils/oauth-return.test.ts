@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { oauthErrorMessage, oauthReturnMessage } from "./oauth-return";
+import {
+  oauthErrorMessage,
+  oauthReturnMessage,
+  oauthReturnPath,
+  withoutOauthParams,
+} from "./oauth-return";
 
 const label = (id: string) =>
   ({ hubspot: "HubSpot", salesforce: "Salesforce" })[id] ?? id;
@@ -77,5 +82,23 @@ describe("oauthErrorMessage", () => {
     expect(oauthErrorMessage("server_error_xyz", null)).toBe(
       "Couldn't connect. Try again."
     );
+  });
+});
+
+describe("oauthReturnPath", () => {
+  it("keeps the page and its own params", () => {
+    expect(
+      oauthReturnPath("/campaigns/editor", "?campaign=c1&returnTo=%2Fcampaigns")
+    ).toBe("/campaigns/editor?campaign=c1&returnTo=%2Fcampaigns");
+  });
+
+  it("drops callback params from an earlier round trip", () => {
+    expect(
+      oauthReturnPath(
+        "/campaigns/editor",
+        "?campaign=c1&connected=canva&error=x&connector=canva"
+      )
+    ).toBe("/campaigns/editor?campaign=c1");
+    expect(withoutOauthParams("?connected=figma")).toBe("");
   });
 });

@@ -12,12 +12,19 @@ export const pickString = (...values: unknown[]): string => {
   return "";
 };
 
-/** A catalog slug or a raw name as the name customers see. */
-export const displayPlanName = (raw: string): string => {
-  const key = raw
+/**
+ * A slug or a display name as one comparable key: "Pay as you go",
+ * "pay-as-you-go" and "pay_as_you_go" are all "pay_as_you_go".
+ */
+export const normalizePlanKey = (raw: string): string =>
+  raw
     .trim()
     .toLowerCase()
     .replace(/[\s-]+/g, "_");
+
+/** A catalog slug or a raw name as the name customers see. */
+export const displayPlanName = (raw: string): string => {
+  const key = normalizePlanKey(raw);
   if (PLAN_DISPLAY_NAMES[key]) return PLAN_DISPLAY_NAMES[key];
   const trimmed = raw.trim();
   return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
@@ -90,13 +97,10 @@ export interface PlanNameInputs {
   loading: boolean;
 }
 
-/**
- * The plan's name: the canonical label, else the name the user-level reads
- * give, else "Free (legacy)" for an org without billing, else "…" while
- * loading, else "Pay as you go".
- */
-export function resolvePlanName(inputs: PlanNameInputs): string {
-  if (inputs.canonical.label) return inputs.canonical.label;
+/** The plan as the user-level reads name it (a name or a slug), "" if none. */
+function userLevelPlan(
+  inputs: Pick<PlanNameInputs, "overview" | "planRoot">
+): string {
   const overview = asObject(inputs.overview) ?? {};
   const planObject = overviewPlanObject(inputs.overview);
   const {
@@ -105,7 +109,7 @@ export function resolvePlanName(inputs: PlanNameInputs): string {
     current: rootCurrent,
   } = planRootParts(inputs.planRoot);
 
-  const raw = pickString(
+  return pickString(
     typeof overview.plan === "string" ? overview.plan : undefined,
     planObject?.name,
     planObject?.slug,
@@ -117,9 +121,31 @@ export function resolvePlanName(inputs: PlanNameInputs): string {
     root.name,
     root.slug
   );
+}
+
+/**
+ * The plan's name: the canonical label, else the name the user-level reads
+ * give, else "Free (legacy)" for an org without billing, else "…" while
+ * loading. Null when nothing names it: an unknown plan is not presented as one
+ * (least of all as pay-as-you-go).
+ */
+export function resolvePlanName(inputs: PlanNameInputs): string | null {
+  if (inputs.canonical.label) return inputs.canonical.label;
+  const raw = userLevelPlan(inputs);
   if (raw) return displayPlanName(raw);
   if (inputs.freeFallback) return "Free (legacy)";
-  return inputs.loading ? "…" : "Pay as you go";
+  return inputs.loading ? "…" : null;
+}
+
+/**
+ * The plan's key for logic (not for display): the canonical key, else what the
+ * user-level reads name (a slug or a name; compare with `normalizePlanKey`),
+ * else "free" for an org without billing. Empty when unknown or loading.
+ */
+export function resolvePlanKey(inputs: PlanNameInputs): string {
+  const raw = inputs.canonical.key || userLevelPlan(inputs);
+  if (raw) return raw;
+  return inputs.freeFallback ? "free" : "";
 }
 
 /**

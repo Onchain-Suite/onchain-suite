@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  formatInvoiceDate,
   invoiceKey,
   invoiceRowDate,
   invoiceStatusLabel,
@@ -17,19 +16,6 @@ const inv = (over: Partial<CustomerInvoice> = {}): CustomerInvoice => ({
   amountUsd: 0,
   status: "open",
   ...over,
-});
-
-describe("formatInvoiceDate", () => {
-  it("formats an ISO date", () => {
-    expect(formatInvoiceDate("2026-12-12T12:00:00Z")).toBe("Dec 12, 2026");
-  });
-
-  it("is a dash for missing or unreadable input", () => {
-    expect(formatInvoiceDate(undefined)).toBe("-");
-    expect(formatInvoiceDate(null)).toBe("-");
-    expect(formatInvoiceDate("")).toBe("-");
-    expect(formatInvoiceDate("not a date")).toBe("-");
-  });
 });
 
 describe("invoiceStatusTone", () => {
@@ -49,15 +35,16 @@ describe("invoiceStatusTone", () => {
 });
 
 describe("invoiceStatusLabel", () => {
-  it("capitalises the first letter only", () => {
+  it("sentence-cases the status, with spaces for underscores", () => {
     expect(invoiceStatusLabel("paid")).toBe("Paid");
-    expect(invoiceStatusLabel("past_due")).toBe("Past_due");
+    expect(invoiceStatusLabel("past_due")).toBe("Past due");
   });
 
-  it("is a dash with no status", () => {
-    expect(invoiceStatusLabel("")).toBe("-");
-    expect(invoiceStatusLabel(null)).toBe("-");
-    expect(invoiceStatusLabel(undefined)).toBe("-");
+  it("is unknown (null) with no status", () => {
+    expect(invoiceStatusLabel("")).toBeNull();
+    expect(invoiceStatusLabel("  ")).toBeNull();
+    expect(invoiceStatusLabel(null)).toBeNull();
+    expect(invoiceStatusLabel(undefined)).toBeNull();
   });
 });
 
@@ -76,11 +63,13 @@ describe("invoiceRowDate", () => {
     expect(invoiceRowDate(row)).toBe("Feb 1, 2026");
   });
 
-  it("is a dash when the relevant date is missing", () => {
-    expect(invoiceRowDate(inv({ status: "paid", dueAt: "2026-02-01" }))).toBe(
-      "-"
-    );
-    expect(invoiceRowDate(inv())).toBe("-");
+  it("is unknown (null) when the relevant date is missing or unreadable", () => {
+    expect(
+      invoiceRowDate(inv({ status: "paid", dueAt: "2026-02-01" }))
+    ).toBeNull();
+    expect(invoiceRowDate(inv())).toBeNull();
+    expect(invoiceRowDate(inv({ dueAt: "not a date" }))).toBeNull();
+    expect(invoiceRowDate(inv({ dueAt: "" }))).toBeNull();
   });
 });
 

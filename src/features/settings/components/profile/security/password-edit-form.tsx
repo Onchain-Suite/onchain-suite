@@ -6,16 +6,12 @@ import type { ReactNode } from "react";
 
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
+import PasswordField from "./password-field";
 import type { PasswordChange } from "@/settings/hooks/use-password-change";
 import { fadeInUp } from "@/settings/utils";
 
 const CheckIcon = hugeicon(Tick02Icon, "CheckIcon");
-
-const PASSWORD_INPUT_CLASS =
-  "h-12 border-border/80 bg-background text-foreground transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10";
 
 interface PasswordEditFormProps {
   password: PasswordChange;
@@ -25,28 +21,27 @@ interface PasswordEditFormProps {
 
 const PasswordEditForm = ({ password, children }: PasswordEditFormProps) => (
   <motion.div variants={fadeInUp} className="space-y-6">
-    <div className="space-y-3">
-      <Label className="text-sm font-medium text-foreground">
-        Current password
-      </Label>
-      <Input
-        type="password"
-        value={password.currentPassword}
-        onChange={(e) => password.setCurrentPassword(e.target.value)}
-        className={PASSWORD_INPUT_CLASS}
-      />
-    </div>
-    <div className="space-y-3">
-      <Label className="text-sm font-medium text-foreground">
-        New password
-      </Label>
-      <Input
-        type="password"
-        value={password.newPassword}
-        onChange={(e) => password.setNewPassword(e.target.value)}
-        className={PASSWORD_INPUT_CLASS}
-      />
-    </div>
+    <PasswordField
+      label="Current password"
+      value={password.currentPassword}
+      onChange={password.setCurrentPassword}
+      autoComplete="current-password"
+      error={password.errors.currentPassword}
+    />
+    <PasswordField
+      label="New password"
+      value={password.newPassword}
+      onChange={password.setNewPassword}
+      autoComplete="new-password"
+      error={password.errors.newPassword}
+    />
+    <PasswordField
+      label="Confirm new password"
+      value={password.confirmPassword}
+      onChange={password.setConfirmPassword}
+      autoComplete="new-password"
+      error={password.errors.confirmPassword}
+    />
 
     {children}
 

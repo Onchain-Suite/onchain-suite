@@ -18,7 +18,7 @@ const EMPTY_DRAFT: SenderDraft = { email: "", name: "" };
 export interface SenderAddForm {
   adding: boolean;
   open: () => void;
-  /** Close the form. The typed text is kept for the next open. */
+  /** Close the form and drop what was typed. */
   close: () => void;
   draft: SenderDraft;
   setEmail: (email: string) => void;
@@ -55,7 +55,10 @@ export function useSenderAddForm(organizationId: string | null): SenderAddForm {
   return {
     adding,
     open: () => setAdding(true),
-    close: () => setAdding(false),
+    close: () => {
+      setAdding(false);
+      setDraft(EMPTY_DRAFT);
+    },
     draft,
     setEmail: (email) => setDraft((d) => ({ ...d, email })),
     setName: (name) => setDraft((d) => ({ ...d, name })),

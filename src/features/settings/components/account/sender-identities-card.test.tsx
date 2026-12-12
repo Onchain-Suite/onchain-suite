@@ -168,12 +168,24 @@ describe("SenderIdentitiesCard list", () => {
     ).toHaveAttribute("href", "/integrations?tab=channels&channel=email");
   });
 
-  it("reads a failed load as empty rather than an error", async () => {
+  it("shows an error with Retry, not the empty state, when the load fails", async () => {
     api.listSenderIdentities.mockRejectedValue(new Error("down"));
     renderCard();
 
-    expect(await screen.findByText("No senders yet")).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Couldn't load your sender addresses/)
+    ).toBeInTheDocument();
+    expect(screen.queryByText("No senders yet")).toBeNull();
     expect(toast.error).not.toHaveBeenCalled();
+
+    api.listSenderIdentities.mockResolvedValue([sender("s1")]);
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByText("s1@acme.xyz")).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Couldn't load your sender addresses/)
+    ).toBeNull();
+    expect(api.listSenderIdentities).toHaveBeenCalledTimes(2);
   });
 
   it("without an organization disables Add sender and never fetches", async () => {
@@ -337,6 +349,19 @@ describe("SenderIdentitiesCard add", () => {
     expect(screen.queryByPlaceholderText("hello@yourdomain.com")).toBeNull();
     expect(api.createSenderIdentity).not.toHaveBeenCalled();
   });
+
+  it("clears what was typed when the form is cancelled", async () => {
+    renderCard();
+    const { email, name } = await openAddForm();
+
+    fireEvent.change(email, { target: { value: "half@acme.xyz" } });
+    fireEvent.change(name, { target: { value: "Half" } });
+    fireEvent.click(addForm().getByRole("button", { name: "Cancel" }));
+
+    const reopened = await openAddForm();
+    expect(reopened.email).toHaveValue("");
+    expect(reopened.name).toHaveValue("");
+  });
 });
 
 describe("SenderIdentitiesCard row actions", () => {
@@ -414,18 +439,29 @@ describe("SenderIdentitiesCard row actions", () => {
     );
   });
 
-  // Current behaviour: there is no confirm step, Remove acts on the click.
-  it("removes a sender on a single click, with no confirm step", async () => {
+  const clickRemove = () =>
+    fireEvent.click(
+      rowOf("s2@acme.xyz").getByRole("button", { name: "Remove" })
+    );
+  const dialog = async () => within(await screen.findByRole("alertdialog"));
+  const press = async (name: string) =>
+    fireEvent.click((await dialog()).getByRole("button", { name }));
+
+  it("asks first, naming the sender, and removes nothing until Confirm", async () => {
     api.deleteSenderIdentity.mockResolvedValue({});
     const { invalidate } = renderCard();
     await screen.findByText("s2@acme.xyz");
 
-    fireEvent.click(
-      rowOf("s2@acme.xyz").getByRole("button", { name: "Remove" })
-    );
+    clickRemove();
 
-    expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(
+      (await dialog()).getByText("Remove s2@acme.xyz?")
+    ).toBeInTheDocument();
+    expect(api.deleteSenderIdentity).not.toHaveBeenCalled();
+    expect(invalidate).not.toHaveBeenCalled();
+
+    await press("Remove");
+
     await waitFor(() => {
       expect(api.deleteSenderIdentity).toHaveBeenCalledWith("s2", "org_1");
     });
@@ -433,39 +469,61 @@ describe("SenderIdentitiesCard row actions", () => {
       expect(toast.success).toHaveBeenCalledWith("Sender removed")
     );
     expect(invalidatedKeys(invalidate)).toContainEqual(listKey);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   });
 
-  it("keeps the sender and toasts when removal fails", async () => {
+  it("closes on Cancel or Escape without removing", async () => {
+    renderCard();
+    await screen.findByText("s2@acme.xyz");
+
+    clickRemove();
+    await press("Cancel");
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+
+    clickRemove();
+    fireEvent.keyDown(await screen.findByRole("alertdialog"), {
+      key: "Escape",
+    });
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+
+    expect(api.deleteSenderIdentity).not.toHaveBeenCalled();
+  });
+
+  it("keeps the sender and the confirm open, and toasts, when removal fails", async () => {
     api.deleteSenderIdentity.mockRejectedValue(new Error("In use"));
     const { invalidate } = renderCard();
     await screen.findByText("s2@acme.xyz");
 
-    fireEvent.click(
-      rowOf("s2@acme.xyz").getByRole("button", { name: "Remove" })
-    );
+    clickRemove();
+    await press("Remove");
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("In use"));
     expect(toast.success).not.toHaveBeenCalled();
     expect(invalidate).not.toHaveBeenCalled();
     expect(screen.getByText("s2@acme.xyz")).toBeInTheDocument();
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });
 
-  it("disables every Remove while a removal is in flight", async () => {
+  it("disables Confirm, and every row's Remove, while a removal is in flight", async () => {
     api.deleteSenderIdentity.mockReturnValue(new Promise(() => undefined));
     renderCard();
     await screen.findByText("s2@acme.xyz");
 
-    fireEvent.click(
-      rowOf("s2@acme.xyz").getByRole("button", { name: "Remove" })
-    );
+    clickRemove();
+    await press("Remove");
 
-    await waitFor(() => {
-      for (const email of ["s1@acme.xyz", "s2@acme.xyz", "s3@acme.xyz"]) {
-        expect(
-          rowOf(email).getByRole("button", { name: "Remove" })
-        ).toBeDisabled();
-      }
-    });
+    await waitFor(async () =>
+      expect(
+        (await dialog()).getByRole("button", { name: "Remove" })
+      ).toBeDisabled()
+    );
+    // Behind the modal, so hidden from the accessibility tree.
+    for (const email of ["s1@acme.xyz", "s2@acme.xyz", "s3@acme.xyz"]) {
+      expect(
+        rowOf(email).getByRole("button", { name: "Remove", hidden: true })
+      ).toBeDisabled();
+    }
+    expect(api.deleteSenderIdentity).toHaveBeenCalledTimes(1);
   });
 });
 

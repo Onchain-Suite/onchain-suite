@@ -12,6 +12,7 @@ import {
   isDraftDirty,
   isValidPct,
 } from "@/settings/utils/holdout-draft";
+import { keepUnsavedEdits } from "@/settings/utils/keep-unsaved-edits";
 import { canEditOrgSettings } from "@/settings/utils/org-role";
 
 export interface HoldoutController {
@@ -37,7 +38,7 @@ export interface HoldoutController {
 
 /**
  * Everything the holdout card needs: the saved policy, the editable draft
- * (re-seeded whenever a new policy lands), who may edit, and the actions.
+ * (a new policy updates only the fields the user has not edited), who may edit, and the actions.
  */
 export function useHoldoutPolicy(): HoldoutController {
   const { role } = useMyOrgRole();
@@ -48,7 +49,8 @@ export function useHoldoutPolicy(): HoldoutController {
   const { draft, setDraft } = useSeededDraft(
     policy,
     draftFromPolicy,
-    EMPTY_HOLDOUT_DRAFT
+    EMPTY_HOLDOUT_DRAFT,
+    keepUnsavedEdits
   );
   const mutations = useHoldoutMutations();
 
@@ -67,7 +69,8 @@ export function useHoldoutPolicy(): HoldoutController {
     setGlobalEnabled: (globalEnabled) =>
       setDraft((d) => ({ ...d, globalEnabled })),
     campaignValid: isValidPct(draft.campaignPct),
-    globalValid: isValidPct(draft.globalPct),
+    // A hidden global field (control switched off) cannot block Save.
+    globalValid: !draft.globalEnabled || isValidPct(draft.globalPct),
     isDirty: isDraftDirty(policy, draft),
     save: () => mutations.save(draft),
     rotate: mutations.rotate,

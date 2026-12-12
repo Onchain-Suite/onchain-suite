@@ -1,6 +1,7 @@
 import { isJsonObject } from "@/lib/utils";
 
 import { normalizeRevenueEvents, readFeeBps } from "./project-value";
+import { unwrapEnvelope } from "./service-http";
 import type {
   ProjectSettingsAddressRow,
   ProjectSettingsFormData,
@@ -20,13 +21,6 @@ const DEFAULT_PROJECT_SETTINGS: ProjectSettingsFormData = {
   treasuryWallets: [],
   teamWallets: [],
   revealContactEmails: true,
-};
-
-const unwrapData = (payload: unknown): unknown => {
-  if (isJsonObject(payload) && "data" in payload) {
-    return payload.data ?? payload;
-  }
-  return payload;
 };
 
 export const pickString = (...values: unknown[]) => {
@@ -80,7 +74,7 @@ const normalizeAddressRows = (
 export const normalizeSupportedChains = (
   payload: unknown
 ): SupportedChain[] => {
-  const root = unwrapData(payload);
+  const root = unwrapEnvelope<unknown>(payload);
   const arr =
     isJsonObject(root) && Array.isArray(root.chains)
       ? root.chains
@@ -113,7 +107,7 @@ export const normalizeSupportedChains = (
 export const normalizeLegacyOrganization = (
   payload: unknown
 ): ProjectSettingsFormData => {
-  const root = unwrapData(payload);
+  const root = unwrapEnvelope<unknown>(payload);
   const org = isJsonObject(root) ? root : {};
   const settings = isJsonObject(org.settings) ? org.settings : {};
   const metadata = isJsonObject(org.metadata) ? org.metadata : {};
@@ -150,7 +144,7 @@ export const normalizeLegacyOrganization = (
 export const normalizeProjectSettings = (
   payload: unknown
 ): ProjectSettingsFormData => {
-  const root = unwrapData(payload);
+  const root = unwrapEnvelope<unknown>(payload);
   if (!isJsonObject(root)) return { ...DEFAULT_PROJECT_SETTINGS };
 
   const contractAddresses = normalizeAddressRows(

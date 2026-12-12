@@ -36,6 +36,13 @@ vi.mock("@/hooks/client/use-account-org", () => ({
     session: null,
   }),
 }));
+const myRole = vi.hoisted(() => ({
+  role: "OWNER" as string | null,
+  loading: false,
+}));
+vi.mock("@/hooks/client/use-my-org-role", () => ({
+  useMyOrgRole: () => myRole,
+}));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 vi.mock("@/lib/api-client", () => ({ apiClient: { delete: vi.fn() } }));
@@ -117,6 +124,11 @@ async function pickRole(trigger: HTMLElement, option: string) {
   fireEvent.click(await screen.findByRole("option", { name: option }));
 }
 
+const confirmDialog = async () =>
+  within(await screen.findByRole("alertdialog"));
+const confirmWith = async (name: string) =>
+  fireEvent.click((await confirmDialog()).getByRole("button", { name }));
+
 const openInviteForm = async () => {
   fireEvent.click(await screen.findByRole("button", { name: "Invite member" }));
   return screen.getByPlaceholderText("teammate@company.com");
@@ -129,6 +141,8 @@ const sentInvalidations = (
 beforeEach(() => {
   vi.clearAllMocks();
   org.id = "org_1";
+  myRole.role = "OWNER";
+  myRole.loading = false;
   load([owner]);
   billing.getPlanUsage.mockResolvedValue({ plan: "launch", meters: {} });
 });
@@ -195,13 +209,22 @@ describe("TeamCard roster", () => {
     ).toBeInTheDocument();
   });
 
-  it("reads a failed roster as empty rather than an error", async () => {
+  it("shows an error with Retry, not the empty state, when the roster fails to load", async () => {
     members.listMembers.mockRejectedValue(new Error("boom"));
-    members.listInvites.mockRejectedValue(new Error("boom"));
     renderCard();
 
-    expect(await screen.findByText("No team members yet")).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Couldn't load the team/)
+    ).toBeInTheDocument();
+    expect(screen.queryByText("No team members yet")).toBeNull();
     expect(toast.error).not.toHaveBeenCalled();
+
+    members.listMembers.mockResolvedValue([owner]);
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByText("Olivia Owner")).toBeInTheDocument();
+    expect(screen.queryByText(/Couldn't load the team/)).toBeNull();
+    expect(members.listMembers).toHaveBeenCalledTimes(2);
   });
 
   it("without an organization shows the empty state, disables Invite and never fetches", async () => {
@@ -482,6 +505,21 @@ describe("TeamCard invite", () => {
     expect(screen.queryByPlaceholderText("teammate@company.com")).toBeNull();
     expect(members.createInvite).not.toHaveBeenCalled();
   });
+
+  it("clears the typed email and role on Cancel, so the next open starts empty", async () => {
+    renderCard();
+    const email = await openInviteForm();
+
+    fireEvent.change(email, { target: { value: "half@typed.xyz" } });
+    await pickRole(screen.getByRole("combobox"), "Viewer");
+    const form = email.closest("form");
+    if (!form) throw new Error("no form");
+    fireEvent.click(within(form).getByRole("button", { name: "Cancel" }));
+
+    const reopened = await openInviteForm();
+    expect(reopened).toHaveValue("");
+    expect(screen.getByRole("combobox")).toHaveTextContent("Editor");
+  });
 });
 
 describe("TeamCard member actions", () => {
@@ -524,18 +562,25 @@ describe("TeamCard member actions", () => {
     expect(invalidate).not.toHaveBeenCalled();
   });
 
-  // Current behaviour: there is no confirm step, Remove acts on the click.
-  it("removes a member on a single click, with no confirm step", async () => {
-    members.removeMember.mockResolvedValue({});
-    const { invalidate } = renderCard();
-    await screen.findByText("Eddie Editor");
-
+  const clickRemove = () =>
     fireEvent.click(
       rowOf("Eddie Editor").getByRole("button", { name: "Remove" })
     );
 
-    expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(screen.queryByRole("dialog")).toBeNull();
+  it("asks first, naming the member, and removes nothing until Confirm", async () => {
+    members.removeMember.mockResolvedValue({});
+    const { invalidate } = renderCard();
+    await screen.findByText("Eddie Editor");
+
+    clickRemove();
+
+    const dialog = await confirmDialog();
+    expect(dialog.getByText("Remove Eddie Editor?")).toBeInTheDocument();
+    expect(members.removeMember).not.toHaveBeenCalled();
+    expect(invalidate).not.toHaveBeenCalled();
+
+    await confirmWith("Remove");
+
     await waitFor(() => {
       expect(members.removeMember).toHaveBeenCalledWith("org_1", "u2");
     });
@@ -548,40 +593,60 @@ describe("TeamCard member actions", () => {
         { queryKey: billingKeys.planUsage("org_1") },
       ])
     );
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   });
 
-  it("disables Remove while a removal is in flight", async () => {
+  it("closes the confirm on Cancel or Escape without removing", async () => {
+    renderCard();
+    await screen.findByText("Eddie Editor");
+
+    clickRemove();
+    await confirmWith("Cancel");
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+
+    clickRemove();
+    fireEvent.keyDown(await screen.findByRole("alertdialog"), {
+      key: "Escape",
+    });
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+
+    expect(members.removeMember).not.toHaveBeenCalled();
+    expect(screen.getByText("Eddie Editor")).toBeInTheDocument();
+  });
+
+  it("disables Confirm while a removal is in flight", async () => {
     members.removeMember.mockReturnValue(new Promise(() => undefined));
     renderCard();
     await screen.findByText("Eddie Editor");
 
-    fireEvent.click(
-      rowOf("Eddie Editor").getByRole("button", { name: "Remove" })
-    );
+    clickRemove();
+    await confirmWith("Remove");
 
-    await waitFor(() =>
+    await waitFor(async () =>
       expect(
-        rowOf("Eddie Editor").getByRole("button", { name: "Remove" })
+        (await confirmDialog()).getByRole("button", { name: "Remove" })
       ).toBeDisabled()
     );
+    expect(members.removeMember).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps the member listed and toasts when removal fails", async () => {
+  it("keeps the member listed and the confirm open, and toasts, when removal fails", async () => {
     members.removeMember.mockRejectedValue(new Error("Last owner"));
     const { invalidate } = renderCard();
     await screen.findByText("Eddie Editor");
 
-    fireEvent.click(
-      rowOf("Eddie Editor").getByRole("button", { name: "Remove" })
-    );
+    clickRemove();
+    await confirmWith("Remove");
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Last owner"));
     expect(toast.success).not.toHaveBeenCalled();
     expect(invalidate).not.toHaveBeenCalled();
     expect(screen.getByText("Eddie Editor")).toBeInTheDocument();
-    expect(
-      rowOf("Eddie Editor").getByRole("button", { name: "Remove" })
-    ).toBeEnabled();
+    await waitFor(async () =>
+      expect(
+        (await confirmDialog()).getByRole("button", { name: "Remove" })
+      ).toBeEnabled()
+    );
   });
 
   it("uses a generic message when a removal fails without an Error", async () => {
@@ -589,9 +654,8 @@ describe("TeamCard member actions", () => {
     renderCard();
     await screen.findByText("Eddie Editor");
 
-    fireEvent.click(
-      rowOf("Eddie Editor").getByRole("button", { name: "Remove" })
-    );
+    clickRemove();
+    await confirmWith("Remove");
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith("Failed to remove member")
@@ -602,7 +666,12 @@ describe("TeamCard member actions", () => {
 describe("TeamCard invite actions", () => {
   beforeEach(() => load([owner], [invite("inv1")]));
 
-  it("resends an invite and toasts, without refreshing anything", async () => {
+  const clickCancel = () =>
+    fireEvent.click(
+      rowOf("inv1@invited.xyz").getByRole("button", { name: "Cancel" })
+    );
+
+  it("resends an invite, toasts and re-reads the roster", async () => {
     members.resendInvite.mockResolvedValue({});
     const { invalidate } = renderCard();
     await screen.findByText("inv1@invited.xyz");
@@ -617,7 +686,9 @@ describe("TeamCard invite actions", () => {
     await waitFor(() =>
       expect(toast.success).toHaveBeenCalledWith("Invite resent")
     );
-    expect(invalidate).not.toHaveBeenCalled();
+    expect(sentInvalidations(invalidate)).toEqual(
+      expect.arrayContaining([{ queryKey: accountKeys.members("org_1") }])
+    );
   });
 
   it("toasts the message when a resend fails", async () => {
@@ -635,14 +706,21 @@ describe("TeamCard invite actions", () => {
     expect(toast.success).not.toHaveBeenCalled();
   });
 
-  it("cancels an invite through the org-scoped endpoint and refreshes", async () => {
+  it("asks first and cancels the invite through the org-scoped endpoint only on Confirm", async () => {
     vi.mocked(apiClient.delete).mockResolvedValue({});
     const { invalidate } = renderCard();
     await screen.findByText("inv1@invited.xyz");
 
-    fireEvent.click(
-      rowOf("inv1@invited.xyz").getByRole("button", { name: "Cancel" })
-    );
+    clickCancel();
+
+    const dialog = await confirmDialog();
+    expect(
+      dialog.getByText("Cancel the invite to inv1@invited.xyz?")
+    ).toBeInTheDocument();
+    expect(dialog.getByText(/link stops working/)).toBeInTheDocument();
+    expect(apiClient.delete).not.toHaveBeenCalled();
+
+    await confirmWith("Cancel invite");
 
     await waitFor(() => {
       expect(apiClient.delete).toHaveBeenCalledWith(
@@ -661,18 +739,101 @@ describe("TeamCard invite actions", () => {
     );
   });
 
-  it("keeps the invite and toasts when cancelling fails", async () => {
+  it("keeps the invite when the confirm is dismissed", async () => {
+    renderCard();
+    await screen.findByText("inv1@invited.xyz");
+
+    clickCancel();
+    await confirmWith("Cancel");
+
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(apiClient.delete).not.toHaveBeenCalled();
+  });
+
+  it("keeps the invite and the confirm open, and toasts, when cancelling fails", async () => {
     vi.mocked(apiClient.delete).mockRejectedValue(new Error("Not found"));
     const { invalidate } = renderCard();
     await screen.findByText("inv1@invited.xyz");
 
-    fireEvent.click(
-      rowOf("inv1@invited.xyz").getByRole("button", { name: "Cancel" })
-    );
+    clickCancel();
+    await confirmWith("Cancel invite");
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Not found"));
     expect(toast.success).not.toHaveBeenCalled();
     expect(invalidate).not.toHaveBeenCalled();
     expect(screen.getByText("inv1@invited.xyz")).toBeInTheDocument();
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+  });
+});
+
+describe("TeamCard permissions", () => {
+  beforeEach(() =>
+    load([owner, member("u2", { name: "Eddie Editor" })], [invite("inv1")])
+  );
+
+  // A full workspace would show "Add a seat" to an editor, so prove it is hidden.
+  beforeEach(() =>
+    billing.getPlanUsage.mockResolvedValue({
+      plan: "launch",
+      meters: { seats: { used: 3, limit: 3 } },
+    })
+  );
+
+  const expectReadOnly = async () => {
+    expect(await screen.findByText("Eddie Editor")).toBeInTheDocument();
+    expect(screen.getByText("inv1@invited.xyz")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Invite member" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Add a seat" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Resend" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
+    expect(screen.queryByRole("combobox")).toBeNull();
+  };
+
+  it("gives an admin the invite form and every row control", async () => {
+    myRole.role = "ADMIN";
+    billing.getPlanUsage.mockResolvedValue({
+      plan: "launch",
+      meters: { seats: { used: 2, limit: 6 } },
+    });
+    renderCard();
+
+    await screen.findByText("Eddie Editor");
+    expect(screen.getByRole("button", { name: "Invite member" })).toBeEnabled();
+    expect(
+      rowOf("Eddie Editor").getByRole("button", { name: "Remove" })
+    ).toBeInTheDocument();
+    expect(rowOf("Eddie Editor").getByRole("combobox")).toBeInTheDocument();
+    expect(
+      rowOf("inv1@invited.xyz").getByRole("button", { name: "Resend" })
+    ).toBeInTheDocument();
+  });
+
+  it.each(["EDITOR", "VIEWER"])(
+    "shows a %s the roster read-only, with the role as text",
+    async (role) => {
+      myRole.role = role;
+      renderCard();
+
+      await expectReadOnly();
+      expect(rowOf("Eddie Editor").getByText("Editor")).toBeInTheDocument();
+      expect(screen.getByText("Pending · Viewer")).toBeInTheDocument();
+    }
+  );
+
+  it("shows no controls, and no read-only note, while the role is unknown", async () => {
+    myRole.role = null;
+    myRole.loading = true;
+    renderCard();
+
+    await expectReadOnly();
+    expect(screen.queryByText(/read-only|read only|permission/i)).toBeNull();
+  });
+
+  it("shows no controls when the role could not be read", async () => {
+    myRole.role = null;
+    renderCard();
+
+    await expectReadOnly();
   });
 });

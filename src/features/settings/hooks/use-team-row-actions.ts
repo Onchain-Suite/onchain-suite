@@ -12,6 +12,10 @@ import {
 } from "@/settings/organization-members.service";
 import { errorOrFallback } from "@/settings/utils/error-or-fallback";
 
+interface ActionOptions {
+  onSuccess?: () => void;
+}
+
 interface MemberRoleChange {
   userId: string;
   role: AssignableRole;
@@ -19,9 +23,11 @@ interface MemberRoleChange {
 
 export interface TeamRowActions {
   changeRole: (change: MemberRoleChange) => void;
-  removeMember: (userId: string) => void;
+  /** `onSuccess` runs once the member is gone and the roster re-read. */
+  removeMember: (userId: string, options?: ActionOptions) => void;
   resendInvite: (inviteId: string) => void;
-  cancelInvite: (inviteId: string) => void;
+  /** `onSuccess` runs once the invite is gone and the roster re-read. */
+  cancelInvite: (inviteId: string, options?: ActionOptions) => void;
   removing: boolean;
   resending: boolean;
   cancelling: boolean;
@@ -68,16 +74,22 @@ export function useTeamRowActions(
       if (!organizationId) throw new Error(NO_ORGANIZATION_MESSAGE);
       return organizationMembersService.resendInvite(organizationId, inviteId);
     },
-    onSuccess: () => toast.success("Invite resent"),
+    onSuccess: async () => {
+      await invalidate();
+      toast.success("Invite resent");
+    },
     onError: (e: unknown) =>
       toast.error(errorOrFallback(e, "Failed to resend invite")),
   });
 
   const cancelMutation = useMutation({
-    mutationFn: (inviteId: string) =>
-      apiClient.delete(`/organizations/${organizationId}/invites/${inviteId}`, {
-        headers: { "x-org-id": organizationId ?? "" },
-      }),
+    mutationFn: (inviteId: string) => {
+      if (!organizationId) throw new Error(NO_ORGANIZATION_MESSAGE);
+      return apiClient.delete(
+        `/organizations/${organizationId}/invites/${inviteId}`,
+        { headers: { "x-org-id": organizationId } }
+      );
+    },
     onSuccess: async () => {
       await invalidate();
       toast.success("Invite cancelled");

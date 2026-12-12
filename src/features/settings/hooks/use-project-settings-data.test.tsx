@@ -53,6 +53,7 @@ describe("useProjectSettingsData", () => {
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.settings).toBeUndefined();
+    expect(result.current.isError).toBe(true);
   });
 
   it("never fetches without an organization", () => {

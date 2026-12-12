@@ -17,6 +17,8 @@ import {
   withRevealContactEmails,
 } from "@/settings/utils/reveal-contact-emails";
 
+export type RevealStatus = "loading" | "error" | "ready";
+
 /** Whether contact emails show in the dashboard, and the switch to change it. */
 export function useRevealContactEmails() {
   const queryClient = useQueryClient();
@@ -43,9 +45,22 @@ export function useRevealContactEmails() {
       toast.error(e instanceof Error ? e.message : REVEAL_EMAILS_TOASTS.failed),
   });
 
+  // Only a loaded value is real: while loading, or when the read failed, the
+  // flag is unknown and must not be shown as on.
+  const status: RevealStatus =
+    settingsQuery.data !== undefined
+      ? "ready"
+      : settingsQuery.isError
+        ? "error"
+        : "loading";
+
   return {
-    reveal: settingsQuery.data ?? true,
-    disabled: settingsQuery.isLoading || mutation.isPending,
+    status,
+    reveal: settingsQuery.data,
+    disabled: status !== "ready" || mutation.isPending,
     setReveal: (value: boolean) => mutation.mutate(value),
+    retry: () => {
+      settingsQuery.refetch();
+    },
   };
 }

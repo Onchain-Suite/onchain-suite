@@ -1,5 +1,5 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import ColorPicker from "./color-picker";
 
@@ -29,30 +29,33 @@ interface Props {
   open?: boolean;
   type?: "primary" | "secondary";
   defaultColor?: string;
-  onColorChange?: (color: string) => void;
+  onColorChange?: (color: string) => void | Promise<unknown>;
 }
 
 function setup(props: Props = {}) {
   const onOpenChange = vi.fn();
-  const { onColorChange } = props;
-  render(
+  const element = (p: Props) => (
     <ColorPicker
-      open={props.open ?? true}
+      open={p.open ?? true}
       onOpenChange={onOpenChange}
-      type={props.type ?? "primary"}
-      defaultColor={props.defaultColor}
-      onColorChange={onColorChange}
+      type={p.type ?? "primary"}
+      defaultColor={p.defaultColor}
+      onColorChange={p.onColorChange}
     />
   );
-  return { onOpenChange };
+  const { rerender } = render(element(props));
+  return {
+    onOpenChange,
+    /** Re-render with other props (a refetch changing the saved colour). */
+    update: (next: Props) => rerender(element({ ...props, ...next })),
+  };
 }
 
-beforeEach(() => {
-  vi.useFakeTimers();
-});
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock("sonner", () => ({ toast }));
 
-afterEach(() => {
-  vi.useRealTimers();
+beforeEach(() => {
+  vi.clearAllMocks();
 });
 
 describe("ColorPicker: rendering", () => {
@@ -128,74 +131,121 @@ describe("ColorPicker: cancel", () => {
   });
 });
 
+const saveButton = () =>
+  screen.getByRole("button", { name: "Save color" }) as HTMLButtonElement;
+
 describe("ColorPicker: save", () => {
-  it("waits one second, then reports the color and closes", async () => {
+  // Changed on purpose (was: "waits one second, then reports the color and
+  // closes"): there is no artificial delay, and the color is reported as
+  // uppercase #RRGGBB.
+  it("reports the normalised color and closes right away", async () => {
     const onColorChange = vi.fn();
     const { onOpenChange } = setup({ onColorChange });
     fireEvent.click(presetButtons()[0]);
-    fireEvent.click(screen.getByRole("button", { name: "Save color" }));
+    fireEvent.click(saveButton());
 
-    expect(
-      (screen.getByRole("button", { name: "Save color" }) as HTMLButtonElement)
-        .disabled
-    ).toBe(true);
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(999);
-    });
-    expect(onColorChange).not.toHaveBeenCalled();
-    expect(onOpenChange).not.toHaveBeenCalled();
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1);
-    });
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     expect(onColorChange).toHaveBeenCalledTimes(1);
-    expect(onColorChange).toHaveBeenCalledWith("#10b981");
+    expect(onColorChange).toHaveBeenCalledWith("#10B981");
     expect(onOpenChange).toHaveBeenCalledTimes(1);
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-    expect(
-      (screen.getByRole("button", { name: "Save color" }) as HTMLButtonElement)
-        .disabled
-    ).toBe(false);
+    expect(saveButton().disabled).toBe(false);
   });
 
   it("reports the typed color, not the default", async () => {
     const onColorChange = vi.fn();
     setup({ onColorChange, defaultColor: "#222222" });
     fireEvent.change(hexInput(), { target: { value: "#333333" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save color" }));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1000);
-    });
-    expect(onColorChange).toHaveBeenCalledWith("#333333");
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(onColorChange).toHaveBeenCalledWith("#333333"));
   });
 
   it("still closes when no color callback is given", async () => {
     const { onOpenChange } = setup();
-    fireEvent.click(screen.getByRole("button", { name: "Save color" }));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1000);
-    });
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
   });
 
   it("reports the default color when nothing was changed", async () => {
     const onColorChange = vi.fn();
     setup({ onColorChange });
-    fireEvent.click(screen.getByRole("button", { name: "Save color" }));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1000);
-    });
-    expect(onColorChange).toHaveBeenCalledWith("#000000");
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(onColorChange).toHaveBeenCalledWith("#000000"));
   });
 
-  it("reports whatever text is typed, with no validation", async () => {
+  it.each([
+    ["without a leading #", "10b981", "#10B981"],
+    ["as 3 digits", "#0a9", "#00AA99"],
+    ["with surrounding whitespace", "  #abcdef ", "#ABCDEF"],
+  ])("accepts a color %s", async (_name, typed, reported) => {
     const onColorChange = vi.fn();
     setup({ onColorChange });
-    fireEvent.change(hexInput(), { target: { value: "not a color" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save color" }));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1000);
+    fireEvent.change(hexInput(), { target: { value: typed } });
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(onColorChange).toHaveBeenCalledWith(reported));
+  });
+
+  // Changed on purpose (was: "reports whatever text is typed, with no
+  // validation", which expected "not a color" to be reported): text that is
+  // not a hex colour shows an inline error and is never reported.
+  it.each(["not a color", "", "#abcd", "#12345", "#1234567", "#ggg"])(
+    "shows an error and reports nothing for %j",
+    (typed) => {
+      const onColorChange = vi.fn();
+      const { onOpenChange } = setup({ onColorChange });
+      fireEvent.change(hexInput(), { target: { value: typed } });
+
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Enter a valid hex color, like #FF6828."
+      );
+      expect(hexInput()).toHaveAttribute("aria-invalid", "true");
+      expect(saveButton().disabled).toBe(true);
+      fireEvent.click(saveButton());
+      expect(onColorChange).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
+    }
+  );
+
+  it("clears the error once the text is a color again", () => {
+    setup();
+    fireEvent.change(hexInput(), { target: { value: "zzz" } });
+    fireEvent.change(hexInput(), { target: { value: "#abc" } });
+
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(saveButton().disabled).toBe(false);
+  });
+
+  it("toasts and stays open when the callback throws", async () => {
+    const { onOpenChange } = setup({
+      onColorChange: () => {
+        throw new Error("Server said no");
+      },
     });
-    expect(onColorChange).toHaveBeenCalledWith("not a color");
+    fireEvent.click(saveButton());
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Server said no")
+    );
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(saveButton().disabled).toBe(false);
+  });
+});
+
+describe("ColorPicker: follows the saved color", () => {
+  it("opens on the saved color, not a stale first value", () => {
+    const { update } = setup({ open: false, defaultColor: "#FF6828" });
+
+    update({ open: true, defaultColor: "#123456" });
+
+    expect(hexInput().value).toBe("#123456");
+  });
+
+  it("restarts on the new color when a refetch changes the saved one", () => {
+    const { update } = setup({ defaultColor: "#111111" });
+    fireEvent.change(hexInput(), { target: { value: "#999999" } });
+
+    update({ defaultColor: "#222222" });
+
+    expect(hexInput().value).toBe("#222222");
   });
 });

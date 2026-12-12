@@ -249,13 +249,15 @@ describe("SmartSendingCard", () => {
     expect(service.updateSettings).not.toHaveBeenCalled();
   });
 
-  it("blocks a blank window without showing the error text", async () => {
+  // Changed on purpose (was: "blocks a blank window without showing the error
+  // text"): a blank window blocks Save and now explains why.
+  it("blocks a blank window and shows the error text", async () => {
     renderCard();
     await screen.findByText("24h");
 
     fireEvent.change(windowInput(), { target: { value: "" } });
 
-    expect(screen.queryByText(RANGE_ERROR)).toBeNull();
+    expect(screen.getByText(RANGE_ERROR)).toBeInTheDocument();
     expect(saveButton()).toBeDisabled();
   });
 

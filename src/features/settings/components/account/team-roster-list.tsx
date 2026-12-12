@@ -5,11 +5,17 @@ import { type TeamRow, teamRowKey } from "@/settings/utils/team-roster";
 
 interface TeamRosterListProps {
   organizationId: string | null;
+  /** Owner or admin: rows carry their remove, cancel, resend and role controls. */
+  canEdit: boolean;
   /** The page of members and pending invites to show. */
   rows: TeamRow[];
 }
 
-export function TeamRosterList({ organizationId, rows }: TeamRosterListProps) {
+export function TeamRosterList({
+  organizationId,
+  canEdit,
+  rows,
+}: TeamRosterListProps) {
   const actions = useTeamRowActions(organizationId);
   return (
     <ul className="divide-y divide-border/50">
@@ -18,13 +24,13 @@ export function TeamRosterList({ organizationId, rows }: TeamRosterListProps) {
           <TeamMemberRow
             key={teamRowKey(row)}
             member={row.member}
-            actions={actions}
+            actions={canEdit ? actions : null}
           />
         ) : (
           <TeamInviteRow
             key={teamRowKey(row)}
             invite={row.invite}
-            actions={actions}
+            actions={canEdit ? actions : null}
           />
         )
       )}

@@ -78,8 +78,10 @@ describe("useSmartSending", () => {
     act(() => result.current.setWindowText("0"));
     expect(result.current.windowIsValid).toBe(false);
     expect(result.current.showWindowError).toBe(true);
+    // Changed on purpose (was: a blank window did not show the error): a blank
+    // window now shows it too.
     act(() => result.current.setWindowText(""));
-    expect(result.current.showWindowError).toBe(false);
+    expect(result.current.showWindowError).toBe(true);
   });
 
   it("is dirty after an edit and resets the window to the default", async () => {

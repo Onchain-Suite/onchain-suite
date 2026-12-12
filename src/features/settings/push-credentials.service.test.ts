@@ -74,7 +74,7 @@ describe("push credentials service: list", () => {
     expect(await service.list("org_1")).toHaveLength(1);
   });
 
-  it("coerces missing fields to safe defaults and any non-fcm provider to apns", async () => {
+  it("coerces missing fields to safe defaults and drops an unknown provider", async () => {
     request.mockResolvedValue({
       data: {
         data: [
@@ -88,15 +88,6 @@ describe("push credentials service: list", () => {
     expect(list).toEqual([
       {
         provider: "fcm",
-        config: {},
-        fingerprint: "",
-        verified: false,
-        verifiedAt: null,
-        lastError: null,
-        updatedAt: "",
-      },
-      {
-        provider: "apns",
         config: {},
         fingerprint: "",
         verified: false,

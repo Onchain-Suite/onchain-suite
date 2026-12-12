@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type { FormEvent } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -111,6 +111,42 @@ describe("useFeeRateEditor", () => {
     expect(onSave).not.toHaveBeenCalled();
     act(() => result.current.start());
     expect(result.current.draft).toBe("0.3");
+  });
+
+  it("ignores cancel while a save is in flight, then closes when it lands", async () => {
+    let finish: () => void = () => undefined;
+    const onSave = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        })
+    );
+    const { result } = setup(undefined, onSave);
+    act(() => result.current.start());
+    act(() => result.current.change("1"));
+    act(() => {
+      result.current.submit(submitEvent());
+    });
+    await waitFor(() => expect(result.current.pending).toBe(true));
+
+    act(() => result.current.cancel());
+    expect(result.current.editing).toBe(true);
+
+    await act(async () => finish());
+    expect(result.current.editing).toBe(false);
+    expect(result.current.pending).toBe(false);
+  });
+
+  it("can be cancelled again after a failed save", async () => {
+    const onSave = vi.fn().mockRejectedValue(new Error("down"));
+    const { result } = setup(undefined, onSave);
+    act(() => result.current.start());
+    act(() => result.current.change("1"));
+    await act(async () => result.current.submit(submitEvent()));
+    expect(result.current.pending).toBe(false);
+
+    act(() => result.current.cancel());
+    expect(result.current.editing).toBe(false);
   });
 
   it("submitting while closed does nothing", async () => {

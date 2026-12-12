@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "@/lib/api-client";
 
 import { useTeamRowActions } from "./use-team-row-actions";
+import { accountKeys } from "@/settings/account.queries";
 import type * as MembersService from "@/settings/organization-members.service";
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -96,7 +97,7 @@ describe("useTeamRowActions", () => {
     );
   });
 
-  it("resends an invite without refreshing anything", async () => {
+  it("resends an invite, then re-reads the roster", async () => {
     members.resendInvite.mockResolvedValue({});
     const { result, invalidate } = setup();
 
@@ -106,7 +107,9 @@ describe("useTeamRowActions", () => {
       expect(toast.success).toHaveBeenCalledWith("Invite resent")
     );
     expect(members.resendInvite).toHaveBeenCalledWith("org_1", "inv1");
-    expect(invalidate).not.toHaveBeenCalled();
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: accountKeys.members("org_1"),
+    });
   });
 
   it("toasts the message when a resend fails", async () => {
@@ -146,17 +149,34 @@ describe("useTeamRowActions", () => {
     expect(invalidate).not.toHaveBeenCalled();
   });
 
-  it("refuses role, remove and resend without an organization", async () => {
+  it("refuses role, remove, resend and cancel without an organization", async () => {
     const { result } = setup(null);
 
     act(() => result.current.changeRole({ userId: "u2", role: "ADMIN" }));
     act(() => result.current.removeMember("u2"));
     act(() => result.current.resendInvite("inv1"));
+    act(() => result.current.cancelInvite("inv1"));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(4));
     expect(toast.error).toHaveBeenCalledWith("No organization selected");
     expect(members.updateMember).not.toHaveBeenCalled();
     expect(members.removeMember).not.toHaveBeenCalled();
     expect(members.resendInvite).not.toHaveBeenCalled();
+    expect(apiClient.delete).not.toHaveBeenCalled();
+  });
+
+  it("calls the per-call onSuccess only when a removal or cancel succeeds", async () => {
+    members.removeMember.mockResolvedValue({});
+    vi.mocked(apiClient.delete).mockRejectedValue(new Error("Not found"));
+    const { result } = setup();
+    const removed = vi.fn();
+    const cancelled = vi.fn();
+
+    act(() => result.current.removeMember("u2", { onSuccess: removed }));
+    act(() => result.current.cancelInvite("inv1", { onSuccess: cancelled }));
+
+    await waitFor(() => expect(removed).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Not found"));
+    expect(cancelled).not.toHaveBeenCalled();
   });
 });

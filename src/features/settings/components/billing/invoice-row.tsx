@@ -1,5 +1,7 @@
 import { memo } from "react";
 
+import { NoValue } from "@/components/common/no-value";
+
 import { formatUsd } from "@/utils/number-format";
 
 import { StatusPill } from "../settings-card";
@@ -41,11 +43,11 @@ export const InvoiceRow = memo(function InvoiceRow({
       </td>
       <td className="px-4 py-3">
         <StatusPill tone={invoiceStatusTone(invoice.status ?? "")}>
-          {invoiceStatusLabel(invoice.status)}
+          {invoiceStatusLabel(invoice.status) ?? <NoValue />}
         </StatusPill>
       </td>
       <td className="px-4 py-3 text-muted-foreground">
-        {invoiceRowDate(invoice)}
+        {invoiceRowDate(invoice) ?? <NoValue />}
       </td>
       <td className="py-3 pl-4 text-right">
         <InvoiceRowActions

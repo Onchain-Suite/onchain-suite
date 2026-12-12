@@ -32,8 +32,10 @@ export function logoUploadReducer(
       return { ...state, saving: true, progress: 0, success: false };
     case "progress":
       return { ...state, progress: action.value };
+    // Uploading is over, so Cancel unlocks; the success view (and a locked
+    // Upload button) stays until the close timer fires.
     case "succeeded":
-      return { ...state, success: true };
+      return { ...state, saving: false, success: true };
     // The close timer fired: drop the file and unlock the dialog.
     case "settled":
       return { ...state, file: null, progress: 0, saving: false };

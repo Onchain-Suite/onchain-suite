@@ -11,7 +11,8 @@ import { usePaygTopUp } from "@/settings/hooks/use-payg-top-up";
 import { usePaygWallet } from "@/settings/hooks/use-payg-wallet";
 
 export interface PaygWalletCardProps {
-  planName: string;
+  /** The plan's slug or name; empty while the plan is unknown. */
+  planKey: string;
 }
 
 /**
@@ -20,7 +21,7 @@ export interface PaygWalletCardProps {
  * (docs/backend.md 2026-07-22), so exhausted teams top up here instead of
  * being cut off. Renders nothing when the wallet endpoint is unavailable.
  */
-export function PaygWalletCard({ planName }: PaygWalletCardProps) {
+export function PaygWalletCard({ planKey }: PaygWalletCardProps) {
   const topUp = usePaygTopUp();
   const wallet = usePaygWallet();
 
@@ -38,7 +39,7 @@ export function PaygWalletCard({ planName }: PaygWalletCardProps) {
   return (
     <div className={PAYG_PANEL_CLASS}>
       <PaygWalletHeader
-        planName={planName}
+        planKey={planKey}
         balanceUsd={wallet.view.balanceUsd}
         lowBalance={wallet.view.lowBalance}
         onTopUp={topUp.openDialog}

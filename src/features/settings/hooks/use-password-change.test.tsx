@@ -25,11 +25,13 @@ const setup = () => {
 const fill = (
   result: ReturnType<typeof setup>["result"],
   current: string,
-  next: string
+  next: string,
+  confirm = next
 ) => {
   act(() => result.current.startEditing());
   act(() => result.current.setCurrentPassword(current));
   act(() => result.current.setNewPassword(next));
+  act(() => result.current.setConfirmPassword(confirm));
 };
 
 describe("usePasswordChange", () => {
@@ -41,7 +43,9 @@ describe("usePasswordChange", () => {
       isEditing: false,
       currentPassword: "",
       newPassword: "",
+      confirmPassword: "",
       loading: false,
+      errors: {},
     });
   });
 
@@ -60,6 +64,42 @@ describe("usePasswordChange", () => {
     expect(result.current.isEditing).toBe(true);
   });
 
+  it("shows inline errors only after a submit attempt, then keeps them live", () => {
+    const { result } = setup();
+    fill(result, "old-secret", "short", "short");
+    expect(result.current.errors).toEqual({});
+    act(() => result.current.submit());
+    expect(result.current.errors).toEqual({
+      newPassword: "Use at least 8 characters",
+    });
+    act(() => result.current.setNewPassword("long-enough-1"));
+    expect(result.current.errors).toEqual({
+      confirmPassword: "Passwords do not match",
+    });
+    act(() => result.current.setConfirmPassword("long-enough-1"));
+    expect(result.current.errors).toEqual({});
+    expect(authClient.changePassword).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["too short", "old-secret", "abcdefg", "abcdefg"],
+    ["mismatched", "old-secret", "new-secret-1", "new-secret-2"],
+    [
+      "the same as the current one",
+      "same-secret",
+      "same-secret",
+      "same-secret",
+    ],
+  ])("does not call the API when the new password is %s", (_n, c, n, conf) => {
+    const { result } = setup();
+    fill(result, c, n, conf);
+    act(() => result.current.submit());
+    expect(authClient.changePassword).not.toHaveBeenCalled();
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(result.current.isEditing).toBe(true);
+    expect(result.current.errors).not.toEqual({});
+  });
+
   it("changes the password, revokes other sessions, then closes and clears", async () => {
     authClient.changePassword.mockResolvedValue({ data: {} });
     const { result } = setup();
@@ -74,6 +114,7 @@ describe("usePasswordChange", () => {
     expect(toast.success).toHaveBeenCalledWith("Password changed successfully");
     expect(result.current.currentPassword).toBe("");
     expect(result.current.newPassword).toBe("");
+    expect(result.current.confirmPassword).toBe("");
   });
 
   it("keeps the editor and the typed values when the request rejects", async () => {
@@ -89,26 +130,52 @@ describe("usePasswordChange", () => {
     expect(result.current.loading).toBe(false);
   });
 
-  it("cancel closes and clears both fields", () => {
+  it("cancel closes and clears every field and error", () => {
     const { result } = setup();
     fill(result, "a", "b");
+    act(() => result.current.submit());
     act(() => result.current.cancel());
     expect(result.current).toMatchObject({
       isEditing: false,
       currentPassword: "",
       newPassword: "",
+      confirmPassword: "",
+      errors: {},
     });
   });
 
-  // Characterization of the pre-refactor behaviour: better-auth reports a
-  // wrong password as a RESOLVED { error }, which still counts as success.
-  it("currently treats a resolved { error } as success", async () => {
-    authClient.changePassword.mockResolvedValue({
-      error: { message: "Invalid password" },
-    });
-    const { result } = setup();
-    fill(result, "wrong", "new-secret");
-    act(() => result.current.submit());
-    await waitFor(() => expect(toast.success).toHaveBeenCalled());
-  });
+  // better-auth reports a wrong password or a rate limit as a RESOLVED
+  // { error }; that is a failure (was a bug: it used to report success).
+  it.each([
+    [
+      "a wrong current password",
+      { status: 400, message: "Invalid password" },
+      "Invalid password",
+    ],
+    [
+      "a rate limit",
+      { status: 429, message: "Too many requests" },
+      "Too many requests",
+    ],
+    [
+      "an error without a message",
+      { status: 500 },
+      "Couldn't change your password",
+    ],
+  ])(
+    "treats a resolved { error } (%s) as a failure",
+    async (_n, error, message) => {
+      authClient.changePassword.mockResolvedValue({ data: null, error });
+      const { result } = setup();
+      fill(result, "wrong", "new-secret-1");
+      act(() => result.current.submit());
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
+      expect(toast.success).not.toHaveBeenCalled();
+      expect(result.current.isEditing).toBe(true);
+      expect(result.current.currentPassword).toBe("wrong");
+      expect(result.current.newPassword).toBe("new-secret-1");
+      expect(result.current.confirmPassword).toBe("new-secret-1");
+      expect(result.current.loading).toBe(false);
+    }
+  );
 });

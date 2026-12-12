@@ -253,6 +253,26 @@ describe("MessageLimitCard", () => {
     expect(service.updateFrequencyCap).not.toHaveBeenCalled();
   });
 
+  it("hides the range error while the switch is off and saves without the invalid number", async () => {
+    service.updateFrequencyCap.mockResolvedValue({ ...on, enabled: false });
+    renderCard();
+    await screen.findByText("3 every 7 days");
+
+    fireEvent.change(maxInput(), { target: { value: "0" } });
+    expect(screen.getByText(RANGE_ERROR)).toBeInTheDocument();
+    fireEvent.click(enabledSwitch());
+
+    expect(screen.queryByText(RANGE_ERROR)).toBeNull();
+    expect(saveButton()).toBeEnabled();
+    fireEvent.click(saveButton());
+    await waitFor(() =>
+      expect(service.updateFrequencyCap).toHaveBeenCalledWith({
+        enabled: false,
+        windowDays: 7,
+      })
+    );
+  });
+
   it("disables the controls and shows Saving while the save is in flight", async () => {
     let finish: (v: unknown) => void = () => undefined;
     service.updateFrequencyCap.mockReturnValue(

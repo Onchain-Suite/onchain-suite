@@ -7,6 +7,7 @@ import {
   asObject,
   canonicalPlan,
   isBillingUnavailable,
+  resolvePlanKey,
   resolvePlanName,
 } from "@/settings/utils/plan-name";
 import { planPrice } from "@/settings/utils/plan-price";
@@ -22,7 +23,10 @@ import {
 } from "@/settings/utils/usage-rows";
 
 export interface PlanUsageView {
-  planName: string;
+  /** Null when no read names the plan: rendered as a dash, never as a plan. */
+  planName: string | null;
+  /** The plan's slug or name for logic (not display); empty when unknown. */
+  planKey: string;
   /** Null when unknown: rendered as a dash. */
   priceLabel: string | null;
   /** Null when unknown: rendered as a dash. */
@@ -56,12 +60,10 @@ export function usePlanUsage(): PlanUsageResult {
     const canonical = canonicalPlan(planUsage.data?.plan);
     const inputs = { overview: overview.data, planRoot: plan.data, canonical };
     const price = planPrice(inputs);
+    const nameInputs = { ...inputs, freeFallback, loading: nameLoading };
     return {
-      planName: resolvePlanName({
-        ...inputs,
-        freeFallback,
-        loading: nameLoading,
-      }),
+      planName: resolvePlanName(nameInputs),
+      planKey: resolvePlanKey(nameInputs),
       priceLabel: price.priceLabel,
       billingCycleLabel: price.billingCycleLabel,
       status: planStatusView(subscription.data, price.billingStatus),

@@ -97,8 +97,19 @@ function renderPlanUsage() {
 }
 
 /** What a Plan / Price / Billing / Status tile shows under its label. */
-const tile = (label: string) =>
-  (screen.getByText(label).nextElementSibling as HTMLElement).textContent;
+const tile = (label: string) => {
+  const clone = (
+    screen.getByText(label).nextElementSibling as HTMLElement
+  ).cloneNode(true) as HTMLElement;
+  // Screen-reader-only text ("No data") is not what a sighted reader sees.
+  clone.querySelectorAll(".sr-only").forEach((node) => node.remove());
+  return clone.textContent;
+};
+/** Whether a tile tells screen readers it has no data. */
+const tileSaysNoData = (label: string) =>
+  (screen.getByText(label).nextElementSibling as HTMLElement).querySelector(
+    ".sr-only"
+  )?.textContent === "No data";
 /** The "used / limit" caption of a usage meter. */
 const meter = (label: string) =>
   (screen.getByText(label).parentElement as HTMLElement).textContent;
@@ -168,7 +179,7 @@ describe("PlanUsage", () => {
       renderPlanUsage();
       await settled();
       expect(tile("Plan")).toBe("Growth");
-      expect(tile("Price")).toBe("$99 / mo");
+      expect(tile("Price")).toBe("$99.00 / mo");
       expect(tile("Billing")).toBe("Monthly");
     });
 
@@ -213,7 +224,7 @@ describe("PlanUsage", () => {
       service.getOverview.mockResolvedValue({ plan: "growth", price: "99" });
       renderPlanUsage();
       await settled();
-      expect(tile("Price")).toBe("$0 / mo");
+      expect(tile("Price")).toBe("$0.00 / mo");
     });
 
     it("shows an unknown price as a dash", async () => {
@@ -234,7 +245,19 @@ describe("PlanUsage", () => {
       service.getOverview.mockResolvedValue({ price: "$49" });
       renderPlanUsage();
       await settled();
-      expect(tile("Price")).toBe("$49");
+      expect(tile("Price")).toBe("$49.00");
+    });
+
+    it("shows a non-numeric backend price as a dash, not as a dollar amount", async () => {
+      service.getPlanUsage.mockResolvedValue({
+        plan: { key: "growth", label: "Growth" },
+        meters: {},
+      });
+      service.getOverview.mockResolvedValue({ price: "Contact us" });
+      renderPlanUsage();
+      await settled();
+      expect(tile("Price")).toBe("-");
+      expect(tileSaysNoData("Price")).toBe(true);
     });
 
     describe("without a workspace plan", () => {
@@ -251,7 +274,7 @@ describe("PlanUsage", () => {
         renderPlanUsage();
         await settled();
         expect(tile("Plan")).toBe("Launch");
-        expect(tile("Price")).toBe("$49 / mo");
+        expect(tile("Price")).toBe("$49.00 / mo");
         expect(tile("Billing")).toBe("Monthly");
       });
 
@@ -262,7 +285,7 @@ describe("PlanUsage", () => {
         renderPlanUsage();
         await settled();
         expect(tile("Plan")).toBe("Growth");
-        expect(tile("Price")).toBe("$490 / yr");
+        expect(tile("Price")).toBe("$490.00 / yr");
         expect(tile("Billing")).toBe("Year");
       });
 
@@ -274,7 +297,7 @@ describe("PlanUsage", () => {
         });
         renderPlanUsage();
         await settled();
-        expect(tile("Price")).toBe("$990 / yr");
+        expect(tile("Price")).toBe("$990.00 / yr");
         expect(tile("Billing")).toBe("Annual");
       });
 
@@ -285,7 +308,7 @@ describe("PlanUsage", () => {
         });
         renderPlanUsage();
         await settled();
-        expect(tile("Price")).toBe("$99 / month");
+        expect(tile("Price")).toBe("$99.00 / mo");
       });
 
       it("shows dashes for a price and cycle nobody sent", async () => {
@@ -314,7 +337,7 @@ describe("PlanUsage", () => {
           expect(tile("Plan")).toBe("Growth");
         });
         expect(service.getPlan).toHaveBeenCalledTimes(1);
-        expect(tile("Price")).toBe("$79");
+        expect(tile("Price")).toBe("$79.00");
       });
 
       it("reads the plan endpoint's current plan when it has no plan field", async () => {
@@ -327,15 +350,17 @@ describe("PlanUsage", () => {
         await waitFor(() => {
           expect(tile("Plan")).toBe("Pro");
         });
-        expect(tile("Price")).toBe("$99 / mo");
+        expect(tile("Price")).toBe("$99.00");
       });
 
-      it("says Pay as you go when no source names a plan", async () => {
+      it("shows an unknown plan as a dash, never as Pay as you go", async () => {
         renderPlanUsage();
         await settled();
         await waitFor(() => {
-          expect(tile("Plan")).toBe("Pay as you go");
+          expect(tile("Plan")).toBe("-");
         });
+        expect(tileSaysNoData("Plan")).toBe(true);
+        expect(screen.queryByText("Pay as you go")).toBeNull();
       });
 
       it("shows the Free plan notice when billing is not available", async () => {
@@ -373,7 +398,7 @@ describe("PlanUsage", () => {
       await waitFor(() => {
         expect(tile("Plan")).toBe("Launch");
       });
-      expect(tile("Price")).toBe("$49 / mo");
+      expect(tile("Price")).toBe("$49.00");
       expect(service.getPlanUsage).not.toHaveBeenCalled();
       expect(service.getSubscription).not.toHaveBeenCalled();
       expect(service.getPricedUsage).not.toHaveBeenCalled();
@@ -436,7 +461,7 @@ describe("PlanUsage", () => {
       service.getOverview.mockResolvedValue({ status: "past_due" });
       renderPlanUsage();
       await settled();
-      expect(tile("Status")).toBe("Past_due");
+      expect(tile("Status")).toBe("Past due");
     });
 
     it("shows a dash when no status is known anywhere", async () => {
@@ -674,10 +699,7 @@ describe("PlanUsage", () => {
       ).toBeTruthy();
     });
 
-    // The page hands the wallet the DISPLAY name ("Pay as you go"), while the
-    // wallet checks for the raw slug "payg", so a pay-as-you-go workspace sees
-    // the subscription copy. Pinned as it is today.
-    it("shows a pay-as-you-go workspace the subscription overage copy", async () => {
+    it("shows a pay-as-you-go workspace the usage-based copy", async () => {
       service.getPlanUsage.mockResolvedValue({
         plan: { key: "payg", label: "Pay as you go", monthlyPrice: 0 },
         meters: {},
@@ -685,10 +707,10 @@ describe("PlanUsage", () => {
       renderPlanUsage();
       await settled();
       expect(tile("Plan")).toBe("Pay as you go");
+      expect(screen.getByText(/Your plan is usage-based/)).toBeTruthy();
       expect(
-        screen.getByText(/When your monthly plan allowance runs out/)
-      ).toBeTruthy();
-      expect(screen.queryByText(/Your plan is usage-based/)).toBeNull();
+        screen.queryByText(/When your monthly plan allowance runs out/)
+      ).toBeNull();
     });
   });
 });

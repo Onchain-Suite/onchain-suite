@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -62,12 +62,18 @@ describe("useSenderIdentitiesList", () => {
     expect(result.current.organizationId).toBe("org_1");
   });
 
-  it("reads a failed load as no senders", async () => {
-    api.listSenderIdentities.mockRejectedValue(new Error("down"));
+  it("reports a failed load as an error with no senders, and retries", async () => {
+    api.listSenderIdentities.mockRejectedValueOnce(new Error("down"));
     const { result } = setup();
 
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.isLoading).toBe(false);
     expect(result.current.senders).toEqual([]);
+
+    api.listSenderIdentities.mockResolvedValue([sender("s1")]);
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.isError).toBe(false));
+    expect(result.current.senders).toHaveLength(1);
   });
 
   it("never fetches without an organization", () => {

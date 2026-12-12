@@ -100,15 +100,30 @@ describe("useHoldoutPolicy", () => {
     );
   });
 
-  it("re-seeds the draft when a saved policy lands", async () => {
-    update.mockResolvedValue(policy({ rotatedAt: "2026-02-01T00:00:00.000Z" }));
+  // Changed on purpose (was: "re-seeds the draft when a saved policy lands",
+  // which expected the unsaved "40" to be replaced by "10"): an unsaved edit
+  // survives a new policy; only untouched fields follow it.
+  it("keeps an unsaved edit and follows the policy for untouched fields", async () => {
+    update.mockResolvedValue(
+      policy({ globalPct: 9, rotatedAt: "2026-02-01T00:00:00.000Z" })
+    );
     const { result } = setup();
     await waitFor(() => expect(result.current.policy).toBeDefined());
 
     act(() => result.current.setCampaignPct("40"));
     act(() => result.current.rotate());
 
-    await waitFor(() => expect(result.current.draft.campaignPct).toBe("10"));
+    await waitFor(() => expect(result.current.draft.globalPct).toBe("9"));
+    expect(result.current.draft.campaignPct).toBe("40");
+  });
+
+  it("treats a blank percentage as invalid, not as 0", async () => {
+    const { result } = setup();
+    await waitFor(() => expect(result.current.policy).toBeDefined());
+
+    act(() => result.current.setCampaignPct(""));
+
+    expect(result.current.campaignValid).toBe(false);
   });
 
   it.each([

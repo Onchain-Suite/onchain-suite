@@ -118,4 +118,35 @@ describe("BillingInvoicesCard", () => {
     expect(await screen.findByText("ONCH-0004")).toBeTruthy();
     expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
+
+  it("shows an unknown status and date as a dash with No data for screen readers", async () => {
+    service.getBillingInvoices.mockResolvedValue([
+      { id: "inv_9", number: "INV-0009", amountUsd: 5 },
+    ]);
+    renderCard();
+    const row = (await screen.findByText("INV-0009")).closest(
+      "tr"
+    ) as HTMLElement;
+    const cells = Array.from(row.querySelectorAll("td"));
+    const [, , status, date] = cells;
+    for (const cell of [status, date]) {
+      expect(cell.querySelector('[aria-hidden="true"]')?.textContent).toBe("-");
+      expect(cell.querySelector(".sr-only")?.textContent).toBe("No data");
+    }
+  });
+
+  it("writes a past_due invoice status as words", async () => {
+    service.getBillingInvoices.mockResolvedValue([
+      {
+        id: "inv_8",
+        number: "INV-0008",
+        amountUsd: 5,
+        status: "past_due",
+        dueAt: "2026-02-01T12:00:00.000Z",
+      },
+    ]);
+    renderCard();
+    expect(await screen.findByText("Past due")).toBeTruthy();
+    expect(screen.getByText("Feb 1, 2026")).toBeTruthy();
+  });
 });

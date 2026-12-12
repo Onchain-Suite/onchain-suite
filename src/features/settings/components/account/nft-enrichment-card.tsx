@@ -1,8 +1,11 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 
+import { MissingValue } from "./form-parts/missing-value";
+import { SettingsLoadError } from "./form-parts/settings-load-error";
 import { SettingsCard } from "@/settings/components/settings-card";
 import { useNftEnrichment } from "@/settings/hooks/use-nft-enrichment";
 
@@ -40,10 +43,19 @@ export function NftEnrichmentCard() {
         </div>
       }
     >
-      <p className="text-sm text-muted-foreground">
-        {nft.statusText} Auto-detect scans your tracked contracts and enables
-        this when it finds an ERC-1155 or ERC-721 token.
-      </p>
+      {nft.isError ? (
+        <SettingsLoadError
+          message="Couldn't load the NFT enrichment setting."
+          onRetry={nft.retry}
+        />
+      ) : nft.isLoading ? (
+        <Skeleton className="h-5 w-64 rounded-lg" />
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {nft.statusText ?? <MissingValue />} Auto-detect scans your tracked
+          contracts and enables this when it finds an ERC-1155 or ERC-721 token.
+        </p>
+      )}
     </SettingsCard>
   );
 }

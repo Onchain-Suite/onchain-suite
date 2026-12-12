@@ -41,7 +41,13 @@ export function FeeRateForm({
         <Button type="submit" size="sm" disabled={saving}>
           {saving ? "Saving…" : "Save"}
         </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={saving}
+          onClick={onCancel}
+        >
           Cancel
         </Button>
       </div>

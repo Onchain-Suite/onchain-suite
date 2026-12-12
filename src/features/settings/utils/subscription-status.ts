@@ -1,7 +1,10 @@
 import type { OrgSubscriptionResponse } from "@/billing";
 
-export const toTitle = (s: string): string =>
-  s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+/** "past_due" as "Past due": underscores become spaces, sentence case. */
+export const toTitle = (s: string): string => {
+  const text = s.replace(/_+/g, " ").trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1).toLowerCase() : "";
+};
 
 const formatDate = (iso: string | null | undefined): string => {
   if (!iso) return "";

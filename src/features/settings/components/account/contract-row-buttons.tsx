@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 
+import { ConfirmActionButton } from "../confirm-action-button";
 import type { ContractRowActions } from "@/settings/hooks/use-contract-row-actions";
 import type { ContractAbiTarget } from "@/settings/types/contract-abi";
 import type { ProjectSettingsAddressRow } from "@/settings/types/project-settings";
@@ -35,14 +36,21 @@ export function ContractRowButtons({
       >
         {abiSubmitted ? "Replace ABI" : "Add ABI"}
       </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => actions.remove(contract.address)}
+      <ConfirmActionButton
+        title={`Remove ${contract.label?.trim() ? contract.label : contract.address}?`}
+        description="It is taken out of the indexed contracts, and its fee rate no longer counts toward Estimated LTV."
+        confirmLabel="Remove"
+        pending={actions.removing}
         disabled={actions.removing}
+        onConfirm={(done) =>
+          actions.remove(
+            { chain: contract.chain, address: contract.address },
+            { onSuccess: done }
+          )
+        }
       >
         Remove
-      </Button>
+      </ConfirmActionButton>
     </div>
   );
 }

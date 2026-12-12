@@ -6,16 +6,10 @@ import type {
   OrganizationMember,
   OrganizationRole,
 } from "@/settings/types/organization-members";
-
-export const extractData = <T>(payload: unknown): T => {
-  if (isJsonObject(payload) && "data" in payload) {
-    return payload.data as T;
-  }
-  return payload as T;
-};
+import { unwrapEnvelope } from "@/settings/utils/service-http";
 
 const toArray = (payload: unknown): unknown[] => {
-  const root = extractData<unknown>(payload);
+  const root = unwrapEnvelope<unknown>(payload);
   if (Array.isArray(root)) return root;
   if (isJsonObject(root) && Array.isArray(root.items)) return root.items;
   if (isJsonObject(root) && Array.isArray(root.members)) return root.members;

@@ -1,3 +1,4 @@
+import { NoValue } from "@/components/common/no-value";
 import { Badge } from "@/components/ui/badge";
 
 import { DefinitionGrid } from "@/settings/components/settings-card";
@@ -26,7 +27,7 @@ const ProfileDetailsSummary = ({
       items={[
         { label: "Full name", value: fullNameLabel(fullName) },
         { label: "Email", value: emailLabel(email) },
-        { label: "Timezone", value: timezoneLabel(timezone) },
+        { label: "Timezone", value: timezoneLabel(timezone) ?? <NoValue /> },
       ]}
     />
 

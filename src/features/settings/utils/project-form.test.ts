@@ -122,8 +122,22 @@ describe("projectSummary", () => {
     ).toBeUndefined();
   });
 
-  it("keeps an empty string as is rather than calling it unknown", () => {
-    expect(projectSummary(settings({ name: "" }), label).name).toBe("");
+  // Changed on purpose (was: "keeps an empty string as is rather than calling
+  // it unknown", which expected ""): blank text is unknown, so "-".
+  it.each(["", "   "])("reads blank text %j as unknown", (blank) => {
+    const summary = projectSummary(
+      settings({
+        name: blank,
+        tokenTicker: blank,
+        email: blank,
+        address: blank,
+      }),
+      label
+    );
+    expect(summary.name).toBeUndefined();
+    expect(summary.tokenTicker).toBeUndefined();
+    expect(summary.email).toBeUndefined();
+    expect(summary.address).toBeUndefined();
   });
 
   it("reads null as unknown", () => {

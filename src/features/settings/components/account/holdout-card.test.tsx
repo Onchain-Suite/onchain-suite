@@ -272,13 +272,54 @@ describe("HoldoutCard editing", () => {
     expect(screen.queryByText("Enter a number between 0 and 100.")).toBeNull();
   });
 
-  // Current behaviour: an emptied field reads as 0 and can be saved.
-  it("saves an emptied per-campaign field as 0", async () => {
-    updateSettings.mockResolvedValue(policy({ campaignPct: 0 }));
+  // Changed on purpose (was: "saves an emptied per-campaign field as 0"): a
+  // blank field is not a typed 0, so it blocks Save and shows the error.
+  it("blocks Save and says so for an emptied per-campaign field", async () => {
     await loaded();
 
     fireEvent.change(campaignInput(), { target: { value: "" } });
+
+    expect(
+      screen.getByText("Enter a number between 0 and 100.")
+    ).toBeInTheDocument();
+    expect(saveButton()).toBeDisabled();
+    expect(updateSettings).not.toHaveBeenCalled();
+  });
+
+  it("blocks Save for an emptied global field", async () => {
+    await loaded();
+
+    fireEvent.change(globalInput(), { target: { value: "" } });
+
+    expect(
+      screen.getByText("Enter a number between 0 and 100.")
+    ).toBeInTheDocument();
+    expect(saveButton()).toBeDisabled();
+  });
+
+  it("does not block Save on a blank global field once the global control is off", async () => {
+    updateSettings.mockResolvedValue(policy({ globalEnabled: false }));
+    await loaded();
+
+    fireEvent.change(globalInput(), { target: { value: "" } });
+    fireEvent.click(globalSwitch());
+
     expect(screen.queryByText("Enter a number between 0 and 100.")).toBeNull();
+    fireEvent.click(saveButton());
+    await waitFor(() => {
+      expect(updateSettings).toHaveBeenCalledWith({
+        campaignPct: 10,
+        globalPct: undefined,
+        globalEnabled: false,
+      });
+    });
+  });
+
+  it("still saves a typed 0 as 0", async () => {
+    updateSettings.mockResolvedValue(policy({ campaignPct: 0 }));
+    await loaded();
+
+    fireEvent.change(campaignInput(), { target: { value: "0" } });
     fireEvent.click(saveButton());
 
     await waitFor(() => {
@@ -449,9 +490,9 @@ describe("HoldoutCard rotate seed", () => {
     );
   });
 
-  // Current behaviour: a rotation that changes the saved policy re-seeds the
-  // form from it, so a draft that was never saved is replaced.
-  it("replaces an unsaved edit with the saved policy after a rotation", async () => {
+  // Changed on purpose (was: "replaces an unsaved edit with the saved policy
+  // after a rotation"): a rotation must not discard unsaved edits.
+  it("keeps an unsaved edit after a rotation", async () => {
     updateSettings.mockResolvedValue(
       policy({ rotatedAt: "2026-06-01T12:00:00.000Z" })
     );
@@ -460,6 +501,10 @@ describe("HoldoutCard rotate seed", () => {
     fireEvent.change(campaignInput(), { target: { value: "40" } });
     fireEvent.click(screen.getByRole("button", { name: "Rotate seed" }));
 
-    await waitFor(() => expect(campaignInput().value).toBe("10"));
+    expect(
+      await screen.findByText(/Last rotated Jun .*2026/)
+    ).toBeInTheDocument();
+    expect(campaignInput().value).toBe("40");
+    expect(saveButton()).toBeEnabled();
   });
 });

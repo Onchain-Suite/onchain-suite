@@ -5,9 +5,11 @@ import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
+import { SettingsLoadError } from "./form-parts/settings-load-error";
 import { RevenueEventRow } from "./revenue-event-row";
 import { RevenueEventsIntro } from "./revenue-events-intro";
 import { RevenueEventsSaveBar } from "./revenue-events-save-bar";
+import { RosterSkeleton } from "./roster-skeleton";
 import { SettingsCard } from "@/settings/components/settings-card";
 import { REVENUE_EVENT_CATALOG_LIST_ID } from "@/settings/constants/revenue-events";
 import { useRevenueEvents } from "@/settings/hooks/use-revenue-events";
@@ -39,7 +41,14 @@ export function RevenueEventsCard() {
     >
       <RevenueEventsIntro />
 
-      {ev.rows.length === 0 ? (
+      {ev.isLoading ? (
+        <RosterSkeleton />
+      ) : ev.isError ? (
+        <SettingsLoadError
+          message="Couldn't load your revenue events."
+          onRetry={ev.retry}
+        />
+      ) : ev.rows.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border/70 bg-background/40 px-6 py-6 text-center text-sm text-muted-foreground">
           No revenue events. Add one for each event you send with a USD amount,
           for example <code className="font-mono">trade_settled</code>.

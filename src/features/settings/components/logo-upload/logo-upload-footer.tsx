@@ -8,7 +8,10 @@ import { DialogFooter } from "@/components/ui/dialog";
 const ArrowPathIcon = hugeicon(RefreshIcon, "ArrowPathIcon");
 
 interface LogoUploadFooterProps {
+  /** An upload is in flight (the only time Cancel is locked). */
   saving: boolean;
+  /** The upload finished; the dialog is about to close. */
+  success: boolean;
   hasFile: boolean;
   onCancel: () => void;
   onUpload: () => void;
@@ -16,6 +19,7 @@ interface LogoUploadFooterProps {
 
 export const LogoUploadFooter = memo(function LogoUploadFooter({
   saving,
+  success,
   hasFile,
   onCancel,
   onUpload,
@@ -32,7 +36,7 @@ export const LogoUploadFooter = memo(function LogoUploadFooter({
       </Button>
       <Button
         onClick={onUpload}
-        disabled={saving || !hasFile}
+        disabled={saving || success || !hasFile}
         className="bg-primary text-primary-foreground hover:bg-primary/90"
       >
         {saving ? (

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ListPager } from "@/components/common/list-pager";
 
 import { SettingsCard } from "../settings-card";
+import { SettingsLoadError } from "./form-parts/settings-load-error";
 import { RosterAddButton } from "./roster-add-button";
 import { RosterEmptyState } from "./roster-empty-state";
 import { RosterSkeleton } from "./roster-skeleton";
@@ -15,7 +16,7 @@ import { useSenderAddForm } from "@/settings/hooks/use-sender-add-form";
 import { useSenderIdentitiesList } from "@/settings/hooks/use-sender-identities-list";
 
 export function SenderIdentitiesCard() {
-  const { organizationId, isLoading, senders, pager } =
+  const { organizationId, isLoading, isError, retry, senders, pager } =
     useSenderIdentitiesList();
   const addForm = useSenderAddForm(organizationId);
 
@@ -38,6 +39,11 @@ export function SenderIdentitiesCard() {
 
       {isLoading ? (
         <RosterSkeleton />
+      ) : isError ? (
+        <SettingsLoadError
+          message="Couldn't load your sender addresses."
+          onRetry={retry}
+        />
       ) : senders.length === 0 && !addForm.adding ? (
         <RosterEmptyState title="No senders yet">
           Add a From-address on a verified domain to start sending. Domains are

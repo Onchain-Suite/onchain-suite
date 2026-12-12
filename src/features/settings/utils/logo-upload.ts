@@ -119,7 +119,11 @@ export function extractUploadErrorMessage(error: unknown): string {
   return LOGO_UPLOAD_FALLBACK_ERROR;
 }
 
-/** Whole-number upload progress; `total` falls back to the file size. */
+/**
+ * Whole-number upload progress. An empty (0-byte) or unknown total reads as
+ * 0%, never NaN or Infinity.
+ */
 export function uploadPercent(loaded: number, total: number): number {
-  return Math.round((loaded * 100) / total);
+  if (!Number.isFinite(total) || total <= 0) return 0;
+  return Math.min(100, Math.round((loaded * 100) / total));
 }

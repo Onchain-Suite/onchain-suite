@@ -13,7 +13,8 @@ const ArrowUpRightIcon = hugeicon(ArrowUpRight01Icon, "ArrowUpRightIcon");
 const CreditCardIcon = hugeicon(CreditCardGlyph, "CreditCardIcon");
 
 export interface PlanUsageActionsProps {
-  planName: string;
+  /** Undefined when the plan is unknown. */
+  planName?: string;
 }
 
 /** Manage billing (the Stripe portal) and Change plan (the plan picker). */

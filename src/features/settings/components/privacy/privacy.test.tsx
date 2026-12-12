@@ -80,9 +80,13 @@ describe("PrivacyIdentitySettings", () => {
   it("is disabled while the setting loads, then shows the saved value", async () => {
     renderPrivacy();
     expect(toggle()).toBeDisabled();
+    expect(toggle()).toHaveAttribute("aria-busy", "true");
+    // Unknown is never shown as ON.
+    expect(toggle()).not.toBeChecked();
 
     await waitFor(() => expect(toggle()).toBeEnabled());
     expect(toggle()).toBeChecked();
+    expect(toggle()).not.toHaveAttribute("aria-busy");
     expect(mockedGet).toHaveBeenCalledWith(
       "/organization/project-settings",
       expect.objectContaining({
@@ -107,13 +111,26 @@ describe("PrivacyIdentitySettings", () => {
     expect(toggle()).toBeChecked();
   });
 
-  it("defaults to shown and stays usable when the settings fail to load", async () => {
+  it("never shows ON when the settings fail to load: disabled, with an error and Retry", async () => {
+    // Persistent: the service also tries a legacy endpoint after a failure.
     mockedGet.mockRejectedValue(new Error("boom"));
     renderPrivacy();
 
+    expect(
+      await screen.findByText(/Couldn't load the contact email setting\./)
+    ).toBeInTheDocument();
+    expect(toggle()).toBeDisabled();
+    expect(toggle()).not.toBeChecked();
+    expect(toast.error).not.toHaveBeenCalled();
+    mockedGet.mockResolvedValue(settingsBody(true));
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
     await waitFor(() => expect(toggle()).toBeEnabled());
     expect(toggle()).toBeChecked();
-    expect(toast.error).not.toHaveBeenCalled();
+    expect(
+      screen.queryByText(/Couldn't load the contact email setting\./)
+    ).toBeNull();
   });
 
   it("hides contact emails with a partial PUT, updates the cache and refreshes audience views", async () => {

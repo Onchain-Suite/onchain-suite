@@ -1,6 +1,6 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useId } from "react";
 
 import { Label } from "@/components/ui/label";
 import {
@@ -26,11 +26,18 @@ const ProfileTimezoneField = memo(function ProfileTimezoneField({
   loading,
   onChange,
 }: ProfileTimezoneFieldProps) {
+  const id = useId();
+
   return (
     <div className="space-y-3">
-      <Label className="text-sm font-medium text-foreground">Timezone</Label>
+      <Label htmlFor={id} className="text-sm font-medium text-foreground">
+        Timezone
+      </Label>
       <Select value={value} onValueChange={onChange} disabled={loading}>
-        <SelectTrigger className="h-12 border-border/80 bg-background text-foreground">
+        <SelectTrigger
+          id={id}
+          className="h-12 border-border/80 bg-background text-foreground"
+        >
           <SelectValue
             placeholder={loading ? "Loading timezones..." : "Select timezone"}
           />

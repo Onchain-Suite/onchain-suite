@@ -34,6 +34,10 @@ describe("planStatusView", () => {
     });
   });
 
+  it("reads an underscored legacy status as words", () => {
+    expect(planStatusView(undefined, "past_due").label).toBe("Past due");
+  });
+
   it("tones the legacy status", () => {
     expect(planStatusView(undefined, "past_due").tone).toBe("danger");
     expect(planStatusView(undefined, "canceled").tone).toBe("danger");

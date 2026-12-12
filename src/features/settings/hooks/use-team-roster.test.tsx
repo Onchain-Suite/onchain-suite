@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -17,6 +17,13 @@ vi.mock("@/hooks/client/use-account-org", () => ({
     orgHeaders: undefined,
     session: null,
   }),
+}));
+const myRole = vi.hoisted(() => ({
+  role: "OWNER" as "OWNER" | "ADMIN" | "EDITOR" | "VIEWER" | null,
+  loading: false,
+}));
+vi.mock("@/hooks/client/use-my-org-role", () => ({
+  useMyOrgRole: () => myRole,
 }));
 const members = vi.hoisted(() => ({
   listMembers: vi.fn(),
@@ -98,11 +105,40 @@ describe("useTeamRoster", () => {
     await waitFor(() => expect(result.current.isEmpty).toBe(true));
   });
 
-  it("reads a failed roster as empty", async () => {
+  it("reports a failed roster as an error, not as empty, and retries", async () => {
     members.listMembers.mockRejectedValue(new Error("boom"));
-    members.listInvites.mockRejectedValue(new Error("boom"));
     const { result } = setup();
-    await waitFor(() => expect(result.current.isEmpty).toBe(true));
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.isEmpty).toBe(false);
+    expect(result.current.isLoading).toBe(false);
+
+    members.listMembers.mockResolvedValue([member("u1")]);
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.isError).toBe(false));
+    expect(result.current.pager.items).toHaveLength(1);
+  });
+
+  it("reports a failed invites read as an error, so seats are not undercounted", async () => {
+    members.listMembers.mockResolvedValue([member("u1")]);
+    members.listInvites.mockRejectedValue(new Error("invites down"));
+    const { result } = setup();
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.isEmpty).toBe(false);
+  });
+
+  it("only offers edit controls to an owner or admin, and none while the role is unknown", () => {
+    for (const [role, expected] of [
+      ["OWNER", true],
+      ["ADMIN", true],
+      ["EDITOR", false],
+      ["VIEWER", false],
+      [null, false],
+    ] as const) {
+      myRole.role = role;
+      const { result, unmount } = setup();
+      expect(result.current.canEdit).toBe(expected);
+      unmount();
+    }
   });
 
   it("without an organization is empty and never fetches", async () => {

@@ -12,5 +12,7 @@ export const COLOR_PRESETS = [
   "#3b82f6",
 ];
 
-/** How long "Save color" shows its spinner before reporting the color. */
-export const COLOR_SAVE_DELAY_MS = 1000;
+export const COLOR_PICKER_COPY = {
+  invalid: "Enter a valid hex color, like #FF6828.",
+  saveFailed: "Couldn't save the color",
+} as const;

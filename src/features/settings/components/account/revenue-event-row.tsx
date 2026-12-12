@@ -2,9 +2,9 @@ import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { memo } from "react";
 
 import { Icon } from "@/components/common";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
+import { ConfirmActionButton } from "../confirm-action-button";
 import { REVENUE_EVENT_CATALOG_LIST_ID } from "@/settings/constants/revenue-events";
 import { DEFAULT_REVENUE_AMOUNT_FIELD } from "@/settings/utils/project-value";
 import type {
@@ -57,15 +57,19 @@ export const RevenueEventRow = memo(function RevenueEventRow({
           <p className="mt-1 text-xs text-destructive">{fieldError}</p>
         ) : null}
       </div>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        aria-label={`Remove ${row.eventName || "event"}`}
-        onClick={() => onRemove(row.id)}
+      <ConfirmActionButton
+        label={`Remove ${row.eventName || "event"}`}
+        title={`Remove ${row.eventName || "this event"}?`}
+        description="It is dropped from the list. Nothing is saved until you press Save revenue events, and Discard changes brings it back."
+        confirmLabel="Remove"
+        pending={false}
+        onConfirm={(done) => {
+          onRemove(row.id);
+          done();
+        }}
       >
         <Icon icon={Delete02Icon} className="size-4" />
-      </Button>
+      </ConfirmActionButton>
     </li>
   );
 });

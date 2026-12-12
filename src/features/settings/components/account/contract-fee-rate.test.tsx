@@ -192,6 +192,13 @@ describe("ContractFeeRate", () => {
     expect(saveButton()).toBeDisabled();
   });
 
+  it("keeps Cancel disabled while the parent is saving", () => {
+    setup({ saving: true });
+    openEditor("Set fee rate");
+
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
+  });
+
   it("cancels without saving and reopens from the stored value", () => {
     const save = setup({ feeBps: 30 });
     openEditor("Fee rate 0.3%");

@@ -139,9 +139,21 @@ describe("useProjectEditor", () => {
     expect(save).not.toHaveBeenCalled();
   });
 
-  it("starts the form over when a new copy of the settings arrives", () => {
+  // Changed on purpose (was: "starts the form over when a new copy of the
+  // settings arrives", which expected the edit "Edited" to become "Fresh"): a
+  // refetch must not discard the user's edits.
+  it("keeps the user's edits when a new copy of the settings arrives", () => {
     const { result, rerender } = setup();
     act(() => result.current.setField("name", "Edited"));
+
+    rerender({ s: { ...settings, name: "Fresh", tokenTicker: "NEW" } });
+
+    expect(result.current.form.name).toBe("Edited");
+    expect(result.current.form.tokenTicker).toBe("NEW");
+  });
+
+  it("follows a new copy of the settings while nothing is edited", () => {
+    const { result, rerender } = setup();
 
     rerender({ s: { ...settings, name: "Fresh" } });
 

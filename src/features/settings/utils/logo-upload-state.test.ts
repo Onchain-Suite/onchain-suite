@@ -32,7 +32,9 @@ describe("logoUploadReducer", () => {
     expect(state).toMatchObject({ saving: true, progress: 40, file: png });
 
     const done = run(state, { type: "succeeded" });
-    expect(done).toMatchObject({ saving: true, success: true });
+    // Changed on purpose (was: saving stayed true after success, which kept
+    // Cancel disabled until the close timer): uploading is over once it succeeds.
+    expect(done).toMatchObject({ saving: false, success: true });
 
     expect(run(done, { type: "settled" })).toEqual({
       file: null,

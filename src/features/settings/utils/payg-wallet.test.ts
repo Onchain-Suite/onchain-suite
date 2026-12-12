@@ -21,13 +21,29 @@ const wallet = (over: Partial<PaygWallet> = {}): PaygWallet => ({
 });
 
 describe("formatLedgerUsd", () => {
-  it("keeps sub-cent precision, up to four places", () => {
-    expect(formatLedgerUsd(0.0042)).toBe("$0.0042");
-    expect(formatLedgerUsd(-0.00005)).toBe("-$0.0001");
+  it("shows a real amount under one cent as <$0.01, keeping the sign of a debit", () => {
+    expect(formatLedgerUsd(0.000001)).toBe("<$0.01");
+    expect(formatLedgerUsd(0.00004)).toBe("<$0.01");
+    expect(formatLedgerUsd(0.0072)).toBe("<$0.01");
+    expect(formatLedgerUsd(0.00999)).toBe("<$0.01");
+    expect(formatLedgerUsd(-0.000001)).toBe("-<$0.01");
+    expect(formatLedgerUsd(-0.0072)).toBe("-<$0.01");
   });
 
-  it("keeps a real zero as $0.00", () => {
+  it("formats a cent and up to the cent, with separators and the debit sign", () => {
+    expect(formatLedgerUsd(0.01)).toBe("$0.01");
+    expect(formatLedgerUsd(0.12345)).toBe("$0.12");
+    expect(formatLedgerUsd(1234.5)).toBe("$1,234.50");
+    expect(formatLedgerUsd(-1.5)).toBe("-$1.50");
+  });
+
+  it("keeps a real zero as $0.00, never <$0.01 or a signed zero", () => {
     expect(formatLedgerUsd(0)).toBe("$0.00");
+    expect(formatLedgerUsd(-0)).toBe("$0.00");
+  });
+
+  it("is a dash for an unknown amount", () => {
+    expect(formatLedgerUsd(NaN)).toBe("-");
   });
 });
 
@@ -79,6 +95,16 @@ describe("isPaygPlanName", () => {
     expect(isPaygPlanName(" PAYG ")).toBe(true);
     expect(isPaygPlanName("Growth")).toBe(false);
     expect(isPaygPlanName("")).toBe(false);
+  });
+
+  it("matches the other slug and the display name, however spaced or hyphenated", () => {
+    expect(isPaygPlanName("pay_as_you_go")).toBe(true);
+    expect(isPaygPlanName("Pay as you go")).toBe(true);
+    expect(isPaygPlanName("  Pay-As-You-Go ")).toBe(true);
+  });
+
+  it("does not match a plan that merely mentions it", () => {
+    expect(isPaygPlanName("Pay as you go Plus")).toBe(false);
   });
 });
 
@@ -201,6 +227,31 @@ describe("parseTopUpAmount", () => {
     for (const bad of ["9.99", "1000.01", "0", "-10", "", "abc", "NaN"]) {
       expect(parseTopUpAmount(bad)).toBeNull();
     }
+  });
+
+  // Number() would read these as valid amounts (1000, 1000, 1000, 10, 100).
+  it("rejects exponent, hex, binary, sub-cent and signed text", () => {
+    for (const bad of [
+      "1e3",
+      "1E3",
+      "0x3E8",
+      "0b1111101000",
+      "10.999",
+      "10.",
+      ".5",
+      "+25",
+      "1,000",
+      "Infinity",
+      "   ",
+    ]) {
+      expect(parseTopUpAmount(bad)).toBeNull();
+    }
+  });
+
+  it("accepts plain digits with up to two decimals, ignoring outer spaces", () => {
+    expect(parseTopUpAmount(" 25 ")).toBe(25);
+    expect(parseTopUpAmount("25.1")).toBe(25.1);
+    expect(parseTopUpAmount("25.12")).toBe(25.12);
   });
 });
 

@@ -8,7 +8,7 @@ import {
   submittedInterfaces,
   validateContractDraft,
   withFeeRate,
-  withoutAddress,
+  withoutContract,
 } from "./contract-rows";
 import type { ProjectSettingsAddressRow } from "@/settings/types/project-settings";
 
@@ -113,18 +113,25 @@ describe("validateContractDraft", () => {
   });
 });
 
-describe("withoutAddress", () => {
-  it("drops every row sharing the address, whatever its chain", () => {
+describe("withoutContract", () => {
+  it("drops only the row with this chain and address", () => {
     const rows = [
       row("0xa"),
       row("0xa", { chain: "base-mainnet" }),
       row("0xb"),
     ];
-    expect(withoutAddress(rows, "0xa")).toEqual([row("0xb")]);
+    expect(
+      withoutContract(rows, { chain: "eth-mainnet", address: "0xa" })
+    ).toEqual([row("0xa", { chain: "base-mainnet" }), row("0xb")]);
   });
 
-  it("leaves the list alone for an unknown address", () => {
-    expect(withoutAddress([row("0xa")], "0xz")).toEqual([row("0xa")]);
+  it("leaves the list alone for an unknown contract", () => {
+    expect(
+      withoutContract([row("0xa")], { chain: "eth-mainnet", address: "0xz" })
+    ).toEqual([row("0xa")]);
+    expect(
+      withoutContract([row("0xa")], { chain: "base-mainnet", address: "0xa" })
+    ).toEqual([row("0xa")]);
   });
 });
 

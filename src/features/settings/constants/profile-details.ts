@@ -20,3 +20,5 @@ export const PROFILE_TOASTS = {
 
 export const PROFILE_LOAD_ERROR =
   "We couldn't load your live profile data right now. Please wait a moment and try again.";
+
+export const PROFILE_NAME_ERROR = "Enter a first name or a last name";

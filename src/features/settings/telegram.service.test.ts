@@ -265,6 +265,13 @@ describe("explainTelegramError", () => {
     expect(explainTelegramError("flood wait")).toBeNull();
   });
 
+  it("matches 401 and 404 only as whole numbers", () => {
+    expect(explainTelegramError("status 401.")).not.toBeNull();
+    expect(explainTelegramError("(404)")).not.toBeNull();
+    expect(explainTelegramError("retry after 14010s")).toBeNull();
+    expect(explainTelegramError("chat 1404223")).toBeNull();
+  });
+
   it("explains auth, not-found and not-connected errors", () => {
     const auth = "Telegram rejected this token. Copy it again from @BotFather.";
     expect(explainTelegramError("Unauthorized")).toBe(auth);

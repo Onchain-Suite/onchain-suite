@@ -61,5 +61,6 @@ export const fullNameLabel = (fullName: unknown): string =>
 
 export const emailLabel = (email: string): string => email || "-";
 
-export const timezoneLabel = (timezone: unknown): string =>
-  typeof timezone === "string" && timezone.length > 0 ? timezone : "UTC";
+/** The timezone to show, or `null` when unknown (render `NoValue`, never a guess). */
+export const timezoneLabel = (timezone: unknown): string | null =>
+  typeof timezone === "string" && timezone.trim().length > 0 ? timezone : null;

@@ -13,7 +13,7 @@ import { normalizeUserProfile } from "@/settings/utils/user-profile-normalize";
 export function useUserProfile() {
   const { data: session, isPending } = authClient.useSession();
   const fallbackTimezone = useMemo(
-    () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+    () => Intl.DateTimeFormat().resolvedOptions().timeZone || "",
     []
   );
   const sessionUser = useMemo(

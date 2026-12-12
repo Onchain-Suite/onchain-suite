@@ -35,7 +35,7 @@ export function ContractFeeRate({
       inputId={`fee-${rowId}`}
       draft={editor.draft}
       error={editor.error}
-      saving={saving}
+      saving={saving || editor.pending}
       onChange={editor.change}
       onSubmit={editor.submit}
       onCancel={editor.cancel}

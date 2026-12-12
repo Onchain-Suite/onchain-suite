@@ -2,11 +2,13 @@
 
 import { Switch } from "@/components/ui/switch";
 
+import { SettingsLoadError } from "../account/form-parts/settings-load-error";
 import { SettingsCard } from "../settings-card";
 import { useRevealContactEmails } from "@/settings/hooks/use-reveal-contact-emails";
 
 const ContactEmailVisibilityCard = () => {
-  const { reveal, disabled, setReveal } = useRevealContactEmails();
+  const { status, reveal, disabled, setReveal, retry } =
+    useRevealContactEmails();
 
   return (
     <SettingsCard
@@ -22,12 +24,21 @@ const ContactEmailVisibilityCard = () => {
           rest either way; this only controls what the dashboard displays.
         </p>
         <Switch
-          checked={reveal}
+          checked={reveal === true}
           disabled={disabled}
+          aria-busy={status === "loading" ? true : undefined}
           onCheckedChange={setReveal}
           aria-label="Reveal contact emails in the dashboard"
         />
       </div>
+      {status === "error" ? (
+        <div className="mt-4">
+          <SettingsLoadError
+            message="Couldn't load the contact email setting."
+            onRetry={retry}
+          />
+        </div>
+      ) : null}
     </SettingsCard>
   );
 };

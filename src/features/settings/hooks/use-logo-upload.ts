@@ -71,6 +71,7 @@ export function useLogoUpload({
   );
   const { file, saving, progress, success } = state;
   const inputRef = useRef<HTMLInputElement>(null);
+  const uploading = useRef(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
   );
@@ -109,12 +110,14 @@ export function useLogoUpload({
   };
 
   const upload = useStableCallback(async () => {
-    if (!file) return;
+    // A ref, not `saving`: state is stale for a second call before re-render.
+    if (!file || uploading.current) return;
     if (isLogoFileTooLarge(file)) {
       toast.error(LOGO_FILE_SIZE_ERROR);
       return;
     }
 
+    uploading.current = true;
     dispatch({ type: "start" });
     const formData = new FormData();
     formData.append("file", file);
@@ -174,6 +177,8 @@ export function useLogoUpload({
       }
       toast.error(extractUploadErrorMessage(error));
       dispatch({ type: "failed" });
+    } finally {
+      uploading.current = false;
     }
   });
 

@@ -37,7 +37,7 @@ describe("CheckoutReturnToast", () => {
   it("says a cancelled checkout charged nothing, then cleans the address", () => {
     const { invalidate } = renderAt("tab=billing&checkout=canceled&ref=abc");
     expect(toast.message).toHaveBeenCalledWith(
-      "Checkout cancelled. You have not been charged."
+      "Checkout canceled. You have not been charged."
     );
     expect(nav.replace).toHaveBeenCalledWith("/settings?tab=billing", {
       scroll: false,

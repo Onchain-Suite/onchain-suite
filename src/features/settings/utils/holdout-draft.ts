@@ -16,15 +16,19 @@ export const EMPTY_HOLDOUT_DRAFT: HoldoutDraft = {
   globalEnabled: false,
 };
 
-/** A finite number from 0 to 100. Blank text reads as 0 (holdout off). */
+/**
+ * A finite number from 0 to 100. Blank text is not a number (it must never
+ * read as a typed 0, which turns the holdout off), so it is invalid.
+ */
 export function isValidPct(raw: string): boolean {
+  if (raw.trim().length === 0) return false;
   const n = Number(raw);
   return Number.isFinite(n) && n >= 0 && n <= 100;
 }
 
-/** Whether to show the "enter a number" hint: invalid and not just empty. */
+/** Whether to show the "enter a number" hint: any invalid text, blank too. */
 export function showsPctError(raw: string): boolean {
-  return !isValidPct(raw) && raw.trim().length > 0;
+  return !isValidPct(raw);
 }
 
 /** "Jan 5, 2026" for a usable ISO date, else null (never rotated). */
@@ -52,19 +56,29 @@ export function isDraftDirty(
   draft: HoldoutDraft
 ): boolean {
   if (!policy) return false;
+  // The global pct is hidden while its control is off and never sent when it
+  // is not a valid number, so neither case can make the form dirty (a blank
+  // would read as 0 and keep Save enabled for a no-op).
+  const globalCounts = draft.globalEnabled && isValidPct(draft.globalPct);
   return (
     Number(draft.campaignPct) !== policy.campaignPct ||
-    Number(draft.globalPct) !== policy.globalPct ||
+    (globalCounts && Number(draft.globalPct) !== policy.globalPct) ||
     draft.globalEnabled !== policy.globalEnabled
   );
 }
 
+/**
+ * The save body. A percentage that is not a valid number is left out rather
+ * than sent as 0 (only the global one can be, while its control is off).
+ */
 export function draftToUpdateBody(
   draft: HoldoutDraft
 ): UpdateHoldoutPolicyBody {
   return {
     campaignPct: Number(draft.campaignPct),
-    globalPct: Number(draft.globalPct),
+    globalPct: isValidPct(draft.globalPct)
+      ? Number(draft.globalPct)
+      : undefined,
     globalEnabled: draft.globalEnabled,
   };
 }

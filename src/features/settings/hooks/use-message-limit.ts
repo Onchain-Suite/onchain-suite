@@ -87,7 +87,9 @@ export function useMessageLimit(): UseMessageLimitResult {
     patchDraft: (patch) => setDraft((d) => ({ ...d, ...patch })),
     maxValid: form.maxPerContact !== null,
     daysValid: form.windowDays !== null,
-    isValid: form.isValid,
+    // With the limit off the boxes are locked and an invalid number is left
+    // out of the save, so it cannot block it.
+    isValid: !draft.enabled || form.isValid,
     isDirty: form.isDirty,
     isSaving: saveMutation.isPending,
     save: useStableCallback(() => saveMutation.mutate()),

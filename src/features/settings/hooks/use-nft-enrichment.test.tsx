@@ -50,6 +50,13 @@ describe("useNftEnrichment", () => {
     expect(result.current.enabled).toBe(false);
   });
 
+  it("stays busy (switch locked) when the setting fails to load", async () => {
+    get.mockRejectedValue(new Error("boom"));
+    const { result } = setup();
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.busy).toBe(true);
+  });
+
   it("reflects an explicit on, and an explicit off", async () => {
     const on = setup();
     await waitFor(() => expect(on.result.current.enabled).toBe(true));

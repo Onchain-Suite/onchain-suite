@@ -53,6 +53,7 @@ export function LogoUploadPanel({
       )}
       <LogoUploadFooter
         saving={upload.saving}
+        success={upload.success}
         hasFile={file !== null}
         onCancel={upload.cancel}
         onUpload={upload.upload}

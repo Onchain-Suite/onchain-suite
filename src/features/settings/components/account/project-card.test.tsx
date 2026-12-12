@@ -144,37 +144,39 @@ describe("ProjectCard read view", () => {
     expect(definition("Primary chains")).toHaveTextContent("-");
   });
 
-  // Current behaviour: the service normalises missing text to "", which is
-  // not nullish, so the card renders it blank rather than as a dash.
-  it("renders a missing text field blank, not as a dash", async () => {
+  // Changed on purpose (was: "renders a missing text field blank, not as a
+  // dash"): blank text reads as unknown, so "-" with "No data" for readers.
+  it("renders a blank text field as a dash with No data, not blank", async () => {
     getSettings.mockResolvedValue(
-      settings({ name: "", tokenTicker: "", email: "", address: "" })
+      settings({ name: "", tokenTicker: "", email: "", address: "  " })
     );
     renderCard();
 
     await screen.findByText("Project / protocol name");
-    expect(definition("Project / protocol name")).toHaveTextContent("");
-    expect(definition("Project / protocol name")).not.toHaveTextContent("-");
-    expect(definition("Token ticker")).toBeEmptyDOMElement();
+    expect(definition("Project / protocol name")).toHaveTextContent("-");
+    expect(definition("Project / protocol name")).toHaveTextContent("No data");
+    expect(definition("Token ticker")).toHaveTextContent("-");
+    expect(definition("Billing address")).toHaveTextContent("-");
   });
 
-  it("shows a dash for every field when the settings cannot be loaded", async () => {
-    getSettings.mockRejectedValue(new Error("down"));
+  // Changed on purpose (was: "shows a dash for every field when the settings
+  // cannot be loaded" with Edit enabled): a failed read shows the load error
+  // with Retry and Edit is disabled. No toast is raised (kept).
+  it("shows the load error with Retry and a disabled Edit when the settings cannot be loaded", async () => {
+    getSettings.mockRejectedValueOnce(new Error("down"));
     renderCard();
 
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Edit" })).toBeEnabled()
-    );
-    for (const label of [
-      "Project / protocol name",
-      "Token ticker",
-      "Primary chains",
-      "Billing email",
-      "Billing address",
-    ]) {
-      expect(definition(label)).toHaveTextContent("-");
-    }
+    expect(
+      await screen.findByText("Couldn't load the project settings.")
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit" })).toBeDisabled();
+    expect(screen.queryByText("Billing email")).toBeNull();
     expect(toast.error).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByText("Acme Protocol")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit" })).toBeEnabled();
   });
 
   it("without an organization shows dashes, disables Edit and never fetches", async () => {
@@ -314,20 +316,34 @@ describe("ProjectCard editing", () => {
     );
   });
 
-  it("cannot save when the settings never loaded", async () => {
+  // Changed on purpose (was: "cannot save when the settings never loaded",
+  // which opened the form after a failed read and saved): Edit is disabled for
+  // a failed read, so that path is unreachable. The writer's own guard is
+  // still covered in use-project-editor.test.tsx.
+  it("cannot start editing when the settings never loaded", async () => {
     getSettings.mockRejectedValue(new Error("down"));
     const { setData } = renderCard();
-    await edit();
 
-    saveChanges();
+    await screen.findByText("Couldn't load the project settings.");
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
 
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith(
-        "Project settings not loaded yet"
-      )
-    );
+    expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull();
     expect(save).not.toHaveBeenCalled();
     expect(setData).not.toHaveBeenCalled();
+  });
+
+  it("keeps what the user typed when the settings are refetched mid-edit", async () => {
+    const { client } = renderCard();
+    await edit();
+    fireEvent.change(field("Project / protocol name"), {
+      target: { value: "Typed Name" },
+    });
+
+    getSettings.mockResolvedValue(settings({ tokenTicker: "NEWTKR" }));
+    await client.invalidateQueries({ queryKey: settingsKey });
+
+    await waitFor(() => expect(field("Token ticker").value).toBe("NEWTKR"));
+    expect(field("Project / protocol name").value).toBe("Typed Name");
   });
 });
 

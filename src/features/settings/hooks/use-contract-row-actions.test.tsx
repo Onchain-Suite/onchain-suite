@@ -56,26 +56,25 @@ beforeEach(() => {
 });
 
 describe("useContractRowActions", () => {
-  it("removes every row with the address, and caches the saved settings", async () => {
+  it("removes the row with that chain and address, and caches the saved settings", async () => {
     const { result, setData } = setup();
 
-    act(() => result.current.remove("0xa"));
+    act(() => result.current.remove({ chain: "eth-mainnet", address: "0xa" }));
 
     await waitFor(() =>
       expect(toast.success).toHaveBeenCalledWith("Contract removed")
     );
+    const remaining = [
+      { chain: "base-mainnet", address: "0xa" },
+      { chain: "eth-mainnet", address: "0xb" },
+    ];
     expect(save).toHaveBeenCalledWith(
-      {
-        ...settings,
-        contractAddresses: [{ chain: "eth-mainnet", address: "0xb" }],
-      },
+      { ...settings, contractAddresses: remaining },
       "org_1"
     );
     expect(setData).toHaveBeenCalledWith(
       projectSettingsQueries.detail("org_1").queryKey,
-      expect.objectContaining({
-        contractAddresses: [{ chain: "eth-mainnet", address: "0xb" }],
-      })
+      expect.objectContaining({ contractAddresses: remaining })
     );
   });
 
@@ -83,7 +82,7 @@ describe("useContractRowActions", () => {
     save.mockReturnValue(new Promise(() => undefined));
     const { result } = setup();
 
-    act(() => result.current.remove("0xa"));
+    act(() => result.current.remove({ chain: "eth-mainnet", address: "0xa" }));
 
     await waitFor(() => expect(result.current.removing).toBe(true));
   });
@@ -92,7 +91,7 @@ describe("useContractRowActions", () => {
     save.mockRejectedValue(new Error("Forbidden"));
     const { result, setData } = setup();
 
-    act(() => result.current.remove("0xa"));
+    act(() => result.current.remove({ chain: "eth-mainnet", address: "0xa" }));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Forbidden"));
     expect(setData).not.toHaveBeenCalled();
@@ -102,7 +101,7 @@ describe("useContractRowActions", () => {
     save.mockRejectedValue(undefined);
     const { result } = setup();
 
-    act(() => result.current.remove("0xa"));
+    act(() => result.current.remove({ chain: "eth-mainnet", address: "0xa" }));
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith("Failed to remove contract")
@@ -178,7 +177,7 @@ describe("useContractRowActions", () => {
   it("cannot remove or save a fee when the settings never loaded", async () => {
     const { result } = setup(null);
 
-    act(() => result.current.remove("0xa"));
+    act(() => result.current.remove({ chain: "eth-mainnet", address: "0xa" }));
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(

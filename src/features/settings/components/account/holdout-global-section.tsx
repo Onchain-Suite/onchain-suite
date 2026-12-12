@@ -49,7 +49,7 @@ export function HoldoutGlobalSection({ holdout }: HoldoutGlobalSectionProps) {
           aria-label="Global control percentage"
         />
       ) : null}
-      {showsPctError(draft.globalPct) ? (
+      {draft.globalEnabled && showsPctError(draft.globalPct) ? (
         <p className="text-xs text-destructive">
           Enter a number between 0 and 100.
         </p>

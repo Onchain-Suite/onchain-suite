@@ -385,21 +385,75 @@ describe("PersonalDetails", () => {
       );
     });
 
-    it("sends an empty name when both name fields are cleared (no client-side check)", async () => {
+    it.each([
+      ["both cleared", "", ""],
+      ["both blank after trimming", "  ", "\t"],
+      ["the first emptied and the last blank", "", "  "],
+    ])(
+      "blocks saving, with an inline error, when the name is %s",
+      async (_name, first, last) => {
+        await startEditing();
+        fireEvent.change(screen.getByDisplayValue("Ada"), {
+          target: { value: first },
+        });
+        fireEvent.change(screen.getByDisplayValue("Lovelace"), {
+          target: { value: last },
+        });
+        expect(
+          screen.queryByText("Enter a first name or a last name")
+        ).toBeNull();
+
+        fireEvent.click(save());
+
+        expect(
+          await screen.findByText("Enter a first name or a last name")
+        ).toBeInTheDocument();
+        expect(screen.getByLabelText("First name")).toHaveAttribute(
+          "aria-invalid",
+          "true"
+        );
+        expect(screen.getByLabelText("Last name")).toHaveAccessibleDescription(
+          "Enter a first name or a last name"
+        );
+        expect(mockedPut).not.toHaveBeenCalled();
+        expect(save()).toBeEnabled();
+      }
+    );
+
+    it("clears the name error once a name part is typed, then saves", async () => {
       await startEditing();
-      fireEvent.change(screen.getByDisplayValue("Ada"), {
+      fireEvent.change(screen.getByLabelText("First name"), {
         target: { value: "" },
       });
-      fireEvent.change(screen.getByDisplayValue("Lovelace"), {
-        target: { value: "  " },
+      fireEvent.change(screen.getByLabelText("Last name"), {
+        target: { value: "" },
       });
+      fireEvent.click(save());
+      await screen.findByText("Enter a first name or a last name");
 
+      fireEvent.change(screen.getByLabelText("Last name"), {
+        target: { value: "Hopper" },
+      });
+      expect(
+        screen.queryByText("Enter a first name or a last name")
+      ).toBeNull();
       fireEvent.click(save());
 
       await waitFor(() => expect(mockedPut).toHaveBeenCalledTimes(1));
       expect(mockedPut).toHaveBeenCalledWith(
         "/user/profile",
-        expect.objectContaining({ name: "" })
+        expect.objectContaining({ name: "Hopper" })
+      );
+    });
+
+    it("labels every editable field so each has an accessible name", async () => {
+      await startEditing();
+
+      expect(screen.getByLabelText("First name")).toHaveValue("Ada");
+      expect(screen.getByLabelText("Last name")).toHaveValue("Lovelace");
+      expect(screen.getByLabelText("Email address")).toBeDisabled();
+      expect(screen.getByLabelText("Timezone")).toBe(
+        screen.getByRole("combobox")
       );
     });
 

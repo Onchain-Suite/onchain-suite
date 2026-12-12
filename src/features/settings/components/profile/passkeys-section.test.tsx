@@ -231,6 +231,44 @@ describe("PasskeysSection", () => {
     });
   });
 
+  it("closes the add form on Escape when idle", async () => {
+    routes["/passkey/status"] = () => ({ body: [] });
+    renderSection();
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Add passkey/i })
+    );
+
+    fireEvent.keyDown(screen.getByLabelText("New passkey name"), {
+      key: "Escape",
+    });
+
+    await waitFor(() =>
+      expect(screen.queryByLabelText("New passkey name")).toBeNull()
+    );
+  });
+
+  it("keeps the add form open on Escape while registration is pending", async () => {
+    routes["/passkey/status"] = () => ({ body: [] });
+    routes["/passkey/register/start"] = () => ({
+      body: { challenge: "base64url-challenge", rp: { id: "app" } },
+    });
+    // The device prompt never answers: registration stays pending.
+    mockedStartRegistration.mockImplementation(() => new Promise(() => {}));
+    renderSection();
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Add passkey/i })
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Create/i }));
+    await screen.findByText("Waiting for device...");
+
+    fireEvent.keyDown(screen.getByLabelText("New passkey name"), {
+      key: "Escape",
+    });
+
+    expect(screen.getByLabelText("New passkey name")).toBeInTheDocument();
+    expect(screen.getByText("Waiting for device...")).toBeInTheDocument();
+  });
+
   it("renames a passkey from its row action", async () => {
     routes["/passkey/status"] = () => ({ body: [samplePasskey] });
     routes["/passkey/pk_1"] = () => ({

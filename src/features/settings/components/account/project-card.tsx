@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { SettingsCard } from "../settings-card";
+import { SettingsLoadError } from "./form-parts/settings-load-error";
 import { ProjectChainPicker } from "./project-chain-picker";
 import { ProjectEditForm } from "./project-edit-form";
 import { ProjectSummary } from "./project-summary";
@@ -17,7 +18,8 @@ import { useSupportedChains } from "@/settings/hooks/use-supported-chains";
 const SKELETON_KEYS = ["a", "b", "c", "d"] as const;
 
 export function ProjectCard() {
-  const { organizationId, settings, isLoading } = useProjectSettingsData();
+  const { organizationId, settings, isLoading, isError, retry } =
+    useProjectSettingsData();
   const { chains, chainLabel } = useSupportedChains();
   const editor = useProjectEditor({ organizationId, settings });
 
@@ -31,7 +33,7 @@ export function ProjectCard() {
             variant="outline"
             size="sm"
             onClick={editor.startEditing}
-            disabled={!organizationId || isLoading}
+            disabled={!organizationId || isLoading || isError}
           >
             <Icon icon={PencilEdit02Icon} className="mr-1.5 h-4 w-4" />
             Edit
@@ -48,6 +50,11 @@ export function ProjectCard() {
             </div>
           ))}
         </div>
+      ) : isError ? (
+        <SettingsLoadError
+          message="Couldn't load the project settings."
+          onRetry={retry}
+        />
       ) : editor.editing ? (
         <ProjectEditForm editor={editor}>
           <ProjectChainPicker

@@ -181,4 +181,16 @@ describe("uploadPercent", () => {
     expect(uploadPercent(5, 5)).toBe(100);
     expect(uploadPercent(0, 5)).toBe(0);
   });
+
+  it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+    "reads 0% for a total of %s, never NaN",
+    (total) => {
+      expect(uploadPercent(0, total)).toBe(0);
+      expect(uploadPercent(10, total)).toBe(0);
+    }
+  );
+
+  it("never goes past 100%", () => {
+    expect(uploadPercent(6, 5)).toBe(100);
+  });
 });

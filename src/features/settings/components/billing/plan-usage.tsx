@@ -20,7 +20,7 @@ const PlanUsage = () => {
     <SettingsCard
       title="Plan & usage"
       description="Current plan, what's left this cycle, and what happens beyond it"
-      action={<PlanUsageActions planName={plan.planName} />}
+      action={<PlanUsageActions planName={plan.planName ?? undefined} />}
     >
       <PlanStatTiles plan={plan} />
       <UsageRows state={usage.state} rows={usage.rows} />
@@ -29,7 +29,7 @@ const PlanUsage = () => {
         <UsageCostBreakdown />
       </div>
       <div className="mt-6">
-        <PaygWalletCard planName={plan.planName} />
+        <PaygWalletCard planKey={plan.planKey} />
       </div>
     </SettingsCard>
   );

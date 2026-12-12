@@ -21,7 +21,7 @@ export function useCardReturnNotice(returnedCard: string | null): void {
     router.replace(BILLING_TAB_HREF, { scroll: false });
     if (returnedCard === "cancelled" && !notified.current) {
       notified.current = true;
-      toast.message("Card setup cancelled.");
+      toast.message("Card setup canceled.");
     }
   }, [returnedCard, router]);
 }

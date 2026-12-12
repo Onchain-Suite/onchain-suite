@@ -1,3 +1,5 @@
+import { NoValue } from "@/components/common/no-value";
+
 import { StatTile, StatusPill } from "../settings-card";
 import type { PlanUsageView } from "@/settings/hooks/use-plan-usage";
 
@@ -10,9 +12,11 @@ export function PlanStatTiles({ plan }: PlanStatTilesProps) {
   const { status } = plan;
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <StatTile label="Plan">{plan.planName}</StatTile>
-      <StatTile label="Price">{plan.priceLabel ?? "-"}</StatTile>
-      <StatTile label="Billing">{plan.billingCycleLabel ?? "-"}</StatTile>
+      <StatTile label="Plan">{plan.planName ?? <NoValue />}</StatTile>
+      <StatTile label="Price">{plan.priceLabel ?? <NoValue />}</StatTile>
+      <StatTile label="Billing">
+        {plan.billingCycleLabel ?? <NoValue />}
+      </StatTile>
       <StatTile label="Status">
         {status.label ? (
           <span className="flex flex-col gap-1">
@@ -24,7 +28,7 @@ export function PlanStatTiles({ plan }: PlanStatTilesProps) {
             ) : null}
           </span>
         ) : (
-          "-"
+          <NoValue />
         )}
       </StatTile>
     </div>

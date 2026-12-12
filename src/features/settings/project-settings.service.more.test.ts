@@ -139,9 +139,14 @@ describe("project settings service: getSupportedChains", () => {
     });
   });
 
-  it("propagates rejection", async () => {
+  it("rejects with the backend message and keeps the cause", async () => {
     get.mockRejectedValue(new Error("down"));
     await expect(service.getSupportedChains("org_1")).rejects.toThrow("down");
+    const cause = httpError({ error: { message: "No chains" } });
+    get.mockRejectedValue(cause);
+    const error = await service.getSupportedChains("org_1").catch((e) => e);
+    expect(error.message).toBe("No chains");
+    expect(error.cause).toBe(cause);
   });
 });
 
@@ -172,17 +177,16 @@ describe("project settings service: getProjectSettings", () => {
     expect(await service.getProjectSettings("org_1")).toEqual(DEFAULTS);
   });
 
-  it("falls back to the raw body when the envelope data is null", async () => {
+  it("reads an envelope with null data as empty, not as the raw body", async () => {
     get.mockResolvedValue({
       data: { success: true, data: null, projectName: "Raw" },
     });
-    expect((await service.getProjectSettings("org_1")).name).toBe("Raw");
+    expect(await service.getProjectSettings("org_1")).toEqual(DEFAULTS);
   });
 
-  it("keeps the same headers when silent is passed", async () => {
-    get.mockResolvedValue({ data: { data: {} } });
-    await service.getProjectSettings("org_1", { silent: true });
-    expect(get.mock.calls[0][1]).toEqual({ headers: HEADERS });
+  it("still reads a bare body that has no envelope keys", async () => {
+    get.mockResolvedValue({ data: { projectName: "Bare" } });
+    expect((await service.getProjectSettings("org_1")).name).toBe("Bare");
   });
 
   it("falls back to the legacy organization endpoint when the first read fails", async () => {
@@ -413,12 +417,15 @@ describe("project settings service: setRevealContactEmails", () => {
     );
   });
 
-  it("propagates the raw rejection without wrapping it", async () => {
+  it("rejects with the backend message and keeps the cause", async () => {
     const cause = httpError({ message: "No" });
     put.mockRejectedValue(cause);
-    await expect(service.setRevealContactEmails(true, "org_1")).rejects.toBe(
-      cause
-    );
+    const error = await service
+      .setRevealContactEmails(true, "org_1")
+      .catch((e) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect(error.message).toBe("No");
+    expect(error.cause).toBe(cause);
   });
 });
 

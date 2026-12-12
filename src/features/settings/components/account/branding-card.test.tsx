@@ -64,19 +64,16 @@ const editLogo = () => screen.getByRole("button", { name: "Edit logo" });
 const swatch = () => screen.getByRole("button", { name: "Edit accent colour" });
 const editText = () => screen.getByRole("button", { name: /^Edit$|^Saving…$/ });
 
-/** Open the picker, type a colour and press Save color, then let its 1s delay pass. */
+/** Open the picker, type a colour and press Save color (no artificial delay). */
 async function pickColor(color: string) {
   fireEvent.click(swatch());
   const dialog = screen.getByRole("dialog");
   fireEvent.change(within(dialog).getByRole("textbox"), {
     target: { value: color },
   });
-  vi.useFakeTimers();
-  fireEvent.click(within(dialog).getByRole("button", { name: "Save color" }));
   await act(async () => {
-    await vi.advanceTimersByTimeAsync(1000);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save color" }));
   });
-  vi.useRealTimers();
 }
 
 describe("BrandingCard", () => {
@@ -199,6 +196,45 @@ describe("BrandingCard", () => {
     dialog = screen.getByRole("dialog");
     expect(
       within(dialog).getByText("Choose primary color")
+    ).toBeInTheDocument();
+  });
+
+  it("opens the picker on the saved accent, not the default it started with", async () => {
+    renderCard();
+    await screen.findByAltText("Organization logo");
+
+    fireEvent.click(swatch());
+
+    expect(within(screen.getByRole("dialog")).getByRole("textbox")).toHaveValue(
+      "#10b981"
+    );
+  });
+
+  it("saves a typed colour as uppercase #RRGGBB", async () => {
+    api.put.mockResolvedValue({ data: {} });
+    renderCard();
+    await screen.findByAltText("Organization logo");
+
+    await pickColor("abc");
+
+    await waitFor(() =>
+      expect(api.put).toHaveBeenCalledWith(
+        "/organization/branding/colors",
+        { brandColor: "#AABBCC" },
+        expect.anything()
+      )
+    );
+  });
+
+  it("does not save text that is not a hex colour", async () => {
+    renderCard();
+    await screen.findByAltText("Organization logo");
+
+    await pickColor("not a color");
+
+    expect(api.put).not.toHaveBeenCalled();
+    expect(
+      within(screen.getByRole("dialog")).getByRole("alert")
     ).toBeInTheDocument();
   });
 

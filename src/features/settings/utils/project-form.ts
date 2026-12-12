@@ -74,9 +74,13 @@ export interface ProjectSummary {
   address: string | undefined;
 }
 
+/** Blank text (null, undefined, empty or whitespace) is unknown, not "". */
+const presentText = (value: string | null | undefined): string | undefined =>
+  value && value.trim().length > 0 ? value : undefined;
+
 /**
- * Only a missing value (undefined or null) reads as unknown; an empty string
- * is kept as it is, so it shows blank rather than as "-".
+ * A missing or blank value reads as unknown (shown as "-"). The service
+ * normalises missing text to "", which must not render as an empty cell.
  */
 export function projectSummary(
   settings: ProjectSettingsFormData | undefined,
@@ -84,13 +88,13 @@ export function projectSummary(
 ): ProjectSummary {
   const chains = settings?.primaryChains;
   return {
-    name: settings?.name ?? undefined,
-    tokenTicker: settings?.tokenTicker ?? undefined,
+    name: presentText(settings?.name),
+    tokenTicker: presentText(settings?.tokenTicker),
     primaryChains:
       chains && chains.length > 0
         ? chains.map((slug) => chainLabel(slug)).join(", ")
         : undefined,
-    email: settings?.email ?? undefined,
-    address: settings?.address ?? undefined,
+    email: presentText(settings?.email),
+    address: presentText(settings?.address),
   };
 }

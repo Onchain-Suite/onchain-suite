@@ -99,15 +99,48 @@ describe("NftEnrichmentCard", () => {
     expect(detectButton()).toBeDisabled();
   });
 
-  it("reads as off with the switch usable when the setting fails to load", async () => {
+  // Changed on purpose (was: "shows the load error with the switch usable
+  // when the setting fails to load"): with the setting unknown the switch
+  // would show Off next to the error, so it is locked until a read succeeds.
+  it("shows the load error with the switch locked when the setting fails to load", async () => {
     get.mockRejectedValue(new Error("boom"));
     renderCard();
 
-    await waitFor(() => expect(get).toHaveBeenCalled());
     expect(
-      await screen.findByText(/Off for this organization - NFT\/vault/)
+      await screen.findByText("Couldn't load the NFT enrichment setting.")
     ).toBeInTheDocument();
-    expect(toggle()).toBeEnabled();
+    expect(screen.queryByText(/Off for this organization/)).toBeNull();
+    expect(toggle()).toBeDisabled();
+  });
+
+  it("Retry reads the setting again", async () => {
+    get.mockRejectedValueOnce(new Error("boom"));
+    get.mockResolvedValue({ includeNfts: true });
+    renderCard();
+    await screen.findByText("Couldn't load the NFT enrichment setting.");
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    await waitFor(() => expect(toggle()).toBeChecked());
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(
+      screen.getByText(/On for this organization - NFT\/vault/)
+    ).toBeInTheDocument();
+  });
+
+  it("does not claim Off while the setting loads", () => {
+    get.mockReturnValue(new Promise(() => undefined));
+    renderCard();
+
+    expect(screen.queryByText(/Off for this organization/)).toBeNull();
+  });
+
+  it("shows no data, not Off, with no organization", () => {
+    org.id = null;
+    renderCard();
+
+    expect(screen.queryByText(/Off for this organization/)).toBeNull();
+    expect(screen.getByText("No data")).toBeInTheDocument();
   });
 
   it("turns it off, refetches the setting and toasts the saving", async () => {
@@ -221,6 +254,25 @@ describe("NftEnrichmentCard", () => {
         queryKey: intelligenceKeys.nftEnrichment("org-1"),
       });
       expect(get).toHaveBeenCalledTimes(2);
+    });
+
+    it("never prints undefined when it enabled NFTs without naming a standard", async () => {
+      detect.mockResolvedValue({
+        contractsScanned: 2,
+        nftStandardFound: null,
+        includeNfts: true,
+        changed: true,
+      });
+      renderCard();
+      await waitFor(() => expect(toggle()).toBeChecked());
+
+      fireEvent.click(detectButton());
+
+      await waitFor(() =>
+        expect(toast.success).toHaveBeenCalledWith(
+          "Found a contract - NFT enrichment enabled."
+        )
+      );
     });
 
     it("says the existing setting was kept when a token is found but nothing changed", async () => {

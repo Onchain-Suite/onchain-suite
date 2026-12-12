@@ -113,15 +113,15 @@ const startEditing = async (over: Record<string, unknown> = {}) => {
   await screen.findByRole("button", { name: "Update password" });
 };
 
-// The password inputs carry no accessible name, so they are read by order.
+const currentField = () => screen.getByLabelText("Current password");
+const newField = () => screen.getByLabelText("New password");
+const confirmField = () => screen.getByLabelText("Confirm new password");
 const passwordInputs = () =>
-  Array.from(
-    document.querySelectorAll<HTMLInputElement>('input[type="password"]')
-  );
-const fill = (current: string, next: string) => {
-  const [currentInput, newInput] = passwordInputs();
-  fireEvent.change(currentInput, { target: { value: current } });
-  fireEvent.change(newInput, { target: { value: next } });
+  [currentField(), newField(), confirmField()] as HTMLInputElement[];
+const fill = (current: string, next: string, confirm = next) => {
+  fireEvent.change(currentField(), { target: { value: current } });
+  fireEvent.change(newField(), { target: { value: next } });
+  fireEvent.change(confirmField(), { target: { value: confirm } });
 };
 const update = () =>
   screen.getByRole("button", { name: /Update password|Updating/ });
@@ -331,8 +331,8 @@ describe("Security", () => {
       await startEditing();
 
       const inputs = passwordInputs();
-      expect(inputs).toHaveLength(2);
-      expect(inputs.map((input) => input.value)).toEqual(["", ""]);
+      expect(inputs).toHaveLength(3);
+      expect(inputs.map((input) => input.value)).toEqual(["", "", ""]);
       expect(screen.getByText("Current password")).toBeInTheDocument();
       expect(screen.getByText("New password")).toBeInTheDocument();
       expect(screen.queryByTestId("passkeys-section")).toBeNull();
@@ -364,7 +364,11 @@ describe("Security", () => {
 
       expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-      expect(passwordInputs().map((input) => input.value)).toEqual(["", ""]);
+      expect(passwordInputs().map((input) => input.value)).toEqual([
+        "",
+        "",
+        "",
+      ]);
       expect(mockedChangePassword).not.toHaveBeenCalled();
     });
   });
@@ -420,23 +424,69 @@ describe("Security", () => {
 
       fireEvent.click(screen.getByRole("button", { name: "Edit" }));
 
-      expect(passwordInputs().map((input) => input.value)).toEqual(["", ""]);
+      expect(passwordInputs().map((input) => input.value)).toEqual([
+        "",
+        "",
+        "",
+      ]);
     });
 
-    it("sends the new password as typed, with no client-side strength or confirmation rule", async () => {
+    it.each([
+      [
+        "is shorter than 8 characters",
+        CURRENT,
+        "abcdefg",
+        "abcdefg",
+        "newPassword",
+        "Use at least 8 characters",
+      ],
+      [
+        "does not match the confirmation",
+        CURRENT,
+        NEXT,
+        `${NEXT}x`,
+        "confirmPassword",
+        "Passwords do not match",
+      ],
+      [
+        "equals the current password",
+        CURRENT,
+        CURRENT,
+        CURRENT,
+        "newPassword",
+        "Use a different password from your current one",
+      ],
+    ])(
+      "blocks the request and shows an inline error when the new password %s",
+      async (_name, current, next, confirm, field, message) => {
+        await startEditing();
+        fill(current, next, confirm);
+
+        fireEvent.click(update());
+
+        expect(await screen.findByText(message)).toBeInTheDocument();
+        const input = field === "newPassword" ? newField() : confirmField();
+        expect(input).toHaveAttribute("aria-invalid", "true");
+        expect(input).toHaveAccessibleDescription(message);
+        expect(mockedChangePassword).not.toHaveBeenCalled();
+        expect(toast.success).not.toHaveBeenCalled();
+        expect(update()).toBeEnabled();
+      }
+    );
+
+    it("accepts a password of exactly 8 characters", async () => {
       await startEditing();
-      fill("a", "b");
+      fill(CURRENT, "abcdefgh");
 
       fireEvent.click(update());
 
       await waitFor(() =>
-        expect(mockedChangePassword).toHaveBeenCalledTimes(1)
+        expect(mockedChangePassword).toHaveBeenCalledWith({
+          currentPassword: CURRENT,
+          newPassword: "abcdefgh",
+          revokeOtherSessions: true,
+        })
       );
-      expect(mockedChangePassword).toHaveBeenCalledWith({
-        currentPassword: "a",
-        newPassword: "b",
-        revokeOtherSessions: true,
-      });
     });
 
     it("disables the button and shows progress while the change is pending", async () => {
@@ -486,32 +536,49 @@ describe("Security", () => {
         expect(passwordInputs().map((input) => input.value)).toEqual([
           CURRENT,
           NEXT,
+          NEXT,
         ]);
         expect(update()).toHaveTextContent("Update password");
         expect(update()).toBeEnabled();
       }
     );
 
-    it("treats a resolved { error } result as success (the client does not throw on API errors)", async () => {
-      // Characterization: better-auth resolves with `{ data: null, error }`
-      // on a rejected change instead of throwing, and the component only
-      // reacts to a throw, so a wrong current password reports success.
-      mockedChangePassword.mockResolvedValue({
-        data: null,
-        error: { status: 400, message: "Invalid password" },
-      } as never);
-      await startEditing();
-      fill(CURRENT, NEXT);
+    it.each([
+      [
+        "a wrong current password",
+        { status: 400, message: "Invalid password" },
+        "Invalid password",
+      ],
+      [
+        "a rate limit",
+        { status: 429, message: "Too many requests" },
+        "Too many requests",
+      ],
+      [
+        "an error with no message",
+        { status: 500 },
+        "Couldn't change your password",
+      ],
+    ])(
+      "treats a resolved { error } (%s) as a failure: error toast, form and values kept",
+      async (_name, error, message) => {
+        // better-auth resolves `{ data: null, error }` instead of throwing.
+        mockedChangePassword.mockResolvedValue({ data: null, error } as never);
+        await startEditing();
+        fill(CURRENT, NEXT);
 
-      fireEvent.click(update());
+        fireEvent.click(update());
 
-      await waitFor(() =>
-        expect(toast.success).toHaveBeenCalledWith(
-          "Password changed successfully"
-        )
-      );
-      expect(toast.error).not.toHaveBeenCalled();
-    });
+        await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
+        expect(toast.success).not.toHaveBeenCalled();
+        expect(passwordInputs().map((input) => input.value)).toEqual([
+          CURRENT,
+          NEXT,
+          NEXT,
+        ]);
+        expect(update()).toBeEnabled();
+      }
+    );
 
     it("allows a retry after a failure", async () => {
       await startEditing();

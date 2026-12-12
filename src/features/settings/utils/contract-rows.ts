@@ -16,11 +16,14 @@ export const EMPTY_CONTRACT_DRAFT: ContractDraft = {
   feeRate: "",
 };
 
-/** Names a contract row for a fee update (address alone is not unique). */
-export interface ContractFeeTarget extends Pick<
+/** Names one contract row: the same address can be listed on two chains. */
+export type ContractTarget = Pick<
   ProjectSettingsAddressRow,
   "chain" | "address"
-> {
+>;
+
+/** Names a contract row for a fee update. */
+export interface ContractFeeTarget extends ContractTarget {
   feeBps: number | undefined;
 }
 
@@ -75,12 +78,14 @@ export function validateContractDraft(
   };
 }
 
-/** Drop every row with this address, whatever its chain. */
-export function withoutAddress(
+/** Drop the row with this chain and address; the same address elsewhere stays. */
+export function withoutContract(
   rows: ProjectSettingsAddressRow[],
-  address: string
+  target: ContractTarget
 ): ProjectSettingsAddressRow[] {
-  return rows.filter((row) => row.address !== address);
+  return rows.filter(
+    (row) => row.address !== target.address || row.chain !== target.chain
+  );
 }
 
 /** Set (or, when `feeBps` is undefined, clear) one row's fee rate. */

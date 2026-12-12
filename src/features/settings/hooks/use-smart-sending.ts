@@ -123,7 +123,8 @@ export function useSmartSending(): UseSmartSendingResult {
       }));
     },
     windowIsValid: isValid,
-    showWindowError: showSmartSendingWindowError(draft.windowText, isValid),
+    showWindowError:
+      settings !== undefined && showSmartSendingWindowError(isValid),
     isDirty,
     isSaving: saveMutation.isPending,
     save: useStableCallback(() => saveMutation.mutate()),

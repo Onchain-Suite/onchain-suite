@@ -52,7 +52,7 @@ export function checkoutReturnNotice(
   if (params.checkout === "canceled") {
     return {
       kind: "info",
-      message: "Checkout cancelled. You have not been charged.",
+      message: "Checkout canceled. You have not been charged.",
       refresh: false,
     };
   }

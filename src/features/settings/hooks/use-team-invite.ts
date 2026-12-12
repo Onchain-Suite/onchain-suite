@@ -21,7 +21,7 @@ import { errorOrFallback } from "@/settings/utils/error-or-fallback";
 export interface TeamInvite {
   inviting: boolean;
   open: () => void;
-  /** Close the form. The typed text is kept for the next open. */
+  /** Close the form and drop what was typed. */
   close: () => void;
   draft: CreateInviteBody;
   setEmail: (email: string) => void;
@@ -67,7 +67,10 @@ export function useTeamInvite(organizationId: string | null): TeamInvite {
   return {
     inviting,
     open: () => setInviting(true),
-    close: () => setInviting(false),
+    close: () => {
+      setInviting(false);
+      setDraft(DEFAULT_INVITE_DRAFT);
+    },
     draft,
     setEmail: (email) => setDraft((d) => ({ ...d, email })),
     setRole: (role) => setDraft((d) => ({ ...d, role })),

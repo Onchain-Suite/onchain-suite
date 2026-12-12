@@ -15,6 +15,9 @@ export const USER_BILLING_QUERY_OPTIONS = {
   refetchOnReconnect: false,
 } as const;
 
+/** The catalog keys of the pay-as-you-go plan, normalised (see `normalizePlanKey`). */
+export const PAYG_PLAN_KEYS: readonly string[] = ["payg", "pay_as_you_go"];
+
 /** Catalog slugs to display names (docs/backend.md 2026-07-25 lineup). */
 export const PLAN_DISPLAY_NAMES: Record<string, string> = {
   payg: "Pay as you go",

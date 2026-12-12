@@ -1,13 +1,10 @@
 import { isJsonObject } from "@/lib/utils";
 
-import type { PushCredential } from "@/settings/types/push-credentials";
-
-export const extractData = <T>(payload: unknown): T => {
-  if (isJsonObject(payload) && "data" in payload) {
-    return payload.data as T;
-  }
-  return payload as T;
-};
+import type {
+  PushCredential,
+  PushProvider,
+} from "@/settings/types/push-credentials";
+import { unwrapEnvelope } from "@/settings/utils/service-http";
 
 export const asString = (v: unknown): string =>
   typeof v === "string" ? v : "";
@@ -15,10 +12,18 @@ const asBool = (v: unknown): boolean => v === true;
 const asNullableString = (v: unknown): string | null =>
   typeof v === "string" && v.length > 0 ? v : null;
 
-/** Coerce one raw credential object into a typed `PushCredential`. */
+const toProvider = (value: unknown): PushProvider | null =>
+  value === "apns" || value === "fcm" ? value : null;
+
+/**
+ * Coerce one raw credential object into a typed `PushCredential`. A provider
+ * other than apns/fcm yields null: the UI has a row per known provider, so an
+ * unknown one is dropped rather than shown as APNs.
+ */
 const normalizeCredential = (raw: unknown): PushCredential | null => {
   if (!isJsonObject(raw)) return null;
-  const provider = raw.provider === "fcm" ? "fcm" : "apns";
+  const provider = toProvider(raw.provider);
+  if (!provider) return null;
   const config = isJsonObject(raw.config) ? raw.config : {};
   return {
     provider,
@@ -34,7 +39,7 @@ const normalizeCredential = (raw: unknown): PushCredential | null => {
 /** GET / PUT responses may be `{ credentials: [...] }`, a bare array, or a
  *  single credential object - normalize all three to a list. */
 export const normalizeList = (payload: unknown): PushCredential[] => {
-  const root = extractData<unknown>(payload);
+  const root = unwrapEnvelope<unknown>(payload);
   const arr = Array.isArray(root)
     ? root
     : isJsonObject(root) && Array.isArray(root.credentials)

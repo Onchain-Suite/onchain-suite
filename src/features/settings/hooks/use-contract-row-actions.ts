@@ -6,14 +6,21 @@ import { useProjectSettingsWriter } from "./use-project-settings-writer";
 import type { ProjectSettingsFormData } from "@/settings/types/project-settings";
 import {
   type ContractFeeTarget,
+  type ContractTarget,
   withFeeRate,
-  withoutAddress,
+  withoutContract,
 } from "@/settings/utils/contract-rows";
 import { errorOrFallback } from "@/settings/utils/error-or-fallback";
 
 export interface ContractRowActions {
-  /** Remove every contract with this address. */
-  remove: (address: string) => void;
+  /**
+   * Remove the contract with this chain and address. `onSuccess` runs once it
+   * is saved.
+   */
+  remove: (
+    target: ContractTarget,
+    options?: { onSuccess?: () => void }
+  ) => void;
   /** Set or clear one contract's fee rate; rejects when the save fails. */
   saveFee: (target: ContractFeeTarget) => Promise<ProjectSettingsFormData>;
   removing: boolean;
@@ -33,8 +40,8 @@ export function useContractRowActions(
   const rows = () => settings?.contractAddresses ?? [];
 
   const removeMutation = useMutation({
-    mutationFn: (address: string) =>
-      writer.save({ contractAddresses: withoutAddress(rows(), address) }),
+    mutationFn: (target: ContractTarget) =>
+      writer.save({ contractAddresses: withoutContract(rows(), target) }),
     onSuccess: (saved) => {
       writer.remember(saved);
       toast.success("Contract removed");

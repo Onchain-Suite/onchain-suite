@@ -3,7 +3,13 @@ import {
   QueryClientProvider,
   queryOptions,
 } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RevenueEventsCard } from "./revenue-events-card";
@@ -77,6 +83,12 @@ const saveButton = () =>
 const type = (el: HTMLElement, value: string) =>
   fireEvent.change(el, { target: { value } });
 const EMPTY = /No revenue events\./;
+const confirmRemove = async () =>
+  fireEvent.click(
+    within(await screen.findByRole("alertdialog")).getByRole("button", {
+      name: "Remove",
+    })
+  );
 
 describe("RevenueEventsCard", () => {
   beforeEach(() => {
@@ -154,21 +166,35 @@ describe("RevenueEventsCard", () => {
     await waitFor(() => expect(addButton()).toBeEnabled());
   });
 
-  it("shows the empty state and locks Add while the settings load", () => {
+  it("shows a skeleton, not the empty state, and locks Add while the settings load", () => {
     get.mockReturnValue(new Promise(() => undefined));
-    renderCard();
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RevenueEventsCard />
+      </QueryClientProvider>
+    );
 
-    expect(screen.getByText(EMPTY)).toBeInTheDocument();
+    expect(screen.queryByText(EMPTY)).toBeNull();
+    expect(container.querySelector("[data-slot='skeleton']")).not.toBeNull();
     expect(addButton()).toBeDisabled();
   });
 
-  it("shows the empty state and keeps Add locked when the settings fail to load", async () => {
+  it("shows an error with Retry, not the empty state, and keeps Add locked when the settings fail to load", async () => {
     get.mockRejectedValue(new Error("boom"));
     renderCard();
 
-    await waitFor(() => expect(get).toHaveBeenCalled());
-    expect(screen.getByText(EMPTY)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Couldn't load your revenue events/)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(EMPTY)).toBeNull();
     expect(addButton()).toBeDisabled();
+
+    get.mockResolvedValue(settings([{ eventName: "trade_settled" }]));
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    await waitFor(() => expect(nameInputs()).toHaveLength(1));
+    expect(screen.queryByText(/Couldn't load your revenue events/)).toBeNull();
+    expect(get).toHaveBeenCalledTimes(2);
   });
 
   it("does not fetch anything with no organization", () => {
@@ -207,18 +233,64 @@ describe("RevenueEventsCard", () => {
     ).toBeEnabled();
   });
 
-  it("removes a row by event name, and a nameless one as event", async () => {
+  it("asks first and removes a row by event name only on Confirm, and a nameless one as event", async () => {
     renderCard();
     await waitFor(() => expect(nameInputs()).toHaveLength(2));
 
     fireEvent.click(
       screen.getByRole("button", { name: "Remove trade_settled" })
     );
-    expect(nameInputs().map((i) => i.value)).toEqual(["subscription_paid"]);
+    expect(
+      within(await screen.findByRole("alertdialog")).getByText(
+        "Remove trade_settled?"
+      )
+    ).toBeInTheDocument();
+    expect(nameInputs()).toHaveLength(2);
+    await confirmRemove();
+    await waitFor(() =>
+      expect(nameInputs().map((i) => i.value)).toEqual(["subscription_paid"])
+    );
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
 
     fireEvent.click(addButton());
     fireEvent.click(screen.getByRole("button", { name: "Remove event" }));
-    expect(nameInputs().map((i) => i.value)).toEqual(["subscription_paid"]);
+    expect(
+      within(await screen.findByRole("alertdialog")).getByText(
+        "Remove this event?"
+      )
+    ).toBeInTheDocument();
+    await confirmRemove();
+    await waitFor(() =>
+      expect(nameInputs().map((i) => i.value)).toEqual(["subscription_paid"])
+    );
+  });
+
+  it("keeps the row when the remove confirm is cancelled or dismissed with Escape", async () => {
+    renderCard();
+    await waitFor(() => expect(nameInputs()).toHaveLength(2));
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Remove trade_settled" })
+    );
+    fireEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "Cancel",
+      })
+    );
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Remove trade_settled" })
+    );
+    fireEvent.keyDown(await screen.findByRole("alertdialog"), {
+      key: "Escape",
+    });
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+
+    expect(nameInputs()).toHaveLength(2);
+    expect(
+      screen.queryByRole("button", { name: /Save revenue events/ })
+    ).toBeNull();
   });
 
   it("discards edits and goes back to what is saved", async () => {
@@ -289,10 +361,13 @@ describe("RevenueEventsCard", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Remove trade_settled" })
     );
+    await confirmRemove();
+    await waitFor(() => expect(nameInputs()).toHaveLength(1));
     fireEvent.click(
-      screen.getByRole("button", { name: "Remove subscription_paid" })
+      await screen.findByRole("button", { name: "Remove subscription_paid" })
     );
-    expect(screen.getByText(EMPTY)).toBeInTheDocument();
+    await confirmRemove();
+    expect(await screen.findByText(EMPTY)).toBeInTheDocument();
     fireEvent.click(saveButton());
 
     await waitFor(() => expect(save).toHaveBeenCalled());

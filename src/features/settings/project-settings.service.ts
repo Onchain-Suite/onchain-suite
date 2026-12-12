@@ -9,7 +9,6 @@ import type {
   ProjectSettingsFormData,
   SupportedChain,
 } from "@/settings/types/project-settings";
-import { extractErrorMessage } from "@/settings/utils/project-settings-errors";
 import {
   normalizeLegacyOrganization,
   normalizeProjectSettings,
@@ -17,6 +16,7 @@ import {
   pickString,
 } from "@/settings/utils/project-settings-normalize";
 import { toSavePayload } from "@/settings/utils/project-settings-payload";
+import { toServiceError } from "@/settings/utils/service-http";
 
 export type {
   ProjectSettingsAddressRow,
@@ -37,23 +37,19 @@ const getHeaders = (organizationId?: string) => {
 
 export const projectSettingsService = {
   async getSupportedChains(organizationId?: string): Promise<SupportedChain[]> {
-    const response = await apiClient.get(
-      "/organization/project-settings/supported-chains",
-      { headers: getHeaders(organizationId) }
-    );
-    return normalizeSupportedChains(response.data);
+    try {
+      const response = await apiClient.get(
+        "/organization/project-settings/supported-chains",
+        { headers: getHeaders(organizationId) }
+      );
+      return normalizeSupportedChains(response.data);
+    } catch (error) {
+      throw toServiceError(error, "Failed to load supported chains");
+    }
   },
 
-  async getProjectSettings(
-    organizationId?: string,
-    opts?: { silent?: boolean }
-  ) {
-    // Callers that fail soft (e.g. the email footer auto-populate) pass
-    // `silent` so a transient 4xx/5xx doesn't spam the console.
-    const headers = {
-      ...getHeaders(organizationId),
-      ...(opts?.silent ? { "x-onchain-silent-error": "1" } : {}),
-    };
+  async getProjectSettings(organizationId?: string) {
+    const headers = getHeaders(organizationId);
     try {
       const response = await apiClient.get("/organization/project-settings", {
         headers,
@@ -66,9 +62,8 @@ export const projectSettingsService = {
         });
         return normalizeLegacyOrganization(fallback.data);
       } catch {
-        throw new Error(
-          extractErrorMessage(error, "Failed to load project settings")
-        );
+        // The fallback failing too reports the first (primary) error.
+        throw toServiceError(error, "Failed to load project settings");
       }
     }
   },
@@ -94,12 +89,7 @@ export const projectSettingsService = {
         email: normalized.email || pickString(values.email),
       } satisfies ProjectSettingsFormData;
     } catch (error) {
-      throw new Error(
-        extractErrorMessage(error, "Failed to update project settings"),
-        {
-          cause: error,
-        }
-      );
+      throw toServiceError(error, "Failed to update project settings");
     }
   },
 
@@ -108,12 +98,16 @@ export const projectSettingsService = {
    * settings, so a partial PUT leaves every other field untouched.
    */
   async setRevealContactEmails(value: boolean, organizationId?: string) {
-    const response = await apiClient.put(
-      "/organization/project-settings",
-      { revealContactEmails: value },
-      { headers: getHeaders(organizationId) }
-    );
-    return normalizeProjectSettings(response.data);
+    try {
+      const response = await apiClient.put(
+        "/organization/project-settings",
+        { revealContactEmails: value },
+        { headers: getHeaders(organizationId) }
+      );
+      return normalizeProjectSettings(response.data);
+    } catch (error) {
+      throw toServiceError(error, "Failed to update project settings");
+    }
   },
 };
 

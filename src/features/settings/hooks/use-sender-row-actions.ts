@@ -9,7 +9,8 @@ import { errorOrFallback } from "@/settings/utils/error-or-fallback";
 export interface SenderRowActions {
   makeDefault: (id: string) => void;
   recheck: (id: string) => void;
-  remove: (id: string) => void;
+  /** `onSuccess` runs once the sender is gone and the list re-read. */
+  remove: (id: string, options?: { onSuccess?: () => void }) => void;
   makeDefaultPending: boolean;
   recheckPending: boolean;
   removePending: boolean;

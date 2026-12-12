@@ -12,7 +12,7 @@ export const describeSmartSendingWindow = (s: SmartSendingSettings): string =>
   `${formatHours(s.windowHours)}${s.isCustomWindow ? "" : " (default)"}`;
 
 export interface SmartSendingWindowParse {
-  /** `Number(text)`: NaN for junk, 0 for an empty box. */
+  /** `Number(text)`: NaN for junk, 0 for an empty box (which is invalid). */
   hours: number;
   /** A whole number inside the backend's bounds. */
   isValid: boolean;
@@ -22,6 +22,7 @@ export interface SmartSendingWindowParse {
 export function parseSmartSendingWindow(text: string): SmartSendingWindowParse {
   const hours = Number(text);
   const isValid =
+    text.trim().length > 0 &&
     Number.isInteger(hours) &&
     hours >= SMART_SENDING_MIN_HOURS &&
     hours <= SMART_SENDING_MAX_HOURS;
@@ -44,8 +45,9 @@ export const isSmartSendingDirty = ({
   (hours !== settings.windowHours ||
     enabledByDefault !== settings.enabledByDefault);
 
-/** The window error shows only once something was typed. */
-export const showSmartSendingWindowError = (
-  text: string,
-  isValid: boolean
-): boolean => !isValid && text.trim().length > 0;
+/**
+ * The window error shows whenever the box is not a usable number, a blank box
+ * included (a blank box is not a typed 0, and Save is blocked for it).
+ */
+export const showSmartSendingWindowError = (isValid: boolean): boolean =>
+  !isValid;

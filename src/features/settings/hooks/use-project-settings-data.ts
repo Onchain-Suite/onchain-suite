@@ -10,6 +10,9 @@ export interface ProjectSettingsData {
   /** Undefined while loading and when the read failed. */
   settings: ProjectSettingsFormData | undefined;
   isLoading: boolean;
+  /** The read failed and there is nothing cached to show. */
+  isError: boolean;
+  retry: () => void;
 }
 
 /** The org's project settings (one cached read shared by every reader). */
@@ -23,5 +26,9 @@ export function useProjectSettingsData(): ProjectSettingsData {
     organizationId,
     settings: settingsQuery.data,
     isLoading: settingsQuery.isLoading,
+    isError: settingsQuery.isError && !settingsQuery.data,
+    retry: () => {
+      settingsQuery.refetch();
+    },
   };
 }

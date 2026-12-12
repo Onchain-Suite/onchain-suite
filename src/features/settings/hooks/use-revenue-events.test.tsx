@@ -85,6 +85,20 @@ describe("useRevenueEvents", () => {
     expect(result.current.isDirty).toBe(false);
   });
 
+  it("is loading, then reports a failed read as an error, and retries", async () => {
+    get.mockRejectedValueOnce(new Error("down"));
+    const { result } = setup();
+    expect(result.current.isLoading).toBe(true);
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.ready).toBe(false);
+
+    act(() => result.current.retry());
+    await loaded(result);
+    expect(result.current.isError).toBe(false);
+  });
+
   it("shows the saved events and the catalog names, with no edits", async () => {
     const { result } = setup();
     await loaded(result);

@@ -107,13 +107,15 @@ describe("isSmartSendingDirty", () => {
 });
 
 describe("showSmartSendingWindowError", () => {
-  it("stays quiet for an empty or blank box and for a valid value", () => {
-    expect(showSmartSendingWindowError("", false)).toBe(false);
-    expect(showSmartSendingWindowError("   ", false)).toBe(false);
-    expect(showSmartSendingWindowError("12", true)).toBe(false);
+  it("stays quiet for a valid value", () => {
+    expect(showSmartSendingWindowError(true)).toBe(false);
   });
 
-  it("shows once something invalid was typed", () => {
-    expect(showSmartSendingWindowError("0", false)).toBe(true);
+  // Changed on purpose (was: quiet for an empty or blank box): a blank box is
+  // invalid and now says so.
+  it("shows for any invalid box, a blank one included", () => {
+    expect(showSmartSendingWindowError(false)).toBe(true);
+    expect(parseSmartSendingWindow("").isValid).toBe(false);
+    expect(parseSmartSendingWindow("   ").isValid).toBe(false);
   });
 });

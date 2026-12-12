@@ -22,11 +22,11 @@ describe("useCardReturnNotice", () => {
     expect(toast.message).not.toHaveBeenCalled();
   });
 
-  it("says a cancelled setup was cancelled, once, and cleans the address", () => {
+  it("says a canceled setup was canceled, once, and cleans the address", () => {
     const { rerender } = renderHook(() => useCardReturnNotice("cancelled"));
     rerender();
     expect(toast.message).toHaveBeenCalledTimes(1);
-    expect(toast.message).toHaveBeenCalledWith("Card setup cancelled.");
+    expect(toast.message).toHaveBeenCalledWith("Card setup canceled.");
     expect(nav.replace).toHaveBeenCalledWith("/settings?tab=billing", {
       scroll: false,
     });

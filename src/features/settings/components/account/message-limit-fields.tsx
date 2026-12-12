@@ -54,7 +54,7 @@ export function MessageLimitFields({
         />
         <span>days</span>
       </div>
-      {!maxValid || !daysValid ? (
+      {draft.enabled && (!maxValid || !daysValid) ? (
         <p className="text-xs text-destructive">
           Use {MAX_PER_CONTACT.min} to {MAX_PER_CONTACT.max} messages and{" "}
           {WINDOW_DAYS.min} to {WINDOW_DAYS.max} days.

@@ -21,9 +21,14 @@ import {
 export interface UseNftEnrichmentResult {
   hasOrg: boolean;
   enabled: boolean;
-  /** Sentence under the switch. */
-  statusText: string;
-  /** Switch is locked: a save is in flight or the setting is loading. */
+  /** Sentence under the switch; undefined while the setting is unknown. */
+  statusText: string | undefined;
+  /** The setting failed to load (the card shows a retry). */
+  isError: boolean;
+  /** The setting is loading, so "unknown" is temporary. */
+  isLoading: boolean;
+  retry: () => void;
+  /** Switch is locked: a save is in flight or the setting is unknown (loading or failed). */
   busy: boolean;
   isDetecting: boolean;
   setEnabled: (next: boolean) => void;
@@ -72,7 +77,12 @@ export function useNftEnrichment(): UseNftEnrichmentResult {
     hasOrg: Boolean(organizationId),
     enabled: includeNfts === true,
     statusText: describeNftEnrichmentStatus(includeNfts),
-    busy: setMutation.isPending || query.isLoading,
+    isError: query.isError,
+    isLoading: query.isLoading,
+    retry: useStableCallback(() => {
+      query.refetch();
+    }),
+    busy: setMutation.isPending || query.isLoading || query.isError,
     isDetecting: detectMutation.isPending,
     setEnabled: useStableCallback((next: boolean) => setMutation.mutate(next)),
     autoDetect: useStableCallback(() => detectMutation.mutate()),

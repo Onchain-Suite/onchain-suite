@@ -38,6 +38,11 @@ export interface UseRevenueEventsResult {
   catalogNames: string[];
   /** Project settings have loaded, so rows can be added. */
   ready: boolean;
+  isLoading: boolean;
+  /** The settings read failed, so the empty `rows` are not "no events". */
+  isError: boolean;
+  /** Read the settings again after a failure. */
+  retry: () => void;
   atLimit: boolean;
   /** There are unsaved edits. */
   isDirty: boolean;
@@ -116,6 +121,11 @@ export function useRevenueEvents(): UseRevenueEventsResult {
     listIssue: indexed.list,
     catalogNames,
     ready: Boolean(settings),
+    isLoading: settingsQuery.isLoading,
+    isError: settingsQuery.isError && !settings,
+    retry: () => {
+      settingsQuery.refetch();
+    },
     atLimit: rows.length >= MAX_REVENUE_EVENTS,
     isDirty: draft !== null,
     hasIssues: issues.length > 0,

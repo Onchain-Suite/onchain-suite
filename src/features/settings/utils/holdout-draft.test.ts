@@ -22,11 +22,12 @@ const policy = (over: Partial<HoldoutPolicy> = {}): HoldoutPolicy => ({
 });
 
 describe("isValidPct", () => {
-  it.each(["0", "100", "50", "0.5", "", "  "])("accepts %j", (raw) => {
+  it.each(["0", "100", "50", "0.5"])("accepts %j", (raw) => {
     expect(isValidPct(raw)).toBe(true);
   });
 
-  it.each(["-1", "101", "abc", "1e999", "NaN", "Infinity"])(
+  // A blank field is not a typed 0: it must block Save, not turn holdout off.
+  it.each(["-1", "101", "abc", "1e999", "NaN", "Infinity", "", "  "])(
     "rejects %j",
     (raw) => {
       expect(isValidPct(raw)).toBe(false);
@@ -35,15 +36,16 @@ describe("isValidPct", () => {
 });
 
 describe("showsPctError", () => {
-  it("shows for invalid text only", () => {
+  it("shows for invalid text, blank included", () => {
     expect(showsPctError("101")).toBe(true);
     expect(showsPctError("abc")).toBe(true);
+    expect(showsPctError("")).toBe(true);
+    expect(showsPctError("   ")).toBe(true);
   });
 
-  it("stays quiet for valid or blank text", () => {
+  it("stays quiet for valid text, including a typed 0", () => {
     expect(showsPctError("0")).toBe(false);
-    expect(showsPctError("")).toBe(false);
-    expect(showsPctError("   ")).toBe(false);
+    expect(showsPctError("100")).toBe(false);
   });
 });
 
@@ -84,7 +86,7 @@ describe("isDraftDirty", () => {
     expect(isDraftDirty(policy(), draft)).toBe(false);
   });
 
-  it.each([{ campaignPct: "11" }, { globalPct: "6" }, { globalEnabled: true }])(
+  it.each([{ campaignPct: "11" }, { globalEnabled: true }])(
     "is true when %j changes",
     (change) => {
       expect(
@@ -92,6 +94,33 @@ describe("isDraftDirty", () => {
       ).toBe(true);
     }
   );
+
+  // The global percentage only counts while its control is on (it is hidden
+  // otherwise, and the save leaves it out). Changed from the old case that
+  // expected dirty for a globalPct edit while the control was off.
+  it("is true when the global pct changes while its control is on", () => {
+    const on = policy({ globalEnabled: true });
+    expect(isDraftDirty(on, { ...draftFromPolicy(on), globalPct: "6" })).toBe(
+      true
+    );
+  });
+
+  it("ignores the global pct while its control is off", () => {
+    const draft = { ...draftFromPolicy(policy()), globalPct: "6" };
+    expect(isDraftDirty(policy(), draft)).toBe(false);
+  });
+
+  it("is not dirty after clearing the global pct and turning it off", () => {
+    const draft = { ...draftFromPolicy(policy()), globalPct: "" };
+    expect(isDraftDirty(policy(), draft)).toBe(false);
+  });
+
+  it("ignores a blank (invalid) global pct even while the control is on", () => {
+    const on = policy({ globalEnabled: true });
+    expect(isDraftDirty(on, { ...draftFromPolicy(on), globalPct: "" })).toBe(
+      false
+    );
+  });
 });
 
 describe("draftToUpdateBody", () => {
@@ -103,6 +132,16 @@ describe("draftToUpdateBody", () => {
         globalEnabled: true,
       })
     ).toEqual({ campaignPct: 0, globalPct: 5, globalEnabled: true });
+  });
+
+  it("leaves out a blank percentage rather than sending 0", () => {
+    expect(
+      draftToUpdateBody({
+        campaignPct: "7",
+        globalPct: "",
+        globalEnabled: false,
+      }).globalPct
+    ).toBeUndefined();
   });
 });
 

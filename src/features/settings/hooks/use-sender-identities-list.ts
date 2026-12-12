@@ -13,6 +13,10 @@ const NO_SENDERS: SenderIdentity[] = [];
 export interface SenderIdentitiesList {
   organizationId: string | null;
   isLoading: boolean;
+  /** The read failed: the empty `senders` is not "no senders". */
+  isError: boolean;
+  /** Read the list again after a failure. */
+  retry: () => void;
   /** Every sender (empty while loading or when the read failed). */
   senders: SenderIdentity[];
   pager: Pagination<SenderIdentity>;
@@ -30,6 +34,10 @@ export function useSenderIdentitiesList(): SenderIdentitiesList {
   return {
     organizationId,
     isLoading: sendersQuery.isLoading,
+    isError: sendersQuery.isError,
+    retry: () => {
+      sendersQuery.refetch();
+    },
     senders,
     pager,
   };

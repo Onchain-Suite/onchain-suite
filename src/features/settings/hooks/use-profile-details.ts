@@ -20,6 +20,7 @@ import {
   profileFormFromData,
   withPreferenceValue,
 } from "@/settings/utils/profile-details";
+import { validateProfileName } from "@/settings/utils/profile-name";
 
 /**
  * The open editor. It belongs to the profile it started from: when a save or
@@ -29,6 +30,8 @@ import {
 interface ProfileEdit {
   source: UserProfileData | undefined;
   values: ProfileDetailsFormState;
+  /** Save was pressed with invalid values: from then on show the errors. */
+  attempted: boolean;
 }
 
 /** Everything the profile details card reads and does. */
@@ -43,8 +46,11 @@ export function useProfileDetails() {
 
   const save = useSaveUserProfile({ onSaved: () => setEdit(null) });
 
+  const attempted = edit !== null && edit.source === data && edit.attempted;
+  const nameError = validateProfileName(values);
+
   const change = (patch: Partial<ProfileDetailsFormState>) =>
-    setEdit({ source: data, values: { ...values, ...patch } });
+    setEdit({ source: data, values: { ...values, ...patch }, attempted });
 
   const setName = useStableCallback((field: ProfileNameField, value: string) =>
     change({ [field]: value })
@@ -62,7 +68,7 @@ export function useProfileDetails() {
       })
   );
   const startEditing = useStableCallback(() =>
-    setEdit({ source: data, values: saved })
+    setEdit({ source: data, values: saved, attempted: false })
   );
   const cancel = useStableCallback(() => setEdit(null));
   const retry = useStableCallback(() => {
@@ -70,6 +76,10 @@ export function useProfileDetails() {
   });
   const submit = useStableCallback((e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (nameError) {
+      setEdit({ source: data, values, attempted: true });
+      return;
+    }
     save.mutate(values);
   });
 
@@ -82,6 +92,8 @@ export function useProfileDetails() {
     fullName: data?.fullName,
     saved,
     values,
+    /** Set once Save was pressed while the name is blank; the save is blocked. */
+    nameError: attempted ? nameError : undefined,
     timezones,
     timezonesLoading,
     saving: save.isPending,

@@ -1,10 +1,10 @@
 "use client";
 
 import { queryOptions } from "@tanstack/react-query";
-import type { AxiosError, AxiosRequestConfig } from "axios";
+import type { AxiosRequestConfig } from "axios";
 
 import { apiClient } from "@/lib/api-client";
-import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
+import { getSelectedOrganizationId } from "@/lib/utils";
 
 import type {
   ApnsInput,
@@ -14,9 +14,9 @@ import type {
 } from "@/settings/types/push-credentials";
 import {
   asString,
-  extractData,
   normalizeList,
 } from "@/settings/utils/push-credentials-normalize";
+import { toServiceError, unwrapEnvelope } from "@/settings/utils/service-http";
 
 export type {
   ApnsConfig,
@@ -57,20 +57,9 @@ const request = async <T>(
 
   try {
     const res = await apiClient.request<T>({ ...config, headers });
-    return extractData<T>(res.data);
+    return unwrapEnvelope<T>(res.data);
   } catch (e) {
-    const err = e as AxiosError<unknown>;
-    const data = err.response?.data;
-    const nestedError =
-      isJsonObject(data) && isJsonObject(data.error) ? data.error : undefined;
-    const message = isJsonObject(nestedError)
-      ? nestedError.message
-      : isJsonObject(data)
-        ? data.message
-        : typeof data === "string"
-          ? data
-          : (err.message ?? "Push credentials request failed");
-    throw new Error(String(message), { cause: e });
+    throw toServiceError(e, "Push credentials request failed");
   }
 };
 

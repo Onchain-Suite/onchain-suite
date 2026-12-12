@@ -21,7 +21,7 @@ interface UseContractAddFormOptions {
 export interface ContractAddForm {
   adding: boolean;
   open: () => void;
-  /** Close the form. The typed text is kept for the next open. */
+  /** Close the form and drop what was typed. */
   close: () => void;
   draft: ContractDraft;
   /** Set one field. Typing in the fee rate clears its error. */
@@ -68,7 +68,11 @@ export function useContractAddForm({
   return {
     adding,
     open: () => setAdding(true),
-    close: () => setAdding(false),
+    close: () => {
+      setAdding(false);
+      setDraft(EMPTY_CONTRACT_DRAFT);
+      setFeeError(undefined);
+    },
     draft,
     setField: (field, value) => {
       setDraft((d) => ({ ...d, [field]: value }));

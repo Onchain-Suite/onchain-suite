@@ -6,6 +6,7 @@ import {
   isBillingUnavailable,
   overviewNamesPlan,
   pickString,
+  resolvePlanKey,
   resolvePlanName,
 } from "./plan-name";
 
@@ -131,11 +132,39 @@ describe("resolvePlanName", () => {
     expect(resolvePlanName({ ...base, loading: true })).toBe("…");
   });
 
-  it("is Pay as you go when nothing names the plan (current behaviour)", () => {
-    expect(resolvePlanName(base)).toBe("Pay as you go");
-    expect(resolvePlanName({ ...base, overview: "junk", planRoot: [] })).toBe(
-      "Pay as you go"
-    );
+  it("is unknown (null), never a plan, when nothing names it", () => {
+    expect(resolvePlanName(base)).toBeNull();
+    expect(
+      resolvePlanName({ ...base, overview: "junk", planRoot: [] })
+    ).toBeNull();
+  });
+});
+
+describe("resolvePlanKey", () => {
+  it("prefers the canonical key", () => {
+    expect(
+      resolvePlanKey({
+        ...base,
+        canonical: { key: "payg", label: "Pay as you go", monthlyPrice: 0 },
+        overview: { plan: "pro" },
+      })
+    ).toBe("payg");
+  });
+
+  it("reads the same sources as the name, as written", () => {
+    expect(resolvePlanKey({ ...base, overview: { plan: "pro" } })).toBe("pro");
+    expect(
+      resolvePlanKey({ ...base, planRoot: { currentPlan: { slug: "launch" } } })
+    ).toBe("launch");
+  });
+
+  it("is the free tier when billing is unavailable", () => {
+    expect(resolvePlanKey({ ...base, freeFallback: true })).toBe("free");
+  });
+
+  it("is empty when nothing names the plan, or while it loads", () => {
+    expect(resolvePlanKey(base)).toBe("");
+    expect(resolvePlanKey({ ...base, loading: true })).toBe("");
   });
 });
 

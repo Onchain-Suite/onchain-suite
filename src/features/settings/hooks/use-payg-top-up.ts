@@ -1,14 +1,18 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useStableCallback } from "@/hooks/client/use-stable-callback";
 import { getSelectedOrganizationId } from "@/lib/utils";
 
 import { billingService, openCheckoutInNewTab } from "@/billing";
-import { TOP_UP_DEFAULT_AMOUNT } from "@/settings/constants/payg-wallet";
+import {
+  TOP_UP_AMOUNT_ERROR,
+  TOP_UP_DEFAULT_AMOUNT,
+  TOP_UP_NO_ORG_ERROR,
+} from "@/settings/constants/payg-wallet";
 import {
   parseTopUpAmount,
   topUpAmountFromParam,
@@ -30,25 +34,35 @@ export interface PaygTopUpState {
  *
  * Deep link from the import gate: `/settings?tab=billing&topup=<shortfall>`
  * opens the dialog prefilled with at least the shortfall, so a blocked import
- * is one click from being funded. The effect syncs the dialog with the URL.
+ * is one click from being funded. Each distinct `topup` value is applied once:
+ * a later URL change that keeps the same value (another param, a re-render with
+ * a new `searchParams` object) must not reopen the dialog or reset what the
+ * person typed. Removing the parameter makes the next one apply afresh.
  */
 export function usePaygTopUp(): PaygTopUpState {
   const orgId = getSelectedOrganizationId();
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState(TOP_UP_DEFAULT_AMOUNT);
-  // A plain flag, not a mutation: it must be set in the click's own batch so a
-  // double click cannot charge twice.
   const [isStarting, setIsStarting] = useState(false);
+  // Read synchronously by submit: state would still be false for a second
+  // call made before the re-render, so a double click could charge twice.
+  const inFlight = useRef(false);
+
+  const topup = searchParams?.get("topup") ?? null;
+  const appliedTopup = useRef<string | null>(null);
 
   useEffect(() => {
-    const prefilled = topUpAmountFromParam(searchParams?.get("topup"));
+    if (topup === appliedTopup.current) return;
+    appliedTopup.current = topup;
+    const prefilled = topUpAmountFromParam(topup);
     if (prefilled === null) return;
     setAmount(prefilled);
     setOpen(true);
-  }, [searchParams]);
+  }, [topup]);
 
   const startCheckout = async (organizationId: string, amountUsd: number) => {
+    inFlight.current = true;
     setIsStarting(true);
     try {
       const response = await billingService.checkoutCredits(
@@ -70,17 +84,26 @@ export function usePaygTopUp(): PaygTopUpState {
         e instanceof Error ? e.message : "Checkout could not be started."
       );
     } finally {
+      inFlight.current = false;
       setIsStarting(false);
     }
   };
 
   const submit = useStableCallback(() => {
+    if (inFlight.current) return;
     const amountUsd = parseTopUpAmount(amount);
     if (amountUsd === null) {
-      toast.error("Enter an amount between $10 and $1,000");
+      // An out-of-range number is put into range, as the deep link does; a
+      // blank or unreadable one is left for the person to fix.
+      const clamped = topUpAmountFromParam(amount.trim());
+      if (clamped !== null) setAmount(clamped);
+      toast.error(TOP_UP_AMOUNT_ERROR);
       return;
     }
-    if (!orgId) return;
+    if (!orgId) {
+      toast.error(TOP_UP_NO_ORG_ERROR);
+      return;
+    }
     startCheckout(orgId, amountUsd);
   });
   const openDialog = useCallback(() => setOpen(true), []);

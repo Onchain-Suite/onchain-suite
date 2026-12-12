@@ -26,7 +26,7 @@ export const LogoFileSummary = memo(function LogoFileSummary({
     <div className="text-center w-full">
       {previewUrl ? (
         <div
-          className={`mx-auto mb-4 flex items-center justify-center overflow-hidden rounded-xl border border-border bg-[repeating-conic-gradient(theme(colors.muted.DEFAULT)_0%_25%,transparent_0%_50%)] bg-[length:16px_16px] p-3 ${
+          className={`mx-auto mb-4 flex items-center justify-center overflow-hidden rounded-xl border border-border bg-[repeating-conic-gradient(var(--muted)_0%_25%,transparent_0%_50%)] bg-[length:16px_16px] p-3 ${
             logoType === "favicon" ? "h-20 w-20" : "h-24 w-full max-w-xs"
           }`}
         >

@@ -6,6 +6,7 @@ import { useProjectSettingsWriter } from "./use-project-settings-writer";
 import { useSeededDraft } from "./use-seeded-draft";
 import type { ProjectSettingsFormData } from "@/settings/types/project-settings";
 import { errorOrFallback } from "@/settings/utils/error-or-fallback";
+import { keepUnsavedEdits } from "@/settings/utils/keep-unsaved-edits";
 import {
   EMPTY_PROJECT_FORM,
   projectFormFromSettings,
@@ -34,8 +35,9 @@ export interface ProjectEditor {
 
 /**
  * The project card's editor: edit mode, a form that starts from the saved
- * settings (and starts over whenever a new copy of them lands), and the save
- * of the whole document.
+ * settings, and the save
+ * of the whole document. A refetch while editing keeps what the user typed;
+ * only fields they have not touched follow the new copy.
  */
 export function useProjectEditor({
   organizationId,
@@ -46,12 +48,14 @@ export function useProjectEditor({
   const { draft, setDraft, reset } = useSeededDraft(
     settings,
     projectFormFromSettings,
-    EMPTY_PROJECT_FORM
+    EMPTY_PROJECT_FORM,
+    keepUnsavedEdits
   );
 
   const saveMutation = useMutation({
     mutationFn: () => writer.save(projectFormToPatch(draft)),
     onSuccess: (saved) => {
+      setDraft(() => projectFormFromSettings(saved));
       writer.remember(saved);
       setEditing(false);
       toast.success("Project settings saved");

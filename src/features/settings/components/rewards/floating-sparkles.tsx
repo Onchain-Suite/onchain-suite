@@ -37,8 +37,7 @@ const FloatingSparkles = memo(function FloatingSparkles() {
           }}
         >
           <SparklesIcon
-            className="h-4 w-4 text-primary"
-            style={{ opacity: 0.5 }}
+            className="h-4 w-4 text-primary opacity-50"
             aria-hidden="true"
           />
         </motion.div>

@@ -106,12 +106,12 @@ function renderCard() {
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   const setData = vi.spyOn(client, "setQueryData");
-  render(
+  const view = render(
     <QueryClientProvider client={client}>
       <ContractsCard />
     </QueryClientProvider>
   );
-  return { client, setData };
+  return { client, setData, view };
 }
 
 const load = (rows: ProjectSettingsAddressRow[]) =>
@@ -190,21 +190,32 @@ describe("ContractsCard list", () => {
     ).toBeInTheDocument();
   });
 
-  it("reads a failed load as the empty state, with no toast", async () => {
+  it("shows an error with Retry, not the empty state, when the load fails", async () => {
     getSettings.mockRejectedValue(new Error("down"));
     renderCard();
 
-    expect(await screen.findByText("No contracts yet")).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Couldn't load your contracts/)
+    ).toBeInTheDocument();
+    expect(screen.queryByText("No contracts yet")).toBeNull();
     expect(toast.error).not.toHaveBeenCalled();
+
+    load([row("0xabc")]);
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(
+      await screen.findByText("0xabc", { selector: "code" })
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Couldn't load your contracts/)).toBeNull();
+    expect(getSettings).toHaveBeenCalledTimes(2);
   });
 
-  // Current behaviour: there is no loading state, the empty state shows until
-  // the settings arrive.
-  it("shows the empty state while the settings are still loading", () => {
+  it("shows a skeleton, not the empty state, while the settings are loading", () => {
     getSettings.mockReturnValue(new Promise(() => undefined));
-    renderCard();
+    const { container } = renderCard().view;
 
-    expect(screen.getByText("No contracts yet")).toBeInTheDocument();
+    expect(screen.queryByText("No contracts yet")).toBeNull();
+    expect(container.querySelector("[data-slot='skeleton']")).not.toBeNull();
   });
 
   it("without an organization disables Add contract and never fetches", async () => {
@@ -533,6 +544,23 @@ describe("ContractsCard add", () => {
     expect(setData).not.toHaveBeenCalled();
   });
 
+  it("clears what was typed when the form is cancelled", async () => {
+    renderCard();
+    const form = await openAddForm();
+
+    fireEvent.change(form.getByPlaceholderText("0x…"), {
+      target: { value: "0xhalf" },
+    });
+    fireEvent.change(form.getByPlaceholderText("Label (optional)"), {
+      target: { value: "Half" },
+    });
+    fireEvent.click(form.getByRole("button", { name: "Cancel" }));
+
+    const reopened = await openAddForm();
+    expect(reopened.getByPlaceholderText("0x…")).toHaveValue("");
+    expect(reopened.getByPlaceholderText("Label (optional)")).toHaveValue("");
+  });
+
   it("hides the empty state while adding to an empty list, and closes on Cancel", async () => {
     load([]);
     renderCard();
@@ -576,16 +604,25 @@ describe("ContractsCard add", () => {
 describe("ContractsCard remove", () => {
   beforeEach(() => load([row("0xabc", { label: "Token" }), row("0xdef")]));
 
-  // Current behaviour: there is no confirm step, Remove acts on the click.
-  it("removes a contract on a single click, with no confirm step", async () => {
+  const clickRemove = (address: string) =>
+    fireEvent.click(rowOf(address).getByRole("button", { name: "Remove" }));
+  const dialog = async () => within(await screen.findByRole("alertdialog"));
+  const confirm = async (name = "Remove") =>
+    fireEvent.click((await dialog()).getByRole("button", { name }));
+
+  it("asks first, naming the contract, and saves nothing until Confirm", async () => {
     const saved = settings([row("0xdef")]);
     save.mockResolvedValue(saved);
     const { setData } = renderCard();
     await screen.findByText("0xabc");
 
-    fireEvent.click(rowOf("0xabc").getByRole("button", { name: "Remove" }));
+    clickRemove("0xabc");
 
-    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect((await dialog()).getByText("Remove Token?")).toBeInTheDocument();
+    expect(save).not.toHaveBeenCalled();
+
+    await confirm();
+
     await waitFor(() => {
       expect(save).toHaveBeenCalledWith(
         { ...settings([]), contractAddresses: [row("0xdef")] },
@@ -597,31 +634,75 @@ describe("ContractsCard remove", () => {
     );
     expect(setData).toHaveBeenCalledWith(settingsKey, saved);
     await waitFor(() => expect(screen.queryByText("0xabc")).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   });
 
-  // Current behaviour: removal matches on the address alone.
-  it("removes every row that shares the address, whatever its chain", async () => {
+  it("names a contract with no label by its address", async () => {
+    renderCard();
+    await screen.findByText("0xdef");
+
+    clickRemove("0xdef");
+
+    expect((await dialog()).getByText("Remove 0xdef?")).toBeInTheDocument();
+  });
+
+  it("closes on Cancel or Escape without saving", async () => {
+    renderCard();
+    await screen.findByText("0xabc");
+
+    clickRemove("0xabc");
+    await confirm("Cancel");
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+
+    clickRemove("0xabc");
+    fireEvent.keyDown(await screen.findByRole("alertdialog"), {
+      key: "Escape",
+    });
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("removes only the row on that chain when the same address is on two chains", async () => {
     load([row("0xabc"), row("0xabc", { chain: "base-mainnet" }), row("0xdef")]);
     renderCard();
     await screen.findByText("0xdef");
 
     fireEvent.click(screen.getAllByRole("button", { name: "Remove" })[0]);
+    await confirm();
 
     await waitFor(() => expect(save).toHaveBeenCalled());
-    expect(savedRows()).toEqual([row("0xdef")]);
+    expect(savedRows()).toEqual([
+      row("0xabc", { chain: "base-mainnet" }),
+      row("0xdef"),
+    ]);
   });
 
-  it("keeps the contract and writes nothing when removal fails", async () => {
+  it("removes the second chain's row independently of the first", async () => {
+    load([row("0xabc"), row("0xabc", { chain: "base-mainnet" })]);
+    renderCard();
+    await screen.findAllByText("0xabc", { selector: "code" });
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Remove" })[1]);
+    await confirm();
+
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    expect(savedRows()).toEqual([row("0xabc")]);
+  });
+
+  it("keeps the contract and the confirm open, and writes nothing, when removal fails", async () => {
     save.mockRejectedValue(new Error("Forbidden"));
     const { setData } = renderCard();
     await screen.findByText("0xabc");
 
-    fireEvent.click(rowOf("0xabc").getByRole("button", { name: "Remove" }));
+    clickRemove("0xabc");
+    await confirm();
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Forbidden"));
     expect(toast.success).not.toHaveBeenCalled();
     expect(setData).not.toHaveBeenCalled();
     expect(screen.getByText("0xabc", { selector: "code" })).toBeInTheDocument();
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });
 
   it("uses a generic message when removal fails without an Error", async () => {
@@ -629,27 +710,28 @@ describe("ContractsCard remove", () => {
     renderCard();
     await screen.findByText("0xabc");
 
-    fireEvent.click(rowOf("0xabc").getByRole("button", { name: "Remove" }));
+    clickRemove("0xabc");
+    await confirm();
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith("Failed to remove contract")
     );
   });
 
-  it("disables every Remove while a removal is in flight", async () => {
+  it("disables Confirm, and every row's Remove, while a removal is in flight", async () => {
     save.mockReturnValue(new Promise(() => undefined));
     renderCard();
     await screen.findByText("0xabc");
 
-    fireEvent.click(rowOf("0xabc").getByRole("button", { name: "Remove" }));
+    clickRemove("0xabc");
+    await confirm();
 
-    await waitFor(() => {
-      for (const address of ["0xabc", "0xdef"]) {
-        expect(
-          rowOf(address).getByRole("button", { name: "Remove" })
-        ).toBeDisabled();
-      }
-    });
+    await waitFor(async () =>
+      expect(
+        (await dialog()).getByRole("button", { name: "Remove" })
+      ).toBeDisabled()
+    );
+    expect(save).toHaveBeenCalledTimes(1);
   });
 });
 

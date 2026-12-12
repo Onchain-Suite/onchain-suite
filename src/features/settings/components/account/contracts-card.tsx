@@ -7,8 +7,10 @@ import { ListPager } from "@/components/common/list-pager";
 import { SettingsCard } from "../settings-card";
 import { ContractAddForm } from "./contract-add-form";
 import { ContractsList } from "./contracts-list";
+import { SettingsLoadError } from "./form-parts/settings-load-error";
 import { RosterAddButton } from "./roster-add-button";
 import { RosterEmptyState } from "./roster-empty-state";
+import { RosterSkeleton } from "./roster-skeleton";
 import { ContractInterfaceDialog } from "@/automation/client";
 import { ROSTER_PER_PAGE } from "@/settings/constants/account-roster";
 import { useContractAddForm } from "@/settings/hooks/use-contract-add-form";
@@ -21,7 +23,8 @@ import type { ContractAbiTarget } from "@/settings/types/contract-abi";
 import { lastPageIndex, listedContracts } from "@/settings/utils/contract-rows";
 
 export function ContractsCard() {
-  const { organizationId, settings } = useProjectSettingsData();
+  const { organizationId, settings, isLoading, isError, retry } =
+    useProjectSettingsData();
   const { chains, chainLabel } = useSupportedChains();
   const { contracts, pager } = useContractsList(settings);
   const abiEventCounts = useContractInterfaces(
@@ -62,7 +65,14 @@ export function ContractsCard() {
         <ContractAddForm form={addForm} chains={chains} />
       ) : null}
 
-      {contracts.length === 0 && !addForm.adding ? (
+      {isLoading ? (
+        <RosterSkeleton />
+      ) : isError ? (
+        <SettingsLoadError
+          message="Couldn't load your contracts."
+          onRetry={retry}
+        />
+      ) : contracts.length === 0 && !addForm.adding ? (
         <RosterEmptyState title="No contracts yet">
           Add contract addresses to start indexing holders and activity.
         </RosterEmptyState>

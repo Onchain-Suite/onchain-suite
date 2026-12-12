@@ -18,8 +18,10 @@ describe("describeNftEnrichmentStatus", () => {
     expect(describeNftEnrichmentStatus(false)).toMatch(/^Off for this/);
   });
 
-  it("reads as off while the setting is still loading (as the switch does)", () => {
-    expect(describeNftEnrichmentStatus(undefined)).toMatch(/^Off for this/);
+  // Changed on purpose (was: "reads as off while the setting is still
+  // loading"): an unknown setting has no sentence, it never claims Off.
+  it("has no sentence while the setting is unknown", () => {
+    expect(describeNftEnrichmentStatus(undefined)).toBeUndefined();
   });
 });
 
@@ -43,6 +45,18 @@ describe("describeNftAutoDetect", () => {
       message: "Found a ERC1155 contract - NFT enrichment enabled.",
     });
   });
+
+  it.each([null, undefined])(
+    "never prints %s when it changed without a standard",
+    (standard) => {
+      const { message } = describeNftAutoDetect({
+        changed: true,
+        nftStandardFound: standard as never,
+        contractsScanned: 1,
+      });
+      expect(message).toBe("Found a contract - NFT enrichment enabled.");
+    }
+  );
 
   it("says the existing setting was kept when nothing changed", () => {
     expect(

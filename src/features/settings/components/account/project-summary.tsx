@@ -1,4 +1,5 @@
-import { DefinitionGrid } from "../settings-card";
+import { MissingValue } from "./form-parts/missing-value";
+import { DefinitionGrid } from "@/settings/components/settings-card";
 import type { ProjectSettingsFormData } from "@/settings/types/project-settings";
 import { projectSummary } from "@/settings/utils/project-form";
 
@@ -7,7 +8,11 @@ interface ProjectSummaryProps {
   chainLabel: (slug: string) => string;
 }
 
-const DASH = <span className="text-muted-foreground">-</span>;
+const DASH = (
+  <span className="text-muted-foreground">
+    <MissingValue />
+  </span>
+);
 
 /** The read-only project details; a missing value shows as "-". */
 export function ProjectSummary({ settings, chainLabel }: ProjectSummaryProps) {

@@ -2,12 +2,13 @@ import type { IntelligenceNftAutoDetectResult } from "@/intelligence/contracts";
 
 /**
  * The sentence under the NFT switch. `null` is "no explicit choice" (follows
- * the platform default); while the setting is still loading (`undefined`) it
- * reads as off, the same as the switch.
+ * the platform default). `undefined` means the setting is unknown (loading,
+ * failed, no organization): there is no sentence, and it must not read as off.
  */
 export function describeNftEnrichmentStatus(
   includeNfts: boolean | null | undefined
-): string {
+): string | undefined {
+  if (includeNfts === undefined) return undefined;
   if (includeNfts === null) return "Following the platform default.";
   return includeNfts === true
     ? "On for this organization - NFT/vault holdings are included."
@@ -33,9 +34,10 @@ export function describeNftAutoDetect(
   >
 ): NftAutoDetectToast {
   if (res.changed) {
+    const standard = res.nftStandardFound?.toUpperCase();
     return {
       tone: "success",
-      message: `Found a ${res.nftStandardFound?.toUpperCase()} contract - NFT enrichment enabled.`,
+      message: `Found a${standard ? ` ${standard}` : ""} contract - NFT enrichment enabled.`,
     };
   }
   if (res.nftStandardFound) {

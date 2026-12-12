@@ -29,7 +29,7 @@ function setup(orgId: string | null = "org_1") {
 beforeEach(() => vi.clearAllMocks());
 
 describe("useSenderAddForm", () => {
-  it("opens and closes, keeping the typed text across a close", () => {
+  it("opens and closes, clearing the typed text on close", () => {
     const { result } = setup();
     act(() => result.current.open());
     act(() => result.current.setEmail("a@b.co"));
@@ -37,7 +37,7 @@ describe("useSenderAddForm", () => {
     act(() => result.current.close());
 
     expect(result.current.adding).toBe(false);
-    expect(result.current.draft).toEqual({ email: "a@b.co", name: "Ann" });
+    expect(result.current.draft).toEqual({ email: "", name: "" });
   });
 
   it("creates the sender with a trimmed lower-cased email, refreshes, resets and closes", async () => {

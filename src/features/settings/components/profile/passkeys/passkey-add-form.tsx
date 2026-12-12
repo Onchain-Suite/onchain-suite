@@ -34,7 +34,7 @@ const PasskeyAddForm = ({
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter") onSubmit(name);
-          if (e.key === "Escape") onCancel();
+          if (e.key === "Escape" && !pending) onCancel();
         }}
         placeholder="Passkey name (e.g. MacBook Touch ID)"
         className="h-10 bg-background"

@@ -32,7 +32,7 @@ function setup(orgId: string | null = "org_1") {
 beforeEach(() => vi.clearAllMocks());
 
 describe("useTeamInvite", () => {
-  it("opens and closes, keeping the typed text across a close", () => {
+  it("opens and closes, clearing the typed text on close", () => {
     const { result } = setup();
     act(() => result.current.open());
     act(() => result.current.setEmail("a@b.co"));
@@ -40,7 +40,7 @@ describe("useTeamInvite", () => {
     act(() => result.current.close());
 
     expect(result.current.inviting).toBe(false);
-    expect(result.current.draft).toEqual({ email: "a@b.co", role: "VIEWER" });
+    expect(result.current.draft).toEqual({ email: "", role: "EDITOR" });
   });
 
   it("sends the trimmed, lower-cased email, refreshes, then resets and closes", async () => {

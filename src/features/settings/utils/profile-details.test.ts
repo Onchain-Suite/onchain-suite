@@ -103,9 +103,11 @@ describe("labels", () => {
     expect(emailLabel("a@b.co")).toBe("a@b.co");
   });
 
-  it("shows UTC for a missing timezone", () => {
-    expect(timezoneLabel("")).toBe("UTC");
-    expect(timezoneLabel(undefined)).toBe("UTC");
+  it("has no timezone label when it is unknown (never a made-up UTC)", () => {
+    expect(timezoneLabel("")).toBeNull();
+    expect(timezoneLabel("  ")).toBeNull();
+    expect(timezoneLabel(undefined)).toBeNull();
+    expect(timezoneLabel(7)).toBeNull();
     expect(timezoneLabel("Europe/Paris")).toBe("Europe/Paris");
   });
 });

@@ -2,6 +2,7 @@
 
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { motion } from "motion/react";
+import { useId } from "react";
 
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ interface ProfileDetailsFormProps {
 
 const ProfileDetailsForm = ({ details }: ProfileDetailsFormProps) => {
   const { values } = details;
+  const emailId = useId();
 
   return (
     <form onSubmit={details.submit}>
@@ -29,14 +31,19 @@ const ProfileDetailsForm = ({ details }: ProfileDetailsFormProps) => {
         <ProfileNameFields
           firstName={values.firstName}
           lastName={values.lastName}
+          error={details.nameError}
           onChange={details.setName}
         />
 
         <div className="space-y-3">
-          <Label className="text-sm font-medium text-foreground">
+          <Label
+            htmlFor={emailId}
+            className="text-sm font-medium text-foreground"
+          >
             Email address
           </Label>
           <Input
+            id={emailId}
             type="email"
             value={values.email}
             disabled

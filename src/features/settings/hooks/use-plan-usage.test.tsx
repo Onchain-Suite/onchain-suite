@@ -53,8 +53,16 @@ describe("usePlanUsage", () => {
     await waitFor(() =>
       expect(result.current.plan.planName).toBe("Pay as you go")
     );
-    expect(result.current.plan.priceLabel).toBe("$0 / mo");
+    expect(result.current.plan.priceLabel).toBe("$0.00 / mo");
     expect(result.current.plan.billingCycleLabel).toBe("Monthly");
+    expect(result.current.plan.planKey).toBe("payg");
+  });
+
+  it("has no plan name, and no plan key, when nothing names the plan", async () => {
+    const { result } = setup();
+    await waitFor(() => expect(result.current.usage.state).not.toBe("loading"));
+    expect(result.current.plan.planName).toBeNull();
+    expect(result.current.plan.planKey).toBe("");
   });
 
   it("asks the plan endpoint only when the overview names no plan", async () => {

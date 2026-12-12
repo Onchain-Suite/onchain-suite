@@ -1,27 +1,33 @@
+import { formatUsd } from "@/utils/number-format";
+
 import type {
   PaygLedgerEntry,
   PaygMeterSpend,
   PaygWallet,
 } from "@/billing/contracts";
+import { PAYG_PLAN_KEYS } from "@/settings/constants/billing";
 import {
   LOW_BALANCE_USD,
   METER_LABELS,
+  PAYG_PLAN_COPY,
   RECENT_LEDGER_LIMIT,
+  SUBSCRIPTION_PLAN_COPY,
   TOP_UP_MAX_USD,
   TOP_UP_MIN_USD,
 } from "@/settings/constants/payg-wallet";
+import { normalizePlanKey } from "@/settings/utils/plan-name";
 
 /**
- * Ledger amounts can be sub-cent (a single AI-credit debit), so this shows more
- * precision than the whole-dollar balance.
+ * A ledger or spend amount through the shared USD formatter, except that any
+ * real amount under one cent reads "<$0.01" (debits keep their sign), never a
+ * rounded "$0.00" or "$0.01". A real 0 is "$0.00"; NaN is "-".
  */
-export const formatLedgerUsd = (value: number): string =>
-  value.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 4,
-  });
+export function formatLedgerUsd(value: number): string {
+  if (Number.isFinite(value) && value !== 0 && Math.abs(value) < 0.01) {
+    return value < 0 ? "-<$0.01" : "<$0.01";
+  }
+  return formatUsd(value);
+}
 
 /** The cost category of a meter key, or the key itself when it is not known. */
 export const meterLabel = (meter: string): string =>
@@ -51,9 +57,22 @@ export function describeLedgerEntry(entry: DescribeLedgerEntryParams): string {
   return `${base}${qty}`;
 }
 
-/** The plan name that means pay-as-you-go (compared as the catalog slug). */
+/**
+ * Whether a plan key or display name is pay-as-you-go: the "payg" and
+ * "pay_as_you_go" slugs and the name "Pay as you go" all are.
+ */
 export const isPaygPlanName = (planName: string): boolean =>
-  planName.trim().toLowerCase() === "payg";
+  PAYG_PLAN_KEYS.includes(normalizePlanKey(planName));
+
+/**
+ * What the wallet is for, by plan: the usage-based copy for pay-as-you-go, the
+ * overage copy for a subscription. Null while the plan is unknown (an empty
+ * key), so the card does not claim a plan it does not know.
+ */
+export function walletPlanCopy(planKey: string): string | null {
+  if (!planKey.trim()) return null;
+  return isPaygPlanName(planKey) ? PAYG_PLAN_COPY : SUBSCRIPTION_PLAN_COPY;
+}
 
 /** The categories with spend, biggest first. Does not change its input. */
 export function spendByCategory(wallet: PaygWallet): PaygMeterSpend[] {
@@ -117,9 +136,17 @@ export function topUpAmountFromParam(raw: string | null | undefined) {
   );
 }
 
-/** The amount to charge from the dialog's text, or null when out of range. */
+/** Plain dollars: digits with at most cents. No sign, exponent, hex or commas. */
+const TOP_UP_TEXT = /^\d+(\.\d{1,2})?$/;
+
+/**
+ * The amount to charge from the dialog's text, or null when it is not plain
+ * dollars-and-cents text or is out of range.
+ */
 export function parseTopUpAmount(text: string): number | null {
-  const amount = Number(text);
+  const trimmed = text.trim();
+  if (!TOP_UP_TEXT.test(trimmed)) return null;
+  const amount = Number(trimmed);
   if (!Number.isFinite(amount)) return null;
   if (amount < TOP_UP_MIN_USD || amount > TOP_UP_MAX_USD) return null;
   return amount;

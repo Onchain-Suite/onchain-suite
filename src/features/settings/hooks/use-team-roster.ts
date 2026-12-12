@@ -5,6 +5,7 @@ import { useAccountOrg } from "@/hooks/client/use-account-org";
 import type { Pagination } from "@/hooks/client/use-pagination";
 import { usePagination } from "@/hooks/client/use-pagination";
 
+import { useCanEditOrgSettings } from "./use-can-edit-org-settings";
 import { billingQueries, type SeatUsage } from "@/billing";
 import { accountQueries } from "@/settings/account.queries";
 import { ROSTER_PER_PAGE } from "@/settings/constants/account-roster";
@@ -25,8 +26,17 @@ const SEAT_METER_STALE_MS = 60_000;
 export interface TeamRoster {
   organizationId: string | null;
   isLoading: boolean;
+  /** The roster could not be read (not the same as an empty roster). */
+  isError: boolean;
+  /** Read the roster again after a failure. */
+  retry: () => void;
   /** Nothing to list: loaded, and no members or invites. */
   isEmpty: boolean;
+  /**
+   * The user may invite, remove, cancel, resend and change roles (owner or
+   * admin). False while the role is still unknown, so no control flashes.
+   */
+  canEdit: boolean;
   pager: Pagination<TeamRow>;
   pendingInviteCount: number;
   /** Null when plan usage could not be read. */
@@ -43,6 +53,7 @@ export interface TeamRoster {
  */
 export function useTeamRoster(): TeamRoster {
   const { organizationId } = useAccountOrg();
+  const canEdit = useCanEditOrgSettings();
   const membersQuery = useQuery({
     ...accountQueries.members(organizationId),
     retry: false,
@@ -70,7 +81,13 @@ export function useTeamRoster(): TeamRoster {
   return {
     organizationId,
     isLoading: membersQuery.isLoading,
-    isEmpty: !membersQuery.isLoading && rows.length === 0,
+    isError: membersQuery.isError,
+    retry: () => {
+      membersQuery.refetch();
+    },
+    isEmpty:
+      !membersQuery.isLoading && !membersQuery.isError && rows.length === 0,
+    canEdit,
     pager,
     pendingInviteCount: invites.length,
     seats,

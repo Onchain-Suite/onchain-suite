@@ -1,6 +1,6 @@
 "use client";
 
-import type { AxiosError, AxiosRequestConfig } from "axios";
+import type { AxiosRequestConfig } from "axios";
 
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
@@ -9,6 +9,7 @@ import type {
   TelegramConnection,
   TelegramOptInLink,
 } from "@/settings/types/telegram";
+import { toServiceError, unwrapEnvelope } from "@/settings/utils/service-http";
 
 export type {
   TelegramConnection,
@@ -35,13 +36,6 @@ const CONNECTOR = "telegram";
 const pickOrgId = (orgId?: string) =>
   orgId ?? getSelectedOrganizationId() ?? null;
 
-const extractData = <T>(payload: unknown): T => {
-  if (isJsonObject(payload) && "data" in payload) {
-    return payload.data as T;
-  }
-  return payload as T;
-};
-
 const request = async <T>(
   config: AxiosRequestConfig,
   orgId?: string
@@ -55,20 +49,9 @@ const request = async <T>(
 
   try {
     const res = await apiClient.request<T>({ ...config, headers });
-    return extractData<T>(res.data);
+    return unwrapEnvelope<T>(res.data);
   } catch (e) {
-    const err = e as AxiosError<unknown>;
-    const data = err.response?.data;
-    const nestedError =
-      isJsonObject(data) && isJsonObject(data.error) ? data.error : undefined;
-    const message = isJsonObject(nestedError)
-      ? nestedError.message
-      : isJsonObject(data)
-        ? data.message
-        : typeof data === "string"
-          ? data
-          : (err.message ?? "Telegram request failed");
-    throw new Error(String(message), { cause: e });
+    throw toServiceError(e, "Telegram request failed");
   }
 };
 
@@ -92,7 +75,7 @@ const normalizeConnection = (raw: unknown): TelegramConnection | null => {
 
 /** The connections list may be an array of summaries; find the telegram one. */
 const findTelegram = (payload: unknown): TelegramConnection | null => {
-  const root = extractData<unknown>(payload);
+  const root = unwrapEnvelope<unknown>(payload);
   const arr = Array.isArray(root)
     ? root
     : isJsonObject(root) && Array.isArray(root.connections)
@@ -127,7 +110,7 @@ export const telegramService = {
       orgId
     );
     return (
-      normalizeConnection(extractData<unknown>(payload)) ?? {
+      normalizeConnection(unwrapEnvelope<unknown>(payload)) ?? {
         config: {},
         fingerprint: "",
         verified: false,
@@ -147,7 +130,7 @@ export const telegramService = {
       { method: "POST", url: "/organization/connections/telegram/activate" },
       orgId
     );
-    const data = extractData<unknown>(payload);
+    const data = unwrapEnvelope<unknown>(payload);
     return { url: isJsonObject(data) ? asString(data.url) : "" };
   },
 
@@ -164,7 +147,7 @@ export const telegramService = {
       },
       orgId
     );
-    const data = extractData<unknown>(payload);
+    const data = unwrapEnvelope<unknown>(payload);
     return {
       url: isJsonObject(data) ? asString(data.url) : "",
       payload: isJsonObject(data) ? asString(data.payload) : "",

@@ -6,7 +6,7 @@ describe("checkoutReturnNotice", () => {
   it("tells someone who backed out of checkout that nothing was charged", () => {
     expect(checkoutReturnNotice({ checkout: "canceled" })).toEqual({
       kind: "info",
-      message: "Checkout cancelled. You have not been charged.",
+      message: "Checkout canceled. You have not been charged.",
       refresh: false,
     });
   });

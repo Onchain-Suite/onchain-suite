@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useContractAddForm } from "./use-contract-add-form";
 import { projectSettingsService } from "@/settings/project-settings.service";
 import type { ProjectSettingsFormData } from "@/settings/types/project-settings";
+import { EMPTY_CONTRACT_DRAFT } from "@/settings/utils/contract-rows";
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
@@ -67,14 +68,15 @@ beforeEach(() => {
 });
 
 describe("useContractAddForm", () => {
-  it("opens and closes, keeping the typed text across a close", () => {
+  it("opens and closes, clearing the typed text and fee error on close", () => {
     const { result } = setup();
     act(() => result.current.open());
     fill(result, { address: "0xnew" });
     act(() => result.current.close());
 
     expect(result.current.adding).toBe(false);
-    expect(result.current.draft.address).toBe("0xnew");
+    expect(result.current.draft).toEqual(EMPTY_CONTRACT_DRAFT);
+    expect(result.current.feeError).toBeUndefined();
   });
 
   it("appends the new contract, caches the saved settings, resets and reports it", async () => {

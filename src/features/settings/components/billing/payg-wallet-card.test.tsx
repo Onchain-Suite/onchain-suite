@@ -47,12 +47,12 @@ const wallet = (over: Record<string, unknown> = {}) => ({
 });
 
 let client: QueryClient;
-function renderCard(planName = "Growth", query = "tab=billing") {
+function renderCard(planKey = "Growth", query = "tab=billing") {
   nav.params = new URLSearchParams(query);
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <PaygWalletCard planName={planName} />
+      <PaygWalletCard planKey={planKey} />
     </QueryClientProvider>
   );
 }
@@ -254,11 +254,23 @@ describe("PaygWalletCard", () => {
       expect(screen.queryByText(PAYG_COPY)).toBeNull();
     });
 
-    it("does not treat the display name Pay as you go as the payg slug", async () => {
+    it.each(["Pay as you go", "pay_as_you_go", "Pay-as-you-go"])(
+      "explains metered billing when the plan is named %j, not only by the payg slug",
+      async (name) => {
+        service.getPaygWallet.mockResolvedValue(wallet());
+        renderCard(name);
+        await loaded();
+        expect(screen.getByText(PAYG_COPY)).toBeTruthy();
+        expect(screen.queryByText(SUBSCRIPTION_COPY)).toBeNull();
+      }
+    );
+
+    it("claims neither plan's copy while the plan is unknown", async () => {
       service.getPaygWallet.mockResolvedValue(wallet());
-      renderCard("Pay as you go");
+      renderCard("");
       await loaded();
-      expect(screen.getByText(SUBSCRIPTION_COPY)).toBeTruthy();
+      expect(screen.queryByText(PAYG_COPY)).toBeNull();
+      expect(screen.queryByText(SUBSCRIPTION_COPY)).toBeNull();
     });
   });
 
@@ -314,7 +326,7 @@ describe("PaygWalletCard", () => {
       ]);
     });
 
-    it("shows sub-cent spend to four decimals and trims no further", async () => {
+    it("shows sub-cent spend as under one cent, and larger spend to the cent", async () => {
       service.getPaygWallet.mockResolvedValue(
         wallet({
           spendByMeter: [
@@ -326,8 +338,8 @@ describe("PaygWalletCard", () => {
       );
       renderCard();
       await screen.findByText("Spent by category");
-      expect(screen.getByText("$0.0004")).toBeTruthy();
-      expect(screen.getByText("$0.1235")).toBeTruthy();
+      expect(screen.getByText("<$0.01")).toBeTruthy();
+      expect(screen.getByText("$0.12")).toBeTruthy();
       expect(screen.getByText("$1,234.50")).toBeTruthy();
     });
   });
@@ -387,12 +399,12 @@ describe("PaygWalletCard", () => {
         "Top up$25.00",
         "Credit grant$5.00",
         "Adjustment-$1.50",
-        "AI credits · 1,200-$0.0072",
+        "AI credits · 1,200-<$0.01",
         "Onchain credits-$10.00",
       ]);
     });
 
-    it("falls back to Usage or the raw meter key for a debit it cannot name, and rounds a one micro-dollar debit to $0.00", async () => {
+    it("falls back to Usage or the raw meter key for a debit it cannot name, and shows a one micro-dollar debit as under one cent", async () => {
       service.getPaygWallet.mockResolvedValue(
         wallet({
           ledger: [
@@ -405,9 +417,9 @@ describe("PaygWalletCard", () => {
       renderCard();
       await screen.findByText("Recent activity");
       expect(activityRows().map((r) => r.text)).toEqual([
-        "Usage-$0.0001",
+        "Usage-<$0.01",
         "strange$0.00",
-        "Email · 12,500-$0.00",
+        "Email · 12,500-<$0.01",
       ]);
     });
 
@@ -556,9 +568,17 @@ describe("PaygWalletCard", () => {
     });
 
     describe("amount validation", () => {
-      it.each(["9", "9.99", "0", "1000.01", "1001", "-5", ""])(
+      it.each([
+        ["9", "10"],
+        ["9.99", "10"],
+        ["0", "10"],
+        ["1000.01", "1000"],
+        ["1001", "1000"],
+        ["-5", "10"],
+        ["", ""],
+      ])(
         "refuses %j, tells the user, and makes no request",
-        async (value) => {
+        async (value, clamped) => {
           service.getPaygWallet.mockResolvedValue(wallet());
           renderCard();
           await openTopUp();
@@ -570,8 +590,29 @@ describe("PaygWalletCard", () => {
           expect(open).not.toHaveBeenCalled();
           expect(screen.getByRole("dialog")).toBeTruthy();
           expect((continueButton() as HTMLButtonElement).disabled).toBe(false);
+          // An out-of-range number is clamped into range; a blank stays blank.
+          expect(amountInput().value).toBe(clamped);
         }
       );
+
+      it("accepts the clamped amount on the next press", async () => {
+        service.getPaygWallet.mockResolvedValue(wallet());
+        service.checkoutCredits.mockResolvedValue({
+          paymentUrl: "https://pay.test/x",
+        });
+        renderCard();
+        await openTopUp();
+        fireEvent.change(amountInput(), { target: { value: "5000" } });
+        fireEvent.click(continueButton());
+        expect(service.checkoutCredits).not.toHaveBeenCalled();
+        fireEvent.click(continueButton());
+        await waitFor(() => {
+          expect(service.checkoutCredits).toHaveBeenCalledWith(
+            { organizationId: "org1", amountUsd: 1000 },
+            { orgId: "org1" }
+          );
+        });
+      });
 
       it.each([
         ["10", 10],

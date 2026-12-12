@@ -34,7 +34,6 @@ export const LOGOS = {
   intercom: local("/site/integrations/intercom.svg"),
   attio: local("/site/integrations/attio.svg"),
   slack: local("/site/integrations/slack.svg"),
-  segment: local("/site/integrations/segment.svg"),
   zapier: local("/site/integrations/zapier.svg"),
   klaviyo: local("/site/compare/klaviyo.png"),
   // Identified by eye on 12 Dec 2026: Icon_rxxkhu is Mailchimp's yellow tile,

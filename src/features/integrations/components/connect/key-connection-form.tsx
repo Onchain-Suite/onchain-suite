@@ -1,0 +1,117 @@
+"use client";
+
+import type { FormEvent } from "react";
+import { useId, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+
+import { ConnectorFieldInput } from "./connector-field-input";
+import type { ConnectionSummary } from "@/integrations/contracts";
+import { useConnectionMutations } from "@/integrations/hooks/use-connections";
+import type { ConnectorDef } from "@/integrations/types/connectors";
+import {
+  initialValues,
+  missingFields,
+  toCredentials,
+} from "@/integrations/utils/connections";
+
+export interface KeyConnectionFormProps {
+  def: ConnectorDef;
+  onSaved?: (conn: ConnectionSummary) => void;
+  onCancel?: () => void;
+  /** Hide the one-line "where to find it" note: a guided recipe says more. */
+  hideWhere?: boolean;
+}
+
+/**
+ * Paste-in credentials for one connector. The server verifies with the
+ * provider before it answers, so a save can come back "saved but rejected";
+ * `onSaved` gets the connection either way and the status panel explains it.
+ */
+export function KeyConnectionForm({
+  def,
+  onSaved,
+  onCancel,
+  hideWhere = false,
+}: KeyConnectionFormProps) {
+  const formId = useId();
+  const { save } = useConnectionMutations();
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    initialValues(def)
+  );
+  const [touched, setTouched] = useState(false);
+
+  const missing = missingFields(def, values);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    setTouched(true);
+    if (missing.length > 0) return;
+    save.mutate(
+      { connector: def.id, credentials: toCredentials(def, values) },
+      {
+        onSuccess: (conn) => {
+          setValues(initialValues(def));
+          setTouched(false);
+          onSaved?.(conn);
+        },
+      }
+    );
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-3" noValidate>
+      {def.fields.map((f) => {
+        const id = `${formId}-${f.key}`;
+        const blank = touched && f.required && !(values[f.key] ?? "").trim();
+        return (
+          <div key={f.key} className="space-y-1.5">
+            <Label htmlFor={id} className="text-xs">
+              {f.label}
+              {f.required ? null : (
+                <span className="ml-1 font-normal text-muted-foreground">
+                  optional
+                </span>
+              )}
+            </Label>
+            <ConnectorFieldInput
+              id={id}
+              field={f}
+              value={values[f.key] ?? ""}
+              invalid={blank}
+              onChange={(v) => setValues((prev) => ({ ...prev, [f.key]: v }))}
+            />
+            {f.hint ? (
+              <p className="text-xs text-muted-foreground">{f.hint}</p>
+            ) : null}
+          </div>
+        );
+      })}
+
+      {def.where && !hideWhere ? (
+        <p className="text-xs text-muted-foreground">{def.where}</p>
+      ) : null}
+
+      {touched && missing.length > 0 ? (
+        <p className="text-xs text-destructive">
+          Fill in {missing.join(", ")}.
+        </p>
+      ) : null}
+      {save.error ? (
+        <p className="text-xs text-destructive">{save.error.message}</p>
+      ) : null}
+
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" size="sm" disabled={save.isPending}>
+          {save.isPending ? `Checking with ${def.label}…` : "Connect"}
+        </Button>
+        {onCancel ? (
+          <Button type="button" size="sm" variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+        ) : null}
+      </div>
+    </form>
+  );
+}

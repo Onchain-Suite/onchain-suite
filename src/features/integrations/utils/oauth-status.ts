@@ -12,6 +12,11 @@ const OAUTH_CONNECTORS: readonly OauthConnector[] = [
   "hubspot",
   "salesforce",
   "intercom",
+  "mailchimp",
+  "klaviyo",
+  "kit",
+  "attio",
+  "beehiiv",
 ];
 
 export const isOauthConnector = (id: string): id is OauthConnector =>

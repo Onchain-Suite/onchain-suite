@@ -1,21 +1,11 @@
 "use client";
 
-import type { FormEvent } from "react";
-import { useId, useState } from "react";
-
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-
-import { ConnectorFieldInput } from "./connector-field-input";
+import { GuidedKeySteps } from "./guided-key-steps";
+import { KeyConnectionForm } from "./key-connection-form";
 import { OauthConnectPanel } from "./oauth-connect-panel";
 import type { ConnectionSummary } from "@/integrations/contracts";
-import { useConnectionMutations } from "@/integrations/hooks/use-connections";
+import { migrateRecipeFor } from "@/integrations/data/recipes/migrate-recipes";
 import type { ConnectorDef } from "@/integrations/types/connectors";
-import {
-  initialValues,
-  missingFields,
-  toCredentials,
-} from "@/integrations/utils/connections";
 
 export interface ConnectionFormProps {
   def: ConnectorDef;
@@ -25,10 +15,10 @@ export interface ConnectionFormProps {
 }
 
 /**
- * Paste-in credentials for one connector, or the OAuth hand-off for the ones
- * that connect by consent. The server verifies with the provider before it
- * answers, so a save can come back "saved but rejected"; `onSaved` gets the
- * connection either way and the status panel explains it.
+ * How one connector connects. By consent: the OAuth hand-off, with the
+ * guided key form behind it when the provider has a key fallback. By key: the
+ * recipe's steps (deep link, permissions, numbered steps) above the form when
+ * there is a recipe, the plain form when there is not.
  */
 export function ConnectionForm({
   def,
@@ -36,87 +26,33 @@ export function ConnectionForm({
   onSaved,
   onCancel,
 }: ConnectionFormProps) {
-  const formId = useId();
-  const { save } = useConnectionMutations();
-  const [values, setValues] = useState<Record<string, string>>(() =>
-    initialValues(def)
+  const recipe = migrateRecipeFor(def.id);
+  const guided = recipe?.keyPage || recipe?.steps?.length ? recipe : null;
+
+  const keyForm = (
+    <div className="space-y-4">
+      {guided ? <GuidedKeySteps recipe={guided} /> : null}
+      <KeyConnectionForm
+        def={def}
+        onSaved={onSaved}
+        onCancel={onCancel}
+        hideWhere={Boolean(guided)}
+      />
+    </div>
   );
-  const [touched, setTouched] = useState(false);
 
   if (def.connect === "oauth") {
-    return <OauthConnectPanel def={def} orgId={orgId} onCancel={onCancel} />;
+    const hasKeyFallback =
+      def.fields.length > 0 && recipe?.fallbackMode === "guided-key";
+    return (
+      <OauthConnectPanel
+        def={def}
+        orgId={orgId}
+        onCancel={onCancel}
+        keyFallback={hasKeyFallback ? keyForm : undefined}
+      />
+    );
   }
 
-  const missing = missingFields(def, values);
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    setTouched(true);
-    if (missing.length > 0) return;
-    save.mutate(
-      { connector: def.id, credentials: toCredentials(def, values) },
-      {
-        onSuccess: (conn) => {
-          setValues(initialValues(def));
-          setTouched(false);
-          onSaved?.(conn);
-        },
-      }
-    );
-  };
-
-  return (
-    <form onSubmit={submit} className="space-y-3" noValidate>
-      {def.fields.map((f) => {
-        const id = `${formId}-${f.key}`;
-        const blank = touched && f.required && !(values[f.key] ?? "").trim();
-        return (
-          <div key={f.key} className="space-y-1.5">
-            <Label htmlFor={id} className="text-xs">
-              {f.label}
-              {f.required ? null : (
-                <span className="ml-1 font-normal text-muted-foreground">
-                  optional
-                </span>
-              )}
-            </Label>
-            <ConnectorFieldInput
-              id={id}
-              field={f}
-              value={values[f.key] ?? ""}
-              invalid={blank}
-              onChange={(v) => setValues((prev) => ({ ...prev, [f.key]: v }))}
-            />
-            {f.hint ? (
-              <p className="text-xs text-muted-foreground">{f.hint}</p>
-            ) : null}
-          </div>
-        );
-      })}
-
-      {def.where ? (
-        <p className="text-xs text-muted-foreground">{def.where}</p>
-      ) : null}
-
-      {touched && missing.length > 0 ? (
-        <p className="text-xs text-destructive">
-          Fill in {missing.join(", ")}.
-        </p>
-      ) : null}
-      {save.error ? (
-        <p className="text-xs text-destructive">{save.error.message}</p>
-      ) : null}
-
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="sm" disabled={save.isPending}>
-          {save.isPending ? `Checking with ${def.label}…` : "Connect"}
-        </Button>
-        {onCancel ? (
-          <Button type="button" size="sm" variant="outline" onClick={onCancel}>
-            Cancel
-          </Button>
-        ) : null}
-      </div>
-    </form>
-  );
+  return keyForm;
 }

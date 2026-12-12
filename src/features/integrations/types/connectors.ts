@@ -48,6 +48,8 @@ export interface ConnectorDef {
   /** The backend connector id (`/organization/connections/:id`). */
   id: string;
   label: string;
+  /** `oauth` with `fields` connects by consent and falls back to a pasted
+   *  key while the server cannot run that provider's OAuth flow. */
   connect: "paste" | "oauth";
   fields: ConnectorField[];
   action: ConnectorAction;

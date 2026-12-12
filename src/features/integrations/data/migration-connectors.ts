@@ -9,12 +9,16 @@ import { optional, secret, text } from "./connector-fields";
  *
  * `paging` only matters to the in-browser loop kept for a server with no
  * background runs: it says how that loop asks for the next slice.
+ *
+ * Mailchimp, beehiiv, Kit, Attio and Klaviyo connect by OAuth and keep their
+ * key fields: the key form is the fallback while the server has no OAuth app
+ * for them (see ../data/recipes/migrate-recipes.ts).
  */
 export const MIGRATION_CONNECTORS: ConnectorDef[] = [
   {
     id: "mailchimp",
     label: "Mailchimp",
-    connect: "paste",
+    connect: "oauth",
     fields: [
       secret("apiKey", "API key", {
         hint: "Ends in the datacentre, like -us21.",
@@ -27,7 +31,7 @@ export const MIGRATION_CONNECTORS: ConnectorDef[] = [
   {
     id: "beehiiv",
     label: "beehiiv",
-    connect: "paste",
+    connect: "oauth",
     fields: [
       secret("apiKey", "API key"),
       text("publicationId", "Publication ID", { placeholder: "pub_…" }),
@@ -48,7 +52,7 @@ export const MIGRATION_CONNECTORS: ConnectorDef[] = [
   {
     id: "kit",
     label: "Kit",
-    connect: "paste",
+    connect: "oauth",
     fields: [secret("apiKey", "API key", { hint: "A v4 API key." })],
     action: "migrate",
     paging: "cursor",
@@ -57,7 +61,7 @@ export const MIGRATION_CONNECTORS: ConnectorDef[] = [
   {
     id: "attio",
     label: "Attio",
-    connect: "paste",
+    connect: "oauth",
     fields: [secret("accessToken", "Access token")],
     action: "migrate",
     paging: "cursor",
@@ -103,7 +107,7 @@ export const MIGRATION_CONNECTORS: ConnectorDef[] = [
   {
     id: "klaviyo",
     label: "Klaviyo",
-    connect: "paste",
+    connect: "oauth",
     fields: [
       secret("apiKey", "Private API key", {
         hint: "Starts with pk_. It needs read access to profiles.",

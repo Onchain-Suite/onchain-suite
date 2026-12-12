@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 
 import { ConnectorPanel } from "../connect/connector-panel";
-import { MigrationRun } from "./migration-run";
+import { MigrateConnected } from "./migrate-connected";
 import { connectorFor } from "@/integrations/data/connectors";
 import { MIGRATION_CONSENT } from "@/integrations/data/migrations";
 import type { Migration } from "@/integrations/types/sources";
@@ -87,7 +87,7 @@ export function MigrateDialog({
 
             {def ? (
               <ConnectorPanel def={def}>
-                {() => <MigrationRun def={def} />}
+                {() => <MigrateConnected def={def} />}
               </ConnectorPanel>
             ) : (
               <div className="space-y-3">

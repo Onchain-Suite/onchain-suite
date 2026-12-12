@@ -90,6 +90,23 @@ export type {
   IndexerStreamEndpoint,
 } from "./indexer-streams";
 export type {
+  MigrateCollection,
+  MigrateCollectionKind,
+  MigrateConsent,
+  MigrateDiscovery,
+  MigrateDuplicates,
+  MigrateFieldMapping,
+  MigrateFieldTarget,
+  MigrateFieldType,
+  MigratePreview,
+  MigratePreviewRow,
+  MigrateSchedule,
+  MigrateSelection,
+  MigrateSettings,
+  MigrateSourceField,
+  MigrateSupports,
+} from "./migrate-setup";
+export type {
   OauthAuthorizeOptions,
   OauthConnector,
   OauthProviderStatus,

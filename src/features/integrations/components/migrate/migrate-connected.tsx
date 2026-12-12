@@ -1,0 +1,91 @@
+"use client";
+
+import { Settings02Icon } from "@hugeicons/core-free-icons";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+
+import { Icon } from "@/components/common";
+import { Button } from "@/components/ui/button";
+
+import { useAccountOrg } from "@/hooks/client/use-account-org";
+
+import { MigrationRun } from "./migration-run";
+import { SetupError } from "./setup/setup-error";
+import { SetupSkeleton } from "./setup/setup-skeleton";
+import { SetupWizard } from "./setup/setup-wizard";
+import { connectionsQueries } from "@/integrations/connections.queries";
+import { migrateRecipeFor } from "@/integrations/data/recipes/migrate-recipes";
+import { useMigrateSetup } from "@/integrations/hooks/use-migrate-setup";
+import type { ConnectorDef } from "@/integrations/types/connectors";
+import { settingsSummary } from "@/integrations/utils/migrate-display";
+
+type View = "wizard" | "editing" | "run";
+
+/**
+ * What a connected migration shows. A source with a setup recipe opens the
+ * setup wizard first (choose, map, rules, schedule); once it is saved, or a
+ * run already exists, the migration itself shows with "Edit import settings"
+ * beside it. A source with no recipe, or a server with no setup routes yet
+ * (a 404), gets the one-click migration as before.
+ */
+export function MigrateConnected({ def }: { def: ConnectorDef }) {
+  const supports = Boolean(migrateRecipeFor(def.id)?.supportsSetup);
+  const setup = useMigrateSetup(def.id, supports);
+  const { organizationId } = useAccountOrg();
+  // Read only, no polling: the run panel below polls the same key.
+  const run = useQuery({
+    ...connectionsQueries.run(organizationId, def.id),
+    enabled: supports && Boolean(organizationId),
+  });
+  const [view, setView] = useState<View | null>(null);
+
+  if (!supports || setup.unavailable) return <MigrationRun def={def} />;
+
+  if (setup.isLoading || (run.isLoading && !run.isError)) {
+    return <SetupSkeleton label={def.label} />;
+  }
+
+  if (setup.error || !setup.discovery) {
+    return (
+      <div className="space-y-4">
+        <SetupError
+          title={`Couldn't read ${def.label}`}
+          message={setup.error ?? "The setup answer was empty."}
+          onRetry={setup.retry}
+        />
+        <MigrationRun def={def} />
+      </div>
+    );
+  }
+
+  const hasRun = Boolean(run.data && run.data.state !== "idle");
+  const current = view ?? (hasRun ? "run" : "wizard");
+
+  if (current !== "run") {
+    return (
+      <SetupWizard
+        def={def}
+        discovery={setup.discovery}
+        saved={setup.saved}
+        onDone={() => setView("run")}
+        onClose={() => setView("run")}
+        closeLabel={current === "editing" ? "Cancel" : "Skip setup"}
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="min-w-0 text-xs text-muted-foreground">
+          {setup.saved ? settingsSummary(setup.saved) : null}
+        </p>
+        <Button size="sm" variant="outline" onClick={() => setView("editing")}>
+          <Icon icon={Settings02Icon} className="mr-1.5 size-4" />
+          Edit import settings
+        </Button>
+      </div>
+      <MigrationRun def={def} />
+    </div>
+  );
+}

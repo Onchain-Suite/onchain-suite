@@ -95,6 +95,8 @@ export function MigrateList({ reopen = null, open = null }: MigrateListProps) {
   const [cat, setCat] = useState<MigrationCategory | "all">("all");
   const [picked, setPicked] = useState<Migration | null>(null);
   const [oauthError, setOauthError] = useState<string | null>(null);
+  // Opened from a `?connect=` link: a connected tool starts on its setup.
+  const [fromLink, setFromLink] = useState(false);
   // Back from OAuth: reopen that tool's dialog so the migration can start,
   // or so the person sees what went wrong next to the button to try again.
   useEffect(() => {
@@ -104,6 +106,7 @@ export function MigrateList({ reopen = null, open = null }: MigrateListProps) {
     );
     if (!m) return;
     setPicked(m);
+    setFromLink(false);
     setOauthError(reopen.kind === "error" ? reopen.message : null);
   }, [reopen]);
   // A deep link opens the dialog only; Connect is still the person's click.
@@ -111,6 +114,7 @@ export function MigrateList({ reopen = null, open = null }: MigrateListProps) {
     const m = open ? MIGRATIONS.find((x) => x.id === open) : null;
     if (!m) return;
     setPicked(m);
+    setFromLink(true);
     setOauthError(null);
   }, [open]);
   const { connections } = useConnections();
@@ -147,7 +151,10 @@ export function MigrateList({ reopen = null, open = null }: MigrateListProps) {
         connected={
           def ? Boolean(findConnection(connections, def.id)?.verified) : false
         }
-        onOpen={setPicked}
+        onOpen={(m) => {
+          setPicked(m);
+          setFromLink(false);
+        }}
       />
     );
   };
@@ -224,6 +231,7 @@ export function MigrateList({ reopen = null, open = null }: MigrateListProps) {
       <MigrateDialog
         migration={picked}
         oauthError={oauthError}
+        openSetup={fromLink}
         onOpenChange={(open) => {
           if (open) return;
           setPicked(null);

@@ -30,7 +30,11 @@ export function useConnectDeepLink(): ConnectTarget | null {
     const params = new URLSearchParams(search);
     if (!params.has(CONNECT_PARAM)) return;
     const next = readConnectDeepLink(params);
-    if (next) setTarget(next);
+    // Same target, same object: no re-render, so this cannot loop.
+    if (next)
+      setTarget((prev) =>
+        prev?.tab === next.tab && prev.id === next.id ? prev : next
+      );
     router.replace(`${pathname}${afterConnectDeepLink(search, next)}`, {
       scroll: false,
     });

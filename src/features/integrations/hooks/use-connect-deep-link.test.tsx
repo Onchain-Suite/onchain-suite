@@ -4,9 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useConnectDeepLink } from "./use-connect-deep-link";
 
 const replace = vi.fn();
+// Stable, like Next's own router.
+const router = { replace };
 let search = "";
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace }),
+  useRouter: () => router,
   usePathname: () => "/integrations",
   useSearchParams: () => new URLSearchParams(search),
 }));

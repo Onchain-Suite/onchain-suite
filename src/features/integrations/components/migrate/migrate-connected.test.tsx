@@ -53,13 +53,16 @@ const discovery: MigrateDiscovery = {
   supports: { unsubscribed: false, activeSince: false, schedule: false },
 };
 
-function renderFor(id: string) {
+function renderFor(id: string, openSetup = false) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return render(
     <QueryClientProvider client={client}>
-      <MigrateConnected def={connectorFor(id) as ConnectorDef} />
+      <MigrateConnected
+        def={connectorFor(id) as ConnectorDef}
+        openSetup={openSetup}
+      />
     </QueryClientProvider>
   );
 }
@@ -161,6 +164,30 @@ describe("MigrateConnected", () => {
     expect(screen.queryByText("Set up the import")).toBeNull();
     // The saved flag decides: no run read is needed.
     expect(runStatus).not.toHaveBeenCalled();
+  });
+
+  it("opens the wizard from a deep link even when settings are saved", async () => {
+    discover.mockResolvedValue(discovery);
+    settings.mockResolvedValue({
+      selection: { mode: "all", collectionIds: [] },
+      includeUnsubscribed: false,
+      activeSinceDays: null,
+      fieldMap: [{ source: "email", target: "email", createField: false }],
+      duplicates: "update",
+      sourceTag: null,
+      consent: "keep",
+      schedule: "once",
+      saved: true,
+      updatedAt: null,
+    });
+    renderFor("mailchimp", true);
+
+    expect(await screen.findByText("Set up the import")).toBeInTheDocument();
+    // Saved settings: leaving the wizard goes to the migration, as editing.
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(
+      screen.getByRole("button", { name: "Edit import settings" })
+    ).toBeInTheDocument();
   });
 
   it("falls back to an existing run when the server does not say", async () => {

@@ -28,9 +28,20 @@ type View = "wizard" | "editing" | "run";
  * saved; then the migration itself shows with "Edit import settings" beside
  * it. A server that does not say whether settings were saved falls back to
  * "a run already exists". A source with no recipe, or a server with no setup
- * routes yet (a 404), gets the one-click migration as before.
+ * routes yet (a 404), gets the one-click migration as before. A deep link
+ * (`openSetup`) starts on the wizard even when settings are saved.
  */
-export function MigrateConnected({ def }: { def: ConnectorDef }) {
+export interface MigrateConnectedProps {
+  def: ConnectorDef;
+  /** Start on the setup wizard even when settings are saved (a `?connect=`
+   *  deep link): "Cancel" then goes to the migration, as editing does. */
+  openSetup?: boolean;
+}
+
+export function MigrateConnected({
+  def,
+  openSetup = false,
+}: MigrateConnectedProps) {
   const supports = Boolean(migrateRecipeFor(def.id)?.supportsSetup);
   const setup = useMigrateSetup(def.id, supports);
   const { organizationId } = useAccountOrg();
@@ -69,7 +80,8 @@ export function MigrateConnected({ def }: { def: ConnectorDef }) {
   const settled = savedKnown
     ? setup.stored?.saved === true
     : Boolean(run.data && run.data.state !== "idle");
-  const current = view ?? (settled ? "run" : "wizard");
+  const opening: View = settled ? (openSetup ? "editing" : "run") : "wizard";
+  const current = view ?? opening;
   const mapApplies = setupLimitsFor(def.id).fieldMap;
 
   if (current !== "run") {

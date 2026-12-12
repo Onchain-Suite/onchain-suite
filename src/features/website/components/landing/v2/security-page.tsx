@@ -14,6 +14,7 @@ import { hugeicon } from "@/components/common";
 import "./landing-v2.css";
 import { Reveal } from "./primitives";
 import { PageShell } from "./shared";
+import { COMPANY } from "@/website/data/brand-facts";
 
 const ChatBubbleLeftRightIcon = hugeicon(
   Message01Icon,
@@ -28,7 +29,8 @@ const ShieldExclamationIcon = hugeicon(
 );
 const WalletIcon = hugeicon(Wallet01Icon, "WalletIcon");
 
-const SUPPORT_EMAIL = "info@onchainsuite.com";
+/** Reports of suspicious messages and account access go to security@. */
+const SECURITY_EMAIL = COMPANY.securityEmail;
 
 /**
  * Target of the "Learn more about security" link in the onboarding security
@@ -71,7 +73,7 @@ const SECTIONS = [
     id: "report",
     icon: ShieldExclamationIcon,
     title: "Report something suspicious",
-    body: `If you receive a message you think is impersonating OnchainSuite, or you believe your account has been accessed by someone else, email ${SUPPORT_EMAIL} and change your password straight away. Forward the suspicious message rather than acting on it, and include the sender address and any links exactly as you received them.`,
+    body: `If you receive a message you think is impersonating OnchainSuite, or you believe your account has been accessed by someone else, email ${SECURITY_EMAIL} and change your password straight away. Forward the suspicious message rather than acting on it, and include the sender address and any links exactly as you received them.`,
   },
 ];
 
@@ -102,10 +104,10 @@ export function SecurityPage() {
                 attempt, and how to keep your account and wallet secure.
                 Something look wrong? Email{" "}
                 <a
-                  href={`mailto:${SUPPORT_EMAIL}`}
+                  href={`mailto:${SECURITY_EMAIL}`}
                   className="font-medium t-acc hover:underline"
                 >
-                  {SUPPORT_EMAIL}
+                  {SECURITY_EMAIL}
                 </a>
                 .
               </p>

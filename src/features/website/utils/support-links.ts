@@ -7,17 +7,31 @@
 export const APP_ORIGIN = "https://app.onchainsuite.com";
 
 /** The Integrations tabs a support tile can open. */
-export type IntegrationTab = "migrate" | "apps";
+export type IntegrationTab = "sources" | "migrate" | "apps";
 
 /**
- * Where a support tile sends someone: the Integrations page in the app, on the
- * right tab, with `connect` naming the integration to open. Signed-out
- * visitors pass through sign-in first; the app keeps the query string.
+ * What a tile asks the Integrations page to open: `connect=<id>` on Migrate
+ * and Apps, `source=<id>` on Sources. Absent when the page has no deep link
+ * for that id: the tile then opens the right tab and nothing else.
  */
-export function integrationConnectUrl(tab: IntegrationTab, id: string): string {
+export interface IntegrationOpen {
+  param: "connect" | "source";
+  id: string;
+}
+
+/**
+ * Where a support tile sends someone: the Integrations page in the app, on
+ * the right tab, with the integration to open when there is a deep link for
+ * it. Signed-out visitors pass through sign-in first; the app keeps the query
+ * string.
+ */
+export function integrationUrl(
+  tab: IntegrationTab,
+  open?: IntegrationOpen | null
+): string {
   const url = new URL("/integrations", APP_ORIGIN);
   url.searchParams.set("tab", tab);
-  url.searchParams.set("connect", id);
+  if (open) url.searchParams.set(open.param, open.id);
   return url.toString();
 }
 

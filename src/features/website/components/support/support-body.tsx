@@ -5,6 +5,7 @@ import { SupportFaq } from "./support-faq";
 import { SupportOrbit } from "./support-orbit";
 import { SITE_URL } from "@/website/data/brand-facts";
 import { SUPPORT_EMAIL, SUPPORT_HERO } from "@/website/data/support-copy";
+import { ORBIT_LABEL } from "@/website/data/support-integrations";
 
 const PAGE_URL = `${SITE_URL}/support`;
 
@@ -64,7 +65,7 @@ export function SupportBody() {
           </a>
         </div>
         <SupportOrbit />
-        <p className="sr-only">{SUPPORT_HERO.artLabel}</p>
+        <p className="sr-only">{ORBIT_LABEL}</p>
       </section>
 
       <HelpChannels />

@@ -265,54 +265,6 @@
   text-decoration-color: var(--sky);
 }
 
-/* ---------- integrations ---------- */
-.ns .steps3n.sp-steps {
-  margin-top: 0;
-  margin-bottom: 56px;
-}
-.ns .logos.sp-int > * {
-  flex-direction: column;
-  gap: 10px;
-  height: 128px;
-  font-size: 15.5px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  text-align: center;
-  padding: 0 12px;
-}
-.ns .logos.sp-int img,
-.ns .logos.sp-int .sp-mono {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-}
-.ns .logos.sp-int small {
-  font: 500 11px var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--grey);
-}
-/* A brand's own square icon fills the box under the same rounded mask; in
-   the dark theme it needs no light plate (it brings its own colour). */
-.ns .logos.sp-int img.sp-logo-tile {
-  object-fit: cover;
-  padding: 0;
-  background: none;
-}
-.ns .sp-mono {
-  display: grid;
-  place-items: center;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  font-weight: 600;
-  font-size: 17px;
-  color: var(--grey);
-}
-.ns .logos.sp-int > a:focus-visible {
-  outline-offset: -3px;
-  border-radius: 0;
-}
-
 /* ---------- faq ---------- */
 .ns .faq.sp-faq details p:has(+ .sp-faq-links) {
   margin-bottom: 10px;
@@ -329,10 +281,6 @@
   }
   .ns .sp-node-tile {
     border-radius: 12px;
-  }
-  .ns .steps3n.sp-steps {
-    margin-top: 0;
-    margin-bottom: 40px;
   }
 }
 @media (max-width: 520px) {

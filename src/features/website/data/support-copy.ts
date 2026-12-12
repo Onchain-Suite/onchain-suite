@@ -5,8 +5,10 @@
  * add a response time, phone number, chat or status page: none exist.
  */
 
+import { COMPANY } from "@/website/data/brand-facts";
+
 export const SUPPORT_EMAIL = "support@onchainsuite.com";
-export const SECURITY_EMAIL = "security@onchainsuite.com";
+export const SECURITY_EMAIL = COMPANY.securityEmail;
 export const LEGAL_EMAIL = "legal@onchainsuite.com";
 export const PRIVACY_EMAIL = "privacy@onchainsuite.com";
 export const DOCS_HOME = "https://docs.onchainsuite.com";
@@ -19,9 +21,6 @@ export const SUPPORT_HERO = {
   sub: "Questions about your workspace, an integration or your account? Write to us and we'll get back to you.",
   primary: { label: "Email support", href: mailto(SUPPORT_EMAIL) },
   secondary: { label: "Read the docs", href: DOCS_HOME },
-  /** Text equivalent of the decorative hero animation. */
-  artLabel:
-    "The OnchainSuite mark at the centre, linked to HubSpot, Slack, Salesforce, Mailchimp, Intercom, Klaviyo, Attio, Zapier, Kit, Canva, beehiiv and Figma.",
 } as const;
 
 export interface HelpLink {

@@ -14,11 +14,33 @@ export type SlackAlertTopic =
   | "automation.failed"
   | "wallet.large_transfer";
 
+/**
+ * When a `wallet.large_transfer` alert posts. Any limit set must be met; an
+ * enabled rule needs at least one (onchain-backend, 2026-12-12).
+ */
+export interface SlackAlertThreshold {
+  /** Minimum USD value of the transfer. */
+  minUsd: number | null;
+  /** ERC-20 contract, `0x` plus 40 hex; pairs with `minTokenAmount`. */
+  tokenAddress: string | null;
+  /** Minimum amount of that token, as a decimal string (no float rounding). */
+  minTokenAmount: string | null;
+}
+
 /** One topic's rule. `channelId` null: chosen nowhere yet, so nothing posts. */
 export interface SlackAlertRule {
   topic: SlackAlertTopic;
   channelId: string | null;
   enabled: boolean;
+  /**
+   * Slack's code from the last failed post for this rule (`channel_not_found`,
+   * `not_in_channel`, `is_archived`, ...), null when the last post went
+   * through. Read-only: the server keeps it, a PUT does not need to send it
+   * (onchain-backend, 2026-12-12).
+   */
+  error: string | null;
+  /** Only `wallet.large_transfer` uses it; other topics leave it off. */
+  threshold?: SlackAlertThreshold | null;
 }
 
 /** One channel the bot can post to. */
@@ -28,7 +50,9 @@ export interface SlackChannel {
   isPrivate: boolean;
 }
 
-/** `GET /organization/integrations/slack/channels`. */
+/** `GET /organization/integrations/slack/channels`. Answers 400
+ *  `SLACK_NOT_CONNECTED` before Slack is connected and 400
+ *  `SLACK_RECONNECT_REQUIRED` once Slack has rejected the token. */
 export interface SlackChannelList {
   channels: SlackChannel[];
 }
@@ -51,7 +75,8 @@ export interface SlackTestBody {
 }
 
 /** `POST /organization/integrations/slack/test`. `error` is Slack's reason
- *  (`not_in_channel`, ...) when `ok` is false. */
+ *  (`not_in_channel`, ...) when `ok` is false, or ours: `not_connected`,
+ *  `token_refresh_failed` (2026-12-12). */
 export interface SlackTestResult {
   ok: boolean;
   error: string | null;

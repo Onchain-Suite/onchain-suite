@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { LeadAdsEndpoint } from "../contracts";
+import { ConnectionsError } from "./connection-errors";
 import {
   LEAD_ADS_POLL_MS,
   LEAD_ADS_WAIT_MS,
   leadAdsPollInterval,
+  leadAdsSaveMessage,
   leadAdsWaitState,
   maskKey,
   parseTags,
@@ -80,5 +82,31 @@ describe("lead ads helpers", () => {
     expect(toLeadAdsEndpoint(null)).toBeNull();
     expect(toLeadAdsEndpoint({ url: "x" })).toBeNull();
     expect(toLeadAdsEndpoint(endpoint())).toEqual(endpoint());
+  });
+});
+
+describe("leadAdsSaveMessage", () => {
+  it("names a list the workspace does not have", () => {
+    const e = new ConnectionsError(
+      "listId is not a list in this workspace",
+      "BAD_REQUEST",
+      400
+    );
+    expect(leadAdsSaveMessage(e)).toMatch(/Pick another list/);
+  });
+
+  it("names a form id the server cannot take", () => {
+    const e = new ConnectionsError(
+      "formId must be numeric",
+      "BAD_REQUEST",
+      400
+    );
+    expect(leadAdsSaveMessage(e)).toMatch(/Send test data again/);
+  });
+
+  it("falls back to the server's message for anything else", () => {
+    expect(leadAdsSaveMessage(new Error("Boom"))).toBe(
+      "Couldn't save that form. Boom"
+    );
   });
 });

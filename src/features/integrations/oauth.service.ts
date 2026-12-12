@@ -6,6 +6,7 @@ import { getSelectedOrganizationId } from "@/lib/utils";
 import { integration, request } from "./connections.service";
 import type { OauthAuthorizeOptions, OauthStatus } from "./contracts";
 import { ConnectionsError } from "./utils/connection-errors";
+import { safeReturnTo } from "./utils/oauth-return";
 import { toOauthStatus } from "./utils/oauth-status";
 
 export type * from "./contracts/oauth";
@@ -48,8 +49,8 @@ export const oauthService = {
   /**
    * OAuth has to be a top-level navigation (the backend answers with a 302 to
    * the provider). The proxy turns `orgId` into the `x-org-id` header, since a
-   * navigation cannot carry one. `returnTo` must be an app path (it starts
-   * with `/`); anything else is left off rather than sent.
+   * navigation cannot carry one. `returnTo` is sent only when the backend
+   * allowlist would take it (see `safeReturnTo`); otherwise it is left off.
    */
   authorizeUrl(
     connector: string,
@@ -57,12 +58,11 @@ export const oauthService = {
     options: OauthAuthorizeOptions = {}
   ): string {
     const resolved = orgId ?? getSelectedOrganizationId() ?? null;
+    const returnTo = safeReturnTo(options.returnTo);
     const query = [
       ...(resolved ? [`orgId=${encodeURIComponent(resolved)}`] : []),
       ...(options.sandbox && connector === "salesforce" ? ["sandbox=1"] : []),
-      ...(options.returnTo?.startsWith("/")
-        ? [`returnTo=${encodeURIComponent(options.returnTo)}`]
-        : []),
+      ...(returnTo ? [`returnTo=${encodeURIComponent(returnTo)}`] : []),
     ].join("&");
     const path = integration(`oauth/${connector}/authorize`);
     return `${API_BASE_URL}${path}${query ? `?${query}` : ""}`;

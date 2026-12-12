@@ -20,7 +20,7 @@ import { audienceQueries } from "@/audience";
 import type { LeadAdsForm, LeadAdsFormBody } from "@/integrations/contracts";
 import { useLeadAdsForms } from "@/integrations/hooks/use-lead-ads";
 import { isNotDeployed } from "@/integrations/utils/connection-errors";
-import { parseTags } from "@/integrations/utils/lead-ads";
+import { leadAdsSaveMessage, parseTags } from "@/integrations/utils/lead-ads";
 
 const NO_LIST = "__none";
 
@@ -37,6 +37,8 @@ interface FormRowProps {
 
 const FormRow = memo(function FormRow({ form, lists, onSave }: FormRowProps) {
   const [tags, setTags] = useState(form.tags.join(", "));
+  // The server does not know the campaign name (always null today), so the
+  // form id Google sends is the name people can match in Google Ads.
   const title = form.campaignName ?? `Form ${form.formId}`;
   const commitTags = () => {
     const next = parseTags(tags);
@@ -113,7 +115,7 @@ export function LeadAdsFormsTable({ orgId }: LeadAdsFormsTableProps) {
     (formId: string, body: LeadAdsFormBody) =>
       mutate(
         { formId, body },
-        { onError: (e) => toast.error(`Couldn't save that form. ${e.message}`) }
+        { onError: (e) => toast.error(leadAdsSaveMessage(e)) }
       ),
     [mutate]
   );

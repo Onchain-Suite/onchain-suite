@@ -7,6 +7,11 @@ import type {
   SlackChannel,
   SlackTestResult,
 } from "../contracts";
+import {
+  hasThreshold,
+  THRESHOLD_TOPIC,
+  toSlackThreshold,
+} from "./slack-threshold";
 
 /* Slack alert rules: the topic copy, reading the server's answer and editing
  * one rule. Pure: no React, no network. */
@@ -39,7 +44,7 @@ export const SLACK_TOPIC_COPY: Record<SlackAlertTopic, SlackTopicCopy> = {
   },
   "campaign.sent": {
     label: "Campaign sent",
-    when: "A campaign finishes sending.",
+    when: "A campaign finishes sending: email and channel posts (Discord, Telegram, Farcaster, X, WhatsApp).",
   },
   "import.completed": {
     label: "Import finished",
@@ -55,7 +60,7 @@ export const SLACK_TOPIC_COPY: Record<SlackAlertTopic, SlackTopicCopy> = {
   },
   "wallet.large_transfer": {
     label: "Large transfer",
-    when: "A wallet in your audience moves a large amount.",
+    when: "A wallet in your audience moves more than the limit you set.",
   },
 };
 
@@ -73,6 +78,7 @@ export function completeRules(
         topic,
         channelId: null,
         enabled: false,
+        error: null,
       }
   );
 }
@@ -87,6 +93,10 @@ export function toSlackAlerts(raw: unknown): SlackAlerts {
       topic: r.topic,
       channelId: typeof r.channelId === "string" ? r.channelId : null,
       enabled: r.enabled === true,
+      error: typeof r.error === "string" && r.error ? r.error : null,
+      ...(r.topic === THRESHOLD_TOPIC
+        ? { threshold: toSlackThreshold(r.threshold) }
+        : {}),
     });
   }
   return {
@@ -115,8 +125,9 @@ export function toSlackTestResult(raw: unknown): SlackTestResult {
 
 /**
  * Every rule with one topic changed. Choosing a channel for a topic that has
- * none turns it on, since that is what picking a channel means; clearing the
- * channel turns it off, since it has nowhere to post.
+ * none turns it on, since that is what picking a channel means (except a
+ * large-transfer alert with no limit yet); clearing the channel turns it
+ * off, since it has nowhere to post.
  */
 export function updateRule(
   rules: readonly SlackAlertRule[],
@@ -126,29 +137,47 @@ export function updateRule(
   return completeRules(rules).map((r) => {
     if (r.topic !== topic) return r;
     const next = { ...r, ...patch };
+    // A new channel is a fresh start: the old channel's error is not its.
+    if (patch.channelId !== undefined && patch.channelId !== r.channelId)
+      next.error = null;
     if (patch.channelId !== undefined && patch.enabled === undefined) {
-      if (!r.channelId && patch.channelId) next.enabled = true;
+      // A large-transfer alert has nothing to post on until it has a limit.
+      if (
+        !r.channelId &&
+        patch.channelId &&
+        (topic !== THRESHOLD_TOPIC || hasThreshold(next))
+      )
+        next.enabled = true;
       if (!patch.channelId) next.enabled = false;
     }
     return next;
   });
 }
 
-/** What a failed test means, in plain words. */
-export function slackTestMessage(result: SlackTestResult): string {
-  if (result.ok) return "Test sent. Check the channel.";
-  switch (result.error) {
+/** A Slack or server error code in plain words. */
+export function slackErrorMessage(code: string): string {
+  switch (code) {
     case "not_in_channel":
       return "The app isn't in that channel. Invite it there with /invite, then try again.";
     case "channel_not_found":
       return "That channel no longer exists. Pick another.";
     case "is_archived":
-      return "That channel is archived. Pick another.";
+      return "Channel was archived, pick another.";
+    case "not_connected":
+    case "token_refresh_failed":
     case "token_revoked":
     case "invalid_auth":
     case "account_inactive":
       return "Slack disconnected this app. Connect Slack again.";
     default:
-      return "Slack didn't take the test message. Try again.";
+      return "Slack didn't take the last message. Send a test to check.";
   }
+}
+
+/** What a test post's answer means, in plain words. */
+export function slackTestMessage(result: SlackTestResult): string {
+  if (result.ok) return "Test sent. Check the channel.";
+  return result.error
+    ? slackErrorMessage(result.error)
+    : "Slack didn't take the test message. Try again.";
 }

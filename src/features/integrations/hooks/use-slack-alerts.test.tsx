@@ -69,11 +69,12 @@ describe("useSlackAlerts", () => {
         topic: "campaign.sent",
         channelId: "C1",
         enabled: true,
+        error: null,
       })
     );
     expect(svc.saveAlerts).toHaveBeenCalledWith(
       expect.arrayContaining([
-        { topic: "campaign.sent", channelId: "C1", enabled: true },
+        { topic: "campaign.sent", channelId: "C1", enabled: true, error: null },
       ]),
       "org_1"
     );
@@ -81,7 +82,7 @@ describe("useSlackAlerts", () => {
     const saved = {
       team: "Acme",
       rules: completeRules([
-        { topic: "campaign.sent", channelId: "C1", enabled: true },
+        { topic: "campaign.sent", channelId: "C1", enabled: true, error: null },
       ]),
     };
     await act(async () => resolve(saved));
@@ -92,7 +93,12 @@ describe("useSlackAlerts", () => {
     svc.alerts.mockResolvedValue({
       team: "Acme",
       rules: completeRules([
-        { topic: "import.completed", channelId: "C1", enabled: true },
+        {
+          topic: "import.completed",
+          channelId: "C1",
+          enabled: true,
+          error: null,
+        },
       ]),
     });
     svc.saveAlerts.mockRejectedValue(new Error("boom"));

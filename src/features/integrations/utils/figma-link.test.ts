@@ -14,6 +14,17 @@ describe("checkFigmaLink", () => {
     if (check.ok) expect(check.fileKey).toBe("AbCdEf1234567890");
   });
 
+  it("reads the linked frame as a Figma node id", () => {
+    const check = checkFigmaLink(
+      "https://www.figma.com/design/AbCdEf1234567890/x?node-id=12-34&t=abc"
+    );
+    expect(check.ok && check.nodeId).toBe("12:34");
+    const bare = checkFigmaLink(
+      "https://www.figma.com/design/AbCdEf1234567890/x"
+    );
+    expect(bare.ok && bare.nodeId).toBeNull();
+  });
+
   it("asks for a link when empty", () => {
     expect(checkFigmaLink("   ")).toEqual({
       ok: false,

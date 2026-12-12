@@ -196,7 +196,11 @@ export function CanvaDesignPicker({
             );
           }}
         >
-          {picked ? `Import “${picked.title}”` : "Pick a design"}
+          {state.status === "error" && state.retryable && picked
+            ? "Try again"
+            : picked
+              ? `Import “${picked.title}”`
+              : "Pick a design"}
         </Button>
       </div>
     </div>

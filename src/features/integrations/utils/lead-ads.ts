@@ -1,6 +1,7 @@
 import { isJsonObject } from "@/lib/utils";
 
 import type { LeadAdsEndpoint, LeadAdsForm } from "../contracts";
+import { ConnectionsError } from "./connection-errors";
 
 /* Google Lead Ads: reading the server's answers, the key mask and when to
  * keep looking for Google's test data. Pure: no React, no network. */
@@ -106,4 +107,19 @@ export function parseTags(input: string): string[] {
     if (tag) seen.add(tag);
   }
   return [...seen];
+}
+
+/**
+ * Why a form's list or tags did not save. The server answers 400 when the
+ * list is not one of this workspace's lists or the form id is not numeric
+ * (onchain-backend, 2026-12-12); the change is rolled back either way.
+ */
+export function leadAdsSaveMessage(e: unknown): string {
+  if (e instanceof ConnectionsError && e.status === 400) {
+    return /form/i.test(e.message) && !/list/i.test(e.message)
+      ? "Google sent an id this form can't be saved under. Send test data again from Google Ads."
+      : "That list isn't in this workspace any more. Pick another list.";
+  }
+  const detail = e instanceof Error ? ` ${e.message}` : "";
+  return `Couldn't save that form.${detail}`;
 }

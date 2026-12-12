@@ -25,6 +25,7 @@ export interface LeadAdsEndpointDeleted {
 /** One lead form Google has sent from, and where its leads go. */
 export interface LeadAdsForm {
   formId: string;
+  /** Always null today: Google does not send it with the lead (2026-12-12). */
   campaignName: string | null;
   lastLeadAt: string | null;
   leads: number;

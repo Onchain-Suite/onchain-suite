@@ -35,6 +35,7 @@ describe("slackService", () => {
       topic: "campaign.sent",
       channelId: "C1",
       enabled: true,
+      error: null,
     });
     const config = requestSpy.mock.calls[0]?.[0];
     expect(config?.url).toBe("/organization/integrations/slack/alerts");
@@ -46,7 +47,12 @@ describe("slackService", () => {
       data: { success: true, data: { team: null, rules: [] } },
     });
     const rules = [
-      { topic: "import.completed" as const, channelId: "C9", enabled: true },
+      {
+        topic: "import.completed" as const,
+        channelId: "C9",
+        enabled: true,
+        error: null,
+      },
     ];
     await slackService.saveAlerts(rules, "org_1");
     expect(requestSpy.mock.calls[0]?.[0]).toMatchObject({

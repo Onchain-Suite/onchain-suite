@@ -93,6 +93,25 @@ export function withoutOauthParams(search: string): string {
   return rest ? `?${rest}` : "";
 }
 
+/** Where the backend lets a provider hand the person back to (2026-12-12). */
+const RETURN_ROOTS = ["/integrations", "/campaigns"];
+
+/**
+ * `returnTo` as the backend will accept it, or null to leave it off: a clean
+ * path plus query under `/integrations` or `/campaigns`, with no `..`, no
+ * encoded or doubled slashes, no backslash and no fragment. Anything else the
+ * backend would refuse, so it is never sent.
+ */
+export function safeReturnTo(path: string | undefined): string | null {
+  if (!path) return null;
+  const [pathname] = path.split("?");
+  if (/(^|\/)\.\.(\/|$)|%2f|%5c|\\|#|\/\//i.test(path)) return null;
+  const allowed = RETURN_ROOTS.some(
+    (root) => pathname === root || pathname.startsWith(`${root}/`)
+  );
+  return allowed ? path : null;
+}
+
 /**
  * The path to hand the backend as `returnTo`: where the person is now, minus
  * any callback params left from an earlier round trip, so they never stack.

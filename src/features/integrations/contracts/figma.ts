@@ -3,7 +3,10 @@
  * only. Connecting is the shared OAuth flow (`oauth/figma/authorize`).
  */
 
-/** One top-level frame, with the page it sits on. */
+/**
+ * One top-level frame, component or component set, with the page it sits on.
+ * The node a pasted link points at (`node-id`) comes first (2026-12-12).
+ */
 export interface FigmaFrame {
   id: string;
   name: string;

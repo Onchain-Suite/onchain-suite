@@ -145,6 +145,7 @@ export type {
   SlackAlertRule,
   SlackAlerts,
   SlackAlertsBody,
+  SlackAlertThreshold,
   SlackAlertTopic,
   SlackChannel,
   SlackChannelList,

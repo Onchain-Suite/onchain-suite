@@ -4,6 +4,7 @@ import {
   oauthErrorMessage,
   oauthReturnMessage,
   oauthReturnPath,
+  safeReturnTo,
   withoutOauthParams,
 } from "./oauth-return";
 
@@ -100,5 +101,36 @@ describe("oauthReturnPath", () => {
       )
     ).toBe("/campaigns/editor?campaign=c1");
     expect(withoutOauthParams("?connected=figma")).toBe("");
+  });
+});
+
+describe("safeReturnTo", () => {
+  it("keeps clean paths under /integrations and /campaigns", () => {
+    expect(safeReturnTo("/integrations?tab=apps")).toBe(
+      "/integrations?tab=apps"
+    );
+    expect(safeReturnTo("/campaigns/c1/edit?step=message")).toBe(
+      "/campaigns/c1/edit?step=message"
+    );
+    expect(safeReturnTo("/campaigns")).toBe("/campaigns");
+  });
+
+  it("leaves off what the backend would refuse", () => {
+    for (const bad of [
+      undefined,
+      "",
+      "https://evil.example/integrations",
+      "//evil.example",
+      "/automations/a1",
+      "/integrationsx",
+      "/campaigns/../settings",
+      "/campaigns/%2F%2Fevil",
+      "/campaigns/a%5Cb",
+      "/campaigns\\evil",
+      "/campaigns/c1#top",
+      "/campaigns//c1",
+    ]) {
+      expect(safeReturnTo(bad)).toBeNull();
+    }
   });
 });

@@ -61,6 +61,11 @@ export function toError(e: unknown): ConnectionsError {
 export const isNotDeployed = (e: unknown): boolean =>
   e instanceof ConnectionsError && e.code === "NOT_DEPLOYED";
 
+/** Slack rejected the stored token (`SLACK_RECONNECT_REQUIRED`): connect
+ *  again rather than show an error. */
+export const isReconnectRequired = (e: unknown): boolean =>
+  e instanceof ConnectionsError && /RECONNECT_REQUIRED/i.test(e.code);
+
 /**
  * The app is not connected for this workspace (Canva, Figma, Slack). The
  * backend's code is not pinned down yet, so a `*NOT_CONNECTED*` code or a

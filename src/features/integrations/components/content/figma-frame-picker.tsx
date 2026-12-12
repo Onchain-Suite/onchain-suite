@@ -20,7 +20,7 @@ import {
   isNotConnected,
   isNotDeployed,
 } from "@/integrations/utils/connection-errors";
-import { framesByPage } from "@/integrations/utils/content-import";
+import { framesByPage, linkedFrame } from "@/integrations/utils/content-import";
 import { checkFigmaLink } from "@/integrations/utils/figma-link";
 
 const SCALES: readonly FigmaScale[] = [1, 2];
@@ -43,7 +43,8 @@ export function FigmaFramePicker({
   const [link, setLink] = useState("");
   const [linkError, setLinkError] = useState<string | null>(null);
   const [fileUrl, setFileUrl] = useState<string | null>(null);
-  const [picked, setPicked] = useState<FigmaFrame | null>(null);
+  const [nodeId, setNodeId] = useState<string | null>(null);
+  const [chosen, setPicked] = useState<FigmaFrame | null>(null);
   const [scale, setScale] = useState<FigmaScale>(2);
   const { state, run, cancel } = useAbortableImport((img) =>
     onInsert({ ...img, alt: img.name ?? picked?.name ?? "" })
@@ -61,6 +62,11 @@ export function FigmaFramePicker({
     () => framesByPage(frames.data?.frames ?? []),
     [frames.data]
   );
+  // Until someone picks, the frame the link points at is picked for them.
+  const picked = useMemo(
+    () => chosen ?? linkedFrame(frames.data?.frames ?? [], nodeId),
+    [chosen, frames.data, nodeId]
+  );
 
   const find = () => {
     const check = checkFigmaLink(link);
@@ -70,6 +76,7 @@ export function FigmaFramePicker({
     }
     setLinkError(null);
     setPicked(null);
+    setNodeId(check.nodeId);
     setFileUrl(check.url);
   };
 
@@ -213,7 +220,11 @@ export function FigmaFramePicker({
             );
           }}
         >
-          {picked ? `Import “${picked.name}”` : "Pick a frame"}
+          {state.status === "error" && state.retryable && picked
+            ? "Try again"
+            : picked
+              ? `Import “${picked.name}”`
+              : "Pick a frame"}
         </Button>
       </div>
     </div>

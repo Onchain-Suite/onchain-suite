@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ConnectionsError } from "../utils/connection-errors";
-import type { ImportedImage } from "../utils/content-import";
+import { type ImportedImage, importFailure } from "../utils/content-import";
 
 export type ImportState =
   | { status: "idle" }
   | { status: "running" }
-  | { status: "error"; message: string };
+  | { status: "error"; message: string; retryable: boolean };
 
 /**
  * One export at a time, with a Cancel that really stops it: each run gets its
@@ -37,10 +37,7 @@ export function useAbortableImport(onDone: (image: ImportedImage) => void) {
       } catch (e) {
         if (ctrl.signal.aborted) return;
         if (e instanceof ConnectionsError && e.code === "CANCELED") return;
-        setState({
-          status: "error",
-          message: e instanceof Error ? e.message : "The import failed.",
-        });
+        setState({ status: "error", ...importFailure(e) });
       }
     },
     []

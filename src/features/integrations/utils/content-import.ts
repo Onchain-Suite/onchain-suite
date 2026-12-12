@@ -78,6 +78,19 @@ export function toImportedImage(raw: unknown): ImportedImage {
   };
 }
 
+/**
+ * The frame to start on: the one the pasted link points at. The server lists
+ * it first (components and component sets included), so its own id wins and
+ * the first frame stands in when the ids are written differently.
+ */
+export function linkedFrame(
+  frames: readonly FigmaFrame[],
+  nodeId: string | null
+): FigmaFrame | null {
+  if (!nodeId) return null;
+  return frames.find((f) => f.id === nodeId) ?? frames[0] ?? null;
+}
+
 export interface FramePage {
   page: string;
   frames: FigmaFrame[];
@@ -92,4 +105,35 @@ export function framesByPage(frames: readonly FigmaFrame[]): FramePage[] {
     else pages.set(f.page, [f]);
   }
   return [...pages].map(([page, list]) => ({ page, frames: list }));
+}
+
+export interface ImportFailure {
+  message: string;
+  /** Worth another go as is: the provider was slow or had a bad moment. */
+  retryable: boolean;
+}
+
+/**
+ * A failed export in plain words. Canva exports are capped at 60s server side
+ * (504 `CANVA_EXPORT_TIMEOUT`) and a provider failure answers 502; both are
+ * worth retrying (onchain-backend, 2026-12-12).
+ */
+export function importFailure(e: unknown): ImportFailure {
+  if (e instanceof ConnectionsError) {
+    if (e.code === "CANVA_EXPORT_TIMEOUT" || e.status === 504)
+      return {
+        message:
+          "The export took too long. Try again, or pick a single page of a long design.",
+        retryable: true,
+      };
+    if (e.status === 502)
+      return {
+        message: "The export failed on the provider's side. Try again.",
+        retryable: true,
+      };
+  }
+  return {
+    message: e instanceof Error ? e.message : "The import failed.",
+    retryable: false,
+  };
 }

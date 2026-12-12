@@ -5,8 +5,27 @@ const HOSTS = new Set(["figma.com", "www.figma.com"]);
  *  branch form `/design/<key>/branch/<branchKey>`. */
 const PATH = /^\/(file|design|proto)\/([A-Za-z0-9]{10,})(\/|$)/;
 
-export type FigmaLinkCheck =
-  { ok: true; fileKey: string; url: string } | { ok: false; reason: string };
+export interface FigmaLinkOk {
+  ok: true;
+  fileKey: string;
+  url: string;
+  /** The frame the link points at (`node-id=1-2` reads as `1:2`), if any. */
+  nodeId: string | null;
+}
+
+export interface FigmaLinkRejected {
+  ok: false;
+  reason: string;
+}
+
+export type FigmaLinkCheck = FigmaLinkOk | FigmaLinkRejected;
+
+/** Figma writes node ids as `1:2`; links carry them as `1-2`. */
+const toNodeId = (raw: string | null): string | null => {
+  const v = raw?.trim();
+  if (!v) return null;
+  return v.includes(":") ? v : v.replace("-", ":");
+};
 
 /**
  * Checks a pasted link before any request: an https figma.com file, design or
@@ -46,5 +65,10 @@ export function checkFigmaLink(input: string): FigmaLinkCheck {
         "That Figma link doesn't point to a file. Open the file and copy its link.",
     };
   }
-  return { ok: true, fileKey: match[2], url: parsed.toString() };
+  return {
+    ok: true,
+    fileKey: match[2],
+    url: parsed.toString(),
+    nodeId: toNodeId(parsed.searchParams.get("node-id")),
+  };
 }

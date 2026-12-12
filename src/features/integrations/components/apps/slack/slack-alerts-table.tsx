@@ -12,12 +12,21 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 
+import { SlackThresholdEditor } from "@/integrations/components/apps/slack/slack-threshold-editor";
 import type {
   SlackAlertRule,
+  SlackAlertThreshold,
   SlackAlertTopic,
   SlackChannel,
 } from "@/integrations/contracts";
-import { SLACK_TOPIC_COPY } from "@/integrations/utils/slack-alerts";
+import {
+  SLACK_TOPIC_COPY,
+  slackErrorMessage,
+} from "@/integrations/utils/slack-alerts";
+import {
+  hasThreshold,
+  THRESHOLD_TOPIC,
+} from "@/integrations/utils/slack-threshold";
 
 /** Radix Select has no empty value, so "no channel" is this. */
 const NONE = "__none";
@@ -28,6 +37,12 @@ export interface SlackAlertsTableProps {
   onChannel: (topic: SlackAlertTopic, channelId: string | null) => void;
   onEnabled: (topic: SlackAlertTopic, enabled: boolean) => void;
   onTest: (channelId: string) => void;
+  /** Saves the large-transfer limit; `onError` gets the server's refusal. */
+  onThreshold: (
+    topic: SlackAlertTopic,
+    threshold: SlackAlertThreshold | null,
+    onError: (e: Error) => void
+  ) => void;
   /** The channel a test is being sent to, to show that row busy. */
   testing: string | null;
 }
@@ -42,15 +57,24 @@ const SlackAlertRow = memo(function SlackAlertRow({
   onChannel,
   onEnabled,
   onTest,
+  onThreshold,
   testing,
 }: RowProps) {
   const copy = SLACK_TOPIC_COPY[rule.topic];
   const channel = rule.channelId;
+  const limited = rule.topic === THRESHOLD_TOPIC;
+  // Turning it on without a limit would be refused; turning it off is fine.
+  const needsLimit = limited && !rule.enabled && !hasThreshold(rule);
   return (
     <li className="grid gap-2 border-b border-line-subtle px-3 py-3 last:border-0 sm:grid-cols-[minmax(0,1fr)_180px_auto_auto] sm:items-center sm:gap-3">
       <div className="min-w-0">
         <div className="text-sm font-medium text-foreground">{copy.label}</div>
         <div className="text-xs text-muted-foreground">{copy.when}</div>
+        {rule.error ? (
+          <div className="text-xs text-destructive">
+            {slackErrorMessage(rule.error)}
+          </div>
+        ) : null}
       </div>
       <Select
         value={channel ?? NONE}
@@ -75,7 +99,8 @@ const SlackAlertRow = memo(function SlackAlertRow({
       <Switch
         aria-label={`Post ${copy.label} alerts`}
         checked={rule.enabled}
-        disabled={!channel}
+        disabled={!channel || needsLimit}
+        title={needsLimit ? "Set a limit below first" : undefined}
         onCheckedChange={(v) => onEnabled(rule.topic, v)}
       />
       <Button
@@ -87,6 +112,15 @@ const SlackAlertRow = memo(function SlackAlertRow({
       >
         {testing === channel && channel ? "Sending…" : "Send test"}
       </Button>
+      {limited ? (
+        <SlackThresholdEditor
+          threshold={rule.threshold}
+          enabled={rule.enabled}
+          onSave={(threshold, onError) =>
+            onThreshold(rule.topic, threshold, onError)
+          }
+        />
+      ) : null}
     </li>
   );
 });

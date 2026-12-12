@@ -13,7 +13,11 @@ import { SlackAlertsTable } from "./slack-alerts-table";
 import { OauthConnectPanel } from "@/integrations/components/connect/oauth-connect-panel";
 import { useConnection } from "@/integrations/hooks/use-connections";
 import { useSlackAlerts } from "@/integrations/hooks/use-slack-alerts";
-import { isNotDeployed } from "@/integrations/utils/connection-errors";
+import {
+  isNotConnected,
+  isNotDeployed,
+  isReconnectRequired,
+} from "@/integrations/utils/connection-errors";
 import { connectionLabel } from "@/integrations/utils/connections";
 import { APPS_RETURN_TO } from "@/integrations/utils/oauth-return";
 import { slackTestMessage } from "@/integrations/utils/slack-alerts";
@@ -57,6 +61,25 @@ function SlackAlerts({ orgId, fallbackTeam }: SlackAlertsProps) {
   const error = alerts.error ?? channels.error;
   if (error && isNotDeployed(error))
     return <NotAvailable name="Slack alerts" />;
+  // Not connected after all, or Slack rejected the token: connect again,
+  // which is a state to act on, not an error.
+  if (error && (isNotConnected(error) || isReconnectRequired(error))) {
+    return (
+      <div className="flex flex-col gap-3">
+        {isReconnectRequired(error) ? (
+          <p className="text-sm text-muted-foreground">
+            Slack stopped accepting this connection. Reconnect Slack to keep
+            alerts posting; your channel choices are kept.
+          </p>
+        ) : null}
+        <OauthConnectPanel
+          def={SLACK}
+          orgId={orgId}
+          returnTo={APPS_RETURN_TO}
+        />
+      </div>
+    );
+  }
 
   const team = alerts.data?.team ?? fallbackTeam;
   const failed = (e: Error) =>
@@ -101,6 +124,9 @@ function SlackAlerts({ orgId, fallbackTeam }: SlackAlertsProps) {
           }
           onEnabled={(topic, enabled) =>
             setRule({ topic, patch: { enabled } }, failed)
+          }
+          onThreshold={(topic, threshold, onError) =>
+            setRule({ topic, patch: { threshold } }, onError)
           }
           onTest={(channelId) => {
             setTesting(channelId);

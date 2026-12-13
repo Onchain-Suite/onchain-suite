@@ -212,6 +212,32 @@ describe("LogoUpload Component", () => {
     });
   });
 
+  it("keeps Cancel enabled, and Upload locked, once the upload has succeeded", async () => {
+    mockedAxiosPost.mockResolvedValue({
+      data: { success: true },
+    } as unknown as Awaited<ReturnType<typeof axios.post>>);
+
+    render(
+      <LogoUpload
+        showLogoUploadModal={true}
+        setShowLogoUploadModal={setShowLogoUploadModal}
+        logoUploadType="primary"
+      />
+    );
+
+    const file = new File(["dummy content"], "logo.png", { type: "image/png" });
+    fireEvent.change(document.querySelectorAll('input[type="file"]')[0], {
+      target: { files: [file] },
+    });
+    fireEvent.click(screen.getByText("Upload logo"));
+
+    await waitFor(() =>
+      expect(screen.queryByText("logo.png")).not.toBeInTheDocument()
+    );
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Upload logo" })).toBeDisabled();
+  });
+
   it("should merge logoPreview data into the branding cache after upload", async () => {
     mockedAxiosPost.mockResolvedValue({
       data: {

@@ -36,7 +36,7 @@ const get = async (url: string, orgId?: string): Promise<unknown> => {
   return res.data;
 };
 
-export const inAppService = {
+const inAppService = {
   /** `GET /integrations/inapp/status` - publishable keys + live session count. */
   async getStatus(orgId?: string): Promise<InAppStatus> {
     return normalizeInAppStatus(await get("/integrations/inapp/status", orgId));

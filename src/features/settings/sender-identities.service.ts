@@ -23,9 +23,7 @@ export const senderIdentitiesService = {
 export type {
   CreateSenderIdentityBody,
   DomainAuthMap,
-  DomainAuthState,
   DomainProvisionProvider,
-  DomainProvisionRecord,
   DomainProvisionResult,
   DomainStatusResponse,
   SenderDomainRecord,

@@ -76,5 +76,3 @@ export function UsageRows({ state, rows }: UsageRowsProps) {
     </div>
   );
 }
-
-export default UsageRows;

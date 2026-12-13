@@ -1,10 +1,32 @@
 "use client";
 
 import { queryOptions } from "@tanstack/react-query";
-import type { AxiosError, AxiosRequestConfig } from "axios";
+import type { AxiosRequestConfig } from "axios";
 
 import { apiClient } from "@/lib/api-client";
-import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
+import { getSelectedOrganizationId } from "@/lib/utils";
+
+import type {
+  ApnsInput,
+  FcmInput,
+  PushCredential,
+  PushProvider,
+} from "@/settings/types/push-credentials";
+import {
+  asString,
+  normalizeList,
+} from "@/settings/utils/push-credentials-normalize";
+import { toServiceError, unwrapEnvelope } from "@/settings/utils/service-http";
+
+export type {
+  ApnsConfig,
+  ApnsInput,
+  FcmConfig,
+  FcmInput,
+  PushCredential,
+  PushProvider,
+} from "@/settings/types/push-credentials";
+export { explainPushError } from "@/settings/utils/push-credentials-explain";
 
 /**
  * Mobile app push credentials (APNs / FCM) for a workspace.
@@ -19,55 +41,8 @@ import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
  * `verified` and surface `lastError`.
  */
 
-export type PushProvider = "apns" | "fcm";
-
-/** Non-secret APNs config the API echoes back. */
-export interface ApnsConfig {
-  keyId: string;
-  teamId: string;
-  bundleId: string;
-  sandbox: boolean;
-}
-
-/** Non-secret FCM config the API echoes back (extracted from the JSON). */
-export interface FcmConfig {
-  projectId?: string;
-  clientEmail?: string;
-}
-
-export interface PushCredential {
-  provider: PushProvider;
-  config: (ApnsConfig | FcmConfig) & Record<string, unknown>;
-  /** Short hash of the installed key so it's identifiable without exposing it. */
-  fingerprint: string;
-  verified: boolean;
-  verifiedAt: string | null;
-  /** Verbatim provider error when `verified` is false. */
-  lastError: string | null;
-  updatedAt: string;
-}
-
-export interface ApnsInput {
-  /** The `.p8` file contents (read as text). */
-  privateKey: string;
-  keyId: string;
-  teamId: string;
-  bundleId: string;
-  sandbox: boolean;
-}
-
-/** The parsed Firebase service-account JSON; the backend extracts what it needs. */
-export type FcmInput = Record<string, unknown>;
-
 const pickOrgId = (orgId?: string) =>
   orgId ?? getSelectedOrganizationId() ?? null;
-
-const extractData = <T>(payload: unknown): T => {
-  if (isJsonObject(payload) && "data" in payload) {
-    return payload.data as T;
-  }
-  return payload as T;
-};
 
 const request = async <T>(
   config: AxiosRequestConfig,
@@ -82,60 +57,10 @@ const request = async <T>(
 
   try {
     const res = await apiClient.request<T>({ ...config, headers });
-    return extractData<T>(res.data);
+    return unwrapEnvelope<T>(res.data);
   } catch (e) {
-    const err = e as AxiosError<unknown>;
-    const data = err.response?.data;
-    const nestedError =
-      isJsonObject(data) && isJsonObject(data.error) ? data.error : undefined;
-    const message = isJsonObject(nestedError)
-      ? nestedError.message
-      : isJsonObject(data)
-        ? data.message
-        : typeof data === "string"
-          ? data
-          : (err.message ?? "Push credentials request failed");
-    throw new Error(String(message), { cause: e });
+    throw toServiceError(e, "Push credentials request failed");
   }
-};
-
-const asString = (v: unknown): string => (typeof v === "string" ? v : "");
-const asBool = (v: unknown): boolean => v === true;
-const asNullableString = (v: unknown): string | null =>
-  typeof v === "string" && v.length > 0 ? v : null;
-
-/** Coerce one raw credential object into a typed `PushCredential`. */
-const normalizeCredential = (raw: unknown): PushCredential | null => {
-  if (!isJsonObject(raw)) return null;
-  const provider = raw.provider === "fcm" ? "fcm" : "apns";
-  const config = isJsonObject(raw.config) ? raw.config : {};
-  return {
-    provider,
-    config: config as PushCredential["config"],
-    fingerprint: asString(raw.fingerprint),
-    verified: asBool(raw.verified),
-    verifiedAt: asNullableString(raw.verifiedAt),
-    lastError: asNullableString(raw.lastError),
-    updatedAt: asString(raw.updatedAt),
-  };
-};
-
-/** GET / PUT responses may be `{ credentials: [...] }`, a bare array, or a
- *  single credential object - normalize all three to a list. */
-const normalizeList = (payload: unknown): PushCredential[] => {
-  const root = extractData<unknown>(payload);
-  const arr = Array.isArray(root)
-    ? root
-    : isJsonObject(root) && Array.isArray(root.credentials)
-      ? root.credentials
-      : isJsonObject(root) && isJsonObject(root.credential)
-        ? [root.credential]
-        : isJsonObject(root) && typeof root.provider === "string"
-          ? [root]
-          : [];
-  return arr
-    .map((c) => normalizeCredential(c))
-    .filter((c): c is PushCredential => c !== null);
 };
 
 export const pushCredentialsService = {
@@ -211,30 +136,6 @@ export const pushCredentialsService = {
     );
   },
 };
-
-/**
- * Provider error strings are opaque; pair the verbatim `lastError` with a
- * plain-language explanation of what the customer should actually do.
- */
-export function explainPushError(lastError: string | null): string | null {
-  if (!lastError) return null;
-  const map: [RegExp, string][] = [
-    [
-      /InvalidProviderToken/i,
-      "Apple rejected this key. Check the Key ID, or generate a new key.",
-    ],
-    [/TopicDisallowed/i, "This bundle ID doesn't belong to that team."],
-    [/could not sign APNs token/i, "That doesn't look like a valid .p8 file."],
-    [
-      /PERMISSION_DENIED/i,
-      "This service account can't reach that Firebase project.",
-    ],
-  ];
-  for (const [re, msg] of map) {
-    if (re.test(lastError)) return msg;
-  }
-  return null;
-}
 
 export const pushCredentialsKeys = {
   list: (orgId: string | null) =>

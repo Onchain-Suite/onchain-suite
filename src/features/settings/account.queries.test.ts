@@ -2,6 +2,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { accountKeys, accountQueries } from "./account.queries";
+import { OrganizationMembersError } from "@/settings/utils/organization-members-error";
 
 const { get, members } = vi.hoisted(() => ({
   get: vi.fn(),
@@ -48,11 +49,47 @@ describe("accountQueries.members", () => {
     expect(data).toEqual({ members: [{ id: "m" }], invites: [{ id: "i" }] });
   });
 
-  it("a failed half reads as empty rather than failing the card", async () => {
+  it("fails when the members read fails, so a card cannot show it as empty", async () => {
     members.listMembers.mockRejectedValue(new Error("403"));
     members.listInvites.mockResolvedValue([{ id: "i" }]);
-    const data = await client().fetchQuery(accountQueries.members("o1"));
-    expect(data).toEqual({ members: [], invites: [{ id: "i" }] });
+    await expect(
+      client().fetchQuery(accountQueries.members("o1"))
+    ).rejects.toThrow("403");
+  });
+
+  // Changed: this used to pass for any error (new Error("403")); now only a
+  // 401/403 refusal reads as no pending invites.
+  it.each([401, 403])(
+    "reads a %i (role may not list invites) as no pending invites",
+    async (status) => {
+      members.listMembers.mockResolvedValue([{ id: "m" }]);
+      members.listInvites.mockRejectedValue(
+        new OrganizationMembersError("refused", status)
+      );
+      const data = await client().fetchQuery(accountQueries.members("o1"));
+      expect(data).toEqual({ members: [{ id: "m" }], invites: [] });
+    }
+  );
+
+  it.each([500, 429, null])(
+    "fails when the invites read fails with %s, so seats are never undercounted",
+    async (status) => {
+      members.listMembers.mockResolvedValue([{ id: "m" }]);
+      members.listInvites.mockRejectedValue(
+        new OrganizationMembersError("invites down", status)
+      );
+      await expect(
+        client().fetchQuery(accountQueries.members("o1"))
+      ).rejects.toThrow("invites down");
+    }
+  );
+
+  it("fails on a plain error from the invites read", async () => {
+    members.listMembers.mockResolvedValue([{ id: "m" }]);
+    members.listInvites.mockRejectedValue(new Error("boom"));
+    await expect(
+      client().fetchQuery(accountQueries.members("o1"))
+    ).rejects.toThrow("boom");
   });
 });
 

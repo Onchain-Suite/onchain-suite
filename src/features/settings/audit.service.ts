@@ -10,7 +10,7 @@ import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
  * only (the backend 403s otherwise). Cursor-paginated, newest first.
  */
 
-export interface AuditTarget {
+interface AuditTarget {
   kind: string | null;
   id?: string | null;
   label: string;

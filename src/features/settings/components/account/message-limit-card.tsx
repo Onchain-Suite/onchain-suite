@@ -1,31 +1,17 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
-
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 
-import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
-
+import { SettingsFormSkeleton } from "./form-parts/settings-form-skeleton";
+import { SettingsHeaderChip } from "./form-parts/settings-header-chip";
+import { SettingsLoadError } from "./form-parts/settings-load-error";
+import { SettingsSaveFooter } from "./form-parts/settings-save-footer";
+import { SettingsToggleLabel } from "./form-parts/settings-toggle-label";
+import { MessageLimitFields } from "./message-limit-fields";
 import { SettingsCard } from "@/settings/components/settings-card";
-import {
-  messagingSettingsKeys,
-  messagingSettingsQueries,
-} from "@/settings/messaging-settings.queries";
-import { messagingSettingsService } from "@/settings/messaging-settings.service";
-import {
-  describeFrequencyCap,
-  MAX_PER_CONTACT,
-  parseLimitInput,
-  WINDOW_DAYS,
-} from "@/settings/utils/frequency-cap";
-
-const numberCls = "h-9 w-20 text-center tabular-nums";
+import { MESSAGE_LIMIT_COPY } from "@/settings/constants/message-limit";
+import { useMessageLimit } from "@/settings/hooks/use-message-limit";
+import { describeFrequencyCap } from "@/settings/utils/frequency-cap";
 
 /**
  * The workspace message limit: at most N marketing messages per contact
@@ -34,148 +20,55 @@ const numberCls = "h-9 w-20 text-center tabular-nums";
  * Hidden on a backend that does not serve the setting yet.
  */
 export function MessageLimitCard() {
-  const queryClient = useQueryClient();
-  const { role } = useMyOrgRole();
-  const canEdit = role === "OWNER" || role === "ADMIN";
+  const m = useMessageLimit();
 
-  const settingsQuery = useQuery({
-    ...messagingSettingsQueries.frequencyCap(),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  if (m.hidden) return null;
 
-  const settings = settingsQuery.data;
-  const [enabled, setEnabled] = useState(false);
-  const [maxText, setMaxText] = useState(String(MAX_PER_CONTACT.fallback));
-  const [daysText, setDaysText] = useState(String(WINDOW_DAYS.fallback));
-
-  useEffect(() => {
-    if (!settings) return;
-    setEnabled(settings.enabled);
-    setMaxText(String(settings.maxPerContact));
-    setDaysText(String(settings.windowDays));
-  }, [settings]);
-
-  const maxPerContact = parseLimitInput(maxText, MAX_PER_CONTACT);
-  const windowDays = parseLimitInput(daysText, WINDOW_DAYS);
-  const isValid = maxPerContact !== null && windowDays !== null;
-  const isDirty =
-    !!settings &&
-    (enabled !== settings.enabled ||
-      maxPerContact !== settings.maxPerContact ||
-      windowDays !== settings.windowDays);
-
-  const saveMutation = useMutation({
-    mutationFn: () =>
-      messagingSettingsService.updateFrequencyCap({
-        enabled,
-        ...(maxPerContact !== null ? { maxPerContact } : {}),
-        ...(windowDays !== null ? { windowDays } : {}),
-      }),
-    onSuccess: (next) => {
-      queryClient.setQueryData(messagingSettingsKeys.frequencyCap(), next);
-      toast.success("Message limit saved.");
-    },
-    onError: (err) =>
-      toast.error(
-        err instanceof Error ? err.message : "Couldn't save the message limit."
-      ),
-  });
-
-  // An older backend without the setting: nothing to show.
-  if (settingsQuery.isSuccess && settings === null) return null;
-
-  const disabled = !canEdit || saveMutation.isPending;
+  const locked = !m.canEdit || m.isSaving;
 
   return (
     <SettingsCard
       title="Message limit per contact"
       description="Keep any one contact from getting too many marketing messages, across all your journeys."
       action={
-        settings ? (
-          <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-            {describeFrequencyCap(settings)}
-          </span>
+        m.settings ? (
+          <SettingsHeaderChip>
+            {describeFrequencyCap(m.settings)}
+          </SettingsHeaderChip>
         ) : undefined
       }
     >
-      {settingsQuery.isPending ? (
-        <div className="space-y-4">
-          <Skeleton className="h-6 w-full max-w-sm rounded-lg" />
-          <Skeleton className="h-10 w-48 rounded-lg" />
-        </div>
-      ) : settingsQuery.isError || !settings ? (
-        <p className="text-sm text-warning">
-          Couldn&apos;t load the message limit.{" "}
-          <button
-            type="button"
-            onClick={() => settingsQuery.refetch()}
-            className="font-medium text-link hover:underline"
-          >
-            Retry
-          </button>
-        </p>
+      {m.isPending ? (
+        <SettingsFormSkeleton />
+      ) : m.isError || !m.settings ? (
+        <SettingsLoadError
+          message={MESSAGE_LIMIT_COPY.loadFailed}
+          onRetry={m.retry}
+        />
       ) : (
         <div className="space-y-5">
           <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <Label
-                htmlFor="message-limit-enabled"
-                className="cursor-pointer text-sm font-medium"
-              >
-                Limit messages per contact
-              </Label>
-              <p className="text-xs text-muted-foreground">
-                When a journey message would go over the limit, that message is
-                skipped and the contact moves on to the next step.
-              </p>
-            </div>
+            <SettingsToggleLabel
+              htmlFor="message-limit-enabled"
+              label="Limit messages per contact"
+              description="When a journey message would go over the limit, that message is skipped and the contact moves on to the next step."
+            />
             <Switch
               id="message-limit-enabled"
-              checked={enabled}
-              disabled={disabled}
-              onCheckedChange={setEnabled}
+              checked={m.draft.enabled}
+              disabled={locked}
+              onCheckedChange={(enabled) => m.patchDraft({ enabled })}
               className="data-[state=checked]:bg-primary"
             />
           </div>
 
-          <div
-            className={`flex flex-wrap items-center gap-2 border-t border-border/50 pt-5 text-sm text-foreground ${enabled ? "" : "opacity-60"}`}
-          >
-            <span>At most</span>
-            <Input
-              type="number"
-              inputMode="numeric"
-              min={MAX_PER_CONTACT.min}
-              max={MAX_PER_CONTACT.max}
-              aria-label="Messages per contact"
-              aria-invalid={maxPerContact === null}
-              value={maxText}
-              disabled={disabled || !enabled}
-              onChange={(e) => setMaxText(e.target.value)}
-              className={numberCls}
-            />
-            <span>messages per contact every</span>
-            <Input
-              type="number"
-              inputMode="numeric"
-              min={WINDOW_DAYS.min}
-              max={WINDOW_DAYS.max}
-              aria-label="Days"
-              aria-invalid={windowDays === null}
-              value={daysText}
-              disabled={disabled || !enabled}
-              onChange={(e) => setDaysText(e.target.value)}
-              className={numberCls}
-            />
-            <span>days</span>
-          </div>
-          {!isValid ? (
-            <p className="text-xs text-destructive">
-              Use {MAX_PER_CONTACT.min} to {MAX_PER_CONTACT.max} messages and{" "}
-              {WINDOW_DAYS.min} to {WINDOW_DAYS.max} days.
-            </p>
-          ) : null}
+          <MessageLimitFields
+            draft={m.draft}
+            onChange={m.patchDraft}
+            maxValid={m.maxValid}
+            daysValid={m.daysValid}
+            disabled={locked}
+          />
 
           <p className="text-xs leading-relaxed text-muted-foreground">
             Transactional emails, like receipts and one-time codes, never count
@@ -183,22 +76,13 @@ export function MessageLimitCard() {
             are always sent.
           </p>
 
-          {canEdit ? (
-            <div className="flex justify-end">
-              <Button
-                type="button"
-                className="rounded-xl"
-                disabled={!isDirty || !isValid || saveMutation.isPending}
-                onClick={() => saveMutation.mutate()}
-              >
-                {saveMutation.isPending ? "Saving…" : "Save changes"}
-              </Button>
-            </div>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              Only owners and admins can change the message limit.
-            </p>
-          )}
+          <SettingsSaveFooter
+            canEdit={m.canEdit}
+            disabled={!m.isDirty || !m.isValid || m.isSaving}
+            pending={m.isSaving}
+            onSave={m.save}
+            readOnlyNote={MESSAGE_LIMIT_COPY.readOnlyNote}
+          />
         </div>
       )}
     </SettingsCard>

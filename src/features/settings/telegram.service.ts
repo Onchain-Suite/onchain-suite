@@ -1,9 +1,21 @@
 "use client";
 
-import type { AxiosError, AxiosRequestConfig } from "axios";
+import type { AxiosRequestConfig } from "axios";
 
 import { apiClient } from "@/lib/api-client";
 import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
+
+import type {
+  TelegramConnection,
+  TelegramOptInLink,
+} from "@/settings/types/telegram";
+import { toServiceError, unwrapEnvelope } from "@/settings/utils/service-http";
+
+export type {
+  TelegramConnection,
+  TelegramOptInLink,
+} from "@/settings/types/telegram";
+export { explainTelegramError } from "@/settings/utils/telegram-explain";
 
 /**
  * Telegram channel connection for a workspace (connect-existing / BYO bot).
@@ -21,33 +33,8 @@ import { getSelectedOrganizationId, isJsonObject } from "@/lib/utils";
 
 const CONNECTOR = "telegram";
 
-export interface TelegramConnection {
-  /** Non-secret bot info the API echoes back, e.g. `{ username, botId }`. */
-  config: Record<string, unknown>;
-  /** Short hash of the installed token so it's identifiable without exposing it. */
-  fingerprint: string;
-  verified: boolean;
-  verifiedAt: string | null;
-  /** Verbatim Telegram error when `verified` is false. */
-  lastError: string | null;
-  updatedAt: string;
-}
-
-export interface TelegramOptInLink {
-  url: string;
-  payload: string;
-  expiresInSeconds: number;
-}
-
 const pickOrgId = (orgId?: string) =>
   orgId ?? getSelectedOrganizationId() ?? null;
-
-const extractData = <T>(payload: unknown): T => {
-  if (isJsonObject(payload) && "data" in payload) {
-    return payload.data as T;
-  }
-  return payload as T;
-};
 
 const request = async <T>(
   config: AxiosRequestConfig,
@@ -62,20 +49,9 @@ const request = async <T>(
 
   try {
     const res = await apiClient.request<T>({ ...config, headers });
-    return extractData<T>(res.data);
+    return unwrapEnvelope<T>(res.data);
   } catch (e) {
-    const err = e as AxiosError<unknown>;
-    const data = err.response?.data;
-    const nestedError =
-      isJsonObject(data) && isJsonObject(data.error) ? data.error : undefined;
-    const message = isJsonObject(nestedError)
-      ? nestedError.message
-      : isJsonObject(data)
-        ? data.message
-        : typeof data === "string"
-          ? data
-          : (err.message ?? "Telegram request failed");
-    throw new Error(String(message), { cause: e });
+    throw toServiceError(e, "Telegram request failed");
   }
 };
 
@@ -99,7 +75,7 @@ const normalizeConnection = (raw: unknown): TelegramConnection | null => {
 
 /** The connections list may be an array of summaries; find the telegram one. */
 const findTelegram = (payload: unknown): TelegramConnection | null => {
-  const root = extractData<unknown>(payload);
+  const root = unwrapEnvelope<unknown>(payload);
   const arr = Array.isArray(root)
     ? root
     : isJsonObject(root) && Array.isArray(root.connections)
@@ -134,7 +110,7 @@ export const telegramService = {
       orgId
     );
     return (
-      normalizeConnection(extractData<unknown>(payload)) ?? {
+      normalizeConnection(unwrapEnvelope<unknown>(payload)) ?? {
         config: {},
         fingerprint: "",
         verified: false,
@@ -154,7 +130,7 @@ export const telegramService = {
       { method: "POST", url: "/organization/connections/telegram/activate" },
       orgId
     );
-    const data = extractData<unknown>(payload);
+    const data = unwrapEnvelope<unknown>(payload);
     return { url: isJsonObject(data) ? asString(data.url) : "" };
   },
 
@@ -171,7 +147,7 @@ export const telegramService = {
       },
       orgId
     );
-    const data = extractData<unknown>(payload);
+    const data = unwrapEnvelope<unknown>(payload);
     return {
       url: isJsonObject(data) ? asString(data.url) : "",
       payload: isJsonObject(data) ? asString(data.payload) : "",
@@ -190,23 +166,3 @@ export const telegramService = {
     );
   },
 };
-
-/** Map an opaque Telegram error to plain-language guidance. */
-export function explainTelegramError(lastError: string | null): string | null {
-  if (!lastError) return null;
-  const map: [RegExp, string][] = [
-    [
-      /unauthorized|401|invalid token/i,
-      "Telegram rejected this token. Copy it again from @BotFather.",
-    ],
-    [
-      /not found|404/i,
-      "That bot doesn't exist. Check the token from @BotFather.",
-    ],
-    [/TELEGRAM_NOT_CONNECTED/i, "Connect the bot token first, then activate."],
-  ];
-  for (const [re, msg] of map) {
-    if (re.test(lastError)) return msg;
-  }
-  return null;
-}

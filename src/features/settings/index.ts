@@ -1,7 +1,7 @@
-export { accountKeys, accountQueries } from "./account.queries";
+export { accountQueries } from "./account.queries";
 export type { HoldoutPolicy } from "./holdout.service";
-export { holdoutKeys, holdoutQueries, holdoutService } from "./holdout.service";
-export { inAppKeys, inAppQueries, inAppService } from "./inapp.service";
+export { holdoutQueries } from "./holdout.service";
+export { inAppQueries } from "./inapp.service";
 export {
   INVITE_RATE_LIMIT_MESSAGE,
   isRateLimitError,
@@ -17,11 +17,7 @@ export {
   projectSettingsService,
 } from "./project-settings.service";
 export type { PushCredential } from "./push-credentials.service";
-export {
-  pushCredentialsKeys,
-  pushCredentialsQueries,
-  pushCredentialsService,
-} from "./push-credentials.service";
+export { pushCredentialsQueries } from "./push-credentials.service";
 export type {
   DomainAuthMap,
   SenderDomainRecord,
@@ -33,8 +29,7 @@ export {
   senderIdentitiesSelectors,
   senderIdentitiesService,
 } from "./sender-identities.service";
-export { smartSendingKeys, smartSendingQueries } from "./smart-sending.queries";
-export { smartSendingService } from "./smart-sending.service";
+export { smartSendingQueries } from "./smart-sending.queries";
 export { explainTelegramError, telegramService } from "./telegram.service";
 export type { InAppStatus } from "./utils/inapp-status";
 export { inAppHasPublishableKey } from "./utils/inapp-status";

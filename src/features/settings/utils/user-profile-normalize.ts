@@ -1,33 +1,9 @@
-"use client";
-
-import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
-
-import { apiClient } from "@/lib/api-client";
-import { authClient } from "@/lib/auth-client";
 import { isJsonObject } from "@/lib/utils";
 
-import { userProfileKeys } from "@/settings/profile.queries";
-
-export interface UserProfilePreferenceField {
-  id: "productUpdates" | "tips" | "marketing" | "zkIntegration";
-  label: string;
-  value: boolean;
-  payloadKey?: string;
-}
-
-export interface UserProfileData {
-  rawProfile: Record<string, unknown>;
-  fullName: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  timezone: string;
-  updatedAt?: string;
-  passwordChangedAt?: string;
-  twoFactorEnabled: boolean;
-  preferences: UserProfilePreferenceField[];
-}
+import type {
+  UserProfileData,
+  UserProfilePreferenceField,
+} from "@/settings/types/user-profile";
 
 const pickString = (...values: unknown[]) => {
   for (const value of values) {
@@ -134,7 +110,7 @@ const resolvePreference = (
   return null;
 };
 
-const normalizeUserProfile = (
+export const normalizeUserProfile = (
   payload: unknown,
   sessionUser: Record<string, unknown> | null,
   fallbackTimezone: string
@@ -199,42 +175,3 @@ const normalizeUserProfile = (
     preferences,
   };
 };
-
-export function useUserProfile() {
-  const { data: session, isPending } = authClient.useSession();
-  const fallbackTimezone = useMemo(
-    () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
-    []
-  );
-  const sessionUser = useMemo(
-    () =>
-      isJsonObject(session?.user)
-        ? (session.user as Record<string, unknown>)
-        : null,
-    [session?.user]
-  );
-
-  const query = useQuery({
-    queryKey: userProfileKeys.detail(),
-    queryFn: async () => {
-      const response = await apiClient.get("/user/profile", {
-        headers: {
-          "x-onchain-silent-error": "1",
-        },
-      });
-      return normalizeUserProfile(response.data, sessionUser, fallbackTimezone);
-    },
-    enabled: !isPending,
-    retry: false,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 15 * 60 * 1000,
-    refetchOnMount: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
-
-  return {
-    ...query,
-    data: query.data,
-  };
-}

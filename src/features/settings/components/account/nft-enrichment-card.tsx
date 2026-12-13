@@ -1,19 +1,13 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 
-import { useAccountOrg } from "@/hooks/client/use-account-org";
-
-import { SettingsCard } from "../settings-card";
-import {
-  intelligenceKeys,
-  intelligenceQueries,
-  intelligenceService,
-} from "@/intelligence";
+import { MissingValue } from "./form-parts/missing-value";
+import { SettingsLoadError } from "./form-parts/settings-load-error";
+import { SettingsCard } from "@/settings/components/settings-card";
+import { useNftEnrichment } from "@/settings/hooks/use-nft-enrichment";
 
 /**
  * Per-org NFT-enrichment control. NFT holdings (ERC-1155 vault shares, ERC-721
@@ -22,64 +16,7 @@ import {
  * a vault/NFT token is found; the switch is the manual override.
  */
 export function NftEnrichmentCard() {
-  const { organizationId } = useAccountOrg();
-  const queryClient = useQueryClient();
-
-  const query = useQuery({
-    ...intelligenceQueries.nftEnrichment(organizationId),
-    enabled: Boolean(organizationId),
-  });
-
-  const enabled = query.data?.includeNfts === true;
-
-  const invalidate = () =>
-    queryClient.invalidateQueries({
-      queryKey: intelligenceKeys.nftEnrichment(organizationId),
-    });
-
-  const setMutation = useMutation({
-    mutationFn: (next: boolean) =>
-      intelligenceService.setNftEnrichment(next, organizationId ?? undefined),
-    onSuccess: async (res) => {
-      await invalidate();
-      toast.success(
-        res.includeNfts
-          ? "NFT enrichment on - vault/NFT holdings will be captured."
-          : "NFT enrichment off - halves the on-chain cost per wallet."
-      );
-    },
-    onError: (e) =>
-      toast.error(
-        e instanceof Error ? e.message : "Couldn't update NFT enrichment"
-      ),
-  });
-
-  const detectMutation = useMutation({
-    mutationFn: () =>
-      intelligenceService.autoDetectNftEnrichment(organizationId ?? undefined),
-    onSuccess: async (res) => {
-      await invalidate();
-      if (res.changed) {
-        toast.success(
-          `Found a ${res.nftStandardFound?.toUpperCase()} contract - NFT enrichment enabled.`
-        );
-      } else if (res.nftStandardFound) {
-        toast.success(
-          `Found a ${res.nftStandardFound?.toUpperCase()} contract; your existing setting was kept.`
-        );
-      } else {
-        toast.info(
-          `Scanned ${res.contractsScanned} contract${
-            res.contractsScanned === 1 ? "" : "s"
-          } - no ERC-1155/721 (vault) token found.`
-        );
-      }
-    },
-    onError: (e) =>
-      toast.error(e instanceof Error ? e.message : "Couldn't scan contracts"),
-  });
-
-  const busy = setMutation.isPending || query.isLoading;
+  const nft = useNftEnrichment();
 
   return (
     <SettingsCard
@@ -92,29 +29,33 @@ export function NftEnrichmentCard() {
             variant="outline"
             size="sm"
             className="rounded-lg"
-            disabled={detectMutation.isPending || !organizationId}
-            onClick={() => detectMutation.mutate()}
+            disabled={nft.isDetecting || !nft.hasOrg}
+            onClick={nft.autoDetect}
           >
-            {detectMutation.isPending ? "Scanning…" : "Auto-detect"}
+            {nft.isDetecting ? "Scanning…" : "Auto-detect"}
           </Button>
           <Switch
-            checked={enabled}
-            disabled={busy || !organizationId}
-            onCheckedChange={(next) => setMutation.mutate(next)}
+            checked={nft.enabled}
+            disabled={nft.busy || !nft.hasOrg}
+            onCheckedChange={nft.setEnabled}
             aria-label="Toggle NFT enrichment"
           />
         </div>
       }
     >
-      <p className="text-sm text-muted-foreground">
-        {query.data?.includeNfts === null
-          ? "Following the platform default."
-          : enabled
-            ? "On for this organization - NFT/vault holdings are included."
-            : "Off for this organization - NFT/vault holdings are skipped."}{" "}
-        Auto-detect scans your tracked contracts and enables this when it finds
-        an ERC-1155 or ERC-721 token.
-      </p>
+      {nft.isError ? (
+        <SettingsLoadError
+          message="Couldn't load the NFT enrichment setting."
+          onRetry={nft.retry}
+        />
+      ) : nft.isLoading ? (
+        <Skeleton className="h-5 w-64 rounded-lg" />
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {nft.statusText ?? <MissingValue />} Auto-detect scans your tracked
+          contracts and enables this when it finds an ERC-1155 or ERC-721 token.
+        </p>
+      )}
     </SettingsCard>
   );
 }

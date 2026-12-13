@@ -7,9 +7,7 @@ export type {
 export type {
   CreateSenderIdentityBody,
   DomainAuthMap,
-  DomainAuthState,
   DomainProvisionProvider,
-  DomainProvisionRecord,
   DomainProvisionResult,
   DomainStatusResponse,
   SenderDomainRecord,
@@ -18,11 +16,6 @@ export type {
 } from "./sender-identities";
 export type {
   SendingApproval,
-  SendingApprovalLimits,
-  SendingApprovalStatus,
-  SendingApprovalTier,
-  SendingProfile,
-  SendingProfileField,
   SendingProjectType,
   UpdateSendingProfileBody,
 } from "./sending-approval";

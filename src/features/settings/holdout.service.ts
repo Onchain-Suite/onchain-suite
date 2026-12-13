@@ -86,7 +86,7 @@ const toNumber = (value: unknown, fallback: number): number =>
   typeof value === "number" && Number.isFinite(value) ? value : fallback;
 
 /** Normalize the response so callers always get concrete values. */
-export const normalizeHoldoutPolicy = (payload: unknown): HoldoutPolicy => {
+const normalizeHoldoutPolicy = (payload: unknown): HoldoutPolicy => {
   const root = extractData<unknown>(payload);
   const obj = isJsonObject(root) ? root : {};
   return {
@@ -124,7 +124,7 @@ export const holdoutService = {
   },
 };
 
-export const holdoutKeys = {
+const holdoutKeys = {
   settings: (orgId: string | null) =>
     ["organization", "settings", "holdout", orgId] as const,
 };

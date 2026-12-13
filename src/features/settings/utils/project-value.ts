@@ -7,15 +7,15 @@
  */
 
 /** 10000 bps = 100%. Mirrors `MAX_FEE_BPS` on the backend. */
-export const MAX_FEE_BPS = 10_000;
+const MAX_FEE_BPS = 10_000;
 /** Mirrors `MAX_REVENUE_EVENTS` on the backend DTO (`@ArrayMaxSize`). */
 export const MAX_REVENUE_EVENTS = 50;
 /** What the backend reads when `amountField` is omitted. */
 export const DEFAULT_REVENUE_AMOUNT_FIELD = "revenue_usd";
 /** Mirrors `REVENUE_EVENT_NAME_PATTERN`; a mismatch is a 400 on save. */
-export const REVENUE_EVENT_NAME_PATTERN = /^[a-zA-Z0-9_.:-]{1,64}$/;
+const REVENUE_EVENT_NAME_PATTERN = /^[a-zA-Z0-9_.:-]{1,64}$/;
 /** Mirrors `REVENUE_AMOUNT_FIELD_PATTERN`: a top-level payload key. */
-export const REVENUE_AMOUNT_FIELD_PATTERN = /^[A-Za-z0-9_]{1,64}$/;
+const REVENUE_AMOUNT_FIELD_PATTERN = /^[A-Za-z0-9_]{1,64}$/;
 
 export type PercentParse =
   { ok: true; feeBps: number | undefined } | { ok: false; error: string };

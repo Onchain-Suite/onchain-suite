@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { subscriptionStatus } from "./subscription-status";
+import { subscriptionStatus, toTitle } from "./subscription-status";
 
 const sub = (over: Record<string, unknown> = {}) => ({
   hasSubscription: true,
@@ -11,6 +11,20 @@ const sub = (over: Record<string, unknown> = {}) => ({
   plan: "launch",
   planExpiresAt: "2026-11-24T12:00:00.000Z",
   ...over,
+});
+
+describe("toTitle", () => {
+  it("replaces underscores with spaces and sentence-cases the result", () => {
+    expect(toTitle("past_due")).toBe("Past due");
+    expect(toTitle("incomplete_expired")).toBe("Incomplete expired");
+    expect(toTitle("PAST_DUE")).toBe("Past due");
+    expect(toTitle("active")).toBe("Active");
+  });
+
+  it("is empty for nothing", () => {
+    expect(toTitle("")).toBe("");
+    expect(toTitle("_")).toBe("");
+  });
 });
 
 describe("subscriptionStatus", () => {
@@ -71,5 +85,13 @@ describe("subscriptionStatus", () => {
       label: "Active",
       tone: "pending",
     });
+  });
+});
+
+describe("subscriptionStatus, unlisted statuses", () => {
+  it("reads an unlisted status without underscores", () => {
+    expect(
+      subscriptionStatus(sub({ status: "incomplete_expired" })).label
+    ).toBe("Incomplete expired");
   });
 });

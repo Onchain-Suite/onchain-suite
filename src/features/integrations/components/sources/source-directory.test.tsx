@@ -105,13 +105,13 @@ describe("SourceDirectory with apps", () => {
     ).toBeNull();
   });
 
-  it("opens the app's own dialog from its card", () => {
+  it("opens the app's own dialog from its card", async () => {
     renderDirectory();
     fireEvent.click(
       within(section("Apps")).getByRole("button", { name: /^Canva/ })
     );
     expect(
-      screen.getByRole("dialog", { name: "Dialog Canva" })
+      await screen.findByRole("dialog", { name: "Dialog Canva" })
     ).toBeInTheDocument();
   });
 
@@ -126,10 +126,10 @@ describe("SourceDirectory with apps", () => {
     expect(screen.getByRole("button", { name: /^Figma/ })).toBeInTheDocument();
   });
 
-  it("opens the app a deep link or OAuth return names", () => {
+  it("opens the app a deep link or OAuth return names", async () => {
     renderDirectory({ reopenApp: "slack" });
     expect(
-      screen.getByRole("dialog", { name: "Dialog Slack" })
+      await screen.findByRole("dialog", { name: "Dialog Slack" })
     ).toBeInTheDocument();
   });
 });

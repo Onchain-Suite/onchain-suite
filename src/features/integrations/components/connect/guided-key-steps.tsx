@@ -6,6 +6,8 @@ import {
 import { Icon } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
+import { ConnectFacts } from "./connect-facts";
+import { useConnectFacts } from "@/integrations/hooks/use-connect-facts";
 import type { ConnectRecipe } from "@/integrations/types/connect-recipe";
 
 export interface GuidedKeyStepsProps {
@@ -19,22 +21,34 @@ export interface GuidedKeyStepsProps {
  */
 export function GuidedKeySteps({ recipe }: GuidedKeyStepsProps) {
   const { keyPage, permissions = [], steps = [] } = recipe;
+  const factsMode = useConnectFacts();
   return (
     <div className="space-y-3 text-sm">
-      <dl className="grid gap-2">
-        <div className="space-y-0.5">
-          <dt className="text-xs font-medium text-foreground">
-            Who should connect
-          </dt>
-          <dd className="text-muted-foreground">{recipe.whoShouldConnect}</dd>
-        </div>
-        <div className="space-y-0.5">
-          <dt className="text-xs font-medium text-foreground">What we read</dt>
-          <dd className="text-muted-foreground">
-            {recipe.whatWeRead.join(", ")}. We never write to {recipe.name}.
-          </dd>
-        </div>
-      </dl>
+      {factsMode === "compact" ? (
+        <ConnectFacts
+          facts={[
+            { label: "Who should connect", value: recipe.whoShouldConnect },
+          ]}
+        />
+      ) : null}
+      {factsMode === "full" ? (
+        <dl className="grid gap-2">
+          <div className="space-y-0.5">
+            <dt className="text-xs font-medium text-foreground">
+              Who should connect
+            </dt>
+            <dd className="text-muted-foreground">{recipe.whoShouldConnect}</dd>
+          </div>
+          <div className="space-y-0.5">
+            <dt className="text-xs font-medium text-foreground">
+              What we read
+            </dt>
+            <dd className="text-muted-foreground">
+              {recipe.whatWeRead.join(", ")}. We never write to {recipe.name}.
+            </dd>
+          </div>
+        </dl>
+      ) : null}
 
       {steps.length > 0 ? (
         <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">

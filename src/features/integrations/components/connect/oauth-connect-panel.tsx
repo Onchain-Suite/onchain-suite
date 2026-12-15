@@ -17,7 +17,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { useMyOrgRole } from "@/hooks/client/use-my-org-role";
 
+import { ConnectFacts } from "./connect-facts";
 import { OAUTH_PROVIDER_COPY } from "@/integrations/data/oauth-providers";
+import { useConnectFacts } from "@/integrations/hooks/use-connect-facts";
 import { useOauthAvailability } from "@/integrations/hooks/use-oauth-status";
 import { oauthService } from "@/integrations/oauth.service";
 import type { ConnectorDef } from "@/integrations/types/connectors";
@@ -66,6 +68,7 @@ export function OauthConnectPanel({
   const canConnect = role === "OWNER" || role === "ADMIN";
   const [pending, setPending] = useState(false);
   const [sandbox, setSandbox] = useState(false);
+  const factsMode = useConnectFacts();
   const sandboxId = useId();
 
   // Back from the provider with the browser's back button: the page can be
@@ -187,12 +190,21 @@ export function OauthConnectPanel({
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">
-        You&apos;ll sign in at {def.label}, approve access, and come back here.
-        {copy?.writes ? "" : ` We only read from ${def.label}, never write.`}
-      </p>
+      {factsMode === "full" ? (
+        <p className="text-sm text-muted-foreground">
+          You&apos;ll sign in at {def.label}, approve access, and come back
+          here.
+          {copy?.writes ? "" : ` We only read from ${def.label}, never write.`}
+        </p>
+      ) : null}
 
-      {copy ? (
+      {copy && factsMode === "compact" ? (
+        <ConnectFacts
+          facts={[{ label: "Who should connect", value: copy.who }]}
+        />
+      ) : null}
+
+      {copy && factsMode === "full" ? (
         <dl className="grid gap-2 text-sm">
           <div className="space-y-0.5">
             <dt className="text-xs font-medium text-foreground">

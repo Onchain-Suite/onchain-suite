@@ -16,9 +16,11 @@ import type {
   MigrateFieldMapping,
   MigrateSettings,
 } from "@/integrations/contracts";
+import { bringOverFor } from "@/integrations/data/recipes/bring-over";
 import { setupLimitsFor } from "@/integrations/data/recipes/migrate-setup-limits";
 import { useSaveMigrateSettings } from "@/integrations/hooks/use-migrate-setup";
 import type { ConnectorDef } from "@/integrations/types/connectors";
+import { applyBringOver } from "@/integrations/utils/bring-over";
 import {
   mergeSettings,
   SETUP_STEPS,
@@ -30,6 +32,9 @@ export interface SetupWizardProps {
   def: ConnectorDef;
   discovery: MigrateDiscovery;
   saved: MigrateSettings | null;
+  /** What was picked under "Migrate from <tool>" before connecting, laid over
+   *  the first draft. Pass it only while nothing is saved. */
+  picks?: string[] | null;
   /** After a successful save. */
   onDone: (saved: MigrateSettings) => void;
   /** Leave without saving: Skip the first time, Cancel when editing. */
@@ -48,13 +53,16 @@ export function SetupWizard({
   def,
   discovery,
   saved,
+  picks = null,
   onDone,
   onClose,
   closeLabel,
 }: SetupWizardProps) {
-  const [draft, setDraft] = useState<MigrateSettings>(() =>
-    mergeSettings(def.id, discovery, saved)
-  );
+  const [draft, setDraft] = useState<MigrateSettings>(() => {
+    const merged = mergeSettings(def.id, discovery, saved);
+    const spec = bringOverFor(def.id);
+    return spec ? applyBringOver(merged, discovery, spec, picks) : merged;
+  });
   const [at, setAt] = useState(0);
   const [tried, setTried] = useState(false);
   const save = useSaveMigrateSettings(def.id);

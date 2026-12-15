@@ -13,7 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 import type { CommerceProvider } from "@/integrations/contracts";
 import { useCommerceMutations } from "@/integrations/hooks/use-commerce";
@@ -106,18 +106,16 @@ export function CommerceDisconnect({
                 Pause sync instead
               </Button>
             ) : null}
-            <AlertDialogAction asChild>
-              <Button
-                variant="destructive"
-                onClick={() =>
-                  disconnect.mutate(undefined, {
-                    onSuccess: () => toast.success(`${label} disconnected`),
-                    onError: (e) => toast.error(commerceErrorText(e)),
-                  })
-                }
-              >
-                Disconnect
-              </Button>
+            <AlertDialogAction
+              className={buttonVariants({ variant: "destructive" })}
+              onClick={() =>
+                disconnect.mutate(undefined, {
+                  onSuccess: () => toast.success(`${label} disconnected`),
+                  onError: (e) => toast.error(commerceErrorText(e)),
+                })
+              }
+            >
+              Disconnect
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

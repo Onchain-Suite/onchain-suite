@@ -136,7 +136,8 @@ export const METRICS: MetricDef[] = [
       "Contacts you can reach by email, by in-app push, by both, or by wallet only.",
     group: "Audience",
     sources: ["audienceReport"],
-    charts: PARTS,
+    // Not a pie or donut: the groups overlap, so they are not parts of one whole.
+    charts: ["hbar", "bar", "table"],
     periodic: false,
   },
   {

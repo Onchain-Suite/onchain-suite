@@ -152,7 +152,7 @@ export const BUILT_IN_LAYOUTS: Record<BuiltInDashboardId, LayoutCard[]> = {
       title: "Reachable by channel",
       meta: "Contacts today",
       metric: "reachability",
-      chart: "donut",
+      chart: "hbar",
       span: 1,
     },
   ],

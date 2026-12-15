@@ -70,8 +70,9 @@ export function CohortGridCard() {
                       <td key={k} className="an-cohort__c">
                         <span
                           style={{
-                            background: `color-mix(in srgb, var(--action-primary) ${Math.round(v * 0.85)}%, transparent)`,
-                            color: v > 55 ? "#fff" : undefined,
+                            background: `color-mix(in srgb, var(--primary) ${Math.round(v * 0.7)}%, transparent)`,
+                            color:
+                              v > 60 ? "var(--primary-foreground)" : undefined,
                           }}
                         >
                           {Math.round(v)}%

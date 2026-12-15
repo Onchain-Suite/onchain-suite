@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { type ChartRow, type ChartSeries, seriesConfig } from "./chart-series";
 import {
   activeDot,
-  formatPlotValue,
+  formatAxisValue,
   PLOT_CURSOR,
   type PlotUnit,
 } from "./plot-style";
@@ -81,7 +81,7 @@ export function AnalyticsAreaChart({
           axisLine={false}
           width={44}
           tickMargin={6}
-          tickFormatter={(v) => formatPlotValue(v, unit)}
+          tickFormatter={(v) => formatAxisValue(v, unit)}
         />
         <ChartTooltip
           cursor={PLOT_CURSOR}

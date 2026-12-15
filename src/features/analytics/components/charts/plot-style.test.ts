@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPlotValue, seriesExtremes } from "./plot-style";
+import { formatAxisValue, formatPlotValue, seriesExtremes } from "./plot-style";
 
 const rows = (values: Array<number | null>) =>
   values.map((v, i) => ({ x: `p${i}`, v }));
@@ -29,5 +29,13 @@ describe("formatPlotValue", () => {
     expect(formatPlotValue(43.3, "percent")).toBe("43.3%");
     expect(formatPlotValue(12500)).toBe("12.5K");
     expect(formatPlotValue(null)).toBe("-");
+  });
+});
+
+describe("formatAxisValue", () => {
+  it("keeps percent ticks narrow enough for the axis: 100%, not 100.0%", () => {
+    expect(formatAxisValue(100, "percent")).toBe("100%");
+    expect(formatAxisValue(92.7, "percent")).toBe("93%");
+    expect(formatAxisValue(12500)).toBe("12.5K");
   });
 });

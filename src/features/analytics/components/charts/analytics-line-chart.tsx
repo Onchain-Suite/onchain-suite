@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { type ChartRow, type ChartSeries, seriesConfig } from "./chart-series";
 import {
   activeDot,
+  formatAxisValue,
   formatPlotValue,
   PLOT_CURSOR,
   type PlotUnit,
@@ -86,7 +87,7 @@ export function AnalyticsLineChart({
           axisLine={false}
           tickMargin={6}
           width={44}
-          tickFormatter={(v) => formatPlotValue(v, unit)}
+          tickFormatter={(v) => formatAxisValue(v, unit)}
         />
         <ChartTooltip
           cursor={PLOT_CURSOR}

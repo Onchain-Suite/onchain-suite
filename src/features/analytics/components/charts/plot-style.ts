@@ -20,6 +20,16 @@ export const activeDot = (color: string) => ({
   strokeWidth: 2,
 });
 
+/** A value on an axis: percentages without decimals, so the labels stay narrow. */
+export function formatAxisValue(
+  value: unknown,
+  unit: PlotUnit = "count"
+): string {
+  if (unit === "percent" && typeof value === "number")
+    return `${Math.round(value)}%`;
+  return formatPlotValue(value, unit);
+}
+
 export function formatPlotValue(
   value: unknown,
   unit: PlotUnit = "count"

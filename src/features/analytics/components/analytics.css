@@ -29,20 +29,6 @@
 .an-tabs__btn i { font-style:normal; min-width:18px; padding:0 5px; border-radius:999px; background:var(--surface-subtle);
   font-size:11px; color:var(--text-secondary); text-align:center; }
 
-/* ---- KPI strip ---- */
-.an-strip { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); background:var(--bg-surface); border:1px solid var(--border-default);
-  border-radius:var(--radius-lg); }
-.an-kpi { display:flex; flex-direction:column; gap:4px; min-width:0; padding:14px 18px; border-right:1px solid var(--border-subtle); }
-.an-kpi:last-child { border-right:0; }
-.an-kpi__lbl { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--text-secondary); }
-.an-kpi__lbl svg { width:13px; height:13px; color:var(--text-tertiary); }
-.an-kpi b { font-size:22px; font-weight:600; line-height:1.15; color:var(--text-primary); font-variant-numeric:tabular-nums; }
-.an-kpi__nil { color:var(--text-tertiary) !important; font-weight:500 !important; font-size:15px !important; }
-.an-delta { display:inline-flex; align-items:center; gap:3px; font-size:12px; font-weight:500; }
-.an-delta svg { width:13px; height:13px; }
-.an-delta--up { color:var(--green-600); }
-.an-delta--down { color:var(--orange-700); }
-.an-delta--flat { color:var(--text-tertiary); font-weight:400; }
 
 /* ---- bento ---- */
 .an-bento { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
@@ -52,15 +38,10 @@
 @media (max-width:1100px) {
   .an-bento { grid-template-columns:repeat(2, minmax(0,1fr)); }
   .an-b2 { grid-column:1 / -1; }
-  .an-strip { grid-template-columns:repeat(3, minmax(0,1fr)); }
-  .an-kpi:nth-child(3n) { border-right:0; }
-  .an-kpi:nth-child(-n+3) { border-bottom:1px solid var(--border-subtle); }
 }
 @media (max-width:760px) {
   .an-bento { grid-template-columns:minmax(0,1fr); }
   .an-b1, .an-b2 { grid-column:1 / -1; }
-  .an-strip { grid-template-columns:repeat(2, minmax(0,1fr)); }
-  .an-kpi { border-right:0; border-bottom:1px solid var(--border-subtle); }
   .an-tabs__right { margin-left:0; width:100%; }
 }
 

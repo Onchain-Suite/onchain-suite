@@ -14,7 +14,7 @@ export interface AppRecipe extends ConnectRecipe {
 }
 
 /** The Sources directory group an app is listed under. */
-export type AppGroup = "lead-capture" | "apps";
+export type AppGroup = "lead-capture" | "commerce-crm" | "apps";
 
 export interface AppGroupMeta {
   id: AppGroup;

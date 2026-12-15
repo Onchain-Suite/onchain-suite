@@ -59,6 +59,9 @@ describe("SourceDirectory with apps", () => {
       within(rail).getByRole("button", { name: /Lead capture\s*5/ })
     ).toBeInTheDocument();
     expect(
+      within(rail).getByRole("button", { name: /Commerce and CRM\s*3/ })
+    ).toBeInTheDocument();
+    expect(
       within(rail).getByRole("button", { name: /^Apps\s*3$/ })
     ).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: "Apps" })).toBeNull();
@@ -83,6 +86,12 @@ describe("SourceDirectory with apps", () => {
     expect(
       within(lead).getByRole("button", { name: /^Meta Lead Ads/ })
     ).toHaveAccessibleName(expect.stringContaining("Soon"));
+    const commerce = section("Commerce and CRM");
+    for (const name of ["Shopify", "WooCommerce", "Zoho CRM"]) {
+      expect(
+        within(commerce).getByRole("button", { name: new RegExp(`^${name}`) })
+      ).toHaveAccessibleName(expect.stringContaining("Soon"));
+    }
   });
 
   it("filters to an app group from the rail", () => {
@@ -91,6 +100,9 @@ describe("SourceDirectory with apps", () => {
     expect(screen.getByRole("heading", { name: "Apps" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Pipes" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Lead capture" })).toBeNull();
+    expect(
+      screen.queryByRole("heading", { name: "Commerce and CRM" })
+    ).toBeNull();
   });
 
   it("opens the app's own dialog from its card", () => {

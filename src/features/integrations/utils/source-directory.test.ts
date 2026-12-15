@@ -15,10 +15,11 @@ const ids = (s: ReturnType<typeof directorySections>[number]) =>
   s.entries.map((e) => e.item.id);
 
 describe("Sources directory categories", () => {
-  it("lists every source kind, then Lead capture, then Apps", () => {
+  it("lists every source kind, then Lead capture, Commerce and CRM, Apps", () => {
     expect(DIRECTORY_CATEGORIES.map((c) => c.label)).toEqual([
       ...SOURCE_KINDS.map((k) => k.label),
       "Lead capture",
+      "Commerce and CRM",
       "Apps",
     ]);
   });
@@ -32,6 +33,7 @@ describe("Sources directory categories", () => {
     expect(sum).toBe(DIRECTORY_TOTAL);
     expect(categoryCount("apps")).toBe(3);
     expect(categoryCount("lead-capture")).toBe(5);
+    expect(categoryCount("commerce-crm")).toBe(3);
   });
 
   it("gives every card a unique key", () => {
@@ -45,8 +47,9 @@ describe("Sources directory categories", () => {
 describe("directorySections", () => {
   it("shows every category when browsing All, apps last", () => {
     const sections = directorySections("", "all");
-    expect(sections.map((s) => s.id).slice(-2)).toEqual([
+    expect(sections.map((s) => s.id).slice(-3)).toEqual([
       "lead-capture",
+      "commerce-crm",
       "apps",
     ]);
     const apps = sections[sections.length - 1];
@@ -60,6 +63,13 @@ describe("directorySections", () => {
     expect(ids(lead)[0]).toBe("google-lead-ads");
     const [pipes] = directorySections("", "pipe");
     expect(pipes.entries.every((e) => e.type === "source")).toBe(true);
+  });
+
+  it("holds the commerce and CRM Soon cards", () => {
+    const [section] = directorySections("", "commerce-crm");
+    expect(section.label).toBe("Commerce and CRM");
+    expect(ids(section)).toEqual(["shopify", "woocommerce", "zoho-crm"]);
+    expect(searchDirectory("zoho").map(entryKey)).toEqual(["app:zoho-crm"]);
   });
 
   it("searches sources and apps together", () => {

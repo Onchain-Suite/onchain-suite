@@ -2,6 +2,7 @@ import {
   DashboardSquare01Icon,
   GridViewIcon,
   Megaphone01Icon,
+  ShoppingBag01Icon,
 } from "@hugeicons/core-free-icons";
 
 import { Icon, type IconSvgElement } from "@/components/common";
@@ -23,6 +24,7 @@ const RAIL_ICON = "size-[15px] shrink-0";
 /** The app groups' icons; Apps keeps the icon its old tab had. */
 const APP_GROUP_ICON: Record<AppGroup, IconSvgElement> = {
   "lead-capture": Megaphone01Icon,
+  "commerce-crm": ShoppingBag01Icon,
   apps: DashboardSquare01Icon,
 };
 

@@ -18,6 +18,7 @@ export const APP_CATEGORY_LABEL: Record<RecipeCategory, string> = {
   notifications: "Notifications",
   content: "Content",
   commerce: "Commerce",
+  crm: "CRM",
   automation: "Automation",
   migrate: "Migrate from",
   identity: "Identity",
@@ -26,12 +27,13 @@ export const APP_CATEGORY_LABEL: Record<RecipeCategory, string> = {
 
 /**
  * Where apps sit in the Sources directory (2026-12-15, the Apps tab folded
- * into Sources): ad forms and sign-ups bring contacts in, so they are a real
- * source category; Slack, Canva and Figma work beside OnchainSuite and share
- * one group after the source kinds.
+ * into Sources): ad forms and sign-ups bring contacts in, and so do stores
+ * and CRMs, so both are real source categories; Slack, Canva and Figma work
+ * beside OnchainSuite and share one group after the source kinds.
  */
 export const APP_GROUPS: readonly AppGroupMeta[] = [
   { id: "lead-capture", label: "Lead capture" },
+  { id: "commerce-crm", label: "Commerce and CRM" },
   { id: "apps", label: "Apps" },
 ];
 
@@ -147,10 +149,11 @@ const soon = (
 });
 
 /**
- * Lead-capture tools nobody can connect yet. They sit in Sources as dimmed
- * "Soon" cards, the same as any other source on the roadmap. Zapier, Make and
- * n8n are live Pipes in Sources already, and tools with no Sources category
- * (stores, CRMs, MCP) are left to the search miss's "Ask for".
+ * Tools nobody can connect yet that bring contacts in. They sit in Sources as
+ * dimmed "Soon" cards, the same as any other source on the roadmap. Shopify,
+ * WooCommerce and Zoho CRM keep stable ids: their connect flows are next, and
+ * the card turns live in place. Zapier, Make and n8n are live Pipes in
+ * Sources already, and MCP is left to the search miss's "Ask for".
  */
 const COMING_SOON: AppRecipe[] = [
   soon(
@@ -181,6 +184,27 @@ const COMING_SOON: AppRecipe[] = [
     "acuityscheduling.com",
     "Everyone who books an appointment, as a contact."
   ),
+  soon(
+    "shopify",
+    "Shopify",
+    "commerce",
+    "shopify.com",
+    "Customers and orders from your store."
+  ),
+  soon(
+    "woocommerce",
+    "WooCommerce",
+    "commerce",
+    "woocommerce.com",
+    "Customers and orders from your WooCommerce store."
+  ),
+  soon(
+    "zoho-crm",
+    "Zoho CRM",
+    "crm",
+    "zoho.com",
+    "Contacts and leads from Zoho CRM."
+  ),
 ];
 
 export const APP_RECIPES: readonly AppRecipe[] = [...LIVE, ...COMING_SOON];
@@ -194,8 +218,11 @@ export const appRecipeFor = (id: string): AppRecipe | null =>
 export const isConnectable = (r: AppRecipe): boolean => r.status === "live";
 
 /** The Sources group an app is listed under. */
-export const appGroupOf = (r: AppRecipe): AppGroup =>
-  r.category === "lead-capture" ? "lead-capture" : "apps";
+export function appGroupOf(r: AppRecipe): AppGroup {
+  if (r.category === "lead-capture") return "lead-capture";
+  if (r.category === "commerce" || r.category === "crm") return "commerce-crm";
+  return "apps";
+}
 
 export const appsInGroup = (g: AppGroup): AppRecipe[] =>
   APP_RECIPES.filter((r) => appGroupOf(r) === g);

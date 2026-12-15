@@ -55,8 +55,17 @@ describe("app recipes", () => {
     }
   });
 
-  it("files Google Lead Ads under Lead capture and the rest under Apps", () => {
-    expect(APP_GROUPS.map((g) => g.label)).toEqual(["Lead capture", "Apps"]);
+  it("files every app under Lead capture, Commerce and CRM, or Apps", () => {
+    expect(APP_GROUPS.map((g) => g.label)).toEqual([
+      "Lead capture",
+      "Commerce and CRM",
+      "Apps",
+    ]);
+    expect(appsInGroup("commerce-crm").map((r) => r.id)).toEqual([
+      "shopify",
+      "woocommerce",
+      "zoho-crm",
+    ]);
     expect(appsInGroup("apps").map((r) => r.id)).toEqual([
       "slack",
       "canva",
@@ -76,7 +85,19 @@ describe("app recipes", () => {
 
   it("keeps only coming-soon cards that bring contacts in", () => {
     for (const r of APP_RECIPES.filter((x) => !isConnectable(x))) {
-      expect(appGroupOf(r)).toBe("lead-capture");
+      expect(appGroupOf(r)).not.toBe("apps");
+    }
+  });
+
+  it("lists Shopify, WooCommerce and Zoho CRM as Soon, with stable ids", () => {
+    for (const [id, domain] of [
+      ["shopify", "shopify.com"],
+      ["woocommerce", "woocommerce.com"],
+      ["zoho-crm", "zoho.com"],
+    ]) {
+      const r = appRecipeFor(id);
+      expect(r?.domain).toBe(domain);
+      expect(r && isConnectable(r)).toBe(false);
     }
   });
 

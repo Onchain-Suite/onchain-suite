@@ -8,6 +8,8 @@
  * 2026-12-09.
  */
 export const VENDOR_LOGOS: Readonly<Record<string, string>> = {
+  // Our own copy wins over the favicon: same origin, no third-party request.
+  shopify: "/site/integrations/shopify.svg",
   substack: "https://substackcdn.com/icons/substack/apple-touch-icon.png",
   iterable:
     "https://iterable.com/wp-content/themes/iterable/assets/images/favicon/light/favicon-32x32.png",

@@ -31,7 +31,8 @@ export interface DirectoryCategoryMeta {
   label: string;
 }
 
-/** Rail and grid order: every source kind, then lead capture, then apps. */
+/** Rail and grid order: every source kind, then lead capture, commerce and
+ *  CRM, then apps. */
 export const DIRECTORY_CATEGORIES: readonly DirectoryCategoryMeta[] = [
   ...SOURCE_KINDS.map((k) => ({ id: k.id, label: k.label })),
   ...APP_GROUPS,

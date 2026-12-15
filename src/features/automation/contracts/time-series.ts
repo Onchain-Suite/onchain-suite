@@ -26,6 +26,20 @@ export interface StatsTimeSeriesParams extends TimeSeriesRangeQuery {
   eventScope?: string;
 }
 
+/** Enrolments and deliveries of one email-kind bucket on one day. */
+export type TrendKindSlice = { entries: number; delivered: number };
+
+/**
+ * The day's split by the contact's email kind. `nonCompany` is personal,
+ * disposable, invalid and wallet placeholders; `unknown` is a contact whose
+ * kind cannot be told (deleted, never linked, or encrypted with no domain).
+ */
+export type TrendKindSplit = {
+  company: TrendKindSlice;
+  nonCompany: TrendKindSlice;
+  unknown: TrendKindSlice;
+};
+
 /** One day of the org-wide automation trend. `date` is a UTC `YYYY-MM-DD`. */
 export type AutomationTimeSeriesPoint = {
   date: string;
@@ -33,6 +47,8 @@ export type AutomationTimeSeriesPoint = {
   delivered: number;
   opened: number;
   clicked: number;
+  /** Absent when the backend could not read the split (unknown, not zero). */
+  byKind?: TrendKindSplit;
 };
 
 export type AutomationTimeSeriesResponse = {

@@ -32,7 +32,7 @@ export interface OauthConnectPanelProps {
    *  (Mailchimp, Klaviyo, Kit, Attio, beehiiv). Shown in place of the hand-off
    *  whenever the server cannot confirm the provider's OAuth app. */
   keyFallback?: ReactNode;
-  /** An app path to come back to after consent (`/integrations?tab=apps`, the
+  /** An app path to come back to after consent (`/integrations?tab=sources`, the
    *  email editor). Left out, the backend returns to the Migrate tab. */
   returnTo?: string;
   /** Runs before leaving for the provider, e.g. to save the email being

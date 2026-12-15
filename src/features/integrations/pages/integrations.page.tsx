@@ -2,7 +2,6 @@
 
 import {
   ArrowDataTransferHorizontalIcon,
-  DashboardSquare01Icon,
   Database01Icon,
   FlashIcon,
   SentIcon,
@@ -18,7 +17,6 @@ import { type PillTab, pillTabId, PillTabs } from "@/components/page/pill-tabs";
 
 import { cn } from "@/lib/utils";
 
-import { AppsDirectory } from "../components/apps/apps-directory";
 import { ApiTab } from "../components/developer/api-tab";
 import { WebhooksPanel } from "../components/developer/webhooks-panel";
 import { EventsTab } from "../components/events-tab";
@@ -31,39 +29,39 @@ import { appRecipeFor } from "../data/recipes/app-recipes";
 import { useConnectDeepLink } from "../hooks/use-connect-deep-link";
 import { useOauthReturn } from "../hooks/use-oauth-return";
 import { useSourceDeepLink } from "../hooks/use-source-deep-link";
+import {
+  DEFAULT_TAB,
+  type IntegrationsTabId as TabId,
+  legacyTabRedirect,
+  tabFromParam,
+} from "../utils/integrations-tab";
 import type { OauthReturn } from "../utils/oauth-return";
 import { ChannelsTab } from "@/channels/client";
 
 /**
  * Integrations (2.7): every connection to something outside, sources in and
- * channels out, on one screen with seven tabs (Apps joined 2026-12-12). The header and the tabs stay put
- * and each tab moves inside the space under them, so the page fits the window:
- * Sources, Events, Apps, Migrate, Webhooks and API lay out their own scrolling boxes,
- * and Channels scrolls as one. Below md the page scrolls as usual. Email logs
+ * channels out, on one screen with six tabs. The apps (Slack, Canva, Figma,
+ * Google Lead Ads) are categories in Sources since 2026-12-15, and an old
+ * `?tab=apps` link lands there. The header and the tabs stay put and each tab
+ * moves inside the space under them, so the page fits the window: Sources,
+ * Events, Migrate, Webhooks and API lay out their own scrolling boxes, and
+ * Channels scrolls as one. Below md the page scrolls as usual. Email logs
  * moved to Transactional; the route redirects `?tab=emails` there.
  */
-
-type TabId =
-  "sources" | "events" | "apps" | "migrate" | "channels" | "webhooks" | "api";
 
 const TABS: PillTab<TabId>[] = [
   { key: "sources", label: "Sources", icon: Database01Icon },
   { key: "events", label: "Events", icon: FlashIcon },
-  { key: "apps", label: "Apps", icon: DashboardSquare01Icon },
   { key: "migrate", label: "Migrate", icon: ArrowDataTransferHorizontalIcon },
   { key: "channels", label: "Channels", icon: SentIcon },
   { key: "webhooks", label: "Webhooks", icon: WebhookIcon },
   { key: "api", label: "API", icon: SourceCodeIcon },
 ];
 
-const DEFAULT_TAB: TabId = "sources";
-const isTab = (v: string | null): v is TabId => TABS.some((t) => t.key === v);
-
 /** Tabs that lay out their own scrolling boxes inside the panel. */
 const SELF_SCROLLING = new Set<TabId>([
   "sources",
   "events",
-  "apps",
   "migrate",
   "webhooks",
   "api",
@@ -72,7 +70,8 @@ const SELF_SCROLLING = new Set<TabId>([
 export default function IntegrationsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const tabFromUrl = searchParams?.get("tab") ?? null;
+  // An old id (`apps`) reads as the tab its content moved to.
+  const tabFromUrl = tabFromParam(searchParams?.get("tab") ?? null);
   const searchParamsString = searchParams?.toString() ?? "";
   // `?connect=<id>` from an app store or the support page: open that tool's
   // dialog on its tab. Opening only; Connect stays the person's click.
@@ -81,14 +80,20 @@ export default function IntegrationsPage() {
   // Read from the address on the first render too, so a deep link to Channels
   // never paints Sources (and fires its reads) first.
   const [activeTab, setActiveTab] = useState<TabId>(
-    () => connectLink?.tab ?? (isTab(tabFromUrl) ? tabFromUrl : DEFAULT_TAB)
+    () => connectLink?.tab ?? tabFromUrl ?? DEFAULT_TAB
   );
 
   // The tab is in the address, so "Verify a sending domain" can link straight
   // to Channels and a reload keeps you where you were.
   useEffect(() => {
-    if (isTab(tabFromUrl)) setActiveTab(tabFromUrl);
+    if (tabFromUrl) setActiveTab(tabFromUrl);
   }, [tabFromUrl]);
+  // `?tab=apps` from a vendor listing or the support page: say Sources in
+  // the address too, once `connect` and any OAuth return have been read.
+  useEffect(() => {
+    const next = legacyTabRedirect(searchParamsString);
+    if (next) router.replace(`/integrations${next}`, { scroll: false });
+  }, [router, searchParamsString]);
   // What the link opens, until the person moves to another tab (so coming
   // back does not open it again). After the address effect, so a `tab` that
   // does not hold the id loses.
@@ -101,8 +106,8 @@ export default function IntegrationsPage() {
 
   // Back from an OAuth consent screen: say how it went, once, reopen that
   // tool's dialog (with the error inline when it failed), then drop the params
-  // so a reload doesn't repeat it. Apps (Slack, Canva, Figma) reopen on the
-  // Apps tab, migrations on Migrate.
+  // so a reload doesn't repeat it. Apps (Slack, Canva, Figma) reopen on
+  // Sources, migrations on Migrate.
   const queryClient = useQueryClient();
   const [reopen, setReopen] = useState<OauthReturn | null>(null);
   const [reopenApp, setReopenApp] = useState<string | null>(null);
@@ -115,9 +120,10 @@ export default function IntegrationsPage() {
       // on "Connected" with the import ready to start.
       if (outcome.kind === "success")
         queryClient.invalidateQueries({ queryKey: connectionsKeys.all });
-      if (outcome.connector && appRecipeFor(outcome.connector))
+      if (outcome.connector && appRecipeFor(outcome.connector)) {
         setReopenApp(outcome.connector);
-      else setReopen(outcome);
+        setActiveTab("sources");
+      } else setReopen(outcome);
     },
   });
 
@@ -159,14 +165,14 @@ export default function IntegrationsPage() {
         )}
       >
         {activeTab === "sources" ? (
-          <SourceDirectory reopen={reopenSource} />
-        ) : null}
-        {activeTab === "events" ? <EventsTab /> : null}
-        {activeTab === "apps" ? (
-          <AppsDirectory
-            reopen={reopenApp ?? (opening?.tab === "apps" ? opening.id : null)}
+          <SourceDirectory
+            reopen={reopenSource}
+            reopenApp={
+              reopenApp ?? (opening?.tab === "sources" ? opening.id : null)
+            }
           />
         ) : null}
+        {activeTab === "events" ? <EventsTab /> : null}
         {activeTab === "migrate" ? (
           <MigrateList
             reopen={reopen}

@@ -2,7 +2,6 @@
 
 import {
   CheckmarkCircle02Icon,
-  GridViewIcon,
   PlusSignIcon,
 } from "@hugeicons/core-free-icons";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,65 +13,67 @@ import { Button } from "@/components/ui/button";
 
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
+import { AppCard } from "../apps/app-card";
+import { ConnectAppDialog } from "../apps/connect-app-dialog";
 import { DirectoryFrame, DirectoryGroup } from "../directory/directory-frame";
-import { DirectoryRail, type RailItem } from "../directory/directory-rail";
+import { DirectoryRail } from "../directory/directory-rail";
 import { DirectorySearch } from "../directory/directory-search";
 import { ConnectSourceDialog } from "./connect-source-dialog";
 import { SourceCard } from "./source-card";
 import { SourceDetail } from "./source-detail";
-import { KIND_ICON } from "./source-visuals";
+import { SOURCE_RAIL } from "./source-rail";
 import { ImportContractsDialog } from "@/audience/client";
-import { SOURCE_KINDS, SOURCES } from "@/integrations/data/sources";
+import { appRecipeFor } from "@/integrations/data/recipes/app-recipes";
+import { useAppStatus } from "@/integrations/hooks/use-app-status";
 import {
   requestSource,
   useRequestedSources,
 } from "@/integrations/hooks/use-requested-sources";
 import { useSourceStatus } from "@/integrations/hooks/use-source-status";
-import type { DataSource, SourceKind } from "@/integrations/types/sources";
+import type { AppRecipe } from "@/integrations/types/app-recipe";
+import type { DataSource } from "@/integrations/types/sources";
 import {
-  fallbackSources,
-  searchSources,
-  sourceCount,
-  sourceForParam,
-  sourcesOfKind,
-} from "@/integrations/utils/sources";
+  type DirectoryCategory,
+  directorySections,
+  entryKey,
+} from "@/integrations/utils/source-directory";
+import { fallbackSources, sourceForParam } from "@/integrations/utils/sources";
 import { projectSettingsQueries } from "@/settings";
 
-const RAIL_ICON = "size-[15px] shrink-0";
-
-/** Every category with how many sources it holds: static, so built once. */
-const RAIL: RailItem<SourceKind | "all">[] = [
-  {
-    key: "all",
-    label: "All",
-    icon: <Icon icon={GridViewIcon} className={RAIL_ICON} />,
-    count: SOURCES.length,
-  },
-  ...SOURCE_KINDS.map((k) => ({
-    key: k.id,
-    label: k.label,
-    icon: <Icon icon={KIND_ICON[k.icon]} className={RAIL_ICON} />,
-    count: sourceCount(k.id),
-  })),
-];
+export interface SourceDirectoryProps {
+  /** A source to open on arrival (`?source=`, back from Google sign-in). */
+  reopen?: string | null;
+  /** An app to open on arrival (`?connect=`, back from its OAuth consent). */
+  reopenApp?: string | null;
+}
 
 /**
  * The Sources tab: a search box over everything, a category rail for browsing,
  * and a detail + connect flow. Browse and search are different questions, so the
  * rail shows while idle and the search spans every category at once. A search
  * miss records the tool name (the honest ranking of what to build next) and
- * offers the two universal fallbacks.
+ * offers the two universal fallbacks. The apps (Lead capture, then Slack,
+ * Canva and Figma) are categories here too, and open their own dialog.
  */
-export function SourceDirectory({ reopen = null }: { reopen?: string | null }) {
+export function SourceDirectory({
+  reopen = null,
+  reopenApp = null,
+}: SourceDirectoryProps) {
   const [q, setQ] = useState("");
-  const [cat, setCat] = useState<SourceKind | "all">("all");
+  const [cat, setCat] = useState<DirectoryCategory | "all">("all");
   const [detail, setDetail] = useState<DataSource | null>(null);
   const [connecting, setConnecting] = useState<DataSource | null>(null);
+  const [app, setApp] = useState<AppRecipe | null>(null);
   // `?source=`: open that source's dialog (back from Google sign-in).
   useEffect(() => {
     const s = reopen ? sourceForParam(reopen) : null;
     if (s) setConnecting(s);
   }, [reopen]);
+  // `?connect=` or back from an app's consent screen: open that app.
+  useEffect(() => {
+    const r = reopenApp ? appRecipeFor(reopenApp) : null;
+    if (r) setApp(r);
+  }, [reopenApp]);
   const [contractsOpen, setContractsOpen] = useState(false);
   const requested = useRequestedSources();
 
@@ -80,6 +81,7 @@ export function SourceDirectory({ reopen = null }: { reopen?: string | null }) {
   const queryClient = useQueryClient();
 
   const statusFor = useSourceStatus();
+  const appStatusFor = useAppStatus();
 
   // "Your contracts" opens the contract-import dialog; everything else opens
   // the connect dialog (a real form when the backend has the connector).
@@ -92,15 +94,24 @@ export function SourceDirectory({ reopen = null }: { reopen?: string | null }) {
   };
 
   const term = q.trim();
-  const results = useMemo(() => searchSources(q), [q]);
+  const sections = useMemo(() => directorySections(term, cat), [term, cat]);
+  const missed = Boolean(term) && sections[0]?.entries.length === 0;
 
   const connectDialog = (
-    <ConnectSourceDialog
-      source={connecting}
-      onOpenChange={(open) => {
-        if (!open) setConnecting(null);
-      }}
-    />
+    <>
+      <ConnectSourceDialog
+        source={connecting}
+        onOpenChange={(open) => {
+          if (!open) setConnecting(null);
+        }}
+      />
+      <ConnectAppDialog
+        recipe={app}
+        onOpenChange={(open) => {
+          if (!open) setApp(null);
+        }}
+      />
+    </>
   );
 
   const contractsDialog = (
@@ -132,20 +143,6 @@ export function SourceDirectory({ reopen = null }: { reopen?: string | null }) {
     );
   }
 
-  const groups = term
-    ? [
-        {
-          id: "results",
-          label: `${results.length} ${results.length === 1 ? "source" : "sources"}`,
-          items: results,
-        },
-      ]
-    : SOURCE_KINDS.filter((k) => cat === "all" || k.id === cat).map((k) => ({
-        id: k.id,
-        label: k.label,
-        items: sourcesOfKind(k.id),
-      }));
-
   const asked = requested.some((r) => r.toLowerCase() === term.toLowerCase());
 
   return (
@@ -165,14 +162,14 @@ export function SourceDirectory({ reopen = null }: { reopen?: string | null }) {
           term ? undefined : (
             <DirectoryRail
               label="Source categories"
-              items={RAIL}
+              items={SOURCE_RAIL}
               value={cat}
               onChange={setCat}
             />
           )
         }
       >
-        {term && results.length === 0 ? (
+        {missed ? (
           <section className="space-y-3">
             <h2 className="text-base font-semibold text-foreground">
               No one-click connection for &ldquo;{term}&rdquo; yet
@@ -213,16 +210,25 @@ export function SourceDirectory({ reopen = null }: { reopen?: string | null }) {
             </div>
           </section>
         ) : (
-          groups.map((g) => (
+          sections.map((g) => (
             <DirectoryGroup key={g.id} label={g.label}>
-              {g.items.map((s) => (
-                <SourceCard
-                  key={s.id}
-                  source={s}
-                  status={statusFor(s)}
-                  onOpen={setDetail}
-                />
-              ))}
+              {g.entries.map((e) =>
+                e.type === "app" ? (
+                  <AppCard
+                    key={entryKey(e)}
+                    recipe={e.item}
+                    state={appStatusFor(e.item)}
+                    onOpen={setApp}
+                  />
+                ) : (
+                  <SourceCard
+                    key={entryKey(e)}
+                    source={e.item}
+                    status={statusFor(e.item)}
+                    onOpen={setDetail}
+                  />
+                )
+              )}
             </DirectoryGroup>
           ))
         )}

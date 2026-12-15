@@ -49,7 +49,7 @@ export interface OauthAuthorizeOptions {
   sandbox?: boolean;
   /**
    * An app path to come back to instead of the Migrate tab (2026-12-12), such
-   * as `/integrations?tab=apps` or the email editor. The backend only honours
+   * as `/integrations?tab=sources` or the email editor. The backend only honours
    * allowlisted paths and appends the same `connected` / `error` /
    * `connector` params to it.
    */

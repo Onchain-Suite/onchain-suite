@@ -7,6 +7,7 @@ export type RecipeCategory =
   | "notifications"
   | "content"
   | "commerce"
+  | "crm"
   | "automation"
   | "identity"
   | "analytics";

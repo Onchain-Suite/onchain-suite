@@ -3,7 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { googleLeadAdsService } from "./google-lead-ads.service";
 import { slackService } from "./slack.service";
 
-/** Every Apps-tab read, under one prefix (Slack, Google Lead Ads). */
+/** Every app read (the apps in Sources), under one prefix (Slack, Google Lead Ads). */
 const APPS_PREFIX = ["organization", "integrations", "apps"] as const;
 
 export const appsKeys = {

@@ -2,14 +2,16 @@ import { connectorFor } from "../data/connectors";
 import { MIGRATIONS } from "../data/migrations";
 import { appRecipeFor } from "../data/recipes/app-recipes";
 
-/* `/integrations?tab=<migrate|apps>&connect=<id>`: the link vendor app
- * stores and the support page send people to. Reading it is pure; opening the
- * dialog is the page's job. Nothing here starts OAuth: the person still
- * clicks Connect themselves. */
+/* `/integrations?tab=<migrate|sources>&connect=<id>`: the link vendor app
+ * stores and the support page send people to. Apps (Slack, Canva, Figma,
+ * Google Lead Ads) open on Sources, where the Apps tab folded on 2026-12-15;
+ * an old `tab=apps` link still works, since the tab is only a hint. Reading it
+ * is pure; opening the dialog is the page's job. Nothing here starts OAuth:
+ * the person still clicks Connect themselves. */
 
 export const CONNECT_PARAM = "connect";
 
-export type ConnectTab = "apps" | "migrate";
+export type ConnectTab = "sources" | "migrate";
 
 export interface ConnectTarget {
   tab: ConnectTab;
@@ -22,7 +24,7 @@ const migrationFor = (id: string) =>
   MIGRATIONS.find((m) => m.id === id || connectorFor(m.id)?.id === id) ?? null;
 
 const inApps = (id: string): ConnectTarget | null =>
-  appRecipeFor(id) ? { tab: "apps", id } : null;
+  appRecipeFor(id) ? { tab: "sources", id } : null;
 
 const inMigrate = (id: string): ConnectTarget | null => {
   const m = migrationFor(id);

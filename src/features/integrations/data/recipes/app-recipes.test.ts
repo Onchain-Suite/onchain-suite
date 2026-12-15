@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  APP_CATEGORIES,
+  APP_GROUPS,
   APP_RECIPES,
+  appGroupOf,
   appRecipeFor,
+  appsInGroup,
   isConnectable,
+  searchApps,
 } from "./app-recipes";
+import { SOURCES } from "@/integrations/data/sources";
 
 const EM_DASH = String.fromCharCode(0x2014);
 const LIVE = ["slack", "canva", "figma", "google-lead-ads"];
@@ -51,7 +55,63 @@ describe("app recipes", () => {
     }
   });
 
-  it("files every recipe under a category the rail shows", () => {
-    for (const r of APP_RECIPES) expect(APP_CATEGORIES).toContain(r.category);
+  it("files every app under Lead capture, Commerce and CRM, or Apps", () => {
+    expect(APP_GROUPS.map((g) => g.label)).toEqual([
+      "Lead capture",
+      "Commerce and CRM",
+      "Apps",
+    ]);
+    expect(appsInGroup("commerce-crm").map((r) => r.id)).toEqual([
+      "shopify",
+      "woocommerce",
+      "zoho-crm",
+    ]);
+    expect(appsInGroup("apps").map((r) => r.id)).toEqual([
+      "slack",
+      "canva",
+      "figma",
+    ]);
+    expect(appsInGroup("lead-capture").map((r) => r.id)).toEqual([
+      "google-lead-ads",
+      "meta-lead-ads",
+      "wordpress",
+      "calendly",
+      "acuity",
+    ]);
+    for (const r of APP_RECIPES) {
+      expect(APP_GROUPS.map((g) => g.id)).toContain(appGroupOf(r));
+    }
+  });
+
+  it("keeps only coming-soon cards that bring contacts in", () => {
+    for (const r of APP_RECIPES.filter((x) => !isConnectable(x))) {
+      expect(appGroupOf(r)).not.toBe("apps");
+    }
+  });
+
+  it("lists Shopify, WooCommerce and Zoho CRM as Soon, with stable ids", () => {
+    for (const [id, domain] of [
+      ["shopify", "shopify.com"],
+      ["woocommerce", "woocommerce.com"],
+      ["zoho-crm", "zoho.com"],
+    ]) {
+      const r = appRecipeFor(id);
+      expect(r?.domain).toBe(domain);
+      expect(r && isConnectable(r)).toBe(false);
+    }
+  });
+
+  it("shares no id with a source, so ?source= and ?connect= never collide", () => {
+    const sourceIds = new Set(SOURCES.map((s) => s.id));
+    for (const r of APP_RECIPES) expect(sourceIds.has(r.id)).toBe(false);
+  });
+
+  it("searches name, what it gives and its category", () => {
+    expect(searchApps("slack").map((r) => r.id)).toEqual(["slack"]);
+    expect(searchApps("lead capture").map((r) => r.id)).toContain(
+      "google-lead-ads"
+    );
+    expect(searchApps("myspace")).toEqual([]);
+    expect(searchApps("  ")).toHaveLength(APP_RECIPES.length);
   });
 });

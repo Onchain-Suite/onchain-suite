@@ -12,7 +12,7 @@ export const RETURN_PATH_HEADER = "x-ocs-return-path";
 
 /**
  * Sign-in, coming back to `returnPath` afterwards: a deep link such as
- * `/integrations?tab=apps&connect=slack` keeps its whole query. Anything
+ * `/integrations?tab=sources&connect=slack` keeps its whole query. Anything
  * unsafe or missing returns to the dashboard, as before.
  */
 export function signinUrlFor(returnPath: string | null | undefined): string {

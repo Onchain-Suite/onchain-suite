@@ -192,6 +192,18 @@ describe("markSrc", () => {
     expect(markSrc({ id: "csv" })).toBeNull();
   });
 
+  it("uses the repo's own logo where one exists, then the favicon", () => {
+    expect(markSrc({ id: "shopify", domain: "shopify.com" })).toBe(
+      "/site/integrations/shopify.svg"
+    );
+    expect(markSrc({ id: "woocommerce", domain: "woocommerce.com" })).toBe(
+      "https://icons.duckduckgo.com/ip3/woocommerce.com.ico"
+    );
+    expect(markSrc({ id: "zoho-crm", domain: "zoho.com" })).toBe(
+      "https://icons.duckduckgo.com/ip3/zoho.com.ico"
+    );
+  });
+
   // DuckDuckGo answers these with a generic placeholder (or a white mark that
   // vanishes on a light tile), so each carries its own logo file.
   it("covers every catalog entry that needs one", () => {

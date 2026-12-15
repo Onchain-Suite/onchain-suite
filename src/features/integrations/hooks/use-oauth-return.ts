@@ -19,7 +19,7 @@ export interface UseOauthReturnOptions {
 
 /**
  * Back from a provider's consent screen on any page that passed `returnTo`
- * (the Apps tab, the email editor): say how it went once, hand the outcome to
+ * (the apps in Sources, the email editor): say how it went once, hand the outcome to
  * the page, then drop the params so a reload does not repeat it.
  */
 export function useOauthReturn({ label, onReturn }: UseOauthReturnOptions) {

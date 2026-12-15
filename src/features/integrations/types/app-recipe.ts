@@ -1,7 +1,7 @@
 import type { ConnectRecipe, RecipeStatus } from "./connect-recipe";
 
 /**
- * One card in the Apps tab: the shared connect recipe plus what only the
+ * One app card in the Sources directory: the shared connect recipe plus what only the
  * catalog needs. UI type, not a wire contract.
  */
 export interface AppRecipe extends ConnectRecipe {
@@ -11,4 +11,12 @@ export interface AppRecipe extends ConnectRecipe {
   gives: string;
   /** The vendor's domain, which is where its icon comes from. */
   domain?: string;
+}
+
+/** The Sources directory group an app is listed under. */
+export type AppGroup = "lead-capture" | "commerce-crm" | "apps";
+
+export interface AppGroupMeta {
+  id: AppGroup;
+  label: string;
 }

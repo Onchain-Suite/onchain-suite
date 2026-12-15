@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  APPS_RETURN_TO,
   oauthErrorMessage,
   oauthReturnMessage,
   oauthReturnPath,
@@ -101,6 +102,13 @@ describe("oauthReturnPath", () => {
       )
     ).toBe("/campaigns/editor?campaign=c1");
     expect(withoutOauthParams("?connected=figma")).toBe("");
+  });
+});
+
+describe("APPS_RETURN_TO", () => {
+  it("brings an app's consent back to Sources, a path the backend accepts", () => {
+    expect(APPS_RETURN_TO).toBe("/integrations?tab=sources");
+    expect(safeReturnTo(APPS_RETURN_TO)).toBe(APPS_RETURN_TO);
   });
 });
 

@@ -5,9 +5,13 @@ import { afterConnectDeepLink, readConnectDeepLink } from "./connect-deep-link";
 const read = (q: string) => readConnectDeepLink(new URLSearchParams(q));
 
 describe("readConnectDeepLink", () => {
-  it("opens an app on the Apps tab", () => {
+  it("opens an app on Sources, from a new link or an old tab=apps one", () => {
     for (const id of ["slack", "canva", "figma", "google-lead-ads"]) {
-      expect(read(`tab=apps&connect=${id}`)).toEqual({ tab: "apps", id });
+      expect(read(`tab=sources&connect=${id}`)).toEqual({
+        tab: "sources",
+        id,
+      });
+      expect(read(`tab=apps&connect=${id}`)).toEqual({ tab: "sources", id });
     }
   });
 
@@ -41,28 +45,31 @@ describe("readConnectDeepLink", () => {
   });
 
   it("infers the tab when it is missing", () => {
-    expect(read("connect=slack")).toEqual({ tab: "apps", id: "slack" });
+    expect(read("connect=slack")).toEqual({ tab: "sources", id: "slack" });
     expect(read("connect=hubspot")).toEqual({ tab: "migrate", id: "hubspot" });
     expect(read("connect=kit")).toEqual({ tab: "migrate", id: "convertkit" });
   });
 
   it("corrects a tab that does not hold the id", () => {
     expect(read("tab=migrate&connect=figma")).toEqual({
-      tab: "apps",
+      tab: "sources",
       id: "figma",
     });
     expect(read("tab=apps&connect=klaviyo")).toEqual({
       tab: "migrate",
       id: "klaviyo",
     });
-    expect(read("tab=sources&connect=canva")).toEqual({
-      tab: "apps",
-      id: "canva",
+    expect(read("tab=sources&connect=hubspot")).toEqual({
+      tab: "migrate",
+      id: "hubspot",
     });
   });
 
   it("reads ids case-insensitively", () => {
-    expect(read("connect=%20Slack%20")).toEqual({ tab: "apps", id: "slack" });
+    expect(read("connect=%20Slack%20")).toEqual({
+      tab: "sources",
+      id: "slack",
+    });
   });
 
   it("ignores an unknown or empty id", () => {
@@ -76,10 +83,16 @@ describe("afterConnectDeepLink", () => {
   it("drops connect, sets the tab and keeps everything else", () => {
     expect(
       afterConnectDeepLink("connect=slack&utm_source=slack", {
-        tab: "apps",
+        tab: "sources",
         id: "slack",
       })
-    ).toBe("?utm_source=slack&tab=apps");
+    ).toBe("?utm_source=slack&tab=sources");
+    expect(
+      afterConnectDeepLink("tab=apps&connect=slack", {
+        tab: "sources",
+        id: "slack",
+      })
+    ).toBe("?tab=sources");
     expect(
       afterConnectDeepLink("tab=migrate&connect=kit", {
         tab: "migrate",

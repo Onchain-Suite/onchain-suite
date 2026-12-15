@@ -3,12 +3,15 @@
 import { Delete02Icon, Drag01Icon } from "@hugeicons/core-free-icons";
 
 import { Icon } from "@/components/common";
+import { IconTile } from "@/components/reui/icon-tile";
 import { SortableItemHandle } from "@/components/reui/sortable";
 
+import { WidthGlyph } from "./width-glyph";
+import { CHART_ICON } from "@/analytics/constants/chart-icons";
 import { WIDTH_OPTIONS } from "@/analytics/constants/layout";
 import type { ChartSpec } from "@/analytics/contracts";
+import { CHART_LABEL } from "@/analytics/data/metric-catalog";
 import { useDashboardLayout } from "@/analytics/stores/dashboard-layout.store";
-import { describeChart } from "@/analytics/utils/chart-spec";
 
 interface LayoutTileProps {
   chart: ChartSpec;
@@ -33,12 +36,15 @@ export function LayoutTile({ chart }: LayoutTileProps) {
             <Icon icon={Drag01Icon} className="size-4" />
           </button>
         </SortableItemHandle>
+        <IconTile variant="outline" size="xs">
+          <Icon icon={CHART_ICON[chart.chart]} />
+        </IconTile>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-foreground">
             {chart.title}
           </p>
-          <p className="truncate text-xs text-muted-foreground">
-            {describeChart(chart)}
+          <p className="truncate text-xs text-muted-foreground capitalize">
+            {CHART_LABEL[chart.chart]}
           </p>
         </div>
         <button
@@ -50,24 +56,27 @@ export function LayoutTile({ chart }: LayoutTileProps) {
           <Icon icon={Delete02Icon} className="size-4" />
         </button>
       </div>
-      <div
-        role="group"
-        aria-label={`Width of ${chart.title}`}
-        className="mt-auto flex items-center gap-1"
-      >
-        <span className="mr-1 text-xs text-muted-foreground">Width</span>
-        {WIDTH_OPTIONS.map((w) => (
-          <button
-            key={w.span}
-            type="button"
-            aria-label={w.name}
-            aria-pressed={chart.span === w.span}
-            onClick={() => setSpan(chart.id, w.span)}
-            className="h-6 rounded-md border border-border px-2 text-xs font-medium text-muted-foreground hover:text-foreground aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
-          >
-            {w.label}
-          </button>
-        ))}
+      <div className="mt-auto flex items-center gap-2">
+        <span className="text-xs text-muted-foreground">Width</span>
+        <div
+          role="group"
+          aria-label={`Width of ${chart.title}`}
+          className="inline-flex rounded-lg border border-border bg-muted/50 p-0.5"
+        >
+          {WIDTH_OPTIONS.map((w) => (
+            <button
+              key={w.span}
+              type="button"
+              aria-label={w.name}
+              title={w.name}
+              aria-pressed={chart.span === w.span}
+              onClick={() => setSpan(chart.id, w.span)}
+              className="flex h-6 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-background aria-pressed:text-primary aria-pressed:shadow-xs focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+            >
+              <WidthGlyph columns={w.span} />
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

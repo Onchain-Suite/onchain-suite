@@ -9,20 +9,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 import { ResolvedChart } from "../resolved-chart";
+import { ChartKindPicker } from "./chart-kind-picker";
+import { MetricCombobox } from "./metric-combobox";
 import { SetupHint } from "./setup-hint";
-import type { ChartKind, ChartSpec, MetricId } from "@/analytics/contracts";
-import { CHART_LABEL } from "@/analytics/data/metric-catalog";
+import type { ChartSpec } from "@/analytics/contracts";
 import { useAnalyticsView } from "@/analytics/hooks/use-analytics-view";
 import { catalogItem, useCatalog } from "@/analytics/hooks/use-catalog";
 import { useChartPreview } from "@/analytics/hooks/use-chart-data";
@@ -72,9 +64,6 @@ function ChartBuilderForm({ initial, editing }: ChartBuilderFormProps) {
   const room = useChartRoom(editing ? spec.id : undefined);
   const closeBuilder = useDashboardDialogs((s) => s.closeBuilder);
   const { saveChart, removeChart, savingChart } = useDashboardCommands();
-  const groups = Array.from(
-    new Set((catalog?.items ?? []).map((i) => i.group))
-  );
   const blocked = !editing && room.full;
 
   return (
@@ -94,54 +83,28 @@ function ChartBuilderForm({ initial, editing }: ChartBuilderFormProps) {
             value={spec.title}
             onChange={(e) => setTitle(e.target.value)}
           />
-          <div className="an-cb__sentence">
-            Show
-            <Select
-              value={spec.metric}
-              onValueChange={(v) => setMetric(v as MetricId)}
-            >
-              <SelectTrigger size="sm" aria-label="Data" className="min-w-52">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {groups.map((g) => (
-                  <SelectGroup key={g}>
-                    <SelectLabel>{g}</SelectLabel>
-                    {(catalog?.items ?? [])
-                      .filter((i) => i.group === g)
-                      .map((i) => (
-                        <SelectItem key={i.id} value={i.id}>
-                          {i.label}
-                          {i.missing.length > 0 ? " (needs setup)" : ""}
-                        </SelectItem>
-                      ))}
-                  </SelectGroup>
-                ))}
-              </SelectContent>
-            </Select>
-            as a
-            <Select
-              value={spec.chart}
-              onValueChange={(v) => setChart(v as ChartKind)}
-            >
-              <SelectTrigger size="sm" aria-label="Chart" className="min-w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(item?.charts ?? [spec.chart]).map((c) => (
-                  <SelectItem
-                    key={c}
-                    value={c}
-                    disabled={
-                      c !== spec.chart &&
-                      kindBlockedReason(c, room, room.limits) !== null
-                    }
-                  >
-                    {CHART_LABEL[c]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-muted-foreground">
+                Show
+              </span>
+              <MetricCombobox
+                items={catalog?.items ?? []}
+                value={spec.metric}
+                onChange={setMetric}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-muted-foreground">
+                As
+              </span>
+              <ChartKindPicker
+                value={spec.chart}
+                kinds={item?.charts ?? [spec.chart]}
+                onChange={setChart}
+                blockedReason={(k) => kindBlockedReason(k, room, room.limits)}
+              />
+            </div>
           </div>
           <p className="an-cb__hint">
             {item?.description}{" "}

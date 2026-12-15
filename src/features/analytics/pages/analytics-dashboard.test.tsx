@@ -126,6 +126,15 @@ async function pickOption(
   fireEvent.click(await screen.findByRole("option", { name: option }));
 }
 
+/** Opens the searchable data picker and picks an entry by name. */
+async function pickData(
+  trigger: HTMLElement,
+  option: string | RegExp
+): Promise<void> {
+  fireEvent.click(trigger);
+  fireEvent.click(await screen.findByRole("option", { name: option }));
+}
+
 const periodSelect = () => screen.findByRole("combobox", { name: "Period" });
 
 const spec = (id: string, over: Partial<ChartSpec> = {}): ChartSpec => ({
@@ -330,13 +339,35 @@ describe("AnalyticsDashboard", () => {
     const dialog = await screen.findByRole("dialog");
     const data = within(dialog).getByRole("combobox", { name: "Data" });
     await waitFor(() => expect(data).toBeEnabled());
-    await pickOption(data, /Lifecycle stage/);
+    await pickData(data, /Lifecycle stage/);
     expect(
       await within(dialog).findByText(/Needs a contract fee or revenue events/)
     ).toBeInTheDocument();
     expect(
       within(dialog).getByRole("link", { name: "Set up revenue" })
     ).toBeInTheDocument();
+  });
+
+  it("finds a data point by typing, and offers only the chart types that suit it", async () => {
+    const id = fakeAnalytics.addCustom("Team");
+    renderPage(id);
+    fireEvent.click(await screen.findByRole("button", { name: /Add a chart/ }));
+    const dialog = await screen.findByRole("dialog");
+    const data = within(dialog).getByRole("combobox", { name: "Data" });
+    await waitFor(() => expect(data).toBeEnabled());
+    fireEvent.click(data);
+    fireEvent.change(await screen.findByPlaceholderText("Search data"), {
+      target: { value: "lifecycle" },
+    });
+    const options = await screen.findAllByRole("option");
+    expect(options).toHaveLength(1);
+    fireEvent.click(options[0] as HTMLElement);
+    // Parts of a whole: a donut and a pie suit it; a line does not.
+    const kinds = within(dialog).getByRole("radiogroup", { name: "Chart" });
+    expect(within(kinds).getByRole("radio", { name: "donut" })).toBeVisible();
+    expect(
+      within(kinds).queryByRole("radio", { name: "line chart" })
+    ).toBeNull();
   });
 
   it("stops adding charts at the page limit", async () => {

@@ -19,22 +19,28 @@ interface LayoutEditorProps {
 export function LayoutEditor({ charts }: LayoutEditorProps) {
   const setOrder = useDashboardLayout((s) => s.setOrder);
   return (
-    <Sortable
-      value={charts}
-      onValueChange={setOrder}
-      getItemValue={(c) => c.id}
-      strategy="grid"
-      className="an-bento"
-    >
-      {charts.map((c) => (
-        <SortableItem
-          key={c.id}
-          value={c.id}
-          className={CARD_SPAN_CLASS[`${toCardSpan(c.span)}`]}
-        >
-          <LayoutTile chart={c} />
-        </SortableItem>
-      ))}
-    </Sortable>
+    <div className="flex flex-col gap-3">
+      <p className="text-sm text-muted-foreground">
+        Drag a card by its handle to reorder it, set how wide it is, or remove
+        it. Nothing is saved until you press Done.
+      </p>
+      <Sortable
+        value={charts}
+        onValueChange={setOrder}
+        getItemValue={(c) => c.id}
+        strategy="grid"
+        className="an-bento"
+      >
+        {charts.map((c) => (
+          <SortableItem
+            key={c.id}
+            value={c.id}
+            className={CARD_SPAN_CLASS[`${toCardSpan(c.span)}`]}
+          >
+            <LayoutTile chart={c} />
+          </SortableItem>
+        ))}
+      </Sortable>
+    </div>
   );
 }

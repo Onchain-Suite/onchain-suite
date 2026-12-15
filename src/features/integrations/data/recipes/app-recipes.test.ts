@@ -14,7 +14,8 @@ import { SOURCES } from "@/integrations/data/sources";
 const EM_DASH = String.fromCharCode(0x2014);
 const APPS = ["slack", "canva", "figma", "google-lead-ads"];
 const STORES = ["shopify", "woocommerce", "zoho-crm"];
-const LIVE = [...APPS, ...STORES];
+const LEAD_CAPTURE = ["meta-lead-ads", "calendly"];
+const LIVE = [...APPS, ...STORES, ...LEAD_CAPTURE];
 
 describe("app recipes", () => {
   it("has one recipe per id", () => {
@@ -49,7 +50,7 @@ describe("app recipes", () => {
   });
 
   it("explains every live app before anyone connects it", () => {
-    for (const id of APPS) {
+    for (const id of [...APPS, ...LEAD_CAPTURE]) {
       const r = appRecipeFor(id);
       expect(r?.whoShouldConnect).toBeTruthy();
       expect(r?.whatWeRead.length).toBeGreaterThan(0);
@@ -76,8 +77,8 @@ describe("app recipes", () => {
     expect(appsInGroup("lead-capture").map((r) => r.id)).toEqual([
       "google-lead-ads",
       "meta-lead-ads",
-      "wordpress",
       "calendly",
+      "wordpress",
       "acuity",
     ]);
     for (const r of APP_RECIPES) {

@@ -27,6 +27,8 @@ export const BRAND_COLORS: Readonly<Record<string, string>> = {
   canva: "#00C4CC",
   figma: "#0D0D0D",
   "google-lead-ads": "#4285F4",
+  "meta-lead-ads": "#0866FF",
+  calendly: "#006BFF",
   // Sources
   ga4: "#F9AB00",
   sheets: "#0F9D58",

@@ -21,6 +21,8 @@ const OAUTH_CONNECTORS: readonly OauthConnector[] = [
   "slack",
   "canva",
   "figma",
+  "meta_lead_ads",
+  "calendly",
 ];
 
 export const isOauthConnector = (id: string): id is OauthConnector =>

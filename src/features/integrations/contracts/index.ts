@@ -9,6 +9,16 @@ export type {
   CalcomWebhookEnvelope,
 } from "./calcom";
 export type {
+  CalendlyErrorCode,
+  CalendlyEventTypeRouting,
+  CalendlyLiveState,
+  CalendlyRouting,
+  CalendlyRoutingRule,
+  CalendlyStatus,
+  CalendlyWebhookState,
+  CalendlyWebhookStatus,
+} from "./calendly";
+export type {
   CanvaDesign,
   CanvaDesignPage,
   CanvaExport,
@@ -124,6 +134,22 @@ export type {
   IndexerSigningSecretBody,
   IndexerStreamEndpoint,
 } from "./indexer-streams";
+export type {
+  LeadCaptureDeleted,
+  LeadConsentMode,
+  LeadRoutingBody,
+} from "./lead-routing";
+export type {
+  MetaLeadAdsErrorCode,
+  MetaLeadAdsForm,
+  MetaLeadAdsFormBody,
+  MetaLeadAdsFormList,
+  MetaLeadAdsPage,
+  MetaLeadAdsPageList,
+  MetaLeadAdsStatus,
+  MetaLeadAdsSubscribedPage,
+  MetaPageSubscriptionState,
+} from "./meta-lead-ads";
 export type {
   MigrateCollection,
   MigrateCollectionKind,

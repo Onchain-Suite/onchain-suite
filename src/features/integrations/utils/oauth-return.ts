@@ -39,7 +39,16 @@ export interface OauthReturn {
  * back without `connector`). Any code not listed (`provider_error`, or a
  * provider's own string) is a generic failure: the raw code is never shown.
  */
-export function oauthErrorMessage(code: string, name: string | null): string {
+export function oauthErrorMessage(
+  code: string,
+  name: string | null,
+  connector: string | null = null
+): string {
+  // Meta refuses the connection when the lead permissions were switched off
+  // on its consent screen (onchain-backend PR 1216).
+  if (code === "verify_failed" && connector === "meta_lead_ads") {
+    return "Meta didn't grant access to your leads. Connect again and leave every permission switched on.";
+  }
   switch (code) {
     case "access_denied":
       return name
@@ -103,7 +112,7 @@ export function oauthReturnMessage(
   return {
     kind: "error",
     connector,
-    message: oauthErrorMessage(error, nameOf(connector)),
+    message: oauthErrorMessage(error, nameOf(connector), connector),
   };
 }
 

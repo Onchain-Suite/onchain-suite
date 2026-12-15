@@ -15,6 +15,21 @@ export type {
   CanvaExportBody,
 } from "./canva";
 export type {
+  CommerceAuthorizeResponse,
+  CommerceErrorCode,
+  CommerceOrdersSince,
+  CommerceProvider,
+  CommerceSettings,
+  CommerceSettingsState,
+  CommerceStatus,
+  CommerceStoreInfo,
+  CommerceSyncStarted,
+  CommerceSyncState,
+  CommerceSyncStatus,
+  CommerceWebhooksState,
+  WooKeysBody,
+} from "./commerce";
+export type {
   AvailableSmsNumber,
   ConnectionCredentials,
   ConnectionKind,

@@ -32,6 +32,12 @@ export const OAUTH_PROVIDER_COPY: Record<OauthConnector, OauthProviderCopy> = {
     reads: "Contacts.",
     csvFallback: true,
   },
+  zoho: {
+    who: "A Zoho CRM user whose profile can read Contacts and Leads. An administrator sees every record; anyone else brings over only what they can see.",
+    reads:
+      "Contacts, leads and custom views, with each person's email opt-out.",
+    csvFallback: true,
+  },
   intercom: {
     who: "An Intercom workspace admin.",
     reads: "Contacts.",

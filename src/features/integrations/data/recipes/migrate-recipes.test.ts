@@ -19,7 +19,7 @@ describe("migrate recipes", () => {
       expect(recipe?.name).toBe(def.label);
       expect(recipe?.category).toBe("migrate");
     }
-    expect(MIGRATE_RECIPES).toHaveLength(13);
+    expect(MIGRATE_RECIPES).toHaveLength(14);
   });
 
   it("only links to https pages", () => {
@@ -81,6 +81,6 @@ describe("migrate recipes", () => {
   });
 
   it("has no recipe for a connector it does not know", () => {
-    expect(migrateRecipeFor("zoho")).toBeNull();
+    expect(migrateRecipeFor("pipedrive")).toBeNull();
   });
 });

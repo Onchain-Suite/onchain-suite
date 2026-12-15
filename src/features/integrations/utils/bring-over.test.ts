@@ -231,3 +231,39 @@ describe("selectAllState", () => {
     expect(selectAllState(mailchimp, ids)).toBe(true);
   });
 });
+
+describe("zoho bring-over", () => {
+  const zoho = bringOverFor("zoho") as BringOverSpec;
+  const zohoDiscovery: MigrateDiscovery = {
+    ...discovery,
+    collections: [
+      { id: "module:Contacts", name: "Contacts", kind: "object", count: 40 },
+      { id: "module:Leads", name: "Leads", kind: "object", count: 12 },
+      { id: "view:Contacts:9", name: "Hot", kind: "segment", count: 5 },
+    ],
+  };
+
+  it("reads Contacts only when Leads and views are off", () => {
+    const out = applyBringOver(
+      defaultSettings("zoho", zohoDiscovery),
+      zohoDiscovery,
+      zoho,
+      ["contacts", "fields"]
+    );
+    expect(out.selection).toEqual({
+      mode: "some",
+      collectionIds: ["module:Contacts"],
+    });
+  });
+
+  it("brings opted-out people in suppressed only when picked", () => {
+    const out = applyBringOver(
+      defaultSettings("zoho", zohoDiscovery),
+      zohoDiscovery,
+      zoho,
+      ["contacts", "leads", "views", "unsubscribed"]
+    );
+    expect(out.selection.mode).toBe("all");
+    expect(out.includeUnsubscribed).toBe(true);
+  });
+});

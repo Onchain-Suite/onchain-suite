@@ -1,3 +1,4 @@
+import { COMMERCE_RECIPES } from "./commerce-recipes";
 import type {
   AppGroup,
   AppGroupMeta,
@@ -151,8 +152,8 @@ const soon = (
 /**
  * Tools nobody can connect yet that bring contacts in. They sit in Sources as
  * dimmed "Soon" cards, the same as any other source on the roadmap. Shopify,
- * WooCommerce and Zoho CRM keep stable ids: their connect flows are next, and
- * the card turns live in place. Zapier, Make and n8n are live Pipes in
+ * WooCommerce and Zoho CRM went live in place on 2026-12-15 (see
+ * ./commerce-recipes.ts). Zapier, Make and n8n are live Pipes in
  * Sources already, and MCP is left to the search miss's "Ask for".
  */
 const COMING_SOON: AppRecipe[] = [
@@ -184,30 +185,13 @@ const COMING_SOON: AppRecipe[] = [
     "acuityscheduling.com",
     "Everyone who books an appointment, as a contact."
   ),
-  soon(
-    "shopify",
-    "Shopify",
-    "commerce",
-    "shopify.com",
-    "Customers and orders from your store."
-  ),
-  soon(
-    "woocommerce",
-    "WooCommerce",
-    "commerce",
-    "woocommerce.com",
-    "Customers and orders from your WooCommerce store."
-  ),
-  soon(
-    "zoho-crm",
-    "Zoho CRM",
-    "crm",
-    "zoho.com",
-    "Contacts and leads from Zoho CRM."
-  ),
 ];
 
-export const APP_RECIPES: readonly AppRecipe[] = [...LIVE, ...COMING_SOON];
+export const APP_RECIPES: readonly AppRecipe[] = [
+  ...LIVE,
+  ...COMMERCE_RECIPES,
+  ...COMING_SOON,
+];
 
 const BY_ID = new Map(APP_RECIPES.map((r) => [r.id, r]));
 

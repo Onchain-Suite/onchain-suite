@@ -341,6 +341,7 @@ export const CONNECTORS: ReadonlyMap<string, ConnectorDef> = new Map(
 const CATALOG_ALIAS: Record<string, string> = {
   sheets: "googlesheets",
   convertkit: "kit",
+  "zoho-crm": "zoho",
 };
 
 /** The backend connector behind a catalog source or migration, if one exists. */

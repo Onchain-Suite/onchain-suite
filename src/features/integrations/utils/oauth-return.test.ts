@@ -146,3 +146,35 @@ describe("safeReturnTo", () => {
     }
   });
 });
+
+describe("commerce returns", () => {
+  it("explains a Shopify store held by another workspace", () => {
+    expect(
+      oauthReturnMessage({ error: "SHOPIFY_SHOP_IN_USE", connector: "shopify" })
+        ?.message
+    ).toMatch(/already connected to another OnchainSuite workspace/);
+    expect(
+      oauthReturnMessage({ error: "invalid_shop", connector: "shopify" })
+        ?.message
+    ).toMatch(/different store/);
+  });
+
+  it("reads WooCommerce's success=0 as declined, and strips its params", () => {
+    expect(
+      oauthReturnMessage({
+        connected: "woocommerce",
+        success: "0",
+        label: () => "WooCommerce",
+      })
+    ).toEqual({
+      kind: "error",
+      connector: "woocommerce",
+      message: "WooCommerce wasn't approved. Nothing was connected.",
+    });
+    expect(
+      withoutOauthParams(
+        "tab=sources&connected=woocommerce&success=1&user_id=abc"
+      )
+    ).toBe("?tab=sources");
+  });
+});

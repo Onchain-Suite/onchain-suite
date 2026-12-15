@@ -38,6 +38,7 @@ export function useOauthReturn({ label, onReturn }: UseOauthReturnOptions) {
       connected: params.get("connected"),
       error: params.get("error"),
       connector: params.get("connector"),
+      success: params.get("success"),
       label: latest.current.label,
     });
     if (!outcome) return;

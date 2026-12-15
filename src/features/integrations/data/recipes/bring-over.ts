@@ -164,6 +164,36 @@ const SPECS: Readonly<Record<string, BringOverSpec>> = {
     ],
     soon: soon("Companies", "Deals"),
   },
+  // Zoho: one collection per module (`module:Contacts`, `module:Leads`)
+  // plus each module's custom views (`view:<Module>:<cvid>`).
+  zoho: {
+    options: [
+      {
+        id: "contacts",
+        label: "Contacts",
+        hint: "Everyone in the Contacts module.",
+        target: { kind: "collections", ids: ["module:Contacts"] },
+      },
+      {
+        id: "leads",
+        label: "Leads",
+        hint: "Everyone in the Leads module.",
+        target: { kind: "collections", ids: ["module:Leads"] },
+      },
+      {
+        id: "views",
+        label: "Custom views",
+        hint: "People in the views you pick next.",
+        target: { kind: "collections", kinds: ["segment"] },
+      },
+      FIELDS,
+      {
+        ...UNSUBSCRIBED,
+        hint: "People with Email Opt Out ticked, brought in suppressed.",
+      },
+    ],
+    soon: soon("Deals", "Accounts"),
+  },
   salesforce: {
     options: [CONTACTS, FIELDS, UNSUBSCRIBED],
     soon: soon("Leads", "Accounts"),

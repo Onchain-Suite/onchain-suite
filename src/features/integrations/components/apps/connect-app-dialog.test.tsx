@@ -61,7 +61,7 @@ describe("ConnectAppDialog", () => {
     connection.current = null;
   });
 
-  it.each(["meta-lead-ads", "calendly", "shopify", "zoho-crm"])(
+  it.each(["meta-lead-ads", "calendly", "wordpress", "acuity"])(
     "offers no connect for coming-soon %s",
     (id) => {
       renderDialog(id);

@@ -17,7 +17,8 @@
 }
 .ns .logos.sp-int img,
 .ns .logos.sp-int .sp-mono,
-.ns .logos.sp-int .sp-ours {
+.ns .logos.sp-int .sp-ours,
+.ns .logos.sp-int .sp-favicon {
   width: 40px;
   height: 40px;
   border-radius: 10px;
@@ -38,6 +39,28 @@
   font-weight: 600;
   font-size: 17px;
   color: var(--grey);
+}
+/* A vendor favicon (no logo file held): on a light plate in both themes,
+   drawn at its own size or smaller, never scaled up, so it stays sharp. The
+   plate keeps the monogram's look if the favicon fails and the initial shows
+   instead. */
+.ns .sp-favicon {
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--grey);
+}
+.ns .logos.sp-int .sp-favicon img {
+  width: auto;
+  height: auto;
+  max-width: 28px;
+  max-height: 28px;
+  padding: 0;
+  border-radius: 6px;
+  background: none;
 }
 /* Built by us (contracts, SDK, CSV, webhooks): our own mark on a plate. */
 .ns .sp-ours {
@@ -131,5 +154,18 @@
   }
   .ns .sp-groups {
     gap: 32px;
+  }
+}
+
+/* Favicons are drawn for a light background: keep the light plate in the
+   dark theme too, like the site's .logos tiles. */
+:where([data-ns-theme="dark"]) .ns .sp-favicon {
+  background: var(--dark-ink);
+  border-color: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  :where([data-ns-theme="system"]) .ns .sp-favicon {
+    background: var(--dark-ink);
+    border-color: transparent;
   }
 }

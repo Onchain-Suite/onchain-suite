@@ -1,4 +1,4 @@
-import { VENDOR_LOGOS } from "@/integrations";
+import { faviconSrc, VENDOR_LOGOS } from "@/integrations";
 
 /**
  * Brand logos for /support, keyed by the app's integration catalog id (so
@@ -13,7 +13,8 @@ import { VENDOR_LOGOS } from "@/integrations";
  * Cloudinary uploads (in next.config images.remotePatterns and the CSP); the
  * app's own vendor logo map (VENDOR_LOGOS, hosts in the CSP img-src), drawn
  * unoptimized because those hosts are not image-optimizer origins. A catalog
- * id with no entry here shows a monogram rather than an imitation of the mark.
+ * id with no entry here falls back to its favicon by domain (faviconFor),
+ * then to a monogram, never to an imitation of the mark.
  */
 export interface BrandLogo {
   src: string;
@@ -83,8 +84,6 @@ const VENDOR_FILES = {
   substack: vendor("substack", "tile", 180),
   iterable: vendor("iterable", "mark", 32),
   dune: vendor("dune", "mark", 180),
-  // Google Analytics' own mark, as the app's GA4 card shows it.
-  ga4: vendor("ga4", "mark", 96),
 };
 
 const LOCAL_LOGOS = {
@@ -116,12 +115,34 @@ export const LOGOS: Readonly<Record<string, BrandLogo>> = Object.fromEntries(
   )
 );
 
-/** The logo for a catalog id, or null for a monogram. */
+/** The logo for a catalog id, or null (favicon or monogram instead). */
 export const logoFor = (id: string): BrandLogo | null => LOGOS[id] ?? null;
+
+/**
+ * Favicon domains that differ from the catalog's own: DuckDuckGo answers
+ * analytics.google.com with a placeholder, while google.com gives Google's
+ * "G" (as the 2.7 demo shows GA4).
+ */
+const FAVICON_DOMAIN: Readonly<Record<string, string>> = {
+  ga4: "google.com",
+};
+
+/**
+ * The fallback when we hold no logo file: the vendor's favicon by domain,
+ * through the same helper the app's cards use. Null for anything with no
+ * domain (it gets a monogram).
+ */
+export const faviconFor = (
+  id: string,
+  domain?: string | null
+): string | null => {
+  const d = FAVICON_DOMAIN[id] ?? domain;
+  return d ? faviconSrc(d) : null;
+};
 
 export interface OrbitLogo {
   name: string;
-  /** Catalog id (or chain) in LOGOS. */
+  /** Catalog id (or chain) in LOGOS, or with a favicon via faviconFor. */
   id: string;
 }
 

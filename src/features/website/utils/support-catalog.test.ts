@@ -4,6 +4,7 @@ import { buildSupportCatalog, SUPPORT_CATALOG } from "./support-catalog";
 import { APP_ORIGIN } from "./support-links";
 import {
   APP_RECIPES,
+  faviconSrc,
   isConnectable,
   MIGRATIONS,
   readConnectDeepLink,
@@ -13,6 +14,7 @@ import {
 } from "@/integrations";
 
 const TABS = new Set(["sources", "migrate", "apps"]);
+const FAVICON = /^https:\/\/icons\.duckduckgo\.com\/ip3\/[a-z0-9.-]+\.ico$/;
 const tiles = SUPPORT_CATALOG.flatMap((g) =>
   g.tiles.map((t) => ({ group: g.id, ...t }))
 );
@@ -119,11 +121,39 @@ describe("support integration catalog", () => {
 
   it("draws our own mark only for what we built", () => {
     for (const t of tiles) {
-      if (t.ours) expect(t.logo).toBeNull();
+      if (t.ours) expect(t.logo ?? t.favicon).toBeNull();
     }
     const ours = tiles.filter((t) => t.ours).map((t) => t.id);
     expect(ours).toContain("contracts");
     expect(ours).not.toContain("ga4");
+  });
+
+  it("gives every vendor tile a picture: a logo file, else its favicon", () => {
+    for (const t of tiles) {
+      if (t.ours) continue;
+      // One picture, never both: a file we hold wins over the favicon.
+      expect(Boolean(t.logo) !== Boolean(t.favicon)).toBe(true);
+      if (t.favicon) expect(t.favicon).toMatch(FAVICON);
+    }
+  });
+
+  it("fills the tiles the demo names from the same favicon domains", () => {
+    const fav = new Map(tiles.map((t) => [t.id, t.favicon]));
+    const want: Record<string, string> = {
+      thirdweb: "thirdweb.com",
+      clerk: "clerk.com",
+      rudderstack: "rudderstack.com",
+      spindl: "spindl.xyz",
+      make: "make.com",
+      n8n: "n8n.io",
+      paragraph: "paragraph.com",
+      ga4: "google.com",
+      dynamic: "fireblocks.com",
+      para: "getpara.com",
+      cdp: "coinbase.com",
+    };
+    for (const [id, domain] of Object.entries(want))
+      expect(fav.get(id)).toBe(faviconSrc(domain));
   });
 
   it("uses no em-dash in any tile name", () => {

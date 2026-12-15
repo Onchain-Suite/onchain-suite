@@ -120,6 +120,10 @@ export function sourceStatus(
   return BUILT_IN_ROUTES.has(source.id) ? source.status : "soon";
 }
 
+/** A vendor's favicon by domain (DuckDuckGo's icon service, in the CSP). */
+export const faviconSrc = (domain: string): string =>
+  `https://icons.duckduckgo.com/ip3/${domain}.ico`;
+
 /**
  * Where a vendor tile's image comes from: the vendor's own logo file when
  * DuckDuckGo's favicon for them is unusable, else their favicon by domain,
@@ -130,8 +134,7 @@ export function markSrc(
 ): string | null {
   const logo = VENDOR_LOGOS[source.id];
   if (logo) return logo;
-  if (source.domain)
-    return `https://icons.duckduckgo.com/ip3/${source.domain}.ico`;
+  if (source.domain) return faviconSrc(source.domain);
   return null;
 }
 

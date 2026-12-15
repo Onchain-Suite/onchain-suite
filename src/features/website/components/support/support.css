@@ -214,6 +214,13 @@
   height: 46%;
   object-fit: contain;
 }
+/* A favicon is drawn at its own size or smaller, never scaled up. */
+.ns .sp-node-tile .sp-favicon-img {
+  width: auto;
+  height: auto;
+  max-width: 50%;
+  max-height: 50%;
+}
 
 /* ---------- ways to get help ---------- */
 .ns .cards.sp-ways > div {

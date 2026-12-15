@@ -1,4 +1,5 @@
 import { BrandLogoImage } from "./brand-logo-image";
+import { FaviconMark } from "./favicon-mark";
 import type {
   SupportGroup,
   SupportTile,
@@ -13,9 +14,16 @@ interface TileMarkProps {
   tile: SupportTile;
 }
 
-/** The tile's picture: the brand's logo, our mark, or a monogram. */
+/** The tile's picture: a logo file, a favicon, our mark, or a monogram. */
 function TileMark({ tile }: TileMarkProps) {
+  const letter = tile.name[0]?.toUpperCase() ?? "";
   if (tile.logo) return <BrandLogoImage logo={tile.logo} box={40} />;
+  if (tile.favicon)
+    return (
+      <span className="sp-favicon" aria-hidden="true">
+        <FaviconMark src={tile.favicon} letter={letter} size={32} />
+      </span>
+    );
   if (tile.ours)
     return (
       <span className="sp-ours" aria-hidden="true">
@@ -26,7 +34,7 @@ function TileMark({ tile }: TileMarkProps) {
     );
   return (
     <span className="sp-mono" aria-hidden="true">
-      {tile.name[0]?.toUpperCase()}
+      {letter}
     </span>
   );
 }

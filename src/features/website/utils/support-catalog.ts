@@ -9,7 +9,11 @@ import {
   SOURCES,
   sourceStatus,
 } from "@/integrations";
-import { type BrandLogo, logoFor } from "@/website/data/support-integrations";
+import {
+  type BrandLogo,
+  faviconFor,
+  logoFor,
+} from "@/website/data/support-integrations";
 import {
   type IntegrationOpen,
   type IntegrationTab,
@@ -33,10 +37,19 @@ export interface SupportTile {
   name: string;
   /** Where the tile goes in the app: see integrationUrl. */
   href: string;
-  /** The brand's logo, or null for a monogram. */
+  /** A logo file we hold for the brand, when there is one. */
   logo: BrandLogo | null;
+  /** Otherwise the vendor's favicon by domain; null for a monogram. */
+  favicon: string | null;
   /** Built by us (no vendor): drawn with our own mark. */
   ours: boolean;
+}
+
+/** A catalog entry, as every catalog spells it. */
+interface CatalogEntry {
+  id: string;
+  name: string;
+  domain?: string;
 }
 
 export interface SupportGroup {
@@ -87,19 +100,27 @@ const connectOpen = (
 const sourceOpen = (id: string): IntegrationOpen | null =>
   sourceForParam(id) ? { param: "source", id } : null;
 
+/**
+ * One tile. Its picture, in order of preference: a logo file we hold, the
+ * vendor's favicon by domain, our own mark (built by us, so no domain), or a
+ * monogram.
+ */
 const tile = (
-  id: string,
-  name: string,
+  entry: CatalogEntry,
   tab: IntegrationTab,
-  open: IntegrationOpen | null,
-  ours = false
-): SupportTile => ({
-  id,
-  name,
-  href: integrationUrl(tab, open),
-  logo: ours ? null : logoFor(id),
-  ours,
-});
+  open: IntegrationOpen | null
+): SupportTile => {
+  const ours = !entry.domain;
+  const logo = ours ? null : logoFor(entry.id);
+  return {
+    id: entry.id,
+    name: entry.name,
+    href: integrationUrl(tab, open),
+    logo,
+    favicon: ours || logo ? null : faviconFor(entry.id, entry.domain),
+    ours,
+  };
+};
 
 /** Shown in the app as connectable for a workspace with nothing connected. */
 const isLiveSource = (s: DataSource): boolean =>
@@ -113,18 +134,15 @@ export function buildSupportCatalog(): SupportGroup[] {
 
   for (const m of MIGRATIONS) {
     if (m.category === "file") continue;
-    add("migrate", tile(m.id, m.name, "migrate", connectOpen("migrate", m.id)));
+    add("migrate", tile(m, "migrate", connectOpen("migrate", m.id)));
   }
   for (const s of SOURCES) {
     if (!isLiveSource(s)) continue;
-    add(
-      SOURCE_GROUP[s.kind],
-      tile(s.id, s.name, "sources", sourceOpen(s.id), !s.domain)
-    );
+    add(SOURCE_GROUP[s.kind], tile(s, "sources", sourceOpen(s.id)));
   }
   for (const a of APP_RECIPES) {
     if (!isConnectable(a)) continue;
-    add("apps", tile(a.id, a.name, "apps", connectOpen("apps", a.id)));
+    add("apps", tile(a, "apps", connectOpen("apps", a.id)));
   }
 
   return GROUP_ORDER.map((id) => ({

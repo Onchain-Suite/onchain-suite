@@ -3,13 +3,14 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { fitBox, integrationUrl, orbitLayout } from "./support-links";
-import { VENDOR_LOGOS } from "@/integrations";
+import { faviconSrc, VENDOR_LOGOS } from "@/integrations";
 import {
   HELP_CHANNELS,
   SUPPORT_FAQ,
   SUPPORT_HERO,
 } from "@/website/data/support-copy";
 import {
+  faviconFor,
   logoFor,
   LOGOS,
   ORBIT_INNER,
@@ -126,16 +127,20 @@ describe("support copy", () => {
     }
   });
 
-  it("puts every hero logo on exactly one ring, each with a logo", () => {
+  it("puts every hero logo on exactly one ring, each with a picture", () => {
     const ring = [...ORBIT_OUTER, ...ORBIT_INNER];
     expect(new Set(ring.map((o) => o.name)).size).toBe(ring.length);
-    for (const o of ring) expect(logoFor(o.id)).not.toBeNull();
+    for (const o of ring)
+      expect(logoFor(o.id) ?? faviconFor(o.id)).not.toBeNull();
     // The pulse order in support-orbit.tsx has one slot per spoke.
     expect(ring).toHaveLength(12);
   });
 
-  it("shows GA4 with Google's own mark, as the app does", () => {
-    expect(logoFor("ga4")?.src).toBe(VENDOR_LOGOS.ga4);
+  it("shows GA4 with Google's G (google.com favicon), as the demo does", () => {
+    expect(logoFor("ga4")).toBeNull();
+    expect(faviconFor("ga4", "analytics.google.com")).toBe(
+      faviconSrc("google.com")
+    );
   });
 
   it("names every hero logo in the text equivalent", () => {

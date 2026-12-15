@@ -1,9 +1,11 @@
 import type { CSSProperties } from "react";
 
 import { BrandLogoImage } from "./brand-logo-image";
+import { FaviconMark } from "./favicon-mark";
 import { PlayWhenVisible } from "./play-when-visible";
 import {
   type BrandLogo,
+  faviconFor,
   logoFor,
   ORBIT_INNER,
   ORBIT_OUTER,
@@ -27,6 +29,7 @@ const INNER_RY = 0.48;
 interface PlacedLogo extends OrbitNode {
   item: OrbitLogo;
   logo: BrandLogo | null;
+  favicon: string | null;
 }
 
 interface Ring {
@@ -40,6 +43,7 @@ const place = (items: ReadonlyArray<OrbitLogo>, ring: Ring): PlacedLogo[] =>
     ...n,
     item: items[i],
     logo: logoFor(items[i].id),
+    favicon: faviconFor(items[i].id),
   }));
 
 const PLACED: ReadonlyArray<PlacedLogo> = [
@@ -154,7 +158,15 @@ export function SupportOrbit() {
           }
         >
           <span className="sp-node-tile">
-            {n.logo ? <BrandLogoImage logo={n.logo} box={32} /> : null}
+            {n.logo ? (
+              <BrandLogoImage logo={n.logo} box={32} />
+            ) : n.favicon ? (
+              <FaviconMark
+                src={n.favicon}
+                letter={n.item.name[0] ?? ""}
+                size={32}
+              />
+            ) : null}
           </span>
         </div>
       ))}

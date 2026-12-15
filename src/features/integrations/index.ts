@@ -32,4 +32,4 @@ export type { DataSource, SourceKind } from "./types/sources";
 export { readConnectDeepLink } from "./utils/connect-deep-link";
 export { connectionState } from "./utils/connections";
 export type { HealthTone } from "./utils/developer";
-export { sourceForParam, sourceStatus } from "./utils/sources";
+export { faviconSrc, sourceForParam, sourceStatus } from "./utils/sources";

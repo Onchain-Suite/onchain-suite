@@ -66,5 +66,8 @@ describe("connect copy", () => {
       "Connect Google Lead Ads to capture leads"
     );
     expect(appTitle(r("shopify"), false)).toBe("Shopify");
+    expect(appTitle(r("shopify"), true)).toBe(
+      "Connect Shopify to sync your store"
+    );
   });
 });

@@ -17,6 +17,7 @@ const OAUTH_CONNECTORS: readonly OauthConnector[] = [
   "kit",
   "attio",
   "beehiiv",
+  "zoho",
   "slack",
   "canva",
   "figma",

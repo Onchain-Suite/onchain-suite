@@ -7,7 +7,8 @@
  *  and Intercom connect only this way; Mailchimp, Klaviyo, Kit, Attio and
  *  beehiiv fall back to a pasted key while the server has no OAuth app for
  *  them. Slack, Canva and Figma (apps, not migrations) also connect only this
- *  way (2026-12-12). */
+ *  way (2026-12-12). Zoho CRM connects only this way, through its
+ *  multi-region accounts server (2026-12-15). */
 export type OauthConnector =
   | "hubspot"
   | "salesforce"
@@ -17,6 +18,7 @@ export type OauthConnector =
   | "kit"
   | "attio"
   | "beehiiv"
+  | "zoho"
   | "slack"
   | "canva"
   | "figma";

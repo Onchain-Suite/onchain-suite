@@ -5,13 +5,23 @@
  *  into Sources on 2026-12-15; the backend accepts any `/integrations` path). */
 export const APPS_RETURN_TO = "/integrations?tab=sources";
 
-/** The params the backend adds to `/integrations?tab=migrate`. */
-export const OAUTH_RETURN_PARAMS = ["connected", "error", "connector"] as const;
+/** The params the backend adds to `/integrations?tab=migrate`, plus the
+ *  `success` and `user_id` WooCommerce's approve screen adds to its return
+ *  URL (`success=0` when the owner declined). */
+export const OAUTH_RETURN_PARAMS = [
+  "connected",
+  "error",
+  "connector",
+  "success",
+  "user_id",
+] as const;
 
 export interface OauthReturnParams {
   connected?: string | null;
   error?: string | null;
   connector?: string | null;
+  /** WooCommerce's `success`: "0" means the owner declined. */
+  success?: string | null;
   /** Display name for a connector id; the id itself when it has none. */
   label?: (id: string) => string;
 }
@@ -45,6 +55,10 @@ export function oauthErrorMessage(code: string, name: string | null): string {
       return name
         ? `We connected to ${name} but couldn't read your contacts. Check the connecting user has access to contacts, then try again.`
         : "We connected but couldn't read your contacts. Check the connecting user has access to contacts, then try again.";
+    case "SHOPIFY_SHOP_IN_USE":
+      return "This Shopify store is already connected to another OnchainSuite workspace. Disconnect it there first, or ask that workspace's owner.";
+    case "invalid_shop":
+      return "Shopify sent back a different store than the one you started with. Start again from here.";
     case "invalid_state":
     case "missing_code":
       return "The sign-in link expired. Start again.";
@@ -69,6 +83,13 @@ export function oauthReturnMessage(
   const nameOf = (id: string | null) =>
     id ? (params.label?.(id) ?? id) : null;
   const connected = present(params.connected);
+  if (connected && present(params.success) === "0") {
+    return {
+      kind: "error",
+      connector: connected,
+      message: `${nameOf(connected)} wasn't approved. Nothing was connected.`,
+    };
+  }
   if (connected) {
     return {
       kind: "success",

@@ -13,7 +13,7 @@ describe("toOauthStatus", () => {
             redirectUri: "https://x/cb",
           },
           { connector: "salesforce", available: false },
-          { connector: "zoho", available: true, redirectUri: "" },
+          { connector: "pipedrive", available: true, redirectUri: "" },
           "junk",
         ],
       })

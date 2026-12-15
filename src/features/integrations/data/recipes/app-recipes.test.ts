@@ -12,7 +12,9 @@ import {
 import { SOURCES } from "@/integrations/data/sources";
 
 const EM_DASH = String.fromCharCode(0x2014);
-const LIVE = ["slack", "canva", "figma", "google-lead-ads"];
+const APPS = ["slack", "canva", "figma", "google-lead-ads"];
+const STORES = ["shopify", "woocommerce", "zoho-crm"];
+const LIVE = [...APPS, ...STORES];
 
 describe("app recipes", () => {
   it("has one recipe per id", () => {
@@ -20,7 +22,7 @@ describe("app recipes", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("is live for exactly the four apps the backend serves", () => {
+  it("is live for exactly the apps and stores the backend serves", () => {
     expect(APP_RECIPES.filter(isConnectable).map((r) => r.id)).toEqual(LIVE);
   });
 
@@ -47,7 +49,7 @@ describe("app recipes", () => {
   });
 
   it("explains every live app before anyone connects it", () => {
-    for (const id of LIVE) {
+    for (const id of APPS) {
       const r = appRecipeFor(id);
       expect(r?.whoShouldConnect).toBeTruthy();
       expect(r?.whatWeRead.length).toBeGreaterThan(0);
@@ -89,7 +91,7 @@ describe("app recipes", () => {
     }
   });
 
-  it("lists Shopify, WooCommerce and Zoho CRM as Soon, with stable ids", () => {
+  it("turns Shopify, WooCommerce and Zoho CRM live in place, same ids", () => {
     for (const [id, domain] of [
       ["shopify", "shopify.com"],
       ["woocommerce", "woocommerce.com"],
@@ -97,7 +99,7 @@ describe("app recipes", () => {
     ]) {
       const r = appRecipeFor(id);
       expect(r?.domain).toBe(domain);
-      expect(r && isConnectable(r)).toBe(false);
+      expect(r && isConnectable(r)).toBe(true);
     }
   });
 

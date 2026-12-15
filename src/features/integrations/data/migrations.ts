@@ -139,6 +139,16 @@ export const MIGRATIONS: Migration[] = [
     leaves: "Opportunities and reports do not transfer",
   },
   {
+    id: "zoho-crm",
+    domain: "zoho.com",
+    name: "Zoho CRM",
+    category: "crm",
+    brings:
+      "Contacts, leads and custom views. Anyone with Email Opt Out ticked comes in suppressed, never mailed",
+    leaves:
+      "Deals, accounts and activities stay in Zoho. If your Zoho profile can't read the Email Opt Out field, contacts come in as not mailable and the run says so",
+  },
+  {
     id: "csv",
     name: "CSV file",
     category: "file",

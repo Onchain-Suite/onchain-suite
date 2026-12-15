@@ -97,6 +97,16 @@ export const MIGRATION_CONNECTORS: ConnectorDef[] = [
     paging: "cursor",
   },
   {
+    // The Sources and Migrate card is `zoho-crm`; every API call says
+    // `zoho` (OAuth, status, setup and runs, backend 2026-12-15).
+    id: "zoho",
+    label: "Zoho CRM",
+    connect: "oauth",
+    fields: [],
+    action: "migrate",
+    paging: "cursor",
+  },
+  {
     id: "intercom",
     label: "Intercom",
     connect: "oauth",

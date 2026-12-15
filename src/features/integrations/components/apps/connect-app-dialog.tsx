@@ -5,15 +5,26 @@ import { useState } from "react";
 import { Badge } from "@/components/reui/badge";
 import { Button } from "@/components/ui/button";
 
+import { CommercePanel } from "../commerce/commerce-panel";
 import { ConnectDialogShell } from "../connect/connect-dialog-shell";
 import { ConnectFacts } from "../connect/connect-facts";
+import { MigrateBody } from "../migrate/migrate-body";
 import { ContentAppPanel } from "./content-app-panel";
 import { LeadAdsPanel } from "./lead-ads/lead-ads-panel";
 import { SlackPanel } from "./slack/slack-panel";
+import { connectorFor } from "@/integrations/data/connectors";
+import { MIGRATIONS } from "@/integrations/data/migrations";
 import { isConnectable } from "@/integrations/data/recipes/app-recipes";
 import { requestSource } from "@/integrations/hooks/use-requested-sources";
 import type { AppRecipe } from "@/integrations/types/app-recipe";
-import { appTitle } from "@/integrations/utils/connect-copy";
+import {
+  appTitle,
+  migrateSentence,
+  migrateTitle,
+} from "@/integrations/utils/connect-copy";
+
+/** Zoho CRM's Sources card runs the Migrate flow for connector `zoho`. */
+const ZOHO = MIGRATIONS.find((m) => m.id === "zoho-crm") ?? null;
 
 export interface ConnectAppDialogProps {
   recipe: AppRecipe | null;
@@ -69,6 +80,11 @@ function Panel({ recipe }: { recipe: AppRecipe }) {
       return <SlackPanel />;
     case "google-lead-ads":
       return <LeadAdsPanel recipe={recipe} />;
+    case "shopify":
+    case "woocommerce":
+      return <CommercePanel provider={recipe.id} />;
+    case "zoho-crm":
+      return ZOHO ? <MigrateBody migration={ZOHO} /> : null;
     default:
       return <ContentAppPanel recipe={recipe} />;
   }
@@ -81,22 +97,29 @@ export function ConnectAppDialog({
   onOpenChange,
 }: ConnectAppDialogProps) {
   const live = recipe ? isConnectable(recipe) : false;
+  // Zoho CRM is a migration: titled and described as the Migrate tab does.
+  const zohoDef =
+    recipe?.id === "zoho-crm" && ZOHO ? connectorFor(ZOHO.id) : null;
   return (
     <ConnectDialogShell
       brand={recipe}
       onOpenChange={onOpenChange}
-      facts="none"
+      facts={zohoDef ? "compact" : "none"}
       title={
         recipe ? (
           <span className="flex items-center gap-2">
-            {appTitle(recipe, live)}
+            {zohoDef && ZOHO
+              ? migrateTitle(ZOHO, true)
+              : appTitle(recipe, live)}
             {live ? null : <Badge variant="outline">Coming soon</Badge>}
           </span>
         ) : (
           ""
         )
       }
-      description={recipe?.gives}
+      description={
+        zohoDef && ZOHO ? migrateSentence(ZOHO.name, zohoDef) : recipe?.gives
+      }
     >
       {recipe ? (
         <>

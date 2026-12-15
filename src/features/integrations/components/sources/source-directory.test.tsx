@@ -88,9 +88,10 @@ describe("SourceDirectory with apps", () => {
     ).toHaveAccessibleName(expect.stringContaining("Soon"));
     const commerce = section("Commerce and CRM");
     for (const name of ["Shopify", "WooCommerce", "Zoho CRM"]) {
+      // Live since 2026-12-15: a card to connect, no longer "Soon".
       expect(
         within(commerce).getByRole("button", { name: new RegExp(`^${name}`) })
-      ).toHaveAccessibleName(expect.stringContaining("Soon"));
+      ).not.toHaveAccessibleName(expect.stringContaining("Soon"));
     }
   });
 

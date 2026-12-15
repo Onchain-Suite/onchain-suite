@@ -266,6 +266,19 @@ export const MIGRATE_RECIPES: readonly ConnectRecipe[] = [
     ],
     supportsSetup: true,
   },
+  {
+    id: "zoho",
+    name: "Zoho CRM",
+    category: "migrate",
+    mode: "oauth",
+    // Contacts and Leads modules plus their custom views, with
+    // Email_Opt_Out per person (backend 2026-12-15).
+    whatWeRead: ["Contacts", "Leads", "Custom views", "Email opt-out"],
+    whatWeWrite: [],
+    whoShouldConnect:
+      "A Zoho CRM user whose profile can read Contacts and Leads. Any Zoho region works.",
+    supportsSetup: true,
+  },
 ];
 
 const BY_ID: ReadonlyMap<string, ConnectRecipe> = new Map(

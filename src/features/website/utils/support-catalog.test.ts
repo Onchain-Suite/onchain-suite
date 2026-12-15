@@ -11,7 +11,7 @@ import {
   sourceForParam,
   SOURCES,
   sourceStatus,
-} from "@/integrations";
+} from "@/integrations/catalog";
 
 const TABS = new Set(["sources", "migrate", "apps"]);
 const FAVICON = /^https:\/\/icons\.duckduckgo\.com\/ip3\/[a-z0-9.-]+\.ico$/;

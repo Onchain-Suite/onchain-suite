@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { fitBox, integrationUrl, orbitLayout } from "./support-links";
-import { faviconSrc, VENDOR_LOGOS } from "@/integrations";
+import { faviconSrc, VENDOR_LOGOS } from "@/integrations/catalog";
 import {
   HELP_CHANNELS,
   SUPPORT_FAQ,

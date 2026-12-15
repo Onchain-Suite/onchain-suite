@@ -1,4 +1,4 @@
-import { faviconSrc, VENDOR_LOGOS } from "@/integrations";
+import { faviconSrc, VENDOR_LOGOS } from "@/integrations/catalog";
 
 /**
  * Brand logos for /support, keyed by the app's integration catalog id (so

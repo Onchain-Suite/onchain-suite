@@ -4,6 +4,9 @@
 //   - `@/<other>`            allowed (the feature's public entry)
 //   - `@/<other>/client`     allowed (its client-component entry)
 //   - `@/<other>/contracts`  allowed (its backend contract types)
+//   - `@/<other>/catalog`    allowed (its pure data entry: static catalogs and
+//                            pure functions, no hooks/services, safe for
+//                            marketing routes)
 //   - `@/<other>/<deeper>`   error, for any feature <other> != <own>
 //   - `@/<own>/...`          allowed freely
 //   - `@/...`       error everywhere ("use @/<feature>")
@@ -40,7 +43,7 @@ export const listFeatures = (dir) => {
 };
 
 // Entries of another feature that may be imported (the bare `@/<other>` too).
-const PUBLIC_ENTRIES = new Set(["client", "contracts"]);
+const PUBLIC_ENTRIES = new Set(["catalog", "client", "contracts"]);
 
 // Returns an error message for `specifier` imported from `own`, or null.
 export const boundaryMessage = (specifier, own, features) => {
@@ -51,7 +54,7 @@ export const boundaryMessage = (specifier, own, features) => {
   const [other, ...deeper] = specifier.slice(2).split("/");
   if (other === own || !features.has(other) || deeper.length === 0) return null;
   if (deeper.length === 1 && PUBLIC_ENTRIES.has(deeper[0])) return null;
-  return `Import another feature through @/${other}, @/${other}/client or @/${other}/contracts - CLAUDE.md Section 15.9.`;
+  return `Import another feature through @/${other}, @/${other}/client, @/${other}/catalog or @/${other}/contracts - CLAUDE.md Section 15.9.`;
 };
 
 export const createFeatureBoundaries = (getFeatures = listFeatures) => ({

@@ -8,7 +8,7 @@ import {
   type SourceKind,
   SOURCES,
   sourceStatus,
-} from "@/integrations";
+} from "@/integrations/catalog";
 import {
   type BrandLogo,
   faviconFor,

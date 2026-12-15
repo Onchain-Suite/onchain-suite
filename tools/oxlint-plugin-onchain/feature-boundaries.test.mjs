@@ -38,14 +38,16 @@ describe("onchain/feature-boundaries (new @/<feature> shape)", () => {
     expect(run(FILE, "@/auth/service/x")).toHaveLength(1);
   });
 
-  it("allows the public, client and contracts entries of another feature", () => {
+  it("allows the public, client, catalog and contracts entries of another feature", () => {
     expect(run(FILE, "@/audience")).toEqual([]);
     expect(run(FILE, "@/audience/client")).toEqual([]);
+    expect(run(FILE, "@/audience/catalog")).toEqual([]);
     expect(run(FILE, "@/audience/contracts")).toEqual([]);
   });
 
   it("flags client sub-paths (only the exact client entry is allowed)", () => {
     expect(run(FILE, "@/audience/client/x")).toHaveLength(1);
+    expect(run(FILE, "@/audience/catalog/x")).toHaveLength(1);
   });
 
   it("allows anything inside the own feature", () => {

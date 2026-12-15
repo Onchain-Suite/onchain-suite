@@ -16,6 +16,7 @@ import { SetupWizard } from "./setup/setup-wizard";
 import { connectionsQueries } from "@/integrations/connections.queries";
 import { migrateRecipeFor } from "@/integrations/data/recipes/migrate-recipes";
 import { setupLimitsFor } from "@/integrations/data/recipes/migrate-setup-limits";
+import { useBringOver } from "@/integrations/hooks/use-bring-over";
 import { useMigrateSetup } from "@/integrations/hooks/use-migrate-setup";
 import type { ConnectorDef } from "@/integrations/types/connectors";
 import { settingsSummary } from "@/integrations/utils/migrate-display";
@@ -57,6 +58,7 @@ export function MigrateConnected({
       !savedKnown,
   });
   const [view, setView] = useState<View | null>(null);
+  const bringOver = useBringOver(def.id);
 
   if (!supports || setup.unavailable) return <MigrationRun def={def} />;
 
@@ -90,7 +92,15 @@ export function MigrateConnected({
         def={def}
         discovery={setup.discovery}
         saved={setup.stored}
-        onDone={() => setView("run")}
+        picks={
+          setup.stored?.saved !== true && bringOver.chosen
+            ? bringOver.picks
+            : null
+        }
+        onDone={() => {
+          bringOver.clear();
+          setView("run");
+        }}
         onClose={() => setView("run")}
         closeLabel={current === "editing" ? "Cancel" : "Skip setup"}
       />

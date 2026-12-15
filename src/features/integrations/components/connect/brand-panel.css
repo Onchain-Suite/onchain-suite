@@ -1,0 +1,74 @@
+/* The connect dialog's brand panel: the two logo tiles ease in once, and a
+ * dot travels the dotted connector from the vendor to us. Both stop under
+ * prefers-reduced-motion. Plain CSS because Tailwind has no keyframes for
+ * these, and they belong to this one component. */
+
+@keyframes connect-tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes connect-travel-x {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes connect-travel-y {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+.connect-tile {
+  animation: connect-tile-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.connect-tile--second {
+  animation-delay: 120ms;
+}
+
+.connect-dot {
+  animation: connect-travel-x 1.8s cubic-bezier(0.22, 1, 0.36, 1) 400ms
+    infinite;
+}
+
+@media (min-width: 48rem) {
+  .connect-dot {
+    animation-name: connect-travel-y;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connect-tile {
+    animation: none;
+  }
+  .connect-dot {
+    animation: none;
+    display: none;
+  }
+}

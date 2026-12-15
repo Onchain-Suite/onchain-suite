@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { DirectoryFrame, DirectoryGroup } from "../directory/directory-frame";
 import { DirectoryRail, type RailItem } from "../directory/directory-rail";
 import { DirectorySearch } from "../directory/directory-search";
-import { MigrateDialog } from "./migrate-dialog";
+import { LazyMigrateDialog } from "./lazy-migrate-dialog";
 import { MigrationCard } from "./migration-card";
 import { connectorFor } from "@/integrations/data/connectors";
 import {
@@ -228,7 +228,7 @@ export function MigrateList({ reopen = null, open = null }: MigrateListProps) {
         )}
       </DirectoryFrame>
 
-      <MigrateDialog
+      <LazyMigrateDialog
         migration={picked}
         oauthError={oauthError}
         openSetup={fromLink}

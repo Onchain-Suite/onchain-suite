@@ -14,11 +14,10 @@ import { Button } from "@/components/ui/button";
 import { useAccountOrg } from "@/hooks/client/use-account-org";
 
 import { AppCard } from "../apps/app-card";
-import { ConnectAppDialog } from "../apps/connect-app-dialog";
 import { DirectoryFrame, DirectoryGroup } from "../directory/directory-frame";
 import { DirectoryRail } from "../directory/directory-rail";
 import { DirectorySearch } from "../directory/directory-search";
-import { ConnectSourceDialog } from "./connect-source-dialog";
+import { LazyConnectDialogs } from "./lazy-connect-dialogs";
 import { SourceCard } from "./source-card";
 import { SourceDetail } from "./source-detail";
 import { SOURCE_RAIL } from "./source-rail";
@@ -98,20 +97,12 @@ export function SourceDirectory({
   const missed = Boolean(term) && sections[0]?.entries.length === 0;
 
   const connectDialog = (
-    <>
-      <ConnectSourceDialog
-        source={connecting}
-        onOpenChange={(open) => {
-          if (!open) setConnecting(null);
-        }}
-      />
-      <ConnectAppDialog
-        recipe={app}
-        onOpenChange={(open) => {
-          if (!open) setApp(null);
-        }}
-      />
-    </>
+    <LazyConnectDialogs
+      source={connecting}
+      app={app}
+      onCloseSource={() => setConnecting(null)}
+      onCloseApp={() => setApp(null)}
+    />
   );
 
   const contractsDialog = (

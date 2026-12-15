@@ -94,16 +94,16 @@ describe("MigrateList", () => {
     expect(card("CSV file")).toBeInTheDocument();
   });
 
-  it("opens the tool's dialog from its card", () => {
+  it("opens the tool's dialog from its card", async () => {
     render(<MigrateList />);
 
     fireEvent.click(card("Mailchimp"));
-    expect(screen.getByRole("dialog")).toHaveTextContent(
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
       "Migrate from Mailchimp"
     );
   });
 
-  it("reopens the tool after OAuth, with the failure inline", () => {
+  it("reopens the tool after OAuth, with the failure inline", async () => {
     render(
       <MigrateList
         reopen={{
@@ -114,12 +114,12 @@ describe("MigrateList", () => {
       />
     );
 
-    const dialog = screen.getByRole("dialog");
+    const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveTextContent("Migrate from HubSpot");
     expect(dialog).toHaveTextContent("You cancelled on HubSpot.");
   });
 
-  it("reopens the tool after a successful OAuth without an error", () => {
+  it("reopens the tool after a successful OAuth without an error", async () => {
     render(
       <MigrateList
         reopen={{
@@ -130,7 +130,7 @@ describe("MigrateList", () => {
       />
     );
 
-    const dialog = screen.getByRole("dialog");
+    const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveTextContent("Migrate from Salesforce");
     expect(dialog).not.toHaveTextContent("Salesforce connected");
   });

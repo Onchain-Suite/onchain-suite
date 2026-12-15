@@ -9,14 +9,8 @@ import { useEffect, useState } from "react";
 
 import { hugeicon } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
+import { ConnectDialogShell } from "../connect/connect-dialog-shell";
 import { ConnectorPanel } from "../connect/connector-panel";
 import { EventsApiPanel } from "./events-api-panel";
 import { Ga4ConnectForm } from "./ga4-connect-form";
@@ -25,7 +19,7 @@ import { IndexerStreamsPanel } from "./indexer/indexer-streams-panel";
 import { LiveUpdates } from "./live-updates";
 import { PushSourcePanel } from "./push-source-panel";
 import { SourceActions } from "./source-actions";
-import { FreshBadge, SourceMark } from "./source-visuals";
+import { FreshBadge } from "./source-visuals";
 import { connectorFor } from "@/integrations/data/connectors";
 import { identityWebhookFor } from "@/integrations/data/identity-webhooks";
 import { pushIngestFor } from "@/integrations/data/push-sources";
@@ -33,6 +27,7 @@ import { FRESHNESS } from "@/integrations/data/sources";
 import { requestSource } from "@/integrations/hooks/use-requested-sources";
 import { useSheetsPicker } from "@/integrations/hooks/use-sheets-picker";
 import type { DataSource } from "@/integrations/types/sources";
+import { sourceTitle } from "@/integrations/utils/connect-copy";
 import { SOURCE_PAGE } from "@/integrations/utils/sources";
 
 const CheckCircleIcon = hugeicon(CheckmarkCircle02Icon, "CheckCircleIcon");
@@ -69,64 +64,64 @@ export function ConnectSourceDialog({
     if (!sourceId) reset();
   }, [sourceId, reset]);
 
+  const connectable =
+    source !== null &&
+    (Boolean(SOURCE_PAGE[source.id]) ||
+      push !== null ||
+      def !== null ||
+      EVENTS_API_SOURCES.has(source.id));
+
   return (
-    <Dialog
-      open={Boolean(source) && !picker.isOpen}
+    <ConnectDialogShell
+      brand={source}
+      hidden={picker.isOpen}
       onOpenChange={onOpenChange}
+      title={source ? sourceTitle(source, connectable) : ""}
+      description={
+        source ? (source.configure ?? source.about ?? source.gives) : undefined
+      }
     >
-      <DialogContent className="max-h-[90vh] gap-5 overflow-y-auto sm:max-w-xl">
-        {source ? (
-          <>
-            <DialogHeader className="flex-row items-start gap-3 text-left">
-              <SourceMark source={source} />
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <DialogTitle>Connect {source.name}</DialogTitle>
-                <DialogDescription>
-                  {source.configure ?? source.about ?? source.gives}
-                </DialogDescription>
-              </div>
-            </DialogHeader>
+      {source ? (
+        <>
+          <div className="flex items-start gap-2">
+            <FreshBadge freshness={source.freshness} />
+            <p className="text-xs text-muted-foreground">
+              {FRESHNESS[source.freshness].can}
+            </p>
+          </div>
 
-            <div className="flex items-start gap-2">
-              <FreshBadge freshness={source.freshness} />
-              <p className="text-xs text-muted-foreground">
-                {FRESHNESS[source.freshness].can}
-              </p>
-            </div>
-
-            {SOURCE_PAGE[source.id] ? (
-              <Button asChild size="sm" className="self-start">
-                <Link href={SOURCE_PAGE[source.id]}>Import a file</Link>
-              </Button>
-            ) : push && source.id === "indexer" ? (
-              <IndexerStreamsPanel fallback={push} />
-            ) : push ? (
-              <PushSourcePanel ingest={push} sourceId={source.id} />
-            ) : def?.id === "googlesheets" ? (
-              <GoogleSheetsSource def={def} picker={picker} />
-            ) : def ? (
-              <ConnectorPanel
-                def={def}
-                renderForm={
-                  def.id === "ga4"
-                    ? (props) => <Ga4ConnectForm {...props} />
-                    : undefined
-                }
-                extra={
-                  webhook ? <LiveUpdates def={def} vendor={webhook} /> : null
-                }
-              >
-                {() => <SourceActions def={def} />}
-              </ConnectorPanel>
-            ) : EVENTS_API_SOURCES.has(source.id) ? (
-              <EventsApiPanel />
-            ) : (
-              <NotBuilt source={source} />
-            )}
-          </>
-        ) : null}
-      </DialogContent>
-    </Dialog>
+          {SOURCE_PAGE[source.id] ? (
+            <Button asChild size="sm" className="self-start">
+              <Link href={SOURCE_PAGE[source.id]}>Import a file</Link>
+            </Button>
+          ) : push && source.id === "indexer" ? (
+            <IndexerStreamsPanel fallback={push} />
+          ) : push ? (
+            <PushSourcePanel ingest={push} sourceId={source.id} />
+          ) : def?.id === "googlesheets" ? (
+            <GoogleSheetsSource def={def} picker={picker} />
+          ) : def ? (
+            <ConnectorPanel
+              def={def}
+              renderForm={
+                def.id === "ga4"
+                  ? (props) => <Ga4ConnectForm {...props} />
+                  : undefined
+              }
+              extra={
+                webhook ? <LiveUpdates def={def} vendor={webhook} /> : null
+              }
+            >
+              {() => <SourceActions def={def} />}
+            </ConnectorPanel>
+          ) : EVENTS_API_SOURCES.has(source.id) ? (
+            <EventsApiPanel />
+          ) : (
+            <NotBuilt source={source} />
+          )}
+        </>
+      ) : null}
+    </ConnectDialogShell>
   );
 }
 

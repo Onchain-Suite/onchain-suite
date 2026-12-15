@@ -4,21 +4,15 @@ import { useState } from "react";
 
 import { Badge } from "@/components/reui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
-import { SourceMark } from "../sources/source-visuals";
+import { ConnectDialogShell } from "../connect/connect-dialog-shell";
 import { ContentAppPanel } from "./content-app-panel";
 import { LeadAdsPanel } from "./lead-ads/lead-ads-panel";
 import { SlackPanel } from "./slack/slack-panel";
 import { isConnectable } from "@/integrations/data/recipes/app-recipes";
 import { requestSource } from "@/integrations/hooks/use-requested-sources";
 import type { AppRecipe } from "@/integrations/types/app-recipe";
+import { appTitle } from "@/integrations/utils/connect-copy";
 
 export interface ConnectAppDialogProps {
   recipe: AppRecipe | null;
@@ -95,30 +89,29 @@ export function ConnectAppDialog({
   recipe,
   onOpenChange,
 }: ConnectAppDialogProps) {
+  const live = recipe ? isConnectable(recipe) : false;
   return (
-    <Dialog open={Boolean(recipe)} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] gap-5 overflow-y-auto sm:max-w-2xl">
-        {recipe ? (
-          <>
-            <DialogHeader className="flex-row items-start gap-3 text-left">
-              <SourceMark source={recipe} />
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <DialogTitle className="flex items-center gap-2">
-                  {isConnectable(recipe)
-                    ? `Connect ${recipe.name}`
-                    : recipe.name}
-                  {isConnectable(recipe) ? null : (
-                    <Badge variant="outline">Coming soon</Badge>
-                  )}
-                </DialogTitle>
-                <DialogDescription>{recipe.gives}</DialogDescription>
-              </div>
-            </DialogHeader>
-            {isConnectable(recipe) ? <Facts recipe={recipe} /> : null}
-            <Panel recipe={recipe} />
-          </>
-        ) : null}
-      </DialogContent>
-    </Dialog>
+    <ConnectDialogShell
+      brand={recipe}
+      onOpenChange={onOpenChange}
+      title={
+        recipe ? (
+          <span className="flex items-center gap-2">
+            {appTitle(recipe, live)}
+            {live ? null : <Badge variant="outline">Coming soon</Badge>}
+          </span>
+        ) : (
+          ""
+        )
+      }
+      description={recipe?.gives}
+    >
+      {recipe ? (
+        <>
+          {live ? <Facts recipe={recipe} /> : null}
+          <Panel recipe={recipe} />
+        </>
+      ) : null}
+    </ConnectDialogShell>
   );
 }

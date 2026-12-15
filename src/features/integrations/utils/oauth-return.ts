@@ -1,8 +1,9 @@
 /* What the OAuth callback's redirect means, for a toast and the reopened
  * dialog. Pure: no React, no network. */
 
-/** Where an app connected from the Apps tab comes back to. */
-export const APPS_RETURN_TO = "/integrations?tab=apps";
+/** Where an app connected from Sources comes back to (the Apps tab folded
+ *  into Sources on 2026-12-15; the backend accepts any `/integrations` path). */
+export const APPS_RETURN_TO = "/integrations?tab=sources";
 
 /** The params the backend adds to `/integrations?tab=migrate`. */
 export const OAUTH_RETURN_PARAMS = ["connected", "error", "connector"] as const;

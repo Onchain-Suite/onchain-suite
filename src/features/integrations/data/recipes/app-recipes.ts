@@ -1,11 +1,16 @@
-import type { AppRecipe } from "@/integrations/types/app-recipe";
+import type {
+  AppGroup,
+  AppGroupMeta,
+  AppRecipe,
+} from "@/integrations/types/app-recipe";
 import type { RecipeCategory } from "@/integrations/types/connect-recipe";
 
 /**
  * Apps that work alongside OnchainSuite rather than feeding it contacts in
  * bulk: alerts out to Slack, designs in from Canva and Figma, leads in from
- * ad forms. Static data, safe to import anywhere. Live ones connect today;
- * coming-soon ones are honest cards with no connect button.
+ * ad forms. Listed in the Sources directory. Static data, safe to import
+ * anywhere. Live ones connect today; coming-soon ones are honest cards with
+ * no connect button.
  */
 
 export const APP_CATEGORY_LABEL: Record<RecipeCategory, string> = {
@@ -19,14 +24,15 @@ export const APP_CATEGORY_LABEL: Record<RecipeCategory, string> = {
   analytics: "Analytics",
 };
 
-/** Rail and grid order. */
-export const APP_CATEGORIES: readonly RecipeCategory[] = [
-  "notifications",
-  "content",
-  "lead-capture",
-  "commerce",
-  "automation",
-  "migrate",
+/**
+ * Where apps sit in the Sources directory (2026-12-15, the Apps tab folded
+ * into Sources): ad forms and sign-ups bring contacts in, so they are a real
+ * source category; Slack, Canva and Figma work beside OnchainSuite and share
+ * one group after the source kinds.
+ */
+export const APP_GROUPS: readonly AppGroupMeta[] = [
+  { id: "lead-capture", label: "Lead capture" },
+  { id: "apps", label: "Apps" },
 ];
 
 const LIVE: AppRecipe[] = [
@@ -140,6 +146,12 @@ const soon = (
   supportsSetup: false,
 });
 
+/**
+ * Lead-capture tools nobody can connect yet. They sit in Sources as dimmed
+ * "Soon" cards, the same as any other source on the roadmap. Zapier, Make and
+ * n8n are live Pipes in Sources already, and tools with no Sources category
+ * (stores, CRMs, MCP) are left to the search miss's "Ask for".
+ */
 const COMING_SOON: AppRecipe[] = [
   soon(
     "meta-lead-ads",
@@ -169,55 +181,6 @@ const COMING_SOON: AppRecipe[] = [
     "acuityscheduling.com",
     "Everyone who books an appointment, as a contact."
   ),
-  soon(
-    "shopify",
-    "Shopify",
-    "commerce",
-    "shopify.com",
-    "Customers and orders from your store."
-  ),
-  soon(
-    "woocommerce",
-    "WooCommerce",
-    "commerce",
-    "woocommerce.com",
-    "Customers and orders from your WooCommerce store."
-  ),
-  soon(
-    "zapier",
-    "Zapier",
-    "automation",
-    "zapier.com",
-    "Send and receive events through your Zaps."
-  ),
-  soon(
-    "make",
-    "Make",
-    "automation",
-    "make.com",
-    "Send and receive events through your Make scenarios."
-  ),
-  soon(
-    "n8n",
-    "n8n",
-    "automation",
-    "n8n.io",
-    "Send and receive events through your n8n workflows."
-  ),
-  soon(
-    "mcp",
-    "MCP",
-    "automation",
-    "modelcontextprotocol.io",
-    "Let AI assistants read and act on your workspace."
-  ),
-  soon(
-    "zoho-crm",
-    "Zoho CRM",
-    "migrate",
-    "zoho.com",
-    "Contacts and leads from Zoho CRM."
-  ),
 ];
 
 export const APP_RECIPES: readonly AppRecipe[] = [...LIVE, ...COMING_SOON];
@@ -230,5 +193,21 @@ export const appRecipeFor = (id: string): AppRecipe | null =>
 /** Only a live app has a connect button. */
 export const isConnectable = (r: AppRecipe): boolean => r.status === "live";
 
-export const appsInCategory = (c: RecipeCategory): AppRecipe[] =>
-  APP_RECIPES.filter((r) => r.category === c);
+/** The Sources group an app is listed under. */
+export const appGroupOf = (r: AppRecipe): AppGroup =>
+  r.category === "lead-capture" ? "lead-capture" : "apps";
+
+export const appsInGroup = (g: AppGroup): AppRecipe[] =>
+  APP_RECIPES.filter((r) => appGroupOf(r) === g);
+
+/** Match on name, what it gives and its category, as Sources search does.
+ *  Empty query returns every app. */
+export function searchApps(q: string): AppRecipe[] {
+  const t = q.trim().toLowerCase();
+  if (!t) return [...APP_RECIPES];
+  return APP_RECIPES.filter((r) =>
+    [r.name, r.gives, APP_CATEGORY_LABEL[r.category]].some((v) =>
+      v.toLowerCase().includes(t)
+    )
+  );
+}

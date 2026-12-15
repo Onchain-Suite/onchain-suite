@@ -19,10 +19,19 @@ describe("useConnectDeepLink", () => {
   });
 
   it("opens the app and strips connect from the address, keeping tab", () => {
+    search = "tab=sources&connect=slack";
+    const { result } = renderHook(() => useConnectDeepLink());
+    expect(result.current).toEqual({ tab: "sources", id: "slack" });
+    expect(replace).toHaveBeenCalledWith("/integrations?tab=sources", {
+      scroll: false,
+    });
+  });
+
+  it("moves an old tab=apps link to Sources", () => {
     search = "tab=apps&connect=slack";
     const { result } = renderHook(() => useConnectDeepLink());
-    expect(result.current).toEqual({ tab: "apps", id: "slack" });
-    expect(replace).toHaveBeenCalledWith("/integrations?tab=apps", {
+    expect(result.current).toEqual({ tab: "sources", id: "slack" });
+    expect(replace).toHaveBeenCalledWith("/integrations?tab=sources", {
       scroll: false,
     });
   });
@@ -37,16 +46,16 @@ describe("useConnectDeepLink", () => {
   });
 
   it("drops an unknown id quietly and opens nothing", () => {
-    search = "tab=apps&connect=myspace";
+    search = "tab=sources&connect=myspace";
     const { result } = renderHook(() => useConnectDeepLink());
     expect(result.current).toBeNull();
-    expect(replace).toHaveBeenCalledWith("/integrations?tab=apps", {
+    expect(replace).toHaveBeenCalledWith("/integrations?tab=sources", {
       scroll: false,
     });
   });
 
   it("does nothing without a connect param, so a reload does not reopen", () => {
-    search = "tab=apps";
+    search = "tab=sources";
     const { result } = renderHook(() => useConnectDeepLink());
     expect(result.current).toBeNull();
     expect(replace).not.toHaveBeenCalled();

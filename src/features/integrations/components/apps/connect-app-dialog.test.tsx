@@ -61,7 +61,7 @@ describe("ConnectAppDialog", () => {
     connection.current = null;
   });
 
-  it.each(["shopify", "zapier", "meta-lead-ads", "mcp"])(
+  it.each(["meta-lead-ads", "wordpress", "calendly", "acuity"])(
     "offers no connect for coming-soon %s",
     (id) => {
       renderDialog(id);
@@ -74,11 +74,11 @@ describe("ConnectAppDialog", () => {
     }
   );
 
-  it("sends Slack's consent back to the Apps tab", async () => {
+  it("sends Slack's consent back to Sources", async () => {
     renderDialog("slack");
     const link = await screen.findByRole("link", { name: "Connect Slack" });
     expect(link.getAttribute("href")).toContain(
-      `returnTo=${encodeURIComponent("/integrations?tab=apps")}`
+      `returnTo=${encodeURIComponent("/integrations?tab=sources")}`
     );
     expect(
       screen.getAllByText(/only in the channels you pick/).length

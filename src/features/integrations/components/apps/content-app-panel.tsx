@@ -18,7 +18,7 @@ export interface ContentAppPanelProps {
 }
 
 /**
- * Canva or Figma from the Apps tab: connect here, then use it where images
+ * Canva or Figma from Sources: connect here, then use it where images
  * go, in the email editor. There is nothing else to set up.
  */
 export function ContentAppPanel({ recipe }: ContentAppPanelProps) {

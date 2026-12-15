@@ -6,18 +6,18 @@ import { CatalogCard } from "../directory/catalog-card";
 import { SourceMark } from "../sources/source-visuals";
 import { APP_CATEGORY_LABEL } from "@/integrations/data/recipes/app-recipes";
 import type { AppRecipe } from "@/integrations/types/app-recipe";
-
-export type AppCardState = "connected" | "available" | "soon";
+import type { SourceStatus } from "@/integrations/types/sources";
 
 interface StateBadge {
   label: string;
   variant: BadgeProps["variant"];
 }
 
-const BADGE: Record<AppCardState, StateBadge> = {
+/** The same badges a source card shows, so the two sit in one grid. */
+const BADGE: Record<SourceStatus, StateBadge> = {
   connected: { label: "Connected", variant: "success-light" },
   available: { label: "Not set up", variant: "outline" },
-  soon: { label: "Coming soon", variant: "outline" },
+  soon: { label: "Soon", variant: "outline" },
 };
 
 const VIA: Record<AppRecipe["mode"], string> = {
@@ -29,11 +29,12 @@ const VIA: Record<AppRecipe["mode"], string> = {
 
 export interface AppCardProps {
   recipe: AppRecipe;
-  state: AppCardState;
+  state: SourceStatus;
   onOpen: (recipe: AppRecipe) => void;
 }
 
-/** One app in the Apps grid, on the card Sources and Migrate share. */
+/** One app in the Sources grid, on the card sources and Migrate share. It
+ *  names how the app connects where a source names who built it. */
 export function AppCard({ recipe, state, onOpen }: AppCardProps) {
   const badge = BADGE[state];
   return (

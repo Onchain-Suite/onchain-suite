@@ -17,8 +17,8 @@
  *   POST /organization/integrations/runs/woocommerce { consent }
  * Disconnect is `DELETE /organization/connections/:provider`.
  *
- * Pause and resume were agreed on 2026-12-15 and are built alongside this:
- * a server without them answers 404 and the UI offers no Pause.
+ * Pause and resume landed on backend staging on 2026-12-15. A server that
+ * predates them answers 404 and sends no `paused`, and the UI offers no Pause.
  */
 
 export type CommerceProvider = "shopify" | "woocommerce";
@@ -62,8 +62,11 @@ export interface CommerceStatus {
   /** WooCommerce until the owner declares how customers opted in; until
    *  then its contacts are held, not mailable. Shopify: always false. */
   needsConsentDeclaration: boolean;
-  /** Paused by the workspace (2026-12-15). Absent on a server without
-   *  pause and resume, which is how the UI knows to offer no Pause. */
+  /** Paused by the workspace (2026-12-15). Store webhooks are dropped and no
+   *  sync runs; opt-outs still apply (a Shopify unsubscribe still
+   *  suppresses); resume catches up as history (no Loop starts); reconnecting
+   *  lifts it. Always sent by the current backend; optional here only so a
+   *  server that predates pause reads as "no Pause". */
   paused?: boolean;
   pausedAt?: string | null;
 }

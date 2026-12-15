@@ -5,6 +5,7 @@ import {
   commerceErrorText,
   normalizeShopDomain,
   normalizeStoreUrl,
+  pausedNote,
   supportsPause,
   tagsError,
   toCommerceSettings,
@@ -146,5 +147,17 @@ describe("commerce settings", () => {
     expect(toCommerceSettingsBody("shopify", body).importNonSubscribed).toBe(
       true
     );
+  });
+});
+
+describe("pausedNote", () => {
+  it("says opt-outs still apply and resume starts no Loops", () => {
+    const shop = pausedNote("shopify").join(" ");
+    expect(shop).toMatch(/unsubscribes in Shopify is still suppressed/);
+    expect(shop).toMatch(/no Loops start/);
+    expect(shop).toMatch(/Reconnecting the store also resumes it/);
+    const woo = pausedNote("woocommerce").join(" ");
+    expect(woo).not.toMatch(/Shopify/);
+    expect(woo).toMatch(/WooCommerce/);
   });
 });

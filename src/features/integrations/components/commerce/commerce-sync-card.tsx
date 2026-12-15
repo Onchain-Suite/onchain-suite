@@ -17,6 +17,7 @@ import { useCommerceMutations } from "@/integrations/hooks/use-commerce";
 import {
   COMMERCE_LABEL,
   commerceErrorText,
+  pausedNote,
   SYNC_STATE_LABEL,
 } from "@/integrations/utils/commerce";
 import {
@@ -133,11 +134,15 @@ export function CommerceSyncCard({
         </p>
       ) : null}
       {paused ? (
-        <p className="text-xs text-muted-foreground">
-          Paused
-          {status.pausedAt ? ` ${formatRelativeTime(status.pausedAt)}` : ""}.
-          Nothing new arrives until you resume; contacts already here stay.
-        </p>
+        <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+          <p className="font-medium text-foreground">
+            Paused
+            {status.pausedAt ? ` ${formatRelativeTime(status.pausedAt)}` : ""}
+          </p>
+          {pausedNote(provider).map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
       ) : null}
 
       {canManage ? (
@@ -148,7 +153,8 @@ export function CommerceSyncCard({
               disabled={resume.isPending}
               onClick={() =>
                 resume.mutate(undefined, {
-                  onSuccess: () => toast.success("Sync resumed"),
+                  onSuccess: () =>
+                    toast.success("Sync resumed, catching up quietly"),
                   onError: onPauseError,
                 })
               }

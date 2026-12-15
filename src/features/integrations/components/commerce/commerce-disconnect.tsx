@@ -75,7 +75,8 @@ export function CommerceDisconnect({
                 {canPause ? (
                   <p>
                     To stop new data for a while instead, pause the sync.
-                    Nothing is deleted while it&apos;s paused.
+                    Nothing is deleted while it&apos;s paused, opt-outs still
+                    apply, and resuming catches up without starting Loops.
                   </p>
                 ) : null}
               </div>

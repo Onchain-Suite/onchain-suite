@@ -240,3 +240,20 @@ export const SYNC_STATE_LABEL: Record<CommerceSyncState, string> = {
   error: "Sync failed",
   paused: "Paused",
 };
+
+/**
+ * What a pause does, from the backend contract (2026-12-15): store updates
+ * are dropped, opt-outs still apply (Shopify unsubscribes still suppress),
+ * resume catches up as history so no Loop starts, and reconnecting the store
+ * lifts the pause.
+ */
+export function pausedNote(provider: CommerceProvider): string[] {
+  const label = COMMERCE_LABEL[provider];
+  return [
+    `New customers and orders from ${label} don't arrive while paused; contacts already here stay.`,
+    provider === "shopify"
+      ? "Opt-outs still apply: someone who unsubscribes in Shopify is still suppressed."
+      : "Opt-outs you record here still apply.",
+    "Resuming catches up on what changed, quietly: no Loops start for anything from the paused time. Reconnecting the store also resumes it.",
+  ];
+}

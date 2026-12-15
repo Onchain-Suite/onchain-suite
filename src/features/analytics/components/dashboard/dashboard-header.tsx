@@ -17,9 +17,7 @@ export function DashboardHeader() {
         {sub ? <p className="an-head__sub">{sub}</p> : null}
       </div>
       <span className="an-head__grow" />
-      {view.isIndex || (view.dashboard && !view.dashboard.builtIn) ? (
-        <UsageChip />
-      ) : null}
+      {view.isIndex ? <UsageChip /> : null}
       <DashboardActions />
     </header>
   );

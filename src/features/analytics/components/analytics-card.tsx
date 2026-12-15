@@ -54,7 +54,7 @@ export function AnalyticsCard({
       role="region"
       aria-label={title}
       spacing="sm"
-      className={cn("min-w-0", CARD_SPAN_CLASS[`${span}`])}
+      className={cn("group/card min-w-0", CARD_SPAN_CLASS[`${span}`])}
     >
       <FrameHeader className="flex-row items-center gap-2">
         <FrameTitle>{title}</FrameTitle>
@@ -67,7 +67,10 @@ export function AnalyticsCard({
           <Button
             variant="ghost"
             size="icon-sm"
-            className={meta ? undefined : "ml-auto"}
+            className={cn(
+              "opacity-0 transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100",
+              !meta && "ml-auto"
+            )}
             aria-label={`Edit ${title}`}
             onClick={onEdit}
           >
@@ -91,16 +94,19 @@ export interface CardEmptyProps {
   title?: string;
   reason: string;
   tag?: string;
+  /** What to do about it, kept next to the reason. */
+  children?: ReactNode;
 }
 
 /** Nothing to draw yet: why, in a sentence, and optionally what it is waiting on. */
-export function CardEmpty({ title, reason, tag }: CardEmptyProps) {
+export function CardEmpty({ title, reason, tag, children }: CardEmptyProps) {
   return (
     <div className="an-empty">
       <ChartBarIcon aria-hidden="true" />
       {title ? <b>{title}</b> : null}
       <p>{reason}</p>
       {tag ? <span className="an-empty__tag">{tag}</span> : null}
+      {children}
     </div>
   );
 }

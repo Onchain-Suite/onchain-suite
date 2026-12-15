@@ -5,7 +5,7 @@ import { makeId } from "./dashboards";
 
 /** A new chart for a measure, drawn the way that measure reads best. */
 export function newChartSpec(
-  metric: MetricId = "reach_over_time",
+  metric: MetricId = "new_contacts_by_week",
   chart?: ChartKind
 ): ChartSpec {
   const def = metricDef(metric);
@@ -19,12 +19,9 @@ export function newChartSpec(
   };
 }
 
-/** "Wallets reached, as a line chart": how a chart describes itself. */
+/** Whether a chart follows the period picker or shows the latest numbers. The title already names the data. */
 export function describeChart(spec: ChartSpec): string {
-  const def = metricDef(spec.metric);
-  return def.periodic
-    ? `${def.label} · follows the period`
-    : `${def.label} · latest`;
+  return metricDef(spec.metric).periodic ? "Follows the period" : "Latest";
 }
 
 /** A saved width (1, 2 or 3 columns) as the card grid names it. */

@@ -571,8 +571,8 @@ enforced by `no-restricted-imports` in `.oxlintrc.json`.
 - **Services, contracts and components stay in the feature that owns them.**
   Moving a service to `src/shared` because a second feature calls it is the
   wrong fix: it still owns that feature's endpoint and data.
-- **Other features import only from `@/<f>`, `@/<f>/client` or
-  `@/<f>/contracts`.** The main entry is
+- **Other features import only from `@/<f>`, `@/<f>/client`,
+  `@/<f>/contracts` or `@/<f>/catalog`.** The main entry is
   `src/features/<f>/index.ts`: named re-exports of exactly what other features
   use (`export { a } from "./x.service";`), never `export *`. Contract types
   come from the `@/<f>/contracts` barrel (Section 15.2). Do not add things nobody outside uses;
@@ -581,6 +581,11 @@ enforced by `no-restricted-imports` in `.oxlintrc.json`.
   service or hook import never drags a feature's component tree into a chunk
   (and a marketing-route import graph stays free of dashboard UI). It is
   deliberately not named `components`, which is the feature's own folder.
+  A third entry, `@/<f>/catalog` (`catalog.ts`), exports only pure static
+  data and pure functions over it (catalogs, logo maps, deep-link parsers):
+  no hooks, React, services or axios anywhere in its import graph. It exists
+  so marketing routes can read a feature's catalog without pulling app code;
+  `src/features/integrations/catalog.ts` is the reference.
 - **Within a feature**, import by path as before; never import your own
   feature's `index.ts` from inside it (that makes module-init cycles).
 - **Domain-free code used by 2+ features lives in `src/shared`** (a

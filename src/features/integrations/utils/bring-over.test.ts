@@ -9,6 +9,7 @@ import {
   defaultPicks,
   normalizePicks,
   readPicks,
+  selectAllState,
   toggleAll,
   togglePick,
   writePicks,
@@ -198,5 +199,35 @@ describe("bring-over specs", () => {
         );
       }
     }
+  });
+});
+
+describe("selectAllState", () => {
+  const ids = mailchimp.options.map((o) => o.id);
+
+  it("is checked when every option is picked, contacts counting as picked", () => {
+    expect(selectAllState(mailchimp, ids)).toBe(true);
+    // Contacts are always on, so leaving them out of picks changes nothing.
+    expect(
+      selectAllState(
+        mailchimp,
+        ids.filter((id) => id !== "contacts")
+      )
+    ).toBe(true);
+  });
+
+  it("is in between when some are picked, like the defaults", () => {
+    expect(selectAllState(mailchimp, defaultPicks(mailchimp))).toBe(
+      "indeterminate"
+    );
+  });
+
+  it("is unchecked when only the always-on contacts are picked", () => {
+    expect(selectAllState(mailchimp, ["contacts"])).toBe(false);
+  });
+
+  it("ignores Soon items, which cannot be picked", () => {
+    expect(mailchimp.soon.length).toBeGreaterThan(0);
+    expect(selectAllState(mailchimp, ids)).toBe(true);
   });
 });

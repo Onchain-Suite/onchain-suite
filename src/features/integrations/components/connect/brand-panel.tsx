@@ -23,8 +23,35 @@ export interface BrandPanelProps {
   className?: string;
 }
 
+// 48px tiles in the phone strip, 96px on the panel, with a soft shadow and a
+// slight opposite tilt each, after the reference.
 const TILE =
-  "connect-tile flex size-10 shrink-0 items-center justify-center rounded-xl shadow-xs md:size-16 md:rounded-2xl";
+  "connect-tile flex size-12 shrink-0 items-center justify-center rounded-xl shadow-md md:size-24 md:rounded-2xl md:shadow-lg";
+
+/** The connector between the tiles: four dots, a dot travelling along them,
+ *  then an arrow. Across on a phone, down on the panel. */
+function Connector() {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex items-center gap-1.5 text-muted-foreground md:flex-col md:gap-2"
+    >
+      <span className="relative flex items-center gap-1.5 md:flex-col md:gap-2">
+        {[0, 1, 2, 3].map((n) => (
+          <span
+            key={n}
+            className="size-1 rounded-full bg-muted-foreground/40 md:size-1.5"
+          />
+        ))}
+        <span className="connect-dot absolute top-1/2 -mt-1 -ml-1 size-2 rounded-full bg-primary md:top-0 md:left-1/2 md:mt-0" />
+      </span>
+      <Icon
+        icon={ArrowDown01Icon}
+        className="size-4 -rotate-90 md:size-5 md:rotate-0"
+      />
+    </span>
+  );
+}
 
 /**
  * The left side of a connect dialog: the vendor's logo on a tile in their
@@ -42,7 +69,7 @@ export function BrandPanel({ brand, className }: BrandPanelProps) {
     <div
       className={cn(
         "relative isolate flex items-center justify-center gap-3 overflow-hidden border-b border-border bg-muted/60 px-6 py-4",
-        "md:flex-col md:gap-0 md:border-r md:border-b-0 md:px-8 md:py-12",
+        "md:flex-col md:gap-5 md:border-r md:border-b-0 md:px-8 md:py-14",
         className
       )}
     >
@@ -54,42 +81,31 @@ export function BrandPanel({ brand, className }: BrandPanelProps) {
         style={tint}
         className={cn(
           TILE,
-          "p-1 md:p-2",
+          "p-1.5 md:-rotate-3 md:p-3",
           color ? "bg-(--brand)" : "border border-border bg-muted"
         )}
       >
         <SourceMark
           source={brand}
-          className="size-full rounded-lg border-0 bg-background md:rounded-xl dark:bg-logo-plate"
+          className="size-full rounded-md border-0 bg-background text-lg md:rounded-xl md:text-3xl dark:bg-logo-plate [&_img]:size-3/4"
         />
       </span>
 
-      <span
-        aria-hidden="true"
-        className="flex items-center text-muted-foreground md:flex-col"
-      >
-        <span className="relative h-0 w-8 border-t-2 border-dotted border-border md:my-2 md:h-12 md:w-0 md:border-t-0 md:border-l-2">
-          <span className="connect-dot absolute -mt-[5px] -ml-1 size-2 rounded-full bg-primary md:mt-0 md:-ml-[5px]" />
-        </span>
-        <Icon
-          icon={ArrowDown01Icon}
-          className="size-4 -rotate-90 md:mb-2 md:rotate-0"
-        />
-      </span>
+      <Connector />
 
       <span
         aria-hidden="true"
         className={cn(
           TILE,
-          "connect-tile--second border border-border bg-background dark:bg-logo-plate"
+          "connect-tile--second border border-border bg-background md:rotate-3 dark:bg-logo-plate"
         )}
       >
         <BrandLogo
           src={defaultLogos.lightIcon}
           fallbackSrc={defaultLogos.lightIcon}
           alt=""
-          size={36}
-          className="size-6 object-contain md:size-9"
+          size={56}
+          className="size-7 object-contain md:size-14"
         />
       </span>
     </div>

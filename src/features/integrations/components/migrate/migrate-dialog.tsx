@@ -1,9 +1,9 @@
 "use client";
 
-import { Alert02Icon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, InformationCircleIcon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
-import { hugeicon, Icon } from "@/components/common";
+import { Icon } from "@/components/common";
 import { Alert, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { Button } from "@/components/ui/button";
 
@@ -13,16 +13,29 @@ import { MigrateConnectForm } from "./migrate-connect-form";
 import { MigrateConnected } from "./migrate-connected";
 import { connectorFor } from "@/integrations/data/connectors";
 import { MIGRATION_CONSENT } from "@/integrations/data/migrations";
+import { bringOverFor } from "@/integrations/data/recipes/bring-over";
 import type { Migration } from "@/integrations/types/sources";
 import {
   migrateSentence,
   migrateTitle,
 } from "@/integrations/utils/connect-copy";
 
-const ExclamationTriangleIcon = hugeicon(
-  Alert02Icon,
-  "ExclamationTriangleIcon"
-);
+/** What stays behind and the consent line: fine print, not a warning. */
+function MigrateNote({ leaves }: { leaves?: string }) {
+  return (
+    <p className="flex items-start gap-2 text-xs text-muted-foreground">
+      <Icon
+        icon={InformationCircleIcon}
+        aria-hidden="true"
+        className="mt-px size-3.5 shrink-0"
+      />
+      <span>
+        {leaves ? `${leaves}. ` : ""}
+        {MIGRATION_CONSENT}
+      </span>
+    </p>
+  );
+}
 
 export interface MigrateDialogProps {
   migration: Migration | null;
@@ -47,6 +60,8 @@ export function MigrateDialog({
 }: MigrateDialogProps) {
   const def = migration ? connectorFor(migration.id) : null;
   const isFile = migration?.category === "file";
+  const spec = def ? bringOverFor(def.id) : null;
+  const note = migration ? <MigrateNote leaves={migration.leaves} /> : null;
 
   return (
     <ConnectDialogShell
@@ -59,24 +74,16 @@ export function MigrateDialog({
     >
       {migration ? (
         <>
-          <div className="space-y-3 text-sm">
-            <p className="text-muted-foreground">
+          {/* With a "Migrate from" picker, the picker is what comes
+              across; without one, say it. */}
+          {spec ? null : (
+            <p className="text-sm text-muted-foreground">
               <span className="font-medium text-foreground">
                 What comes across.
               </span>{" "}
               {migration.brings}.
             </p>
-            {migration.leaves ? (
-              <p className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning-bg p-2.5 text-warning">
-                <ExclamationTriangleIcon
-                  aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0"
-                />
-                <span>{migration.leaves}.</span>
-              </p>
-            ) : null}
-            <p className="text-muted-foreground">{MIGRATION_CONSENT}</p>
-          </div>
+          )}
 
           {def && oauthError ? (
             <Alert variant="destructive">
@@ -90,13 +97,18 @@ export function MigrateDialog({
             <ConnectorPanel
               def={def}
               renderForm={(props) => (
-                <MigrateConnectForm name={migration.name} {...props} />
+                <MigrateConnectForm
+                  name={migration.name}
+                  note={note}
+                  {...props}
+                />
               )}
             >
               {() => <MigrateConnected def={def} openSetup={openSetup} />}
             </ConnectorPanel>
           ) : (
             <div className="space-y-3">
+              {note}
               <p className="text-sm text-muted-foreground">
                 {isFile
                   ? "Upload the file, match its columns to contact attributes, and preview the totals before anything imports."

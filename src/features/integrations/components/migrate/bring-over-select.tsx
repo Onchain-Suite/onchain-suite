@@ -23,6 +23,7 @@ import {
 import type { BringOverSpec } from "@/integrations/types/bring-over";
 import {
   pickedOptions,
+  selectAllState,
   toggleAll,
   togglePick,
 } from "@/integrations/utils/bring-over";
@@ -51,7 +52,7 @@ export function BringOverSelect({
   const id = useId();
   const [open, setOpen] = useState(false);
   const chips = pickedOptions(spec, picks);
-  const all = spec.options.every((o) => picks.includes(o.id));
+  const all = selectAllState(spec, picks);
 
   return (
     <div className="space-y-1.5">
@@ -69,7 +70,7 @@ export function BringOverSelect({
                 const locked = o.target.kind === "contacts";
                 return (
                   <li key={o.id}>
-                    <Badge variant="secondary" size="lg" className="pr-1">
+                    <Badge variant="invert-light" size="lg" className="pr-1">
                       {o.label}
                       {locked ? null : (
                         <button
@@ -169,8 +170,7 @@ export function BringOverSelect({
         </PopoverContent>
       </Popover>
       <p className="text-xs text-muted-foreground">
-        Where people come from and what comes with them. You can fine-tune it
-        after connecting.
+        You can fine-tune this after connecting.
       </p>
     </div>
   );

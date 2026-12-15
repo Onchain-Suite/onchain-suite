@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import {
   ConnectionForm,
   type ConnectionFormProps,
@@ -10,6 +12,8 @@ import { useBringOver } from "@/integrations/hooks/use-bring-over";
 export interface MigrateConnectFormProps extends ConnectionFormProps {
   /** The tool's catalog name. */
   name: string;
+  /** Fine print between the picker and how to connect. */
+  note?: ReactNode;
 }
 
 /**
@@ -17,7 +21,11 @@ export interface MigrateConnectFormProps extends ConnectionFormProps {
  * (the OAuth hand-off, or the key and where to find it). The picks wait in
  * the tab until the setup wizard opens after connecting.
  */
-export function MigrateConnectForm({ name, ...form }: MigrateConnectFormProps) {
+export function MigrateConnectForm({
+  name,
+  note,
+  ...form
+}: MigrateConnectFormProps) {
   const { spec, picks, setPicks } = useBringOver(form.def.id);
   return (
     <div className="space-y-5">
@@ -29,6 +37,7 @@ export function MigrateConnectForm({ name, ...form }: MigrateConnectFormProps) {
           onChange={setPicks}
         />
       ) : null}
+      {note}
       <ConnectionForm {...form} />
     </div>
   );

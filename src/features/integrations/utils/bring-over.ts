@@ -57,13 +57,27 @@ export function togglePick(
   return normalizePicks(spec, next);
 }
 
+/**
+ * The Select all box: checked when every option is picked (the always-on
+ * contacts count as picked), unchecked when none of the switchable ones are,
+ * and in between otherwise. "Soon" items are not options, so never count.
+ */
+export function selectAllState(
+  spec: BringOverSpec,
+  picks: readonly string[]
+): boolean | "indeterminate" {
+  const on = toggleable(spec).filter((o) => picks.includes(o.id)).length;
+  if (on === toggleable(spec).length) return true;
+  return on === 0 ? false : "indeterminate";
+}
+
 /** Select all, or back to the least that still brings someone across. */
 export function toggleAll(
   spec: BringOverSpec,
   picks: readonly string[]
 ): string[] {
   const all = spec.options.map((o) => o.id);
-  if (all.every((id) => picks.includes(id))) {
+  if (selectAllState(spec, picks) === true) {
     const firstWhere = spec.options.find(isCollection);
     return normalizePicks(spec, firstWhere ? [firstWhere.id] : []);
   }

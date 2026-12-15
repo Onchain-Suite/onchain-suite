@@ -41,6 +41,15 @@ vi.mock("@/automation/hooks/use-automation-trend", () => ({
 vi.mock("./report-charts/chart-range-picker", () => ({
   ChartRangePicker: () => null,
 }));
+// The kind / grouping toggles read the URL too; trend-view.test covers them.
+vi.mock("@/automation/hooks/use-trend-view", () => ({
+  useTrendView: () => ({
+    kind: "all",
+    group: "day",
+    setKind: () => undefined,
+    setGroup: () => undefined,
+  }),
+}));
 
 const RANGE = { kind: "preset", preset: "30d" } as const;
 const trendState = (trend: Record<string, unknown>) =>

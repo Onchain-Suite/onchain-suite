@@ -13,38 +13,27 @@ import { cn } from "@/lib/utils";
 
 import { Legend } from "./legend";
 import { CHART_HEIGHT, SERIES } from "@/automation/constants/report-charts";
-import type { AutomationTimeSeriesPoint } from "@/automation/contracts";
 import { formatCount } from "@/automation/utils/report-chart-format";
+import type { TrendViewPoint } from "@/automation/utils/trend-view";
 
 const TREND_CONFIG = {
   entries: { label: "Enrolments", color: "var(--chart-1)" },
   delivered: { label: "Delivered", color: "var(--chart-2)" },
 } satisfies ChartConfig;
 
-/** "2026-10-26" → "Oct 26", in UTC to match the server's day buckets. */
-const trendDateLabel = (iso: string) => {
-  const d = new Date(`${iso}T00:00:00Z`);
-  return Number.isNaN(d.getTime())
-    ? iso
-    : d.toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
-        timeZone: "UTC",
-      });
-};
-
 export interface AutomationTrendPlotProps {
-  series: AutomationTimeSeriesPoint[];
+  points: TrendViewPoint[];
+  /** Shown under the legend, e.g. contacts left out of a side of the split. */
+  note?: string;
 }
 
-/** The plot and its totals: totals are over exactly the days plotted. */
-export function AutomationTrendPlot({ series }: AutomationTrendPlotProps) {
-  const data = series.map((point) => ({
-    ...point,
-    label: trendDateLabel(point.date),
-  }));
-  const totalEntries = series.reduce((acc, p) => acc + p.entries, 0);
-  const totalDelivered = series.reduce((acc, p) => acc + p.delivered, 0);
+/** The plot and its totals: totals are over exactly the points plotted. */
+export function AutomationTrendPlot({
+  points,
+  note,
+}: AutomationTrendPlotProps) {
+  const totalEntries = points.reduce((acc, p) => acc + p.entries, 0);
+  const totalDelivered = points.reduce((acc, p) => acc + p.delivered, 0);
 
   return (
     <>
@@ -52,7 +41,7 @@ export function AutomationTrendPlot({ series }: AutomationTrendPlotProps) {
         config={TREND_CONFIG}
         className={cn("aspect-auto w-full", CHART_HEIGHT)}
       >
-        <AreaChart data={data} margin={{ left: 0, right: 8, top: 4 }}>
+        <AreaChart data={points} margin={{ left: 0, right: 8, top: 4 }}>
           <defs>
             <linearGradient id="fillEntries" x1="0" y1="0" x2="0" y2="1">
               <stop
@@ -129,6 +118,9 @@ export function AutomationTrendPlot({ series }: AutomationTrendPlotProps) {
           },
         ]}
       />
+      {note ? (
+        <p className="mt-2 text-xs text-muted-foreground">{note}</p>
+      ) : null}
     </>
   );
 }

@@ -94,4 +94,6 @@ export type {
   AutomationTimeSeriesResponse,
   StatsTimeSeriesParams,
   TimeSeriesRangeQuery,
+  TrendKindSlice,
+  TrendKindSplit,
 } from "./time-series";

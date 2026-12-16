@@ -29,17 +29,20 @@ describe("SENTRY_ALLOW_URLS", () => {
 });
 
 describe("SENTRY_IGNORE_ERRORS", () => {
-  const ignored = (msg: string) => SENTRY_IGNORE_ERRORS.some((re) => re.test(msg));
+  const ignored = (msg: string) =>
+    SENTRY_IGNORE_ERRORS.some((re) => re.test(msg));
 
   it("drops the injected webview bridge rejection", () => {
     expect(
       ignored(
-        "Non-Error promise rejection captured with value: Object Not Found Matching Id:2, MethodName:update, ParamCount:4",
-      ),
+        "Non-Error promise rejection captured with value: Object Not Found Matching Id:2, MethodName:update, ParamCount:4"
+      )
     ).toBe(true);
   });
 
   it("keeps real errors", () => {
-    expect(ignored("TypeError: Cannot read properties of undefined")).toBe(false);
+    expect(ignored("TypeError: Cannot read properties of undefined")).toBe(
+      false
+    );
   });
 });

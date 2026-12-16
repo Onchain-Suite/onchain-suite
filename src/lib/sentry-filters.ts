@@ -11,3 +11,17 @@
  * Chrome 145). An event with no file to check is still sent.
  */
 export const SENTRY_ALLOW_URLS: RegExp[] = [/\/_next\/static\//];
+
+/**
+ * Non-Error promise rejections carry no stack, so `allowUrls` cannot see where
+ * they came from and lets them through. These come from injected scripts, not
+ * our bundles:
+ *
+ * - `Object Not Found Matching Id:N, MethodName:update, ParamCount:N` is a
+ *   rejected bridge call from an in-app webview / browser extension (seen
+ *   2026-12-16 on /auth/signin next to "antifingerprint not defined yet"
+ *   console noise, ONCHAIN-SUITE-FRONTEND-7).
+ */
+export const SENTRY_IGNORE_ERRORS: RegExp[] = [
+  /Object Not Found Matching Id:\d+, MethodName:\w+, ParamCount:\d+/,
+];

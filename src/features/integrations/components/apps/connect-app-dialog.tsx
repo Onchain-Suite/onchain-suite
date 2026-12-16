@@ -9,8 +9,10 @@ import { CommercePanel } from "../commerce/commerce-panel";
 import { ConnectDialogShell } from "../connect/connect-dialog-shell";
 import { ConnectFacts } from "../connect/connect-facts";
 import { MigrateBody } from "../migrate/migrate-body";
+import { CalendlyPanel } from "./calendly/calendly-panel";
 import { ContentAppPanel } from "./content-app-panel";
 import { LeadAdsPanel } from "./lead-ads/lead-ads-panel";
+import { MetaLeadAdsPanel } from "./meta-lead-ads/meta-lead-ads-panel";
 import { SlackPanel } from "./slack/slack-panel";
 import { connectorFor } from "@/integrations/data/connectors";
 import { MIGRATIONS } from "@/integrations/data/migrations";
@@ -80,6 +82,10 @@ function Panel({ recipe }: { recipe: AppRecipe }) {
       return <SlackPanel />;
     case "google-lead-ads":
       return <LeadAdsPanel recipe={recipe} />;
+    case "meta-lead-ads":
+      return <MetaLeadAdsPanel />;
+    case "calendly":
+      return <CalendlyPanel />;
     case "shopify":
     case "woocommerce":
       return <CommercePanel provider={recipe.id} />;

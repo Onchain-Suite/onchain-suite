@@ -75,6 +75,16 @@ describe("oauthErrorMessage", () => {
     expect(oauthErrorMessage(code, "HubSpot")).toBe(message);
   });
 
+  it("tells a Meta connect that the lead permissions were declined", () => {
+    expect(
+      oauthReturnMessage({
+        error: "verify_failed",
+        connector: "meta_lead_ads",
+        label: () => "Meta Lead Ads",
+      })?.message
+    ).toMatch(/leave every permission switched on/);
+  });
+
   it("never shows a provider's raw error string", () => {
     const message = oauthErrorMessage("server_error_xyz", "HubSpot");
     expect(message).toBe(

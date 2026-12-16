@@ -26,6 +26,7 @@ import { SourceDirectory } from "../components/sources/source-directory";
 import { connectionsKeys } from "../connections.queries";
 import { CONNECTORS } from "../data/connectors";
 import { appRecipeFor } from "../data/recipes/app-recipes";
+import { appIdForConnector } from "../data/recipes/lead-capture-recipes";
 import { useConnectDeepLink } from "../hooks/use-connect-deep-link";
 import { useOauthReturn } from "../hooks/use-oauth-return";
 import { useSourceDeepLink } from "../hooks/use-source-deep-link";
@@ -114,14 +115,21 @@ export default function IntegrationsPage() {
   // `?source=` (and the Sheets Google sign-in's return) reopens that source.
   const reopenSource = useSourceDeepLink();
   useOauthReturn({
-    label: (id) => CONNECTORS.get(id)?.label ?? appRecipeFor(id)?.name ?? id,
+    label: (id) =>
+      CONNECTORS.get(id)?.label ??
+      appRecipeFor(appIdForConnector(id))?.name ??
+      id,
     onReturn: (outcome) => {
       // The new connection is server-side only: read it so the dialog opens
       // on "Connected" with the import ready to start.
       if (outcome.kind === "success")
         queryClient.invalidateQueries({ queryKey: connectionsKeys.all });
-      if (outcome.connector && appRecipeFor(outcome.connector)) {
-        setReopenApp(outcome.connector);
+      // `meta_lead_ads` comes back for the `meta-lead-ads` card.
+      const appId = outcome.connector
+        ? appIdForConnector(outcome.connector)
+        : null;
+      if (appId && appRecipeFor(appId)) {
+        setReopenApp(appId);
         setActiveTab("sources");
       } else setReopen(outcome);
     },

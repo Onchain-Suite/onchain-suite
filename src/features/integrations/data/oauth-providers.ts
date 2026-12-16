@@ -64,6 +64,22 @@ export const OAUTH_PROVIDER_COPY: Record<OauthConnector, OauthProviderCopy> = {
     writes: "Nothing. We render the frame you pick as an image for your email.",
     csvFallback: false,
   },
+  meta_lead_ads: {
+    who: "Someone with the Advertise task on the Facebook Pages that run your lead ads.",
+    reads:
+      "Your Pages, their lead forms, and each new lead's answers on the Pages you pick.",
+    writes:
+      "Only a subscription on each Page you pick, so Meta sends us its new leads.",
+    csvFallback: false,
+  },
+  calendly: {
+    who: "The Calendly user whose bookings you want. Webhooks need a paid Calendly plan.",
+    reads:
+      "Your name, your event types, and each booking with its answers to your booking questions.",
+    writes:
+      "Only a webhook subscription, so Calendly tells us about new and canceled bookings.",
+    csvFallback: false,
+  },
   mailchimp: {
     who: "A Mailchimp Manager or Admin.",
     reads: "Audiences, tags, and subscribe and unsubscribe status.",

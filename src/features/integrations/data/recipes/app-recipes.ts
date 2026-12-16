@@ -1,4 +1,5 @@
 import { COMMERCE_RECIPES } from "./commerce-recipes";
+import { LEAD_CAPTURE_RECIPES } from "./lead-capture-recipes";
 import type {
   AppGroup,
   AppGroupMeta,
@@ -153,30 +154,17 @@ const soon = (
  * Tools nobody can connect yet that bring contacts in. They sit in Sources as
  * dimmed "Soon" cards, the same as any other source on the roadmap. Shopify,
  * WooCommerce and Zoho CRM went live in place on 2026-12-15 (see
- * ./commerce-recipes.ts). Zapier, Make and n8n are live Pipes in
+ * ./commerce-recipes.ts), and Meta Lead Ads and Calendly the same way (see
+ * ./lead-capture-recipes.ts). Zapier, Make and n8n are live Pipes in
  * Sources already, and MCP is left to the search miss's "Ask for".
  */
 const COMING_SOON: AppRecipe[] = [
-  soon(
-    "meta-lead-ads",
-    "Meta Lead Ads",
-    "lead-capture",
-    "facebook.com",
-    "Leads from Facebook and Instagram lead forms, as contacts."
-  ),
   soon(
     "wordpress",
     "WordPress",
     "lead-capture",
     "wordpress.org",
     "Sign-ups from your WordPress site, as contacts."
-  ),
-  soon(
-    "calendly",
-    "Calendly",
-    "lead-capture",
-    "calendly.com",
-    "Everyone who books a meeting, as a contact."
   ),
   soon(
     "acuity",
@@ -190,6 +178,7 @@ const COMING_SOON: AppRecipe[] = [
 export const APP_RECIPES: readonly AppRecipe[] = [
   ...LIVE,
   ...COMMERCE_RECIPES,
+  ...LEAD_CAPTURE_RECIPES,
   ...COMING_SOON,
 ];
 

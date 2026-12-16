@@ -8,7 +8,9 @@
  *  beehiiv fall back to a pasted key while the server has no OAuth app for
  *  them. Slack, Canva and Figma (apps, not migrations) also connect only this
  *  way (2026-12-12). Zoho CRM connects only this way, through its
- *  multi-region accounts server (2026-12-15). */
+ *  multi-region accounts server (2026-12-15). Meta Lead Ads (`meta_lead_ads`)
+ *  and Calendly, the lead capture apps, connect only this way too
+ *  (onchain-backend PR 1216, 2026-12-15). */
 export type OauthConnector =
   | "hubspot"
   | "salesforce"
@@ -21,7 +23,9 @@ export type OauthConnector =
   | "zoho"
   | "slack"
   | "canva"
-  | "figma";
+  | "figma"
+  | "meta_lead_ads"
+  | "calendly";
 
 /** One provider in `GET /organization/integrations/oauth/status`. */
 export interface OauthProviderStatus {

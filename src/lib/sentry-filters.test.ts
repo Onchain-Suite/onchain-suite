@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { SENTRY_ALLOW_URLS } from "./sentry-filters";
+import { SENTRY_ALLOW_URLS, SENTRY_IGNORE_ERRORS } from "./sentry-filters";
 
 const allowed = (url: string) => SENTRY_ALLOW_URLS.some((re) => re.test(url));
 
@@ -25,5 +25,24 @@ describe("SENTRY_ALLOW_URLS", () => {
     "https://cdn.databuddy.cc/databuddy.js",
   ])("drops errors thrown from %s", (url) => {
     expect(allowed(url)).toBe(false);
+  });
+});
+
+describe("SENTRY_IGNORE_ERRORS", () => {
+  const ignored = (msg: string) =>
+    SENTRY_IGNORE_ERRORS.some((re) => re.test(msg));
+
+  it("drops the injected webview bridge rejection", () => {
+    expect(
+      ignored(
+        "Non-Error promise rejection captured with value: Object Not Found Matching Id:2, MethodName:update, ParamCount:4"
+      )
+    ).toBe(true);
+  });
+
+  it("keeps real errors", () => {
+    expect(ignored("TypeError: Cannot read properties of undefined")).toBe(
+      false
+    );
   });
 });

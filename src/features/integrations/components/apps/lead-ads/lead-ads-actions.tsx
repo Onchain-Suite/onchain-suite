@@ -12,11 +12,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 type Action = "rotate" | "remove";
 
-interface ConfirmCopy {
+export interface ConfirmCopy {
   title: string;
   body: string;
   cta: string;
@@ -39,6 +39,11 @@ export interface LeadAdsActionsProps {
   pending: boolean;
   onRotate: () => void;
   onRemove: () => void;
+  /** Another webhook source's confirm copy (WordPress); Google's by
+   *  default. */
+  confirm?: Readonly<Record<Action, ConfirmCopy>>;
+  /** The remove button's label. */
+  removeLabel?: string;
 }
 
 /** Rotate or disconnect, each behind a confirm: both break the live URL. */
@@ -46,9 +51,11 @@ export function LeadAdsActions({
   pending,
   onRotate,
   onRemove,
+  confirm = CONFIRM,
+  removeLabel = "Disconnect",
 }: LeadAdsActionsProps) {
   const [confirming, setConfirming] = useState<Action | null>(null);
-  const copy = confirming ? CONFIRM[confirming] : null;
+  const copy = confirming ? confirm[confirming] : null;
   return (
     <>
       <div className="flex flex-wrap gap-2">
@@ -67,7 +74,7 @@ export function LeadAdsActions({
           disabled={pending}
           onClick={() => setConfirming("remove")}
         >
-          Disconnect
+          {removeLabel}
         </Button>
       </div>
       <AlertDialog
@@ -84,6 +91,11 @@ export function LeadAdsActions({
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
+              className={
+                confirming === "remove"
+                  ? buttonVariants({ variant: "destructive" })
+                  : undefined
+              }
               onClick={() =>
                 confirming === "rotate" ? onRotate() : onRemove()
               }

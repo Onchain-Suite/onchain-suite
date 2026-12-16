@@ -9,13 +9,18 @@ import { connectorForApp } from "../data/recipes/lead-capture-recipes";
 import type { AppRecipe } from "../types/app-recipe";
 import type { SourceStatus } from "../types/sources";
 import { findConnection } from "../utils/connections";
+import { acuityStatusQuery } from "./use-acuity";
 import { useConnections } from "./use-connections";
+import { wordpressEndpointQuery } from "./use-wordpress";
 
 /**
  * Each app's status for the Sources directory, on the same scale as a
- * source's: a coming-soon app is "soon", Google Lead Ads is connected once
- * the workspace has its webhook endpoint, and the OAuth apps (Meta Lead Ads
- * and Calendly by their backend connector id) once a connection is saved. Shares the connections read with `useSourceStatus`.
+ * source's: a coming-soon app is "soon", Google Lead Ads and WordPress are
+ * connected once the workspace has their webhook endpoint, Acuity once its
+ * status says so (none of the three is a saved connection), and the OAuth
+ * apps (Meta Lead Ads and Calendly by their backend connector id) once a
+ * connection is saved. Shares the connections read with `useSourceStatus`,
+ * and the Acuity and WordPress reads with their panels.
  */
 export function useAppStatus(): (recipe: AppRecipe) => SourceStatus {
   const { connections, canManage, organizationId } = useConnections();
@@ -23,17 +28,29 @@ export function useAppStatus(): (recipe: AppRecipe) => SourceStatus {
     ...appsQueries.leadAdsEndpoint(organizationId),
     enabled: canManage && Boolean(organizationId),
   });
+  const acuity = useQuery({
+    ...acuityStatusQuery(organizationId),
+    enabled: canManage && Boolean(organizationId),
+  });
+  const wordpress = useQuery({
+    ...wordpressEndpointQuery(organizationId),
+    enabled: canManage && Boolean(organizationId),
+  });
   const leadAdsReady = Boolean(leadAds.data);
+  const acuityReady = acuity.data?.connected === true;
+  const wordpressReady = Boolean(wordpress.data);
 
   return useCallback(
     (r: AppRecipe) => {
       if (!isConnectable(r)) return "soon";
-      const connected =
-        r.id === "google-lead-ads"
-          ? leadAdsReady
-          : Boolean(findConnection(connections, connectorForApp(r.id)));
+      let connected: boolean;
+      if (r.id === "google-lead-ads") connected = leadAdsReady;
+      else if (r.id === "acuity") connected = acuityReady;
+      else if (r.id === "wordpress") connected = wordpressReady;
+      else
+        connected = Boolean(findConnection(connections, connectorForApp(r.id)));
       return connected ? "connected" : "available";
     },
-    [connections, leadAdsReady]
+    [connections, leadAdsReady, acuityReady, wordpressReady]
   );
 }

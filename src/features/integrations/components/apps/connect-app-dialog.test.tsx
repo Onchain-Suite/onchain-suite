@@ -44,13 +44,32 @@ vi.mock("@/hooks/client/use-my-org-role", () => ({
 const svc = vi.mocked(slackService);
 const recipe = (id: string) => appRecipeFor(id) as AppRecipe;
 
-function renderDialog(id: string) {
+/** No real app is coming soon any more (WordPress and Acuity went live on
+ *  2026-12-15), so the coming-soon dialog is checked on a made-up one. */
+const SOON: AppRecipe = {
+  id: "future-app",
+  name: "Future App",
+  status: "coming-soon",
+  domain: "example.com",
+  category: "lead-capture",
+  mode: "oauth",
+  gives: "Contacts from a future app.",
+  whatWeRead: [],
+  whatWeWrite: [],
+  whoShouldConnect: "",
+  supportsSetup: false,
+};
+
+function renderDialog(id: string | AppRecipe) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return render(
     <QueryClientProvider client={client}>
-      <ConnectAppDialog recipe={recipe(id)} onOpenChange={() => {}} />
+      <ConnectAppDialog
+        recipe={typeof id === "string" ? recipe(id) : id}
+        onOpenChange={() => {}}
+      />
     </QueryClientProvider>
   );
 }
@@ -61,18 +80,15 @@ describe("ConnectAppDialog", () => {
     connection.current = null;
   });
 
-  it.each(["wordpress", "acuity"])(
-    "offers no connect for coming-soon %s",
-    (id) => {
-      renderDialog(id);
-      expect(screen.getByText("Coming soon")).toBeInTheDocument();
-      expect(screen.queryByRole("link", { name: /Connect/ })).toBeNull();
-      expect(screen.queryByRole("button", { name: /Connect/ })).toBeNull();
-      expect(
-        screen.getByRole("button", { name: `Ask for ${recipe(id).name}` })
-      ).toBeInTheDocument();
-    }
-  );
+  it("offers no connect for a coming-soon app", () => {
+    renderDialog(SOON);
+    expect(screen.getByText("Coming soon")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Connect/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Connect/ })).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Ask for Future App" })
+    ).toBeInTheDocument();
+  });
 
   it("sends Slack's consent back to Sources", async () => {
     renderDialog("slack");

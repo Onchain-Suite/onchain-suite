@@ -29,6 +29,8 @@ export const BRAND_COLORS: Readonly<Record<string, string>> = {
   "google-lead-ads": "#4285F4",
   "meta-lead-ads": "#0866FF",
   calendly: "#006BFF",
+  acuity: "#1B2737",
+  wordpress: "#21759B",
   // Sources
   ga4: "#F9AB00",
   sheets: "#0F9D58",

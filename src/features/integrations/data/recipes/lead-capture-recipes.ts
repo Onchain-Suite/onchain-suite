@@ -1,10 +1,11 @@
 import type { AppRecipe } from "@/integrations/types/app-recipe";
 
 /**
- * Lead capture apps that connect by consent, live since 2026-12-15
- * (onchain-backend PR 1216): Meta Lead Ads and Calendly. They sit in Sources
- * under "Lead capture", after Google Lead Ads. Static data, safe to import
- * anywhere.
+ * Lead capture apps live since 2026-12-15: Meta Lead Ads and Calendly
+ * connect by consent (onchain-backend PR 1216); WordPress posts to a URL and
+ * key, and Acuity Scheduling connects with its User ID and API key
+ * (onchain-backend PR 1217). They sit in Sources under "Lead capture", after
+ * Google Lead Ads. Static data, safe to import anywhere.
  *
  * The card ids stay as they were on the Soon cards; the backend connector
  * ids differ for Meta (`meta_lead_ads`), see `APP_CONNECTOR`.
@@ -60,6 +61,54 @@ export const LEAD_CAPTURE_RECIPES: readonly AppRecipe[] = [
     ],
     supportsSetup: false,
     docsUrl: "https://calendly.com/help/webhooks-overview",
+  },
+  {
+    id: "wordpress",
+    name: "WordPress",
+    status: "live",
+    domain: "wordpress.org",
+    category: "lead-capture",
+    mode: "inbound-url",
+    gives:
+      "Sign-ups from your WordPress forms arrive as contacts, on the list you choose. Works with WPForms, Gravity Forms, Contact Form 7, Elementor Pro, Fluent Forms and Formidable.",
+    whatWeRead: [
+      "The fields of each form submission your form plugin sends us. Nothing of ours is installed in WordPress.",
+    ],
+    whatWeWrite: ["Nothing in WordPress. Nothing else."],
+    whoShouldConnect:
+      "Anyone who can edit your forms' webhook settings in WordPress. Most plugins need their paid tier for webhooks.",
+    steps: [
+      "Create the URL and key here.",
+      "Paste them into your form plugin's webhook settings.",
+      "Send a test with ?test=1 and check what we found.",
+      "Pick the list and tags for each form.",
+    ],
+    supportsSetup: false,
+  },
+  {
+    id: "acuity",
+    name: "Acuity Scheduling",
+    status: "live",
+    domain: "acuityscheduling.com",
+    category: "lead-capture",
+    mode: "guided-key",
+    gives:
+      "Everyone who books an appointment arrives as a contact, with their answers to your intake form.",
+    whatWeRead: [
+      "Your account name and plan, and each new or rescheduled booking with the client's intake answers.",
+    ],
+    whatWeWrite: [
+      "Two webhooks in Acuity, so it tells us about new and rescheduled bookings. Nothing else.",
+    ],
+    whoShouldConnect:
+      "The Acuity account owner. Acuity's API needs its Premium plan, and a staff member's key won't work.",
+    steps: [
+      "In Acuity, open Integrations > API > View credentials.",
+      "Paste your User ID and API key here.",
+      "Pick the list and tags every booking gets, and per appointment type if you want more.",
+    ],
+    supportsSetup: false,
+    docsUrl: "https://developers.acuityscheduling.com/",
   },
 ];
 

@@ -14,7 +14,7 @@ import { SOURCES } from "@/integrations/data/sources";
 const EM_DASH = String.fromCharCode(0x2014);
 const APPS = ["slack", "canva", "figma", "google-lead-ads"];
 const STORES = ["shopify", "woocommerce", "zoho-crm"];
-const LEAD_CAPTURE = ["meta-lead-ads", "calendly"];
+const LEAD_CAPTURE = ["meta-lead-ads", "calendly", "wordpress", "acuity"];
 const LIVE = [...APPS, ...STORES, ...LEAD_CAPTURE];
 
 describe("app recipes", () => {
@@ -40,8 +40,9 @@ describe("app recipes", () => {
   });
 
   it("gives coming-soon cards no connect and no setup steps", () => {
+    // None left since WordPress and Acuity went live (2026-12-15); the rule
+    // stands for the next one.
     const soon = APP_RECIPES.filter((r) => r.status === "coming-soon");
-    expect(soon.length).toBeGreaterThan(0);
     for (const r of soon) {
       expect(isConnectable(r)).toBe(false);
       expect(r.steps ?? []).toEqual([]);

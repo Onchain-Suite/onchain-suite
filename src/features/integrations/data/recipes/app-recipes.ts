@@ -129,57 +129,15 @@ const LIVE: AppRecipe[] = [
   },
 ];
 
-/** A coming-soon card: no connect, honest about why. */
-const soon = (
-  id: string,
-  name: string,
-  category: RecipeCategory,
-  domain: string,
-  gives: string
-): AppRecipe => ({
-  id,
-  name,
-  status: "coming-soon",
-  domain,
-  category,
-  mode: "oauth",
-  gives,
-  whatWeRead: [],
-  whatWeWrite: [],
-  whoShouldConnect: "",
-  supportsSetup: false,
-});
-
-/**
- * Tools nobody can connect yet that bring contacts in. They sit in Sources as
- * dimmed "Soon" cards, the same as any other source on the roadmap. Shopify,
- * WooCommerce and Zoho CRM went live in place on 2026-12-15 (see
- * ./commerce-recipes.ts), and Meta Lead Ads and Calendly the same way (see
- * ./lead-capture-recipes.ts). Zapier, Make and n8n are live Pipes in
- * Sources already, and MCP is left to the search miss's "Ask for".
- */
-const COMING_SOON: AppRecipe[] = [
-  soon(
-    "wordpress",
-    "WordPress",
-    "lead-capture",
-    "wordpress.org",
-    "Sign-ups from your WordPress site, as contacts."
-  ),
-  soon(
-    "acuity",
-    "Acuity Scheduling",
-    "lead-capture",
-    "acuityscheduling.com",
-    "Everyone who books an appointment, as a contact."
-  ),
-];
+/* Every app here is live: WordPress and Acuity Scheduling, the last "Soon"
+ * cards, went live on 2026-12-15 (see ./lead-capture-recipes.ts). A future
+ * coming-soon card is a recipe with `status: "coming-soon"`, no steps and an
+ * empty read/write list; the connect dialog then offers "Ask for" instead. */
 
 export const APP_RECIPES: readonly AppRecipe[] = [
   ...LIVE,
   ...COMMERCE_RECIPES,
   ...LEAD_CAPTURE_RECIPES,
-  ...COMING_SOON,
 ];
 
 const BY_ID = new Map(APP_RECIPES.map((r) => [r.id, r]));

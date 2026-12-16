@@ -62,7 +62,6 @@ describe("support integration catalog", () => {
 
   it("leaves out anything the app shows as coming soon", () => {
     const soonApps = APP_RECIPES.filter((a) => !isConnectable(a));
-    expect(soonApps.length).toBeGreaterThan(0);
     for (const a of soonApps)
       expect(tiles.some((t) => t.group === "apps" && t.id === a.id)).toBe(
         false

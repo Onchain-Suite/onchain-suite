@@ -1,6 +1,18 @@
 // Backend contracts of this feature, types only (CLAUDE.md Section 15.2).
 // Import as `@/integrations/contracts`; add a file's types here when you add it.
 export type {
+  AcuityAccount,
+  AcuityAppointmentType,
+  AcuityConnectBody,
+  AcuityDeliveryErrorCode,
+  AcuityDisconnected,
+  AcuityErrorCode,
+  AcuityRouting,
+  AcuityStatus,
+  AcuityWebhook,
+  AcuityWebhooksState,
+} from "./acuity";
+export type {
   CalcomAttendee,
   CalcomBookingPayload,
   CalcomBookingTrigger,
@@ -137,7 +149,9 @@ export type {
 export type {
   LeadCaptureDeleted,
   LeadConsentMode,
+  LeadFormBody,
   LeadRoutingBody,
+  LeadRoutingView,
 } from "./lead-routing";
 export type {
   MetaLeadAdsErrorCode,
@@ -194,3 +208,14 @@ export type {
   SlackTestBody,
   SlackTestResult,
 } from "./slack";
+export type {
+  WordPressDeliveryErrorCode,
+  WordPressEndpoint,
+  WordPressErrorCode,
+  WordPressForm,
+  WordPressFormsView,
+  WordPressStatus,
+  WordPressTestOptIn,
+  WordPressTestPlugin,
+  WordPressTestSummary,
+} from "./wordpress";

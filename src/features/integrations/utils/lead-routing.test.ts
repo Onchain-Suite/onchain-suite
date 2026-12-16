@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   activityLine,
+  consentModeForSwitch,
+  effectiveConsentMode,
   routingTagsError,
   sameRouting,
+  toLeadRoutingView,
   toRoutingRule,
 } from "./lead-routing";
 
@@ -43,6 +46,40 @@ describe("lead routing", () => {
     );
     expect(activityLine(1200, ["booking", "bookings"], null, rel)).toBe(
       "1,200 bookings"
+    );
+  });
+});
+
+describe("consent mode for Acuity and WordPress rules", () => {
+  it("reads a rule with its consent mode, unknown modes as null", () => {
+    expect(
+      toLeadRoutingView({ listId: "s", tags: ["a"], consentMode: "checkbox" })
+    ).toEqual({ listId: "s", tags: ["a"], consentMode: "checkbox" });
+    expect(toLeadRoutingView({ consentMode: "always" })).toEqual({
+      listId: null,
+      tags: [],
+      consentMode: null,
+    });
+  });
+
+  it("applies a form's own mode over the default's, else checkbox", () => {
+    expect(effectiveConsentMode(null, null)).toBe("checkbox");
+    expect(effectiveConsentMode(null, "every_submission")).toBe(
+      "every_submission"
+    );
+    expect(effectiveConsentMode("checkbox", "every_submission")).toBe(
+      "checkbox"
+    );
+  });
+
+  it("writes every_submission or null, and checkbox only to override a sign-up default", () => {
+    expect(consentModeForSwitch(true)).toBe("every_submission");
+    expect(consentModeForSwitch(false)).toBeNull();
+    expect(consentModeForSwitch(false, null)).toBeNull();
+    expect(consentModeForSwitch(false, "checkbox")).toBeNull();
+    expect(consentModeForSwitch(false, "every_submission")).toBe("checkbox");
+    expect(consentModeForSwitch(true, "every_submission")).toBe(
+      "every_submission"
     );
   });
 });

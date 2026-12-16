@@ -9,10 +9,12 @@ import type { LeadAdsEndpoint } from "@/integrations/contracts";
 import { maskKey } from "@/integrations/utils/lead-ads";
 
 export interface LeadAdsCredentialsProps {
-  endpoint: LeadAdsEndpoint;
+  /** Any webhook source's URL and key (Google Lead Ads, WordPress). */
+  endpoint: Pick<LeadAdsEndpoint, "url" | "key">;
 }
 
-/** The webhook URL and key to paste into Google Ads. The key stays masked
+/** The webhook URL and key to paste into Google Ads (or a WordPress form
+ *  plugin). The key stays masked
  *  until asked for; copying it never needs it shown. */
 export function LeadAdsCredentials({ endpoint }: LeadAdsCredentialsProps) {
   const [revealed, setRevealed] = useState(false);

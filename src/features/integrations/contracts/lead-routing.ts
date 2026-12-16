@@ -23,6 +23,21 @@ export interface LeadRoutingBody {
  *  not mailable until they confirm. */
 export type LeadConsentMode = "checkbox" | "every_submission";
 
+/** A form's routing as Acuity and WordPress return it, the default included
+ *  (onchain-backend `lead-capture/contracts/lead-capture.contract.ts`,
+ *  PR 1217). `consentMode` null on a form or appointment type means
+ *  inherit the workspace default; null on the default means `checkbox`. */
+export interface LeadRoutingView extends LeadRoutingBody {
+  consentMode: LeadConsentMode | null;
+}
+
+/** The PUT body of an Acuity or WordPress routing rule (`PutLeadFormDto`).
+ *  `consentMode` absent leaves the stored mode as it is; null means
+ *  inherit. */
+export interface LeadFormBody extends LeadRoutingBody {
+  consentMode?: LeadConsentMode | null;
+}
+
 /** `DELETE /organization/integrations/meta-lead-ads` and `.../calendly`. */
 export interface LeadCaptureDeleted {
   ok: true;

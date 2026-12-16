@@ -83,15 +83,17 @@ describe("SourceDirectory with apps", () => {
     expect(
       within(lead).getByRole("button", { name: /^Google Lead Ads/ })
     ).toBeInTheDocument();
-    // Meta Lead Ads and Calendly went live on 2026-12-15; WordPress waits.
-    for (const name of ["Meta Lead Ads", "Calendly"]) {
+    // Every lead capture app is live since 2026-12-15.
+    for (const name of [
+      "Meta Lead Ads",
+      "Calendly",
+      "WordPress",
+      "Acuity Scheduling",
+    ]) {
       expect(
         within(lead).getByRole("button", { name: new RegExp(`^${name}`) })
       ).not.toHaveAccessibleName(expect.stringContaining("Soon"));
     }
-    expect(
-      within(lead).getByRole("button", { name: /^WordPress/ })
-    ).toHaveAccessibleName(expect.stringContaining("Soon"));
     const commerce = section("Commerce and CRM");
     for (const name of ["Shopify", "WooCommerce", "Zoho CRM"]) {
       // Live since 2026-12-15: a card to connect, no longer "Soon".
